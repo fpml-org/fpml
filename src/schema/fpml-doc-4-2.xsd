@@ -20,55 +20,51 @@
 			<xsd:documentation>A generic account that represents any party's account at another party. Parties may be identified by the account at another party.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="accountId" type="AccountId">
+			<xsd:sequence maxOccurs="unbounded">
+				<xsd:element name="accountId" type="AccountId">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An account identifier. For example an Account number.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="accountName" type="xsd:normalizedString" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The name by which the account is known by under the associated scheme.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="accountBeneficiary" type="PartyReference" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation>An account identifier. For example an Account number.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="accountAtParty" type="IntradocumentReference">
-				<xsd:annotation>
-					<xsd:documentation>The Party that controls the account.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="accountName" type="AccountName" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation>The name of the account. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The beneficiary of the account.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID" use="required">
 			<xsd:annotation>
-				<xsd:documentation>The unique identifier for the account.</xsd:documentation>
+				<xsd:documentation xml:lang="en">The unique identifier for the account within the document.</xsd:documentation>
 			</xsd:annotation>
 		</xsd:attribute>
 	</xsd:complexType>
 	<xsd:complexType name="AccountId">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used for account identifiers.</xsd:documentation>
+			<xsd:documentation xml:lang="en">The data type used for party identifiers.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="xsd:normalizedString">
 				<xsd:attribute name="accountIdScheme" type="xsd:anyURI">
 					<xsd:annotation>
-						<xsd:documentation>An AccountId exists within the scope of the Party the account is at. That Party may have multiple account schemese - this attributes specifies which scheme explicitly.</xsd:documentation>
+						<xsd:documentation xml:lang="en">The identifier scheme used with this accountId. A unique URI to determine the authoritative issuer of these identifiers.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:attribute>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-		<xsd:complexType name="AccountName">
+	<xsd:complexType name="AccountReference">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used for account name.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Reference to an account.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="xsd:normalizedString">
-				<xsd:attribute name="accountNameScheme" type="xsd:anyURI">
-					<xsd:annotation>
-						<xsd:documentation>An Account name - this attributes specifies which scheme explicitly.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
+		<xsd:complexContent>
+			<xsd:extension base="IntradocumentReference"/>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="Collateral">
 		<xsd:annotation>
@@ -77,7 +73,7 @@
 		<xsd:sequence>
 			<xsd:element name="independentAmount" type="IndependentAmount">
 				<xsd:annotation>
-					<xsd:documentation>Independent Amount is an amount that usually less creditworthy counterparties are asked to provide. It can either be a fixed amount or a percentage of the Transaction's value. The Independent Amount can be: (i) transferred before any trading between the parties occurs (as a deposit at a third party's account or with the counterparty) or (ii) callable after trading has occurred (typically because a downgrade has occurred). In situation (i), the Independent Amount is not included in the calculation of Exposure, but in situation (ii), it is included in the calculation of Exposure. Thus, for situation (ii), the Independent Amount may be transferred along with any collateral call. Independent Amount is a defined term in the ISDA Credit Support Annex. ("with respect to a party, the amount specified as such for that party in Paragraph 13; if no amount is specified, zero")</xsd:documentation>
+					<xsd:documentation xml:lang="en">Independent Amount is an amount that usually less creditworthy counterparties are asked to provide. It can either be a fixed amount or a percentage of the Transaction's value. The Independent Amount can be: (i) transferred before any trading between the parties occurs (as a deposit at a third party's account or with the counterparty) or (ii) callable after trading has occurred (typically because a downgrade has occurred). In situation (i), the Independent Amount is not included in the calculation of Exposure, but in situation (ii), it is included in the calculation of Exposure. Thus, for situation (ii), the Independent Amount may be transferred along with any collateral call. Independent Amount is a defined term in the ISDA Credit Support Annex. ("with respect to a party, the amount specified as such for that party in Paragraph 13; if no amount is specified, zero")</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -195,19 +191,29 @@
 			<xsd:documentation xml:lang="en">A type defining party information.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="partyId" type="PartyId">
+			<xsd:sequence maxOccurs="unbounded">
+				<xsd:element name="partyId" type="PartyId">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A party identifier, e.g. a S.W.I.F.T. bank identifier code (BIC).</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="partyName" type="xsd:string" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation>The name of the party. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="account" type="Account" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A party identifier, e.g. a S.W.I.F.T. bank identifier code (BIC).</xsd:documentation>
+					<xsd:documentation>Accounts serviced by this party. These are not accounts where this party is beneficiary, but instead where they are provided and by this party to the beneficiary party.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="partyName" type="xsd:string" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The name of the party. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="account" type="Account" minOccurs="0" maxOccurs="unbounded"/>
 		</xsd:sequence>
-		<xsd:attribute name="id" type="xsd:ID" use="required"/>
+		<xsd:attribute name="id" type="xsd:ID" use="required">
+			<xsd:annotation>
+				<xsd:documentation>The id uniquely identifying the Party within the document.</xsd:documentation>
+			</xsd:annotation>
+		</xsd:attribute>
 	</xsd:complexType>
 	<xsd:complexType name="PartyId">
 		<xsd:annotation>
@@ -232,6 +238,26 @@
 			<xsd:element name="portfolioName" type="PortfolioName" maxOccurs="unbounded"/>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<xsd:complexType name="PartyRole">
+		<xsd:annotation>
+			<xsd:documentation>A generic party role type. This can be extended to provide specialization of roles.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:annotation>
+				<xsd:documentation>The party fulfilling this role can be identified either directly, or indirectly via the account used to fulfil this role.</xsd:documentation>
+			</xsd:annotation>
+			<xsd:element name="party" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation>The party fulfilling this role.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="account" type="AccountReference">
+				<xsd:annotation>
+					<xsd:documentation>The account fulfilling this role.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
 	</xsd:complexType>
 	<xsd:complexType name="PartyTradeIdentifier">
 		<xsd:annotation>
@@ -473,6 +499,11 @@
 					<xsd:documentation xml:lang="en">TBA</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="tradeSide" type="TradeSide" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>The parties to the Trade are grouped into Trade Sides. Each Trade has at least two sides. Each side is a buyer or receiver of each leg or stream.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
@@ -548,47 +579,47 @@
 			<xsd:annotation>
 				<xsd:documentation>Agency relations occur when one Party undertakes one role and another undertakes a different role. For example a Fund would be Beneficiary, use a Fund Manager as Orderer, use a trading firm as Introducer, and a broker as Executor, but give up Clearing to their prime broker. All roles always exist. An absent element means the role isn't stated.</xsd:documentation>
 			</xsd:annotation>
-			<xsd:element name="orderer" type="PartyReference" minOccurs="0">
+			<xsd:element name="orderer" type="PartyRole" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation>The Party placing the order. This could be a fund manager acting on behalf of a client, or a hedge fund acting on it's own behalf. This is the role with the investment discretion.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="introducer" type="PartyReference" minOccurs="0">
+			<xsd:element name="introducer" type="PartyRole" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation>Party that can relay an order directly to the trading floor at a firm. This is potentially a different firm, but may be the same as that taking the order. In effect the introducer is the first dealer to take the order. The reason an introducing dealer may forward a trade is sometime because it doesn't have the capacity to execute effectively but does have the relationship with the Orderer. Introducing Party is an industry standard term. This is semantically equivalent to the FIX and ISO20022 Introducing Firm.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="executor" type="PartyReference" minOccurs="0">
+			<xsd:element name="executor" type="PartyRole" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation>The Party executing or striking the trade. Executing Party is an industry standard term. This is semantically equivalent to the FIX and ISO20022 Executing Firm or Trader.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="confirmer" type="PartyReference" minOccurs="0">
+			<xsd:element name="confirmer" type="PartyRole" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation>The party that undertakes the confirmation process for this Trade Side. The confirmer essentially manages the matching and affirmation of trades. This is often the creditor or is increasingly outsourced to service providers such as Swapswire.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="creditor" type="PartyReference">
+			<xsd:element name="creditor" type="PartyRole">
 				<xsd:annotation>
 					<xsd:documentation>The party whose name appears on the contract as being responsible for credit of the trade. This is the party in the Trade Side the credit risk is against. For example if a hedge fund was to trade in the name of it's prime broker, then the prime broker would be the creditor.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="calculater" type="PartyReference" minOccurs="0">
+			<xsd:element name="calculater" type="PartyRole" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation>The calculater is the Party that calculates, negotiates, and agrees the values to be paid at each payment date.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="settler" type="PartyReference" minOccurs="0">
+			<xsd:element name="settler" type="PartyRole" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation>The Settler is the party that makes the payments. Increasingly this is a service that can be externalized from the other roles. An example of a settlement service provide is SwapClear.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="beneficiary" type="PartyReference" minOccurs="0">
+			<xsd:element name="beneficiary" type="PartyRole" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation>The party that suffers the economic effect of the trade. This is usually referred to as the primary Principal in FIX and ISO20022 - which is slightly confusing in that there are potentially many Princiapal/Agency relationships. The beneficiary may be distinct from the creditor - an example is a Hedge Fund trading in the name of it's Prime Broker.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="accountant" type="PartyReference" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="accountant" type="PartyRole" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation>The Accountants for the trade. There are potentially many accountants. This is known in FIX and ISO20022  for Collective Investment Vehicles as the Third Party Administrator (TPA), however all trades for all parties have at least one party accounting for the trade.</xsd:documentation>
 				</xsd:annotation>
