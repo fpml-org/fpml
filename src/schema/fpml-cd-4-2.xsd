@@ -27,6 +27,50 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+        <xsd:complexType name="BasketProtectionTerms">
+							<xsd:sequence>
+								<xsd:element name="creditEvents" type="CreditEvents" minOccurs="0">
+									<xsd:annotation>
+										<xsd:documentation>This element contains all the ISDA terms relating to credit events.</xsd:documentation>
+									</xsd:annotation>
+								</xsd:element>
+								<xsd:element name="obligations" type="Obligations" minOccurs="0">
+									<xsd:annotation>
+										<xsd:documentation>The underlying obligations of the reference entity on which you are buying or selling protection. The credit events Failure to Pay, Obligation Acceleration, Obligation Default, Restructuring, Repudiation/Moratorium are defined with respect to these obligations. ISDA 2003 Term:</xsd:documentation>
+									</xsd:annotation>
+								</xsd:element>
+							</xsd:sequence>
+        </xsd:complexType>
+        <xsd:complexType name="BasketReferenceInformation">
+		<xsd:complexContent>
+			<xsd:extension base="ReferenceInformation">
+				<xsd:sequence>
+					<xsd:element name="protectionTermsReference" type="IntradocumentReference">
+						<xsd:annotation>
+							<xsd:documentation>Pointer style reference to the protection terms pertinent to this constituent</xsd:documentation>
+						</xsd:annotation>
+						
+					</xsd:element>
+					<xsd:element name="settlementTermsReference" type="IntradocumentReference">
+						<xsd:annotation>
+							<xsd:documentation>Pointer style reference to the settlementTerms pertinent to this constituent</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="basketPercentage" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>The relative weight of each respective basket constituent, expressed in percentage.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+        </xsd:complexType>
+        <xsd:complexType name="BasketUnderlyer">
+					<xsd:choice>
+						<xsd:element ref="indexReferenceInformation"/>
+						<xsd:element name="basket" type="BasketReferenceInformation" minOccurs="2" maxOccurs="unbounded"/>
+					</xsd:choice>
+				</xsd:complexType>
 	<xsd:complexType name="CashSettlementTerms">
 		<xsd:complexContent>
 			<xsd:extension base="SettlementTerms">
@@ -80,6 +124,31 @@
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The ISDA defined methodology for determining the final price of the reference obligation for purposes of cash settlement. (ISDA 2003 Term: Valuation Method). For example, Market, Highest etc.</xsd:documentation>
 						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+                              <xsd:complexType name="CreditBasket">
+		<xsd:complexContent>
+			<xsd:extension base="Product">
+				<xsd:sequence>
+					<xsd:element name="generalTerms" type="GeneralBasketTerms"/>
+					<xsd:element name="feeLeg" type="FeeLeg">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">This element contains all the terms relevant to defining the fixed amounts/payments per the applicable ISDA definitions.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="protectionTerms" type="BasketProtectionTerms" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation>An identifiable set of protection terms associated with one or more underliers specified in the general terms.</xsd:documentation>
+						</xsd:annotation>	
+					</xsd:element>
+					<xsd:element name="settlement" type="Settlement" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation>An identifiable set of settlement terms associated with one or more underliers specified in the general terms. Note that provision is made for Both Cash and Physical settlement</xsd:documentation>
+						</xsd:annotation>
+						
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
@@ -182,6 +251,20 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+        <xsd:complexType name="CreditPositionType">
+		<xsd:choice>
+			<xsd:element name="equallyWeighted" type="xsd:decimal">
+				<xsd:annotation>
+					<xsd:documentation>All constituents have an equal credit Position specified here.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="individuallyWeighted">
+				<xsd:annotation>
+					<xsd:documentation>The Credit Position (weighting) of each of the nasket constituents is specified individually</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
 	</xsd:complexType>
 	<xsd:complexType name="DeliverableObligations">
 		<xsd:sequence>
@@ -368,6 +451,51 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+                              <xsd:complexType name="GeneralBasketTerms">
+		<xsd:sequence>
+			<xsd:element name="effectiveDate" type="AdjustableDate2">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The first day of the term of the trade. This day may be subject to adjustment in accordance with a business day convention.  ISDA 2003 Term:  Effective Date.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="scheduledTerminationDate" type="ScheduledTerminationDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The scheduled date on which the credit protection will lapse. May be specified as an adjusting or non-adjusting date or alternatively as a period offset from the effective date. ISDA 2003 Term: Scheduled Termination Date</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="sellerPartyReference" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The seller of the credit protection.  ISDA 2003 Term:  Floating Rate Payer.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="buyerPartyReference" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The buyer of the credit protection.  ISDA 2003 Term:  Fixed Rate Payer.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="dateAdjustments" type="BusinessDayAdjustments" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">ISDA 2003 Terms:  Business Day and Business Day Convention.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="underlyer" type="BasketUnderlyer">
+				
+			</xsd:element>
+			<xsd:element name="style" type="Style">
+				
+			</xsd:element>
+			<xsd:element name="protectionAmount" type="Money">
+				<xsd:annotation>
+					<xsd:documentation>The notional amount of protection coverage. ISDA 2003 Term: Floating Rate Payer Calculation Amount</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="additionalTerm" type="AdditionalTerm" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This element is used for representing information contained in the Additional Terms field of the 2003 Master Credit Derivatives confirm.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="GeneralTerms">
 		<xsd:sequence>
 			<xsd:element name="effectiveDate" type="AdjustableDate2" minOccurs="0">
@@ -448,6 +576,8 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining a Credit Default Swap Index.</xsd:documentation>
 		</xsd:annotation>
+	        <xsd:complexContent>
+			<xsd:extension base="UnderlyingAsset">
 		<xsd:sequence>
 			<xsd:choice>
 				<xsd:sequence>
@@ -496,7 +626,9 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="id" type="xsd:ID"/>
+	
+			</xsd:extension>
+	                </xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="InitialPayment">
 		<xsd:sequence>
@@ -913,6 +1045,24 @@
 			<xsd:element name="relativeDate" type="Interval"/>
 		</xsd:choice>
 	</xsd:complexType>
+        <xsd:complexType name="Settlement">
+							<xsd:sequence>
+								<xsd:element name="cashSettlementTerms" type="CashSettlementTerms" minOccurs="0">
+									<xsd:annotation>
+										<xsd:documentation>This element contains all the ISDA terms relevant to cash settlement for when cash settlement is applicable. ISDA 2003 Term: Cash Settlement</xsd:documentation>
+									</xsd:annotation>
+								</xsd:element>
+								<xsd:element name="physicalSettlementTerms" type="PhysicalSettlementTerms" minOccurs="0">
+									<xsd:annotation>
+										<xsd:documentation>This element contains all the ISDA terms relevant to physical settlement for when physical settlement is applicable. ISDA 2003 Term: Physical Settlement</xsd:documentation>
+									</xsd:annotation>
+								</xsd:element>
+							</xsd:sequence>
+							<xsd:attribute name="id" type="xsd:ID"/>
+                <!--
+							<xsd:attribute name="name" type="xsd:string"/>
+                -->
+						</xsd:complexType>
 	<xsd:complexType name="SettlementTerms">
 		<xsd:sequence>
 			<xsd:element name="settlementCurrency" type="Currency" minOccurs="0">
@@ -959,6 +1109,44 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+        <xsd:complexType name="Style">
+					<xsd:choice>
+						<xsd:element name="trancheDefinition" type="TrancheDefinition">
+							<xsd:annotation>
+								<xsd:documentation>Will provide protection only if the accumulated losses from the occuring credit events as a percentage of the implicit portfolio sixe are between the specified attachement and exhaustion points</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="nthToDefault" type="xsd:integer">
+							<xsd:annotation>
+								<xsd:documentation>Provide protection only for the losses when credit events occur on “N” Reference entities in the portfolio. For instance, for First to Default, when the first entity defaults, the losses of the buyer of protection will be covered. For credit event on the second, third, etc. credit events on other entities in the portfolio – the buyer will not be protected. Similarly for Second to Default, a credit event on one reference entity will not yield any pay-off while the second credit event will trigger the protection</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+				</xsd:complexType>
+        <xsd:complexType name="TrancheDefinition">
+		<xsd:sequence>
+			<xsd:element name="attachmentPoint" type="xsd:decimal">
+				<xsd:annotation>
+					<xsd:documentation>This is the percentage of losses (from implicit portfolio size) that needs to occur before the buyer of protection is covered/the seller owes payments upon credit event</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="exhaustionPoint" type="xsd:decimal">
+				<xsd:annotation>
+					<xsd:documentation>This is the percentage of aggregated losses (from implicit portfolio size) after which the buyer of protection is NOT covered anymore</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="implicitPortfolioSize" type="Money">
+				<xsd:annotation>
+					<xsd:documentation>Original Notional divided by Tranche width</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="creditPosition" type="CreditPositionType">
+				<xsd:annotation>
+					<xsd:documentation>Reference Entity Credit Position as a percentage</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="ValuationDate">
 		<xsd:choice>
 			<xsd:element name="singleValuationDate" type="SingleValuationDate">
@@ -973,9 +1161,15 @@
 			</xsd:element>
 		</xsd:choice>
 	</xsd:complexType>
+                             <xsd:element name="creditBasket" type="CreditBasket" substitutionGroup="product"/>
 	<xsd:element name="creditDefaultSwap" type="CreditDefaultSwap" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">In a credit default swap one party (the protection seller) agrees to compensate another party (the protection buyer) if a specified company or Sovereign (the reference entity) experiences a credit event, indicating it is or may be unable to service its debts. The protection seller is typically paid a fee and/or premium, expressed as an annualized percent of the notional in basis points, regularly over the life of the transaction or otherwise as agreed by the parties.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+        <xsd:element name="indexReferenceInformation" type="IndexReferenceInformation" substitutionGroup="underlyingAsset">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines the underlying asset when it is a Credit Index Reference.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="settlementTerms" type="SettlementTerms" abstract="true">
