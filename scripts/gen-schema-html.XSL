@@ -626,10 +626,67 @@
 
 <!-- Describe a choice -->
 <xsl:template name="describeChoice">
+
+<!-- Determine choice cardinality -->
+	<xsl:variable name="Cmin">
+		<xsl:choose>
+			<xsl:when test="@minOccurs='0'">
+				zero
+			</xsl:when>
+			<xsl:when test="@minOccurs='unbounded'">
+				any number of  
+			</xsl:when>
+			<xsl:otherwise>
+				one
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:variable>
+
+	<xsl:variable name="Cmax">
+		<xsl:choose>
+			<xsl:when test="@maxOccurs='0'">
+				zero
+			</xsl:when>
+			<xsl:when test="@maxOccurs='unbounded'">
+				any number of
+			</xsl:when>
+			<xsl:otherwise>
+				one
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:variable>
+	
+	<br></br>
+	<xsl:choose>
+		<xsl:when test="$Cmin=$Cmax">
+			<b>There can be one occurance of the following structure;</b>
+		</xsl:when>
+		<xsl:otherwise>
+			<xsl:choose>
+				<xsl:when test="normalize-space($Cmax) = 'one'">
+					<b>There can be <xsl:value-of select="normalize-space($Cmin)"/>
+					or
+					<xsl:value-of select="normalize-space($Cmax)"/>
+					occurance of the following structure;</b>
+				</xsl:when>
+				<xsl:otherwise>
+					<b>There can be <xsl:value-of select="normalize-space($Cmin)"/>
+					or
+					<xsl:value-of select="normalize-space($Cmax)"/>
+					occurrences of the following structure;</b>
+				</xsl:otherwise>
+			</xsl:choose>
+		</xsl:otherwise>
+	</xsl:choose>
+
+	
+<!-- End choice cardinality test -->
+
 	<xsl:for-each select="./xsd:element">
+
 		<xsl:choose>
 			<xsl:when test="position()=1">
-				<p><b>Either</b></p>
+				<b> Choice of either</b>
 			</xsl:when>
 			<xsl:otherwise>
 				<p><b>Or</b></p>
@@ -639,7 +696,10 @@
 			<xsl:apply-templates mode="describeComponent" select="."/>
 		</ul>
 	</xsl:for-each>
+	<br></br>
 </xsl:template>
+
+
 
 <!-- Describe an enumeration list -->
 <xsl:template name="describeEnum">
@@ -669,6 +729,7 @@
 		<xsl:when test="@ref">
 			<xsl:variable name="ref" select="@ref"/>
 			<b><xsl:apply-templates select="." mode="deRefElement"/></b>
+			<b><xsl:value-of select="@ref"/></b>
 		</xsl:when>
 		<xsl:otherwise>
 			<b><xsl:value-of select="@name"/></b>
