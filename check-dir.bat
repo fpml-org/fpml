@@ -1,0 +1,21 @@
+@echo off
+rem Author:  Brian Lynn, Gem Soup LLC for ISDA
+rem Modified by Marc Gratacos, ISDA
+rem March. 2004
+rem copyright ISDA, 2004
+rem
+rem parameter ... directory (asset class) to check
+rem eg.  check-dir eqd
+
+rem call xerces to check examples
+rem then call msxsl to do the same (it's a little stricter)
+
+rem set XERCESPATH=\apps\xerces-2_3_0\xercesImpl.jar;\apps\xerces-2_3_0\xercesSamples.jar
+call env.bat
+
+echo ==========================================================
+echo Check %1
+java -cp %XERCESPATH% sax.Counter -n -v -s -f xml/%1/*.xml 2> %1_errors.txt
+rem java -cp %XERCESPATH% dom.Counter -n -v -s -f xml/%1/*.xml
+call check-dir-ms %1
+call check-schemes %1
