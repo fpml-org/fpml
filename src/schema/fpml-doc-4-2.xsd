@@ -8,13 +8,54 @@
 	<xsd:include schemaLocation="fpml-shared-4-2.xsd"/>
 	<xsd:simpleType name="QueryParameterValue">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type representing a value corresponding to an identifier for a parameter describing a query portfolio. </xsd:documentation>
+			<xsd:documentation xml:lang="en">A type representing a value corresponding to an identifier for a parameter describing a query portfolio.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:string"/>
 	</xsd:simpleType>
 	<xsd:simpleType name="ValidationRuleId">
 		<xsd:restriction base="xsd:string"/>
 	</xsd:simpleType>
+	<xsd:complexType name="Account">
+		<xsd:annotation>
+			<xsd:documentation>A generic account that represents any party's account at another party. Parties may be identified by the account at another party.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="accountId" type="AccountId">
+				<xsd:annotation>
+					<xsd:documentation>An account identifier. For example an Account number.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="accountAtParty" type="xsd:IDREF">
+				<xsd:annotation>
+					<xsd:documentation>The Party that controls the account.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="accountName" type="xsd:normalizedString" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The name of the account. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID" use="required">
+			<xsd:annotation>
+				<xsd:documentation>The unique identifier for the account.</xsd:documentation>
+			</xsd:annotation>
+		</xsd:attribute>
+	</xsd:complexType>
+	<xsd:complexType name="AccountId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The data type used for account identifiers.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:normalizedString">
+				<xsd:attribute name="accountIdScheme" type="xsd:anyURI">
+					<xsd:annotation>
+						<xsd:documentation>An AccountId exists within the scope of the Party the account is at. That Party may have multiple account schemese - this attributes specifies which scheme explicitly.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:attribute>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="Collateral">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type for defining the obligations of the counterparty subject to credit support requirements</xsd:documentation>
@@ -61,6 +102,11 @@
 							<xsd:documentation xml:lang="en">The parties obligated to make payments from time to time during the term of the trade. This will include, at a minimum, the principal parties involved in the swap or forward rate agreement. Other parties paying or receiving fees, commissions etc. must also be specified if referenced in other party payments.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+					<xsd:element name="tradeSide" type="TradeSide" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation>The parties to the Trade are grouped into Trade Sides. Each Trade has at least two sides. Each side is a buyer or receiver of each leg or stream.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -73,7 +119,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="Event">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the basic structure of FpML business events; it is refined by its derived types. </xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining the basic structure of FpML business events; it is refined by its derived types.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="eventId" type="EventId" minOccurs="0" maxOccurs="unbounded">
@@ -85,7 +131,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="EventId">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list. </xsd:documentation>
+			<xsd:documentation xml:lang="en">An event reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="xsd:normalizedString">
@@ -132,7 +178,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="Party">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining party identifier information.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining party information.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="partyId" type="PartyId">
@@ -145,6 +191,7 @@
 					<xsd:documentation xml:lang="en">The name of the party. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="account" type="Account" minOccurs="0" maxOccurs="unbounded"/>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID" use="required"/>
 	</xsd:complexType>
@@ -198,7 +245,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="PartyTradeInformation">
 		<xsd:annotation>
-			<xsd:documentation>A type defining additional information that may be recorded against a trade. </xsd:documentation>
+			<xsd:documentation>A type defining additional information that may be recorded against a trade.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="partyReference" type="PartyReference">
@@ -307,7 +354,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="QueryParameter">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type representing criteria for defining a query portfolio. The criteria are made up of a QueryParameterId, QueryParameterValue and QueryParameterOperator. </xsd:documentation>
+			<xsd:documentation xml:lang="en">A type representing criteria for defining a query portfolio. The criteria are made up of a QueryParameterId, QueryParameterValue and QueryParameterOperator.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="queryParameterId" type="QueryParameterId"/>
@@ -317,7 +364,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="QueryParameterId">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type representing an identifier for a parameter describing a query portfolio. An identifier can be anything from a product name like swap to a termination date. </xsd:documentation>
+			<xsd:documentation xml:lang="en">A type representing an identifier for a parameter describing a query portfolio. An identifier can be anything from a product name like swap to a termination date.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="xsd:normalizedString">
@@ -328,7 +375,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="QueryParameterOperator">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type representing an operator describing the relationship of a value to its corresponding identifier for a parameter describing a query portfolio. Possible relationships include equals, not equals, less than, greater than. Possible operators are listed in the queryParameterOperatorScheme. </xsd:documentation>
+			<xsd:documentation xml:lang="en">A type representing an operator describing the relationship of a value to its corresponding identifier for a parameter describing a query portfolio. Possible relationships include equals, not equals, less than, greater than. Possible operators are listed in the queryParameterOperatorScheme.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="xsd:normalizedString">
@@ -339,7 +386,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="QueryPortfolio">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type representing a portfolio obtained by querying the set of trades held in a repository. It contains trades matching the intersection of all criteria specified using one or more queryParameters or trades matching the union of two or more child queryPortfolios. </xsd:documentation>
+			<xsd:documentation xml:lang="en">A type representing a portfolio obtained by querying the set of trades held in a repository. It contains trades matching the intersection of all criteria specified using one or more queryParameters or trades matching the union of two or more child queryPortfolios.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Portfolio">
@@ -480,6 +527,62 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="TradeSide">
+		<xsd:annotation>
+			<xsd:documentation>The parties to the trade form into sides. Each side has defined roles in the lifecyle of the trade fulfilled by parties. Each party role is given in the likely order they would be filled during the lifecycle of a trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:annotation>
+				<xsd:documentation>Agency relations occur when one Party undertakes one role and another undertakes a different role. For example a Fund would be Beneficiary, use a Fund Manager as Orderer, use a trading firm as Introducer, and a broker as Executor, but give up Clearing to their prime broker. All roles always exist. An absent element means the role isn't stated.</xsd:documentation>
+			</xsd:annotation>
+			<xsd:element name="orderer" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The Party placing the order. This could be a fund manager acting on behalf of a client, or a hedge fund acting on it's own behalf. This is the role with the investment discretion.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="introducer" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>Party that can relay an order directly to the trading floor at a firm. This is potentially a different firm, but may be the same as that taking the order. In effect the introducer is the first dealer to take the order. The reason an introducing dealer may forward a trade is sometime because it doesn't have the capacity to execute effectively but does have the relationship with the Orderer. Introducing Party is an industry standard term. This is semantically equivalent to the FIX and ISO20022 Introducing Firm.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="executor" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The Party executing or striking the trade. Executing Party is an industry standard term. This is semantically equivalent to the FIX and ISO20022 Executing Firm or Trader.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="confirmer" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The party that undertakes the confirmation process for this Trade Side. The confirmer essentially manages the matching and affirmation of trades. This is often the creditor or is increasingly outsourced to service providers such as Swapswire.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="creditor" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation>The party whose name appears on the contract as being responsible for credit of the trade. This is the party in the Trade Side the credit risk is against. For example if a hedge fund was to trade in the name of it's prime broker, then the prime broker would be the creditor.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="calculater" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The calculater is the Party that calculates, negotiates, and agrees the values to be paid at each payment date.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settler" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The Settler is the party that makes the payments. Increasingly this is a service that can be externalized from the other roles. An example of a settlement service provide is SwapClear.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="beneficiary" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The party that suffers the economic effect of the trade. This is usually referred to as the primary Principal in FIX and ISO20022 - which is slightly confusing in that there are potentially many Princiapal/Agency relationships. The beneficiary may be distinct from the creditor - an example is a Hedge Fund trading in the name of it's Prime Broker.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="accountant" type="PartyReference" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>The Accountants for the trade. There are potentially many accountants. This is known in FIX and ISO20022  for Collective Investment Vehicles as the Third Party Administrator (TPA), however all trades for all parties have at least one party accounting for the trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID" use="required"/>
+	</xsd:complexType>
 	<xsd:complexType name="Validation">
 		<xsd:attribute name="validationScheme" type="xsd:anyURI" use="required"/>
 	</xsd:complexType>
@@ -489,7 +592,7 @@
 				<xsd:restriction base="xsd:token">
 					<xsd:enumeration value="4-0"/>
 					<xsd:enumeration value="4-1"/>
-				                             <xsd:enumeration value="4-2"/>
+					<xsd:enumeration value="4-2"/>
 				</xsd:restriction>
 			</xsd:simpleType>
 		</xsd:attribute>
