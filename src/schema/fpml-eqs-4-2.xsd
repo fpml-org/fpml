@@ -127,7 +127,7 @@
 			<xsd:documentation xml:lang="en">A type descripting the equity swaps.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="EquitySwapTransactionSupplement">
+			<xsd:extension base="EquitySwapBase">
 				<xsd:sequence>
 					<xsd:element name="principalExchangeFeatures" type="PrincipalExchangeFeatures" minOccurs="0">
 						<xsd:annotation>
@@ -173,6 +173,19 @@
 			<xsd:element name="paymentType" type="PaymentType" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="EquitySwapBase">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing the components that are common for short and long form equity swaps representations.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Product">
+				<xsd:sequence>
+					<xsd:group ref="BuyerSeller.model"/>
+					<xsd:element ref="assetSwapLeg" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="EquitySwapEarlyTerminationType">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the date from which each of the party may be allowed to terminate the trade.</xsd:documentation>
@@ -210,10 +223,13 @@
 			<xsd:documentation xml:lang="en">A type for defining Equity Swap Transaction Supplement</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Product">
+			<xsd:extension base="EquitySwapBase">
 				<xsd:sequence>
-					<xsd:group ref="BuyerSeller.model"/>
-					<xsd:element ref="assetSwapLeg" maxOccurs="unbounded"/>
+					<xsd:element name="mutualEarlyTermination" type="xsd:boolean" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Used for specifying whether the Mutual Early Termination Right that is detailed in the Master Confirmation will apply.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -255,6 +271,27 @@
 			<xsd:extension base="Price">
 				<xsd:sequence>
 					<xsd:element name="equityValuation" type="EquityValuation" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="EquityVarianceAmount">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Specifies, in relation to each Equity Payment Date, the amount to which the Equity Payment Date relates for Variance Swaps. Unless otherwise specified, this term has the meaning defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="EquityAmount">
+				<xsd:sequence>
+					<xsd:element name="cashSettlementPaymentDate" type="AdjustableOrRelativeDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Typically specified as a number of days following the valuation date, such as one settlement cycle following the valuation date. Number of days can vary in the European market.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="observationStartDate" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The start of the period over which observations are made to determine the variance. Used when the date differs from the trade date such as for forward starting variance swaps.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -406,7 +443,7 @@
 			<xsd:documentation xml:lang="en">A type describing the amount that will paid or received on each of the payment dates. This type is used to define both the Equity Amount and the Interest Amount.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="paymentCurrency" type="PaymentCurrency">
+			<xsd:element name="paymentCurrency" type="PaymentCurrency" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Currency in which the payment relating to the leg amount (equity amount or interest amount) or the dividend will be denominated.</xsd:documentation>
 				</xsd:annotation>
@@ -552,6 +589,11 @@
 			</xsd:choice>
 			<xsd:element name="expectedN" type="xsd:integer" minOccurs="0"/>
 			<xsd:element name="varianceCap" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="unadjustedVarianceCap" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">For use when varianceCap is applicable. Contains the scaling factor of the Variance Cap that can differ on a trade-by-trade basis in the European market. For example, a Variance Cap of 2.5^2 x Variance Strike Price has an unadjustedVarianceCap of 2.5.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="exchangeTradedContractNearest" type="ExchangeTradedContract" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:complexType>
@@ -572,7 +614,7 @@
 							<xsd:documentation xml:lang="en">Equity Valuation</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="equityAmount" type="EquityAmount">
+					<xsd:element name="equityAmount" type="EquityVarianceAmount">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies, in relation to each Equity Payment Date, the amount to which the Equity Payment Date relates. Unless otherwise specified, this term has the meaning defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
 						</xsd:annotation>
