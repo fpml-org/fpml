@@ -108,6 +108,11 @@
                         <xsl:value-of select="$space"/>
                         <a id="s{$schemeSectionNumber}">
                                 <xsl:value-of select="@name"/>
+                                
+                                <xsl:if test="schemeValues">
+                                <xsl:value-of select="@version"/>
+                                </xsl:if>                                
+                        
                         </a>
                 </h3>
                 <h4>Definition:</h4>
@@ -118,6 +123,17 @@
                 <p>
                         <xsl:value-of select="@uri"/>
                 </p>
+                <xsl:if test="schemeValues">
+                <h4>Canonical URI:</h4>
+                <p>
+                        <xsl:value-of select="@canUri"/>
+                </p>
+                <h4>Scheme Identification:</h4>
+                <ul>
+                        <li>Version: <xsl:value-of select="@version"/></li>  
+                        <li>Version URL: <a href="{@url}"><xsl:value-of select="@url"/></a></li>
+                </ul>
+                </xsl:if>
                 <xsl:if test="schemeDescription">
                         <xsl:apply-templates select="schemeDescription"/>
                 </xsl:if>
@@ -125,7 +141,7 @@
                 <xsl:if test="alternateURI">
                         <h4>Alternate URIs:</h4>
                         <xsl:for-each select="alternateURI">
-                                <xsl:apply-templates select="."/>
+                                 <xsl:apply-templates select="."/>                                
                         </xsl:for-each>
                 </xsl:if>
         </xsl:template>
