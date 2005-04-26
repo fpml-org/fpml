@@ -6,4 +6,4 @@ REM set up environment variables
 call env
 
 
-%SAXON% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="C:\Documents and Settings\MGratacos\My Documents\create_spec\fpml42\fpml42\xml\schemes"
+%SAXON% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="C:\Marc-Local\spec-dev\fpml42\fpml42\xml\coding-scheme"
