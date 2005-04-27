@@ -15,32 +15,64 @@
         <!-- The targetFile parameter gets its value from the do-left-menu.bat script. -->
             <xsl:variable name="schemeTitle"> FpML Schemes</xsl:variable>
        <xsl:param name="targetFile" select="'default value'"/>
-        <xsl:variable name="schemeDefinitions">SCHEME DEFINITIONS</xsl:variable>
+        <!-- ############################################################# -->
+        <xsl:variable name="schemeDefinitions">FpML SCHEME DEFINITIONS</xsl:variable>  
+        <xsl:variable name="extschemeDefinitions">EXTERNAL SCHEME DEFINITIONS</xsl:variable>
         <xsl:output method="text" indent="no"/>
         <!-- This template creates tocTab.js. This javascript file has a specific format to show the left side menu-->
         <xsl:template
                         match="schemeDefinitions"><![CDATA[var tocTab = new Array();var ir=0;tocTab[ir++] = new Array ("Top", "]]><xsl:value-of
                         select="$schemeTitle"/><![CDATA[", "]]><xsl:value-of
-                        select="$targetFile"/><![CDATA[");]]><xsl:variable
-                        name="schemeSectionNumber" select="count(section)+1"/>
+                        select="$targetFile"/><![CDATA[");]]>
+                <xsl:variable name="schemeSectionNumber" select="count(section)+1"/>
+                <xsl:variable name="extschemeSectionNumber" select="count(section)+2"/>
                 <xsl:for-each select="section">
                         <xsl:apply-templates select="." mode="frame">
                                 <xsl:with-param name="level" select="$startLevel"/>
                                 <xsl:with-param name="sectionName" select="position()"/>
                         </xsl:apply-templates>
                         <br/>
-                </xsl:for-each><![CDATA[tocTab[ir++] = new Array ("]]><xsl:value-of
+                </xsl:for-each>
+                <!-- ############################################################# -->
+                <![CDATA[tocTab[ir++] = new Array ("]]><xsl:value-of
                         select="$schemeSectionNumber"/><![CDATA[", "]]><xsl:value-of
                         select="$schemeDefinitions"/><![CDATA[", "]]><xsl:value-of
                         select="$targetFile"/><![CDATA[#s]]><xsl:value-of
-                        select="$schemeSectionNumber"/><![CDATA[");]]><xsl:for-each select="scheme">
-                        <xsl:sort select="@name"/>
+                        select="$schemeSectionNumber"/><![CDATA[");]]>
+                
+                <xsl:for-each select="scheme">
+                        <xsl:if test="schemeValues">
+                       <!-- <xsl:sort select="@name"/> -->
                         <xsl:apply-templates select="." mode="frame">
                                 <xsl:with-param name="sectionNumber" select="$schemeSectionNumber"/>
                                 <xsl:with-param name="subSectionNumber" select="position()"/>
                         </xsl:apply-templates>
                         <br/>
-                </xsl:for-each><![CDATA[var nCols = 4;]]></xsl:template>
+                        </xsl:if>
+                </xsl:for-each>
+                
+                <!-- ############################################################# -->
+                <![CDATA[tocTab[ir++] = new Array ("]]><xsl:value-of
+                        select="$extschemeSectionNumber"/><![CDATA[", "]]><xsl:value-of
+                        select="$extschemeDefinitions"/><![CDATA[", "]]><xsl:value-of
+                        select="$targetFile"/><![CDATA[#s]]><xsl:value-of
+                        select="$extschemeSectionNumber"/><![CDATA[");]]>
+                
+                <xsl:for-each select="scheme">
+                        <xsl:if test="count(schemeValues) &lt; 1">
+                        <!-- <xsl:sort select="@name"/> -->
+                        <xsl:apply-templates select="." mode="frame">
+                                <xsl:with-param name="sectionNumber" select="$extschemeSectionNumber"/>
+                                <xsl:with-param name="subSectionNumber" select="position()"/>
+                        </xsl:apply-templates>
+                        <br/>
+                        </xsl:if>
+                </xsl:for-each>
+                
+                <![CDATA[var nCols = 5;]]>
+        
+                <!-- ############################################################# -->
+        </xsl:template>
         <!-- Table of contents for the frame-->
         <xsl:template match="section" mode="frame">
                 <xsl:param name="level"/>
