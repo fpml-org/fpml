@@ -10,7 +10,9 @@
                 doctype-system="http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd" doctype-public="-//W3C//DTD XHTML 1.1//EN"/>
         <!-- Some global variables -->
         <xsl:variable name="title">SCHEMES</xsl:variable>
-        <xsl:variable name="schemeDefinitions">SCHEME DEFINITIONS</xsl:variable>
+        <xsl:variable name="schemeDefinitions">FpML SCHEME DEFINITIONS</xsl:variable>
+        <xsl:variable name="extschemeDefinitions">EXTERNAL SCHEME DEFINITIONS</xsl:variable>
+        
         <xsl:template match="schemeDefinitions">
                 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
                         <head>
@@ -34,15 +36,20 @@
                                         <xsl:with-param name="buildtime" select="$time"/>
                                 </xsl:apply-templates>
                                 <xsl:variable name="schemeSectionNumber" select="count(section)+1"/>
+                                <xsl:variable name="extschemeSectionNumber" select="count(section)+2"/>
                                 <h2 class="tocHeader">Table Of Contents</h2>
-                                <p class="toc">
+                                
+                                
+                                <p class="toc">                                        
+                                        
                                         <xsl:for-each select="section">
                                                 <xsl:apply-templates select="." mode="toc">
                                                   <xsl:with-param name="level" select="$startLevel"/>
                                                   <xsl:with-param name="sectionName" select="position()"/>
                                                 </xsl:apply-templates>
-                                        </xsl:for-each>
-                                        <xsl:text disable-output-escaping="yes"><![CDATA[&nbsp;&nbsp;&nbsp;&nbsp;]]></xsl:text>
+                                        </xsl:for-each>                                        
+                                        <xsl:text disable-output-escaping="yes"><![CDATA[&nbsp;&nbsp;&nbsp;&nbsp;]]></xsl:text>                                        
+                                        <!--###############################################-->
                                         <b>
                                                 <xsl:value-of select="$schemeSectionNumber"/>
                                                 <xsl:text disable-output-escaping="yes"><![CDATA[&nbsp;]]></xsl:text>
@@ -50,37 +57,89 @@
                                                 <a href="#s{$schemeSectionNumber}">
                                                   <xsl:value-of select="$schemeDefinitions"/>
                                                 </a>
-                                        </b>
+                                        </b>                                        
                                         <br/>
-                                        <xsl:for-each select="scheme">
-                                                <xsl:sort select="@name"/>
+                                        <xsl:for-each select="scheme"> 
+                                                <xsl:if test="schemeValues">
+                                                <!-- <xsl:sort select="@name"/> -->
                                                 <xsl:apply-templates select="." mode="toc">
                                                   <xsl:with-param name="sectionNumber" select="$schemeSectionNumber"/>
                                                   <xsl:with-param name="subSectionNumber" select="position()"/>
                                                 </xsl:apply-templates>
                                                 <br/>
+                                        </xsl:if>
                                         </xsl:for-each>
+                                        <!--###############################################-->
+                                        <b>
+                                                <xsl:value-of select="$extschemeSectionNumber"/>
+                                                <xsl:text disable-output-escaping="yes"><![CDATA[&nbsp;]]></xsl:text>
+                                                <!--  <xsl:value-of select="$space"/> -->
+                                                <a href="#s{$extschemeSectionNumber}">
+                                                        <xsl:value-of select="$extschemeDefinitions"/>
+                                                </a>
+                                        </b>                                        
+                                        <br/>
+                                        
+                                        <xsl:for-each select="scheme"> 
+                                                <xsl:if test="count(schemeValues) &lt; 1">
+                                                <!-- <xsl:sort select="@name"/> -->
+                                                <xsl:apply-templates select="." mode="toc">
+                                                        <xsl:with-param name="sectionNumber" select="$extschemeSectionNumber"/>
+                                                        <xsl:with-param name="subSectionNumber" select="position()"/>
+                                                </xsl:apply-templates>
+                                                <br/>
+                                        </xsl:if>
+                                        </xsl:for-each>
+                                        <!--###############################################-->
                                 </p>
+                                
+                                
                                 <xsl:for-each select="section">
                                         <xsl:apply-templates select="." mode="main">
                                                 <xsl:with-param name="level" select="$startLevel"/>
                                                 <xsl:with-param name="sectionName" select="position()"/>
                                         </xsl:apply-templates>
                                 </xsl:for-each>
+                                
+                                <!--###############################################-->
+                                
                                 <h2>
                                         <xsl:value-of select="$schemeSectionNumber"/>
                                         <xsl:value-of select="$space"/>
                                         <a id="s{$schemeSectionNumber}">
                                                 <xsl:value-of select="$schemeDefinitions"/>
                                         </a>
-                                </h2>
+                                </h2>                                
+                               
                                 <xsl:for-each select="scheme">
-                                        <xsl:sort select="@name"/>
+                                 <xsl:if test="schemeValues">
+                                        <!-- <xsl:sort select="@name"/> -->
                                         <xsl:apply-templates select="." mode="main">
                                                 <xsl:with-param name="sectionNumber" select="$schemeSectionNumber"/>
                                                 <xsl:with-param name="subSectionNumber" select="position()"/>
                                         </xsl:apply-templates>
+                                 </xsl:if>                                       
                                 </xsl:for-each>
+                                <!--###############################################-->
+                                <h2>
+                                        <xsl:value-of select="$extschemeSectionNumber"/>
+                                        <xsl:value-of select="$space"/>
+                                        <a id="s{$extschemeSectionNumber}">
+                                                <xsl:value-of select="$extschemeDefinitions"/>
+                                        </a>
+                                </h2>                                
+                                
+                                <xsl:for-each select="scheme">
+                                        <xsl:if test="count(schemeValues) &lt; 1">
+                                               <!-- <xsl:sort select="@name"/> -->
+                                                <xsl:apply-templates select="." mode="main">
+                                                        <xsl:with-param name="sectionNumber" select="$extschemeSectionNumber"/>
+                                                        <xsl:with-param name="subSectionNumber" select="position()"/>
+                                                </xsl:apply-templates>
+                                        </xsl:if>                                       
+                                </xsl:for-each>
+                                
+                                <!--###############################################-->
                                 <p>
                                         <a href="http://validator.w3.org/check/referer">
                                                 <img src="http://www.w3.org/Icons/valid-xhtml11"
@@ -115,25 +174,19 @@
                         
                         </a>
                 </h3>
-                <h4>Definition:</h4>
+                <h4>Scheme Definition:</h4>
                 <p>
                         <xsl:value-of select="schemeDefinition"/>
-                </p>
-                <h4>URI:</h4>
-                <p>
-                        <xsl:value-of select="@uri"/>
-                </p>
-                <xsl:if test="schemeValues">
-                <h4>Canonical URI:</h4>
-                <p>
-                        <xsl:value-of select="@canUri"/>
-                </p>
+                </p>               
                 <h4>Scheme Identification:</h4>
                 <ul>
-                        <li>Version: <xsl:value-of select="@version"/></li>  
-                        <li>Version URL: <a href="{@url}"><xsl:value-of select="@url"/></a></li>
-                </ul>
+                        <li><strong>URI:</strong>&#160;<xsl:value-of select="@uri"/></li>
+                <xsl:if test="schemeValues">
+                        <li><strong>Canonical URI:</strong>&#160;<xsl:value-of select="@canUri"/><br/></li>
+                        <li><strong>Version:</strong>&#160;<xsl:value-of select="@version"/></li>  
+                        <li><strong>Version URL:</strong>&#160;<a href="{@url}"><xsl:value-of select="@url"/></a></li>
                 </xsl:if>
+                </ul>
                 <xsl:if test="schemeDescription">
                         <xsl:apply-templates select="schemeDescription"/>
                 </xsl:if>
@@ -144,7 +197,9 @@
                                  <xsl:apply-templates select="."/>                                
                         </xsl:for-each>
                 </xsl:if>
+                <br/>
         </xsl:template>
+        
         <xsl:template match="alternateURI">
                 <h5>URI:</h5>
                 <p>
@@ -205,12 +260,12 @@
         </xsl:template>
         <xsl:template match="schemeDescription">
                 <h4>Description:</h4>
-                <xsl:apply-templates/>
+                <xsl:apply-templates/><br/>
         </xsl:template>
         <!--mode alternate gives the output for the description for each Alternate URI element-->
         <xsl:template match="schemeDescription" mode="alternate">
                 <h5>Description:</h5>
-                <xsl:apply-templates/>
+                <xsl:apply-templates/><br/>
         </xsl:template>
         <xsl:template match="scheme" mode="toc">
                 <xsl:param name="sectionNumber"/>
