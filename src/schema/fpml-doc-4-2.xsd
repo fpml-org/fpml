@@ -28,7 +28,7 @@
 				</xsd:element>
 				<xsd:element name="accountName" type="xsd:normalizedString" minOccurs="0">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The name by which the account is known by under the associated scheme.</xsd:documentation>
+						<xsd:documentation xml:lang="en">The name by which the account is known.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:sequence>
@@ -66,6 +66,59 @@
 			<xsd:extension base="IntradocumentReference"/>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="Allocation">
+		<xsd:sequence>
+			<xsd:element name="allocationTradeId" type="TradeIdentifier">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Unique ID for the allocation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:choice>
+				<xsd:element name="accountReference" type="AccountReference">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Reference to the subaccount definition in the Party list.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="partyReference" type="PartyReference">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Reference to the party definition.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:choice>
+				<xsd:element name="allocatedFraction" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The fractional allocation (0.45 = 45%) of the notional and "block" fees to this particular client subaccount.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="allocatedNotional" type="Money">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The notional allocation (amount and currency) to this particular client account.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="collateral" type="Collateral">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The sum that must be posted upfront to collateralize against counterparty credit risk.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="creditChargeAmount" type="Money" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Special credit fee assessed to certain institutions.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="approvals" type="Approvals" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A container for approval states in the workflow.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="Allocations">
+		<xsd:sequence>
+			<xsd:element name="allocation" type="Allocation" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="AllocationTradeIdentifier">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">This type is used to identify that a trade id is referring to a bock trade.</xsd:documentation>
@@ -82,6 +135,33 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="Approval">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A specific approval state in the workflow.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="type" type="xsd:normalizedString">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The type of approval (e.g. "Credit").</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="status" type="xsd:normalizedString">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The current state of approval (.e.g preapproved, pending approval, etc.)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="approver" type="xsd:normalizedString" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The full name or identifiying ID of the relevant approver.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="Approvals">
+		<xsd:sequence>
+			<xsd:element name="approval" type="Approval" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="BlockTradeIdentifier">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">This type is used to identify that a trade id is referring to a bock trade.</xsd:documentation>
@@ -92,6 +172,11 @@
 					<xsd:element name="allocationTradeId" type="PartyTradeIdentifier" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The trade id of the allocated trade. This is used by the block trade to reference the allocated trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="blockTradeId" type="PartyTradeIdentifier" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The trade id of the parent trade for N-level allocations. This element is only used to model N-level allocations in which the trade acts as block and allocated trade at the same time.This basically means the ability to allocate a block trade to multiple allocation trades, and then allocate these in turn to other allocation trades (and so on if desired).</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -223,18 +308,16 @@
 			<xsd:documentation xml:lang="en">A type defining party information.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:sequence maxOccurs="unbounded">
-				<xsd:element name="partyId" type="PartyId">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">A party identifier, e.g. a S.W.I.F.T. bank identifier code (BIC).</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="partyName" type="xsd:string" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation>The name of the party. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
+			<xsd:element name="partyId" type="PartyId" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A party identifier, e.g. a S.W.I.F.T. bank identifier code (BIC).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="partyName" type="xsd:normalizedString" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The name of the party. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="account" type="Account" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation>Accounts serviced by this party. These are not accounts where this party is beneficiary, but instead where they are provided and by this party to the beneficiary party.</xsd:documentation>
@@ -531,9 +614,14 @@
 					<xsd:documentation xml:lang="en">TBA</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="allocations" type="Allocations" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">"Short-form" representation of allocations in which the key block economics are stated once within the trade structure, and the allocation data is contained in this allocations structure.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="tradeSide" type="TradeSide" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation>The parties to the Trade are grouped into Trade Sides. Each Trade has at least two sides. Each side is a buyer or receiver of each leg or stream.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The parties to the Trade are grouped into Trade Sides. Each Trade has at least two sides. Each side is a buyer or receiver of each leg or stream.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
