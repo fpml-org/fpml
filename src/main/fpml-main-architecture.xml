@@ -200,8 +200,104 @@
                 </section>
                 <section name="The Party Component">
                         <paragraph>The party component holds information about a party in involved any of the trades or portfolios included in the document. The parties involved will be the principals to a trade and potentially additional third parties such as a broker. For this release, this component is restricted to party identification.</paragraph>
-                        <paragraph>It should be noted that an FpML document is not 'written' from the perspective of one particular party, i.e. it is symmetrical with respect to the principal parties. The particular role that a party plays in the trade, e.g. buyer, seller, stream payer/receiver, fee payer/receiver, is modeled via the use of references from the component where the role is identified to the party component.</paragraph>
-                        <diagram imageSource="images/main/Party.jpg"></diagram>
+                        <paragraph>It should be noted that an FpML document is not 'written' from the perspective of one particular party, i.e. it is symmetrical with respect to the principal parties. The particular role that a party plays in the trade, e.g. buyer, seller, stream payer/receiver, fee payer/receiver, is modeled via the use of references from the component where the role is identified (tradeSide structure) to the party component.</paragraph>
+                        <diagram imageSource="images/main/Party.jpg"/>
+                        <section name="Accounts">
+                                <paragraph>Within the party component includes information about accounts. A party can have multiple accounts.</paragraph>
+                                <diagram imageSource="images/main/account.jpg"/>
+                                <paragraph>This is a description of the elements:</paragraph>
+                                <bullets>
+                                        <bullet>accountId: An account identifier. For example an Account number.</bullet>
+                                        <bullet>accountName: The name by which the account is known.</bullet>
+                                        <bullet>accountBeneficiary: The beneficiary of the account.</bullet>
+                                </bullets>
+                                <paragraph>Example:</paragraph>
+                                <programlisting><![CDATA[
+                                        ...
+<account id="LDF_CUSTODY">
+        <accountId accountIdScheme="http://bony.com/custody"/>
+        <accountName>London Diverisified Fund Custody Account</accountName>
+        <accountBeneficiary href="LDF"/>
+</account>
+                                        ...
+                                        ]]></programlisting>
+                        </section>
+                </section>
+                <section name="Roles - the TradeSide Component">
+                        <paragraph>FpML introduced the definition of roles in version 4.2. The ability to specify principal/agent relationships (trading on behalf of) is a very important feature for using FpML, for example in the prime brokerage area.</paragraph>
+                        <diagram imageSource="images/main/tradeSide.jpg"/>
+                        <paragraph>This is the description of the different roles:</paragraph>
+                        <bullets>
+                                <bullet>orderer: The Party placing the order. This could be a fund manager acting on behalf of a client, or a hedge fund acting on it's own behalf. This is the role with the investment discretion.</bullet>
+                                <bullet>introducer: Party that can relay an order directly to the trading floor at a firm. This is potentially a different firm, but may be the same as that taking the order. In effect the introducer is the first dealer to take the order. The reason an introducing dealer may forward a trade is sometime because it doesn't have the capacity to execute effectively but does have the relationship with the Orderer. Introducing Party is an industry standard term. This is semantically equivalent to the FIX and ISO20022 Introducing Firm.</bullet>
+                                <bullet>executor: The Party executing or striking the trade. Executing Party is an industry standard term. This is semantically equivalent to the FIX and ISO20022 Executing Firm or Trader.</bullet>
+                                <bullet>confirmer: The party that undertakes the confirmation process for this Trade Side. The confirmer essentially manages the matching and affirmation of trades. This is often the creditor or is increasingly outsourced to service providers such as Swapswire.</bullet>
+                                <bullet>creditor: The party whose name appears on the contract as being responsible for credit of the trade. This is the party in the Trade Side the credit risk is against. For example if a hedge fund was to trade in the name of it's prime broker, then the prime broker would be the creditor.</bullet>
+                                <bullet>calculater: The calculater is the Party that calculates, negotiates, and agrees the values to be paid at each payment date.</bullet>
+                                <bullet>settler: The Settler is the party that makes the payments. Increasingly this is a service that can be externalized from the other roles. An example of a settlement service provide is SwapClear.</bullet>
+                                <bullet>beneficiary: The party that suffers the economic effect of the trade. This is usually referred to as the primary Principal in FIX and ISO20022 - which is slightly confusing in that there are potentially many Princiapal/Agency relationships. The beneficiary may be distinct from the creditor - an example is a Hedge Fund trading in the name of it's Prime Broker.</bullet>
+                                <bullet>accountant: The Accountants for the trade. There are potentially many accountants. This is known in FIX and ISO20022  for Collective Investment Vehicles as the Third Party Administrator (TPA), however all trades for all parties have at least one party accounting for the trade.</bullet>
+                        </bullets>
+                        <section name="Using tradeSide">
+                                <paragraph>In order to define specific roles, the payerPartyReference/receiverPartyReference will point to a tradeSide structure instead of pointing to a party:</paragraph>
+                                <programlisting><![CDATA[
+                                        ...
+<payerPartyReference href="CHASE_SIDE_1"/>
+<receiverPartyReference href="ABN_SIDE_1"/>
+                                        ...
+                                        ]]></programlisting>
+                                <paragraph>Each one of the tradeSide defines the set of roles for a specific side of the trade.</paragraph>
+                                <programlisting><![CDATA[
+                                        ...
+<tradeSide id="CHASE_SIDE_1">
+        <orderer>
+                <party href="CHASE_PARTY"/>
+        </orderer>
+        <creditor>
+                <party href="CHASE_PARTY"/>
+         </creditor>
+</tradeSide>
+                                        ...
+<tradeSide id="ABN_SIDE_1">
+        <orderer>
+                <party href="LDF"/>
+        </orderer>
+        <creditor>
+                <party href="ABN_PARTY"/>
+        </creditor>
+        <beneficiary>
+                <account href="LDF_CUSTODY"/>
+        </beneficiary>
+</tradeSide>
+                                        ...
+                                        ]]></programlisting>
+        <paragraph>Each role points to a party or to a specific account within a party.</paragraph>
+                                <programlisting><![CDATA[
+                                        ...
+<party id="CHASE_PARTY">
+        <partyId>CHASUS33</partyId>
+        <partyName>CHASE</partyName>
+</party>
+<party id="LDF">
+        <partyId>LDF</partyId>
+        <partyName>Londin Diversified Fund</partyName>
+</party> 
+<party id="ABN_PARTY">
+        <partyId>ABNANL2A</partyId>
+        <partyName>ABN Amro</partyName>
+</party>
+<party id="BONY">
+        <partyId>BankNY</partyId>
+        <partyName>Bank of New York</partyName>
+        <account id="LDF_CUSTODY">
+                <accountId accountIdScheme="http://bony.com/custody">12344455</accountId>
+                <accountName>London Diverisified Fund Custody Account</accountName>
+                <accountBeneficiary href="LDF"/>
+        </account>
+</party>
+                                        ...
+                                        ]]></programlisting>
+                        </section>
                 </section>
                 <section name="The Product Component">
                         <paragraph>The product component specifies the financial instrument being traded. This component captures the economic details of the trade. It is modeled as a substitution group; each asset class may create one or more product definitions. Some examples of products that different working groups have defined include:</paragraph>
