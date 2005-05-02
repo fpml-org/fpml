@@ -187,7 +187,7 @@
                 <xsl:if test="schemeValues">
                         <li><strong>Canonical URI:</strong>&#160;<xsl:value-of select="@canUri"/><br/></li>
                         <li><strong>Version:</strong>&#160;<xsl:value-of select="@version"/></li>  
-                        <li><strong>Version URL:</strong>&#160;<a href="{@url}"><xsl:value-of select="@url"/></a></li>
+                        <li><strong>Location URL:</strong>&#160;<a href="{@url}"><xsl:value-of select="@url"/></a></li>
                 </xsl:if>
                 </ul>
                 <xsl:if test="schemeDescription">
