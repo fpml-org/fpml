@@ -547,17 +547,18 @@
 
 <!-- these templates are used to describe a component and its contents -->
 
-
-<xsl:template mode="describeComponent" match="xsd:complexType|xsd:simpleType|xsd:complexContent|xsd:simpleContent|xsd:sequence">   <!-- ##### |xsd:sequence ##### -->
+<!-- #### remove |xsd:sequence if match below is used #### -->
+<xsl:template mode="describeComponent" match="xsd:complexType|xsd:simpleType|xsd:complexContent|xsd:simpleContent|xsd:sequence">   
 	<xsl:apply-templates select="*" mode="describeComponent"/>
 	<xsl:apply-templates select="*" mode="docAttributes"/>
 </xsl:template>
-<!-- ###############################################################################################	
+
+<!-- #### Match to xsd:sequence on top level (currently unused) ####	
 <xsl:template mode="describeComponent" match="xsd:sequence">
 	<xsl:apply-templates select="*" mode="describeSequence"/>
 	<xsl:apply-templates select="*" mode="docAttributes"/>
 </xsl:template>	
-############################################################################################### -->
+ -->
 <xsl:template mode="describeComponent" match="xsd:choice">
 	<xsl:call-template name="describeChoice"/>
 	<xsl:apply-templates select="*" mode="docAttributes"/> 
@@ -628,9 +629,9 @@
 	<xsl:apply-templates select="$group/*" mode="describeComponent"/>
 </xsl:template>
 
-<!-- ###############################################################################################
+<!-- #### Expanded description of a sequence to include cardinality and choice content (currently unused)
+	
 	<xsl:template name="describeSequence">
-		
 		<xsl:variable name="Smin">
 			<xsl:choose>
 				<xsl:when test="@minOccurs='0'">
@@ -697,7 +698,7 @@
 		</xsl:for-each>
 		<br/>
 	</xsl:template>	
-############################################################################################### -->
+ -->
 	
 <!-- Describe a choice -->
 <xsl:template name="describeChoice">

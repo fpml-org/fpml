@@ -49,7 +49,7 @@
                                                 </xsl:apply-templates>
                                         </xsl:for-each>                                        
                                         <xsl:text disable-output-escaping="yes"><![CDATA[&nbsp;&nbsp;&nbsp;&nbsp;]]></xsl:text>                                        
-                                        <!--###############################################-->
+                                        <!--#### Begin Table of Contents for FpML Schemes ####-->
                                         <b>
                                                 <xsl:value-of select="$schemeSectionNumber"/>
                                                 <xsl:text disable-output-escaping="yes"><![CDATA[&nbsp;]]></xsl:text>
@@ -69,7 +69,7 @@
                                                 <br/>
                                         </xsl:if>
                                         </xsl:for-each>
-                                        <!--###############################################-->
+                                        <!--#### Begin Table of Contents for External Schemes (Section FpML+1) ####-->
                                         <b>
                                                 <xsl:value-of select="$extschemeSectionNumber"/>
                                                 <xsl:text disable-output-escaping="yes"><![CDATA[&nbsp;]]></xsl:text>
@@ -90,8 +90,9 @@
                                                 <br/>
                                         </xsl:if>
                                         </xsl:for-each>
-                                        <!--###############################################-->
+                                        
                                 </p>
+                                <!--#### End of Table of Contents ####-->
                                 
                                 
                                 <xsl:for-each select="section">
@@ -101,7 +102,7 @@
                                         </xsl:apply-templates>
                                 </xsl:for-each>
                                 
-                                <!--###############################################-->
+                                <!--#### Create Header for FpML Schemes in Documentation ####-->
                                 
                                 <h2>
                                         <xsl:value-of select="$schemeSectionNumber"/>
@@ -120,7 +121,7 @@
                                         </xsl:apply-templates>
                                  </xsl:if>                                       
                                 </xsl:for-each>
-                                <!--###############################################-->
+                                <!--#### Create Header for External Schemes in Documentation (Maintain Subsection Number) ####-->
                                 <h2>
                                         <xsl:value-of select="$extschemeSectionNumber"/>
                                         <xsl:value-of select="$space"/>
@@ -139,7 +140,7 @@
                                         </xsl:if>                                       
                                 </xsl:for-each>
                                 
-                                <!--###############################################-->
+                                <!--#### End Headers ####-->
                                 <p>
                                         <a href="http://validator.w3.org/check/referer">
                                                 <img src="http://www.w3.org/Icons/valid-xhtml11"

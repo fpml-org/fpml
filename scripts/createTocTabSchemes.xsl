@@ -33,7 +33,8 @@
                         </xsl:apply-templates>
                         <br/>
                 </xsl:for-each>
-                <!-- ############################################################# -->
+                <!-- #### Create Table of Contents Array for FpML Schemes#### -->
+                
                 <![CDATA[tocTab[ir++] = new Array ("]]><xsl:value-of
                         select="$schemeSectionNumber"/><![CDATA[", "]]><xsl:value-of
                         select="$schemeDefinitions"/><![CDATA[", "]]><xsl:value-of
@@ -51,7 +52,8 @@
                         </xsl:if>
                 </xsl:for-each>
                 
-                <!-- ############################################################# -->
+                <!-- #### Create Table of Contents Array for External Schemes (add nCols) #### -->
+                
                 <![CDATA[tocTab[ir++] = new Array ("]]><xsl:value-of
                         select="$extschemeSectionNumber"/><![CDATA[", "]]><xsl:value-of
                         select="$extschemeDefinitions"/><![CDATA[", "]]><xsl:value-of
@@ -71,7 +73,8 @@
                 
                 <![CDATA[var nCols = 5;]]>
         
-                <!-- ############################################################# -->
+                <!-- #### End of JavaArray -- Begin nLevel Displays and Sections#### -->
+                
         </xsl:template>
         <!-- Table of contents for the frame-->
         <xsl:template match="section" mode="frame">
