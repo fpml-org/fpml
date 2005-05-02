@@ -169,9 +169,11 @@
                         <a id="s{$schemeSectionNumber}">
                                 <xsl:value-of select="@name"/>
                                 
+                               <!-- #### Display Version number in headers for FpML-Defined Schemes (currently unused) #### 
                                 <xsl:if test="schemeValues">
                                 <xsl:value-of select="@version"/>
-                                </xsl:if>                                
+                                </xsl:if>
+                                -->
                         
                         </a>
                 </h3>
