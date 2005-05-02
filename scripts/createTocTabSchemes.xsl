@@ -15,7 +15,8 @@
         <!-- The targetFile parameter gets its value from the do-left-menu.bat script. -->
             <xsl:variable name="schemeTitle"> FpML Schemes</xsl:variable>
        <xsl:param name="targetFile" select="'default value'"/>
-        <!-- ############################################################# -->
+        
+        <!-- #### Define FpML and External Schemes #### -->
         <xsl:variable name="schemeDefinitions">FpML SCHEME DEFINITIONS</xsl:variable>  
         <xsl:variable name="extschemeDefinitions">EXTERNAL SCHEME DEFINITIONS</xsl:variable>
         <xsl:output method="text" indent="no"/>
@@ -73,7 +74,7 @@
                 
                 <![CDATA[var nCols = 5;]]>
         
-                <!-- #### End of JavaArray -- Begin nLevel Displays and Sections#### -->
+                <!-- #### End of JavaArray and Begin nLevel Displays and Sections #### -->
                 
         </xsl:template>
         <!-- Table of contents for the frame-->

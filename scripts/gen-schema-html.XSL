@@ -575,6 +575,7 @@
 </xsl:template>
 
 <xsl:template mode="describeComponent" match="xsd:annotation|xsd:documentation">
+	<!-- <xsl:apply-templates select="*"/> -->
 </xsl:template>
 
 <xsl:template mode="describeComponent" match="xsd:enumeration">
@@ -630,75 +631,75 @@
 </xsl:template>
 
 <!-- #### Expanded description of a sequence to include cardinality and choice content (currently unused)
-	
-	<xsl:template name="describeSequence">
-		<xsl:variable name="Smin">
-			<xsl:choose>
-				<xsl:when test="@minOccurs='0'">
-					zero
-				</xsl:when>
-				<xsl:when test="@minOccurs='unbounded'">
-					any number of  
-				</xsl:when>
-				<xsl:otherwise>
-					one
-				</xsl:otherwise>
-			</xsl:choose>
-		</xsl:variable>
-		
-		<xsl:variable name="Smax">
-			<xsl:choose>
-				<xsl:when test="@maxOccurs='0'">
-					zero
-				</xsl:when>
-				<xsl:when test="@maxOccurs='unbounded'">
-					any number of
-				</xsl:when>
-				<xsl:otherwise>
-					one
-				</xsl:otherwise>
-			</xsl:choose>
-		</xsl:variable>
-		
-		<br></br>
+
+<xsl:template name="describeSequence">
+	<xsl:variable name="Smin">
 		<xsl:choose>
-			<xsl:when test="$Smin=$Smax">
-				<b>There can be one occurance of the following structure;</b>
+			<xsl:when test="@minOccurs='0'">
+				zero
+			</xsl:when>
+			<xsl:when test="@minOccurs='unbounded'">
+				any number of  
 			</xsl:when>
 			<xsl:otherwise>
-				<xsl:choose>
-					<xsl:when test="normalize-space($Smax) = 'one'">
-						<b>There can be <xsl:value-of select="normalize-space($Smin)"/>
-							then
-							<xsl:value-of select="normalize-space($Smax)"/>
-							occurance of the following structure;</b>
-					</xsl:when>
-					<xsl:otherwise>
-						<b>There can be <xsl:value-of select="normalize-space($Smin)"/>
-							then
-							<xsl:value-of select="normalize-space($Smax)"/>
-							occurrences of the following structure;</b>
-					</xsl:otherwise>
-				</xsl:choose>
+				one
 			</xsl:otherwise>
 		</xsl:choose>
+	</xsl:variable>
 	
-		<xsl:for-each select="./xsd:element">
+	<xsl:variable name="Smax">
+		<xsl:choose>
+			<xsl:when test="@maxOccurs='0'">
+				zero
+			</xsl:when>
+			<xsl:when test="@maxOccurs='unbounded'">
+				any number of
+			</xsl:when>
+			<xsl:otherwise>
+				one
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:variable>
+	
+	<br></br>
+	<xsl:choose>
+		<xsl:when test="$Smin=$Smax">
+			<b>There can be one occurance of the following structure;</b>
+		</xsl:when>
+		<xsl:otherwise>
 			<xsl:choose>
-				<xsl:when test="position()=1">
-					<b> Sequence of</b>
+				<xsl:when test="normalize-space($Smax) = 'one'">
+					<b>There can be <xsl:value-of select="normalize-space($Smin)"/>
+						then
+						<xsl:value-of select="normalize-space($Smax)"/>
+						occurance of the following structure;</b>
 				</xsl:when>
 				<xsl:otherwise>
-					<p><b>followed by</b></p>
+					<b>There can be <xsl:value-of select="normalize-space($Smin)"/>
+						then
+						<xsl:value-of select="normalize-space($Smax)"/>
+						occurrences of the following structure;</b>
 				</xsl:otherwise>
 			</xsl:choose>
-			<ul>
-				<xsl:apply-templates mode="describeComponent" select="."/>
-			</ul>
-		</xsl:for-each>
-		<br/>
-	</xsl:template>	
- -->
+		</xsl:otherwise>
+	</xsl:choose>
+
+	<xsl:for-each select="./xsd:element">
+		<xsl:choose>
+			<xsl:when test="position()=1">
+				<b> Sequence of</b>
+			</xsl:when>
+			<xsl:otherwise>
+				<p><b>followed by</b></p>
+			</xsl:otherwise>
+		</xsl:choose>
+		<ul>
+			<xsl:apply-templates mode="describeComponent" select="."/>
+		</ul>
+	</xsl:for-each>
+	<br/>
+</xsl:template>	
+-->
 	
 <!-- Describe a choice -->
 <xsl:template name="describeChoice">
