@@ -5,5 +5,9 @@ echo ==================================
 REM set up environment variables
 call env
 
-
 %SAXON% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="C:\Marc-Local\spec-dev\fpml42\fpml42\codelist"
+
+rem copy files (readme and schema) from codelist source to generated codelist directory
+
+copy src\codelist\*.xsd codelist\
+copy src\codelist\*.txt codelist\
