@@ -38,4 +38,8 @@ call do-schema-xml.bat
 rem Generate PDF for all sections
 call do-all-pdf.bat
 echo  --------------------------------------------------------------------
+rem Generate individual files for coding Schemes
+call do-scheme-files.bat
+echo  --------------------------------------------------------------------
+
 
