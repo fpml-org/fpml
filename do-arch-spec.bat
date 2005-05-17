@@ -1,6 +1,6 @@
 @echo off
 rem Author: Marc Gratacos, ISDA, 
-rem Created:  April, 2005
+rem Created:  May, 2005
 rem
 rem Generate HTML version of FpML Architecture Specification 
 rem
@@ -10,13 +10,13 @@ call env
 
 echo Generate HTML Architecture Spec frame
 echo -------------------------------------
-set FILE=%HTMLDIR%\fpml-arch-2-1-frame.html
+set FILE=%HTMLDIR%\wd-fpml-arch-2-1-2005-05-25-frame.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\arch\fpml-arch-2-1.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab01.js"
 
 rem Generate HTML version of arch spec
 echo -----------------------------------------
-set FILE=%HTMLDIR%\wd-fpml-arch-2-1-2005-04-20.html
+set FILE=%HTMLDIR%\wd-fpml-arch-2-1-2005-05-25.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\arch\fpml-arch-2-1.xml %SCRIPTDIR%\documentBase.xsl
 
@@ -26,7 +26,7 @@ echo Generate tocTab1 javascript file
 echo --------------------------------
 set FILE=%HTMLDIR%\tocTab01.js
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\arch\fpml-arch-2-1.xml %SCRIPTDIR%\createTocTab.xsl targetFile="wd-fpml-arch-2-1-2005-04-20.html"
+%SAXON% -o %FILE% %SOURCEDIR%\arch\fpml-arch-2-1.xml %SCRIPTDIR%\createTocTab.xsl targetFile="wd-fpml-arch-2-1-2005-05-25.html"
 
 echo =======================================
 
