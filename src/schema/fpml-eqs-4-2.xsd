@@ -24,15 +24,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="AssetSwapLeg">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The abstract base class for all types of Asset Swap Leg</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="PayerReceiver.model"/>
-		</xsd:sequence>
-		<xsd:attribute name="legIdentifier" type="xsd:ID"/>
-	</xsd:complexType>
 	<xsd:complexType name="EquityAmount">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Specifies, in relation to each Equity Payment Date, the amount to which the Equity Payment Date relates. Unless otherwise specified, this term has the meaning defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
@@ -52,7 +43,7 @@
 			<xsd:documentation xml:lang="en">A type describing the equity leg of the equity swap.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AssetSwapLeg">
+			<xsd:extension base="ReturnLeg">
 				<xsd:sequence>
 					<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate">
 						<xsd:annotation>
@@ -185,7 +176,7 @@
 							<xsd:documentation xml:lang="en">BuyerSeller.model has been included as an optional child of EquitySwapBase to support the situation where an implementor wishes to indicate who has manufactured the Swap through representing them as the Seller. It may be removed in future major revisions.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:group>
-					<xsd:element ref="assetSwapLeg" maxOccurs="unbounded"/>
+					<xsd:element ref="returnLeg" maxOccurs="unbounded"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -362,7 +353,7 @@
 			<xsd:documentation xml:lang="en">A type describing the fixed income leg of the equity swap.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AssetSwapLeg">
+			<xsd:extension base="ReturnLeg">
 				<xsd:sequence>
 					<xsd:element name="interestLegCalculationPeriodDates" type="InterestLegCalculationPeriodDates">
 						<xsd:annotation>
@@ -556,6 +547,15 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="ReturnLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The abstract base class for all types of Return Leg.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="PayerReceiver.model"/>
+		</xsd:sequence>
+		<xsd:attribute name="legIdentifier" type="xsd:ID"/>
+	</xsd:complexType>
 	<xsd:complexType name="StartingDate">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type specifying the date from which the early termination clause can be exercised.</xsd:documentation>
@@ -606,7 +606,7 @@
 			<xsd:documentation xml:lang="en">A type describing the variance leg of the equity swap.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AssetSwapLeg">
+			<xsd:extension base="ReturnLeg">
 				<xsd:sequence>
 					<xsd:element name="underlyer" type="Underlyer">
 						<xsd:annotation>
@@ -627,12 +627,7 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:element name="assetSwapLeg" type="AssetSwapLeg" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An placeholder for the actual Asset Swap Leg definition.</xsd:documentation>
-		</xsd:annotation>
-	</xsd:element>
-	<xsd:element name="equityLeg" type="EquityLeg" substitutionGroup="assetSwapLeg">
+	<xsd:element name="equityLeg" type="EquityLeg" substitutionGroup="returnLeg">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The equity amounts of the equity swap</xsd:documentation>
 		</xsd:annotation>
@@ -647,12 +642,17 @@
 			<xsd:documentation xml:lang="en">Specifies the structure of the equity swap transaction supplement</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="interestLeg" type="InterestLeg" substitutionGroup="assetSwapLeg">
+	<xsd:element name="interestLeg" type="InterestLeg" substitutionGroup="returnLeg">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The fixed income amounts of the equity swap</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="varianceLeg" type="VarianceLeg" substitutionGroup="assetSwapLeg">
+	<xsd:element name="returnLeg" type="ReturnLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An placeholder for the actual Return Leg definition.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="varianceLeg" type="VarianceLeg" substitutionGroup="returnLeg">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The variance leg of the equity swap</xsd:documentation>
 		</xsd:annotation>
