@@ -99,10 +99,80 @@
                         <paragraph>The working group considered including a separate product and extending the existing product. The group decided that many of the features of a relative swap could be very useful within the normal swap definition. Also, providing a separate product would add ambiguity in the standard allowing two ways to represent some products. As such is was decided to extend the existing InterestRateStream to include relative swap features.</paragraph>
                         <paragraph>To fully define any swap using relative dates then all places where a date is specified in the standard would need to be replaced by a relative date type. The group considered this but agreed that the initial proposal should limit the work to extending the calculation period dates to cover relative dates. This would cover the requirements of the Pricing and Valuation WG since it allows the definition of relatively simple swaps as relative. If a requirement arises to define more complex swaps (eg compounding with payment stubs) then the standard can be extended at that point.</paragraph>
                           <paragraph>
-                        <diagram imageSource="images/ird/intro_CalculationPeriodDates.jpg"></diagram>
+                        <diagram imageSource="images/ird/intro_CalculationPeriodDates.jpg"/>
                           </paragraph>
                         <paragraph>An optional stubPeriodType element was added to allow the definition of how any irregular period should be handled. This element can be present along with the explicit dates but if this is the case there is a rule that the dates generated using the stubPeriodType should be consistent with the dates present within calculationPeriodDates.</paragraph>
                 </section>
+        	<section name="Non-Deliverable Settlement Provision">
+        		<paragraph>The Interest Rate Stream component captures the necessary information to represent the non-deliverable terms of an interest rate swap.</paragraph>
+        		<paragraph>These non-deliverable terms specify the conditions under which the cashflows will be made in a different currency (the “settlement currency”) than the currency in which a given leg is denominated (the “reference currency”).</paragraph>
+        		<paragraph>The InterestRateStream type contains an optional nonDeliverableSettlement component.</paragraph>
+        		<paragraph>
+        			<diagram imageSource="images/ird/InterestRateStream_NDS.jpg"/>
+        		</paragraph>
+        		<paragraph>Five elements are required to characterize the non-deliverable settlement terms:</paragraph>
+        		<bullets>
+        			<bullet>The settlement currency; </bullet>
+        			<bullet>The reference currency;</bullet>
+        			<bullet>An indication/pointer to the reference currency of the swap as well as to the payments that need to be made in that specific currency;</bullet>
+        			<bullet>The determination of the date on which this FX rate will be specified (typically, in reference to the payment date); </bullet>
+        			<bullet>The specification of how this FX rate will be determined.</bullet>
+        		</bullets>
+        		<paragraph>Here is how each of these requirements is addressed through this structure:</paragraph>
+        		<bullets>
+        			<bullet>The settlement currency is specified through the settlementCurrency element;</bullet>
+        			<bullet>The reference currency is specified through the referenceCurrency element (this approach has been considered as more straightforward than specifying it through an href into the calculatedAmount node);</bullet>
+        			<bullet>The indication of the payments that will be made in that settlement currency is done through the datesRelativeToPaymentDates element, which provides the ability to point to multiple payment nodes in the document through the unbounded paymentDatesReference.  The example below illustrates how it works in the case of a swap leg that has resets as well as a principle exchange:</bullet>
+        		</bullets>
+        		<paragraph>The regular payments of the swap get assigned an Id:</paragraph>
+        		<programlisting><![CDATA[
+<paymentDates id="PaymentDatesID">
+	<calculationPeriodDatesReference href="E2000098N10184"/>
+	<paymentFrequency>
+		<periodMultiplier>6</periodMultiplier>
+		<period>M</period>
+	</paymentFrequency>
+	<firstPaymentDate>2005-06-16</firstPaymentDate>
+	<payRelativeTo>CalculationPeriodEndDate</payRelativeTo>
+	<paymentDatesAdjustments>
+		<businessDayConvention>MODFOLLOWING</businessDayConvention>
+		<businessCenters>
+			<businessCenter businessCenterScheme="http://www.fpml.org/spec/2004/business-center-2-0">USNY</businessCenter>
+			<businessCenter businessCenterScheme="http://www.fpml.org/spec/2004/business-center-2-0">GBLO</businessCenter>
+		</businessCenters>
+	</paymentDatesAdjustments>
+</paymentDates>
+        			]]></programlisting>
+        		<paragraph>The principle exchange(s) of the swap also gets assigned an Id:</paragraph>
+        		<programlisting><![CDATA[
+<cashflows>
+	<cashflowsMatchParameters>false</cashflowsMatchParameters>
+	<principalExchange id="PrincipleExchange1">
+		<unadjustedPrincipalExchangeDate>2007-12-16</unadjustedPrincipalExchangeDate>
+		<principalExchangeAmount>26415000000.00</principalExchangeAmount>
+	</principalExchange>
+</cashflows>
+        			]]></programlisting>
+        		<paragraph>The dateRelativeToPaymentDates refers to each of those payments that need to be settled in the settlement currency of the swap:</paragraph>
+        		<programlisting><![CDATA[
+<dateRelativeToPaymentDates>
+	<paymentDatesReference href="PaymentDatesID"/>
+	<paymentDatesReference href="PrincipleExchange1"/>
+</dateRelativeToPaymentDates>
+        			]]></programlisting>
+        		<bullets>
+        			<bullet>The determination of the date on which the FX rate will be specified is done through the FxFixingDate component, which uses the same structure than the RelativeDatOffset component, the only difference being that the relativeDateTo pointer is replaced by the dateRelativeToPaymentDates element, which has been described above.</bullet>
+        			<bullet>The specification of how the FX rate is determined is done through the Settlement Rate Option scheme. This scheme is specified as part of the ISDA 1998 FX and currency options definitions, and is effectively used in both the FX and Interest Rate markets to specify how a currency rate will be determined. Below is an example:</bullet>
+        		</bullets>
+        		<programlisting><![CDATA[
+<schemeValue name="CNY.SAEC/CNY01" schemeValueSource="FpML">
+	<paragraph>The Spot Rate for a Rate Calculation Date will be the Chinese Renminbi/U.S. Dollar official fixing rate, 
+        	expressed as the amount of Chinese Renminbi per one U.S. Dollar, for settlement in two Business Days reported by 
+        	The State Administration of Exchange Control of the People's Republic of China, Beijing, which appears on the Reuters 
+        	Screen SAEC Page opposite the symbol "CYN=" as of 4:00 p.m., Beijing time, on that Rate Calculation Date.</paragraph>
+</schemeValue>
+        			]]></programlisting>
+        	</section>
         </section>
         <section name="Forward Rate Agreement">
                 <paragraph>As noted above, the definition of a forward rate agreement trade is contained within a single component. A forward rate agreement is a simple and commoditized product. This means there is no variation in the product traded and it is not expected to become more complex in the future.</paragraph>
