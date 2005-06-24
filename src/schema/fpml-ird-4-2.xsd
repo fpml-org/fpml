@@ -440,6 +440,15 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
+	<xsd:complexType name="DateRelativeToPaymentDates">
+		<xsd:sequence>
+			<xsd:element name="paymentDatesReference" type="DateReference" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Provides the ability to point to multiple payment nodes in the document (paymentDates, pincipalExchange).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="Discounting">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining discounting information. The 2000 ISDA definitions, section 8.4. discounting (related to the calculation of a discounted fixed amount or floating amount) apply. This type must only be included if discounting applies.</xsd:documentation>
@@ -746,6 +755,28 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="FxFixingDate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the date on which the FX rate will be specified.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Offset">
+				<xsd:sequence>
+					<xsd:element name="businessDayConvention" type="BusinessDayConventionEnum">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The convention for adjusting a date if it would otherwise fall on a day that is not a business day.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="BusinessCentersOrReference.model" minOccurs="0"/>
+					<xsd:element name="dateRelativeToPaymentDates" type="DateRelativeToPaymentDates">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Refers to each of those payments that need to be settled in the settlement currency of the swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="FxLinkedNotionalAmount">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type to describe the cashflow representation for fx linked notionals.</xsd:documentation>
@@ -847,6 +878,11 @@
 					<xsd:documentation xml:lang="en">The cashflows representation of the swap stream.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="nonDeliverableSettlement" type="NonDeliverableSettlement" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The specification of the non-deliverable settlement provision.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
@@ -896,6 +932,33 @@
 			<xsd:element name="adjustedCashSettlementPaymentDate" type="xsd:date">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The date on which the cash settlement amount is paid. This date should already be adjusted for any applicable business dat convention.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="NonDeliverableSettlement">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the parameters used when the reference currency of the swapStream is non-deliverable.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="settlementCurrency" type="Currency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency that the stream settles in (to support swaps that settle in a currency different from the notional currency).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="referenceCurrency" type="Currency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency in which the swap stream is denominated in.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="fxFixingDate" type="FxFixingDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The date on which the FX rate will be specified.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementRateOption" type="SettlementRateOption">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The rate source for the conversion to the settlement currency.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -1178,6 +1241,16 @@
 			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID" use="required"/>
+	</xsd:complexType>
+	<xsd:complexType name="SettlementRateOption">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">This type defines a coding scheme which is specified as part of the ISDA 1998 FX and currency options definitions, and is effectively used in both the FX and Interest Rate markets to specify how a currency rate will be determined.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:normalizedString">
+				<xsd:attribute name="settlementRateOptionScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/settlement-rate-option-1-0"/>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="SettlementRateSource">
 		<xsd:annotation>
