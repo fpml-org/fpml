@@ -81,7 +81,7 @@
         <xsl:template match="license">
                 <xsl:apply-templates/>
                 <xsl:if test="@uri and @url">
-                        <p> A copy of this license is available at <a href="@url">
+                        <p> A copy of this license is available at <a href="{@url}">
                                         <xsl:value-of select="@uri"/>
                                 </a>
                         </p>
