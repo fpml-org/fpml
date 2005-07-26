@@ -49,6 +49,8 @@ FpML Schemes (reprsented in XML)
  dayCountFractionScheme
  matrixTypeScheme
  matrixTermScheme
+ floatingRateIndexScheme
+ scheduledDateTypeScheme
 
 
 External Schemes (represented in Specification, not in XML)
