@@ -106,10 +106,11 @@
         	<section name="Non-Deliverable Settlement Provision">
         		<paragraph>The Interest Rate Stream component captures the necessary information to represent the non-deliverable terms of an interest rate swap.</paragraph>
         		<paragraph>These non-deliverable terms specify the conditions under which the cashflows will be made in a different currency (the “settlement currency”) than the currency in which a given leg is denominated (the “reference currency”).</paragraph>
-        		<paragraph>The InterestRateStream type contains an optional nonDeliverableSettlement component.</paragraph>
+        		<paragraph>The InterestRateStream type contains an optional settlementProvision component.</paragraph>
         		<paragraph>
         			<diagram imageSource="images/ird/InterestRateStream_NDS.jpg"/>
         		</paragraph>
+        		<paragraph>This structure supports both "Euro trades" (where settlement currency needs to be specified) and the non-deliverable settlement provision.</paragraph>
         		<paragraph>Five elements are required to characterize the non-deliverable settlement terms:</paragraph>
         		<bullets>
         			<bullet>The settlement currency; </bullet>
@@ -122,7 +123,7 @@
         		<bullets>
         			<bullet>The settlement currency is specified through the settlementCurrency element;</bullet>
         			<bullet>The reference currency is specified through the referenceCurrency element (this approach has been considered as more straightforward than specifying it through an href into the calculatedAmount node);</bullet>
-        			<bullet>The indication of the payments that will be made in that settlement currency is done through the datesRelativeToPaymentDates element, which provides the ability to point to multiple payment nodes in the document through the unbounded paymentDatesReference.  The example below illustrates how it works in the case of a swap leg that has resets as well as a principle exchange:</bullet>
+        			<bullet>The indication of the payments that will be made in that settlement currency is done through the datesRelativeToPaymentDates element, which provides the ability to point to multiple payment nodes in the document through the unbounded paymentDatesReference.  The example below illustrates how it works in the case of a swap leg that has resets as well as a principal exchange:</bullet>
         		</bullets>
         		<paragraph>The regular payments of the swap get assigned an Id:</paragraph>
         		<programlisting><![CDATA[
@@ -137,41 +138,31 @@
 	<paymentDatesAdjustments>
 		<businessDayConvention>MODFOLLOWING</businessDayConvention>
 		<businessCenters>
-			<businessCenter businessCenterScheme="http://www.fpml.org/spec/2004/business-center-2-0">USNY</businessCenter>
-			<businessCenter businessCenterScheme="http://www.fpml.org/spec/2004/business-center-2-0">GBLO</businessCenter>
+			<businessCenter businessCenterScheme="http://www.fpml.org/coding-scheme/business-center-2-0">USNY</businessCenter>
+			<businessCenter businessCenterScheme="http://www.fpml.org/coding-scheme/business-center-2-0">GBLO</businessCenter>
 		</businessCenters>
 	</paymentDatesAdjustments>
 </paymentDates>
         			]]></programlisting>
-        		<paragraph>The principle exchange(s) of the swap also gets assigned an Id:</paragraph>
+        		<paragraph>The principalExchanges node of the swap also gets assigned an Id:</paragraph>
         		<programlisting><![CDATA[
-<cashflows>
-	<cashflowsMatchParameters>false</cashflowsMatchParameters>
-	<principalExchange id="PrincipleExchange1">
-		<unadjustedPrincipalExchangeDate>2007-12-16</unadjustedPrincipalExchangeDate>
-		<principalExchangeAmount>26415000000.00</principalExchangeAmount>
-	</principalExchange>
-</cashflows>
+<principalExchanges id="PrincipalExchanges">
+	<initialExchange>false</initialExchange>
+	<finalExchange>true</finalExchange>
+	<intermediateExchange>false</intermediateExchange>
+</principalExchanges>
         			]]></programlisting>
         		<paragraph>The dateRelativeToPaymentDates refers to each of those payments that need to be settled in the settlement currency of the swap:</paragraph>
         		<programlisting><![CDATA[
 <dateRelativeToPaymentDates>
 	<paymentDatesReference href="PaymentDatesID"/>
-	<paymentDatesReference href="PrincipleExchange1"/>
+	<paymentDatesReference href="PrincipalExchanges"/>
 </dateRelativeToPaymentDates>
         			]]></programlisting>
         		<bullets>
         			<bullet>The determination of the date on which the FX rate will be specified is done through the FxFixingDate component, which uses the same structure than the RelativeDatOffset component, the only difference being that the relativeDateTo pointer is replaced by the dateRelativeToPaymentDates element, which has been described above.</bullet>
-        			<bullet>The specification of how the FX rate is determined is done through the Settlement Rate Option scheme. This scheme is specified as part of the ISDA 1998 FX and currency options definitions, and is effectively used in both the FX and Interest Rate markets to specify how a currency rate will be determined. Below is an example:</bullet>
+        			<bullet>The specification of how the FX rate is determined is done through the Settlement Rate Option scheme. This scheme is specified as part of the ISDA 1998 FX and currency options definitions, and is effectively used in both the FX and Interest Rate markets to specify how a currency rate will be determined.</bullet>
         		</bullets>
-        		<programlisting><![CDATA[
-<schemeValue name="CNY.SAEC/CNY01" schemeValueSource="FpML">
-	<paragraph>The Spot Rate for a Rate Calculation Date will be the Chinese Renminbi/U.S. Dollar official fixing rate, 
-        	expressed as the amount of Chinese Renminbi per one U.S. Dollar, for settlement in two Business Days reported by 
-        	The State Administration of Exchange Control of the People's Republic of China, Beijing, which appears on the Reuters 
-        	Screen SAEC Page opposite the symbol "CYN=" as of 4:00 p.m., Beijing time, on that Rate Calculation Date.</paragraph>
-</schemeValue>
-        			]]></programlisting>
         	</section>
         </section>
         <section name="Forward Rate Agreement">
