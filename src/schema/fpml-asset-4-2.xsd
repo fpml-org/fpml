@@ -6,6 +6,7 @@
 -->
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2005/FpML-4-2" targetNamespace="http://www.fpml.org/2005/FpML-4-2" elementFormDefault="qualified" attributeFormDefault="unqualified">
 	<xsd:include schemaLocation="fpml-shared-4-2.xsd"/>
+	<xsd:include schemaLocation="fpml-valuation-base-4-2.xsd"/>
 	<xsd:complexType name="ActualPrice">
 		<xsd:sequence>
 			<xsd:element name="currency" type="Currency" minOccurs="0">
@@ -78,7 +79,12 @@
 				<xsd:annotation> 
 					<xsd:documentation xml:lang="en">Provides a link to the spread schedule used for this underlyer.</xsd:documentation>
 				</xsd:annotation> 
-			</xsd:element>	
+			</xsd:element>
+			<xsd:element name="couponPayment" type="PendingPayment" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The next upcoming coupon payment.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID" use="optional"/> 
 	</xsd:complexType>
@@ -181,6 +187,16 @@
 					<xsd:documentation xml:lang="en">The currency in which an amount is denominated.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="commissionPerTrade" type="xsd:decimal" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The total commission per trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="fxRate" type="FxRate" minOccurs="0"  maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">FX Rates that have been used to convert commissions to a single currency.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="ConstituentWeight">
@@ -265,6 +281,11 @@ step-up/down coupon or a zero-coupon.</xsd:documentation>
 			<xsd:element name="dividendPayoutConditions" type="xsd:string">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the dividend payout conditions that will be applied in the case where the actual ratio is not known, typically because of regulatory or legal uncertainties.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="dividendPayment" type="PendingPayment" minOccurs="0" maxOccurs="unbounded" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The next upcoming dividend payment or payments.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:choice>
@@ -458,6 +479,29 @@ step-up/down coupon or a zero-coupon.</xsd:documentation>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name = "PendingPayment" >
+		<xsd:annotation>
+			<xsd:documentation>A structure representing a pending dividend or coupon payment.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="paymentDate" type="xsd:date" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The date that the dividend or coupon is due.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="amount" type="Money" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of the dividend or coupon payment.  Value of dividends or coupon between ex and pay date.  Stock: if we are between ex-date and pay-date and the dividend is payable under the swap, then this should be the ex-div amount * # of securities.  Bond: regardless of where we are vis-a-vis resets: (coupon % * face of bonds on swap * (bond day count fraction using days last coupon pay date of the bond through today).  </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="accruedInterest" type="Money" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Accrued interest on the dividend or coupon payment.  When the TRS is structured to pay a dividend or coupon on reset after payable date, you may earn interest on these amounts.  This field indicates the interest accrued on dividend/coupon from pay date to statement date.  This will only apply to a handful of agreements where dividendss are held to the next reset AND you receive/pay interest on unpaid amounts.
+					</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="Price">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the strike price.</xsd:documentation>
@@ -498,6 +542,16 @@ step-up/down coupon or a zero-coupon.</xsd:documentation>
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:choice>
+			<xsd:element name="cleanNetPrice" type="xsd:decimal" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The net price excluding accrued interest.  The "Dirty Price" for bonds is put in the "netPrice" element, which includes accrued interest.  Thus netPrice - cleanNetPrice = accruedInterest.  The currency and price expression for this field are the same as those for the (dirty) netPrice.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="quotationCharacteristics" type="QuotationCharacteristics" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation>Allows information about how the price was quoted to be provided.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="RateIndex">
@@ -607,6 +661,11 @@ step-up/down coupon or a zero-coupon.</xsd:documentation>
 			<xsd:element name="dividendPayout" type="DividendPayout" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the dividend payout ratio associated with an equity underlyer. A basket swap can have different payout ratios across the various underlying constituents. In certain cases the actual ratio is not known on trade inception, and only general conditions are then specified.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="couponPayment" type="PendingPayment" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The next upcoming coupon payment.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
