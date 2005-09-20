@@ -5,4 +5,4 @@ echo ==================================
 REM set up environment variables
 call env
 
-%SAXON% %SOURCEDIR%\commodityReferencePrice.xml %SCRIPTDIR%\doc2scheme.xsl pwd="C:\Marc-Local\spec-dev\fpml42\fpml42\commodityScheme"
+%SAXON% %SOURCEDIR%\commodities\commodityReferencePrice.xml %SCRIPTDIR%\doc2scheme.xsl pwd="C:\Marc-Local\spec-dev\fpml42\fpml42\commodityScheme"
