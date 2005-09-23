@@ -40,7 +40,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="EquityLeg">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type describing the equity leg of the equity swap.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type describing the equity leg of a return type swap.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="ReturnLeg">
@@ -57,17 +57,17 @@
 					</xsd:element>
 					<xsd:element name="underlyer" type="Underlyer">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the underlying component of the equity swap, which can be either one or many and consists in either equity, index or convertible bond component, or a combination of these.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Specifies the underlying component of the return type swap, which can be either one or many and consists in either equity, index or convertible bond component, or a combination of these.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="valuation" type="EquitySwapValuation">
+					<xsd:element name="valuation" type="EquityLegValuation">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the terms of the initial price of the equity swap and of the subsequent valuations of the equity underlyer.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Specifies the terms of the initial price of the return type swap and of the subsequent valuations of the equity underlyer.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="notional" type="EquitySwapNotional">
+					<xsd:element name="notional" type="ReturnSwapNotional">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the notional of the equity swap. When used in the equity leg, the definition will typically combine the actual amount (using the notional component defined by the FpML industry group) and the determination method. When used in the interest leg, the definition will typically point to the definition of the equity leg.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Specifies the notional of a return type swap. When used in the equity leg, the definition will typically combine the actual amount (using the notional component defined by the FpML industry group) and the determination method. When used in the interest leg, the definition will typically point to the definition of the equity leg.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="equityAmount" type="EquityAmount">
@@ -113,112 +113,12 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
-	<xsd:complexType name="EquitySwap">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type descripting the equity swaps.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="EquitySwapBase">
-				<xsd:sequence>
-					<xsd:element name="principalExchangeFeatures" type="PrincipalExchangeFeatures" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the principal exchange features of the equity swap.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="additionalPayment" type="EquitySwapAdditionalPayment" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies additional payment(s) between the principal parties to the trade. This component extends some of the features of the additionalPayment component developed by the FpML industry group. Appropriate discussions will determine whether it would be appropriate to extend the shared component in order to meet the further requirements of equity swaps.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="earlyTermination" type="EquitySwapEarlyTerminationType" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies, for one or for both the parties to the trade, the date from which it can early terminate it.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="extraordinaryEvents" type="ExtraordinaryEvents" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Where the underlying is shares, specifies events affecting the issuer of those shares that may require the terms of the transaction to be adjusted.</xsd:documentation>
-							<xsd:documentation xml:lang="de">Ist der Basiswert eine Aktie, werden hiermit Ereignisse angegeben, die den Emittenten der Aktie betreffen und die eine Anpassung der Transaktionsbedingungen erfordern kÃƒÂ¶nnen.</xsd:documentation>							
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="EquitySwapAdditionalPayment">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type describing the additional payment(s) between the principal parties to the trade. This component extends some of the features of the additionalPayment component previously developed in FpML. Appropriate discussions will determine whether it would be appropriate to extend the shared component in order to meet the further requirements of equity swaps.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="PayerReceiver.model"/>
-			<xsd:element name="additionalPaymentAmount" type="AdditionalPaymentAmount">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the amount of the fee along with, when applicable, the formula that supports its determination.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="additionalPaymentDate" type="AdjustableOrRelativeDate">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the value date of the fee payment/receipt.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="paymentType" type="PaymentType" minOccurs="0"/>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="EquitySwapBase">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type describing the components that are common for short and long form equity swaps representations.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Product">
-				<xsd:sequence>
-					<xsd:group ref="BuyerSeller.model" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">BuyerSeller.model has been included as an optional child of EquitySwapBase to support the situation where an implementor wishes to indicate who has manufactured the Swap through representing them as the Seller. It may be removed in future major revisions.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:group>
-					<xsd:element ref="returnLeg" maxOccurs="unbounded"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="EquitySwapEarlyTerminationType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type describing the date from which each of the party may be allowed to terminate the trade.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="partyReference" type="Reference"/>
-			<xsd:element name="startingDate" type="StartingDate">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the date from which the early termination clause can be exercised.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="EquitySwapNotional">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Specifies the notional of the equity swap. When used in the equity leg, the definition will typically combine the actual amount (using the notional component defined by the FpML industry group) and the determination method. When used in the interest leg, the definition will typically point to the definition of the equity leg.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="determinationMethod" type="xsd:string">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the method according to which an amount or a date is determined.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="notionalAmount" type="Money">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The notional amount.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="amountRelativeTo" type="Reference"/>
-		</xsd:choice>
-		<xsd:attribute name="id" type="xsd:ID"/>
-	</xsd:complexType>
 	<xsd:complexType name="EquitySwapTransactionSupplement">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type for defining Equity Swap Transaction Supplement</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="EquitySwapBase">
+			<xsd:extension base="ReturnSwapBase">
 				<xsd:sequence>
 					<xsd:element name="mutualEarlyTermination" type="xsd:boolean" minOccurs="0">
 						<xsd:annotation>
@@ -229,12 +129,12 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="EquitySwapValuation">
+	<xsd:complexType name="EquityLegValuation">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the initial and final valuation of the equity underlyer.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="initialPrice" type="EquitySwapValuationPrice">
+			<xsd:element name="initialPrice" type="EquityLegValuationPrice">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the initial reference price of the equity underlyer. This price can be expressed either as an actual amount/currency, as a determination method, or by reference to another value specified in the swap document.</xsd:documentation>
 				</xsd:annotation>
@@ -244,12 +144,12 @@
 					<xsd:documentation xml:lang="en">The term "Equity Notional Reset" is assumed to have the meaning as defined in the ISDA 2002 Equity Derivatives Definitions. The reference to the ISDA definition is either "Applicable" or 'Inapplicable".</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="valuationPriceInterim" type="EquitySwapValuationPrice" minOccurs="0">
+			<xsd:element name="valuationPriceInterim" type="EquityLegValuationPrice" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the interim valuation price of the equity underlyer. This price can be expressed either as an actual amount/currency, as a determination method, or by reference to another value specified in the swap document.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="valuationPriceFinal" type="EquitySwapValuationPrice">
+			<xsd:element name="valuationPriceFinal" type="EquityLegValuationPrice">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the final valuation price of the equity underlyer. This price can be expressed either as an actual amount/currency, as a determination method, or by reference to another value specified in the swap document.</xsd:documentation>
 				</xsd:annotation>
@@ -261,7 +161,7 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="EquitySwapValuationPrice">
+	<xsd:complexType name="EquityLegValuationPrice">
 		<xsd:complexContent>
 			<xsd:extension base="Price">
 				<xsd:sequence>
@@ -360,9 +260,9 @@
 							<xsd:documentation xml:lang="en">Component that holds the various dates used to specify the interest leg of the equity swap. It is used to define the InterestPeriodDates identifyer.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="notional" type="EquitySwapNotional">
+					<xsd:element name="notional" type="ReturnSwapNotional">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the notional of the equity swap. When used in the equity leg, the definition will typically combine the actual amount (using the notional component defined by the FpML industry group) and the determination method. When used in the interest leg, the definition will typically point to the definition of the equity leg.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Specifies the notional of a return type swap. When used in the equity leg, the definition will typically combine the actual amount (using the notional component defined by the FpML industry group) and the determination method. When used in the interest leg, the definition will typically point to the definition of the equity leg.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="interestAmount" type="LegAmount">
@@ -561,6 +461,106 @@
 		</xsd:sequence>
 		<xsd:attribute name="legIdentifier" type="xsd:ID"/>
 	</xsd:complexType>
+	<xsd:complexType name="ReturnSwap">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing return swaps including equity swaps (long form), total return swaps, and variance swaps.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ReturnSwapBase">
+				<xsd:sequence>
+					<xsd:element name="principalExchangeFeatures" type="PrincipalExchangeFeatures" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the principal exchange features of the equity swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="additionalPayment" type="ReturnSwapAdditionalPayment" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies additional payment(s) between the principal parties to the trade. This component extends some of the features of the additionalPayment component developed by the FpML industry group. Appropriate discussions will determine whether it would be appropriate to extend the shared component in order to meet the further requirements of equity swaps.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="earlyTermination" type="ReturnSwapEarlyTerminationType" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies, for one or for both the parties to the trade, the date from which it can early terminate it.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="extraordinaryEvents" type="ExtraordinaryEvents" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Where the underlying is shares, specifies events affecting the issuer of those shares that may require the terms of the transaction to be adjusted.</xsd:documentation>
+							<xsd:documentation xml:lang="de">Ist der Basiswert eine Aktie, werden hiermit Ereignisse angegeben, die den Emittenten der Aktie betreffen und die eine Anpassung der Transaktionsbedingungen erfordern kÃƒÂ¶nnen.</xsd:documentation>							
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ReturnSwapAdditionalPayment">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing the additional payment(s) between the principal parties to the trade. This component extends some of the features of the additionalPayment component previously developed in FpML. Appropriate discussions will determine whether it would be appropriate to extend the shared component in order to meet the further requirements of equity swaps.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="PayerReceiver.model"/>
+			<xsd:element name="additionalPaymentAmount" type="AdditionalPaymentAmount">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the amount of the fee along with, when applicable, the formula that supports its determination.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="additionalPaymentDate" type="AdjustableOrRelativeDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the value date of the fee payment/receipt.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="paymentType" type="PaymentType" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ReturnSwapBase">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing the components that are common for return type swaps, including short and long form equity swaps representations.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Product">
+				<xsd:sequence>
+					<xsd:group ref="BuyerSeller.model" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">BuyerSeller.model has been included as an optional child of ReturnSwapBase to support the situation where an implementor wishes to indicate who has manufactured the Swap through representing them as the Seller. It may be removed in future major revisions.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:element ref="returnLeg" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ReturnSwapEarlyTerminationType">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing the date from which each of the party may be allowed to terminate the trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="partyReference" type="Reference"/>
+			<xsd:element name="startingDate" type="StartingDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the date from which the early termination clause can be exercised.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ReturnSwapNotional">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Specifies the notional of return type swap. When used in the equity leg, the definition will typically combine the actual amount (using the notional component defined by the FpML industry group) and the determination method. When used in the interest leg, the definition will typically point to the definition of the equity leg.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="determinationMethod" type="xsd:string">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the method according to which an amount or a date is determined.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="notionalAmount" type="Money">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The notional amount.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="amountRelativeTo" type="Reference"/>
+		</xsd:choice>
+		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
 	<xsd:complexType name="StartingDate">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type specifying the date from which the early termination clause can be exercised.</xsd:documentation>
@@ -641,9 +641,10 @@
 			<xsd:documentation xml:lang="en">The equity amounts of the equity swap</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="equitySwap" type="EquitySwap" substitutionGroup="product">
+	<!-- ## equitySwap element has been deprecated. It will be removed in the next FpML major version ## -->
+	<xsd:element name="equitySwap" type="ReturnSwap" substitutionGroup="product">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Specifies the structure of the equity swap.</xsd:documentation>
+			<xsd:documentation xml:lang="en">This element has been DEPRECATED - please use returnSwap element to represent long form equity swaps, total return swaps, and variance swaps.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="equitySwapTransactionSupplement" type="EquitySwapTransactionSupplement" substitutionGroup="product">
@@ -659,6 +660,11 @@
 	<xsd:element name="returnLeg" type="ReturnLeg" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An placeholder for the actual Return Leg definition.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="returnSwap" type="ReturnSwap" substitutionGroup="product">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Specifies the structure of a return type swap. It can represent equity swaps, total return swaps, variance swaps.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="varianceLeg" type="VarianceLeg" substitutionGroup="returnLeg">
