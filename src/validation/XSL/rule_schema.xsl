@@ -1,14 +1,19 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE version [
+
+<!-- version definitions (in XML entities) -->
+<!ENTITY % fpml.version.entities SYSTEM "../../fpml-version-entities.ent">
+%fpml.version.entities;
+
+]>
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 
-	<xsl:variable name="sharedSchema" select="document('../../schema/fpml-shared-4-1.xsd')/xsd:schema"/>
-	<xsl:variable name="irdSchema" select="document('../../schema/fpml-ird-4-1.xsd')/xsd:schema"/>
-	<xsl:variable name="eqdSchema" select="document('../../schema/fpml-eqd-4-1.xsd')/xsd:schema"/>
-	<xsl:variable name="eqsSchema" select="document('../../schema/fpml-eqs-4-1.xsd')/xsd:schema"/>
-	<xsl:variable name="cdSchema" select="document('../../schema/fpml-cd-4-1.xsd')/xsd:schema"/>
-	<xsl:variable name="fxSchema" select="document('../../schema/fpml-fx-4-1.xsd')/xsd:schema"/>
-
-
+	<xsl:variable name="sharedSchema" select="document('../../schema/fpml-shared-&fpml.version.file.number;.xsd')/xsd:schema"/>
+	<xsl:variable name="irdSchema" select="document('../../schema/fpml-ird-&fpml.version.file.number;.xsd')/xsd:schema"/>
+	<xsl:variable name="eqdSchema" select="document('../../schema/fpml-eqd-&fpml.version.file.number;.xsd')/xsd:schema"/>
+	<xsl:variable name="eqsSchema" select="document('../../schema/fpml-eqs-&fpml.version.file.number;.xsd')/xsd:schema"/>
+	<xsl:variable name="cdSchema" select="document('../../schema/fpml-cd-&fpml.version.file.number;.xsd')/xsd:schema"/>
+	<xsl:variable name="fxSchema" select="document('../../schema/fpml-fx-&fpml.version.file.number;.xsd')/xsd:schema"/>	
 	
 	<!-- List all elements that instantiate a data type, even if they implement a descendant data type -->
 
