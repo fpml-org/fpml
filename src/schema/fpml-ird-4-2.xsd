@@ -7,6 +7,8 @@
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2005/FpML-4-2" targetNamespace="http://www.fpml.org/2005/FpML-4-2" elementFormDefault="qualified" attributeFormDefault="unqualified">
 	<xsd:include schemaLocation="fpml-shared-4-2.xsd"/>
 	<xsd:include schemaLocation="fpml-asset-4-2.xsd"/>
+	<xsd:include schemaLocation="fpml-mktenv-4-2.xsd"/>
+	<xsd:include schemaLocation="fpml-return-swaps-4-2.xsd"/>
 	<xsd:complexType name="BondReference">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A reference to a bond.</xsd:documentation>
@@ -68,9 +70,9 @@
 						<xsd:documentation xml:lang="en">The fixed rate or fixed rate schedule expressed as explicit fixed rates and dates. In the case of a schedule, the step dates may be subject to adjustment in accordance with any adjustments specified in calculationPeriodDatesAdjustments.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="floatingRateCalculation" type="FloatingRateCalculation">
+				<xsd:element ref="rateCalculation">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The floating rate calculation definitions</xsd:documentation>
+						<xsd:documentation xml:lang="en">This element is the head of a substitution group. It is substituted by the floatingRateCalculation element for standard Floating Rate legs, or the inflationRateCalculation element for inflation swaps.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
@@ -840,6 +842,42 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="InflationRateCalculation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the components specifiying an Inflation Rate Calculation</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FloatingRateCalculation">
+				<xsd:sequence>
+					<xsd:element name="inflationLag" type="Offset">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">an offsetting period from the payment date which determines the reference period for which the inflation index is onserved.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="indexSource" type="RateSourcePage">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The reference source such as Reuters or Bloomberg.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="mainPublication" type="MainPublication" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The current main publication source such as relevant web site or a government body.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="interpolationMethod" type="InterpolationMethod">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The method used when calculating the Inflation Index Level from multiple points - the most common is Linear.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="initialIndexLevel" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">initial known index level for the first calculation period.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="InterestRateStream">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the components specifiying an interest rate stream, including both a parametric and cashflow representation for the stream of payments.</xsd:documentation>
@@ -886,8 +924,23 @@
 					<xsd:documentation xml:lang="en">A provision that allows the specification of settlement terms, occuring when the settlement currency is different to the notional currency of the trade.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="irdFormula" type="Math" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An interest rate derivative formula.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<xsd:complexType name="MainPublication">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type to define the main publication source.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:normalizedString">
+				<xsd:attribute name="mainPublicationScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/main-publication"/>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="MandatoryEarlyTermination">
 		<xsd:annotation>
@@ -1487,9 +1540,24 @@
 			<xsd:documentation xml:lang="en">A cap, floor or cap floor structures product definition.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<xsd:element name="floatingRateCalculation" type="FloatingRateCalculation" substitutionGroup="rateCalculation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A floating rate calculation definition.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
 	<xsd:element name="fra" type="Fra" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A forward rate agreement product definition.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="inflationRateCalculation" type="InflationRateCalculation" substitutionGroup="rateCalculation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An inflation rate calculation definition.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="rateCalculation" type="FloatingRateCalculation" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The base element for the floating rate calculation definitions.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="swap" type="Swap" substitutionGroup="product">
