@@ -120,7 +120,7 @@
 
 	<!-- Copyright -->
 	<p><br/>
-		Copyright (c) 1999 - 2004 by INTERNATIONAL SWAPS AND DERIVATIVES ASSOCIATION, INC.<br/>
+		Copyright (c) 1999 - 2005 by INTERNATIONAL SWAPS AND DERIVATIVES ASSOCIATION, INC.<br/>
 		Financial Products Markup Language is subject to the FpML public license<br/>
 		A copy of this license is available at
 		<a href="http://www.fpml.org/documents/license">http://www.fpml.org/documents/license</a>
