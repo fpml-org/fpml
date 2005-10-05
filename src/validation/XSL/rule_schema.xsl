@@ -11,7 +11,7 @@
 	<xsl:variable name="sharedSchema" select="document('../../schema/fpml-shared-&fpml.version.file.number;.xsd')/xsd:schema"/>
 	<xsl:variable name="irdSchema" select="document('../../schema/fpml-ird-&fpml.version.file.number;.xsd')/xsd:schema"/>
 	<xsl:variable name="eqdSchema" select="document('../../schema/fpml-eqd-&fpml.version.file.number;.xsd')/xsd:schema"/>
-	<xsl:variable name="eqsSchema" select="document('../../schema/fpml-eqs-&fpml.version.file.number;.xsd')/xsd:schema"/>
+	<xsl:variable name="eqsSchema" select="document('../../schema/fpml-return-swaps-&fpml.version.file.number;.xsd')/xsd:schema"/>
 	<xsl:variable name="cdSchema" select="document('../../schema/fpml-cd-&fpml.version.file.number;.xsd')/xsd:schema"/>
 	<xsl:variable name="fxSchema" select="document('../../schema/fpml-fx-&fpml.version.file.number;.xsd')/xsd:schema"/>	
 	
