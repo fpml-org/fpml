@@ -10,12 +10,18 @@ rem copy xml files to target locations
 call copyxml
 
 rem check each directory
-call check-dir eqd
-call check-dir eqs
-call check-dir ird
-call check-dir fx
-call check-dir cd
-call check-dir msg
-call check-dir eqf
-call check-dir pr
-call check-dir eqvs
+call check-dir equity-options
+call check-dir equity-swaps
+call check-dir interest-rate-derivatives
+call check-dir fx-derivatives
+call check-dir credit-derivatives
+call check-dir messaging
+call check-dir messaging\amendments
+call check-dir messaging\allocations
+call check-dir messaging\increases
+call check-dir messaging\confirmations
+call check-dir messaging\terminations
+call check-dir equity-forwards
+call check-dir valuation
+call check-dir variance-swaps
+call check-dir inflation-swaps

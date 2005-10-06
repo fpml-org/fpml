@@ -17,40 +17,42 @@ The "codelist.zip" file contains the following coding Scheme XML files:
 
 FpML Schemes (reprsented in XML)
 ================================
- assetMeasureScheme
- brokerConfirmationTypeScheme
- businessCenterScheme
- clearanceSystemScheme 
- compoundingFrequencyScheme
- contractualDefinitionsScheme
- contractualSupplementScheme
- cutNameScheme
- governingLawScheme
- informationProviderScheme
- routingIdCodeScheme
- settlementMethodScheme
- marketDisruptionScheme
- masterAgreementTypeScheme
- masterConfirmationTypeScheme
- restructuringScheme
- settlementPriceSourceScheme
- pricingInputTypeScheme
- interpolationMethodScheme
- creditSeniorityScheme
- creditSeniorityTradingScheme
- priceQuoteUnitsScheme
- quoteTimingScheme
- perturbationTypeScheme
- derivativeCalculationMethodScheme
- queryParameterOperatorScheme
- valuationSetDetailScheme
- couponTypeScheme
- indexAnnexSourceScheme
- dayCountFractionScheme
- matrixTypeScheme
- matrixTermScheme
- floatingRateIndexScheme
- scheduledDateTypeScheme
+ asset-measure-2-0.xml
+ broker-confirmation-type-2-0.xml
+ business-center-3-0.xml
+ cdx-index-annex-source-1-0.xml
+ clearance-system-1-0.xml
+ compounding-frequency-1-0.xml
+ contractual-definitions-3-0.xml
+ contractual-supplement-3-0.xml
+ coupon-type-1-0.xml
+ credit-matrix-transaction-type-1-0.xml
+ credit-seniority-1-0.xml
+ credit-seniority-trading-1-0.xml
+ cut-name-1-0.xml
+ day-count-fraction-1-0.xml
+ derivative-calculation-method-1-0.xml
+ floating-rate-index-1-0.xml
+ governing-law-1-0.xml
+ information-provider-2-0.xml
+ interpolation-method-1-0.xml
+ marketDisruptionScheme.xml
+ master-agreement-type-1-0.xml
+ master-confirmation-type-4-0.xml
+ matrix-type-1-0.xml
+ perturbation-type-1-0.xml
+ price-quote-units-1-0.xml
+ pricing-input-type-1-0.xml
+ query-parameter-operator-1-0.xml
+ quote-timing-1-0.xml
+ restructuring-1-0.xml
+ scheduled-date-type-1-0.xml
+ set-of-schemes-1-0.xml
+ settlement-method-1-0.xml
+ settlement-price-source-1-0.xml
+ settlement-rate-option.xml
+ valuation-set-detail-1-0.xml
+ CodeList.xsd
 
 
 External Schemes (represented in Specification, not in XML)

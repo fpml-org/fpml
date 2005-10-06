@@ -27,9 +27,9 @@ if NOT "%JAVA_HOME%" == "" GOTO gotjavahome
 rem In the following, set JAVA_HOME to the home directory of your java installation
 rem (be sure not to put a trailing space on the java home variable value!)
 rem set JAVA_HOME=\JRE\1.3.1_07
-set JAVA_HOME=\j2sdk1_4_1_01\jre
+set JAVA_HOME="C:\Sun\AppServer\jdk"
 :gotjavahome
-set JAVAEXE= "%JAVA_HOME%\bin\java"
+set JAVAEXE="%JAVA_HOME%\bin\java"
 set JAVA_VER=1.4
 
 :xerces

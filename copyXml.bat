@@ -13,15 +13,22 @@ md %TARGET%
 
 rem copy examples from source to xml directory
 
-xcopy /i /q /y  src\cd\examples %TARGET%\cd
-xcopy /i /q /y  src\ird\examples %TARGET%\ird
-xcopy /i /q /y  src\fx\examples %TARGET%\fx
-xcopy /i /q /y  src\eqd\examples %TARGET%\eqd
-xcopy /i /q /y  src\eqs\examples %TARGET%\eqs
-xcopy /i /q /y  src\eqf\examples %TARGET%\eqf
-xcopy /i /q /y  src\eqvs\examples %TARGET%\eqvs
-xcopy /i /q /y  src\msg\examples %TARGET%\msg
-xcopy /i /q /y  src\pr\examples %TARGET%\pr
+xcopy /i /q /y  src\credit-derivatives\examples %TARGET%\credit-derivatives
+xcopy /i /q /y  src\interest-rate-derivatives\examples %TARGET%\interest-rate-derivatives
+xcopy /i /q /y  src\inflation-swaps\examples %TARGET%\inflation-swaps
+xcopy /i /q /y  src\fx-derivatives\examples %TARGET%\fx-derivatives
+xcopy /i /q /y  src\equity-options\examples %TARGET%\equity-options
+xcopy /i /q /y  src\equity-swaps\examples %TARGET%\equity-swaps
+xcopy /i /q /y  src\equity-forwards\examples %TARGET%\equity-forwards
+xcopy /i /q /y  src\variance-swaps\examples %TARGET%\variance-swaps
+xcopy /i /q /y  src\messaging\examples %TARGET%\messaging\
+xcopy /i /q /y  src\messaging\examples\allocations %TARGET%\messaging\allocations
+xcopy /i /q /y  src\messaging\examples\amendments %TARGET%\messaging\amendments
+xcopy /i /q /y  src\messaging\examples\party-roles %TARGET%\messaging\confirmations
+xcopy /i /q /y  src\messaging\examples\increases %TARGET%\messaging\increases
+xcopy /i /q /y  src\messaging\examples\terminations %TARGET%\messaging\terminations
+xcopy /i /q /y  src\messaging\examples\party-roles %TARGET%\messaging\party-roles
+xcopy /i /q /y  src\valuation\examples %TARGET%\valuation
 echo next two sections don't have examples, ignore messages
 xcopy /i /q /y  src\main\examples %TARGET%\main
 xcopy /i /q /y  src\arch\examples %TARGET%\arch

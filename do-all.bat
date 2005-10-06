@@ -41,5 +41,8 @@ echo  --------------------------------------------------------------------
 rem Generate individual files for coding Schemes
 call do-scheme-files.bat
 echo  --------------------------------------------------------------------
+rem Generate individual HTML files for validation rules
+call do-validation-rules.bat
+echo  --------------------------------------------------------------------
 
 

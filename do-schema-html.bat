@@ -46,7 +46,7 @@ rem goto shared
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-fx-4-2.html -PARAM schema "fpml-fx-4-2.xsd" -PARAM area "Foreign Exchange" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-eqd-4-2.html -PARAM schema "fpml-eqd-4-2.xsd" -PARAM area "Equity Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 :eqs
-%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-eqs-4-2.html -PARAM schema "fpml-eqs-4-2.xsd" -PARAM area "Equity Swap" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-return-swaps-4-2.html -PARAM schema "fpml-return-swaps-4-2.xsd" -PARAM area "Return Swap" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-cd-4-2.html -PARAM schema "fpml-cd-4-2.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 
 :shared
