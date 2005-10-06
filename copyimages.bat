@@ -15,14 +15,14 @@ md %TARGET%
 rem copy files from source to images directory
 
 copy src\*.gif %TARGET%
-xcopy /i /q /y  src\cd\images %TARGET%\cd
-xcopy /i /q /y  src\ird\images %TARGET%\ird
-xcopy /i /q /y  src\fx\images %TARGET%\fx
-xcopy /i /q /y  src\eqd\images %TARGET%\eqd
-xcopy /i /q /y  src\eqs\images %TARGET%\eqs
+xcopy /i /q /y  src\credit-derivatives\images %TARGET%\credit-derivatives
+xcopy /i /q /y  src\interest-rate-derivatives\images %TARGET%\interest-rate-derivatives
+xcopy /i /q /y  src\fx-derivatives\images %TARGET%\fx-derivatives
+xcopy /i /q /y  src\equity-options\images %TARGET%\equity-options
+xcopy /i /q /y  src\equity-swaps\images %TARGET%\equity-swaps
 xcopy /i /q /y  src\main\images %TARGET%\main
-rem xcopy /i /q /y  src\arch\images %TARGET%\arch
-xcopy /i /q /y  src\msg\images %TARGET%\msg
-xcopy /i /q /y  src\pr\images %TARGET%\pr
+rem xcopy /i /q /y  src\architecture\images %TARGET%\architecture
+xcopy /i /q /y  src\messaging\images %TARGET%\messaging
+xcopy /i /q /y  src\valuation\images %TARGET%\valuation
 xcopy /i /q /y  src\images %TARGET%
 xcopy /i /q /y  src\images %HTMLDIR%\svg
