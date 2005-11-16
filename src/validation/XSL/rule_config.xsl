@@ -12,6 +12,6 @@
 	<!--<xsl:param name="releaseURI" select="concat('http://www.fpml.org/spec/2004/FpML-4-1/',$releaseDate)"/>-->
 	<xsl:param name="releaseURI" select="'&fpml.latest.version.uri;'"/>	
 	<xsl:param name="showTestcases" select="1"/>
-	<xsl:param name="showSchemaInfo" select="1"/>
+	<xsl:param name="showSchemaInfo" select="0"/> <!--value should be set to 1 in case we want to publish all types referring to to the context-->
 	
 </xsl:stylesheet>
