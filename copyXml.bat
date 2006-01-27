@@ -28,6 +28,7 @@ xcopy /i /q /y  src\messaging\examples\party-roles %TARGET%\messaging\confirmati
 xcopy /i /q /y  src\messaging\examples\increases %TARGET%\messaging\increases
 xcopy /i /q /y  src\messaging\examples\terminations %TARGET%\messaging\terminations
 xcopy /i /q /y  src\messaging\examples\party-roles %TARGET%\messaging\party-roles
+xcopy /i /q /y  src\messaging\examples\party-roles %TARGET%\messaging\novations
 xcopy /i /q /y  src\valuation\examples %TARGET%\valuation
 echo next two sections don't have examples, ignore messages
 xcopy /i /q /y  src\main\examples %TARGET%\main
