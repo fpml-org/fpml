@@ -16,10 +16,13 @@ call check-dir interest-rate-derivatives
 call check-dir fx-derivatives
 call check-dir credit-derivatives
 call check-dir messaging
-call check-dir messaging\amendments
 call check-dir messaging\allocations
-call check-dir messaging\increases
+call check-dir messaging\amendments
+call check-dir messaging\cash-flow-matching
 call check-dir messaging\confirmations
+call check-dir messaging\increases
+call check-dir messaging\novations
+call check-dir messaging\party-roles
 call check-dir messaging\terminations
 call check-dir equity-forwards
 call check-dir valuation
