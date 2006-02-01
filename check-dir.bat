@@ -14,8 +14,8 @@ rem set XERCESPATH=\apps\xerces-2_3_0\xercesImpl.jar;\apps\xerces-2_3_0\xercesSa
 call env.bat
 
 echo ==========================================================
-echo Check %1
-java -cp %XERCESPATH% sax.Counter -n -v -s -f xml/%1/*.xml 2> %1_errors.txt
+echo Check %1 %2
+java -cp %XERCESPATH% sax.Counter -n -v -s -f xml/%1/*.xml 2> schema_errors/%2_errors.txt
 rem java -cp %XERCESPATH% dom.Counter -n -v -s -f xml/%1/*.xml
 call check-dir-ms %1
 call check-schemes %1
