@@ -6,7 +6,7 @@
 			<paragraph>In order to define the scope of the credit default swap work FpML adopted the definition used in the <b>ISDA Year End 2001 Flash Survey</b>:</paragraph>
 			<paragraph>&quot;In a credit default swap one counterparty (the protection seller) agrees to compensate another counterparty (the protection buyer) if a specified company or Sovereign (the reference entity) experiences a credit event, indicating it is or may be unable to service its debts. The protection seller is paid a fee and/or premium, expressed as an annualized percent of the notional in basis points, regularly over the life of the transaction.&quot;</paragraph>
 			<paragraph>The &fpml.version.string; Credit Derivatives Product Architecture draws heavily on the <b>2003 ISDA Credit Derivatives Definitions </b>(hereafter referred to as the &quot;2003 Definitions&quot;). Wherever feasible the terminology and practice of the ISDA definitions has been adopted to ensure consistency between traditional and FpML contract representations. Appendix A lists the elements in &fpml.version.string; Credit Derivatives that differ in name from their corresponding terms in the 2003 Definitions. In &fpml.version.string; it is possible to represent credit default swap trades done under either the 1999 or the 2003 definitions.</paragraph>
-			<paragraph>The &fpml.version.string; Credit Derivatives Subschema supports both a full confirmation and a transaction supplement (i.e. economics of the trade) representation of the credit default swap. The transaction supplement representation is a subset of the elements contained in the full confirmation representation. This flexible approach makes &fpml.version.string; Credit Derivatives useable in all stages of the credit default swap trade lifecycle.</paragraph>
+			<paragraph>The &fpml.version.string; Credit Derivatives Subschema supports both a full confirmation and a transaction supplement (i.e. economics of the trade) representation of the credit default swap. The transaction supplement representation is a subset of the elements contained in the full confirmation representation. This flexible approach makes &fpml.version.string; Credit Derivatives usable in all stages of the credit default swap trade lifecycle.</paragraph>
 		</section>
 		<section name="credit default swap index">
 			<paragraph>Product support for the credit default swap index was added to FpML in version 4.1. The FpML representation for this product is closely based on the credit default swap work that first appeared in FpML 4.0. In fact, the index trade itself is described using the creditDefaultSwap element. Only a transaction supplement representation of a credit default swap index is supported.</paragraph>
@@ -180,15 +180,17 @@
 				<diagram imageSource="images/credit-derivatives/indexReferenceInformation.jpg" title="indexReferenceInformation"/>
 			</paragraph>
 			<paragraph>Figure 5: indexReferenceInformation element</paragraph>
-			<paragraph>The identifitication is accomplished by a combination of the indexId and the indexName elements. There are optional elements to explicitly define the index series number, the version number of the index series annex, the annex publication date and the source of the relevant annex (the elements indexSeries, indexAnnexVersion, indexAnnexDate and indexAnnexSource respectively) (for a given series, multiple versions of the “annex” may be published over time). The indexSeries and indexAnnexVersion elements are of integer type, the indexAnnexDate element is of date type and the indexAnnexSource element is of complex type IndexAnnexSource (which is of base type string).</paragraph>
+			<paragraph>The identification is accomplished by a combination of the indexId and the indexName elements. There are optional elements to explicitly define the index series number, the version number of the index series annex, the annex publication date and the source of the relevant annex (the elements indexSeries, indexAnnexVersion, indexAnnexDate and indexAnnexSource respectively) (for a given series, multiple versions of the “annex” may be published over time). The indexSeries and indexAnnexVersion elements are of integer type, the indexAnnexDate element is of date type and the indexAnnexSource element is of complex type IndexAnnexSource (which is of base type string).</paragraph>
 			<paragraph>The indexAnnexSource element corresponds to the field ‘Source of Relevant Annex’ that appears in the Dow Jones CDX form of Transaction Supplement and it is proposed an FpML-defined Scheme is defined with initial possible values of “Publisher” and “Master Confirmation”. These values have the meanings ascribed to them in the Dow Jones CDX General Terms Confirmation (A value of “Publisher” implies the relevant annex for a transaction is the list for the relevant index with the relevant annex date published by Mark-it Partners).</paragraph>
 			<paragraph>See the Mark-it Partners website (<link url="http://www.mark-it.com">http://www.mark-it.com</link>) for examples of published annexes for the CDX and iTraxx index families.</paragraph>
 			<paragraph>An additional optional repeating element excludedReferenceEntity is also proposed to support the iTraxx and CDX forms of Transaction Supplement which allow for specific reference entities in the index to be excluded by making reference to them in the Transaction Supplement. This element uses the existing LegalEntity type.</paragraph>
-			<paragraph>The optional tranche element allows the specification of index tranches. The structure requires an attachement point and an exhaustion point and optionally the applicability of the legal term Incurred Recovery.</paragraph>
+			<section name="Index Tranche">
+			<paragraph>The optional tranche element allows the specification of index tranches. The structure requires an attachment point and an exhaustion point and optionally the applicability of the legal term Incurred Recovery.</paragraph>
 			<paragraph>
 				<diagram imageSource="images/credit-derivatives/tranche.jpg" title="tranche"/>
 			</paragraph>
 			<paragraph>The Dow Jones CDX Tranche Transactions Standard Terms Supplement requires the "Source of Relevant Settled Entity Matrix" field on a Confirmation. The optional settledEntityMatrix element supports it. It contains a required matrixSource element and an optional publicationDate element.</paragraph>
+			</section>
 			<paragraph>Identifying a credit default swap index with indexReferenceInformation is quite straightforward. Like referenceInformation, it allows for this information to be expressed in various degrees of detail.</paragraph>
 			<paragraph>Some illustrative example FpML snippets including the optional elements follow:</paragraph>
 			<programlisting><![CDATA[
@@ -248,6 +250,13 @@
 			</paragraph>
 			<paragraph>The identification of the basket using basketId and/or basketName is optional since each component of the basket must be specified using the referencePoolItem element.</paragraph>
 			<paragraph>The constituentWeight (weight of each component of the basket) is optional since if the element is not present, it means that flat weight is assumed.</paragraph>
+			<section name="Basket Tranche and Nth to Default ">
+				<paragraph>The ability to specify either Nth and Mth to default or tranche details on baskets has been included within basketReferenceInformation.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/credit-derivatives/tranchebasket.jpg" title="tranchebasket"/>
+				</paragraph>
+				<paragraph>The tranche element is available to specify an attachment and exhaustion point as well as the legal applicability of Incurred Recovery.  The Nth and Mth to Default sequence is available to express trades in which there is a triggered reference obligation to payout.   The tranche and nthToDefault are features are both optional structures.</paragraph>
+			</section>
 			<paragraph>Some illustrative example FpML snippets follow:</paragraph>
 			<programlisting><![CDATA[
 <generalTerms>
@@ -370,7 +379,7 @@ instrument-id-CUSIP-1-0">88033GAT7</instrumentId>
 			<paragraph>The periodicPayment.rollConvention element is used to address the ambiguities that can otherwise occur with regard to the actual payment dates, particularly when considering month-end rolls and any initial stub. The rollConvention element typically takes a value of 1-30 or EOM. It represents the actual <u>unadjusted</u> day in the month on which payments would occur.</paragraph>
 			<paragraph>As in &fpml.version.string; Interest Rate Derivatives, the periodicPayment.firstPaymentDate element is only needed when the first period is irregular, i.e. there is a short or long initial stub. For a regular set of payment periods knowing the Effective Date, Scheduled Termination Date, payment frequency and roll convention is sufficient to define the schedule.</paragraph>
 			<paragraph>In keeping with the 2003 Definitions either a Fixed Rate Calculation or known Fixed Amount may be specified. The optional periodicPayment.fixedAmountCalculation.dayCountFraction element should be omitted in the case of a Transaction Supplement. Similarly, the optional periodicPayment.fixedAmountCalculation.calculationAmount element provides support for the full confirmation but should be omitted in the case of a Transaction Supplement.</paragraph>
-			<paragraph> The addition of the adjustedPaymentDate element within singlePayment and adjustedPaymentDates component in periodicPayment allows the optional inclusion of a 'cashflows' like structure consistent with what was done in &fpml.version.string; Interest Rate Derivatives. Note these structures are intended more for internal application integration use rather than external communication, i.e. wouldn't't be applicable for confirmations.</paragraph>
+			<paragraph> The addition of the adjustedPaymentDate element within singlePayment and adjustedPaymentDates component in periodicPayment allows the optional inclusion of a 'cashflows' like structure consistent with what was done in &fpml.version.string; Interest Rate Derivatives. Note these structures are intended more for internal application integration use rather than external communication, i.e. Wouldn't be applicable for confirmations.</paragraph>
 			<paragraph> Here are some example fee schedules:</paragraph>
 			<paragraph> Example 1 - Fixed Rate - Regular Schedule:</paragraph>
 			<bullets>
@@ -944,7 +953,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 	<section name="Credit Event Notice">
 		<section name="Background">
 			<paragraph>The 2003 ISDA Credit Derivatives Definitions define "Credit Event Notice" as an irrevocable notice from a Notifying Party to the other party that describes a Credit Event that occurred.</paragraph>
-			<paragraph>A Credit Event Notice must contain a description in reasonable detail of the facts relevant to the determination that a Credit Event has occured.</paragraph>
+			<paragraph>A Credit Event Notice must contain a description in reasonable detail of the facts relevant to the determination that a Credit Event has occurred.</paragraph>
 			<bullets>
 				<bullet>
 					<link url="confirmations/cd_ExhibitB2003CDDefinitions.pdf">EXHIBIT B to 2003 Credit Derivatives Definitions (pdf file)</link>
@@ -986,7 +995,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
                             </xsd:element>
                             <xsd:element name="portfolio" type="Portfolio" minOccurs="0" maxOccurs="unbounded">
                                 <xsd:annotation>
-                                    <xsd:documentation xml:lang="en">An arbitary grouping of trade
+                                    <xsd:documentation xml:lang="en">An arbitrary grouping of trade
                                         references (and possibly other portfolios).</xsd:documentation>
                                 </xsd:annotation>
                             </xsd:element>
