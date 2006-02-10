@@ -8,6 +8,7 @@
 	<xsd:include schemaLocation="fpml-msg-4-2.xsd"/>
 	<xsd:include schemaLocation="fpml-ird-4-2.xsd"/>
 	<xsd:include schemaLocation="fpml-valuation-base-4-2.xsd"/>
+	<xsd:include schemaLocation="fpml-tradeexec-4-2.xsd"/>
 	<!-- Message for cancellation of  payments to be reconciled-->
 	<xsd:complexType name="CancelTradeCashflows">
 		<xsd:annotation>
@@ -16,14 +17,14 @@
 		<xsd:complexContent>
 			<xsd:extension base="NotificationMessage">
 				<xsd:sequence>
-					<xsd:element name="tradeCashflowsId" type="TradeCashflowsId">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Unique identifier assigned by either party or matching service, as agreed, to a set of payments that need to be cancelled.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence minOccurs="0">
+					<xsd:choice>
+						<xsd:element name="tradeCashflowsId" type="TradeCashflowsId">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Unique identifier assigned by either party or matching service, as agreed, to a set of payments that need to be cancelled.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
 						<xsd:group ref="TradeCashflows.model"/>
-					</xsd:sequence>
+					</xsd:choice>
 					<xsd:element name="matchId" type="MatchId" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A unique identifier assigned by either party, or matching service, as agreed, to each set of matched cashflows.</xsd:documentation>
@@ -358,14 +359,14 @@
 							<xsd:documentation xml:lang="en">The date and time at which the set of cashflows was defined.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="tradeCashflowsId" type="TradeCashflowsId">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Unique identifier assigned by either party or matching service, as agreed, to a set of cashflows.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence minOccurs="0">
+					<xsd:choice>
+						<xsd:element name="tradeCashflowsId" type="TradeCashflowsId">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Unique identifier assigned by either party or matching service, as agreed, to a set of cashflows.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
 						<xsd:group ref="TradeCashflows.model"/>
-					</xsd:sequence>
+					</xsd:choice>
 					<xsd:element name="status" type="TradeCashflowsStatus">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Reconciliation status of the set of cashflows.</xsd:documentation>
@@ -395,12 +396,19 @@
 			<xsd:documentation xml:lang="en">A cash flow that meets the minimimum matching criteria and is proposed as match to the cash flow that is being reconciled.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="tradeCashflowsId" type="TradeCashflowsId">
+			<xsd:choice>
+				<xsd:element name="tradeCashflowsId" type="TradeCashflowsId">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Unique identifier assigned by either party or matching service, as agreed, to a set of cashflows.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:group ref="TradeCashflows.model"/>
+			</xsd:choice>
+			<xsd:element name="difference" type="TradeDifference" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Unique identifier assigned by either party or matching service, as agreed, to a set of cashflows.</xsd:documentation>
+					<xsd:documentation xml:lang="en">A type used to record the details of a difference between two sides of a payment.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:group ref="TradeCashflows.model"/>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="TradeCashflowsStatus">
@@ -485,11 +493,6 @@
 			<xsd:element ref="underlyingAsset">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Define the underlying asset when it is a listed security.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="quotedCurrencyPair" type="QuotedCurrencyPair">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Describes the composition of a rate that has been quoted. This includes the two currencies and the quotation relationship between the two currencies.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="referenceEntity" type="LegalEntity">
