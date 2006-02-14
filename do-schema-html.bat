@@ -36,6 +36,7 @@ rem goto shared
 %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-reporting-4-2.html -PARAM schema "fpml-reporting-4-2.xsd" -PARAM area "Reporting" -PARAM date "%DATE%" -PARAM time "%TIME%"
 %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-riskdef-4-2.html -PARAM schema "fpml-riskdef-4-2.xsd" -PARAM area "Risk Definitions" -PARAM date "%DATE%" -PARAM time "%TIME%"
 %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-tradeexec-4-2.html -PARAM schema "fpml-tradeexec-4-2.xsd" -PARAM area "Trade Execution" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-cashflow-matching-4-2.html -PARAM schema "fpml-cashflow-matching-4-2.xsd" -PARAM area "Cashflow Matching" -PARAM date "%DATE%" -PARAM time "%TIME%"
 
 %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-main-4-2.html -PARAM schema "fpml-main-4-2.xsd" -PARAM area "Main" -PARAM date "%DATE%" -PARAM time "%TIME%"
 %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-asset-4-2.html -PARAM schema "fpml-asset-4-2.xsd" -PARAM area "Asset" -PARAM date "%DATE%"  -PARAM time "%TIME%"

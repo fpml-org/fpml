@@ -39,6 +39,7 @@ rem new subschemas added in version 4.1
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-reporting-4-2.$$$ -PARAM schema "fpml-reporting-4-2.xsd" -PARAM area "Reporting" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-riskdef-4-2.$$$ -PARAM schema "fpml-riskdef-4-2.xsd" -PARAM area "Risk Definitions" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-tradeexec-4-2.$$$ -PARAM schema "fpml-tradeexec-4-2.xsd" -PARAM area "Trade Execution" -PARAM date "%DATE%"
+%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-cashflow-matching-4-2.$$$ -PARAM schema "fpml-cashflow-matching-4-2.xsd" -PARAM area "Cashflow Matching" -PARAM date "%DATE%"
 
 
 :end
