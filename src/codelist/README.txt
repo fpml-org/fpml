@@ -17,14 +17,15 @@ The "codelist.zip" file contains the following coding Scheme XML files:
 
 FpML Schemes (reprsented in XML)
 ================================
- asset-measure-3-0.xml
+ asset-measure-5-0.xml
  broker-confirmation-type-2-0.xml
- business-center-3-0.xml
+ business-center-4-0.xml
+ cashflow-type-1-0.xml
  cdx-index-annex-source-1-0.xml
  clearance-system-1-0.xml
  compounding-frequency-1-0.xml
  contractual-definitions-3-0.xml
- contractual-supplement-3-0.xml
+ contractual-supplement-5-0.xml
  coupon-type-1-0.xml
  credit-matrix-transaction-type-1-0.xml
  credit-seniority-1-0.xml
@@ -32,6 +33,7 @@ FpML Schemes (reprsented in XML)
  cut-name-1-0.xml
  day-count-fraction-1-0.xml
  derivative-calculation-method-1-0.xml
+ entity-type-1-0.xml
  floating-rate-index-1-0.xml
  governing-law-1-0.xml
  inflation-index-description-1-0.xml
@@ -46,6 +48,7 @@ FpML Schemes (reprsented in XML)
  perturbation-type-1-0.xml
  price-quote-units-1-0.xml
  pricing-input-type-1-0.xml
+ product-type-simple-1-0.xml
  query-parameter-operator-1-0.xml
  quote-timing-1-0.xml
  restructuring-1-0.xml
@@ -54,7 +57,8 @@ FpML Schemes (reprsented in XML)
  settlement-method-1-0.xml
  settlement-price-source-1-0.xml
  settlement-rate-option-1-0.xml
-
+ spread-schedule-type-1-0.xml
+ trade-cashflows-status-1-0.xml
 
 
 External Schemes (represented in Specification, not in XML)
