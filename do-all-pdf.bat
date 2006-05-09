@@ -53,6 +53,6 @@ call makepdf ..\%TEMPDIR%\xref documentBaseFO fpml-4-2-index
 echo Done
 
 rem copy confirmations
-xcopy /q /s /y /i %SOURCEDIR%\cd\confirmations pdf\confirmations
+xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations pdf\confirmations
 
 :end
