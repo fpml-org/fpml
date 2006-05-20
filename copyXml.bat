@@ -39,6 +39,6 @@ xcopy /i /q /y  src\arch\examples %TARGET%\arch
 rem copy schema files from source to xml directory and each example directory
 xcopy /i /q /y  src\schema %TARGET%
 
-copy src\Readme %TARGET%
+copy src\Readme.txt %TARGET%
 
 call deltildes.bat
