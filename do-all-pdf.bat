@@ -63,5 +63,7 @@ echo Done
 
 rem copy confirmations
 xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations pdf\confirmations
+rem copy confirmations
+xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations html\confirmations
 
 :end
