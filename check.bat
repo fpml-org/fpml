@@ -32,3 +32,4 @@ call check-dir equity-forwards equity-forwards
 call check-dir valuation valuation
 call check-dir variance-swaps variance-swaps
 call check-dir inflation-swaps inflation-swaps
+call check-dir total-return-swaps total-return-swaps

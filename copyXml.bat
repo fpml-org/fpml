@@ -19,6 +19,7 @@ xcopy /i /q /y  src\inflation-swaps\examples %TARGET%\inflation-swaps
 xcopy /i /q /y  src\fx-derivatives\examples %TARGET%\fx-derivatives
 xcopy /i /q /y  src\equity-options\examples %TARGET%\equity-options
 xcopy /i /q /y  src\equity-swaps\examples %TARGET%\equity-swaps
+xcopy /i /q /y  src\total-return-swaps\examples %TARGET%\total-return-swaps
 xcopy /i /q /y  src\equity-forwards\examples %TARGET%\equity-forwards
 xcopy /i /q /y  src\variance-swaps\examples %TARGET%\variance-swaps
 xcopy /i /q /y  src\messaging\examples %TARGET%\messaging\
