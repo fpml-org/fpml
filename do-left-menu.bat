@@ -74,7 +74,7 @@ rem Generate HTML Index frame
 echo -----------------------
 echo Generate HTML Index frame
 echo -----------------------
-set FILE=%HTMLDIR%\fpml-4-2-index-frame.html
+set FILE=%HTMLDIR%\index.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab3.js"
 

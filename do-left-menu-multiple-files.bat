@@ -37,7 +37,7 @@ rem Generate HTML Intro frame
 echo -----------------------
 echo Generate HTML Intro frame
 echo -----------------------
-set FILE=%HTMLDIR%\fpml-4-2-intro-frame.html
+set FILE=%HTMLDIR%\index.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab1_1.js"
 
