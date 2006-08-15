@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 
-== Copyright (c) 2002-2005. All rights reserved. 
+== Copyright (c) 2002-2006. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
-== A copy of this license is available at http://www.fpml.org/documents/license
+== A copy of this license is available at http://www.fpml.org/documents/license.html
 -->
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2005/FpML-4-2" targetNamespace="http://www.fpml.org/2005/FpML-4-2" elementFormDefault="qualified" attributeFormDefault="unqualified">
 	<xsd:include schemaLocation="fpml-shared-4-2.xsd"/>
@@ -513,44 +513,11 @@
 			<xsd:documentation xml:lang="en">A type defining an early termination provision for a swap. This early termination is at fair value, i.e. on termination the fair value of the product must be settled between the parties.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:choice>
-			<xsd:choice>
-				<xsd:element name="mandatoryEarlyTermination" type="MandatoryEarlyTermination">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">A mandatory early termination provision to terminate the swap at fair value.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:sequence>
-					<xsd:element name="mandatoryEarlyTerminationDateTenor" type="Interval">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Period after trade date of the mandatory early termination date.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="mandatoryEarlyTermination" type="MandatoryEarlyTermination" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A mandatory early termination provision to terminate the swap at fair value.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:choice>
-			<xsd:choice>
-				<xsd:element name="optionalEarlyTermination" type="OptionalEarlyTermination">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">An option for either or both parties to terminate the swap at fair value.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:sequence>
-					<xsd:element name="optionalEarlyTerminationParameters" type="ExercisePeriod">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Definition of the first early termination date and the frequency of the termination dates subsequent to that. American exercise is defined by having a frequency of one day.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="optionalEarlyTermination" type="OptionalEarlyTermination" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">An option for either or both parties to terminate the swap at fair value.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:choice>
+			<xsd:sequence>
+				<xsd:group ref="MandatoryEarlyTermination.model"/>
+				<xsd:group ref="OptionalEarlyTermination.model" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:group ref="OptionalEarlyTermination.model"/>
 		</xsd:choice>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
@@ -1275,8 +1242,8 @@
 			</xsd:element>
 			<xsd:element name="rateCutOffDaysOffset" type="Offset" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the number of business days before the period end date when the rate cut-off date is assumed to apply. The financial business centers associated with determining the rate cut-off date are those specified in the reset dates adjustments. The rate cut-off number of days must be a negative integer (a value of zero would imply no rate cut off applies in which case the rateCutOffDaysOffset element should not be included). The relevant rate for each reset date in the period from, and including, a rate cut-off date to, but excluding, the next applicable period end date (or, in the case of the last calculation period, the termination date) will (solely for purposes of calculating the floating amount payable on the next applicable payment date) be deemed to be the relevant rate in effect on that rate cut-off date. For example, if rate cut-off days for a daily averaging deal is -2 business days, then the refix rate applied on (period
-						end date - 2 days) will also be applied as the reset on (period end date - 1 day), i.e. the actual number of reset dates remains the same but from the rate cut-off date until the period end date, the same refix rate is applied. Note that in the case of several calculation periods contributing to a single payment, the rate cut-off is assumed only to apply to the final calculation period contributing to that payment. The day type associated with the offset must imply a business days offset.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies the number of business days before the period end date when the rate cut-off date is assumed to apply. The financial business centers associated with determining the rate cut-off date are those specified in the reset dates adjustments. The rate cut-off number of days must be a negative integer (a value of zero would imply no rate cut off applies in which case the rateCutOffDaysOffset element should not be included). The relevant rate for each reset date in the period from, and including, a rate cut-off date to, but excluding, the next applicable period end date (or, in the case of the last calculation period, the termination date) will (solely for purposes of calculating the floating amount payable on the next applicable payment date) be deemed to be the relevant rate in effect on that rate cut-off date. For example, if rate cut-off days for a daily averaging deal is -2 business days, then the refix rate
+						applied on (period end date - 2 days) will also be applied as the reset on (period end date - 1 day), i.e. the actual number of reset dates remains the same but from the rate cut-off date until the period end date, the same refix rate is applied. Note that in the case of several calculation periods contributing to a single payment, the rate cut-off is assumed only to apply to the final calculation period contributing to that payment. The day type associated with the offset must imply a business days offset.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="resetFrequency" type="ResetFrequency">
@@ -1352,8 +1319,8 @@
 			<xsd:choice>
 				<xsd:element name="floatingRate" type="FloatingRate" maxOccurs="unbounded">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The rates to be applied to the initial or final stub may be the linear interpolation of two different rates. While the majority of the time, the rate indices will be the same as that specified in the stream and only the tenor itself will be different, it is possible to specift two different rates. For example, a 2 month stub period may use the linear interpolation of a 1 month and 3 month rate. The different rates would be specified in this component. Note that a maximum of two rates can be specified. If a stub period uses the same floating rate index, including tenor, as the regular calculation periods then this should not be specified again within this component, i.e. the stub calculation period amount component may not need to be specified even if there is an initial or final stub period. If a stub period uses a different floating rate index compared to the regular calculation periods then this should be specified within this
-							component. If specified here, they are likely to have id attributes, allowing them to be referenced from within the cashflows component.</xsd:documentation>
+						<xsd:documentation xml:lang="en">The rates to be applied to the initial or final stub may be the linear interpolation of two different rates. While the majority of the time, the rate indices will be the same as that specified in the stream and only the tenor itself will be different, it is possible to specift two different rates. For example, a 2 month stub period may use the linear interpolation of a 1 month and 3 month rate. The different rates would be specified in this component. Note that a maximum of two rates can be specified. If a stub period uses the same floating rate index, including tenor, as the regular calculation periods then this should not be specified again within this component, i.e. the stub calculation period amount component may not need to be specified even if there is an initial or final stub period. If a stub period uses a different floating rate index compared to the regular calculation periods then this should
+							be specified within this component. If specified here, they are likely to have id attributes, allowing them to be referenced from within the cashflows component.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="stubRate" type="xsd:decimal">
@@ -1569,4 +1536,46 @@
 			<xsd:documentation xml:lang="en">A swaption product definition.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<xsd:group name="MandatoryEarlyTermination.model">
+		<xsd:choice>
+			<xsd:element name="mandatoryEarlyTermination" type="MandatoryEarlyTermination">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A mandatory early termination provision to terminate the swap at fair value.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence>
+				<xsd:element name="mandatoryEarlyTerminationDateTenor" type="Interval">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Period after trade date of the mandatory early termination date.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="mandatoryEarlyTermination" type="MandatoryEarlyTermination" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A mandatory early termination provision to terminate the swap at fair value.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:group name="OptionalEarlyTermination.model">
+		<xsd:choice>
+			<xsd:element name="optionalEarlyTermination" type="OptionalEarlyTermination">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An option for either or both parties to terminate the swap at fair value.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence>
+				<xsd:element name="optionalEarlyTerminationParameters" type="ExercisePeriod">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Definition of the first early termination date and the frequency of the termination dates subsequent to that. American exercise is defined by having a frequency of one day.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="optionalEarlyTermination" type="OptionalEarlyTermination" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An option for either or both parties to terminate the swap at fair value.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:choice>
+	</xsd:group>
 </xsd:schema>
