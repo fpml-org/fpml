@@ -3,8 +3,8 @@
 <!-- May 2003 -->
 <!-- generates a batch file for checking images -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0"
-	xmlns= "http://www.fpml.org/2003/FpML-4-0"
-	xmlns:fpml= "http://www.fpml.org/2003/FpML-4-0"
+	xmlns= "http://www.fpml.org/2005/FpML-4-2"
+	xmlns:fpml= "http://www.fpml.org/2005/FpML-4-2"
 	>
 
 <xsl:param name="filename"/>
