@@ -22,6 +22,7 @@
 	<xsl:variable name="elements" select="$subschema/xsd:schema/xsd:element"/>
 	<xsl:variable name="complexTypes" select="$subschema/xsd:schema/xsd:complexType"/>
 	<xsl:variable name="simpleTypes" select="$subschema/xsd:schema/xsd:simpleType"/>
+	<xsl:variable name="groups" select="$subschema/xsd:schema/xsd:group"/>
 	<!-- Create nodesets for all global elements and type definitions -->
 	<xsl:variable name="allElements" select="/data/file/xsd:schema/xsd:element"/>
 	<xsl:variable name="allComplexTypes" select="/data/file/xsd:schema/xsd:complexType"/>
@@ -32,12 +33,13 @@
 		<!-- added BAL -->
 		<xsl:variable name="verfile" select="document('../src/fpml-version.xml')/wrapper"/>
 		<chapter>
-			<title><xsl:value-of select="concat('FpML 4.0 - ',$area)"/> Component Definitions</title>
+			<title><xsl:value-of select="concat('FpML 4.2 - ',$area)"/> Component Definitions</title>
 			<xsl:copy-of select="$verfile/*"/>
 			<!-- added BAL - version file -->
-			<xsl:call-template name="doElements"/>
-			<xsl:call-template name="doComplexTypes"/>
 			<xsl:call-template name="doSimpleTypes"/>
+			<xsl:call-template name="doComplexTypes"/>
+			<xsl:call-template name="doElements"/>
+			<xsl:call-template name="doGroups"/>
 			<xsl:call-template name="dumpSchema"/>
 		</chapter>
 	</xsl:template>
@@ -208,6 +210,56 @@
 							<programlisting>
 			<xsl:value-of select="fmt:format(.)"/>
 			</programlisting>
+						</section>
+					</section>
+				</xsl:for-each>
+			</section>
+		</xsl:if>
+	</xsl:template>
+	<!-- Generate groups documentation -->
+	<xsl:template name="doGroups">
+		<xsl:if test="count($groups) != 0">
+			<section>
+				<title>Groups</title>
+				<xsl:for-each select="$groups">
+					<xsl:sort select="@name"/>
+					<xsl:if test="position() != 1">
+						<beginpage/>
+					</xsl:if>
+					<section id="Group.{@name}">
+						<title>
+							<xsl:value-of select="@name"/>
+						</title>
+						<section>
+							<title>Description:</title>
+							<para>
+								<xsl:value-of select="xsd:annotation/xsd:documentation[@xml:lang=$lang]"/>
+							</para>
+						</section>
+						<section>
+							<title>Contents:</title>
+							<xsl:call-template name="describeGroupNoRef"/>
+						</section>
+						<section>
+							<title>Used by:</title>
+							<xsl:variable name="target" select="@name"/>
+							<itemizedlist>
+								<xsl:apply-templates mode="generateUse" select="$allComplexTypes[.//xsd:group/@ref = $target]">
+									<xsl:sort select="@name"/>
+								</xsl:apply-templates>
+							</itemizedlist>
+						</section>
+						<section>
+							<title>Figure:</title>
+							<xsl:call-template name="findImage">
+								<xsl:with-param name="target" select="concat('mg:',@name)"/>
+							</xsl:call-template>
+						</section>
+						<section>
+							<title>Schema Fragment:</title>
+							<programlisting>
+								<xsl:value-of select="fmt:format(.)"/>
+							</programlisting>
 						</section>
 					</section>
 				</xsl:for-each>
@@ -448,6 +500,25 @@
 				</xsl:when>
 				<xsl:when test="name() = 'xsd:choice'">
 					<xsl:call-template name="describeChoice"/>
+				</xsl:when>
+				<xsl:when test="name() = 'xsd:group'">
+					<xsl:call-template name="describeGroup"/>
+				</xsl:when>
+			</xsl:choose>
+		</xsl:for-each>
+	</xsl:template>
+	<!-- Describe a group content model -->
+	<xsl:template name="describeGroupNoRef">
+		<xsl:for-each select="child::*">
+			<xsl:choose>
+				<xsl:when test="name() = 'xsd:sequence'">
+					<xsl:call-template name="describeSequence"/>
+				</xsl:when>
+				<xsl:when test="name() = 'xsd:choice'">
+					<xsl:call-template name="describeChoice"/>
+				</xsl:when>
+				<xsl:when test="name() = 'xsd:group'">
+					<xsl:call-template name="describeGroup"/>
 				</xsl:when>
 			</xsl:choose>
 		</xsl:for-each>

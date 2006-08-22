@@ -43,6 +43,7 @@
 	<xsl:variable name="elements" select="$subschema/xsd:schema/xsd:element"/>
 	<xsl:variable name="complexTypes" select="$subschema/xsd:schema/xsd:complexType"/>
 	<xsl:variable name="simpleTypes" select="$subschema/xsd:schema/xsd:simpleType"/>
+	<xsl:variable name="groups" select="$subschema/xsd:schema/xsd:group"/>
 	<!-- Create nodesets for all global elements and type definitions -->
 	<xsl:variable name="allElements" select="/data/file/xsd:schema/xsd:element"/>
 	<xsl:variable name="allComplexTypes" select="/data/file/xsd:schema/xsd:complexType"/>
@@ -59,9 +60,10 @@
 			<body>
 				<xsl:call-template name="doTitlePage"/>
 				<xsl:call-template name="doContents"/>
-				<xsl:call-template name="doElements"/>
-				<xsl:call-template name="doComplexTypes"/>
 				<xsl:call-template name="doSimpleTypes"/>
+				<xsl:call-template name="doComplexTypes"/>
+				<xsl:call-template name="doElements"/>
+				<xsl:call-template name="doGroups"/>
 				<xsl:call-template name="dumpSchema"/>
 			</body>
 		</html>
@@ -123,7 +125,7 @@
 		<p> Document built: <xsl:value-of select="concat($builddate, ' ', $buildtime)"/>
 		</p>
 		<!-- Copyright -->
-		<p><br/> Copyright (c) 1999 - 2005 by INTERNATIONAL SWAPS AND DERIVATIVES ASSOCIATION, INC.<br/> Financial Products Markup Language is subject to the FpML public license<br/> A copy of this license is available at <a href="http://www.fpml.org/documents/license">http://www.fpml.org/documents/license</a>
+		<p><br/> Copyright (c) 1999 - 2006 by INTERNATIONAL SWAPS AND DERIVATIVES ASSOCIATION, INC.<br/> Financial Products Markup Language is subject to the FpML public license<br/> A copy of this license is available at <a href="http://www.fpml.org/documents/license.html">http://www.fpml.org/documents/license.html</a>
 		</p>
 		<br/>
 		<br/>
@@ -137,11 +139,11 @@
 			<hr/>
 			<h1>Contents</h1>
 			<dl>
-				<!-- global elements -->
+				<!-- global simple types -->
 				<xsl:call-template name="toc">
-					<xsl:with-param name="title" select="'Global Elements'"/>
-					<xsl:with-param name="contents" select="$elements"/>
-					<xsl:with-param name="id" select="'GlobalElements'"/>
+					<xsl:with-param name="title" select="'Global Simple Types'"/>
+					<xsl:with-param name="contents" select="$simpleTypes"/>
+					<xsl:with-param name="id" select="'Simple'"/>
 				</xsl:call-template>
 				<!-- global complex types -->
 				<xsl:call-template name="toc">
@@ -149,11 +151,18 @@
 					<xsl:with-param name="contents" select="$complexTypes"/>
 					<xsl:with-param name="id" select="'Complex'"/>
 				</xsl:call-template>
-				<!-- global simple types -->
+				
+				<!-- global elements -->
 				<xsl:call-template name="toc">
-					<xsl:with-param name="title" select="'Global Simple Types'"/>
-					<xsl:with-param name="contents" select="$simpleTypes"/>
-					<xsl:with-param name="id" select="'Simple'"/>
+					<xsl:with-param name="title" select="'Global Elements'"/>
+					<xsl:with-param name="contents" select="$elements"/>
+					<xsl:with-param name="id" select="'GlobalElements'"/>
+				</xsl:call-template>
+				<!-- groups -->
+				<xsl:call-template name="toc">
+					<xsl:with-param name="title" select="'Groups'"/>
+					<xsl:with-param name="contents" select="$groups"/>
+					<xsl:with-param name="id" select="'Groups'"/>
 				</xsl:call-template>
 				<dd>
 					<b>
@@ -207,6 +216,7 @@
 	<xsl:template match="xsd:element" mode="prefix">Element</xsl:template>
 	<xsl:template match="xsd:complexType" mode="prefix">Complex</xsl:template>
 	<xsl:template match="xsd:simpleType" mode="prefix">Simple</xsl:template>
+	<xsl:template match="xsd:group" mode="prefix">Group</xsl:template>
 	<xsl:template match="xsd:*" priority="-1" mode="prefix">Error</xsl:template>
 	<!-- Generate global elements documentation -->
 	<xsl:template name="doElements">
@@ -257,6 +267,45 @@
 				</xsl:when>
 				<xsl:otherwise>
 					<p>The schema does not contain any global elements.</p>
+				</xsl:otherwise>
+			</xsl:choose>
+		</div>
+	</xsl:template>
+	<!-- Generate groups documentation -->
+	<xsl:template name="doGroups">
+		<div id="Groups" style="page-break-before: always">
+			<hr/>
+			<h1>
+				<a name="Groups">Groups</a>
+			</h1>
+			<xsl:choose>
+				<xsl:when test="count($groups) != 0">
+					<xsl:for-each select="$groups">
+						<xsl:sort select="@name"/>
+						<xsl:call-template name="titleAndDescription"/>
+						<h3>
+							<i>Figure:</i>
+						</h3>
+						<xsl:apply-templates mode="findImage" select="."/>
+						<h3>
+							<i>Contents:</i>
+						</h3>
+						<xsl:apply-templates select="." mode="describeComponent"/>
+						<h3>
+							<i>Used by:</i>
+						</h3>
+						<xsl:variable name="target" select="@name"/>
+						<ul>
+							<xsl:apply-templates select="$allComplexTypes[.//xsd:group/@ref = $target]" mode="generateUse">
+								<xsl:sort select="@name"/>
+							</xsl:apply-templates>
+						</ul>
+						
+						<xsl:call-template name="schemaFragment"/>
+					</xsl:for-each>
+				</xsl:when>
+				<xsl:otherwise>
+					<p>The schema does not contain any groups.</p>
 				</xsl:otherwise>
 			</xsl:choose>
 		</div>
@@ -646,12 +695,17 @@
 	</xsl:template>
 	<!-- Describe a group -->
 	<xsl:template name="describeGroup">
-		<xsl:variable name="groupname" select="@ref"/>
-		<xsl:variable name="group" select="$allGroups[@name=$groupname]"/>
-		<xsl:if test="not($group)">
-			<xsl:message>couldn't find group <xsl:value-of select="$groupname"/></xsl:message>
-		</xsl:if>
+		<xsl:if test="@ref">
+			<xsl:variable name="groupname" select="@ref"/>
+			<xsl:variable name="group" select="$allGroups[@name=$groupname]"/>
+			<xsl:if test="not($group)">
+				<xsl:message>couldn't find group <xsl:value-of select="$groupname"/></xsl:message>
+			</xsl:if>
 		<xsl:apply-templates select="$group/*" mode="describeComponent"/>
+		</xsl:if>
+		<xsl:if test="@name">
+			<xsl:apply-templates select="./*" mode="describeComponent"/>
+		</xsl:if>
 	</xsl:template>
 	<!-- #### Expanded description of a sequence to include cardinality and choice content (currently unused)
 
@@ -887,6 +941,9 @@
 	</xsl:template>
 	<xsl:template match="xsd:complexType" mode="imageTarget">
 		<xsl:value-of select="concat('t:',@name)"/>
+	</xsl:template>
+	<xsl:template match="xsd:group" mode="imageTarget">
+		<xsl:value-of select="concat('mg:',@name)"/>
 	</xsl:template>
 	<xsl:template match="node()" mode="findImage">
 		<xsl:variable name="target">
