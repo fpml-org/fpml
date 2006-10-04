@@ -26,6 +26,21 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="Asset" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A generic type describing the basic components of an asset.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="instrumentId" type="InstrumentId" maxOccurs="unbounded"/>
+			<xsd:element name="description" type="xsd:string" minOccurs="0">
+				<xsd:annotation>					
+					<xsd:documentation xml:lang="en">The long name of a security.</xsd:documentation>
+					<xsd:documentation xml:lang="de">Vollständige Wertpapierbezeichnung.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
 	<xsd:complexType name="Basket">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the underlyer features of a basket swap. Each of the basket constituents are described through an embedded component, the basketConstituentsType.</xsd:documentation>
@@ -173,22 +188,15 @@
 	</xsd:complexType>
 	<xsd:complexType name="Cash">
 		<xsd:complexContent>
-			<xsd:restriction base="UnderlyingAsset">
+			<xsd:extension base="Asset">
 				<xsd:sequence>
-					<xsd:element name="instrumentId" type="InstrumentId" maxOccurs="unbounded"/>
-					<xsd:element name="description" type="xsd:string" minOccurs="0">
-						<xsd:annotation>							
-							<xsd:documentation xml:lang="en">The long name of a security.</xsd:documentation>
-							<xsd:documentation xml:lang="de">Vollständige Wertpapierbezeichnung.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
 					<xsd:element name="currency" type="Currency">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The currency in which an amount is denominated.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
-			</xsd:restriction>
+			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="Commission">
@@ -713,32 +721,28 @@ step-up/down coupon or a zero-coupon.</xsd:documentation>
 			</xsd:element>
 		</xsd:choice>
 	</xsd:complexType>
-	<xsd:complexType name="UnderlyingAsset">
+	<xsd:complexType name="UnderlyingAsset" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the basic components of a security of index underlyer.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="instrumentId" type="InstrumentId" maxOccurs="unbounded"/>
-			<xsd:element name="description" type="xsd:string" minOccurs="0">
-				<xsd:annotation>					
-					<xsd:documentation xml:lang="en">The long name of a security.</xsd:documentation>
-					<xsd:documentation xml:lang="de">Vollständige Wertpapierbezeichnung.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="currency" type="Currency" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The currency in which an amount is denominated.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="exchangeId" type="ExchangeId" minOccurs="0"/>
-			<xsd:element name="clearanceSystem" type="ClearanceSystem" minOccurs="0"/>
-			<xsd:element name="definition" type="Reference" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">An optional reference to a full FpML product that defines the simple product in greater detail. In case of inconsistency between the terms of the simple product and those of the detailed definition, the values in the simple product override those in the detailed definition.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-		<xsd:attribute name="id" type="xsd:ID"/>
+		<xsd:complexContent>
+			<xsd:extension base="Asset">
+				<xsd:sequence>
+					<xsd:element name="currency" type="Currency" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The currency in which an amount is denominated.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="exchangeId" type="ExchangeId" minOccurs="0"/>
+					<xsd:element name="clearanceSystem" type="ClearanceSystem" minOccurs="0"/>
+					<xsd:element name="definition" type="Reference" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An optional reference to a full FpML product that defines the simple product in greater detail. In case of inconsistency between the terms of the simple product and those of the detailed definition, the values in the simple product override those in the detailed definition.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:element name="bond" type="Bond" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
@@ -810,7 +814,7 @@ step-up/down coupon or a zero-coupon.</xsd:documentation>
 			<xsd:documentation xml:lang="en">Defines a simple underlying asset that is a swap.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="underlyingAsset" type="UnderlyingAsset" abstract="true">
+	<xsd:element name="underlyingAsset" type="Asset" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Define the underlying asset when it is a listed security.</xsd:documentation>
 		</xsd:annotation>
