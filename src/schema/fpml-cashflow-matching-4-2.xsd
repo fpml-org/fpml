@@ -93,7 +93,7 @@
 			<xsd:documentation xml:lang="en">The period calculation details for a calculation/accrual period. This will include information about the dates and duration of the accrual period, the rate fixing(s), the notional in effect, and the amount of the accrual.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="calculatedRateReference" type="Reference" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="calculatedRateReference" type="CashflowFixingReference" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Reference to the fixing details defined somewhere in the document.</xsd:documentation>
 				</xsd:annotation>
@@ -113,7 +113,7 @@
 					<xsd:documentation xml:lang="en">The number of days from the adjusted effective / start date to the adjusted termination / end date calculated in accordance with the applicable day count fraction.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="fixedRateStepReference" type="Reference" minOccurs="0">
+			<xsd:element name="fixedRateStepReference" type="StepReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Reference to the fixed rate schedule's step in order to identify the calculation period fixed rate.</xsd:documentation>
 				</xsd:annotation>
@@ -145,7 +145,7 @@
 			<xsd:documentation xml:lang="en">Details of the computation of a computed rate or price used to calculate the amount of a cashflow component. This computed rate or price may include averaging and/or various types of rate treatment rules. The details include all of the observations, the calculation parameters, and the resulting value.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="observationReference" type="Reference" maxOccurs="unbounded">
+			<xsd:element name="observationReference" type="CashflowObservationReference" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Reference to the observation details of a particular rate observation.</xsd:documentation>
 				</xsd:annotation>
@@ -177,6 +177,14 @@
 			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<xsd:complexType name="CashflowFixingReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a reference to a cash flow fixing component defined somewhere in the document.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference"/>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="CashflowId">
 		<xsd:annotation>
@@ -218,9 +226,9 @@
 			<xsd:documentation xml:lang="en">An observation of a rate or a price of an underlyer used in the computation of a cash flow amount.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="underlyerReference" type="Reference">
+			<xsd:element name="underlyerReference" type="TradeUnderlyerReference">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The underlyer whose rate or price is observed. Reference to an underlyer defined within the tradeDetails structure.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The underlyer whose rate or price is observed. Reference to an underlyer defined within the calculationElements structure.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element ref="underlyingAsset" minOccurs="0">
@@ -245,6 +253,14 @@
 			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID" use="optional"/>
+	</xsd:complexType>
+	<xsd:complexType name="CashflowObservationReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to a cash flow obervation component.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference"/>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="GrossCashflow">
 		<xsd:annotation>
@@ -313,6 +329,14 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="StepReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to a Schedule's Step.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference"/>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<!-- Message for assertion of  payments to be reconciled-->
 	<xsd:complexType name="TradeCashflowsAsserted">
@@ -499,11 +523,19 @@
 		</xsd:choice>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
+	<xsd:complexType name="TradeUnderlyerReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to a trade underlyer component.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference"/>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="UnderlyerReferenceUnits">
 		<xsd:sequence>
-			<xsd:element name="underlyerReference" type="Reference">
+			<xsd:element name="underlyerReference" type="TradeUnderlyerReference">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Reference to the underlyer defined in the trade details structure.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Reference to the underlyer defined within the calculationElements structure.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="quantity" type="xsd:decimal">
