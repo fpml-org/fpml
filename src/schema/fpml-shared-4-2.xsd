@@ -286,6 +286,22 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="Beneficiary">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the beneficiary of the funds.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Routing">
+				<xsd:sequence>
+					<xsd:element name="beneficiaryPartyReference" type="PartyReference" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Link to the party acting as beneficiary. This element can only appear within the beneficiary container element.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="BermudaExercise">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the Bermuda option exercise dates and the expiration date together with any rules govenerning the notional amount of the underlying which can be exercised on any given exercise date and any associated exercise fee.</xsd:documentation>
@@ -531,6 +547,22 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CorrespondentInformation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that describes the information to identify a correpondent correspondent bank that will make delivery of the funds on the paying bank's behalf in the country where the payment is to be made.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Routing">
+				<xsd:sequence>
+					<xsd:element name="correspondentPartyReference" type="PartyReference" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Link to the party acting as correspondent. This element can only appear within the correspondentInformation container element.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="Country">
 		<xsd:simpleContent>
@@ -1665,18 +1697,7 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The base type which all FpML products extend.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="productType" type="ProductType" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A classification of the type of product. FpML defines a simple product categorization using a coding scheme.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="productId" type="ProductId" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A product reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
+		<xsd:group ref="Product.model"/>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="ProductId">
@@ -1955,18 +1976,6 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
-			<xsd:choice minOccurs="0">
-				<xsd:element name="correspondentPartyReference" type="PartyReference">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Link to the party acting as correspondent. This element can only appear within the correspondentInformation container element.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="beneficiaryPartyReference" type="PartyReference">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Link to the party acting as beneficiary. This element can only appear within the beneficiary container element.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="RoutingExplicitDetails">
@@ -2060,7 +2069,7 @@
 					<xsd:documentation xml:lang="en">The mechanism by which settlement is to be made. The scheme of domain values will include standard mechanisms such as CLS, Fedwire, Chips ABA, Chips UID, SWIFT, CHAPS and DDA.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="correspondentInformation" type="Routing" minOccurs="0">
+			<xsd:element name="correspondentInformation" type="CorrespondentInformation" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The information required to identify the correspondent bank that will make delivery of the funds on the paying bank's behalf in the country where the payment is to be made</xsd:documentation>
 				</xsd:annotation>
@@ -2070,12 +2079,12 @@
 					<xsd:documentation xml:lang="en">Information to identify an intermediary through which payment will be made by the correspondent bank to the ultimate beneficiary of the funds.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="beneficiaryBank" type="Routing" minOccurs="0">
+			<xsd:element name="beneficiaryBank" type="Beneficiary" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The bank that acts for the ultimate beneficiary of the funds in receiving payments.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="beneficiary" type="Routing">
+			<xsd:element name="beneficiary" type="Beneficiary">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The ultimate beneficiary of the funds. The beneficiary can be identified either by an account at the beneficiaryBank (qv) or by explicit routingInformation. This element provides for the latter.</xsd:documentation>
 				</xsd:annotation>
@@ -2333,6 +2342,20 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
+	<xsd:group name="Product.model">
+		<xsd:sequence>
+			<xsd:element name="productType" type="ProductType" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A classification of the type of product. FpML defines a simple product categorization using a coding scheme.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="productId" type="ProductId" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A product reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:group name="RoutingExplicitDetails.model">
 		<xsd:sequence>
 			<xsd:element name="routingName" type="xsd:string">
@@ -2355,18 +2378,6 @@
 					<xsd:documentation xml:lang="en">A piece of free-format text used to assist the identification of a party involved in the routing of a payment.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:choice minOccurs="0">
-				<xsd:element name="correspondentPartyReference" type="PartyReference">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Reference to the party acting as correspondent.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="beneficiaryPartyReference" type="PartyReference">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Reference to the party acting as beneficiary.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
 		</xsd:sequence>
 	</xsd:group>
 </xsd:schema>
