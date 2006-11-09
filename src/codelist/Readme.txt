@@ -3,7 +3,9 @@ FpML 4.2 coding Schemes - Readme file
 
 A number of data elements defined in FpML are restricted to holding one of a limited set of possible values, e.g. currency, business centers, etc. Such restricted sets of values are frequently referred to as domains.
 
-Domains in FpML that are expected to change over time are coded using a strategy that has been defined by the Architecture Working Group, referred to as 'Coding Schemes'. Each Coding Scheme is associated with a URI. Coding Schemes can be categorized as one of the following:
+Domains in FpML that are expected to change over time are coded using a strategy that has been defined by the Architecture Working Group, referred to as 'Coding Schemes'. 
+
+Each Coding Scheme is associated with a URI. Coding Schemes can be categorized as one of the following:
 
 * An external coding Scheme, which has a well-known URI. In this case the URI is assigned by an external body, and may or may not have its own versioning, date syntax and semantics.
  
@@ -11,6 +13,7 @@ Domains in FpML that are expected to change over time are coded using a strategy
 
 * An FpML-defined coding Scheme. In this case the Scheme is fully under FpML control and the URI will change reflecting newer versions and revisions as the scheme evolves and changes.
 
+A coding scheme provides alternate identifiers for one identity. It is not used to identify things other than the identity of the thing that contains it.
 
 
 The "codelist.zip" file contains the following coding Scheme XML files:
