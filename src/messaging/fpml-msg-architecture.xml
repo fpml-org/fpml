@@ -828,16 +828,17 @@
 			<paragraph>The following diagram shows the processing sequence shared by all such notifications. Note that in a real environment the notification message is more likely to be 'multicast' to a number of receivers rather than just one as in the example and/or may pass through some intermediate routing service.</paragraph>
 			<diagram imageSource="images/messaging/A2ANotification.gif"/>
 		</section>
-		<section name="A2A Generic Trade Notifications">
-			<section name="Trade Creation">
+		<section name="A2A Generic Trade Notifications (Deprecated)">
+			<paragraph>The A2A Trade Notifications messages have been deprecated. See Contract Notifications section for new meessages replacing them.</paragraph>
+			<section name="Trade Creation (Deprecated)">
 				<paragraph>When a system that acts as source of trade information detects that a new trade has been created it should create and send a TradeCreated notification to inform downstream systems.</paragraph>
 				<diagram imageSource="images/messaging/TradeCreated.jpg"/>
 			</section>
-			<section name="Trade Amendment">
+			<section name="Trade Amendment (Deprecated)">
 				<paragraph>When a system that acts as source of trade information detects that an existing trade has been modified it should create and send a TradeAmended notification to inform downstream systems.</paragraph>
 				<diagram imageSource="images/messaging/TradeAmended.jpg"/>
 			</section>
-			<section name="Trade Cancellation">
+			<section name="Trade Cancellation (Deprecated)">
 				<paragraph>When a system that acts as source of trade information detects that a previously existing trade has been cancelled it should create and send a TradeCancelled notification to inform downstream systems.</paragraph>
 				<diagram imageSource="images/messaging/TradeCancelled.jpg"/>
 			</section>
@@ -1563,6 +1564,70 @@
 				<paragraph>
 					<diagram imageSource="images/messaging/AnnexB.jpg"/>
 				</paragraph>
+			</section>
+		</section>
+		<section name="Contract Notifications">
+			<paragraph>With the introduction of the new messages described further in this document we want to make a clearer distinction between the notifications distributed between the active participants in a business process and those who do not play an active role but need to be informed of the outcome.</paragraph>
+			<paragraph>Participants within a business process typically establish a common context (such as a trade) for their messages and can often abbreviate their communications through the use of reference identifiers rather than having to pass complete data descriptions every time.</paragraph>
+			<paragraph>Downstream participants (i.e. not directly involved in the business process) typically do not see any of this communication and the final notification most likely is the first time downstream participants see the affected business data. To simplify their processing it is often better to send them a summary of the business process that contains both the initial and final states of the affected data.</paragraph>
+			<paragraph>Since FpML release 4.0 the schema has included some basic trade notification messages which where described as ‘Application to Application’ (A2A). The use of these messages (e.g. ‘TradeCreated’, ‘TradeAmended’ and ‘TradeCancelled’) is deprecated and that the notification message types described in this section are used instead.</paragraph>
+			<section name="Contract vs. Trade">
+				<paragraph>Historically in FpML, there was no distinction between “trade” and “contract”.</paragraph>
+				<paragraph>However, the term "trade" should only be used to refer to the trading event and the resulting trade specifications. From there on all changes to the contracts should not be called trades, nor should the contract itself.</paragraph>
+				<paragraph>Trade is the transaction between a buyer and seller. Contract is the legal agreement that governs the transaction. In the contract, we can reuse the same information that details the transaction, but the contract is the legal agreement between the parties. Trade has been overloaded in FpML to cover the meaning of a contract, but that’s a mistake. Parties amend contracts, novate contracts, terminate contracts, increase contracts, not trades.</paragraph>
+				<paragraph>In order to allow for this distinction, a new definition of Contract has been introduced. The contract content is similar to the existing FpML trade content model but some elements have been omitted since they are not relevant for the contract definition. The omitted elements include:</paragraph>
+				<bullets>
+					<bullet><b>brokerPartyReference</b>: this is a single reference to a party. The model doesn’t support brokers acting on behalf of multiple parties. </bullet>
+					<bullet><b>tradeSide</b>: even though there is a need to support roles within the contract model, the current tradeSide model needs to be reviewed in order to make sure that it supports only the relevant information for contracts. This will be done in a later phase.</bullet>
+				</bullets>
+				<diagram imageSource="images/messaging/Contract.jpg"/>
+			</section>
+			
+			<section name="ContractCreated">
+				<paragraph>The notification message indicating that a contract has been created at the allocation level. The FpML trade representation has an allocation node, the assumption is that the contract definition is at the allocation level, so no allocation node appears.</paragraph>
+				<diagram imageSource="images/messaging/ContractCreated.jpg"/>
+			</section>
+			<section name="ContractCancelled">
+				<paragraph>The ContractCancelled notification allows a contract created by mistake to be cancelled entirely.</paragraph>
+				<diagram imageSource="images/messaging/ContractCancelled.jpg"/>
+			</section>
+			<section name="Business Event Notifications">
+				<paragraph>The business events notifications are considered to be ‘facts’ to be acted upon immediately.</paragraph>
+				<paragraph>This section describes the messages to support notification of full and partial terminations, novations, and increases.</paragraph>
+				<paragraph>The model for these messages assumes that all the negotiation is performed by some out of scope means that that down stream observers are only informed if it reaches a successful conclusion.</paragraph>
+				<paragraph>Downstream observers should begin processing a notification as soon as they receive it, updating their own records and communication with other parties as necessary.</paragraph>
+				<paragraph>Downstream observers should begin processing a notification as soon as they receive it, updating their own records and communication with other parties as necessary.
+					If any of these notifications of business events is subsequently found to have been a mistake then the negotiating participant will send one or more notifications to correct the actions of the previous messages. For example an increase might be corrected by a subsequent partial termination or vice versa. Another option to correct may be to send the same notification message with an updated contract version number.
+				</paragraph>
+				<paragraph>The pattern of message is simple notification with business errors generated for ‘negative acknowledgement’ conditions.</paragraph>
+				<section name="Termination">
+					<paragraph>The termination messages allow details of a full or partial termination to be distributed to downstream participants.
+						Please note that the notification messages split between full and partial terminations. This allows recipient to know the action at the message type level without having to inspect the content of the message.
+					</paragraph>
+					<section name="ContractFullTermination">
+						<paragraph>A ‘ContractFullTermination’ message provides the recipient with the latest terms for a full termination of the indicated contract.</paragraph>
+						<diagram imageSource="images/messaging/ContractFullTermination.jpg"/>
+					</section>
+					<section name="ContractPartialTermination">
+						<paragraph>The ‘ContractPartialTermination’ message indicates that a contract has been terminated partially.</paragraph>
+						<diagram imageSource="images/messaging/ContractPartialTermination.jpg"/>
+					</section>
+				</section>
+				<section name="Novation">
+					<paragraph>The novation messages allow details of a full or partial novation to be distributed to downstream participants.</paragraph>
+					<section name="ContractNovated">
+						<paragraph>A ‘ContractNovated’ message provides the recipient with the latest terms for a full or partial novation of the indicated contract.</paragraph>
+						<diagram imageSource="images/messaging/ContractNovated.jpg"/>
+					</section>
+				</section>
+				<section name="Increase">
+					<paragraph>The increase message describes a negotiated increase in the economic value of a trade. An increase can also be used to correct an erroneous partial termination.</paragraph>
+					<paragraph>Please note that increase and partial termination use the same ChangeContractSize content model.</paragraph>
+					<section name="ContractIncreased">
+						<paragraph>A ‘ContractIncreased’ message provides the recipient with the terms for an economic enlargement of the indicated contract.</paragraph>
+						<diagram imageSource="images/messaging/ContractIncreased.jpg"/>
+					</section>
+				</section>
 			</section>
 		</section>
 	</section>
