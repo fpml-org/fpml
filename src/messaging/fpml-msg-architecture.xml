@@ -169,36 +169,41 @@
 			</section>
 		</section>
 		<section name="The Base Message">
-			<paragraph>The two core definitions within the schema establish two abstract base classes, 'Message' and 'MessageHeader' from which all the other definitions are derived.</paragraph>
+			<paragraph>The core definitions within the schema establish a set of abstract base classes, 'Message' , 'MessageHeader' and a model group called 'MessageHeader.model' from which all the other definitions are composed by.</paragraph>
 			<diagram imageSource="images/messaging/Message.jpg"/>
-			<paragraph>The 'Message' type contains a single element 'header' that holds the message identification and delivery data defined by the 'MessageHeader' type. The Message type inherits the set of attributes used to identify the FpML coding schemes by extending the Document type. The elements that comprise a 'MessageHeader' are the superset of elements required for both request/response and notification messaging styles.</paragraph>
-			<paragraph>The following XML schema fragment shows how these types are defined.</paragraph>
+			<!--<paragraph>The 'Message' type contains a single element 'header' that holds the message identification and delivery data defined by the 'MessageHeader' type. The Message type inherits the set of attributes used to identify the FpML coding schemes by extending the Document type. The elements that comprise a 'MessageHeader' are the superset of elements required for both request/response and notification messaging styles.</paragraph>-->
+			<paragraph>The message header used xsd:restriction in previous versions in order to restrict the content model for requests, responses, and notifications. But tools issues with xsd:restriction made the Architecture Working Group to change the architecture of the message header using model groups and xsd:extension instead of xsd:restriction.</paragraph>
+			<paragraph>The following XML schema fragment shows how these types and group are defined.</paragraph>
 			<programlisting><![CDATA[
-  <xsd:complexType name = "Message" abstract = "true">
-    <xsd:complexContent>
-      <xsd:extension base = "Document">
-        <xsd:sequence>
-          <xsd:element name = "header" type = "MessageHeader"/>
-          <xsd:group ref = "Validation.model"/>
-        </xsd:sequence>
-      </xsd:extension>
-    </xsd:complexContent>
-  </xsd:complexType>
+ <xsd:complexType name="Message" abstract="true">
+	<xsd:complexContent>
+		<xsd:extension base="Document"/>
+	</xsd:complexContent>
+</xsd:complexType>
 
-  <xsd:complexType name = "MessageHeader">
-    <xsd:sequence>
-      <xsd:element name = "conversationId" type = "ConversationId" minOccurs = "0"/>
-      <xsd:element name = "messageId" type = "MessageId"/>
-      <xsd:element name = "inReplyTo" type = "MessageId" minOccurs = "0"/>
-      <xsd:element name = "sentBy" type = "MessageAddress"/>
-      <xsd:element name = "sendTo" type = "MessageAddress" minOccurs = "0" maxOccurs = "unbounded"/>
-      <xsd:element name = "copyTo" type = "MessageAddress" minOccurs = "0" maxOccurs = "unbounded"/>
-      <xsd:element name = "creationTimestamp" type = "xsd:dateTime"/>
-      <xsd:element name = "expiryTimestamp" type = "xsd:dateTime" minOccurs = "0"/>
-      <xsd:element ref = "dsig:Signature" minOccurs = "0" maxOccurs = "unbounded"/>
-    </xsd:sequence>
-  </xsd:complexType>]]></programlisting>
-			<paragraph>Not all of the elements of 'MessageHeader' are relevant to all messaging styles and its content is restricted by subsequent definitions, The role of each element is given below.</paragraph>
+  <xsd:complexType name="MessageHeader" abstract="true">	
+	<xsd:sequence>
+		<xsd:element name="conversationId" type="ConversationId" minOccurs="0"/>		
+		<xsd:element name="messageId" type="MessageId"/>	
+	</xsd:sequence>
+</xsd:complexType>
+<xsd:group name="MessageHeader.model">
+	<xsd:sequence>
+		<xsd:element name="sentBy" type="MessageAddress"/>
+		<xsd:element name="sendTo" type="MessageAddress" minOccurs="0" 
+maxOccurs="unbounded"/>
+		<xsd:element name="copyTo" type="MessageAddress" minOccurs="0" 
+maxOccurs="unbounded"/>
+		<xsd:element name="creationTimestamp" type="xsd:dateTime"/>
+		<xsd:element name="expiryTimestamp" type="xsd:dateTime" minOccurs="0"/>
+		<xsd:element name="partyMessageInformation" type="PartyMessageInformation" 
+minOccurs="0" maxOccurs="unbounded"/>
+		<xsd:element ref="dsig:Signature" minOccurs="0" maxOccurs="unbounded"/>
+	</xsd:sequence>
+</xsd:group>
+]]></programlisting>
+			<!--<paragraph>Not all of the elements of 'MessageHeader' are relevant to all messaging styles and its content is restricted by subsequent definitions, The role of each element is given below.</paragraph>-->
+			<paragraph>The content of Requests, Responses, and Notifications Message Headers differ in the inReplyTo element so it is not included in the model group. Each specific type would control the existance and cardinality of the inReplyTo element. The role of each element is given below.</paragraph>
 			<bullets>
 				<bullet>conversationId allows a message sender to create a common context for a number of separate message exchanges.</bullet>
 				<bullet>messageId contains the senders unique identifier for a message.</bullet>
@@ -213,98 +218,74 @@
 			<paragraph>The validation element in the Message type contains the URI for a set of additional validation rules to be applied to the document during processing.</paragraph>
 		</section>
 		<section name="Requests, Responses and Notifications">
-			<paragraph>The schema derives three abstract message style types from the core messaging classes by restriction. For example a request message may not have an inReplyTo element where as it is made mandatory in a response.</paragraph>
+			<!--<paragraph>The schema derives three abstract message style types from the core messaging classes by restriction. For example a request message may not have an inReplyTo element where as it is made mandatory in a response.</paragraph>-->
 			<paragraph>The following image shows the construction of just one message style type, as with in the exception of the type of the header element, they are all the same.</paragraph>
 			<diagram imageSource="images/messaging/RequestMessage.jpg" title="RequestMessage"/>
-			<paragraph>In each case inheritance is used to restrict the content model of the base 'Message' type and change the type of the 'header' element. Each of these types is in turn a restriction of the generic 'MessageHeader' type with some elements either excluded or made mandatory.</paragraph>
+			<!--<paragraph>In each case inheritance is used to restrict the content model of the base 'Message' type and change the type of the 'header' element. Each of these types is in turn a restriction of the generic 'MessageHeader' type with some elements either excluded or made mandatory.</paragraph>-->
 			<programlisting><![CDATA[
-<xsd:complexType name = "RequestMessage" abstract = "true">
-  <xsd:complexContent>
-    <xsd:restriction base = "Message">
-      <xsd:sequence>
-        <xsd:element name = "header" type = "RequestMessageHeader"/>
-        <xsd:group ref = "Validation.model"/>
-      </xsd:sequence>
-      <xsd:attributeGroup ref = "StandardAttributes.atts"/>
-    </xsd:restriction>
-  </xsd:complexContent>
+<xsd:complexType name="RequestMessage" abstract="true">
+	<xsd:complexContent>
+		<xsd:extension base="Message">
+			<xsd:sequence>
+				<xsd:element name="header" type="RequestMessageHeader"/>
+				<xsd:group ref="Validation.model"/>
+			</xsd:sequence>
+		</xsd:extension>
+	</xsd:complexContent>
 </xsd:complexType>
 
-<xsd:complexType name = "RequestMessageHeader">
-  <xsd:complexContent>
-    <xsd:restriction base = "MessageHeader">
-      <xsd:sequence>
-        <xsd:element name = "conversationId" type = "ConversationId" minOccurs = "0"/>
-        <xsd:element name = "messageId" type = "MessageId"/>
-        <xsd:element name = "sentBy" type = "MessageAddress"/>
-        <xsd:element name = "sendTo" type = "MessageAddress" minOccurs = "0" maxOccurs = "unbounded"/>
-        <xsd:element name = "copyTo" type = "MessageAddress" minOccurs = "0" maxOccurs = "unbounded"/>
-        <xsd:element name = "creationTimestamp" type = "dateTime"/>
-        <xsd:element name = "expiryTimestamp" type = "dateTime" minOccurs = "0"/>
-        <xsd:element ref = "dsig:Signature" minOccurs = "0" maxOccurs = "unbounded"/>
-      </xsd:sequence>
-    </xsd:restriction>
-  </xsd:complexContent>
+<xsd:complexType name="RequestMessageHeader">
+	<xsd:complexContent>
+		<xsd:extension base="MessageHeader">
+			<xsd:sequence>
+				<xsd:group ref="MessageHeader.model"/>
+			</xsd:sequence>
+		</xsd:extension>
+	</xsd:complexContent>
 </xsd:complexType>
 
-<xsd:complexType name = "ResponseMessage">
-  <xsd:complexContent>
-    <xsd:restriction base = "Message">
-      <xsd:sequence>
-        <xsd:element name = "header" type = "ResponseMessageHeader"/>
-        <xsd:group ref = "Validation.model"/>
-      </xsd:sequence>
-      <xsd:attributeGroup ref = "StandardAttributes.atts"/>
-    </xsd:restriction>
-  </xsd:complexContent>
+<xsd:complexType name="ResponseMessage" abstract="true">
+	<xsd:complexContent>
+		<xsd:extension base="Message">
+			<xsd:sequence>
+				<xsd:element name="header" type="ResponseMessageHeader"/>
+				<xsd:group ref="Validation.model"/>
+			</xsd:sequence>
+		</xsd:extension>
+	</xsd:complexContent>
 </xsd:complexType>
 
-<xsd:complexType name = "ResponseMessageHeader">
-  <xsd:complexContent>
-    <xsd:restriction base = "MessageHeader">
-      <xsd:sequence>
-        <xsd:element name = "conversationId" type = "ConversationId" minOccurs = "0"/>
-        <xsd:element name = "messageId" type = "MessageId"/>
-        <xsd:element name = "inReplyTo" type = "MessageId"/>
-        <xsd:element name = "sentBy" type = "MessageAddress"/>
-        <xsd:element name = "sendTo" type = "MessageAddress" minOccurs = "0" maxOccurs = "unbounded"/>
-        <xsd:element name = "copyTo" type = "MessageAddress" minOccurs = "0" maxOccurs = "unbounded"/>
-        <xsd:element name = "creationTimestamp" type = "dateTime"/>
-        <xsd:element name = "expiryTimestamp" type = "dateTime" minOccurs = "0"/>
-        <xsd:element ref = "dsig:Signature" minOccurs = "0" maxOccurs = "unbounded"/>
-      </xsd:sequence>
-    </xsd:restriction>
-  </xsd:complexContent>
+<xsd:complexType name="ResponseMessageHeader">
+	<xsd:complexContent>
+		<xsd:extension base="MessageHeader">
+			<xsd:sequence>
+				<xsd:element name="inReplyTo" type="MessageId"/>
+				<xsd:group ref="MessageHeader.model"/>
+			</xsd:sequence>
+		</xsd:extension>
+	</xsd:complexContent>
 </xsd:complexType>
 
-<xsd:complexType name = "NotificationMessage">
-  <xsd:complexContent>
-    <xsd:restriction base = "Message">
-      <xsd:sequence>
-        <xsd:element name = "header" type = "NotificationMessageHeader"/>
-        <xsd:group ref = "Validation.model"/>
-      </xsd:sequence>
-      <xsd:attributeGroup ref = "StandardAttributes.atts"/>
-    </xsd:restriction>
-  </xsd:complexContent>
+<xsd:complexType name="NotificationMessage" abstract="true">
+	<xsd:complexContent>
+		<xsd:extension base="Message">
+			<xsd:sequence>
+				<xsd:element name="header" type="NotificationMessageHeader"/>
+				<xsd:group ref="Validation.model"/>
+			</xsd:sequence>
+		</xsd:extension>
+	</xsd:complexContent>
 </xsd:complexType>
 
-<xsd:complexType name = "NotificationMessageHeader">
-  <xsd:complexContent>
-    <xsd:restriction base = "MessageHeader">
-      <xsd:sequence>
-        <xsd:element name = "conversationId" type = "ConversationId" minOccurs = "0"/>
-        <xsd:element name = "messageId" type = "MessageId"/>
-        <xsd:element name = "inReplyTo" type = "MessageId" minOccurs = "0"/>
-        <xsd:element name = "sentBy" type = "MessageAddress"/>
-        <xsd:element name = "sendTo" type = "MessageAddress" minOccurs = "0" maxOccurs = "unbounded"/>
-        <xsd:element name = "copyTo" type = "MessageAddress" minOccurs = "0" maxOccurs = "unbounded"/>
-        <xsd:element name = "creationTimestamp" type = "dateTime"/>
-        <xsd:element name = "expiryTimestamp" type = "dateTime" minOccurs = "0"/>
-        <xsd:element ref = "dsig:Signature" minOccurs = "0" maxOccurs = "unbounded"/>
-      </xsd:sequence>
-    </xsd:restriction>
-  </xsd:complexContent>
+<xsd:complexType name="NotificationMessageHeader">
+	<xsd:complexContent>
+		<xsd:extension base="MessageHeader">
+			<xsd:sequence>
+				<xsd:element name="inReplyTo" type="MessageId" minOccurs="0"/>
+				<xsd:group ref="MessageHeader.model"/>
+			</xsd:sequence>
+		</xsd:extension>
+	</xsd:complexContent>
 </xsd:complexType>]]></programlisting>
 		</section>
 		<section name="Error Handling">
@@ -1491,10 +1472,12 @@
 		<terminationDate>
 			<unadjustedDate>2009-12-20</unadjustedDate>
 		</terminationDate>
-		<productType productTypeSimpleScheme="http://www.fpml.org/coding-scheme/product-type-simple-1-0">CreditDefaultSwap</productType>
+		<productType productTypeSimpleScheme=
+"http://www.fpml.org/coding-scheme/product-type-simple-1-0">CreditDefaultSwap</productType>
 		<underlyer id="_018A99">
 			<referenceEntity>
-				<entityId entityIdScheme="http://www.fpml.org/spec/2003/entity-id-RED-1-0">018A99</entityId>
+				<entityId entityIdScheme=
+"http://www.fpml.org/spec/2003/entity-id-RED-1-0">018A99</entityId>
 		</referenceEntity>
 		</underlyer>
 		<underlyer id="FIXED">
