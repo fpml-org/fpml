@@ -6,6 +6,8 @@ rem
 rem Set environment variables for your environment
 rem You may need to adjust your java path if you have multiple versions installed
 
+set TARGET_VER=4-3
+
 :setdirs
 rem Directories containing jars, sources, etc.
 set LIBDIR=extern\fop\lib
@@ -13,6 +15,7 @@ set FOPDIR=extern\fop\build
 set FOPBASEDIR=extern\fop
 set SAXONDIR=extern
 set SOURCEDIR=src
+set SOURCE_SCHEMA_DIR=%SOURCEDIR%\schema
 set SCRIPTDIR=scripts
 set HTMLDIR=html
 set PDFDIR=pdf
