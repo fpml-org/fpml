@@ -8,6 +8,7 @@
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
 	exclude-result-prefixes="common xsd xsi"
 	>
+        <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="no"></xsl:output>
 
 	<xsl:param name="version" select="'4-2'"/>
 	<xsl:param name="view" select="'confirmation'"/>
@@ -23,9 +24,6 @@
 	</xsl:variable>
 	<xsl:variable name="namespaces" select="common:node-set($namespacesTF)"/>
 	<xsl:variable name="ns" select="$namespaces/namespace[@ver=$version and @view=$view]/text()"/>
-	<!--
-        <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"></xsl:output>
-	-->
         <xsl:template match="/">
 		<xsl:choose>
 			<xsl:when test="$ns">
@@ -134,7 +132,5 @@
 		</xsl:element>
         </xsl:template>
 	<!-- copy non-elements -->
-	<xsl:template match="node()" mode="conv.example" priority="-1">
-		<xsl:copy-of select="."/>
-        </xsl:template>
+	<xsl:template match="node()" mode="conv.example" priority="-1"><xsl:copy-of select="."/></xsl:template>
 </xsl:stylesheet>
