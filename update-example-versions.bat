@@ -38,12 +38,13 @@ if EXIST %DEST% goto conv
 MD %DEST%
 
 :conv
-echo Generating examples for [%PREFIX%][%ASSET%] version %VERSION% into %DEST% with bump=%BUMP%
+echo Generating examples for [%SRC%] version %VERSION% into %DEST% with bump=%BUMP%
+
+FOR %%I IN (%SRC%\*.xml) DO call update-example-version %SRC% %DEST% %%~nI %VERSION% %BUMP%
 
 FOR /d %%I IN (%SRC%\*.*) DO call update-example-versions %%~nI %VERSION% %ASSET%
 
 
-FOR %%I IN (%SRC%\*.xml) DO call update-example-version %SRC% %DEST% %%~nI %VERSION% %BUMP%
 goto end
 
 :notfound

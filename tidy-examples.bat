@@ -1,13 +1,11 @@
-REM do-schema-xml
-REM Generate the XML documentation for the schema files (to be converted to PDF)
-echo Do XML version of Schema reference
-echo ==================================
-REM set up environment variables
-call env
+@echo off
+set CURDIR="%~dp0"
 
-cd src\%1\examples
+echo TIDY %1 FROM %CURDIR%
+cd %CURDIR%%1
 
-del *.*~
-FOR %%I IN (*.xml) DO call ..\..\..\tidy-example.bat %%~nI.xml 
+del /s *.*~
+FOR %%I IN (*.xml) DO call %CURDIR%tidy-example.bat %%~nI.xml 
+FOR /d %%I IN (*) DO call %CURDIR%tidy-examples.bat %1\%%~nI
 
-cd ..\..\..
+cd %CURDIR%

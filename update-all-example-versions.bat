@@ -25,4 +25,6 @@ call update-example-versions fx-derivatives %VERSION%
 call update-example-versions inflation-swaps %VERSION%
 call update-example-versions interest-rate-derivatives %VERSION%
 call update-example-versions messaging %VERSION%
+call update-example-versions total-return-swaps %VERSION%
 call update-example-versions variance-swaps %VERSION%
+call update-example-versions valuation %VERSION%

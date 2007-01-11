@@ -7,4 +7,4 @@ rem Generate a version of the schema files with a version in the file name.
 rem
 
 
-FOR /d %%I IN (%xml%\*) DO xcopy /S /F /L /-Y xml\%%~nI src\%%~nI\examples
+FOR /d %%I IN (xml\*) DO xcopy /S /Y xml\%%~nI src\%%~nI\examples
