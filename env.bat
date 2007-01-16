@@ -6,7 +6,7 @@ rem
 rem Set environment variables for your environment
 rem You may need to adjust your java path if you have multiple versions installed
 
-set TARGET_VER=4-3
+set TARGET_VER=5-0
 
 :setdirs
 rem Directories containing jars, sources, etc.
@@ -41,7 +41,7 @@ set XERCESPATH=%LIBDIR%\xercesImpl-2.2.1.jar;%LIBDIR%\xercesSamples.jar;%LIBDIR%
 :saxon
 rem Saxon
 rem we use Saxon for some things because Xalan is having a hard time resolving external entity references
-set SAXON=%JAVAEXE% -jar %SAXONDIR%\saxon.jar -t 
+set SAXON=%JAVAEXE% -jar %SAXONDIR%\saxon.jar 
 rem echo "JAVAEXE is %JAVAEXE%
 
 :xalan

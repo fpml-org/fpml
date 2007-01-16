@@ -6,9 +6,9 @@
 	xmlns:common="http://exslt.org/common" 
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
-	exclude-result-prefixes="common xsd xsi"
+	xmlns:view="http://www.fpml.org/views" 
+	exclude-result-prefixes="common xsd xsi view"
 	>
-        <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="no"></xsl:output>
 
 	<xsl:param name="version" select="'4-2'"/>
 	<xsl:param name="view" select="'confirmation'"/>
@@ -19,11 +19,15 @@
 	<xsl:variable name="namespacesTF">
 		<namespace ver="4-2" view="confirmation">http://www.fpml.org/2005/FpML-4-2</namespace>
 		<namespace ver="4-3" view="confirmation">http://www.fpml.org/2007/FpML-4-3</namespace>
+		<namespace ver="5-0" view="pretrade">http://www.fpml.org/FpML-5-0/pretrade</namespace>
 		<namespace ver="5-0" view="confirmation">http://www.fpml.org/FpML-5-0/confirmation</namespace>
 		<namespace ver="5-0" view="reporting">http://www.fpml.org/FpML-5-0/reporting</namespace>
 	</xsl:variable>
 	<xsl:variable name="namespaces" select="common:node-set($namespacesTF)"/>
 	<xsl:variable name="ns" select="$namespaces/namespace[@ver=$version and @view=$view]/text()"/>
+	<!--
+        <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"></xsl:output>
+	-->
         <xsl:template match="/">
 		<xsl:choose>
 			<xsl:when test="$ns">
@@ -39,6 +43,20 @@
         </xsl:template>
 	<!-- conversion for schema files -->
 	<xsl:template match="xsd:schema" mode="add-version" >
+		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@name=$view]"/>
+		<xsl:variable name="exclusives" select="xsd:annotation/xsd:appinfo/view:exclusive"/>
+		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
+		<xsl:choose>
+			<xsl:when test="$excluded or $overrides[@skip='true']">
+				<xsl:comment>!!!!!!! This subschema is not needed in this view !!!!!</xsl:comment>
+				<xsl:message terminate="yes">not needed - skipping.</xsl:message>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:apply-templates mode="convert-root" select="."/>
+			</xsl:otherwise>
+		</xsl:choose>
+        </xsl:template>
+	<xsl:template match="xsd:schema" mode="convert-root" >
 		<xsl:variable name="ns-node">
 			<xsl:element name="ns-element" namespace="{$ns}"/>
 		</xsl:variable>
@@ -51,6 +69,9 @@
 			<xsl:copy-of select="./namespace::*[local-name()='dsig']"/>
 			-->
 			<xsl:attribute name="targetNamespace"><xsl:value-of select="$ns"/></xsl:attribute>
+			<!--
+			<xsl:attribute name="view"><xsl:value-of select="$view"/></xsl:attribute>
+			-->
 			<xsl:copy-of select="@version"/>
 			<xsl:copy-of select="@attributeFormDefault"/>
 			<xsl:copy-of select="@elementFormDefault"/>
@@ -94,17 +115,58 @@
 		<xsl:variable name="len" select="string-length($sl)"/>
 		<xsl:variable name="front" select="substring($sl, 1, $len - 4)"/>
 		<xsl:variable name="new.sl" select="concat($front, '-', $version, '.xsd')"/>
+		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@view=$view]"/>
+		<xsl:variable name="exclusives" select="xsd:annotation/xsd:appinfo/view:exclusive"/>
+		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
 
-		<xsd:include>
-			<xsl:attribute name="schemaLocation"><xsl:value-of select="$new.sl"/></xsl:attribute>
-		</xsd:include>
+		<xsl:if test="not($excluded) and not($overrides[@skip='true'])">
+			<xsd:include>
+				<xsl:attribute name="schemaLocation"><xsl:value-of select="$new.sl"/></xsl:attribute>
+			</xsd:include>
+		</xsl:if>
         </xsl:template>
+
+	<xsl:template match="xsd:appinfo" mode="conv.schema" />
+	<xsl:template match="view:*" mode="conv.schema" />
+
 	<xsl:template match="*" mode="conv.schema" priority="-1">
-		<xsl:element name="xsd:{local-name(.)}" namespace="{namespace-uri(.)}">
-			<xsl:copy-of select="@*"/>
-			<xsl:apply-templates mode="conv.schema" select="node()"/>
-		</xsl:element>
+		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@view=$view]"/>
+		<xsl:variable name="exclusives" select="xsd:annotation/xsd:appinfo/view:exclusive"/>
+		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
+
+		<xsl:if test="not($excluded) and not($overrides[@skip='true'])">
+			<xsl:element name="xsd:{local-name(.)}" namespace="{namespace-uri(.)}">
+				<xsl:apply-templates mode="conv.attrs" select="@*">
+					<xsl:with-param name="overrides" select="$overrides"/>
+				</xsl:apply-templates>
+				<xsl:apply-templates mode="conv.schema" select="node()"/>
+			</xsl:element>
+		</xsl:if>
         </xsl:template>
+	<xsl:template match="@*" mode="conv.attrs">
+		<xsl:param name="overrides"/>
+		<xsl:variable name="atname" select="local-name(.)"/>
+		<xsl:variable name="override" select="$overrides[@*[local-name(.)=$atname]]"/>
+		<xsl:choose>
+			<xsl:when test="$override">
+				<xsl:variable name="atval" select="$override/@*[local-name(.)=$atname]"/>
+				<xsl:if test="not((($atname='minOccurs') or ($atname='maxOccurs')) and ($atval = 1))">
+					<xsl:attribute name="{$atname}">
+						<xsl:value-of select="$atval"/>
+					</xsl:attribute>
+				</xsl:if>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:copy-of select="."/>
+				<!--
+				<xsl:attribute name="{$atname}">
+					<xsl:value-of select="."/>
+				</xsl:attribute>
+				-->
+			</xsl:otherwise>
+		</xsl:choose>
+        </xsl:template>
+
 	<xsl:template match="node()" mode="conv.schema" priority="-2">
 		<xsl:copy-of select="."/>
         </xsl:template>
@@ -132,5 +194,7 @@
 		</xsl:element>
         </xsl:template>
 	<!-- copy non-elements -->
-	<xsl:template match="node()" mode="conv.example" priority="-1"><xsl:copy-of select="."/></xsl:template>
+	<xsl:template match="node()" mode="conv.example" priority="-1">
+		<xsl:copy-of select="."/>
+        </xsl:template>
 </xsl:stylesheet>

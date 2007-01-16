@@ -6,7 +6,7 @@ rem
 rem Generate a version of the schema files with a version in the file name.
 rem
 rem Usage:
-rem 	add-schema-versions [version]
+rem 	add-schema-versions [version] [view]
 rem
 rem E.g.:
 rem 	add-schema-versions 4-2
@@ -14,15 +14,21 @@ rem
 
 call env
 
-if EXIST %XMLDIR% goto clean
-MD %XMLDIR%
-
-:clean
-del /q %XMLDIR%\*.*
-
 set VERSION=%1
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
+set VIEW=%2
+set DESTDIR=%XMLDIR%
+if NOT "%VIEW%" == "" set DESTDIR=%XMLDIR%\%VIEW%
 
-echo Generating version %VERSION% into %XMLDIR%
+if EXIST %DESTDIR% goto clean
+if not EXIST %XMLDIR% MD %XMLDIR%
+MD %DESTDIR%
 
-FOR %%I IN (%SOURCE_SCHEMA_DIR%\*.xsd) DO call add-schema-version %SOURCE_SCHEMA_DIR% %XMLDIR% %%~nI %VERSION%
+:clean
+del /q %DESTDIR%\*.*
+
+echo Generating version %VERSION% into %DESTDIR%
+
+FOR %%I IN (%SOURCE_SCHEMA_DIR%\*.xsd) DO call add-schema-version %SOURCE_SCHEMA_DIR% %DESTDIR% %%~nI %VERSION% %VIEW%
+
+call tidy-schemas %DESTDIR%

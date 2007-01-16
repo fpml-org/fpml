@@ -2,7 +2,7 @@
 == Copyright (c) 2002-2006. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/documents/license.html
---><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 1051 $">
+--><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 1051 $" xmlns:view="http://www.fpml.org/views">
 	<xsd:include schemaLocation="fpml-enum.xsd"/>
 	<xsd:simpleType name="HourMinuteTime">
 		<xsd:annotation>
@@ -66,14 +66,28 @@
 			<xsd:documentation xml:lang="en">A type for defining a date that shall be subject to adjustment if it would otherwise fall on a day that is not a business day in the specified business centers, together with the convention for adjusting the date.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="unadjustedDate" type="IdentifiedDate">
+			<xsd:element name="unadjustedDate" type="IdentifiedDate" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A date subject to adjustment.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="confirmation" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="dateAdjustments" type="BusinessDayAdjustments">
+			<xsd:element name="dateAdjustments" type="BusinessDayAdjustments" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The business day convention and financial business centers used for adjusting the date if it would otherwise fall on a day that is not a business date in the specified business centers.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="confirmation" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="adjustedDate" type="IdentifiedDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The date once the adjustment has been performed.  (Note that this date may change if the business center holidays change).</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="confirmation" skip="true"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -84,9 +98,12 @@
 			<xsd:documentation xml:lang="en">A type that is different from AdjustableDate in two regards. First, date adjustments can be specified with either a dateAdjustments element or a reference to an existing dateAdjustments element. Second, it does not require the specification of date adjustments.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="unadjustedDate" type="IdentifiedDate">
+			<xsd:element name="unadjustedDate" type="IdentifiedDate" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A date subject to adjustment.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="confirmation" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:choice minOccurs="0">
@@ -1518,6 +1535,9 @@
 			<xsd:element name="amount" type="xsd:decimal">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The monetary quantity in currency units.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="pretrade" minOccurs="0"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -1618,6 +1638,9 @@
 			<xsd:element name="paymentAmount" type="Money">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The currency amount of the payment.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="pretrade" minOccurs="0"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="paymentDate" type="AdjustableDate" minOccurs="0">
@@ -1896,10 +1919,13 @@
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="BusinessCentersOrReference.model" minOccurs="0"/>
-					<xsd:element name="dateRelativeTo" type="DateReference">
+					<xsd:element name="dateRelativeTo" type="DateReference" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies the anchor as an href attribute. The href attribute value is a pointer style reference to the element or component elsewhere in the document where the anchor date is defined.</xsd:documentation>
 						</xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="confirmation" minOccurs="1"/>
+						</xsd:appinfo>
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
@@ -1931,9 +1957,12 @@
 			<xsd:documentation xml:lang="en">A type describing a date when this date is defined in reference to another date through one or several date offsets.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="dateRelativeTo" type="DateReference">
+			<xsd:element name="dateRelativeTo" type="DateReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the anchor as an href attribute. The href attribute value is a pointer style reference to the element or component elsewhere in the document where the anchor date is defined.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="confirmation" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="dateOffset" type="DateOffset" maxOccurs="unbounded"/>
@@ -2397,28 +2426,40 @@
 	</xsd:group>
 	<xsd:group name="BuyerSeller.model">
 		<xsd:sequence>
-			<xsd:element name="buyerPartyReference" type="PartyOrTradeSideReference">
+			<xsd:element name="buyerPartyReference" type="PartyOrTradeSideReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the party that buys this instrument, ie. pays for this instrument and receives the rights defined by it. See 2000 ISDA definitions Article 11.1 (b). In the case of FRAs this the fixed rate payer.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="confirmation" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="sellerPartyReference" type="PartyOrTradeSideReference">
+			<xsd:element name="sellerPartyReference" type="PartyOrTradeSideReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the party that sells ("writes") this instrument, i.e. that grants the rights defined by this instrument and in return receives a payment for it. See 2000 ISDA definitions Article 11.1 (a). In the case of FRAs this is the floating rate payer.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="confirmation" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="PayerReceiver.model">
 		<xsd:sequence>
-			<xsd:element name="payerPartyReference" type="PartyOrAccountReference">
+			<xsd:element name="payerPartyReference" type="PartyOrAccountReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the party responsible for making the payments defined by this structure.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="confirmation" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="receiverPartyReference" type="PartyOrAccountReference">
+			<xsd:element name="receiverPartyReference" type="PartyOrAccountReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the party that receives the payments corresponding to this structure.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="confirmation" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -2461,4 +2502,14 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
+	<xsd:complexType name="InterpolationMethod">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">The type of interpolation used.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:normalizedString">
+				<xsd:attribute name="interpolationMethodScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/interpolation-method-1-0"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 </xsd:schema>

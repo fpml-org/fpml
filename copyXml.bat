@@ -11,19 +11,15 @@ set TARGET=%XMLDIR%
 if exist %TARGET% rd /s /q %TARGET%
 md %TARGET%
 
-rem uncomment the following 2 lines if you need to migrate the versions when generating the xml directory
-rem call update-all-example-versions
-rem goto schema
 
-rem copy examples from src\*\examples to xml\*
-FOR /d %%I IN (%SOURCEDIR%\*) DO xcopy /S /Y /I %SOURCEDIR%\%%~nI\examples\*.* %XMLDIR%\%%~nI
-
-
-:schema
 rem generate schema files from source to xml directory 
-rem xcopy /i /q /y  src\schema %TARGET%
 set VERSION=%TARGET_VER%
-call add-schema-versions %VERSION%
+call add-schema-versions %VERSION% pretrade
+call add-schema-versions %VERSION% confirmation
+call add-schema-versions %VERSION% reporting
+
+
+rem call update-all-example-versions
 
 copy src\Readme.txt %TARGET%
 
