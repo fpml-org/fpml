@@ -24,6 +24,7 @@ rem generate schema files from source to xml directory
 rem xcopy /i /q /y  src\schema %TARGET%
 set VERSION=%TARGET_VER%
 call add-schema-versions %VERSION%
+call tidy-schemas xml
 
 copy src\Readme.txt %TARGET%
 

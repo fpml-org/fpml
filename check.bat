@@ -10,8 +10,8 @@ rem copy xml files to target locations
 call copyxml
 
 rem create directory to output error files
-md schema_errors
-md tmp
+if not exist schema_errors md schema_errors
+if not exist tmp md tmp
 
 
 rem check each directory
