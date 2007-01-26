@@ -2,7 +2,8 @@
 == Copyright (c) 2002-2006. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/documents/license.html
---><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 997 $">
+-->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 997 $">
 	<xsd:include schemaLocation="fpml-shared.xsd"/>
 	<xsd:include schemaLocation="fpml-valuation-base.xsd"/>
 	<xsd:complexType name="ActualPrice">
@@ -38,6 +39,24 @@
 			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<xsd:complexType name="AssetPool">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Characterise the asset pool behind an asset backed bond.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="VersionHistory.model" minOccurs="0"/>
+			<xsd:element name="initialFactor" type="xsd:decimal">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The part of the mortgage that is outstanding on trade inception, i.e. has not been repaid yet as principal. It is expressed as a multiplier factor to the morgage: 1 means that the whole mortage amount is outstanding, 0.8 means that 20% has been repaid.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="currentFactor" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The part of the mortgage that is currently outstanding. It is expressed similarly to the initial factor, as factor multiplier to the mortgage. This term is formally defined as part of the "ISDA Standard Terms Supplement for use with credit derivatives transactions on mortgage-backed security with pas-as-you-go or physical settlement".</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="Basket">
 		<xsd:annotation>
@@ -129,31 +148,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="ExchangeTraded">
 				<xsd:sequence>
-					<xsd:element name="issuerName" type="xsd:string" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the issuer name of a fixed income security or convertible bond.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="seniority" type="CreditSeniority" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The repayment precedence of a debt instrument.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="couponType" type="CouponType" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies if the bond has a variable coupon, step-up/down coupon or a zero-coupon.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="couponRate" type="xsd:decimal" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the coupon rate (expressed in percentage) of a fixed income security or convertible bond.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="maturity" type="xsd:date" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The date when the principal amount of a security becomes due and payable.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:group ref="BondContent.model"/>
 					<xsd:element name="parValue" type="xsd:decimal" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies the nominal amount of a fixed income security or convertible bond.</xsd:documentation>
@@ -164,16 +159,7 @@
 							<xsd:documentation xml:lang="en">Specifies the total amount of the issue. Corresponds to the par value multiplied by the number of issued security.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="paymentFrequency" type="Interval" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the frequency at which the bond pays, e.g. 6M.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="dayCountFraction" type="DayCountFraction" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The day count basis for the bond.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:group ref="BondCalculation.model"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -441,6 +427,56 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="Mortgage">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing a mortgage asset.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="UnderlyingAsset">
+				<xsd:sequence>
+					<xsd:choice minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Applicable to the case of default swaps on MBS terms. For specifying the insurer name, when applicable (when the element is not present, it signifies that the insurer is Not Applicable).</xsd:documentation>
+						</xsd:annotation>
+						<xsd:element name="insurerName" type="xsd:string"/>
+						<xsd:element name="insurerPartyReference" type="Reference"/>
+					</xsd:choice>
+					<xsd:group ref="BondContent.model"/>
+					<xsd:group ref="BondCalculation.model"/>
+					<xsd:element name="originalPrincipalAmount" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The initial issued amount of the mortgage obligation.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="pool" type="AssetPool" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The morgage pool that is underneath the mortgage obligation.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="sector" type="MortgageSector" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The sector classification of the mortgage obligation.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="tranche" type="xsd:token" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The mortgage obligation tranche that is subject to the derivative transaction.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="MortgageSector">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing the typology of mortgage obligations.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:normalizedString">
+				<xsd:attribute name="mortageSectorScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/mortgage-sector-1-0"/>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="MutualFund">
 		<xsd:complexContent>
@@ -739,6 +775,11 @@
 			<xsd:documentation xml:lang="en">Defines the underlying asset when it is a financial index.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<xsd:element name="mortgage" type="Mortgage" substitutionGroup="underlyingAsset">
+		<xsd:annotation>
+			<xsd:documentation>Defines an underlying asset that is a mortgage.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
 	<xsd:element name="mutualFund" type="MutualFund" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Defines the underlying asset when it is a mutual fund.</xsd:documentation>
@@ -794,6 +835,57 @@
 				</xsd:element>
 			</xsd:sequence>
 		</xsd:choice>
+	</xsd:group>
+	<xsd:group name="BondCalculation.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en"> A group that specifies Bond Calculation elements </xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="paymentFrequency" type="Interval" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the frequency at which the bond pays, e.g. 6M.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="dayCountFraction" type="DayCountFraction" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The day count basis for the bond.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="BondContent.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en"> A group that specifies Bond Content elements </xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en"> Specifies the issuer name of a fixed income security or convertible bond. This name can either be explicitly stated, or specified as an href into another element of the document, such as the obligor </xsd:documentation>
+				</xsd:annotation>
+				<xsd:element name="issuerName" type="xsd:string"/>
+				<xsd:element name="issuerPartyReference" type="PartyReference"/>
+			</xsd:choice>
+			<xsd:element name="seniority" type="CreditSeniority" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The repayment precedence of a debt instrument.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="couponType" type="CouponType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies if the bond has a variable coupon, step-up/down coupon or a zero-coupon.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="couponRate" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the coupon rate (expressed in percentage) of a fixed income security or convertible bond.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="maturity" type="xsd:date" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The date when the principal amount of a security becomes due and payable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="CreditEntity.model">
 		<xsd:annotation>
