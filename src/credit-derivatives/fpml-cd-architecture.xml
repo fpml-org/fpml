@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <section name="CREDIT DERIVATIVE PRODUCT ARCHITECTURE">
 	<section name="Introduction">
-		<paragraph>This section provides an in-depth review of the product architecture of &fpml.version.string; Credit Derivatives. The two products covered by &fpml.version.string; Credit Derivatives are the single name credit default swap and the credit default swap index.</paragraph>
+		<paragraph>This section provides an in-depth review of the product architecture of &fpml.version.string; Credit Derivatives. The products covered by &fpml.version.string; Credit Derivatives are the single name credit default swap, the credit default swap index, the credit default swap basket, the credit default swap on a mortgage, and the credit default swap on a loan.</paragraph>
 		<section name="credit default swap">
 			<paragraph>In order to define the scope of the credit default swap work FpML adopted the definition used in the <b>ISDA Year End 2001 Flash Survey</b>:</paragraph>
 			<paragraph>&quot;In a credit default swap one counterparty (the protection seller) agrees to compensate another counterparty (the protection buyer) if a specified company or Sovereign (the reference entity) experiences a credit event, indicating it is or may be unable to service its debts. The protection seller is paid a fee and/or premium, expressed as an annualized percent of the notional in basis points, regularly over the life of the transaction.&quot;</paragraph>
@@ -14,6 +14,74 @@
 		</section>
 		<section name="credit default swap basket">
 			<paragraph>Product support for the credit default swap basket was added to FpML in version 4.2. The FpML representation for this product is based on the existing creditDefaultSwap product element and it includes the support for tranches.</paragraph>
+		</section>
+		<section name="mortgage credit default swap">
+			<paragraph>Product support for the credit default swap on a mortgage was added to FpML in version 4.3. The support includes the representation of a mortgage underlyer and the addition of additional structures within the creditDefaultSwap product representation.</paragraph>
+			<section name="Main differences between Mortgage and Corporate CDS">
+				<table>
+					<tr>
+						<td>
+							<b>Underlying product</b>
+						</td>
+						<td>
+							<b>Mortgage</b>
+						</td>
+						<td>
+							<b>Corporate</b>
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Traded on</i>
+						</td>
+						<td>Reference obligation</td>
+						<td>Reference entity</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Credit Events</i>
+						</td>
+						<td>Failure to pay principal; Write down – occurs when the reference obligation is written down (realized losses usually); Distressed ratings downgrade; Maturity extension; Failure to Pay Interest</td>
+						<td>Bankruptcy; Failure to pay; Restructuring; Sovereign failure to pay, in case of emerging market underlyers</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Interest Shortfall</i>
+						</td>
+						<td>Interest does not have to be fully paid, and can be reimbursed at a later time</td>
+						<td>Not applicable</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Factors</i>
+						</td>
+						<td>Bonds factor down, as mortgages are paid down</td>
+						<td>No factor issues</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Payment frequency</i>
+						</td>
+						<td>Monthly</td>
+						<td>Quarterly</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Maturity</i>
+						</td>
+						<td>Generally 30 year bonds. The CDS trade terminates with the maturity of the underlyer</td>
+						<td>Five or ten years are most common. CDS trades terminate with the maturity of the underlyer or a credit event</td>
+					</tr>
+				</table>
+			</section>
+			<section name="The Pay-As-You-Go model">
+				<paragraph>While single name corporate CDS are terminated once a credit event occurs, mortgage CDS persist. </paragraph>
+				<paragraph>A failure to pay principal or interest by some underlying mortgagors results in a shortfall, which is then compensated by the protection seller, in accordance to the contract terms. If those mortgagors reimburse those defaults at a later point, this will result into a corresponding ‘additional fixed payment amount’ that will be returned by the production buyer. </paragraph>
+				<paragraph>Those ‘floating rate payment events’ and ‘additional fixed payments’ can exist without occurrence of a credit event. A typical case would be when a failure to pay interests is not eligible as a credit event (but specified as an eligible floating rate payment event).</paragraph>
+				<paragraph>
+					<diagram imageSource="images/credit-derivatives/pay-as-you-go.jpg" title="Pay-as-you-go model"/>
+				</paragraph>
+			</section>
 		</section>
 	</section>
 	<section name="creditDefaultSwap">
@@ -109,9 +177,28 @@
 		<paragraph>The referenceInformation element is used in the representation of a credit default swap. The indexReferenceInformation element is used in the representation of a credit default swap index. The basketReferenceInformation element is used in the representation of a credit default swap basket.</paragraph>
 		<paragraph>The full expansion of the referenceInformation element appears in figure 4. Two of its child elements, referenceEntity and referenceObligation, are used to represent the <i>Reference Entity </i>and <i>Reference Obligation(s) </i>terms respectively. </paragraph>
 		<paragraph>The referenceEntity element is of type LegalEntity and is required. The LegalEntity type requires an entityName and/or an entityId to be provided. Both the entityName and the entityId are represented using schemes, which allow the source (e.g. reference database) of the information to be recorded.</paragraph>
-		<paragraph>A referenceObligation element has either a bond or a convertibleBond as one of its child elements. The bond and convertibleBond elements are shared FpML elements. In other words, they were not created specifically to support credit derivatives and are also used in other asset classes. For a credit default swap one of these elements is used to specify a <i>Reference Obligation's CUSIP/ISIN</i>, <i>Maturity </i>and<i>Coupon</i> values. The instrumentId element is used to specify <i>CUSIP/ISIN</i>. The mandatory instrumentIdScheme is used to specify whether the id provided is a CUSIP or an ISIN. Since multiple occurrences of instrumentId are allowed, the schema supports the specification of both the obligation's CUSIP and ISIN, if they both exist. The couponRate and maturity elements are used to represent the <i>Coupon</i>and <i>Maturity</i> terms respectively.</paragraph>
-		<paragraph>To represent the <i>Primary Obligor </i>term a referenceObligation element may optionally have either a primaryObligor or a primaryObligationReference element. If the <i>Primary Obligor </i>is the <i>Reference Entity</i>, then primaryObligorReference should be used. Its href attribute will contain the id attribute of the referenceEntity. Otherwise, the primaryObligor element, which is of type LegalEntity, should be used.</paragraph>
-		<paragraph>Similarly, to represent the <i>Guarantor </i>term a referenceObligation element may optionally have either a guarantor or a primaryObligationReference element. If the <i>Guarantor </i>is the <i>Reference Entity</i>, then guarantorReference should be used. Its href attribute will contain the id attribute of the referenceEntity. Otherwise, the guarantor element, which is of type LegalEntity, should be used.</paragraph>
+		<section name="referenceObligation">
+			<paragraph>A referenceObligation element has either a bond, a convertibleBond, a mortgage, or loan as one of its child elements. The bond, convertibleBond, mortgage, and loan elements are shared FpML elements. In other words, they were not created specifically to support credit derivatives and are also used in other asset classes. </paragraph>
+			<section name="bond and convertibleBond">
+				<paragraph>For a credit default swap, bond or convertibleBond is used to specify a <i>Reference Obligation's CUSIP/ISIN</i>, <i>Maturity </i>and<i>Coupon</i> values. The instrumentId element is used to specify <i>CUSIP/ISIN</i>. The mandatory instrumentIdScheme is used to specify whether the id provided is a CUSIP or an ISIN. Since multiple occurrences of instrumentId are allowed, the schema supports the specification of both the obligation's CUSIP and ISIN, if they both exist. The couponRate and maturity elements are used to represent the <i>Coupon</i>and <i>Maturity</i> terms respectively.</paragraph>
+			</section>
+			<section name="mortgage">
+				<paragraph>A mortgage underlyer was added to the underlying classes that are part of the ReferenceObligation structure in order to support cds on mortgage. This Mortgage type uses most of the structures present at other underlying assets.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/main/mortgage.jpg" title="mortgage"/>
+				</paragraph>
+				<paragraph>The extensions specific to the mortgage structure are the following:</paragraph>
+				<bullets>
+					<bullet>The pool, which specifies the underlying mortgage pool through an initialFactor and a currentFactor elements. An optional versionHistory group provides the ability to indicate the version of the pool. In the ISDA long form definition, this initialFactor is used as an input for specifying the 'Applicable Percentage' that is used throughout the life the trade for representing the effect of the mortgage factor updates.</bullet>
+					<bullet>The sector, defined in the schema as 'The sector classification of mortgage obligations'. This element is specified as a normalized string that optionally refers to the mortgageSectorScheme. This scheme contains the mortgage typology currently in use by the marketplace: ABS, CDO, CMBS and RMBS.</bullet>
+					<bullet>The tranche specifies the mortgage obligation tranche that is subject to the derivative transaction. There can only be one tranche. No scheme is associated with the tranche, as there is no current classification or normalization of those mortgage tranches.</bullet>
+					<bullet>The originalPrincipalAmount element, which schema definition is 'The initial issued amount of the mortgage obligation'.</bullet>
+				</bullets>
+			</section>
+			<section name="loan">[TO DO] </section>
+			<paragraph>To represent the <i>Primary Obligor </i>term a referenceObligation element may optionally have either a primaryObligor or a primaryObligationReference element. If the <i>Primary Obligor </i>is the <i>Reference Entity</i>, then primaryObligorReference should be used. Its href attribute will contain the id attribute of the referenceEntity. Otherwise, the primaryObligor element, which is of type LegalEntity, should be used.</paragraph>
+			<paragraph>Similarly, to represent the <i>Guarantor </i>term a referenceObligation element may optionally have either a guarantor or a primaryObligationReference element. If the <i>Guarantor </i>is the <i>Reference Entity</i>, then guarantorReference should be used. Its href attribute will contain the id attribute of the referenceEntity. Otherwise, the guarantor element, which is of type LegalEntity, should be used.</paragraph>
+		</section>
 		<paragraph>The optional allGuarantees and referencePrice are used to represent the terms <i>All Guarantees</i> and <i>Reference Price</i> respectively. </paragraph>
 		<section name="referenceInformation">
 			<paragraph>
@@ -171,7 +258,8 @@
   </referenceObligation>
   <referencePrice>1</referencePrice>
 </referenceInformation>
-			]]></programlisting>
+		]]></programlisting>
+			<paragraph>The <b>referencePolicy</b> element is applicable to the transactions on mortgage-backed security, which can make use of a reference policy. Presence of the element indicates that the reference policy is applicable; absence implies that it is not.</paragraph>
 		</section>
 		<section name="indexReferenceInformation">
 			<paragraph>The indexReferenceInformation element appears in the Figure 5. This element is used to identify the index referenced by a credit default swap index trade. </paragraph>
@@ -217,15 +305,14 @@
   ...
 </generalTerms>
 				]]></programlisting>
-			
 			<section name="Index Tranche">
 				<paragraph>The optional tranche element allows the specification of index tranches. The structure requires an attachment point and an exhaustion point and optionally the applicability of the legal term Incurred Recovery.</paragraph>
 				<paragraph>
 					<diagram imageSource="images/credit-derivatives/tranche.jpg" title="tranche"/>
 				</paragraph>
 				<paragraph>The Dow Jones CDX Tranche Transactions Standard Terms Supplement requires the "Source of Relevant Settled Entity Matrix" field on a Confirmation. The optional settledEntityMatrix element supports it. It contains a required matrixSource element and an optional publicationDate element.</paragraph>
-			</section>	
-	<programlisting><![CDATA[	
+			</section>
+			<programlisting><![CDATA[	
 <generalTerms>
   ...
   <indexReferenceInformation>
@@ -256,7 +343,7 @@
 				<paragraph>
 					<diagram imageSource="images/credit-derivatives/tranchebasket.jpg" title="tranchebasket"/>
 				</paragraph>
-				<paragraph>The tranche element is available to specify an attachment and exhaustion point as well as the legal applicability of Incurred Recovery.  The Nth and Mth to Default sequence is available to express trades in which there is a triggered reference obligation to payout.   The tranche and nthToDefault are features are both optional structures.</paragraph>
+				<paragraph>The tranche element is available to specify an attachment and exhaustion point as well as the legal applicability of Incurred Recovery. The Nth and Mth to Default sequence is available to express trades in which there is a triggered reference obligation to payout. The tranche and nthToDefault are features are both optional structures.</paragraph>
 			</section>
 			<paragraph>Some illustrative example FpML snippets follow:</paragraph>
 			<programlisting><![CDATA[
@@ -354,7 +441,7 @@ instrument-id-CUSIP-1-0">88033GAT7</instrumentId>
 		<paragraph>Figure 6 General Terms that do not appear in creditDefaultSwap.generalTerms element.</paragraph>
 	</section>
 	<section name="feeLeg">
-		<section name="credit default swap">
+		<section name="Credit default swap">
 			<paragraph>The feeLeg element represents the information specified in the<i>Fixed Payments</i> section of the 2003 Confirmation. In other words, this is where the payment stream from <i>Fixed Rate Payer</i> to the<i>Floating Rate Payer</i> is specified. This element reuses types and elements from &fpml.version.string; Interest Rate Derivatives.</paragraph>
 			<paragraph>The feeLeg allows representation of the following types of payment schedules for a credit default swap using a combination of the singlePayment and periodicPayment elements:</paragraph>
 			<bullets>
@@ -913,7 +1000,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 	...
 				]]></programlisting>
 		</section>
-		<section name="credit default swap index">
+		<section name="Credit default swap index">
 			<paragraph>The payment information that appears in the transaction supplement representation of a credit default swap index trade is expressed in FpML by using the initialPayment and periodicPayment/fixedAmountCalculation elements.</paragraph>
 			<paragraph>Trades on credit default swap indices generally have an upfront payment associated with them. Unlike upfront payments on credit default swap trades, the initial payment can be from either protection buyer to protection seller or from protection seller to protection buyer. To address this requirement, an additional optional element called initialPayment has been added to feeLeg in FpML 4.1. This element is intended to be used solely in the representation of a credit default swap index trade.</paragraph>
 			<paragraph>The structure of initialPayment can be seen in figure 6. The major difference between initialPayment and singlePayment is that initialPayment allows the specification of which party is making the payment (payerPartyReference) and which is receiving it (receiverPartyReference).</paragraph>
@@ -950,6 +1037,19 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
         <marketFixedRate>0.0040</marketFixedRate>   
 </feeLeg> 
                         ]]></programlisting>
+		</section>
+		<section name="Mortgage derivatives">
+			<paragraph>The paymentDelay has been added as a boolean element as part of the feeLeg construct to support the ISDA definition associated with the fixed amount:</paragraph>
+			<table>
+				<tc column-width="5cm"/>
+				<tc column-width="8cm"/>
+				<tr>
+					<td>Fixed Amount:</td>
+					<td>[Fixed Amount definition for underlying with no payment delay]/[Fixed Amount definition for underlying with payment delay]</td>
+				</tr>
+			</table>
+			<paragraph>Parties should make a selection that is appropriate in view of the interest basis of the Reference Obligation as set out in the Underlying Instruments. The former version may be preferred if the Reference Obligation does not have a payment delay, and the latter if it is a security with a payment delay.</paragraph>
+			<paragraph>The schema definition states: “Applicable to CDS on MBS to specify whether payment delays are applicable to the fixed Amount. RMBS typically have a payment delay of 5 days between the coupon date of the reference obligation and the payment date of the synthetic swap. CMBS do not, on the other hand, with both payment dates being on the 25th of each month.”</paragraph>
 		</section>
 	</section>
 	<section name="protectionTerms">
@@ -1016,6 +1116,32 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 				<i> Fully Transferable Obligation</i> or <i>Modified Restructuring Maturity</i>
 				<i>Limitation and Conditionally Transferable Obligation</i> are applicable.</bullet>
 		</bullets>
+		<section name="Mortgage derivatives">
+			<paragraph>Five credit event elements have been added as part of the CreditEvents container in order to support cds on derivatives: failureToPayPrincipal, failureToPayInterest, distressedRatingsDowngrade, maturityExtension and writedown. </paragraph>
+			<bullets>
+				<bullet><b>failureToPayInterest</b> and <b>failureToPayPrincipal</b> have been positioned as eligible credit events besides the pre-existing failureToPay element. The idea is that those new elements are distincts from this latter one, as they qualify the failure to pay in a manner that is explicit as part of the ISDA definitions. As such, there is no ambiguity. An alternative approach that consisted in qualifying this pre-existing failureToPay element was considered, but rejected because of its perceived level of indirection vis-à-vis the ISDA definitions.</bullet>
+				<bullet><b>distressedRatingsDowngrade</b>, <b>maturityExtension</b> and <b>writedown</b>: these three additional credit events have similarly been specified as empty elements, using the Empty type. Presence of the element as part of the instance document will then suffice to qualify any of those as an applicable credit event.</bullet>
+			</bullets>
+			<paragraph>Mortgage CDS introduce the concept of floating amount events, which is not applicable to corporate CDS contracts.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/credit-derivatives/floatingAmountEvents.jpg" title="floatingAmountEvents"/>
+			</paragraph>
+			<bullets>
+				<bullet>Specifies the eligible floating rate payment events through the following elements which are contained within the FloatingAmountEvents complex type: <bullets>
+						<bullet>principalShortfall;</bullet>
+						<bullet>interestShortfall;</bullet>
+						<bullet>writedown.</bullet>
+					</bullets>
+				</bullet>
+				<bullet>The provisions that might be applicable in case the interest short fall applies (non-optional <b>floatingAmountProvision</b> extension).</bullet>
+				<bullet>The events that can constitute to additional fixed payments (non-optional <b>additionalFixedPayment</b> extension): <bullets>
+						<bullet>interestShortfallReimbursement;</bullet>
+						<bullet>principalShortfallReimbursement;</bullet>
+						<bullet>The writedownReimbursement.</bullet>
+					</bullets>
+				</bullet>
+			</bullets>
+		</section>
 		<paragraph>The optional obligations element has a category child element that represents the <i>Obligation Category </i>term. The ObligationCategory type is an enumeration that consists of values representing the following categories:</paragraph>
 		<bullets>
 			<bullet>Payment</bullet>
