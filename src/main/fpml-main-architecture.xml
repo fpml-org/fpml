@@ -60,14 +60,14 @@
 		<paragraph>This organization may be refined in the future. In particular, it is likely that fpml-shared will be split into smaller pieces.</paragraph>
 	</section>
 	<section name="Overview of Document Types">
-		<paragraph>An FpML 4.2 document can be either of two categories:</paragraph>
+		<paragraph>An FpML document can be either of two categories:</paragraph>
 		<bullets>
-			<bullet>A <code>DataDocument</code> is a document that contains only data, such as trades, parties, and portfolios. This structure is very similar to an FpML 3.0 document. The DataDocument type is provided for maximum compatibility with 3.0, and for those who do not wish to use FpML 4.1 messaging features.</bullet>
-			<bullet>A <code>Message</code> is a document that contains a message header and data elements specific to that message. In fact, an FpML message will always be of a more specific type derived from Message, such as "RequestTradeStatus". To learn more about FpML 4.1 messaging, please see the next major section of this specification.</bullet>
+			<bullet>A <code>DataDocument</code> is a document that contains only data, such as trades, parties, and portfolios. This structure is very similar to an FpML 3.0 document. The DataDocument type is provided for maximum compatibility with 3.0, and for those who do not wish to use FpML messaging features.</bullet>
+			<bullet>A <code>Message</code> is a document that contains a message header and data elements specific to that message. In fact, an FpML message will always be of a more specific type derived from Message, such as "RequestTradeStatus". To learn more about FpML messaging, please see the Business Process section of this specification.</bullet>
 		</bullets>
 	</section>
-	<section name="Using FpML 4.2">
-		<paragraph>Before beginning to use FpML 4.2, an architect must answer several questions:</paragraph>
+	<section name="Using FpML">
+		<paragraph>Before beginning to use FpML, an architect must answer several questions:</paragraph>
 		<bullets>
 			<bullet>How will the FpML be used? Is it primarily a messaging application, or primarily a data storage and retrieval application?</bullet>
 			<bullet>If it is a messaging application, is there an existing workflow format that is used to coordinate interactions between the entities exchanging messages, or is a new one required?</bullet>
@@ -83,7 +83,45 @@
 			<diagram imageSource="images/main/FpMLBasic.jpg"/>
 		</paragraph>
 		<paragraph>The FpML element forms the root for an FpML instance document. The structure of the FpML document depends on the "xsi:type" attribute. The simplest FpML document is a "DataDocument" (xsi:type='DataDocument'). This is similar to an FpML 3.0 document, and is described in the next section.</paragraph>
-		<paragraph>The FpML root element contains attributes that specify the FpML version ('4-2' for FpML 4.2), the schema name and location, the name space, and related properties, as well as the xsi:type. See the Architecture 2.0 specification for more details on this.</paragraph>
+		<paragraph>The FpML root element contains attributes that specify the FpML version ('4-2' for FpML 4.2), the schema name and location, the name space, and related properties, as well as the xsi:type. See the Architecture 2.1 specification for more details on this.</paragraph>
+	</section>
+	<section name="Annotations">
+		<paragraph>Since version 4.3, the FpML Schema includes a set of eCore annotations. This annotations improve the existing model by providing additional information that W3C Schema is not able to represent.</paragraph>
+		<section name="eCore">
+			<paragraph>eCore is part of the <link url="http://www.eclipse.org/emf/">Eclipse Modelling Framework</link>. This is the modelling technology based on Eclipse based on a subset of UML.</paragraph>
+			<paragraph>eCore annotations add back the model information missing from XML Schema, specifically:</paragraph>
+			<bullets>
+				<bullet>The type of IDREFs</bullet>
+				<bullet>Canonical namespace prefix</bullet>
+				<bullet>Package names</bullet>
+				<bullet>Root documents</bullet>
+			</bullets>
+			<paragraph>In terms of implementation, the FpML Schema root element includes these additional attributes:</paragraph>
+			<bullets>
+				<bullet>the eCore namespace: xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"</bullet>
+				<bullet>the canonical namespace prefix: ecore:nsPrefix="fpml"</bullet>
+				<bullet>the package name: ecore:package="org.fpml"</bullet>
+				<bullet>the root element: ecore:documentRoot="FpML"</bullet>
+			</bullets>
+			<paragraph>In addition, the ecore annotations specify the specific target of an href attribute:</paragraph>
+			<programlisting><![CDATA[
+<xsd:complexType name="AccountReference">
+	<xsd:annotation>
+		<xsd:documentation xml:lang="en">Reference to an account.</xsd:documentation>
+	</xsd:annotation>
+	<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="Account"/>
+</xsd:complexType>
+				]]></programlisting>
+			<paragraph>Benefits of eCore annotations include:</paragraph>
+			<bullets>
+				<bullet>FpML controls the object oriented models built from FpML</bullet>
+				<bullet>The same OO model is shared, which is good for interoperability</bullet>
+				<bullet>Modelling use now work with FpML</bullet>
+				<bullet>Developers who can't unerstand XML Schema, can understand UML</bullet>
+				<bullet>The FpML Schema is still valid and XML Schema tools are unaffected</bullet>
+			</bullets>
+			<paragraph>More details about eCore annotations are available at: http://www.eclipse.org/modeling/emf/docs/overviews/XMLSchemaToEcoreMapping.pdf </paragraph>
+		</section>
 	</section>
 	<section name="DataDocument type">
 		<paragraph>The DataDocument type contains four elements, trades, portfolios, events and parties. Portfolios contain only trade references, if the trades themselves need to be included in the document then the trades can be included within the root element.</paragraph>
