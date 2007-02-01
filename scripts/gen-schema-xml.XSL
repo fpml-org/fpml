@@ -33,7 +33,7 @@
 		<!-- added BAL -->
 		<xsl:variable name="verfile" select="document('../src/fpml-version.xml')/wrapper"/>
 		<chapter>
-			<title><xsl:value-of select="concat('FpML 4.2 - ',$area)"/> Component Definitions</title>
+			<title><xsl:value-of select="concat('FpML - ',$area)"/> Component Definitions</title>
 			<xsl:copy-of select="$verfile/*"/>
 			<!-- added BAL - version file -->
 			<xsl:call-template name="doSimpleTypes"/>
