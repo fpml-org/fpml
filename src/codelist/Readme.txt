@@ -1,4 +1,4 @@
-FpML 4.2 coding Schemes - Readme file
+FpML 4.3 coding Schemes - Readme file
 =====================================
 
 A number of data elements defined in FpML are restricted to holding one of a limited set of possible values, e.g. currency, business centers, etc. Such restricted sets of values are frequently referred to as domains.
@@ -37,6 +37,7 @@ FpML Schemes (represented in XML)
  day-count-fraction
  derivative-calculation-method
  entity-type
+ facility-type
  floating-rate-index
  governing-law
  inflation-index-description
@@ -44,16 +45,19 @@ FpML Schemes (represented in XML)
  inflation-main-publication
  information-provider
  interpolation-method
+ local-jurisdiction
  market-disruption
  master-agreement-type
  master-confirmation-type
  matrix-type
+ mortgage-sector
  perturbation-type
  price-quote-units
  pricing-input-type
  product-type-simple
  query-parameter-operator
  quote-timing
+ reason-code
  restructuring
  scheduled-date-type
  set-of-schemes
