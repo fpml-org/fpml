@@ -19,7 +19,7 @@ rem Generate HTML Schemes frame
 echo -----------------------
 echo Generate HTML Schemes frame
 echo -----------------------
-set FILE=%HTMLDIR%\fpml-4-2-schemes-frame.html
+set FILE=%HTMLDIR%\fpml-4-3-schemes-frame.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js"
 
@@ -29,7 +29,7 @@ echo Generate tocTab4 javascript file
 echo --------------------------------
 set FILE=%HTMLDIR%\tocTab4.js
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\createTocTabSchemes.xsl targetFile="fpml-4-2-schemes.html"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\createTocTabSchemes.xsl targetFile="fpml-4-3-schemes.html"
 
 echo =======================================
 
@@ -47,7 +47,7 @@ echo Generate tocTab1 javascript file
 echo --------------------------------
 set FILE=%HTMLDIR%\tocTab1_1.js
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createTocTabMultipleFiles.xsl targetFile="fpml-4-2-intro.html"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createTocTabMultipleFiles.xsl targetFile="fpml-4-3-intro.html"
 
 echo =======================================
 
@@ -55,7 +55,7 @@ rem Generate HTML Examples frame
 echo ---------------------------
 echo Generate HTML Examples frame
 echo ---------------------------
-set FILE=%HTMLDIR%\fpml-4-2-examples-frame.html
+set FILE=%HTMLDIR%\fpml-4-3-examples-frame.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab2.js"
 
@@ -66,7 +66,7 @@ echo Generate tocTab2 javascript file
 echo --------------------------------
 set FILE=%HTMLDIR%\tocTab2.js
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-4-2-examples.html"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-4-3-examples.html"
 
 echo =======================================
 
@@ -74,7 +74,7 @@ rem Generate HTML Index frame
 echo -----------------------
 echo Generate HTML Index frame
 echo -----------------------
-set FILE=%HTMLDIR%\fpml-4-2-index-frame.html
+set FILE=%HTMLDIR%\fpml-4-3-index-frame.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab3.js"
 
@@ -84,7 +84,7 @@ echo Generate tocTab3 javascript file
 echo --------------------------------
 set FILE=%HTMLDIR%\tocTab3.js
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-4-2-index.html"
+%SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-4-3-index.html"
 
 
 

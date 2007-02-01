@@ -22,41 +22,41 @@ if not exist %PDFDIR% md %PDFDIR%
 rem goto index
 
 :intro
-call makepdf fpml-main documentBaseFO fpml-4-2-intro
+call makepdf fpml-main documentBaseFO fpml-4-3-intro
 
 :schemes
 rem make schemes file pdf
-call makepdf fpml-schemeDefinitions schemeDefinitionsFO fpml-4-2-schemes
+call makepdf fpml-schemeDefinitions schemeDefinitionsFO fpml-4-3-schemes
 :ex
 rem rem make examples file pdf
-call makepdf fpml-examples documentBaseFO fpml-4-2-examples
+call makepdf fpml-examples documentBaseFO fpml-4-3-examples
 
 :schemas
 rem make schema files pdf
-call makepdf ..\%TEMPDIR%\fpml-asset-4-2 schemaDocBookFO fpml-asset-4-2
-call makepdf ..\%TEMPDIR%\fpml-cashflow-matching-4-2 schemaDocBookFO fpml-cashflow-matching-4-2
-call makepdf ..\%TEMPDIR%\fpml-cd-4-2 schemaDocBookFO fpml-cd-4-2
-call makepdf ..\%TEMPDIR%\fpml-doc-4-2 schemaDocBookFO fpml-doc-4-2
-call makepdf ..\%TEMPDIR%\fpml-enum-4-2 schemaDocBookFO fpml-enum-4-2
-call makepdf ..\%TEMPDIR%\fpml-eqd-4-2 schemaDocBookFO fpml-eqd-4-2
-call makepdf ..\%TEMPDIR%\fpml-eq-shared-4-2 schemaDocBookFO fpml-eq-shared-4-2
-call makepdf ..\%TEMPDIR%\fpml-fx-4-2 schemaDocBookFO fpml-fx-4-2
-call makepdf ..\%TEMPDIR%\fpml-ird-4-2 schemaDocBookFO fpml-ird-4-2
-call makepdf ..\%TEMPDIR%\fpml-main-4-2 schemaDocBookFO fpml-main-4-2
-call makepdf ..\%TEMPDIR%\fpml-mktenv-4-2 schemaDocBookFO fpml-mktenv-4-2
-call makepdf ..\%TEMPDIR%\fpml-msg-4-2 schemaDocBookFO fpml-msg-4-2
-call makepdf ..\%TEMPDIR%\fpml-posttrade-4-2 schemaDocBookFO fpml-posttrade-4-2
-call makepdf ..\%TEMPDIR%\fpml-reporting-4-2 schemaDocBookFO fpml-reporting-4-2
-call makepdf ..\%TEMPDIR%\fpml-return-swaps-4-2 schemaDocBookFO fpml-return-swaps-4-2
-call makepdf ..\%TEMPDIR%\fpml-riskdef-4-2 schemaDocBookFO fpml-riskdef-4-2
-call makepdf ..\%TEMPDIR%\fpml-shared-4-2 schemaDocBookFO fpml-shared-4-2
-call makepdf ..\%TEMPDIR%\fpml-tradeexec-4-2 schemaDocBookFO fpml-tradeexec-4-2
-call makepdf ..\%TEMPDIR%\fpml-valuation-4-2 schemaDocBookFO fpml-valuation-4-2
-call makepdf ..\%TEMPDIR%\fpml-valuation-base-4-2 schemaDocBookFO fpml-valuation-base-4-2
+call makepdf ..\%TEMPDIR%\fpml-asset-4-3 schemaDocBookFO fpml-asset-4-3
+call makepdf ..\%TEMPDIR%\fpml-cashflow-matching-4-3 schemaDocBookFO fpml-cashflow-matching-4-3
+call makepdf ..\%TEMPDIR%\fpml-cd-4-3 schemaDocBookFO fpml-cd-4-3
+call makepdf ..\%TEMPDIR%\fpml-doc-4-3 schemaDocBookFO fpml-doc-4-3
+call makepdf ..\%TEMPDIR%\fpml-enum-4-3 schemaDocBookFO fpml-enum-4-3
+call makepdf ..\%TEMPDIR%\fpml-eqd-4-3 schemaDocBookFO fpml-eqd-4-3
+call makepdf ..\%TEMPDIR%\fpml-eq-shared-4-3 schemaDocBookFO fpml-eq-shared-4-3
+call makepdf ..\%TEMPDIR%\fpml-fx-4-3 schemaDocBookFO fpml-fx-4-3
+call makepdf ..\%TEMPDIR%\fpml-ird-4-3 schemaDocBookFO fpml-ird-4-3
+call makepdf ..\%TEMPDIR%\fpml-main-4-3 schemaDocBookFO fpml-main-4-3
+call makepdf ..\%TEMPDIR%\fpml-mktenv-4-3 schemaDocBookFO fpml-mktenv-4-3
+call makepdf ..\%TEMPDIR%\fpml-msg-4-3 schemaDocBookFO fpml-msg-4-3
+call makepdf ..\%TEMPDIR%\fpml-posttrade-4-3 schemaDocBookFO fpml-posttrade-4-3
+call makepdf ..\%TEMPDIR%\fpml-reporting-4-3 schemaDocBookFO fpml-reporting-4-3
+call makepdf ..\%TEMPDIR%\fpml-return-swaps-4-3 schemaDocBookFO fpml-return-swaps-4-3
+call makepdf ..\%TEMPDIR%\fpml-riskdef-4-3 schemaDocBookFO fpml-riskdef-4-3
+call makepdf ..\%TEMPDIR%\fpml-shared-4-3 schemaDocBookFO fpml-shared-4-3
+call makepdf ..\%TEMPDIR%\fpml-tradeexec-4-3 schemaDocBookFO fpml-tradeexec-4-3
+call makepdf ..\%TEMPDIR%\fpml-valuation-4-3 schemaDocBookFO fpml-valuation-4-3
+call makepdf ..\%TEMPDIR%\fpml-valuation-base-4-3 schemaDocBookFO fpml-valuation-base-4-3
 
 rem assumes xref has been generated
 :index
-call makepdf ..\%TEMPDIR%\xref documentBaseFO fpml-4-2-index
+call makepdf ..\%TEMPDIR%\xref documentBaseFO fpml-4-3-index
 
 @echo off
 echo Done
