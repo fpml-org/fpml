@@ -27,43 +27,43 @@ REM Do it from project root directory to prevent some XALAN/XERCES errors with J
 rem goto shared
 
 @echo on
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-eq-shared-4-3.html -PARAM schema "fpml-eq-shared-4-3.xsd" -PARAM area "Equity Shared" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-mktenv-4-3.html -PARAM schema "fpml-mktenv-4-3.xsd" -PARAM area "Market Environment" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-posttrade-4-3.html -PARAM schema "fpml-posttrade-4-3.xsd" -PARAM area "Post-trade" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-valuation-4-3.html -PARAM schema "fpml-valuation-4-3.xsd" -PARAM area "Pricing and Risk" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-pretrade-4-3.html -PARAM schema "fpml-pretrade-4-3.xsd" -PARAM area "Pre-trade" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-valuation-base-4-3.html -PARAM schema "fpml-valuation-base-4-3.xsd" -PARAM area "Pricing and Risk Shared" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-reporting-4-3.html -PARAM schema "fpml-reporting-4-3.xsd" -PARAM area "Reporting" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-riskdef-4-3.html -PARAM schema "fpml-riskdef-4-3.xsd" -PARAM area "Risk Definitions" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-tradeexec-4-3.html -PARAM schema "fpml-tradeexec-4-3.xsd" -PARAM area "Trade Execution" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-cashflow-matching-4-3.html -PARAM schema "fpml-cashflow-matching-4-3.xsd" -PARAM area "Cashflow Matching" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-eq-shared-4-3.html -PARAM schema "fpml-eq-shared.xsd" -PARAM area "Equity Shared" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-mktenv-4-3.html -PARAM schema "fpml-mktenv.xsd" -PARAM area "Market Environment" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-posttrade-4-3.html -PARAM schema "fpml-posttrade.xsd" -PARAM area "Post-trade" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-valuation-4-3.html -PARAM schema "fpml-valuation.xsd" -PARAM area "Pricing and Risk" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-pretrade-4-3.html -PARAM schema "fpml-pretrade.xsd" -PARAM area "Pre-trade" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-valuation-base-4-3.html -PARAM schema "fpml-valuation-base.xsd" -PARAM area "Pricing and Risk Shared" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-reporting-4-3.html -PARAM schema "fpml-reporting.xsd" -PARAM area "Reporting" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-riskdef-4-3.html -PARAM schema "fpml-riskdef.xsd" -PARAM area "Risk Definitions" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-tradeexec-4-3.html -PARAM schema "fpml-tradeexec.xsd" -PARAM area "Trade Execution" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-cashflow-matching-4-3.html -PARAM schema "fpml-cashflow-matching.xsd" -PARAM area "Cashflow Matching" -PARAM date "%DATE%" -PARAM time "%TIME%"
 
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-allocation-4-3.html -PARAM schema "fpml-allocation-4-3.xsd" -PARAM area "Allocation" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-confirmation-4-3.html -PARAM schema "fpml-confirmation-4-3.xsd" -PARAM area "Confirmation" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-contract-notification-4-3.html -PARAM schema "fpml-contract-notification-4-3.xsd" -PARAM area "Contract Notification" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-credit-event-notification-4-3.html -PARAM schema "fpml-credit-event-notification-4-3.xsd" -PARAM area "Credit Event Notification" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-matching-status-4-3.html -PARAM schema "fpml-matching-status-4-3.xsd" -PARAM area "Matching Status" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-posttrade-confirmation-4-3.html -PARAM schema "fpml-posttrade-confirmation-4-3.xsd" -PARAM area "Post-trade Confirmation" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-posttrade-execution-4-3.html -PARAM schema "fpml-posttrade-execution-4-3.xsd" -PARAM area "Post-trade Execution" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-posttrade-negotiation-4-3.html -PARAM schema "fpml-posttrade-negotiation-4-3.xsd" -PARAM area "Post-trade Negotiation" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-trade-notification-4-3.html -PARAM schema "fpml-trade-notification-4-3.xsd" -PARAM area "Trade Notification" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-allocation-4-3.html -PARAM schema "fpml-allocation.xsd" -PARAM area "Allocation" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-confirmation-4-3.html -PARAM schema "fpml-confirmation.xsd" -PARAM area "Confirmation" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-contract-notification-4-3.html -PARAM schema "fpml-contract-notification.xsd" -PARAM area "Contract Notification" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-credit-event-notification-4-3.html -PARAM schema "fpml-credit-event-notification.xsd" -PARAM area "Credit Event Notification" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-matching-status-4-3.html -PARAM schema "fpml-matching-status.xsd" -PARAM area "Matching Status" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-posttrade-confirmation-4-3.html -PARAM schema "fpml-posttrade-confirmation.xsd" -PARAM area "Post-trade Confirmation" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-posttrade-execution-4-3.html -PARAM schema "fpml-posttrade-execution.xsd" -PARAM area "Post-trade Execution" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-posttrade-negotiation-4-3.html -PARAM schema "fpml-posttrade-negotiation.xsd" -PARAM area "Post-trade Negotiation" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-trade-notification-4-3.html -PARAM schema "fpml-trade-notification.xsd" -PARAM area "Trade Notification" -PARAM date "%DATE%" -PARAM time "%TIME%"
 
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-main-4-3.html -PARAM schema "fpml-main-4-3.xsd" -PARAM area "Main" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-asset-4-3.html -PARAM schema "fpml-asset-4-3.xsd" -PARAM area "Asset" -PARAM date "%DATE%"  -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-doc-4-3.html -PARAM schema "fpml-doc-4-3.xsd" -PARAM area "Doc" -PARAM date "%DATE%"  -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-msg-4-3.html -PARAM schema "fpml-msg-4-3.xsd" -PARAM area "Messaging" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-main-4-3.html -PARAM schema "fpml-main.xsd" -PARAM area "Main" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-asset-4-3.html -PARAM schema "fpml-asset.xsd" -PARAM area "Asset" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-doc-4-3.html -PARAM schema "fpml-doc.xsd" -PARAM area "Doc" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-msg-4-3.html -PARAM schema "fpml-msg.xsd" -PARAM area "Messaging" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 
-%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-ird-4-3.html -PARAM schema "fpml-ird-4-3.xsd" -PARAM area "Interest Rate Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
-%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-fx-4-3.html -PARAM schema "fpml-fx-4-3.xsd" -PARAM area "Foreign Exchange" -PARAM date "%DATE%"  -PARAM time "%TIME%"
-%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-eqd-4-3.html -PARAM schema "fpml-eqd-4-3.xsd" -PARAM area "Equity Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-ird-4-3.html -PARAM schema "fpml-ird.xsd" -PARAM area "Interest Rate Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-fx-4-3.html -PARAM schema "fpml-fx.xsd" -PARAM area "Foreign Exchange" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-eqd-4-3.html -PARAM schema "fpml-eqd.xsd" -PARAM area "Equity Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 :eqs
-%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-return-swaps-4-3.html -PARAM schema "fpml-return-swaps-4-3.xsd" -PARAM area "Return Swap" -PARAM date "%DATE%"  -PARAM time "%TIME%"
-%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-cd-4-3.html -PARAM schema "fpml-cd-4-3.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-return-swaps-4-3.html -PARAM schema "fpml-return-swaps.xsd" -PARAM area "Return Swap" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-cd-4-3.html -PARAM schema "fpml-cd.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 
 :shared
-%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-shared-4-3.html -PARAM schema "fpml-shared-4-3.xsd" -PARAM area "Shared" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-shared-4-3.html -PARAM schema "fpml-shared.xsd" -PARAM area "Shared" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 :enum
-%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-enum-4-3.html -PARAM schema "fpml-enum-4-3.xsd" -PARAM area "Enumerations" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-enum-4-3.html -PARAM schema "fpml-enum.xsd" -PARAM area "Enumerations" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 
 REM Copy images and other XML documentation
 
