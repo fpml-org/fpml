@@ -19,6 +19,9 @@ call add-schema-versions %VERSION% confirmation
 call add-schema-versions %VERSION% reporting
 call tidy-schemas xml
 
+call generate-view-examples %VERSION% pretrade
+call generate-view-examples %VERSION% confirmation
+call generate-view-examples %VERSION% reporting
 
 rem call update-all-example-versions
 
