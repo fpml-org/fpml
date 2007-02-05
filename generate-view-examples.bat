@@ -16,6 +16,7 @@ set VERSION=%1
 set VIEW=%2
 call env.bat
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
+if "%VIEW%" == "" set VIEW=confirmation
 
 call generate-examples commodity-derivatives %VERSION% %VIEW%
 call generate-examples credit-derivatives %VERSION% %VIEW%

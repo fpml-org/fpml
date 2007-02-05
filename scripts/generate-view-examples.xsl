@@ -83,18 +83,23 @@
 		<xsl:param name="pretrade" select="false()"/>
 		<xsl:param name="confirmation" select="false()"/>
 		<xsl:param name="reporting" select="false()"/>
+		<!--
+		<xsl:comment>Keep in view - view:<xsl:value-of select="$view"/>; pretrade: <xsl:value-of select="boolean($pretrade)"/></xsl:comment>
+		-->
 		<xsl:choose>
-			<xsl:when test="$view='pretrade' and $pretrade">
-				<xsl:apply-templates mode="do-apply"/>
+			<xsl:when test="$view='pretrade' and boolean($pretrade)">
+				<xsl:apply-templates mode="do-apply" select="."/>
 			</xsl:when>
-			<xsl:when test="$view='confirmation' and $confirmation">
-				<xsl:apply-templates mode="do-apply"/>
+			<xsl:when test="$view='confirmation' and boolean($confirmation)">
+				<xsl:apply-templates mode="do-apply" select="."/>
 			</xsl:when>
-			<xsl:when test="$view='reporting' and $reporting">
-				<xsl:apply-templates mode="do-apply"/>
+			<xsl:when test="$view='reporting' and boolean($reporting)">
+				<xsl:apply-templates mode="do-apply" select="."/>
 			</xsl:when>
 			<xsl:otherwise>
-				<xsl:apply-templates mode="do-apply"/>
+				<!--
+				<xsl:apply-templates mode="do-apply" select="."/>
+				-->
 			</xsl:otherwise>
 		</xsl:choose>
         </xsl:template>
@@ -184,11 +189,32 @@
         </xsl:template>
 
 	<xsl:template match="fpml:dateAdjustments|fpml:calculationPeriodDatesAdjustments" mode="apply-view">
-		<xsl:apply-templates mode="skip-in-pretrade"/>
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
 	<xsl:template match="fpml:receiverPartyReference" mode="apply-view">
-		<xsl:apply-templates mode="keep-in-confirmation"/>
+		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+        </xsl:template>
+
+	<xsl:template match="fpml:amount" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
+	<xsl:template match="fpml:party" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
+	<!-- CD definitions -->
+	<xsl:template match="fpml:generalTerms/fpml:effectiveDate" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
+	<xsl:template match="fpml:sellerPartyReference|fpml:buyerPartyReference" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
+	<xsl:template match="fpml:feeLeg|fpml:protectionTerms" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
 	<!-- IRD definitions -->
@@ -197,12 +223,12 @@
         </xsl:template>
 
 	<xsl:template match="fpml:rollConvention" mode="apply-view">
-		<xsl:apply-templates mode="keep-in-confirmation"/>
+		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
         </xsl:template>
 
 	<xsl:template match="fpml:notionalStepSchedule" mode="apply-view">
 		<xsl:element name="{local-name(.)}" namespace="{$ns}">
-			<xsl:apply-templates select="initialValue|step" mode="skip-in-pretrade"/>
+			<xsl:apply-templates select="fpml:initialValue|fpml:step" mode="skip-in-pretrade"/>
 			<xsl:apply-templates mode="apply-view" select="currency"/>
 		</xsl:element>
         </xsl:template>
