@@ -10,7 +10,7 @@ echo ===========================================================
 call env
 
 rem Generate HTML version of schemes files
-set FILE=%HTMLDIR%\fpml-4-2-schemes.html
+set FILE=%HTMLDIR%\fpml-4-3-schemes.html
 if exist %FILE% del %FILE%
 echo Generate scheme definitions
 echo ---------------------------
@@ -20,64 +20,64 @@ rem Generate HTML version of intro files
 echo -----------------------------------------
 echo Generate intro sections in different files
 echo -----------------------------------------
-set FILE=%HTMLDIR%\fpml-4-2-intro-1.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-1.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-1.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="1"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-2.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-2.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-2.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="2"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-3.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-3.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-3.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="3"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-4.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-4.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-4.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="4"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-5.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-5.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-5.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="5"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-6.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-6.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-6.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="6"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-7.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-7.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-7.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="7"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-8.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-8.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-8.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="8"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-9.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-9.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-9.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="9"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-10.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-10.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-10.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="10"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-11.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-11.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-11.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="11"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-12.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-12.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-12.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="12"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-13.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-13.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-13.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="13"
 
-set FILE=%HTMLDIR%\fpml-4-2-intro-14.html
+set FILE=%HTMLDIR%\fpml-4-3-intro-14.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-14.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="14"
 
 rem Generate HTML version of examples file
-set FILE=%HTMLDIR%\fpml-4-2-examples.html
+set FILE=%HTMLDIR%\fpml-4-3-examples.html
 if exist %FILE% del %FILE%
 echo ----------------------
 echo Generate examples file
@@ -89,7 +89,7 @@ echo ---------------------
 echo Generating cross-refs
 echo ---------------------
 call do-xref
-set FILE=%HTMLDIR%\fpml-4-2-index.html
+set FILE=%HTMLDIR%\fpml-4-3-index.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%"
 

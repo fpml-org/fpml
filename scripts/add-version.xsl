@@ -63,11 +63,18 @@
 		<xsd:schema>
 			<xsl:copy-of select="common:node-set($ns-node)/*/namespace::*[local-name()='']"/>
 			<xsl:copy-of select="./namespace::*[local-name()='dsig']"/>
+			<xsl:copy-of select="./namespace::*[local-name()='fpml']"/>
+			<xsl:copy-of select="./namespace::*[local-name()='ecore']"/>
 			<!--
 			<xsl:copy-of select="common:node-set($ns-node)/*/namespace::*"/>
 			<xsl:copy-of select="common:node-set($ns-node)/*/namespace::*[local-name()='fpml']"/>
 			<xsl:copy-of select="./namespace::*[local-name()='dsig']"/>
 			-->
+			<!--ecore attributes-->
+			<xsl:attribute name="ecore:nsPrefix" namespace="http://www.eclipse.org/emf/2002/Ecore">fpml</xsl:attribute>
+			<xsl:attribute name="ecore:package" namespace="http://www.eclipse.org/emf/2002/Ecore">org.fpml</xsl:attribute>
+			<xsl:attribute name="ecore:documentRoot" namespace="http://www.eclipse.org/emf/2002/Ecore">FpML</xsl:attribute>
+			<!-- end of ecore attributes -->
 			<xsl:attribute name="targetNamespace"><xsl:value-of select="$ns"/></xsl:attribute>
 			<!--
 			<xsl:attribute name="view"><xsl:value-of select="$view"/></xsl:attribute>
