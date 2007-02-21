@@ -27,5 +27,6 @@ call env
 rem echo %XALAN% -IN %SRC%/%FN%.xml -XSL %SCRIPTDIR%\add-version.xsl -OUT %DESTDIR%\%DESTFN%.xml -PARAM version "%VER%" -PARAM bump.level %BUMP%
 rem %XALAN% -IN %SRC%/%FN%.xml -XSL %SCRIPTDIR%\generate-view-examples.xsl -OUT %DESTDIR%\%DESTFN%.xml -PARAM version "%VER%" -PARAM bump.level %BUMP% -PARAM view %VIEW%
 rem
-%SAXON% -o %DESTDIR%\%DESTFN%.xml %SRC%/%FN%.xml %SCRIPTDIR%\generate-view-examples.xsl version="%VER%" bump.level=%BUMP% view=%VIEW%
+rem use saxon 8 to support xslt 2.0, e.g. for *:myelem syntax
+%SAXON8% -o %DESTDIR%\%DESTFN%.xml %SRC%/%FN%.xml %SCRIPTDIR%\generate-view-examples.xsl version="%VER%" bump.level=%BUMP% view=%VIEW%
 

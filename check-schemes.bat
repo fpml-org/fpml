@@ -1,8 +1,8 @@
 @echo off
-rem Author:  Brian Lynn, Gem Soup LLC for ISDA
+rem Author:  Brian Lynn, GEM LLC for ISDA
 rem March. 2003
-rem copyright ISDA, 2003
+rem copyright ISDA, 2003-2007
 rem
 
 rem call svgtojpeg for each file (w/o extension) in %1 directory
-FOR %%I IN (xml\%1\*.xml) DO call check-scheme %1 %%~nI 
+FOR %%I IN (%1\*.xml) DO call check-scheme %1 %%~nI 

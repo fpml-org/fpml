@@ -42,6 +42,7 @@ set XERCESPATH=%LIBDIR%\xercesImpl-2.2.1.jar;%LIBDIR%\xercesSamples.jar;%LIBDIR%
 rem Saxon
 rem we use Saxon for some things because Xalan is having a hard time resolving external entity references
 set SAXON=%JAVAEXE% -jar %SAXONDIR%\saxon.jar 
+set SAXON8=%JAVAEXE% -jar %SAXONDIR%\saxon8.jar 
 rem echo "JAVAEXE is %JAVAEXE%
 
 :xalan

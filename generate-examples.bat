@@ -44,7 +44,7 @@ echo Generating examples for [%SRC%] version %VERSION% into %DEST% with bump=%BU
 
 FOR %%I IN (%SRC%\*.xml) DO call generate-example %SRC% %DEST% %%~nI %VERSION% %VIEW% %BUMP%
 
-FOR /d %%I IN (%SRC%\*.*) DO call generate-examples %%~nI %VERSION% %VIEW% %ASSET%
+FOR /d %%I IN (%SRC%\*.*) DO call generate-examples %%~nI %VERSION% %VIEW% %ASSET%  
 
 
 goto end

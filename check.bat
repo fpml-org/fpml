@@ -1,7 +1,7 @@
 @echo off
-rem Author:  Brian Lynn, Gem Soup LLC for ISDA
+rem Author:  Brian Lynn, GEM LLC for ISDA
 rem March. 2003
-rem copyright ISDA, 2003
+rem copyright ISDA, 2003-2007
 rem
 
 rem call all validation for each directory to check examples
@@ -15,23 +15,25 @@ if not exist tmp md tmp
 
 
 rem check each directory
-call check-dir equity-options 
-call check-dir equity-swaps 
-call check-dir interest-rate-derivatives 
-call check-dir fx-derivatives 
-call check-dir credit-derivatives 
-call check-dir messaging 
-call check-dir messaging/allocations messaging_allocations
-call check-dir messaging/amendments messaging_amendments
-call check-dir messaging/cash-flow-matching messaging_cash-flow-matching
-call check-dir messaging/confirmations messaging_confirmations
-call check-dir messaging/contract-notifications messaging_contract-notifications
-call check-dir messaging/increases messaging_increases
-call check-dir messaging/novations messaging_novations
-call check-dir messaging/party-roles messaging_party-roles
-call check-dir messaging/terminations messaging_terminations
-call check-dir equity-forwards 
-call check-dir valuation 
-call check-dir variance-swaps 
-call check-dir inflation-swaps 
-call check-dir total-return-swaps 
+call check-dir xml
+
+rem call check-dir equity-options 
+rem call check-dir equity-swaps 
+rem call check-dir interest-rate-derivatives 
+rem call check-dir fx-derivatives 
+rem call check-dir credit-derivatives 
+rem call check-dir messaging 
+rem call check-dir messaging/allocations messaging_allocations
+rem call check-dir messaging/amendments messaging_amendments
+rem call check-dir messaging/cash-flow-matching messaging_cash-flow-matching
+rem call check-dir messaging/confirmations messaging_confirmations
+rem call check-dir messaging/contract-notifications messaging_contract-notifications
+rem call check-dir messaging/increases messaging_increases
+rem call check-dir messaging/novations messaging_novations
+rem call check-dir messaging/party-roles messaging_party-roles
+rem call check-dir messaging/terminations messaging_terminations
+rem call check-dir equity-forwards 
+rem call check-dir valuation 
+rem call check-dir variance-swaps 
+rem call check-dir inflation-swaps 
+rem call check-dir total-return-swaps 
