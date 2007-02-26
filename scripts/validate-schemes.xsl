@@ -22,7 +22,6 @@
 <!-- The main template -->
 <xsl:template match="/">
 	<!-- <xsl:text>Validating schemes</xsl:text> -->
-<xsl:value-of select="$filename"/>
 	<xsl:apply-templates select="*" mode = "validate-schemes"/>
 <xsl:text>
 </xsl:text>
@@ -52,21 +51,43 @@
 -->
 
 	<xsl:variable name="scheme.contents" 
-		select="$schemedata/scheme[@name=$scheme and @uri=$uri]/schemeValues"/>
+		select="$schemedata/scheme[@name=$scheme and contains($uri, @canUri)]/schemeValues"/>
 	<xsl:choose>
 		<xsl:when test="not($scheme.contents)">
+			<!-- the following schemes aren't defaulted so can't be checked -->
 			<xsl:if test="not($scheme = 'currencyScheme')
+					and not($scheme = 'conversationIdScheme')
 					and not($scheme = 'tradeIdScheme')
+					and not($scheme = 'positionIdScheme')
+					and not($scheme = 'accountIdScheme')
+					and not($scheme = 'resourceIdScheme')
+					and not($scheme = 'languageScheme')
+					and not($scheme = 'mainPublicationScheme')
+					and not($scheme = 'mimeTypeScheme')
 					and not($scheme = 'entityIdScheme')
+					and not($scheme = 'entityNameScheme')
+					and not($scheme = 'basketIdScheme')
+					and not($scheme = 'basketNameScheme')
+					and not($scheme = 'facilityTypeScheme')
+					and not($scheme = 'mortgageSectorScheme')
+					and not($scheme = 'settledEntityMatrixSourceScheme')
+					and not($scheme = 'lienScheme')
+					and not($scheme = 'loanTrancheScheme')
 					and not($scheme = 'instrumentIdScheme')
 					and not($scheme = 'partyIdScheme')
 					and not($scheme = 'exchangeIdScheme')
+					and not($scheme = 'rateSourcePageScheme')
 					and not($scheme = 'floatingRateIndexScheme')
 					and not($scheme = 'messageIdScheme')
 					and not($scheme = 'routingIdScheme')
+					and not($scheme = 'routingIdCodeScheme')
 					and not($scheme = 'productTypeScheme')
+					and not($scheme = 'valuationSetDetailScheme')
+					and not($scheme = 'queryParameterIdScheme')
 					" >
-***<xsl:value-of select="$scheme"/> not found
+					<xsl:value-of select="$filename"/>: ***<xsl:value-of select="$scheme"/>
+					<xsl:text> not found
+</xsl:text>
 			</xsl:if>
 		</xsl:when>
 		<xsl:otherwise>
@@ -76,7 +97,7 @@
 -->
 			</xsl:when>
 			<xsl:otherwise>
-Didn't find <xsl:value-of select="$val"/> in <xsl:value-of select="$scheme"/>
+				<xsl:value-of select="$filename"/>: ***Didn't find <xsl:value-of select="$val"/> in <xsl:value-of select="$scheme"/>
 			</xsl:otherwise>
 			</xsl:choose>
 		</xsl:otherwise>

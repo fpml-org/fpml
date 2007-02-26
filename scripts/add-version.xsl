@@ -43,6 +43,7 @@
         </xsl:template>
 	<!-- conversion for schema files -->
 	<xsl:template match="xsd:schema" mode="add-version" >
+		<xsl:comment>View is <xsl:value-of select="$view"/></xsl:comment>
 		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@name=$view]"/>
 		<xsl:variable name="exclusives" select="xsd:annotation/xsd:appinfo/view:exclusive"/>
 		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
@@ -134,6 +135,9 @@
         </xsl:template>
 
 	<xsl:template match="xsd:appinfo" mode="conv.schema" />
+
+	<!-- remove annotations without documentation -->
+	<xsl:template match="xsd:annotation[not(xsd:documentation)]" mode="conv.schema" />
 	<xsl:template match="view:*" mode="conv.schema" />
 
 	<xsl:template match="*" mode="conv.schema" priority="-1">
@@ -141,11 +145,15 @@
 		<xsl:variable name="exclusives" select="xsd:annotation/xsd:appinfo/view:exclusive"/>
 		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
 
+		<xsl:if test="$overrides">
+			<xsl:comment>Has overrides</xsl:comment>
+		</xsl:if>
 		<xsl:if test="not($excluded) and not($overrides[@skip='true'])">
 			<xsl:element name="xsd:{local-name(.)}" namespace="{namespace-uri(.)}">
 				<xsl:apply-templates mode="conv.attrs" select="@*">
 					<xsl:with-param name="overrides" select="$overrides"/>
 				</xsl:apply-templates>
+				<xsl:copy-of select="$overrides/@*[local-name(.)!='view']"/>
 				<xsl:apply-templates mode="conv.schema" select="node()"/>
 			</xsl:element>
 		</xsl:if>
@@ -153,13 +161,18 @@
 	<xsl:template match="@*" mode="conv.attrs">
 		<xsl:param name="overrides"/>
 		<xsl:variable name="atname" select="local-name(.)"/>
-		<xsl:variable name="override" select="$overrides[@*[local-name(.)=$atname]]"/>
+		<xsl:variable name="override" select="$overrides/@*[local-name(.)=$atname]"/>
 		<xsl:choose>
 			<xsl:when test="$override">
+				<!--
+				<xsl:attribute name="{$atname}">
+					<xsl:value-of select="$override"/>
+				</xsl:attribute>
 				<xsl:variable name="atval" select="$override/@*[local-name(.)=$atname]"/>
-				<xsl:if test="not((($atname='minOccurs') or ($atname='maxOccurs')) and ($atval = 1))">
+				-->
+				<xsl:if test="not((($atname='minOccurs') or ($atname='maxOccurs')) and ($override = 1))">
 					<xsl:attribute name="{$atname}">
-						<xsl:value-of select="$atval"/>
+						<xsl:value-of select="$override"/>
 					</xsl:attribute>
 				</xsl:if>
 			</xsl:when>

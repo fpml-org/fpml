@@ -52,8 +52,8 @@
 				<xsl:attribute name="messageIdScheme">http://www.fpml.org/msg-id</xsl:attribute>
 				<xsl:text>123</xsl:text>
 			</xsl:element>
-			<xsl:element name="sendTo" namespace="{$ns}">ABC</xsl:element>
 			<xsl:element name="sentBy" namespace="{$ns}">DEF</xsl:element>
+			<xsl:element name="sendTo" namespace="{$ns}">ABC</xsl:element>
 			<xsl:element name="creationTimestamp" namespace="{$ns}">2007-04-02T15:38:00-00:00</xsl:element>
 		</xsl:element>
         </xsl:template>
@@ -84,13 +84,14 @@
 
 	<xsl:template match="*:FpML" mode="message.type">
 		<xsl:variable name="msg.type" select="@xsi:type"/>
+		<xsl:variable name="cen" select="boolean(*:creditEventNotice)"/>
 		<xsl:attribute name="xsi:type">
 			<xsl:choose>
-				<xsl:when test="$view='confirmation' and $msg.type='DataDocument'">
-					<xsl:value-of select="'RequestTradeConfirmation'"/>
-				</xsl:when>
-				<xsl:when test="$msg.type = 'CreditEventNotification' and $view != 'reporting'">
+				<xsl:when test="($msg.type = 'CreditEventNotification' or $cen) and $view != 'reporting'">
 					<xsl:message terminate="yes">Skipped CEN in view=<xsl:value-of select="$view"/></xsl:message>
+				</xsl:when>
+				<xsl:when test="$view='confirmation' and not(contains($msg.type,'Confirmation'))">
+					<xsl:value-of select="'RequestTradeConfirmation'"/>
 				</xsl:when>
 				<xsl:when test="$view='confirmation'">
 					<xsl:value-of select="$msg.type"/>
@@ -106,6 +107,9 @@
 	<!-- support routines -->
 
 	<xsl:template match="node()" mode="apply-view">
+		<!--
+		<xsl:comment>apply-view</xsl:comment>
+		-->
 		<xsl:apply-templates mode="do-apply" select="."/>
         </xsl:template>
 
@@ -202,11 +206,12 @@
 			<xsl:when test="$view='reporting'">
 				<!-- strip out the scheme attribute -->
 				<xsl:element name="{local-name(.)}" namespace="{$ns}">
+					<xsl:copy-of select="@*"/>
 					<xsl:copy-of select="text()"/>
 				</xsl:element>
 			</xsl:when>
 			<xsl:otherwise>
-				<xsl:apply-templates mode="do-apply"/>
+				<xsl:apply-templates mode="do-apply" select="."/>
 			</xsl:otherwise>
 		</xsl:choose>
         </xsl:template>
@@ -221,13 +226,34 @@
 		<xsl:variable name="fid" select="generate-id($first)"/>
 		<xsl:variable name="myid" select="generate-id(../..)"/>
 		<!-- if in confo view or in the right stream, gen the term date -->
-		<xsl:if test="view='confirmation' or $myid=$fid">
-			<xsl:apply-templates mode="adj.date" select="."/>
+		<xsl:if test="$view='confirmation' or $myid=$fid">
+			<!--
+			<xsl:comment>do adj on termination </xsl:comment>
+			-->
+			<xsl:apply-templates mode="adj.date" select="." />
 		</xsl:if>
         </xsl:template>
 
-	<xsl:template match="*" mode="adj.date">
+	<xsl:template match="*:relativeDate" mode="adj.date">
+		<!--
+		<xsl:comment>relative date</xsl:comment>
+		-->
+		<xsl:apply-templates mode="apply-view" select="."/>
+        </xsl:template>
+
+	<xsl:template match="*:adjustableDate" mode="adj.date">
 		<xsl:element name="{local-name(.)}" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="adj.date"/>
+		</xsl:element>
+        </xsl:template>
+
+	<xsl:template match="*" mode="adj.date">
+		<!--
+		<xsl:comment>adj.date on <xsl:value-of select="local-name(.)"/></xsl:comment>
+		-->
+		<xsl:element name="{local-name(.)}" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
 			<xsl:choose>
 				<xsl:when test="$view='pretrade'">
 					<!-- strip out the adjustments -->
@@ -235,13 +261,17 @@
 				</xsl:when>
 				<xsl:when test="$view='confirmation'">
 					<!-- strip out the adjusted date -->
-					<xsl:apply-templates mode="apply-view" select="*:unadjustedDate|*:dateAdjustments"/>
+					<xsl:apply-templates mode="apply-view" select="*:relativeDate|*:adjustableDate|*:unadjustedDate|*:dateAdjustments"/>
 				</xsl:when>
 				<xsl:otherwise>
 					<xsl:apply-templates mode="apply-view" select="node()"/>
 				</xsl:otherwise>
 			</xsl:choose>
 		</xsl:element>
+        </xsl:template>
+
+	<xsl:template match="text()" mode="adj.date">
+		<xsl:value-of select="."/>
         </xsl:template>
 
 	<xsl:template match="*:dateAdjustments|*:calculationPeriodDatesAdjustments" mode="apply-view">

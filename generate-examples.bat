@@ -12,6 +12,7 @@ rem E.g.:
 rem 	update-example-versions 5-0 confirmation 
 rem
 
+
 echo ***** Update Examples version %1 %2 %3 %4
 set ASSET=%1
 if "%ASSET%" == "" set ASSET=equity-forwards
@@ -25,6 +26,30 @@ set VIEW=%3
 set PREFIX=%4\
 if "%PREFIX%" == "\" set PREFIX=
 
+if not "%ASSET%" == "valuation" goto check_messaging
+if "%VIEW%" == "reporting" goto generate
+goto skip
+
+:check_messaging
+if not "%PREFIX%"=="messaging\" goto generate
+
+goto %VIEW%
+:pretrade
+goto skip
+
+:reporting
+if "%1"=="confirmations" goto skip
+goto generate
+
+
+:confirmation
+if "%1"=="confirmations" goto generate
+goto skip
+
+goto generate
+
+
+:generate
 
 echo Prefix is %PREFIX%
 set SRC=%SOURCEDIR%\%ASSET%\examples
@@ -47,6 +72,10 @@ FOR %%I IN (%SRC%\*.xml) DO call generate-example %SRC% %DEST% %%~nI %VERSION% %
 FOR /d %%I IN (%SRC%\*.*) DO call generate-examples %%~nI %VERSION% %VIEW% %ASSET%  
 
 
+goto end
+
+:skip
+echo Skipping %SRC% in %VIEW%
 goto end
 
 :notfound

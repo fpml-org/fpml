@@ -4,17 +4,24 @@ rem Created:  Aug., 2003.
 rem Copyright 2003-2007
 rem
 rem validate using msxsl
+rem usage:
+rem   check-file-ms [dir] [filename] [logfile]
 rem
 call env
 
 echo == MS validate %2 in %1
 rem 
-if exist %2.txt del tmp\%2.txt
-msxsl %1\%2.xml %SCRIPTDIR%\msvalidate.xsl -v -o tmp\%2.txt filename=%2.xml 
+set LOG=%2.txt
+if exist %LOG% del /q %LOG%
+msxsl %1\%2.xml %SCRIPTDIR%\msvalidate.xsl -v -o %LOG% filename=%2.xml 
+if not ERRORLEVEL 1 goto delete
 
 rem %SAXON% -o \tmp\check-scheme.xml xml\%1\%2 %SCRIPTDIR%\validate-schemes.xsl
 rem %XALAN% -OUT \tmp\check-scheme.xml -IN xml\%1\%2  -XSL %SCRIPTDIR%\validate-schemes.xsl
-type tmp\%2.txt
+if exist %LOG% type %LOG%
+goto end
 
+:delete
+if exist %LOG% del /s %LOG%
 
 :end

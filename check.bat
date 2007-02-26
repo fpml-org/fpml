@@ -11,6 +11,7 @@ call copyxml
 
 rem create directory to output error files
 if not exist schema_errors md schema_errors
+del /q schema_errors\*.*
 if not exist tmp md tmp
 
 

@@ -4,5 +4,9 @@ rem March. 2003
 rem copyright ISDA, 2003-2007
 rem
 
-rem call svgtojpeg for each file (w/o extension) in %1 directory
-FOR %%I IN (%1\*.xml) DO call check-scheme %1 %%~nI 
+echo Check-schemes %1, log to: %2
+del /q %2_tmp_*.txt
+if exist %2_scheme.txt del /q %2_scheme.txt
+FOR %%I IN (%1\*.xml) DO call check-scheme %1 %%~nI %2_tmp_%%~nI.txt
+copy %2_tmp_*.txt  %2_scheme.txt
+del /q %2_tmp_*.txt
