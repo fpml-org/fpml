@@ -39,7 +39,7 @@
 			<!-- need to do xsi:schemaLocation -->
 			<xsl:apply-templates mode="message.type" select="."/>
 			<xsl:apply-templates mode="schema-loc" select="."/>
-			<xsl:if test="not(*:header)">
+			<xsl:if test="not(*:header) and $view != 'reporting'">
 				<xsl:call-template name="msg.header"/>
 			</xsl:if>
 			<xsl:apply-templates mode="apply-view"/>
@@ -90,7 +90,7 @@
 				<xsl:when test="($msg.type = 'CreditEventNotification' or $cen) and $view != 'reporting'">
 					<xsl:message terminate="yes">Skipped CEN in view=<xsl:value-of select="$view"/></xsl:message>
 				</xsl:when>
-				<xsl:when test="$view='confirmation' and not(contains($msg.type,'Confirmation'))">
+				<xsl:when test="$view='confirmation' and not(contains($msg.type,'Confirm'))">
 					<xsl:value-of select="'RequestTradeConfirmation'"/>
 				</xsl:when>
 				<xsl:when test="$view='confirmation'">
@@ -99,7 +99,12 @@
 				<xsl:when test="$view='pretrade'">
 					<xsl:value-of select="'RequestQuote'"/>
 				</xsl:when>
-				<xsl:otherwise>TradeCreated</xsl:otherwise>
+				<xsl:when test="$view='reporting' and contains($msg.type, 'Confirm')">
+					<xsl:text>TradeCreated</xsl:text>
+				</xsl:when>
+				<xsl:otherwise>
+					<xsl:value-of select="$msg.type"/>
+				</xsl:otherwise>
 			</xsl:choose>
 		</xsl:attribute>
         </xsl:template>
@@ -113,7 +118,11 @@
 		<xsl:apply-templates mode="do-apply" select="."/>
         </xsl:template>
 
-	<xsl:template match="node()" mode="do-apply" priority="-1">
+	<xsl:template match="*[@href and contains(local-name(), 'Party')]" mode="do-apply" priority="-1">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
+	<xsl:template match="node()" mode="do-apply" priority="-5">
 		<xsl:copy-of select="."/>
         </xsl:template>
 
@@ -234,6 +243,12 @@
 		</xsl:if>
         </xsl:template>
 
+	<xsl:template match="*:businessCentersReference|*:partyReference" mode="apply-view">
+		<xsl:if test="$view = 'confirmation'">
+			<xsl:apply-templates mode="do-apply" select="."/>
+		</xsl:if>
+        </xsl:template>
+
 	<xsl:template match="*:relativeDate" mode="adj.date">
 		<!--
 		<xsl:comment>relative date</xsl:comment>
@@ -310,6 +325,34 @@
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
+	<xsl:template match="*:latestExerciseTime|*:latestExerciseTimeType" mode="apply-view">
+		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+        </xsl:template>
+
+	<xsl:template match="*:equityExpirationTimeType" mode="apply-view">
+		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+        </xsl:template>
+
+	<xsl:template match="*:equityValuation" mode="apply-view">
+		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+        </xsl:template>
+
+	<xsl:template match="*:settlementPriceSource|*:settlementType|*:settlementMethodElectionDate|*:settlementMethodElectingPartyReference" mode="apply-view">
+		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+        </xsl:template>
+
+	<xsl:template match="*:methodOfAdjustment" mode="apply-view">
+		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+        </xsl:template>
+
+	<xsl:template match="*:extraordinaryEvents" mode="apply-view">
+		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+        </xsl:template>
+
+	<xsl:template match="*:numberOfOptions|*:optionEntitlement" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
 	<!-- CD definitions -->
 
 	<xsl:template match="*:feeLeg|*:protectionTerms" mode="apply-view">
@@ -382,6 +425,25 @@
 	<xsl:template match="*:relevantUnderlyingDate|*:exerciseNotice|*:followUpConfirmation" mode="apply-view">
 		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
         </xsl:template>
+
+	<!-- cash flow matching -->
+
+	<xsl:template match="*:tradeDetails" mode="apply-view">
+		<xsl:apply-templates mode="copy" select="."/>
+	</xsl:template>
+
+	<!-- skip all processing, just copy in the right namespace -->
+	<xsl:template match="*" mode="copy">
+		<xsl:element name="{local-name(.)}" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="copy"/>
+		</xsl:element>
+	</xsl:template>
+
+	<xsl:template match="node()" mode="copy" priority="-1">
+		<xsl:copy-of select="."/>
+	</xsl:template>
+
 
 
 </xsl:stylesheet>
