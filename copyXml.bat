@@ -17,11 +17,13 @@ set VERSION=%TARGET_VER%
 call add-schema-versions %VERSION% pretrade
 call add-schema-versions %VERSION% confirmation
 call add-schema-versions %VERSION% reporting
-rem call tidy-schemas xml
+call tidy-schemas xml
 
 call generate-view-examples %VERSION% pretrade
 call generate-view-examples %VERSION% confirmation
 call generate-view-examples %VERSION% reporting
+
+call tidy-examples xml
 
 rem call update-all-example-versions
 
