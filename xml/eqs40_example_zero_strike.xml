@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  == Copyright (c) 2002-2003. All rights reserved.
+  == Financial Products Markup Language is subject to the FpML public license.
+  == A copy of this license is available at http://www.fpml.org/documents/license
+-->
+<FpML version="4-0" xmlns="http://www.fpml.org/2003/FpML-4-0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fpml.org/2003/FpML-4-0 fpml-main-4-0.xsd" xsi:type="TradeAffirmation">
+	<header>
+		<messageId messageIdScheme="http://www.ibm.com/MessageScheme">M#101</messageId>
+		<sentBy>IBM</sentBy>
+		<sendTo>ISDA</sendTo>
+		<creationTimestamp>2002-09-24T08:57:00-00:00</creationTimestamp>
+	</header>
+	<trade>
+		<!-- AP 2003-03-19 
+			1. TradeAffirmation NOT TradeCreated
+			2. calculationAgentPartyReference as child of calculationAgent
+			3. calculationAgentPartyReference in correct location
+			4. add tradeIdScheme
+		-->
+		<!--
+		Pierre Lamy 2003-03-21
+			1- Adjusted the businessDayConvention values
+			2- Added exchangeIdScheme when missing
+			3- Referred to the principalExchangeScheme when appropriate, instead of relying on enumerations
+		-->
+		<!--This is a zero-strike equity swap that illustrates the example of one single-legged swap and the use of the principalExchangeFeatures component-->
+		<tradeHeader>
+			<partyTradeIdentifier>
+				<partyReference href="PartyA"/>
+				<tradeId tradeIdScheme="http://www.partyA.com/eqs-trade-id">1234</tradeId>
+			</partyTradeIdentifier>
+			<partyTradeIdentifier>
+				<partyReference href="PartyB"/>
+				<tradeId tradeIdScheme="http://www.partyB.com/eqs-trade-id">5678</tradeId>
+			</partyTradeIdentifier>
+			<tradeDate id="TradeDate">2002-10-17</tradeDate>
+		</tradeHeader>
+		<equitySwap>
+			<productType>ZeroStrikeSwap</productType>
+			<equityLeg>
+				<payerPartyReference href="PartyA"/>
+				<receiverPartyReference href="PartyB"/>
+				<equitySwapEffectiveDate id="EffectiveDate">
+					<adjustableDate>
+						<unadjustedDate>2002-10-24</unadjustedDate>
+						<dateAdjustments>
+							<businessDayConvention>Not Applicable</businessDayConvention>
+						</dateAdjustments>
+					</adjustableDate>
+				</equitySwapEffectiveDate>
+				<equitySwapTerminationDate id="TerminationDate">
+					<relativeDate>
+						<periodMultiplier>0</periodMultiplier>
+						<period>Day</period>
+						<businessDayConvention>Not Applicable</businessDayConvention>
+						<dateRelativeTo href="FinalEquityPaymentDate"/>
+					</relativeDate>
+				</equitySwapTerminationDate>
+				<underlyer>
+					<singleUnderlyer>
+						<equity>
+							<instrumentId instrumentIdScheme="Reuters RIC">ZEE.NS</instrumentId>
+							<description>ZEE</description>
+							<exchangeId exchangeIdScheme="http://www.fpml.org/schemes/4.0/exchangeId">NationalStockExchange</exchangeId>
+						</equity>
+						<openUnits>31000</openUnits>
+						<dividendPayout>
+							<dividendPayoutRatio>100</dividendPayoutRatio>
+						</dividendPayout>
+					</singleUnderlyer>
+				</underlyer>
+				<valuation>
+					<initialPrice>
+						<netPrice>1.8036</netPrice>
+						<currency>USD</currency>
+					</initialPrice>
+					<equityNotionalReset>false</equityNotionalReset>
+					<valuationPriceFinal>
+						<commission>
+							<commissionDenomination commissionDenominationScheme="BPS"/>
+							<commissionAmount>60</commissionAmount>
+						</commission>
+						<determinationMethod>HedgeUnwind</determinationMethod>
+						<equityValuationDate id="FinalValuationDate">
+							<adjustableDate>
+								<unadjustedDate>2003-10-17</unadjustedDate>
+								<dateAdjustments>
+									<businessDayConvention>Not Applicable</businessDayConvention>
+								</dateAdjustments>
+							</adjustableDate>
+						</equityValuationDate>
+					</valuationPriceFinal>
+					<equityPaymentDates id="EquityPaymentDate">
+						<equityPaymentDateFinal id="FinalEquityPaymentDate">
+							<relativeDate>
+								<periodMultiplier>5</periodMultiplier>
+								<period>Day</period>
+								<dayType dayTypeScheme="CurrencyBusiness"/>
+								<businessDayConvention businessDayConventionScheme="FOLLOWING"/>
+								<businessCenters id="PrimaryBusinessCenter">
+									<businessCenter>USNY</businessCenter>
+								</businessCenters>
+								<dateRelativeTo href="FinalValuationDate"/>
+							</relativeDate>
+						</equityPaymentDateFinal>
+					</equityPaymentDates>
+				</valuation>
+				<equitySwapNotional>
+					<notional>
+						<currency>USD</currency>
+						<amount>55911.60</amount>
+					</notional>
+				</equitySwapNotional>
+				<equityAmount cashSettlement="true">
+					<paymentCurrency href="ReferenceCurrency"/>
+					<formula>
+						<formulaDescription>Final Price * Number of Shares</formulaDescription>
+						<math>
+							<mi>valuationPriceFinal</mi>
+							<mo>*</mo>
+							<mi>openUnits</mi>
+						</math>
+					</formula>
+				</equityAmount>
+				<return>
+					<returnType returnTypeScheme="Total"/>
+					<dividendConditions>
+						<dividendReinvestment>false</dividendReinvestment>
+						<dividendEntitlement dividendEntitlementScheme="ExDate"/>
+						<dividendPaymentDate>
+							<dateRelativeTo href="EquityPaymentDate"/>
+						</dividendPaymentDate>
+						<dividendPeriodEffectiveDate dateIncluded="true" href="TradeDate"/>
+						<dividendPeriodEndDate dateIncluded="true" href="FinalValuationDate"/>
+						<paymentCurrency href="ReferenceCurrency"/>
+					</dividendConditions>
+				</return>
+				<notionalAdjustments notionalAdjustmentsScheme="Standard"/>
+				<fxTerms>
+					<compositeFx>
+						<referenceCurrency id="ReferenceCurrency">USD</referenceCurrency>
+						<determinationMethod>GoodFaith</determinationMethod>
+					</compositeFx>
+				</fxTerms>
+			</equityLeg>
+			<principalExchangeFeatures>
+				<principalExchanges>
+					<initialExchange>true</initialExchange>
+					<finalExchange>false</finalExchange>
+					<intermediateExchange>false</intermediateExchange>
+				</principalExchanges>
+				<principalExchangeDescriptions principalExchangeScheme="InitialExchange">
+					<payerPartyReference href="PartyB"/>
+					<receiverPartyReference href="PartyA"/>
+					<principalExchangeAmount>
+						<principalAmount>
+							<currency>USD</currency>
+							<amount>55911.60</amount>
+						</principalAmount>
+					</principalExchangeAmount>
+					<principalExchangeDate>
+						<relativeDate>
+							<periodMultiplier>0</periodMultiplier>
+							<period>Day</period>
+							<businessDayConvention>Not Applicable</businessDayConvention>
+							<dateRelativeTo href="EffectiveDate"/>
+						</relativeDate>
+					</principalExchangeDate>
+				</principalExchangeDescriptions>
+			</principalExchangeFeatures>
+			<equitySwapEarlyTermination>
+				<partyReference href="PartyA"/>
+				<StartingDate>
+					<dateRelativeTo href="TradeDate"/>
+				</StartingDate>
+				<partyReference href="PartyB"/>
+				<StartingDate>
+					<dateRelativeTo href="TradeDate"/>
+				</StartingDate>
+			</equitySwapEarlyTermination>
+		</equitySwap>
+		<calculationAgent>
+			<calculationAgentPartyReference href="PartyA"/>
+		</calculationAgent>
+		<documentation>
+			<masterAgreement>
+				<masterAgreementType>ISDA</masterAgreementType>
+			</masterAgreement>
+			<contractualDefinitions>ISDA_2000</contractualDefinitions>
+			<contractualDefinitions>ISDA_1996_EquityDerivative</contractualDefinitions>
+		</documentation>
+		<governingLaw>English Law</governingLaw>
+	</trade>
+	<party id="PartyA">
+		<partyId>Party A</partyId>
+	</party>
+	<party id="PartyB">
+		<partyId>Party B</partyId>
+	</party>
+</FpML>
