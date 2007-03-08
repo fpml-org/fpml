@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="utf-8"?>
+ <!--
+  == Copyright (c) 2002-2004. All rights reserved.
+  == Financial Products Markup Language is subject to the FpML public license.
+  == A copy of this license is available at http://www.fpml.org/documents/license
+  -->
+<xsd:schema targetNamespace="http://www.fpml.org/2004/FpML-4-1" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2004/FpML-4-1" elementFormDefault="qualified" attributeFormDefault="unqualified">
+        <xsd:include schemaLocation="fpml-shared-4-1.xsd"/>
+        <xsd:include schemaLocation="fpml-posttrade-4-1.xsd"/>
+        <xsd:attributeGroup name="StandardAttributes.atts">
+                <xsd:attribute name="version" use="required">
+                        <xsd:simpleType>
+                                <xsd:restriction base="xsd:token">
+                                        <xsd:enumeration value="4-0"/>
+                                        <xsd:enumeration value="4-1"/>
+                                </xsd:restriction>
+                        </xsd:simpleType>
+                </xsd:attribute>
+        </xsd:attributeGroup>
+        <xsd:element name="strategy" type="Strategy" substitutionGroup="product">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A strategy product.</xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+        <xsd:complexType name="Document" abstract="true">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">The abstract base type from which all FpML compliant messages and documents must be derived.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:attributeGroup ref="StandardAttributes.atts"/>
+        </xsd:complexType>
+        <xsd:complexType name="DataDocument">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type defining a content model that is backwards compatible with older FpML releases and which can be used to contain sets of data without expressing any processing intention.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:complexContent>
+                        <xsd:extension base="Document">
+                                <xsd:sequence>
+                                        <xsd:group ref="Validation.model"/>
+                                        <xsd:choice>
+                                                <xsd:sequence>
+                                                        <xsd:element name="trade" type="Trade" minOccurs="0" maxOccurs="unbounded">
+                                                                <xsd:annotation>
+                                                                        <xsd:documentation xml:lang="en">The root element in an FpML trade document.</xsd:documentation>
+                                                                </xsd:annotation>
+                                                        </xsd:element>
+                                                        <xsd:element name="portfolio" type="Portfolio" minOccurs="0" maxOccurs="unbounded">
+                                                                <xsd:annotation>
+                                                                        <xsd:documentation xml:lang="en">An arbitary grouping of trade references (and possibly other portfolios).</xsd:documentation>
+                                                                </xsd:annotation>
+                                                        </xsd:element>
+                                                </xsd:sequence>
+                                                <xsd:sequence>
+                                                        <xsd:element ref="event" maxOccurs="unbounded">
+                                                                <xsd:annotation>
+                                                                        <xsd:documentation xml:lang="en">A business event.</xsd:documentation>
+                                                                </xsd:annotation>
+                                                        </xsd:element>
+                                                </xsd:sequence>
+                                        </xsd:choice>
+                                        <xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded">
+                                                <xsd:annotation>
+                                                        <xsd:documentation xml:lang="en">The parties obligated to make payments from time to time during the term of the trade. This will include, at a minimum, the principal parties involved in the swap or forward rate agreement. Other parties paying or receiving fees, commissions etc. must also be specified if referenced in other party payments.</xsd:documentation>
+                                                </xsd:annotation>
+                                        </xsd:element>
+                                </xsd:sequence>
+                        </xsd:extension>
+                </xsd:complexContent>
+        </xsd:complexType>
+        <xsd:element name="event" type="Event" abstract="true">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">An abstract global element used as a basis for substition of event types</xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+        <xsd:element name="creditEventNotice" type="CreditEventNoticeDocument" substitutionGroup="event">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A global element used to hold CENs</xsd:documentation>
+                </xsd:annotation>
+        </xsd:element>
+        <xsd:complexType name="Collateral">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type for defining the obligations of the counterparty subject to credit support requirements</xsd:documentation>
+                </xsd:annotation>
+                <!-- This type definition is currently being discussed in the Credit Derivatives Working Group and Coordination Committe. -->
+                <!-- A final implementation is expected by FpML 4.1 Last Call Working Draft -->
+                <!--
+                <xsd:sequence>
+                        <xsd:element name="collateralParty" type="CollateralParty" maxOccurs="unbounded"/>
+                </xsd:sequence>
+                -->
+        </xsd:complexType>
+        <!--
+        <xsd:complexType name="CollateralParty">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type for defining the obligations of the
+                                counterparty subject to credit support requirements</xsd:documentation>
+                </xsd:annotation>
+                <xsd:sequence>
+                        <xsd:element name="collateralPartyReference" type="Party"/>
+                        <xsd:choice>
+                                <xsd:element name="threshold" type="Money"/>
+                                <xsd:element name="thresholdInfinity" type="xsd:boolean"/>
+                        </xsd:choice>
+                        <xsd:element name="minimumTransferAmount" type="Money"/>
+                </xsd:sequence>
+        </xsd:complexType>
+        -->
+        <xsd:complexType name="PartyId">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">The data type used for party identifiers.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:simpleContent>
+                        <xsd:extension base="xsd:normalizedString">
+                                <xsd:attribute name="partyIdScheme" type="xsd:anyURI" default="http://www.fpml.org/ext/iso9362"/>
+                        </xsd:extension>
+                </xsd:simpleContent>
+        </xsd:complexType>
+        <xsd:complexType name="Party">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type defining party identifier information.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:sequence>
+                        <xsd:element name="partyId" type="PartyId">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">A party identifier, e.g. a S.W.I.F.T. bank identifier code (BIC).</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="partyName" type="xsd:string" minOccurs="0">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">The name of the party. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                </xsd:sequence>
+                <xsd:attribute name="id" type="xsd:ID" use="required"/>
+        </xsd:complexType>
+        <xsd:complexType name="PartyPortfolioName">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type to represent a portfolio name for a particular party.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:sequence>
+                        <xsd:element name="partyReference" type="PartyReference">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">A pointer style reference to a party identifier defined elsewhere in the document. The party referenced has allocated the trade identifier.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="portfolioName" type="PortfolioName" maxOccurs="unbounded"/>
+                </xsd:sequence>
+                <xsd:attribute name="id" type="xsd:ID"/>
+        </xsd:complexType>
+        <xsd:complexType name="PartyTradeIdentifier">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type defining one or more trade identifiers allocated to the trade by a party. A link identifier allows the trade to be associated with other related trades, e.g. trades forming part of a larger structured transaction. It is expected that for external communication of trade there will be only one tradeId sent in the document per party.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:complexContent>
+                        <xsd:extension base="TradeIdentifier">
+                                <xsd:sequence>
+                                        <xsd:element name="linkId" minOccurs="0" maxOccurs="unbounded">
+                                                <xsd:annotation>
+                                                        <xsd:documentation xml:lang="en">A link identifier allowing the trade to be associated with other related trades, e.g. the linkId may contain a tradeId for an associated trade or several related trades may be given the same linkId. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
+                                                </xsd:annotation>
+                                                <xsd:complexType>
+                                                        <xsd:simpleContent>
+                                                                <xsd:extension base="LinkId">
+                                                                        <xsd:attribute name="id" type="xsd:ID"/>
+                                                                        <xsd:attribute name="linkIdScheme" type="xsd:anyURI" use="required"/>
+                                                                </xsd:extension>
+                                                        </xsd:simpleContent>
+                                                </xsd:complexType>
+                                        </xsd:element>
+                                </xsd:sequence>
+                        </xsd:extension>
+                </xsd:complexContent>
+        </xsd:complexType>
+        <xsd:complexType name="Portfolio">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type representing an arbitary grouping of trade references.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:sequence>
+                        <xsd:element name="partyPortfolioName" type="PartyPortfolioName" minOccurs="0">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">The name of the portfolio together with the party that gave the name.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="tradeId" type="TradeId" minOccurs="0" maxOccurs="unbounded"/>
+                        <xsd:element name="portfolio" type="Portfolio" minOccurs="0" maxOccurs="unbounded">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">An arbitary grouping of trade references (and possibly other portfolios).</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                </xsd:sequence>
+                <xsd:attribute name="id" type="xsd:ID"/>
+        </xsd:complexType>
+        <xsd:complexType name="QueryPortfolio">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type representing a portfolio obtained by querying the set of trades held in a repository. It contains trades matching the intersection of all specified criteria. To get the union of several criteria, create a Portfolio that contains several QueryPortfolios.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:complexContent>
+                        <xsd:extension base="Portfolio">
+                                <xsd:sequence>
+                                        <xsd:element name="tradeDate" type="xsd:date" minOccurs="0"/>
+                                        <xsd:element name="partyReference" type="PartyReference" minOccurs="0" maxOccurs="2"/>
+                                        <xsd:element name="currency" type="Currency" minOccurs="0"/>
+                                        <xsd:element name="floatingRateIndex" type="FloatingRateIndex" minOccurs="0"/>
+                                        <xsd:element name="product" type="xsd:string" minOccurs="0">
+                                                <xsd:annotation>
+                                                        <xsd:documentation xml:lang="en">Use the FpML element name of the desired product, e.g. swap, equityOption, etc.</xsd:documentation>
+                                                </xsd:annotation>
+                                        </xsd:element>
+                                </xsd:sequence>
+                        </xsd:extension>
+                </xsd:complexContent>
+        </xsd:complexType>
+        <xsd:complexType name="PortfolioName">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">The data type used for portfolio names.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:simpleContent>
+                        <xsd:extension base="xsd:normalizedString">
+                                <xsd:attribute name="id" type="xsd:ID"/>
+                                <xsd:attribute name="portfolioNameScheme" type="xsd:anyURI"/>
+                        </xsd:extension>
+                </xsd:simpleContent>
+        </xsd:complexType>
+        <xsd:complexType name="Strategy">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type defining a group of products making up a single trade.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:complexContent>
+                        <xsd:extension base="Product">
+                                <xsd:sequence>
+                                        <xsd:element name="premiumProductReference" type="ProductReference" minOccurs="0">
+                                                <xsd:annotation>
+                                                        <xsd:documentation xml:lang="en">Indicates which product within a strategy represents the premium payment.</xsd:documentation>
+                                                </xsd:annotation>
+                                        </xsd:element>
+                                        <xsd:element ref="product" maxOccurs="unbounded"/>
+                                </xsd:sequence>
+                        </xsd:extension>
+                </xsd:complexContent>
+        </xsd:complexType>
+        <xsd:complexType name="TradeId">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A trade reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:simpleContent>
+                        <xsd:extension base="xsd:normalizedString">
+                                <xsd:attribute name="tradeIdScheme" type="xsd:anyURI" use="required"/>
+                                <xsd:attribute name="id" type="xsd:ID"/>
+                        </xsd:extension>
+                </xsd:simpleContent>
+        </xsd:complexType>
+        <xsd:complexType name="Trade">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type definiting an FpML trade.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:sequence>
+                        <xsd:element name="tradeHeader" type="TradeHeader">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">The information on the trade which is not product specific, e.g. trade date.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element ref="product"/>
+                        <xsd:element name="otherPartyPayment" type="Payment" minOccurs="0" maxOccurs="unbounded">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">Other fees or additional payments associated with the trade, e.g. broker commissions, where one or more of the parties involved are not principal parties involved in the trade.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="brokerPartyReference" type="PartyReference" minOccurs="0" maxOccurs="unbounded">
+                                <xsd:annotation>
+                                        <xsd:documentation>Identifies that party (or parties) that brokered this trade.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="calculationAgent" type="CalculationAgent" minOccurs="0">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">The ISDA Calculation Agent responsible for performing duties associated with an optional early termination.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="calculationAgentBusinessCenter" type="BusinessCenter" minOccurs="0">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">The city in which the office through which ISDA Calculation Agent is acting for purposes of the transaction is located.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="collateral" type="Collateral" minOccurs="0">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">Defines collateral obiligations of a Party</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="documentation" type="Documentation" minOccurs="0">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">Defines the definitions that govern the document and should include the year and type of definitions referenced, along with any relevant documentation (such as master agreement) and the date it was signed.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="governingLaw" type="GoverningLaw" minOccurs="0">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">TBA</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                </xsd:sequence>
+                <xsd:attribute name="id" type="xsd:ID"/>
+        </xsd:complexType>
+        <xsd:complexType name="TradeDate">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">The type used to define the trade date for a transaction.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:simpleContent>
+                        <xsd:extension base="xsd:date">
+                                <xsd:attribute name="id" type="xsd:ID"/>
+                        </xsd:extension>
+                </xsd:simpleContent>
+        </xsd:complexType>
+        <xsd:complexType name="TradeHeader">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type defining trade related information which is not product specific.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:sequence>
+                        <xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">The trade reference identifier(s) allocated to the trade by the parties involved.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="partyTradeInformation" type="PartyTradeInformation" minOccurs="0" maxOccurs="unbounded">
+                                <xsd:annotation>
+                                        <xsd:documentation>Additional trade information that may be provided by each involved party.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="tradeDate" type="TradeDate">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">The trade date.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                </xsd:sequence>
+        </xsd:complexType>
+        <xsd:complexType name="TradeIdentifier">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">A type defining a trade identifier issued by the indicated party.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:sequence>
+                        <xsd:element name="partyReference" type="PartyReference">
+                                <xsd:annotation>
+                                        <xsd:documentation xml:lang="en">A pointer style reference to a party identifier defined elsewhere in the document. The party referenced has allocated the trade identifier.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="tradeId" type="TradeId" maxOccurs="unbounded"/>
+                </xsd:sequence>
+                <xsd:attribute name="id" type="xsd:ID"/>
+        </xsd:complexType>
+        <xsd:simpleType name="LinkId">
+                <xsd:annotation>
+                        <xsd:documentation xml:lang="en">The data type used for link identifiers.</xsd:documentation>
+                </xsd:annotation>
+                <xsd:restriction base="xsd:string"/>
+        </xsd:simpleType>
+        <xsd:complexType name="PartyTradeInformation">
+                <xsd:annotation>
+                        <xsd:documentation>A type defining additional information that may be recorded against a trade. </xsd:documentation>
+                </xsd:annotation>
+                <xsd:sequence>
+                        <xsd:element name="partyReference" type="PartyReference">
+                                <xsd:annotation>
+                                        <xsd:documentation>Identifies that party that has ownership of this information.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="trader" type="xsd:normalizedString" minOccurs="0" maxOccurs="unbounded">
+                                <xsd:annotation>
+                                        <xsd:documentation>Identifies the person or persons who assumed the role of trader for this trade.</xsd:documentation>
+                                </xsd:annotation>
+                        </xsd:element>
+                </xsd:sequence>
+        </xsd:complexType>
+        <xsd:complexType name="Validation">
+                <xsd:attribute name="validationScheme" type="xsd:anyURI" use="required"/>
+        </xsd:complexType>
+        <xsd:group name="Validation.model">
+                <xsd:sequence>
+                        <xsd:element name="validation" type="Validation" minOccurs="0" maxOccurs="unbounded"/>
+                </xsd:sequence>
+        </xsd:group>
+        <xsd:simpleType name="ValidationRuleId">
+                <xsd:restriction base="xsd:string"/>
+        </xsd:simpleType>
+</xsd:schema>
