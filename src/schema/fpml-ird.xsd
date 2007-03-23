@@ -632,6 +632,33 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
+	<xsd:complexType name="FallbackReferencePrice">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The method, prioritzed by the order it is listed in this element, to get a replacement rate for the disrupted settlement rate option.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="valuationPostponement" type="ValuationPostponement" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies how long to wait to get a quote from a settlement rate option upon a price source disruption</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="fallbackSettlementRateOption" type="SettlementRateOption" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This settlement rate option will be used in its place.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="fallbackSurveyValuationPostponenment" type="Empty" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Request rate quotes from the market.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="calculationAgentDetermination" type="CalculationAgent" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The calculation agent will decide the rate.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="FloatingRateDefinition">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining parameters associated with a floating rate reset. This type forms part of the cashflows representation of a stream.</xsd:documentation>
@@ -978,6 +1005,11 @@
 					<xsd:documentation xml:lang="en">The rate source for the conversion to the settlement currency. This source is specified through a scheme that reflects the terms of the Annex A to the 1998 FX and Currency Option Definitions.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="priceSourceDisruption" type="PriceSourceDisruption" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A type defining the parameters to get a new quote when a settlement rate option is disrupted.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="Notional">
@@ -1195,8 +1227,22 @@
 			<xsd:documentation xml:lang="en">Reference to a payment dates structure.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Reference"/>
+			<xsd:extension base="Empty">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="PaymentDates"/>
+			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="PriceSourceDisruption">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the parameters used to get a price quote to replace the settlement rate option that is disrupted.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="fallbackReferencePrice" type="FallbackReferencePrice">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The events that this disruption applies and teh fallback determination.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="PrincipalExchange">
 		<xsd:annotation>
@@ -1443,6 +1489,18 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="ValuationPostponement">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Specifies how long to wait to get a quote from a settlement rate option upon a price source disruption.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="maximumDaysOfPostponement" type="xsd:positiveInteger">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The maximum number of days to wait for a quote from the disrupted settlement rate option before proceding to the next method.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="YieldCurveMethod">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the parameters required for each of the ISDA defined yield curve methods for cash settlement.</xsd:documentation>
@@ -1545,4 +1603,3 @@
 		</xsd:choice>
 	</xsd:group>
 </xsd:schema>
-				
