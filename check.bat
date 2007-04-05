@@ -30,6 +30,7 @@ call check-dir messaging/increases messaging_increases
 call check-dir messaging/novations messaging_novations
 call check-dir messaging/party-roles messaging_party-roles
 call check-dir messaging/terminations messaging_terminations
+call check-dir messaging/portfolio-reconciliation messaging_portfolio_reconciliation
 call check-dir equity-forwards 
 call check-dir valuation 
 call check-dir variance-swaps 
