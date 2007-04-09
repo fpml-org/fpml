@@ -19,6 +19,7 @@ call check-dir equity-options
 call check-dir equity-swaps 
 call check-dir interest-rate-derivatives 
 call check-dir fx-derivatives 
+call check-dir commodity-derivatives 
 call check-dir credit-derivatives 
 call check-dir messaging 
 call check-dir messaging/allocations messaging_allocations
@@ -31,6 +32,7 @@ call check-dir messaging/novations messaging_novations
 call check-dir messaging/party-roles messaging_party-roles
 call check-dir messaging/terminations messaging_terminations
 call check-dir messaging/portfolio-reconciliation messaging_portfolio_reconciliation
+call check-dir repo
 call check-dir equity-forwards 
 call check-dir valuation 
 call check-dir variance-swaps 
