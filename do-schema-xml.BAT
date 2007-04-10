@@ -28,6 +28,7 @@ rem goto end
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-eqs-4-3.$$$ -PARAM schema "fpml-eqs-4-3.xsd" -PARAM area "Equity Swap" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-cd-4-3.$$$ -PARAM schema "fpml-cd-4-3.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-cm-xml.xsl -OUT %TEMPDIR%\fpml-cm-4-3.$$$ -PARAM schema "fpml-cm-4-3.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%"
+%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-repo-4-3.$$$ -PARAM schema "fpml-repo-4-3.xsd" -PARAM area "Repo" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-shared-4-3.$$$ -PARAM schema "fpml-shared-4-3.xsd" -PARAM area "Shared" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-enum-4-3.$$$ -PARAM schema "fpml-enum-4-3.xsd" -PARAM area "Enumerations" -PARAM date "%DATE%"
 rem new subschemas added in version 4.1
@@ -37,7 +38,6 @@ rem new subschemas added in version 4.1
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-valuation-4-3.$$$ -PARAM schema "fpml-valuation-4-3.xsd" -PARAM area "Valuation" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-pretrade-4-3.$$$ -PARAM schema "fpml-pretrade-4-3.xsd" -PARAM area "Pre-trade Processes" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-valuation-base-4-3.$$$ -PARAM schema "fpml-valuation-base-4-3.xsd" -PARAM area "Valuation Shared" -PARAM date "%DATE%"
-%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-repo-4-3.$$$ -PARAM schema "fpml-repo-4-3.xsd" -PARAM area "Repo" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-reporting-4-3.$$$ -PARAM schema "fpml-reporting-4-3.xsd" -PARAM area "Reporting" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-riskdef-4-3.$$$ -PARAM schema "fpml-riskdef-4-3.xsd" -PARAM area "Risk Definitions" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-tradeexec-4-3.$$$ -PARAM schema "fpml-tradeexec-4-3.xsd" -PARAM area "Trade Execution" -PARAM date "%DATE%"
