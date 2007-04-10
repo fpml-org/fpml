@@ -2,7 +2,8 @@
 	== Copyright (c) 2002-2007. All rights reserved. 
 	== Financial Products Markup Language is subject to the FpML public license. 
 	== A copy of this license is available at http://www.fpml.org/documents/license.html
---><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2007/FpML-4-3" targetNamespace="http://www.fpml.org/2007/FpML-4-3" xmlns:fpml="http://www.fpml.org/2007/FpML-4-3" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 884 $" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
+-->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2007/FpML-4-3" targetNamespace="http://www.fpml.org/2007/FpML-4-3" xmlns:fpml="http://www.fpml.org/2007/FpML-4-3" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 884 $" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
 	<xsd:include schemaLocation="fpml-msg.xsd"/>
 	<xsd:include schemaLocation="fpml-ird.xsd"/>
 	<xsd:include schemaLocation="fpml-valuation.xsd"/>
@@ -31,7 +32,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="CancelTradeCashflows">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Message for cancellation of  payments to be reconciled. A message sent to indicate that previously asserted TradeCashFlows are no longer in effect. For example, this may be caused by a trade's being terminated or assigned after a TradeCashflowsAsserted message has been sent but before the payment date.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Message for cancellation of payments to be reconciled. A message sent to indicate that previously asserted TradeCashFlows are no longer in effect. For example, this may be caused by a trade's being terminated or assigned after a TradeCashflowsAsserted message has been sent but before the payment date.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="NotificationMessage">
@@ -514,7 +515,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="PositionsMatchResults">
 		<xsd:complexContent>
-			<xsd:extension base="NotificationMessage">
+			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
 					<xsd:element name="portfolio" type="PortfolioDefinition">
 						<xsd:annotation>
@@ -532,6 +533,35 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="RequestPortfolio">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a message requesting a portfolio (for reconciliation purposes).</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="RequestMessage">
+				<xsd:sequence>
+					<xsd:element name="asOfDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The date for which this request desires positions and valuations.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:choice>
+						<xsd:element name="portfolioName" type="xsd:normalizedString">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The name of the portfolio that is requested.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="requestedPositions" type="RequestedPositions">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The name of the data set (portfolio, product type, etc.) that this request corresponds to. Describes the desired report.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="StepReference">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Reference to a Schedule's Step.</xsd:documentation>
@@ -544,7 +574,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="TradeCashflowsAsserted">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Message for assertion of  payments to be reconciled. Notification message that submits cashflows that need to be reconciled per payment date at the trade level.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Message for assertion of payments to be reconciled. Notification message that submits cashflows that need to be reconciled per payment date at the trade level.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="NotificationMessage">
@@ -774,23 +804,6 @@
 			<xsd:group ref="TradeCashflows.model" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:group>
-	<xsd:group name="PositionIdAndVersion.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A model group that includes a position ID and an optional version.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="positionId" type="PositionId">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A version-independent identifier for the position, possibly based on trade identifier.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="version" type="xsd:positiveInteger" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A version identifier. Version identifiers must be ascending, i.e. higher numbers imply newer versions. There is no requirement that version identifiers for a position be sequential or small, so for example timestamp-based version identifiers could be used.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
 	<xsd:group name="PositionWithoutId.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A group specifying the position model without including position identification elements.</xsd:documentation>
@@ -855,3 +868,4 @@
 		</xsd:sequence>
 	</xsd:group>
 </xsd:schema>
+		
