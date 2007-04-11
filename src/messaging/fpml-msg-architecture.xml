@@ -1552,6 +1552,182 @@ minOccurs="0" maxOccurs="unbounded"/>
 				</paragraph>
 			</section>
 		</section>
+		<section name="Portfolio Reconciliation">
+			<section name="Introduction">
+				<paragraph>This section describes the specification to support trade reconciliation as described in the recent ISDA Operations Committee paper <link url="http://www.isda.org/c_and_a/pdf/portrec021406.pdf">Recommended Practices for Portfolio Reconciliation</link>. It details the reconciliation scenarios that it has been designed to support and required assumptions and goes on to define the ‘protocol’ that allows their execution through the exchange of electronic messages between participating parties.</paragraph>
+				<paragraph>The main drivers for these enhancements are the best practices stated by the ISDA Operations Committee and the work developed by the Data Standards Working Group (DSWG), a group of US hedge funds that developed a position reporting format based on FpML. The FpML portfolio reconciliation integrates this position representation into its framework.</paragraph>
+			</section>
+			<section name="Model Overview">
+				<paragraph>The objective of portfolio reconciliation is to ensure that two organisations have consistent record for a given portfolio by comparing descriptions of the portfolio content provided by each participant.</paragraph>
+				<paragraph>The result of the reconciliation process is a report describing where the two content descriptions are in agreement and just as importantly where they disagree (e.g. additional/missing transactions, different values, etc.).</paragraph>
+				<paragraph>The reconciliation process itself can be performed in several different ways. The following sections describe the key areas of variation.</paragraph>
+				<section name="Bilateral vs. Trilateral">
+					<paragraph>Reconciliation can be performed directly with the other participant or via an intermediary who performs the service on behalf of both parties. If it is performed bilaterally then either one or both the parties may take in responsibility for performing the necessary comparisons.</paragraph>
+				</section>
+				<section name="Batch (a.k.a Snapshot) vs. Incremental">
+					<paragraph>Reconciliation MAY be performed when complete portfolio descriptions have been received from both parties or as an on going process whenever either party changes their portfolio description.</paragraph>
+					<paragraph>A portfolio description could be sent as a single message to the service (e.g. containing a complete snapshot of a small portfolio), or as a series of messages describing incremental changes to the position components (e.g. as additions, modifications, cancellations to a large portfolio).</paragraph>
+					<paragraph>It may also be useful to be able to construct portfolios by referencing components of previous submitted portfolios rather than having to re-upload them (especially if there are a large number of components which have not changed). The reference could be made specific through the use of version identifiers.</paragraph>
+				</section>
+				<section name="Fixed time vs. Real-time">
+					<paragraph>Reconciliation may be performed as soon as information is provided or at a fixed time, for example relative to a specific geographic ‘end of day’ or ‘market close’ time.</paragraph>
+					<paragraph>Portfolio information is never provided simultaneously by both parties so any change to a portfolio in a real-time based service will generate an initial unmatched state with respect to one party and alleged with respect to the other until the matching component is received from the other party (when it can be resolved to matched or mismatched).</paragraph>
+				</section>
+				<section name="Level of detail">
+					<paragraph>Reconciliation MUST compare the parametric descriptions of each portfolio constituent but MAY also compare additional information such as any provided valuations.</paragraph>
+				</section>
+				<section name="Product Scope">
+					<paragraph>Trades describing positions created by negotiated OTC transactions. The unique nature of these contracts means that they cannot be aggregated. The products supported include complete range of OTC products that are supported by FpML. Currently the coverage is limited to OTC products. It doesn’t include multiply traded contracts.</paragraph>
+					<paragraph>The potential extended coverage could include:</paragraph>
+					<bullets>
+						<bullet>Positions in multiply traded contracts such as equity, bonds, futures, exchange traded options and warrants. Such positions are normally expressed and an opening and closing amount of some contract and MAY be supported by a list of the transactions that affected the position. A proposal for representing trades of securitised products is available on the FpML website on the proposals section <link url="http://www.fpml.org/proposals">www.fpml.org/proposals (Non derivative products)</link> and this framework can be extended to support these products.</bullet>
+						<bullet>Cash positions resulting from foreign exchange transactions, coupons and dividends. As with securitised positions theses should be expressed as an opening and closing amount for each currency and MAY be supported by a list of affecting transactions. Whilst currencies have been modelled in FpML since version 1.0 they are not treated the same ways as OTC and non-derivative products so they require separate handling.</bullet>
+					</bullets>
+				</section>
+			</section>
+			<section name="Design Principles">
+				<paragraph>Although reconciliation occurs between pairs of parties, for the purposes of defining the communications protocol we need only consider the data exchanges that occur between a single requesting party and the provider of the reconciliation service.</paragraph>
+				<paragraph>In terms of design inputs, the position representation for portfolio reconciliation is based on the model developed by the Data Standards Working Group (DSWG), which defined a position report message to support daily reporting. The Business Process Working Group decided that it was important to integrate the DSWG representation (already part of FpML in the PositionReport message) into the Portfolio Reconciliation framework.</paragraph>
+				<section name="Product Representation">
+					<paragraph>The FpML portfolio reconciliation messages use the existing FpML OTC product representations. The rationale for this is that existing complex data models used for confirmations purposes should cover the data requirements for portfolio reconciliation. However, the FpML Business Process Working Group recognizes that there are some data elements that are required for confirmation and other post-trade processes that shouldn’t be required for reconciliation activities. Future schemas may have a more flexible product representation to be used exclusively for reconciliation purposes.</paragraph>
+				</section>
+				<section name="Design approach">
+					<paragraph>When a group of parties are reconciling with each other through the same service they should all have the same view, although they may define a different number of portfolios to the service. For example if we had four parties A, B, C and D using the same service where A had traded with B, C and D, C had traded with A and D whilst B had only traded with A, then A would need to submit three portfolios (A-B, A-C, A-D), B would submit one (B-A), C would submit two (C-A, C-D) and D would submit two (D-A, D-C).</paragraph>
+					<paragraph>
+						<diagram imageSource="images/messaging/portfolio_abcd.jpg"/>
+					</paragraph>
+					<paragraph>To initiate reconciliation the requestor should send one (“snapshot approach”) or more (“incremental approach”) ‘PositionsAsserted’ messages to the reconciliation service provider to construct the portfolio contents.</paragraph>
+					<paragraph>Each definition request WILL contain details of:</paragraph>
+					<bullets>
+						<bullet>The identity of the requesting party</bullet>
+						<bullet>The identity of the matching party (optional). </bullet>
+						<bullet>A portfolio identifier (possibly defined by the service provider). Having an identifier allows more that one portfolio to exist for each party pairing. For example you could define portfolios to maintain DAILY, WEEK-TO-DATE and MONTH-TO-DATE positions with a particular counterparty simultaneously.</bullet>
+						<bullet>A portfolio as-of date (the date for which the portfolio definition applies).</bullet>
+						<bullet>A flag indicating whether it is a new portfolio or an update to an existing one.</bullet>
+						<bullet>A number of portfolio component definitions with optional version information.</bullet>
+					</bullets>
+					<paragraph>In the “incremental approach” the reconciliation service WILL use the two identities, portfolio identifier and as-of date to group together components that arrive in multiple definition messages to create a complete portfolio definition. Request message contents SHOULD be processed sequentially and individually. It is possible for some component definitions to be rejected while others are accepted and applied to the portfolio.</paragraph>
+					<paragraph>Optionally, the service provider can send a response message called ‘PositionsAcknowledged” with immediate feedback how each of the provided component definitions was processed (e.g. accepted/rejected). It does not contain any reconciliation comparison results.</paragraph>
+					<paragraph>At some time following the submission of the portfolio of positions, the reconciliation server will process its set of the portfolio collections and produce a notification report of matches and differences. This notification report is called ‘PositionsMatchResults’.</paragraph>
+					<paragraph>
+						<diagram imageSource="images/messaging/portfolio_sequence1.jpg"/>
+					</paragraph>
+					<paragraph>In a real-time environment this notification may be generated every time one of underlying portfolio sets is modified and requestors MUST be capable of processing multiple notification messages relating to the same portfolio. They MUST also be capable of processing a reconciliation notification (containing alleged position components) for a portfolio they have not yet defined. This implies that the portfolio identifier can be determined in advance and is not a user definable data item.</paragraph>
+				</section>
+			</section>
+			<section name="Messaging and Schema Structure">
+				<paragraph>This section describes the new types need within the FpML schema to support the outlined design.</paragraph>
+				<section name="PositionsAsserted">
+					<paragraph>The ‘PositionsAsserted’ message type is used to either start the construction of a new portfolio or modify the contents of an existing one.</paragraph>
+					<paragraph>
+						<diagram imageSource="images/messaging/PositionsAsserted.jpg"/>
+					</paragraph>
+					<paragraph>The message includes:</paragraph>
+					<bullets>
+						<bullet>A portfolio identification section, identifying the portfolio name, the defining and matching parties, the as-of date, and the new portfolio definition flag as described above.</bullet>
+						<bullet>An indicator called ‘submissionsComplete’ that specifies whether this message completes the updating of the portfolio for the as-of date.</bullet>
+						<bullet>A set of instructions for specifying the positions contained in the portfolio.  There is a choice between completely restating the portfolio’s positions (by specifying “replaceAllPositions” and listing the up-to-date positions), and incrementally updating the portfolio by updating or removing positions.</bullet>
+						<bullet>The parties referenced by the above.</bullet>
+					</bullets>
+					<paragraph>To specify a position, whether it is a new or updated position, the ‘definePosition’ element is used.  It has the structure shown in the following diagram and it is based on the Position representation developed by the FpML Pricing and Risk Working Group. This guarantees a consistent position model, which is used for both: position reporting as well as portfolio reconciliation. This structure allows for positions in unique OTC derivative contracts, and through extensions could potentially allow for listed securities (identified by an instrument code value and qualifying URL) and cash as well. It can be appear multiple times within a request.</paragraph>
+					<paragraph>
+						<diagram imageSource="images/messaging/DefinePosition.jpg"/>
+					</paragraph>
+					<paragraph>This structure is an extension of the Pricing and Risk Position type and includes:</paragraph>
+					<bullets>
+						<bullet>Identification information (a position ID and version), which allows the position to be referenced across messages.  The positionId may be based on one of the trade IDs in an included trade, or it may be something different.  The version is a positive, increasing number.  Higher version numbers imply “newer” positions, i.e. ones that replace previously supplied information.  There is no requirement that the version number be small or that version numbers be sequential, so a timestamp-based integer could potentially be used as a version identifier.  The positionId and version are assumed to have been created by the sender of the message (i.e. the definingParty), rather than by any of the parties to the trade.</bullet>
+						<bullet>Complete trade details, or an element identifying the version of the position that included the full trade definition, or trade reference (mainly used for reporting purposes).</bullet>
+						<bullet>An optional reference to a base party, from whose point of view valuations are computed.  This allows the reconciliation service to determine the sign with which valuations should be compared.</bullet>
+						<bullet>A “force match” element, which is an optional reference to a position specified by the matchingParty that is known to correspond to this position.</bullet>
+					</bullets>
+					<paragraph>If a position is no longer needed (e.g. a change to a trade’s details means that it falls outside the scope of the reconciliation) it may be removed by sending a ‘removePosition’ element, which simply contains a “PositionReference” type.  This is a reference to a previously identified position.  Its structure is as follows:</paragraph>
+					<paragraph>
+						<diagram imageSource="images/messaging/PositionReference.jpg"/>
+					</paragraph>
+					<paragraph>The PositionReference contains a position ID, which is version-independent, and an optional version.  If the version is specified, the reference is to a particular version of the position; if not, the reference is to any version (which typically means the latest version).</paragraph>
+					<paragraph>In the case of a “removePosition” element, the “version” is not needed to specify the position, and if supplied should be treated as informational.</paragraph>
+					<paragraph>Positions that net to a zero closing amount within the scope of the reconciliation SHOULD be expressed using ‘definePosition’ and NOT removed. Example: If I opened with 50 shares in IBM stock that were sold during the period being reconciled then I should have a position with zero closing units to represent this. If I do no further trading in IBM stock then there does not need to be a position for IBM stock in future reconciliation portfolios until some is reacquired.</paragraph>
+					<paragraph>If a reconciliation provider cannot process a PositionsAsserted, for example because the message cannot be parsed, is schema-invalid, or contains illegal header information (defining or matching parties, as-of date, or portfolio name), it should return an FpML “MessageRejected” message, specifying the reason the message was rejected.</paragraph>
+				</section>
+				<section name="PositionsAcknowledged">
+					<paragraph>When a reconciliation provider has processed a ‘PositionsAsserted’ it MAY return a ‘PositionsAcknowledged’ to the requestor. The decision on whether use this message will depend on the implementation. As the request may have contained many position adjustments the response must be capable of providing status information of each adjustment.</paragraph>
+					<paragraph>
+						<diagram imageSource="images/messaging/PositionsAcknowledged.jpg"/>
+					</paragraph>
+					<paragraph>For each ‘definePosition’ element in the request the response SHOULD contain either a ‘definedPosition’ or ‘unprocessedPosition’ element. Similarly a ‘removePosition’ element in the request SHOULD have either a corresponding ‘removedPosition’ or ‘unprocessedPosition’ element.</paragraph>
+					<paragraph>The ‘definedPosition’ element describes a position adjustment that succeeded.   It contains a PositionReference to the position that was created.  Similarly, a “removedPosition” element contains a PositionReference to the position that was removed.</paragraph>
+					<paragraph>If an entire position change cannot be processed then in addition to the position identification information, the reason that the position change could not be processed should be provided.</paragraph>
+					<paragraph>
+						<diagram imageSource="images/messaging/UnprocessedPosition.jpg"/>
+					</paragraph>
+				</section>
+				<section name="PositionsMatchResults">
+					<paragraph>The result of a reconciliation operation is one (“snapshot approach”) or more (“incremental approach”) ‘PositionsMatchResults’ messages sent by the provider. A single notification message may contain the results of comparing multiple positions and hence must support the match, mismatched, unmatched and alleged position results. However, the data reported for each one of these status is quite similar, i.e. an implementation may choose to report differences between positions even thought they are matched objects.</paragraph>
+					<paragraph>
+						<diagram imageSource="images/messaging/PositionsMatchResults.jpg"/>
+					</paragraph>
+					<paragraph>The message includes a status element. The values are defined using a coding scheme. The values include:</paragraph>
+					<bullets>
+						<bullet>Matched: both sides have the same position information within matching policies. </bullet>
+						<bullet>Mismatched: both sides have the same position, but there are differences greater than the acceptable tolerance in the matching policies. </bullet>
+						<bullet>Unmatched: no corresponding position was found in "the other party’s" submitted set. </bullet>
+						<bullet>Alleged: no corresponding position was found in "your" submitted set.</bullet>
+					</bullets>
+				</section>
+			</section>
+			<section name="Usage Guidelines">
+				<paragraph>The FpML support for portfolio reconciliation aims to support a wide range of scenarios. As a result, a set of usage guidelines are being provided thereafter, which adoption is left to the discretion of the respective implementers. Also, a set of examples in the form of xml files have been developed, which illustrate those usage guidelines.</paragraph>
+				<section name="Trilateral vs. Bilateral">
+					<paragraph>In the implementation of this set of messages using a central matching service (trilateral), there are a set of guidelines to consider:</paragraph>
+					<bullets>
+						<bullet>The matchingParty element contained inside portfolioDefinition should be omitted since it would provide irrelevant information.</bullet>
+						<bullet>A matchId value should be provided by the central matching service once two positions are matched.</bullet>
+					</bullets>
+					<paragraph>In the bilateral case:</paragraph>
+					<bullets>
+						<bullet>The matchingParty element should be provided.</bullet>
+						<bullet>The parties should agree upfront whether to use the matchId element and who will provide the value. </bullet>
+					</bullets>
+				</section>
+				<section name="Incremental vs. Snapshot">
+					<paragraph>There are a set of guidelines to consider depending on the scenario that is going to be implemented:</paragraph>
+					<bullets>
+						<bullet>If the position submissions are sent incrementally, the matching results should be sent incrementally as well.</bullet>
+						<bullet>If the position submissions are sent as snapshot (using a single message for the whole portfolio), the results should be sent as snapshot as well.</bullet>
+					</bullets>
+				</section>
+				<section name="Reference Data">
+					<paragraph>In order to standardize the values of some of the elements defined by the portfolio reconciliation subschema, a set of schemes is provided. The schemes provided include:</paragraph>
+					<bullets>
+						<bullet>Position match status scheme (position-match-status.xml)</bullet>
+					</bullets>
+				</section>
+				<section name="Position Differences">
+					<paragraph>In order to provide the ability to report position differences, the portfolio reconciliation PositionMatchResults message reuses the existing TradeDifference structure. Example:</paragraph>
+					<programlisting><![CDATA[
+<difference>
+	<differenceType>Value</differenceType> 
+	<differenceSeverity>Error</differenceSeverity> 
+	<element>adjustedTerminationDate</element> 
+	<basePath>constituent/trade/fra/ajustedTerminationDate</basePath> 
+	<baseValue>1992-01-17</baseValue>
+	<otherPath>constituent/trade/fra/ajustedTerminationDate</otherPath> 
+	<otherValue>1993-01-17</otherValue> 
+	<message>Value [1993-01-17] in HEDGUS33 is [1992-01-17] in ABCDUS33.</message> 
+</difference>
+						]]></programlisting>
+					<paragraph>There is flexibility for implementers to provide the basePath/otherPath information. FpML recommends having different “entry points” for reporting the XPath expression depending on where the difference is located. These entry points would begin with the following elements:</paragraph>
+					<bullets>
+						<bullet>constituent (as shown in the snippet above)</bullet>
+						<bullet>valuation</bullet>
+						<bullet>scheduledDate</bullet>
+					</bullets>
+				</section>
+			</section>
+			<section name="Examples">
+				<paragraph>A set of scenarios and examples have been developed. These scenarios and examples are available at the examples section (SCHEMAS and EXAMPLES) - Business Pr</paragraph>
+			</section>
+		</section>
 		<section name="Contract Notifications">
 			<paragraph>With the introduction of the new messages described further in this document we want to make a clearer distinction between the notifications distributed between the active participants in a business process and those who do not play an active role but need to be informed of the outcome.</paragraph>
 			<paragraph>Participants within a business process typically establish a common context (such as a trade) for their messages and can often abbreviate their communications through the use of reference identifiers rather than having to pass complete data descriptions every time.</paragraph>
