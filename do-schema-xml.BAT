@@ -27,7 +27,7 @@ rem goto end
 rem goto end
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-eqs-4-3.$$$ -PARAM schema "fpml-eqs-4-3.xsd" -PARAM area "Equity Swap" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-cd-4-3.$$$ -PARAM schema "fpml-cd-4-3.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"
-%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-cm-xml.xsl -OUT %TEMPDIR%\fpml-cm-4-3.$$$ -PARAM schema "fpml-cm-4-3.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%"
+%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-cm-4-3.$$$ -PARAM schema "fpml-cm-4-3.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-repo-4-3.$$$ -PARAM schema "fpml-repo-4-3.xsd" -PARAM area "Repo" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-shared-4-3.$$$ -PARAM schema "fpml-shared-4-3.xsd" -PARAM area "Shared" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-enum-4-3.$$$ -PARAM schema "fpml-enum-4-3.xsd" -PARAM area "Enumerations" -PARAM date "%DATE%"
@@ -42,7 +42,7 @@ rem new subschemas added in version 4.1
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-riskdef-4-3.$$$ -PARAM schema "fpml-riskdef-4-3.xsd" -PARAM area "Risk Definitions" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-tradeexec-4-3.$$$ -PARAM schema "fpml-tradeexec-4-3.xsd" -PARAM area "Trade Execution" -PARAM date "%DATE%"
 rem new subschemas added in version 4.2
-%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-cashflow-matching-4-3.$$$ -PARAM schema "fpml-cashflow-matching-4-3.xsd" -PARAM area "Cashflow Matching" -PARAM date "%DATE%"
+%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-reconciliation-4-3.$$$ -PARAM schema "fpml-reconciliation-4-3.xsd" -PARAM area "Cashflow Matching and Portfolio Reconciliation" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-return-swaps-4-3.$$$ -PARAM schema "fpml-return-swaps-4-3.xsd" -PARAM area "Return Swaps" -PARAM date "%DATE%"
 rem new subschemas added in version 4.3
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-allocation-4-3.$$$ -PARAM schema "fpml-allocation-4-3.xsd" -PARAM area "Allocation" -PARAM date "%DATE%"
@@ -82,7 +82,7 @@ rename fpml-reporting-4-3.$$$  fpml-reporting-4-3.xml
 rename fpml-riskdef-4-3.$$$  fpml-riskdef-4-3.xml
 rename fpml-tradeexec-4-3.$$$  fpml-tradeexec-4-3.xml
 rename fpml-return-swaps-4-3.$$$  fpml-return-swaps-4-3.xml
-rename fpml-cashflow-matching-4-3.$$$  fpml-cashflow-matching-4-3.xml
+rename fpml-reconciliation-4-3.$$$  fpml-reconciliation-4-3.xml
 rename fpml-allocation-4-3.$$$  fpml-allocation-4-3.xml
 rename fpml-confirmation-4-3.$$$  fpml-confirmation-4-3.xml
 rename fpml-contract-notification-4-3.$$$  fpml-contract-notification-4-3.xml
@@ -99,6 +99,8 @@ rem ..\tidy -wrap 4096 -quiet -xml < fpml-fx-4-3.$$$ > fpml-fx-4-3.xml
 rem ..\tidy -wrap 4096 -quiet -xml < fpml-eqd-4-3.$$$ > fpml-eqd-4-3.xml
 rem ..\tidy -wrap 4096 -quiet -xml < fpml-eqs-4-3.$$$ > fpml-eqs-4-3.xml
 rem ..\tidy -wrap 4096 -quiet -xml < fpml-cd-4-3.$$$ > fpml-cd-4-3.xml
+rem ..\tidy -wrap 4096 -quiet -xml < fpml-cm-4-3.$$$ > fpml-cm-4-3.xml
+rem ..\tidy -wrap 4096 -quiet -xml < fpml-repo-4-3.$$$ > fpml-repo-4-3.xml
 rem ..\tidy -wrap 4096 -quiet -xml < fpml-shared-4-3.$$$ > fpml-shared-4-3.xml
 
 
