@@ -76,6 +76,15 @@ set FILE=%HTMLDIR%\fpml-4-3-intro-14.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-14.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="14"
 
+
+set FILE=%HTMLDIR%\fpml-4-3-intro-15.html
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-15.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="15"
+
+set FILE=%HTMLDIR%\fpml-4-3-intro-16.html
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-16.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="16"
+
 rem Generate HTML version of examples file
 set FILE=%HTMLDIR%\fpml-4-3-examples.html
 if exist %FILE% del %FILE%

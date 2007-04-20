@@ -16,6 +16,7 @@ rem copy files from source to images directory
 
 copy src\*.gif %TARGET%
 xcopy /i /q /y  src\credit-derivatives\images %TARGET%\credit-derivatives
+xcopy /i /q /y  src\commodity-derivatives\images %TARGET%\commodity-derivatives
 xcopy /i /q /y  src\interest-rate-derivatives\images %TARGET%\interest-rate-derivatives
 xcopy /i /q /y  src\fx-derivatives\images %TARGET%\fx-derivatives
 xcopy /i /q /y  src\equity-options\images %TARGET%\equity-options
@@ -23,6 +24,7 @@ xcopy /i /q /y  src\equity-swaps\images %TARGET%\equity-swaps
 xcopy /i /q /y  src\main\images %TARGET%\main
 rem xcopy /i /q /y  src\architecture\images %TARGET%\architecture
 xcopy /i /q /y  src\messaging\images %TARGET%\messaging
+xcopy /i /q /y  src\repo\images %TARGET%\repo
 xcopy /i /q /y  src\valuation\images %TARGET%\valuation
 xcopy /i /q /y  src\images %TARGET%
 xcopy /i /q /y  src\images %HTMLDIR%\svg

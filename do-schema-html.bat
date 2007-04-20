@@ -36,8 +36,7 @@ rem goto shared
 %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-reporting-4-3.html -PARAM schema "fpml-reporting.xsd" -PARAM area "Reporting" -PARAM date "%DATE%" -PARAM time "%TIME%"
 %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-riskdef-4-3.html -PARAM schema "fpml-riskdef.xsd" -PARAM area "Risk Definitions" -PARAM date "%DATE%" -PARAM time "%TIME%"
 %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-tradeexec-4-3.html -PARAM schema "fpml-tradeexec.xsd" -PARAM area "Trade Execution" -PARAM date "%DATE%" -PARAM time "%TIME%"
-%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-cashflow-matching-4-3.html -PARAM schema "fpml-cashflow-matching.xsd" -PARAM area "Cashflow Matching" -PARAM date "%DATE%" -PARAM time "%TIME%"
-
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-reconciliation-4-3.html -PARAM schema "fpml-reconciliation.xsd" -PARAM area "Cashflow Matching" -PARAM date "%DATE%" -PARAM time "%TIME%"
 %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-allocation-4-3.html -PARAM schema "fpml-allocation.xsd" -PARAM area "Allocation" -PARAM date "%DATE%" -PARAM time "%TIME%"
 %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-confirmation-4-3.html -PARAM schema "fpml-confirmation.xsd" -PARAM area "Confirmation" -PARAM date "%DATE%" -PARAM time "%TIME%"
 %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-contract-notification-4-3.html -PARAM schema "fpml-contract-notification.xsd" -PARAM area "Contract Notification" -PARAM date "%DATE%" -PARAM time "%TIME%"
@@ -59,6 +58,8 @@ rem goto shared
 :eqs
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-return-swaps-4-3.html -PARAM schema "fpml-return-swaps.xsd" -PARAM area "Return Swap" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-cd-4-3.html -PARAM schema "fpml-cd.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-cm-4-3.html -PARAM schema "fpml-cm.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-repo-4-3.html -PARAM schema "fpml-repo.xsd" -PARAM area "Repo" -PARAM date "%DATE%" -PARAM time "%TIME%"
 
 :shared
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-shared-4-3.html -PARAM schema "fpml-shared.xsd" -PARAM area "Shared" -PARAM date "%DATE%"  -PARAM time "%TIME%"

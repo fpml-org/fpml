@@ -36,6 +36,7 @@ rem make schema files pdf
 call makepdf ..\%TEMPDIR%\fpml-asset-4-3 schemaDocBookFO fpml-asset-4-3
 call makepdf ..\%TEMPDIR%\fpml-cashflow-matching-4-3 schemaDocBookFO fpml-cashflow-matching-4-3
 call makepdf ..\%TEMPDIR%\fpml-cd-4-3 schemaDocBookFO fpml-cd-4-3
+call makepdf ..\%TEMPDIR%\fpml-cm-4-3 schemaDocBookFO fpml-cm-4-3
 call makepdf ..\%TEMPDIR%\fpml-doc-4-3 schemaDocBookFO fpml-doc-4-3
 call makepdf ..\%TEMPDIR%\fpml-enum-4-3 schemaDocBookFO fpml-enum-4-3
 call makepdf ..\%TEMPDIR%\fpml-eqd-4-3 schemaDocBookFO fpml-eqd-4-3
@@ -46,6 +47,7 @@ call makepdf ..\%TEMPDIR%\fpml-main-4-3 schemaDocBookFO fpml-main-4-3
 call makepdf ..\%TEMPDIR%\fpml-mktenv-4-3 schemaDocBookFO fpml-mktenv-4-3
 call makepdf ..\%TEMPDIR%\fpml-msg-4-3 schemaDocBookFO fpml-msg-4-3
 call makepdf ..\%TEMPDIR%\fpml-posttrade-4-3 schemaDocBookFO fpml-posttrade-4-3
+call makepdf ..\%TEMPDIR%\fpml-repo-4-3 schemaDocBookFO fpml-repo-4-3
 call makepdf ..\%TEMPDIR%\fpml-reporting-4-3 schemaDocBookFO fpml-reporting-4-3
 call makepdf ..\%TEMPDIR%\fpml-return-swaps-4-3 schemaDocBookFO fpml-return-swaps-4-3
 call makepdf ..\%TEMPDIR%\fpml-riskdef-4-3 schemaDocBookFO fpml-riskdef-4-3
