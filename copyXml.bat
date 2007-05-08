@@ -25,7 +25,7 @@ xcopy /i /q /y  src\variance-swaps\examples %TARGET%\variance-swaps
 xcopy /i /q /y  src\messaging\examples %TARGET%\messaging\
 xcopy /i /q /y  src\messaging\examples\allocations %TARGET%\messaging\allocations
 xcopy /i /q /y  src\messaging\examples\amendments %TARGET%\messaging\amendments
-xcopy /i /q /y  src\messaging\examples\party-roles %TARGET%\messaging\confirmations
+xcopy /i /q /y  src\messaging\examples\confirmations %TARGET%\messaging\confirmations
 xcopy /i /q /y  src\messaging\examples\increases %TARGET%\messaging\increases
 xcopy /i /q /y  src\messaging\examples\terminations %TARGET%\messaging\terminations
 xcopy /i /q /y  src\messaging\examples\party-roles %TARGET%\messaging\party-roles
