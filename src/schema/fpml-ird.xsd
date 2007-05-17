@@ -17,7 +17,7 @@
 			</xsd:element>
 			<xsd:element name="conditionPrecedentBond" type="xsd:boolean">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">To indicate whether the Condition Precedent Bond is applicable. The swap contract is only valid if the bond is issued and if there is any dispute over the terms of fixed stream then the bond terms would be used. </xsd:documentation>
+					<xsd:documentation xml:lang="en">To indicate whether the Condition Precedent Bond is applicable. The swap contract is only valid if the bond is issued and if there is any dispute over the terms of fixed stream then the bond terms would be used.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="discrepancyClause" type="xsd:boolean" minOccurs="0">
@@ -208,7 +208,7 @@
 				</xsd:element>
 				<xsd:element name="relativeTerminationDate" type="RelativeDateOffset">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The term/maturity of the swap, express as a tenor (typically in years). </xsd:documentation>
+						<xsd:documentation xml:lang="en">The term/maturity of the swap, express as a tenor (typically in years).</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
@@ -308,6 +308,11 @@
 					<xsd:documentation xml:lang="en">The adjusted dates associated with a cancelable provision. These dates have been adjusted for any applicable business day convention.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="finalCalculationPeriodDateAdjustment" type="FinalCalculationPeriodDateAdjustment" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>Business date convention adjustment to final payment period per leg (swapStream) upon exercise event. The adjustments can be made in-line with leg level BDC's or they can be specified seperately.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="CancelableProvisionAdjustedDates">
@@ -350,7 +355,7 @@
 					<xsd:element name="capFloorStream" type="InterestRateStream"/>
 					<xsd:element name="premium" type="Payment" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The option premium amount payable by buyer to seller on the specified payment date. </xsd:documentation>
+							<xsd:documentation xml:lang="en">The option premium amount payable by buyer to seller on the specified payment date.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="additionalPayment" type="Payment" minOccurs="0" maxOccurs="unbounded">
@@ -688,6 +693,28 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
+	<xsd:complexType name="FinalCalculationPeriodDateAdjustment">
+		<xsd:annotation>
+			<xsd:documentation>A type to define business date convention adjustment to final payment period per leg.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="relevantUnderlyingDateReference" type="RelevantUnderlyingDateReference">
+				<xsd:annotation>
+					<xsd:documentation>Reference to the unadjusted cancellation effective dates.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="swapStreamReference" type="SwapStreamReference">
+				<xsd:annotation>
+					<xsd:documentation>Reference to the leg, where date adjustments may apply.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="businessDayConvention" type="BusinessDayConventionEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Override business date convention. This takes precedence over leg level information.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="FallbackReferencePrice">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The method, prioritzed by the order it is listed in this element, to get a replacement rate for the disrupted settlement rate option.</xsd:documentation>
@@ -908,7 +935,7 @@
 					<xsd:documentation xml:lang="en">The initial currency amount for the varying notional.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="varyingNotionalCurrency" type="xsd:string">
+			<xsd:element name="varyingNotionalCurrency" type="Currency">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The currency of the varying notional amount, i.e. the notional amount being determined periodically based on observation of a spot currency exchange rate.</xsd:documentation>
 				</xsd:annotation>
@@ -1392,6 +1419,14 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
+	<xsd:complexType name="RelevantUnderlyingDateReference">
+		<xsd:annotation>
+			<xsd:documentation>Reference to relevant underlying date.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference"/>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="ResetDates">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the parameters used to generate the reset dates schedule and associated fixing dates. The reset dates are determined relative to the calculation periods schedules dates.</xsd:documentation>
@@ -1421,8 +1456,7 @@
 			</xsd:element>
 			<xsd:element name="rateCutOffDaysOffset" type="Offset" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the number of business days before the period end date when the rate cut-off date is assumed to apply. The financial business centers associated with determining the rate cut-off date are those specified in the reset dates adjustments. The rate cut-off number of days must be a negative integer (a value of zero would imply no rate cut off applies in which case the rateCutOffDaysOffset element should not be included). The relevant rate for each reset date in the period from, and including, a rate cut-off date to, but excluding, the next applicable period end date (or, in the case of the last calculation period, the termination date) will (solely for purposes of calculating the floating amount payable on the next applicable payment date) be deemed to be the relevant rate in effect on that rate cut-off date. For example, if rate cut-off days for a daily averaging deal is -2 business days, then the refix rate applied on (period
-						end date - 2 days) will also be applied as the reset on (period end date - 1 day), i.e. the actual number of reset dates remains the same but from the rate cut-off date until the period end date, the same refix rate is applied. Note that in the case of several calculation periods contributing to a single payment, the rate cut-off is assumed only to apply to the final calculation period contributing to that payment. The day type associated with the offset must imply a business days offset.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies the number of business days before the period end date when the rate cut-off date is assumed to apply. The financial business centers associated with determining the rate cut-off date are those specified in the reset dates adjustments. The rate cut-off number of days must be a negative integer (a value of zero would imply no rate cut off applies in which case the rateCutOffDaysOffset element should not be included). The relevant rate for each reset date in the period from, and including, a rate cut-off date to, but excluding, the next applicable period end date (or, in the case of the last calculation period, the termination date) will (solely for purposes of calculating the floating amount payable on the next applicable payment date) be deemed to be the relevant rate in effect on that rate cut-off date. For example, if rate cut-off days for a daily averaging deal is -2 business days, then the refix rate applied on (period end date - 2 days) will also be applied as the reset on (period end date - 1 day), i.e. the actual number of reset dates remains the same but from the rate cut-off date until the period end date, the same refix rate is applied. Note that in the case of several calculation periods contributing to a single payment, the rate cut-off is assumed only to apply to the final calculation period contributing to that payment. The day type associated with the offset must imply a business days offset.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="resetFrequency" type="ResetFrequency">
@@ -1625,6 +1659,14 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="SwapStreamReference">
+		<xsd:annotation>
+			<xsd:documentation>Reference to swapStream component.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference"/>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="ValuationPostponement">
 		<xsd:annotation>
