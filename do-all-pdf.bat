@@ -36,7 +36,7 @@ rem make schema files pdf
 call makepdf ..\%TEMPDIR%\fpml-asset-4-3 schemaDocBookFO fpml-asset-4-3
 call makepdf ..\%TEMPDIR%\fpml-cashflow-matching-4-3 schemaDocBookFO fpml-cashflow-matching-4-3
 call makepdf ..\%TEMPDIR%\fpml-cd-4-3 schemaDocBookFO fpml-cd-4-3
-call makepdf ..\%TEMPDIR%\fpml-cm-4-3 schemaDocBookFO fpml-cm-4-3
+rem call makepdf ..\%TEMPDIR%\fpml-cm-4-3 schemaDocBookFO fpml-cm-4-3
 call makepdf ..\%TEMPDIR%\fpml-doc-4-3 schemaDocBookFO fpml-doc-4-3
 call makepdf ..\%TEMPDIR%\fpml-enum-4-3 schemaDocBookFO fpml-enum-4-3
 call makepdf ..\%TEMPDIR%\fpml-eqd-4-3 schemaDocBookFO fpml-eqd-4-3
