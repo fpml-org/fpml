@@ -7,14 +7,17 @@
  -->
 
 <!-- TODO: attributes -->
-<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:drw="xalan://com.ibm.fpml.xslt.Diagram" xmlns:fmt="xalan://com.ibm.fpml.xslt.Format" xmlns:common="http://exslt.org/common" exclude-result-prefixes="xsl xsd drw fmt">
-	<xsl:param name="schema" select="'default value'"/>
-	<xsl:param name="area" select="'default value'"/>
-	<xsl:param name="date" select="'default value'"/>
-	<xsl:param name="time" select="'default value'"/>
-	<xsl:param name="builddate" select="$date"/>
-	<xsl:param name="buildtime" select="$time"/>
-	<xsl:param name="lang" select="'en'"/>
+<xsl:stylesheet version="1.0" 
+	xmlns:xsl="http://www.w3.org/1999/XSL/Transform" 
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+	xmlns:drw="xalan://com.ibm.fpml.xslt.Diagram" 
+	xmlns:fmt="xalan://com.ibm.fpml.xslt.Format" 
+	xmlns:common="http://exslt.org/common" 
+	xmlns:view="http://www.fpml.org/views" 
+	exclude-result-prefixes="xsl xsd drw fmt">
+	<!-- templates shared with xml/pdf version -->
+	<xsl:import href="gen-schema-shared.xsl"/>
+
 	<xsl:variable name="dy" select="substring-before ($date,'/')"/>
 	<xsl:variable name="mn" select="substring-before (substring-after ($date,'/'),'/')"/>
 	<xsl:variable name="yr" select="substring-after (substring-after ($date, '/'),'/')"/>
@@ -35,22 +38,6 @@
 			<xsl:otherwise>Error</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
-	<!-- Configuration parameters -->
-	<xsl:variable name="imagePath" select="concat('svg/',substring-before ($schema,'.xsd'),'-4-3_xsd/')"/>
-	<xsl:variable name="imageMap" select="document(concat('../html/',$imagePath,'id-map.xml'))"/>
-	<!-- Create nodesets for the section to be processed -->
-	<xsl:variable name="subschema" select="/data/file[@name=$schema]"/>
-	<xsl:variable name="elements" select="$subschema/xsd:schema/xsd:element"/>
-	<xsl:variable name="complexTypes" select="$subschema/xsd:schema/xsd:complexType"/>
-	<xsl:variable name="simpleTypes" select="$subschema/xsd:schema/xsd:simpleType"/>
-	<xsl:variable name="groups" select="$subschema/xsd:schema/xsd:group"/>
-	<!-- Create nodesets for all global elements and type definitions -->
-	<xsl:variable name="allElements" select="/data/file/xsd:schema/xsd:element"/>
-	<xsl:variable name="allComplexTypes" select="/data/file/xsd:schema/xsd:complexType"/>
-	<xsl:variable name="allSimpleTypes" select="/data/file/xsd:schema/xsd:simpleType"/>
-	<xsl:variable name="allTypes" select="$allComplexTypes|$allSimpleTypes"/>
-	<xsl:variable name="allComponents" select="$allElements|$allComplexTypes|$allSimpleTypes"/>
-	<xsl:variable name="allGroups" select="/data/file/xsd:schema/xsd:group"/>
 	<!-- The main template -->
 	<xsl:template match="/data">
 		<html xml:lang="en">
@@ -60,17 +47,14 @@
 			<body>
 				<xsl:call-template name="doTitlePage"/>
 				<xsl:call-template name="doContents"/>
-				<xsl:call-template name="doSimpleTypes"/>
-				<xsl:call-template name="doComplexTypes"/>
-				<xsl:call-template name="doElements"/>
-				<xsl:call-template name="doGroups"/>
-				<xsl:call-template name="dumpSchema"/>
+				<xsl:call-template name="doBody"/>
 			</body>
 		</html>
 	</xsl:template>
+
 	<!-- Generate the HTML header and embedded styles -->
 	<xsl:template name="doPreamble">
-		<title>FpML - <xsl:value-of select="$area"/> Component Definitions</title>
+		<title>FpML - <xsl:value-of select="$pretty.area"/> Component Definitions</title>
 		<link type="text/css" rel="stylesheet" href="fpml.css" media="screen,print"/>
 	</xsl:template>
 	<!-- Generate the title page -->
@@ -86,7 +70,7 @@
 		<h2>
 			<xsl:value-of select="$verfile/@date"/>
 		</h2>
-		<h2><xsl:value-of select="$area"/> Component Definitions</h2>
+		<h2><xsl:value-of select="$pretty.area"/> Component Definitions</h2>
 		<h3>
 			<i>Version: <xsl:value-of select="$verfile/@version"/></i>
 		</h3>
@@ -218,139 +202,99 @@
 	<xsl:template match="xsd:simpleType" mode="prefix">Simple</xsl:template>
 	<xsl:template match="xsd:group" mode="prefix">Group</xsl:template>
 	<xsl:template match="xsd:*" priority="-1" mode="prefix">Error</xsl:template>
-	<!-- Generate global elements documentation -->
-	<xsl:template name="doElements">
-		<div id="GlobalElements" style="page-break-before: always">
+	<!-- Generate view applicability documentation -->
+	<xsl:template name="doApplicability">
+		<xsl:variable name="view-specific" select="$subschema/xsd:schema/xsd:annotation/xsd:appinfo/view:*"/>
+		<div style="page-break-before: always">
 			<hr/>
 			<h1>
-				<a name="GlobalElements">Global Elements</a>
+				<a>Applicability to views:</a>
+			</h1>
+			<xsl:apply-templates select="$view-specific" mode="applicability" />
+			<xsl:if test="not($view-specific)">
+				<p>This sub-schema is used in all views. </p>
+			</xsl:if>
+		</div>
+	</xsl:template>
+
+	<xsl:template mode="applicability" match="view:exclusive">
+		<p>This sub-schema is used only in the "<xsl:value-of select="@view"/>" view.</p>
+	</xsl:template>
+
+	<xsl:template mode="applicability" match="view:override[@skip='true']">
+		<p>This sub-schema is not used in the "<xsl:value-of select="@view"/>" view.</p>
+	</xsl:template>
+
+	<!-- Generate global component documentation -->
+	<xsl:template name="doComponentSection">
+		<xsl:param name="components" />
+		<xsl:param name="title" />
+		<xsl:param name="description" />
+		<xsl:param name="anchor" />
+		<div id="{$anchor}" style="page-break-before: always">
+			<hr/>
+			<h1>
+				<a name="{$anchor}">Global <xsl:value-of select="$title"/></a>
 			</h1>
 			<xsl:choose>
-				<xsl:when test="count($elements) != 0">
-					<xsl:for-each select="$elements">
+				<xsl:when test="count($components) != 0">
+					<xsl:for-each select="$components">
 						<xsl:sort select="@name"/>
-						<xsl:call-template name="titleAndDescription"/>
-						<h3>
-							<i>Figure:</i>
-						</h3>
-						<xsl:apply-templates mode="findImage" select="."/>
-						<h3>
-							<i>Contents:</i>
-						</h3>
-						<xsl:apply-templates mode="documentElement" select="."/>
-						<h3>
-							<i>Used by:</i>
-						</h3>
-						<xsl:variable name="target" select="@name"/>
-						<ul>
-							<xsl:apply-templates select="$allElements[.//xsd:element/@ref = $target]" mode="generateUse">
-								<xsl:sort select="@name"/>
-							</xsl:apply-templates>
-							<xsl:apply-templates select="$allComplexTypes[.//xsd:element/@ref = $target]" mode="generateUse">
-								<xsl:sort select="@name"/>
-							</xsl:apply-templates>
-						</ul>
-						<!-- substitution -->
-						<xsl:variable name="starget" select="@name"/>
-						<xsl:if test="$allElements[@substitutionGroup = $starget]">
-							<h3>
-								<i>Substituted by:</i>
-							</h3>
-							<ul>
-								<xsl:apply-templates select="$allElements[@substitutionGroup = $starget]" mode="generateUse">
-									<xsl:sort select="@name"/>
-								</xsl:apply-templates>
-							</ul>
-						</xsl:if>
-						<xsl:call-template name="schemaFragment"/>
+
+						<xsl:apply-templates mode="documentComponent" select="."/>
 					</xsl:for-each>
 				</xsl:when>
 				<xsl:otherwise>
-					<p>The schema does not contain any global elements.</p>
+					<p>The schema does not contain any global <xsl:value-of select="$description"/>.</p>
 				</xsl:otherwise>
 			</xsl:choose>
 		</div>
 	</xsl:template>
-	<!-- Generate groups documentation -->
-	<xsl:template name="doGroups">
-		<div id="Groups" style="page-break-before: always">
-			<hr/>
-			<h1>
-				<a name="Groups">Groups</a>
-			</h1>
-			<xsl:choose>
-				<xsl:when test="count($groups) != 0">
-					<xsl:for-each select="$groups">
-						<xsl:sort select="@name"/>
-						<xsl:call-template name="titleAndDescription"/>
-						<h3>
-							<i>Figure:</i>
-						</h3>
-						<xsl:apply-templates mode="findImage" select="."/>
-						<h3>
-							<i>Contents:</i>
-						</h3>
-						<xsl:apply-templates select="." mode="describeComponent"/>
-						<h3>
-							<i>Used by:</i>
-						</h3>
-						<xsl:variable name="target" select="@name"/>
-						<ul>
-							<xsl:apply-templates select="$allComplexTypes[.//xsd:group/@ref = $target]" mode="generateUse">
-								<xsl:sort select="@name"/>
-							</xsl:apply-templates>
-						</ul>
-						
-						<xsl:call-template name="schemaFragment"/>
-					</xsl:for-each>
-				</xsl:when>
-				<xsl:otherwise>
-					<p>The schema does not contain any groups.</p>
-				</xsl:otherwise>
-			</xsl:choose>
-		</div>
+
+	<xsl:template mode="componentApplicability" match="view:override[@skip='true']">
+		<p>This component is not applicable in the "<xsl:value-of select="@view"/>" view.</p>
 	</xsl:template>
-	<!-- Generate complex type documentation -->
-	<xsl:template name="doComplexTypes">
-		<div id="ComplexTypes" style="page-break-before: always">
-			<hr/>
-			<h1>
-				<a name="ComplexTypes">Global Complex Types</a>
-			</h1>
-			<xsl:choose>
-				<xsl:when test="count($complexTypes) != 0">
-					<xsl:for-each select="$complexTypes">
-						<xsl:sort select="@name"/>
-						<xsl:call-template name="titleAndDescription"/>
-						<h3>
-							<i>Figure:</i>
-						</h3>
-						<xsl:apply-templates mode="findImage" select="."/>
-						<h3>
-							<i>Contents:</i>
-						</h3>
-						<xsl:apply-templates select="." mode="describeComponent"/>
-						<h3>
-							<i>Used by:</i>
-						</h3>
-						<xsl:call-template name="generateTypeUse"/>
-						<xsl:apply-templates mode="derivedFrom" select="*"/>
-						<xsl:call-template name="derivedTypes"/>
-						<xsl:call-template name="schemaFragment"/>
-					</xsl:for-each>
-				</xsl:when>
-				<xsl:otherwise>
-					<p>The schema does not contain any global complex types.</p>
-				</xsl:otherwise>
-			</xsl:choose>
-		</div>
+
+	<xsl:template mode="documentComponent" match="node()">
+		<xsl:call-template name="titleAndDescription"/>
+		<xsl:if test="not(local-name(.)='simpleType')">
+			<h3>
+				<i>Figure:</i>
+			</h3>
+			<xsl:apply-templates mode="findImage" select="."/>
+		</xsl:if>
+		<h3>
+			<i>Contents:</i>
+		</h3>
+		<xsl:apply-templates mode="describeComponent" select="."/>
+		<h3>
+			<i>Used by:</i>
+		</h3>
+		<ul>
+			<xsl:apply-templates mode="usedBy" select="."/>
+		</ul>
+		<xsl:apply-templates mode="otherDocumentation" select="."/>
+
+		<xsl:call-template name="schemaFragment"/>
 	</xsl:template>
-	<xsl:template mode="derivationLabel" match="xsd:extension">Extension of:</xsl:template>
-	<xsl:template mode="derivationLabel" match="xsd:restriction">Restriction of:</xsl:template>
-	<xsl:template mode="derivedFrom" match="node()"/>
-	<xsl:template mode="derivedFrom" match="xsd:complexContent|xsd:simpleContent">
-		<xsl:apply-templates mode="derivedFrom" select="*"/>
+
+
+	<xsl:template mode="otherDocumentation" match="xsd:element">
+		<!-- substitution -->
+		<xsl:variable name="starget" select="@name"/>
+		<xsl:variable name="subst" select="$allElements[@substitutionGroup = $starget]"/>
+		<xsl:if test="$subst">
+			<h3>
+				<i>Substituted by:</i>
+			</h3>
+			<ul>
+				<xsl:apply-templates select="$subst" mode="generateUse">
+					<xsl:sort select="@name"/>
+				</xsl:apply-templates>
+			</ul>
+		</xsl:if>
 	</xsl:template>
+
 	<xsl:template mode="derivedFrom" match="xsd:extension|xsd:restriction">
 		<xsl:variable name="base" select="@base"/>
 		<xsl:variable name="baseType" select="$allTypes[@name=$base]"/>
@@ -381,37 +325,6 @@
 			</ul>
 		</xsl:if>
 	</xsl:template>
-	<!-- Generate simple type documentation -->
-	<xsl:template name="doSimpleTypes">
-		<div id="SimpleTypes" style="page-break-before: always">
-			<hr/>
-			<h1>
-				<a name="SimpleTypes">Global Simple Types</a>
-			</h1>
-			<xsl:choose>
-				<xsl:when test="count($simpleTypes) != 0">
-					<xsl:for-each select="$simpleTypes">
-						<xsl:sort select="@name"/>
-						<xsl:call-template name="titleAndDescription"/>
-						<h3>
-							<i>Contents:</i>
-						</h3>
-						<xsl:apply-templates select="." mode="describeComponent"/>
-						<h3>
-							<i>Used by:</i>
-						</h3>
-						<xsl:call-template name="generateTypeUse"/>
-						<xsl:apply-templates mode="derivedFrom" select="*"/>
-						<xsl:call-template name="derivedTypes"/>
-						<xsl:call-template name="schemaFragment"/>
-					</xsl:for-each>
-				</xsl:when>
-				<xsl:otherwise>
-					<p>The schema does not contain any global simple types.</p>
-				</xsl:otherwise>
-			</xsl:choose>
-		</div>
-	</xsl:template>
 	<!-- shared documentation utilities -->
 	<!-- component section title and component description -->
 	<xsl:template name="titleAndDescription">
@@ -426,6 +339,7 @@
 		</h3>
 		<p>
 			<xsl:value-of select="xsd:annotation/xsd:documentation[@xml:lang=$lang]"/>
+			<xsl:apply-templates mode="componentApplicability" select="xsd:*"/>
 		</p>
 	</xsl:template>
 	<xsl:template name="schemaFragment">
@@ -435,44 +349,6 @@
 		<pre>
 	<xsl:value-of select="fmt:format(.)"/>
 	</pre>
-	</xsl:template>
-	<!--  (attempt to trim out the comments) 
-<xsl:template name="schemaFragment">
-	<xsl:variable name="trimmedFragment">
-		<xsl:apply-templates select="." mode="trim"/>
-	</xsl:variable>
-	<h3><i>Schema Fragment:</i></h3>
-	<pre>
-	<xsl:value-of select="fmt:format(common:node-set($trimmedFragment))"/>
-	</pre>
-</xsl:template>
-
-<xsl:template mode="trim" match="node()" priority = "-1"/>
-
-<xsl:template mode="trim" match="xsd:*">
-	<xsl:copy>
-		<xsl:copy-of select="@*"/>
-		<xsl:apply-templates select="*" mode="trim"/>
-	</xsl:copy>
-</xsl:template>
--->
-	<!-- Generate references to/uses of a type -->
-	<xsl:template name="generateTypeUse">
-		<xsl:param name="target" select="@name"/>
-		<ul>
-			<!-- all components (elements, complex and simple types) that use the type -->
-			<xsl:for-each select="$allComponents">
-				<xsl:sort select="@name"/>
-				<!-- if we are extending/restricting the type and aren't directly
-			     defining a global element, link it -->
-				<xsl:if test=".//xsd:*[(@base = $target) and (local-name(../../..) != 'schema')]">
-					<xsl:apply-templates mode="generateUse" select="."/>
-				</xsl:if>
-				<xsl:apply-templates select=".//xsd:element[@type = $target]" mode="generateUse">
-					<xsl:sort select="@name"/>
-				</xsl:apply-templates>
-			</xsl:for-each>
-		</ul>
 	</xsl:template>
 	<!-- Format the entire schema -->
 	<xsl:template name="dumpSchema">
@@ -516,19 +392,6 @@
 			<xsl:value-of select="$name"/>
 		</a>
 	</xsl:template>
-	<!-- Generate a link to an element -->
-	<xsl:template name="deRefElement">
-		<xsl:param name="ref" select="@ref"/>
-		<xsl:variable name="elem" select="$allElements[@name=$ref]"/>
-		<xsl:choose>
-			<xsl:when test="$elem">
-				<xsl:apply-templates select="$elem" mode="linkToComponent"/>
-			</xsl:when>
-			<xsl:otherwise>
-				<xsl:value-of select="$ref"/>
-			</xsl:otherwise>
-		</xsl:choose>
-	</xsl:template>
 	<!-- Generate a link to a type -->
 	<xsl:template name="linkToType" mode="linkToType" match="node()">
 		<xsl:param name="name" select="@name"/>
@@ -543,7 +406,7 @@
 		</xsl:choose>
 	</xsl:template>
 	<!-- Describe an element's content model -->
-	<xsl:template mode="documentElement" match="node()">
+	<xsl:template mode="describeComponent" match="xsd:element">
 		<xsl:variable name="type" select="@type"/>
 		<xsl:choose>
 			<xsl:when test="$type">
@@ -585,31 +448,12 @@
 	</xsl:template>
 	<!-- these templates are used to describe a component and its contents -->
 	<!-- #### remove |xsd:sequence if match below is used #### -->
-	<xsl:template mode="describeComponent" match="xsd:complexType|xsd:simpleType|xsd:complexContent|xsd:simpleContent|xsd:sequence">
-		<xsl:apply-templates select="*" mode="describeComponent"/>
-		<xsl:apply-templates select="*" mode="docAttributes"/>
-	</xsl:template>
 	<!-- #### Match to xsd:sequence on top level (currently unused) ####	
 <xsl:template mode="describeComponent" match="xsd:sequence">
 	<xsl:apply-templates select="*" mode="describeSequence"/>
 	<xsl:apply-templates select="*" mode="docAttributes"/>
 </xsl:template>	
  -->
-	<xsl:template mode="describeComponent" match="xsd:choice">
-		<xsl:call-template name="describeChoice"/>
-		<xsl:apply-templates select="*" mode="docAttributes"/>
-	</xsl:template>
-	<xsl:template mode="describeComponent" match="xsd:restriction">
-		<xsl:call-template name="describeRestriction"/>
-		<xsl:apply-templates select="*" mode="docAttributes"/>
-	</xsl:template>
-	<xsl:template mode="describeComponent" match="xsd:extension">
-		<xsl:call-template name="describeExtension"/>
-		<xsl:apply-templates select="*" mode="docAttributes"/>
-	</xsl:template>
-	<xsl:template mode="describeComponent" match="xsd:annotation|xsd:documentation">
-		<!-- <xsl:apply-templates select="*"/> -->
-	</xsl:template>
 	<xsl:template mode="describeComponent" match="xsd:enumeration">
 		<table border="1">
 			<tr>
@@ -621,11 +465,10 @@
 		</table>
 	</xsl:template>
 	<xsl:template mode="describeComponent" match="xsd:element">
-		<xsl:call-template name="describeElement"/>
+		<p>
+			<xsl:call-template name="describeElement"/>
+		</p>
 		<xsl:apply-templates select="*" mode="docAttributes"/>
-	</xsl:template>
-	<xsl:template mode="describeComponent" match="xsd:group">
-		<xsl:call-template name="describeGroup"/>
 	</xsl:template>
 	<!-- Describe an extension -->
 	<xsl:template name="describeExtension">
@@ -652,16 +495,7 @@
 		<para>Inherited element(s): (This definition restricts the content defined by the type <xsl:call-template name="linkToType">
 				<xsl:with-param name="name" select="@base"/>
 			</xsl:call-template>)</para>
-		<xsl:for-each select="child::*">
-			<xsl:choose>
-				<xsl:when test="name() = 'xsd:sequence'">
-					<xsl:call-template name="describeSequence"/>
-				</xsl:when>
-				<xsl:when test="name() = 'xsd:choice'">
-					<xsl:call-template name="describeChoice"/>
-				</xsl:when>
-			</xsl:choose>
-		</xsl:for-each>
+			<xsl:apply-templates mode="describeComponent" select="xsd:sequence|xsd:choice"/>
 		<xsl:if test="xsd:enumeration">
 			<table border="1">
 				<tc column-width="9cm"/>
@@ -678,20 +512,7 @@
 	</xsl:template>
 	<!-- Describe a sequence -->
 	<xsl:template name="describeSequence">
-		<xsl:for-each select="child::*">
-			<xsl:choose>
-				<xsl:when test="name() = 'xsd:choice'">
-					<xsl:call-template name="describeChoice"/>
-				</xsl:when>
-				<xsl:when test="name() = 'xsd:element'">
-					<xsl:call-template name="describeElement"/>
-				</xsl:when>
-				<!-- BAL, group support -->
-				<xsl:when test="name() = 'xsd:group'">
-					<xsl:call-template name="describeGroup"/>
-				</xsl:when>
-			</xsl:choose>
-		</xsl:for-each>
+		<xsl:apply-templates select="child::*" mode="describeComponent"/>
 	</xsl:template>
 	<!-- Describe a group -->
 	<xsl:template name="describeGroup">
@@ -707,111 +528,11 @@
 			<xsl:apply-templates select="./*" mode="describeComponent"/>
 		</xsl:if>
 	</xsl:template>
-	<!-- #### Expanded description of a sequence to include cardinality and choice content (currently unused)
 
-<xsl:template name="describeSequence">
-	<xsl:variable name="Smin">
-		<xsl:choose>
-			<xsl:when test="@minOccurs='0'">
-				zero
-			</xsl:when>
-			<xsl:when test="@minOccurs='unbounded'">
-				any number of  
-			</xsl:when>
-			<xsl:otherwise>
-				one
-			</xsl:otherwise>
-		</xsl:choose>
-	</xsl:variable>
-	
-	<xsl:variable name="Smax">
-		<xsl:choose>
-			<xsl:when test="@maxOccurs='0'">
-				zero
-			</xsl:when>
-			<xsl:when test="@maxOccurs='unbounded'">
-				any number of
-			</xsl:when>
-			<xsl:otherwise>
-				one
-			</xsl:otherwise>
-		</xsl:choose>
-	</xsl:variable>
-	
-	<br></br>
-	<xsl:choose>
-		<xsl:when test="$Smin=$Smax">
-			<b>There can be one occurance of the following structure;</b>
-		</xsl:when>
-		<xsl:otherwise>
-			<xsl:choose>
-				<xsl:when test="normalize-space($Smax) = 'one'">
-					<b>There can be <xsl:value-of select="normalize-space($Smin)"/>
-						then
-						<xsl:value-of select="normalize-space($Smax)"/>
-						occurance of the following structure;</b>
-				</xsl:when>
-				<xsl:otherwise>
-					<b>There can be <xsl:value-of select="normalize-space($Smin)"/>
-						then
-						<xsl:value-of select="normalize-space($Smax)"/>
-						occurrences of the following structure;</b>
-				</xsl:otherwise>
-			</xsl:choose>
-		</xsl:otherwise>
-	</xsl:choose>
-
-	<xsl:for-each select="./xsd:element">
-		<xsl:choose>
-			<xsl:when test="position()=1">
-				<b> Sequence of</b>
-			</xsl:when>
-			<xsl:otherwise>
-				<p><b>followed by</b></p>
-			</xsl:otherwise>
-		</xsl:choose>
-		<ul>
-			<xsl:apply-templates mode="describeComponent" select="."/>
-		</ul>
-	</xsl:for-each>
-	<br/>
-</xsl:template>	
--->
 	<!-- Describe a choice -->
 	<xsl:template name="describeChoice">
-		<!-- Determine choice cardinality -->
-		<xsl:variable name="Cmin">
-			<xsl:choose>
-				<xsl:when test="@minOccurs='0'"> zero </xsl:when>
-				<xsl:when test="@minOccurs='unbounded'"> any number of </xsl:when>
-				<xsl:otherwise> one </xsl:otherwise>
-			</xsl:choose>
-		</xsl:variable>
-		<xsl:variable name="Cmax">
-			<xsl:choose>
-				<xsl:when test="@maxOccurs='0'"> zero </xsl:when>
-				<xsl:when test="@maxOccurs='unbounded'"> any number of </xsl:when>
-				<xsl:otherwise> one </xsl:otherwise>
-			</xsl:choose>
-		</xsl:variable>
-		<br/>
-		<xsl:choose>
-			<xsl:when test="$Cmin=$Cmax">
-				<b>There can be one occurance of the following structure;</b>
-			</xsl:when>
-			<xsl:otherwise>
-				<xsl:choose>
-					<xsl:when test="normalize-space($Cmax) = 'one'">
-						<b>There can be <xsl:value-of select="normalize-space($Cmin)"/> or <xsl:value-of select="normalize-space($Cmax)"/> occurance of the following structure;</b>
-					</xsl:when>
-					<xsl:otherwise>
-						<b>There can be <xsl:value-of select="normalize-space($Cmin)"/> or <xsl:value-of select="normalize-space($Cmax)"/> occurrences of the following structure;</b>
-					</xsl:otherwise>
-				</xsl:choose>
-			</xsl:otherwise>
-		</xsl:choose>
-		<!-- End choice cardinality test -->
-		<xsl:for-each select="./xsd:element">
+		<b>There can be <xsl:call-template name="cardinality"/> of the following choice:</b>
+		<xsl:for-each select="*"> <!-- describe nested structures -->
 			<xsl:choose>
 				<xsl:when test="position()=1">
 					<b> Choice of either</b>
@@ -847,68 +568,6 @@
 			</tr>
 		</xsl:for-each>
 	</xsl:template>
-	<!-- Describe a element -->
-	<xsl:template name="describeElement">
-		<p>
-			<xsl:choose>
-				<xsl:when test="@ref">
-					<xsl:variable name="ref" select="@ref"/>
-					<b>
-						<xsl:apply-templates select="." mode="deRefElement"/>
-					</b>
-					<b>
-						<xsl:value-of select="@ref"/>
-					</b>
-				</xsl:when>
-				<xsl:otherwise>
-					<b>
-						<xsl:value-of select="@name"/>
-					</b>
-				</xsl:otherwise>
-			</xsl:choose>
-			<!-- Determine cardinality -->
-			<xsl:variable name="min">
-				<xsl:choose>
-					<xsl:when test="@minOccurs='0'"> zero </xsl:when>
-					<xsl:when test="@minOccurs='unbounded'"> more </xsl:when>
-					<xsl:otherwise> one </xsl:otherwise>
-				</xsl:choose>
-			</xsl:variable>
-			<xsl:variable name="max">
-				<xsl:choose>
-					<xsl:when test="@maxOccurs='0'"> zero </xsl:when>
-					<xsl:when test="@maxOccurs='unbounded'"> more </xsl:when>
-					<xsl:otherwise> one </xsl:otherwise>
-				</xsl:choose>
-			</xsl:variable>
-			<xsl:choose>
-				<xsl:when test="$min=$max"> (exactly one occurrence; </xsl:when>
-				<xsl:otherwise>
-					<xsl:choose>
-						<xsl:when test="normalize-space($max) = 'one'"> (<xsl:value-of select="normalize-space($min)"/> or <xsl:value-of select="normalize-space($max)"/> occurrence; </xsl:when>
-						<xsl:otherwise> (<xsl:value-of select="normalize-space($min)"/> or <xsl:value-of select="normalize-space($max)"/> occurrences; </xsl:otherwise>
-					</xsl:choose>
-				</xsl:otherwise>
-			</xsl:choose>
-			<!-- Determine type or content -->
-			<xsl:choose>
-				<xsl:when test="@ref">
-					<xsl:variable name="ref" select="@ref"/>
-					<xsl:choose>
-						<xsl:when test="$allElements[@name=$ref]">
-							<xsl:for-each select="$allElements[@name=$ref]">
-								<xsl:call-template name="describeElementType"/>
-							</xsl:for-each>
-						</xsl:when>
-						<xsl:otherwise> defined in an imported schema) </xsl:otherwise>
-					</xsl:choose>
-				</xsl:when>
-				<xsl:otherwise>
-					<xsl:call-template name="describeElementType"/>
-				</xsl:otherwise>
-			</xsl:choose>
-		</p>
-	</xsl:template>
 	<xsl:template name="describeElementType">
 		<xsl:choose>
 			<xsl:when test="@type"> of the type <xsl:call-template name="linkToType">
@@ -928,34 +587,17 @@
 		</xsl:if>
 	</xsl:template>
 	<!-- document attributes -->
-	<xsl:template match="xsd:*" mode="docAttributes"/>
 	<xsl:template match="xsd:attribute" mode="docAttributes">
 		<p>Attribute: <b>
 				<xsl:value-of select="@name"/>
 			</b> (<xsl:value-of select="@type"/>) <xsl:if test="@use"> - <xsl:value-of select="@use"/></xsl:if>
 		</p>
 	</xsl:template>
-	<!-- image lookup -->
-	<xsl:template match="xsd:element" mode="imageTarget">
-		<xsl:value-of select="concat('e:',@name)"/>
-	</xsl:template>
-	<xsl:template match="xsd:complexType" mode="imageTarget">
-		<xsl:value-of select="concat('t:',@name)"/>
-	</xsl:template>
-	<xsl:template match="xsd:group" mode="imageTarget">
-		<xsl:value-of select="concat('mg:',@name)"/>
-	</xsl:template>
-	<xsl:template match="node()" mode="findImage">
-		<xsl:variable name="target">
-			<xsl:apply-templates select="." mode="imageTarget"/>
-		</xsl:variable>
-		<xsl:for-each select="$imageMap//entry[@path=$target]">
-			<xsl:variable name="image" select="concat($imagePath,@id,'.svg')"/>
-			<xsl:variable name="width" select="@width"/>
-			<xsl:variable name="height" select="@height"/>
-			<p>
-				<object width="{$width}" height="{$height}" data="{$image}" type="image/svg+xml">No SVG plugin installed</object>
-			</p>
-		</xsl:for-each>
+	<!-- image output -->
+	<xsl:template match="node()" mode="outputImage">
+		<xsl:variable name="image" select="concat($imagePath,@id,'.svg')"/>
+		<p>
+			<object width="{@width}" height="{@height}" data="{$image}" type="image/svg+xml">No SVG plugin installed</object>
+		</p>
 	</xsl:template>
 </xsl:stylesheet>

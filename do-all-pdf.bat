@@ -32,6 +32,8 @@ rem rem make examples file pdf
 call makepdf fpml-examples documentBaseFO fpml-4-3-examples
 
 :schemas
+rem skip this
+goto index
 rem make schema files pdf
 call makepdf ..\%TEMPDIR%\fpml-asset-4-3 schemaDocBookFO fpml-asset-4-3
 call makepdf ..\%TEMPDIR%\fpml-cashflow-matching-4-3 schemaDocBookFO fpml-cashflow-matching-4-3
