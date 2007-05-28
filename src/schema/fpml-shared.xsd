@@ -32,6 +32,49 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="Account">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A generic account that represents any party's account at another party. Parties may be identified by the account at another party.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:sequence maxOccurs="unbounded">
+				<xsd:element name="accountId" type="AccountId">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An account identifier. For example an Account number.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="accountName" type="xsd:normalizedString" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The name by which the account is known.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="accountBeneficiary" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A reference to the party beneficiary of the account.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID" use="required">
+			<xsd:annotation>
+				<xsd:documentation xml:lang="en">The unique identifier for the account within the document.</xsd:documentation>
+			</xsd:annotation>
+		</xsd:attribute>
+	</xsd:complexType>
+	<xsd:complexType name="AccountId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The data type used for party identifiers.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:normalizedString">
+				<xsd:attribute name="accountIdScheme" type="xsd:anyURI">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The identifier scheme used with this accountId. A unique URI to determine the authoritative issuer of these identifiers.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:attribute>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="Address">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type that represents a physical postal address.</xsd:documentation>
@@ -266,16 +309,6 @@
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="AssetReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to an underlying asset.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="Asset"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -1582,6 +1615,44 @@
 			<xsd:group ref="PartialExercise.model"/>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="Party">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a legal entity or a subdivision of a legal entity.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Parties can perform multiple roles in a trade lifecycle. For example, the principal parties obligated to make payments from time to time during the term of the trade, but may include other parties involved in, or incidental to, the trade, such as parties acting in the role of novation transferor/transferee, broker, calculation agent, etc. In FpML roles are defined in multiple places within a document.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="partyId" type="PartyId" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A party identifier, e.g. a S.W.I.F.T. bank identifier code (BIC).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="partyName" type="xsd:normalizedString" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The name of the party. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="account" type="Account" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Accounts serviced by this party. These are not accounts where this party is beneficiary, but instead where services are provided by this party to the beneficiary party.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID" use="required">
+			<xsd:annotation>
+				<xsd:documentation xml:lang="en">The id uniquely identifying the Party within the document.</xsd:documentation>
+			</xsd:annotation>
+		</xsd:attribute>
+	</xsd:complexType>
+	<xsd:complexType name="PartyId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The data type used for party identifiers.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:normalizedString">
+				<xsd:attribute name="partyIdScheme" type="xsd:anyURI" default="http://www.fpml.org/ext/iso9362"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="PartyOrAccountReference">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A reference to a party or an account.</xsd:documentation>
@@ -1654,7 +1725,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="href" type="xsd:IDREF" ecore:reference="SimplePricingStructure">
+		<xsd:attribute name="href" type="xsd:IDREF" ecore:reference="PricingStructure">
 			<xsd:annotation>
 				<xsd:documentation xml:lang="en">Can be used to reference the yield curve used to estimate the discount factor</xsd:documentation>
 			</xsd:annotation>
@@ -1701,6 +1772,31 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PricingStructure">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract pricing structure base type. Used as a base for structures such as yield curves and volatility matrices..</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="name" type="xsd:normalizedString" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The name of the structure, e.g "USDLIBOR-3M EOD Curve".</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<!--
+				<xsd:element name="pricingStuctureType" type="PricingInputType" >
+				<xsd:annotation>
+				<xsd:documentation xml:lang="en">The type of the structure, e.g. yield curve, volatility matrix.</xsd:documentation>
+				</xsd:annotation>
+				</xsd:element>
+			-->
+			<xsd:element name="currency" type="Currency" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency that the structure is expressed in (this is relevant mostly for the Interes Rates asset class).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="PrincipalExchanges">
 		<xsd:annotation>
@@ -2346,16 +2442,6 @@
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="ValuationScenarioReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a valuation scenario.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="ValuationScenario"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
