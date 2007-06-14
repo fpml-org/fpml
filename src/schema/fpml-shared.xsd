@@ -1056,6 +1056,16 @@
 					<xsd:documentation xml:lang="en">A flag to indicate whether follow-up confirmation of exercise (written or electronic) is required following telephonic notice by the buyer to the seller or seller's agent.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="limitedRightToConfirm" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Has the meaning defined as part of the 1997 ISDA Government Bond Option Definitions, section 4.5 Limited Right to Confirm Exercise. If present, (i) the Seller may request the Buyer to confirm its intent if not done on or before the expiration time on the Expiration date (ii) specific rules will apply in relation to the settlement mode.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="splitTicket" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Typically applicable to the physical settlement of bond and convertible bond options. If present, means that the Party required to deliver the bonds will divide those to be delivered as notifying party desires to facilitate delivery obligations.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="FloatingRate">
@@ -1586,15 +1596,22 @@
 	</xsd:complexType>
 	<xsd:complexType name="MultipleExercise">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type definint multiple exercise. As defining in the 200 ISDA Definitions, Section 12.4. Multiple Exercise, the buyer of the option has the right to exercise all or less than all the unexercised notional amount of the underlying swap on one or more days in the exercise period, but on any such day may not exercise less than the minimum notional amount or more than the maximum notional amount, and if an integral multiple amount is specified, the notional exercised must be equal to or, be an integral multiple of, the integral multiple amount.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining multiple exercises. As defining in the 2000 ISDA Definitions, Section 12.4. Multiple Exercise, the buyer of the option has the right to exercise all or less than all the unexercised notional amount of the underlying swap on one or more days in the exercise period, but on any such day may not exercise less than the minimum notional amount or more than the maximum notional amount, and if an integral multiple amount is specified, the notional exercised must be equal to or, be an integral multiple of, the integral multiple amount.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:group ref="PartialExercise.model"/>
-			<xsd:element name="maximumNotionalAmount" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The maximum notional amount that can be exercised on a given exercise date.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
+			<xsd:choice minOccurs="0">
+				<xsd:element name="maximumNotionalAmount" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The maximum notional amount that can be exercised on a given exercise date.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="maximumNumberOfOptions" type="xsd:nonNegativeInteger">
+					<xsd:annotation>
+						<xsd:documentation>The maximum number of options that can be exercised on a given exercise date. If the number is not specified, it means that the maximum number of options corresponds to the remaining unexercised options.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="NotionalAmountReference">
@@ -2536,9 +2553,9 @@
 	</xsd:group>
 	<xsd:group name="PartialExercise.model">
 		<xsd:sequence>
-			<xsd:element name="notionalReference" type="ScheduleReference" maxOccurs="unbounded">
+			<xsd:element name="notionalReference" type="ScheduleReference" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A pointer style reference to the associated notional schedule defined elsewhere in the document.</xsd:documentation>
+					<xsd:documentation xml:lang="en">A pointer style reference to the associated notional schedule defined elsewhere in the document.  This element has been made optional as part of its integration in the OptionBaseExtended, because not required for the options on securities.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="integralMultipleAmount" type="xsd:decimal" minOccurs="0">
@@ -2546,11 +2563,18 @@
 					<xsd:documentation xml:lang="en">A notional amount which restricts the amount of notional that can be exercised when partial exercise or multiple exercise is applicable. The integral multiple amount defines a lower limit of notional that can be exercised and also defines a unit multiple of notional that can be exercised, i.e. only integer multiples of this amount can be exercised.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="minimumNotionalAmount" type="xsd:decimal">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The minimum notional amount that can be exercised on a given exercise date. See multipleExercise.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
+			<xsd:choice>
+				<xsd:element name="minimumNotionalAmount" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The minimum notional amount that can be exercised on a given exercise date. See multipleExercise.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="minimumNumberOfOptions" type="xsd:nonNegativeInteger">
+					<xsd:annotation>
+						<xsd:documentation>The minimum number of options that can be exercised on a given exercise date.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="PayerReceiver.model">
