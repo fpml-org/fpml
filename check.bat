@@ -38,3 +38,4 @@ call check-dir valuation
 call check-dir variance-swaps 
 call check-dir inflation-swaps 
 call check-dir total-return-swaps 
+call check-dir bond-options
