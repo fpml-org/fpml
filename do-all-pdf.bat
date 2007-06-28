@@ -47,7 +47,7 @@ call makepdf ..\%TEMPDIR%\fpml-main-4-3 schemaDocBookFO fpml-main-4-3
 call makepdf ..\%TEMPDIR%\fpml-mktenv-4-3 schemaDocBookFO fpml-mktenv-4-3
 call makepdf ..\%TEMPDIR%\fpml-msg-4-3 schemaDocBookFO fpml-msg-4-3
 call makepdf ..\%TEMPDIR%\fpml-posttrade-4-3 schemaDocBookFO fpml-posttrade-4-3
-call makepdf ..\%TEMPDIR%\fpml-repo-4-3 schemaDocBookFO fpml-repo-4-3
+rem call makepdf ..\%TEMPDIR%\fpml-repo-4-3 schemaDocBookFO fpml-repo-4-3
 call makepdf ..\%TEMPDIR%\fpml-reporting-4-3 schemaDocBookFO fpml-reporting-4-3
 call makepdf ..\%TEMPDIR%\fpml-return-swaps-4-3 schemaDocBookFO fpml-return-swaps-4-3
 call makepdf ..\%TEMPDIR%\fpml-riskdef-4-3 schemaDocBookFO fpml-riskdef-4-3
