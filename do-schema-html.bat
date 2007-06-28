@@ -60,9 +60,11 @@ rem goto shared
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-cd-4-3.html -PARAM schema "fpml-cd.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 rem %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-cm-4-3.html -PARAM schema "fpml-cm.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%" -PARAM time "%TIME%"
 rem %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-repo-4-3.html -PARAM schema "fpml-repo.xsd" -PARAM area "Repo" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-bond-option-4-3.html -PARAM schema "fpml-bond-option.xsd" -PARAM area "Bond Options" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 
 :shared
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-shared-4-3.html -PARAM schema "fpml-shared.xsd" -PARAM area "Shared" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-option-shared-4-3.html -PARAM schema "fpml-option-shared.xsd" -PARAM area "Option Shared" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 :enum
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-enum-4-3.html -PARAM schema "fpml-enum.xsd" -PARAM area "Enumerations" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 
