@@ -28,7 +28,7 @@ rem goto end
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-eqs-4-3.$$$ -PARAM schema "fpml-eqs-4-3.xsd" -PARAM area "Equity Swap" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-cd-4-3.$$$ -PARAM schema "fpml-cd-4-3.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"
 rem %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-cm-4-3.$$$ -PARAM schema "fpml-cm-4-3.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%"
-%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-repo-4-3.$$$ -PARAM schema "fpml-repo-4-3.xsd" -PARAM area "Repo" -PARAM date "%DATE%"
+rem %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-repo-4-3.$$$ -PARAM schema "fpml-repo-4-3.xsd" -PARAM area "Repo" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-shared-4-3.$$$ -PARAM schema "fpml-shared-4-3.xsd" -PARAM area "Shared" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-enum-4-3.$$$ -PARAM schema "fpml-enum-4-3.xsd" -PARAM area "Enumerations" -PARAM date "%DATE%"
 rem new subschemas added in version 4.1
