@@ -34,6 +34,7 @@ call makepdf fpml-examples documentBaseFO fpml-4-3-examples
 :schemas
 rem make schema files pdf
 call makepdf ..\%TEMPDIR%\fpml-asset-4-3 schemaDocBookFO fpml-asset-4-3
+call makepdf ..\%TEMPDIR%\fpml-bond-option-4-3 schemaDocBookFO fpml-bond-option.xsd-4-3
 call makepdf ..\%TEMPDIR%\fpml-cashflow-matching-4-3 schemaDocBookFO fpml-cashflow-matching-4-3
 call makepdf ..\%TEMPDIR%\fpml-cd-4-3 schemaDocBookFO fpml-cd-4-3
 rem call makepdf ..\%TEMPDIR%\fpml-cm-4-3 schemaDocBookFO fpml-cm-4-3
@@ -47,6 +48,7 @@ call makepdf ..\%TEMPDIR%\fpml-main-4-3 schemaDocBookFO fpml-main-4-3
 call makepdf ..\%TEMPDIR%\fpml-mktenv-4-3 schemaDocBookFO fpml-mktenv-4-3
 call makepdf ..\%TEMPDIR%\fpml-msg-4-3 schemaDocBookFO fpml-msg-4-3
 call makepdf ..\%TEMPDIR%\fpml-posttrade-4-3 schemaDocBookFO fpml-posttrade-4-3
+call makepdf ..\%TEMPDIR%\fpml-option-shared-4-3 schemaDocBookFO fpml-option-shared-4-3
 rem call makepdf ..\%TEMPDIR%\fpml-repo-4-3 schemaDocBookFO fpml-repo-4-3
 call makepdf ..\%TEMPDIR%\fpml-reporting-4-3 schemaDocBookFO fpml-reporting-4-3
 call makepdf ..\%TEMPDIR%\fpml-return-swaps-4-3 schemaDocBookFO fpml-return-swaps-4-3
@@ -67,5 +69,9 @@ rem copy confirmations
 xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations pdf\confirmations
 rem copy confirmations
 xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations html\confirmations
+rem copy confirmations
+rem xcopy /q /s /y /i %SOURCEDIR%\commodity-derivatives\confirmations pdf\confirmations
+rem copy confirmations
+rem xcopy /q /s /y /i %SOURCEDIR%\commodity-derivatives\confirmations html\confirmations
 
 :end
