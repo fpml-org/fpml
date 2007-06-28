@@ -25,6 +25,7 @@ xcopy /i /q /y  src\main\images %TARGET%\main
 rem xcopy /i /q /y  src\architecture\images %TARGET%\architecture
 xcopy /i /q /y  src\messaging\images %TARGET%\messaging
 xcopy /i /q /y  src\repo\images %TARGET%\repo
+xcopy /i /q /y  src\bond-options\images %TARGET%\bond-options
 xcopy /i /q /y  src\valuation\images %TARGET%\valuation
 xcopy /i /q /y  src\images %TARGET%
 xcopy /i /q /y  src\images %HTMLDIR%\svg
