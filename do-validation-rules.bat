@@ -5,7 +5,7 @@ java -jar extern\saxon.jar -o html\validation-rules\rules-english-cd.html src\va
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-eqd.html src\validation\rules-english-eqd.xml src\validation\XSL\rule_grouped.xsl
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-fx.html src\validation\rules-english-fx.xml src\validation\XSL\rule_grouped.xsl
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-ird.html src\validation\rules-english-ird.xml src\validation\XSL\rule_grouped.xsl
-java -jar extern\saxon.jar -o html\validation-rules\rules-english-repo.html src\validation\rules-english-repo.xml src\validation\XSL\rule_grouped.xsl
+rem java -jar extern\saxon.jar -o html\validation-rules\rules-english-repo.html src\validation\rules-english-repo.xml src\validation\XSL\rule_grouped.xsl
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-bp.html src\validation\rules-english-bp.xml src\validation\XSL\rule_grouped.xsl
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-pr.html src\validation\rules-english-pr.xml src\validation\XSL\rule_grouped.xsl
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-shared.html src\validation\rules-english-shared.xml src\validation\XSL\rule_grouped.xsl
