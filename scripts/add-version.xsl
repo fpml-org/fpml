@@ -47,6 +47,7 @@
 			<xsl:copy-of select="./namespace::*[local-name()='dsig']"/>
 			<xsl:copy-of select="./namespace::*[local-name()='fpml']"/>
 			<xsl:copy-of select="./namespace::*[local-name()='ecore']"/>
+			<xsl:copy-of select="./namespace::*[local-name()='dec']"/>
 			<!--
 			<xsl:copy-of select="common:node-set($ns-node)/*/namespace::*"/>
 			<xsl:copy-of select="common:node-set($ns-node)/*/namespace::*[local-name()='fpml']"/>
