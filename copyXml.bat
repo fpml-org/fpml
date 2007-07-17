@@ -27,5 +27,6 @@ call add-schema-versions %VERSION%
 call tidy-schemas xml
 
 copy src\Readme.txt %TARGET%
+copy FpML.spp %TARGET%
 
 call deltildes.bat
