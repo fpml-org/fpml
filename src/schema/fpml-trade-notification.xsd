@@ -6,6 +6,7 @@
 	<xsd:annotation>
 		<xsd:appinfo>
 			<view:exclusive view="reporting"/>
+			<view:exclusive view="pretrade"/>
 		</xsd:appinfo>
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-msg.xsd"/>
@@ -23,6 +24,7 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+<!--
 	<xsd:complexType name="TradeCancelled">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">This message is DEPRECATED and should not be used in new implementations. See ContractCancelled. A notification to inform downstream systems when a system that acts as source of trade information detects that a trade has been cancelled. </xsd:documentation>
@@ -39,6 +41,7 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+-->
 	<xsd:complexType name="TradeCreated">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">This message is DEPRECATED and should not be used in new implementations. See ContractCreated. A notification to inform downstream systems when a system that acts as source of trade information detects that a new trade has been created.</xsd:documentation>
@@ -52,4 +55,71 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+<!-- added, BAL, for testing -->
+	<xsd:complexType name="TradeExecuted">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Notification that a trade has been executed.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="trade" type="Trade"/>
+					<xsd:element name="party" type="Party" minOccurs="2" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="TradeModified">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Notification that a trade execution has been modified. This is only used for correcting a notice of execution, not for post-trade events such as increases or amendments.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:choice minOccurs="0">
+						<xsd:element name="originalTrade" type="Trade" >
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Complete description of the trade prior to the modification.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="originalTradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Identifiers of the trade prior to the modification.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:element name="revisedTrade" type="Trade">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Complete description of the trade after the modification.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="party" type="Party" minOccurs="2" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Parties referenced by the trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="TradeCancelled">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Notification that a trade execution was raised erroneously and should be cancelled. </xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:choice>
+						<xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded"/>
+						<xsd:element name="trade" type="Trade"/>
+					</xsd:choice>
+					<xsd:element name="party" type="Party" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- Root Elements for messages -->
+	<xsd:element name="tradeExecuted" type="TradeExecuted"/>
+	<xsd:element name="tradeModified" type="TradeModified"/>
+	<xsd:element name="tradeCancelled" type="TradeCancelled"/>
 </xsd:schema>
