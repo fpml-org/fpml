@@ -23,8 +23,10 @@
 <xsl:template match="/">
 	<!-- <xsl:text>Validating schemes</xsl:text> -->
 	<xsl:apply-templates select="*" mode = "validate-schemes"/>
+<!--
 <xsl:text>
 </xsl:text>
+-->
 </xsl:template>
 	
 <xsl:template mode="validate-schemes" match="*">
@@ -58,6 +60,7 @@
 			<xsl:if test="not($scheme = 'currencyScheme')
 					and not($scheme = 'conversationIdScheme')
 					and not($scheme = 'tradeIdScheme')
+					and not($scheme = 'contractIdScheme')
 					and not($scheme = 'positionIdScheme')
 					and not($scheme = 'accountIdScheme')
 					and not($scheme = 'resourceIdScheme')
@@ -89,6 +92,9 @@
 					and not($scheme = 'paymentIdScheme')
 					and not($scheme = 'matchIdScheme')
 					and not($scheme = 'queryParameterIdScheme')
+					and not($scheme = 'rateSourcePageScheme')
+					and not($scheme = 'validationScheme')
+					and not($scheme = 'countryScheme')
 					" >
 					<xsl:value-of select="$filename"/>: ***<xsl:value-of select="$scheme"/>
 					<xsl:text> not found
@@ -102,7 +108,8 @@
 -->
 			</xsl:when>
 			<xsl:otherwise>
-				<xsl:value-of select="$filename"/>: ***Didn't find <xsl:value-of select="$val"/> in <xsl:value-of select="$scheme"/>
+				<xsl:value-of select="$filename"/>: ***Didn't find <xsl:value-of select="$val"/> in <xsl:value-of select="$scheme"/><xsl:text>
+</xsl:text>
 			</xsl:otherwise>
 			</xsl:choose>
 		</xsl:otherwise>

@@ -3,6 +3,7 @@ rem Author:  Brian Lynn, GEM LLC for ISDA
 rem March. 2003
 rem copyright ISDA, 2003-2007
 rem
+rem Usage:  check-schemes [dir] [logfile_prefix]
 
 echo Check-schemes %1, log to: %2
 del /q %2_tmp_*.txt

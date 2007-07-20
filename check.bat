@@ -18,6 +18,10 @@ if not exist tmp md tmp
 rem check each directory
 call check-dir xml
 
+call combine_errors confirmation
+call combine_errors reporting
+call combine_errors pretrade
+
 rem call check-dir equity-options 
 rem call check-dir equity-swaps 
 rem call check-dir interest-rate-derivatives 

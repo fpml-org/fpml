@@ -31,15 +31,16 @@
 			<xsl:element name="ns-element" namespace="{$ns}"/>
 		</xsl:variable>
 		-->
-		<xsl:element name="FpML" namespace="{$ns}">
+		<xsl:variable name="rootName">
+			<xsl:apply-templates mode="root.elem.name" select="."/>
+		</xsl:variable>
+		<xsl:element name="{$rootName}" namespace="{$ns}">
 			<!--
 			<xsl:copy-of select="common:node-set($ns-node)/*/namespace::*[local-name()='']"/>
 			-->
-			<xsl:attribute name="version"><xsl:value-of select="$version"/></xsl:attribute>
-			<!-- need to do xsi:schemaLocation -->
-			<xsl:apply-templates mode="message.type" select="."/>
+			<xsl:attribute name="fpmlVersion"><xsl:value-of select="$version"/></xsl:attribute>
 			<xsl:apply-templates mode="schema-loc" select="."/>
-			<xsl:if test="not(*:header) and $view != 'reporting'">
+			<xsl:if test="not($rootName='dataDocument') and not(*:header) and $view != 'reporting'">
 				<xsl:call-template name="msg.header"/>
 			</xsl:if>
 			<xsl:apply-templates mode="apply-view"/>
@@ -82,38 +83,86 @@
 		</xsl:choose>
         </xsl:template>
 
-	<xsl:template match="*:FpML" mode="message.type">
+	<xsl:template match="*:FpML" mode="root.elem.name">
 		<xsl:variable name="msg.type" select="@xsi:type"/>
+		<xsl:variable name="root.name">
+			<xsl:call-template name="gen.root.name">
+				<xsl:with-param name="message.type" select="$msg.type"/>
+			</xsl:call-template>
+		</xsl:variable>
 		<xsl:variable name="cen" select="boolean(*:creditEventNotice)"/>
-		<xsl:attribute name="xsi:type">
-			<xsl:choose>
-				<xsl:when test="($msg.type = 'CreditEventNotification' or $cen) and $view != 'reporting'">
-					<xsl:message terminate="yes">Skipped CEN in view=<xsl:value-of select="$view"/></xsl:message>
-				</xsl:when>
-				<xsl:when test="$view='confirmation' and not(contains($msg.type,'Confirm'))">
-					<xsl:value-of select="'RequestTradeConfirmation'"/>
-				</xsl:when>
-				<xsl:when test="$view='confirmation'">
-					<xsl:value-of select="$msg.type"/>
-				</xsl:when>
-				<xsl:when test="$view='pretrade'">
-					<xsl:value-of select="'RequestQuote'"/>
-				</xsl:when>
-				<xsl:when test="$view='reporting' and contains($msg.type, 'Confirm')">
-					<xsl:text>TradeCreated</xsl:text>
-				</xsl:when>
-				<xsl:otherwise>
-					<xsl:value-of select="$msg.type"/>
-				</xsl:otherwise>
-			</xsl:choose>
-		</xsl:attribute>
+		<xsl:choose>
+			<xsl:when test="($msg.type = 'CreditEventNotification' or $cen) and $view != 'reporting'">
+				<xsl:message terminate="yes">Skipped CEN in view=<xsl:value-of select="$view"/></xsl:message>
+			</xsl:when>
+			<xsl:when test="$msg.type='DataDocument' and count(*:trade) &gt; 1">
+				<xsl:if test="$view!='reporting'">
+					<xsl:message terminate="yes">Skipped portfolio in view=<xsl:value-of select="$view"/></xsl:message>
+				</xsl:if>
+				<xsl:text>dataDocument</xsl:text>
+			</xsl:when>
+			<xsl:when test="$view='confirmation' and not(contains($msg.type,'Confirm') or $msg.type='MessageRejected')">
+				<xsl:value-of select="'requestTradeConfirmation'"/>
+			</xsl:when>
+			<xsl:when test="$view!='confirmation' and $msg.type='CreditEventNotification'">
+				<xsl:message terminate="yes">Skipped CEN in view=<xsl:value-of select="$view"/></xsl:message>
+			</xsl:when>
+			<xsl:when test="$msg.type='MessageRejected'">
+				<xsl:value-of select="'messageRejected'"/>
+			</xsl:when>
+			<xsl:when test="$view='pretrade'">
+				<xsl:value-of select="'requestQuote'"/>
+			</xsl:when>
+			<xsl:when test="$msg.type='TradeCreated'">
+				<xsl:value-of select="'tradeExecuted'"/>
+			</xsl:when>
+			<xsl:when test="$view='confirmation'">
+				<xsl:value-of select="$root.name"/>
+			</xsl:when>
+			<xsl:when test="$view='reporting' and contains($msg.type, 'Contract')">
+				<xsl:value-of select="$root.name"/>
+			</xsl:when>
+			<xsl:when test="$view='reporting' and contains($msg.type, 'Increase')">
+				<xsl:text>tradeIncreaseRequest</xsl:text>
+			</xsl:when>
+			<xsl:when test="$view='reporting' and contains($msg.type, 'TerminationResponse')">
+				<xsl:text>tradeTerminationResponse</xsl:text>
+			</xsl:when>
+			<xsl:when test="$view='reporting' and contains($msg.type, 'Termination')">
+				<xsl:text>tradeTerminationRequest</xsl:text>
+			</xsl:when>
+			<xsl:when test="$view='reporting' and contains($msg.type, 'Novation')">
+				<xsl:text>novationConsentRequest</xsl:text>
+			</xsl:when>
+			<xsl:when test="$view='reporting' and contains($msg.type, 'Amendment')">
+				<xsl:text>tradeAmendmentRequest</xsl:text>
+			</xsl:when>
+			<xsl:when test="$view='reporting' and contains($msg.type, 'Amendment')">
+				<xsl:text>tradeAmendmentRequest</xsl:text>
+			</xsl:when>
+			<xsl:when test="$view='reporting' and contains($msg.type, 'Confirm')">
+				<xsl:text>tradeExecuted</xsl:text>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:value-of select="$root.name"/>
+			</xsl:otherwise>
+		</xsl:choose>
         </xsl:template>
+
+	<!-- generate the root element name by turning the initial character of the type name to lower case and retaining the rest -->
+	<xsl:template name="gen.root.name">
+		<xsl:param name="message.type"/>
+		<xsl:variable name="first" select="substring($message.type, 1, 1)"/>
+		<xsl:variable name="rest" select="substring($message.type, 2)"/>
+		<xsl:value-of select="concat(lower-case($first), $rest)"/>
+        </xsl:template>
+
 
 	<!-- support routines -->
 
 	<xsl:template match="node()" mode="apply-view">
 		<!--
-		<xsl:comment>apply-view</xsl:comment>
+		<xsl:message>apply-view on <xsl:value-of select="local-name(.)"/></xsl:message>
 		-->
 		<xsl:apply-templates mode="do-apply" select="."/>
         </xsl:template>
@@ -128,12 +177,15 @@
 
 	<xsl:template match="*" mode="do-apply">
 		<!--
-		<xsl:comment>Do apply, loc name=<xsl:value-of select="local-name(.)"/></xsl:comment>
+		<xsl:message>Do apply, loc name=<xsl:value-of select="local-name(.)"/></xsl:message>
 		-->
 		<xsl:element name="{local-name(.)}" namespace="{$ns}">
 			<xsl:copy-of select="@*"/>
-			<xsl:apply-templates mode="apply-view"/>
+			<xsl:apply-templates mode="apply-view" />
 		</xsl:element>
+		<!--
+		<xsl:message>End do apply, loc name=<xsl:value-of select="local-name(.)"/></xsl:message>
+		-->
         </xsl:template>
 
 	<xsl:template match="node()" mode="keep-in-view">
@@ -227,6 +279,15 @@
 
 	<!-- shared -->
 
+	<!-- migration-->
+	<xsl:template match="*:contractDate" mode="apply-view">
+		<xsl:element name="tradeDate" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:copy-of select="text()"/>
+		</xsl:element>
+        </xsl:template>
+
+
 	<!-- show termination date only in the first stream -->
 	<xsl:template match="*:terminationDate" mode="apply-view">
 		<xsl:variable name="swap" select="ancestor::*:swap"/>
@@ -235,7 +296,7 @@
 		<xsl:variable name="fid" select="generate-id($first)"/>
 		<xsl:variable name="myid" select="generate-id(../..)"/>
 		<!-- if in confo view or in the right stream, gen the term date -->
-		<xsl:if test="$view='confirmation' or $myid=$fid">
+		<xsl:if test="$view='confirmation' or $myid=$fid or @id">
 			<!--
 			<xsl:comment>do adj on termination </xsl:comment>
 			-->
@@ -253,7 +314,10 @@
 		<!--
 		<xsl:comment>relative date</xsl:comment>
 		-->
-		<xsl:apply-templates mode="apply-view" select="."/>
+		<xsl:element name="{local-name(.)}" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="apply-view" select="*"/>
+		</xsl:element>
         </xsl:template>
 
 	<xsl:template match="*:adjustableDate" mode="adj.date">
@@ -272,7 +336,7 @@
 			<xsl:choose>
 				<xsl:when test="$view='pretrade'">
 					<!-- strip out the adjustments -->
-					<xsl:apply-templates mode="apply-view" select="*:unadjustedDate"/>
+					<xsl:apply-templates mode="apply-view" select="*[not(local-name(.)='dateAdjustments')]"/>
 				</xsl:when>
 				<xsl:when test="$view='confirmation'">
 					<!-- strip out the adjusted date -->
@@ -301,16 +365,19 @@
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
-	<xsl:template match="*:amount" mode="apply-view">
+	<xsl:template match="*:amount[not(local-name(..)='netPrice')]" mode="apply-view">
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
-	<xsl:template match="*:party" mode="apply-view">
+	<xsl:template match="*:party|*:businessCenters|*:businessDayConvntion|*:dateRelativeTo" mode="apply-view">
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
-	<xsl:template match="*:effectiveDate" mode="apply-view">
+	<xsl:template match="*:effectiveDate[not(local-name(..)='termination' or local-name(..)='increase')]" mode="apply-view">
 		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+		<xsl:if test="$view = 'reporting' and @id">
+			<xsl:apply-templates mode="adj.date" select="." />
+		</xsl:if>
         </xsl:template>
 
 	<xsl:template match="*:documentation|*:calculationAgent|*:calculationAgentBusinessCenter" mode="apply-view">
@@ -325,7 +392,24 @@
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
-	<xsl:template match="*:latestExerciseTime|*:latestExerciseTimeType" mode="apply-view">
+	<xsl:template match="*:relativeDate" mode="apply-view">
+		<xsl:apply-templates mode="adj.date" select="."/>
+        </xsl:template>
+
+	<!-- equities -->
+	<xsl:template match="*:accruedInterest|*:priceExpression|*:openUnits[not(local-name(..)='constituentWeight')]|*:dividendPayout|*:prePayment|*:settlementDate|*:earlyTermination" mode="apply-view">
+		<!--
+		<xsl:message>Equities: <xsl:value-of select="local-name(.)"/></xsl:message>
+		-->
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
+	<xsl:template match="*:interestLegCalculationPeriodDates|*:interestAmount|*:spreadSchedule|*:dividendConditions|*:commission|*:valuationPriceInterim|*:valuationPriceFinal|*:valuationRules|*:additionalPayment|*:stubCalculationPeriod" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
+
+	<xsl:template match="*:latestExerciseTime|*:latestExerciseTimeType|*:principalExchangeFeatures|*:notionalAdjustments|*:underlyerSpread" mode="apply-view">
 		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
         </xsl:template>
 
@@ -334,7 +418,7 @@
         </xsl:template>
 
 	<xsl:template match="*:equityValuation" mode="apply-view">
-		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
 	<xsl:template match="*:settlementPriceSource|*:settlementType|*:settlementMethodElectionDate|*:settlementMethodElectingPartyReference" mode="apply-view">
@@ -349,13 +433,13 @@
 		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
         </xsl:template>
 
-	<xsl:template match="*:numberOfOptions|*:optionEntitlement" mode="apply-view">
+	<xsl:template match="*:numberOfOptions|*:optionEntitlement|*:couponPayment|*:dividendPayment" mode="apply-view">
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
 	<!-- CD definitions -->
 
-	<xsl:template match="*:feeLeg|*:protectionTerms" mode="apply-view">
+	<xsl:template match="*:feeLeg|*:protectionTerms|*:protectionTermsReference|*:settlementTermsReference" mode="apply-view">
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
@@ -368,7 +452,7 @@
         </xsl:template>
 
 	<!-- IRD definitions -->
-	<xsl:template match="*:paymentDates|*:resetDates|*:dayCountFraction" mode="apply-view">
+	<xsl:template match="*:paymentDates|*:resetDates" mode="apply-view">
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
@@ -404,13 +488,16 @@
         </xsl:template>
 
 	<xsl:template match="*:calculationPeriod" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
 
+	<xsl:template match="*:varyingNotionalFixingDates|*:varyingNotionalInterimExchangeDates" mode="apply-view">
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
 
 	<!-- swaptions -->
-	<xsl:template match="*:earliestExerciseTime|*:expirationTime|*:exerciseProcedure|*:cashSettlementValuationTime|*:cashSettlementPaymentDate|*:parYieldCurveUnadjustedMethod" mode="apply-view">
+	<xsl:template match="*:earliestExerciseTime|*:expirationTime|*:exerciseProcedure|*:cashSettlementValuationTime|*:parYieldCurveUnadjustedMethod" mode="apply-view">
 		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
         </xsl:template>
 
@@ -418,13 +505,40 @@
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
-	<xsl:template match="*:cashSettlement|*:premium" mode="apply-view">
+	<xsl:template match="*:cashSettlementPaymentDate[not(*:adjustableDates/*:unadjustedDate)]|*:cashSettlement|*:premium" mode="apply-view">
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
 	<xsl:template match="*:relevantUnderlyingDate|*:exerciseNotice|*:followUpConfirmation" mode="apply-view">
 		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
         </xsl:template>
+
+
+	<!-- commodities -->
+
+	<xsl:template match="*:fixedLeg|*:notional|*:fixedPrice|*:paymentFrequency" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
+
+	<!-- matching *:return causes an Xpath syntax error, so we hack it -->
+	<xsl:template match="*[local-name(.)='return']" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
+	<xsl:template match="*:marketDisruption|*:rounding" mode="apply-view">
+		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+        </xsl:template>
+
+	<!-- FX, term deposits -->
+	<xsl:template match="*:initialReceiverReference" mode="apply-view">
+		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+        </xsl:template>
+
+	<xsl:template match="*:initialPayerReference|*:fixedRate|*:payment[not(local-name(..)='bulletPayment')]" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
 
 	<!-- cash flow matching -->
 

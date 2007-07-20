@@ -3,7 +3,7 @@ rem Author:  Brian Lynn, GEM, for ISDA
 rem Jan 2006
 rem copyright ISDA, 2006
 rem
-rem Generate a version of the schema files with no version in the file name.
+rem Generate examples for a specific view
 rem
 rem Usage:
 rem 	generate-examples [assetclass-dir] [version] [view] [prefix]
