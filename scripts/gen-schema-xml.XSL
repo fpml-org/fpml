@@ -24,7 +24,7 @@
 		<!-- added BAL -->
 		<xsl:variable name="verfile" select="document('../src/fpml-version.xml')/wrapper"/>
 		<chapter>
-			<title><xsl:value-of select="concat('FpML - ',$area)"/> Component Definitions</title>
+			<title><xsl:value-of select="concat('FpML - ',$pretty.area)"/> Component Definitions</title>
 			<xsl:copy-of select="$verfile/*"/>
 			<!-- added BAL - version file -->
 			<xsl:call-template name="doBody"/>

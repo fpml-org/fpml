@@ -23,6 +23,7 @@
 	<xsl:param name="builddate" select="$date"/>
 	<xsl:param name="buildtime" select="$time"/>
 	<xsl:param name="lang" select="'en'"/>
+	<xsl:param name="view" select="'Master'"/>
 
 	<!-- Configuration parameters -->
 	<xsl:variable name="imagePath" select="concat('svg/',substring-before ($schema,'.xsd'),'-4-3_xsd/')"/>
@@ -43,6 +44,10 @@
 
 	<xsl:variable name="pretty.area">
 		<xsl:call-template name="get.area"/>
+		<xsl:text> </xsl:text>
+		<xsl:call-template name="Init.Upper">
+			<xsl:with-param name="str" select="$view"/>
+		</xsl:call-template>
 	</xsl:variable>
 	<xsl:variable name="area.map">
 		<area in="cm" pretty="Commodities" />
@@ -54,9 +59,19 @@
 				<xsl:value-of select="$pretty/@pretty"/>
 			</xsl:when>
 			<xsl:otherwise>
-				<xsl:value-of select="$area"/>
+				<xsl:call-template name="Init.Upper">
+					<xsl:with-param name="str" select="$area"/>
+				</xsl:call-template>
 			</xsl:otherwise>
 		</xsl:choose>
+	</xsl:template>
+	<!-- initial upper case of string -->
+	<xsl:template name="Init.Upper">
+		<xsl:param name="str" />
+		<xsl:variable name="first" select="substring($str, 1,1)"/>
+		<xsl:variable name="rest" select="substring($str, 2)"/>
+		<xsl:value-of select="translate($first,'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"/>
+		<xsl:value-of select="$rest"/>
 	</xsl:template>
 
 	<!-- body structure -->
