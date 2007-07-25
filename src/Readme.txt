@@ -18,7 +18,6 @@ fpml-XXX-4-3.xsd : schema files, as follows:
     * fpml-eq-shared-4-3.xsd - Definitions shared by types with Equity Underlyers.
     * fpml-bond-option-4-3.xsd - Bond and Convertible Bond Options Product Definitions.
     * fpml-option-shared-4-3.xsd - Shared option definitions used for defining the common features of options.
-    * fpml-valuation-base-4-3.xsd – Definitions used throughout the pricing and risk schema, such as quotations characteristics, measure types, etc.
     * fpml-valuation-4-3.xsd – Valuation result sets and related definitions.
     * fpml-reporting-4-3.xsd – Messages used for requesting and providing valuation reporting results.
     * fpml-mktenv-4-3.xsd – Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
