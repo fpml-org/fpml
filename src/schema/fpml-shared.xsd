@@ -143,6 +143,22 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="AdjustableOrRelativeAndAdjustedDate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An adjustable or relative date with the option to provide the adjusted date.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AdjustableOrRelativeDate">
+				<xsd:sequence>
+					<xsd:element name="adjustedDate" type="IdentifiedDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The adjusted date. This date should already be adjusted for any applicable business day convention. This component is not intended for use in trade confirmation but my be specified to allow the fee structure to also serve as a cashflow type component (all dates the the Cashflows type are adjusted payment dates).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="AdjustableOrRelativeDate">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type giving the choice between defining a date as an explicit date together with applicable adjustments or as relative to some other (anchor) date.</xsd:documentation>
@@ -1059,6 +1075,16 @@
 					<xsd:documentation xml:lang="en">A flag to indicate whether follow-up confirmation of exercise (written or electronic) is required following telephonic notice by the buyer to the seller or seller's agent.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="limitedRightToConfirm" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Has the meaning defined as part of the 1997 ISDA Government Bond Option Definitions, section 4.5 Limited Right to Confirm Exercise. If present, (i) the Seller may request the Buyer to confirm its intent if not done on or before the expiration time on the Expiration date (ii) specific rules will apply in relation to the settlement mode.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="splitTicket" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Typically applicable to the physical settlement of bond and convertible bond options. If present, means that the Party required to deliver the bonds will divide those to be delivered as notifying party desires to facilitate delivery obligations.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="FloatingRate">
@@ -1592,15 +1618,22 @@
 	</xsd:complexType>
 	<xsd:complexType name="MultipleExercise">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type definint multiple exercise. As defining in the 200 ISDA Definitions, Section 12.4. Multiple Exercise, the buyer of the option has the right to exercise all or less than all the unexercised notional amount of the underlying swap on one or more days in the exercise period, but on any such day may not exercise less than the minimum notional amount or more than the maximum notional amount, and if an integral multiple amount is specified, the notional exercised must be equal to or, be an integral multiple of, the integral multiple amount.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining multiple exercises. As defining in the 2000 ISDA Definitions, Section 12.4. Multiple Exercise, the buyer of the option has the right to exercise all or less than all the unexercised notional amount of the underlying swap on one or more days in the exercise period, but on any such day may not exercise less than the minimum notional amount or more than the maximum notional amount, and if an integral multiple amount is specified, the notional exercised must be equal to or, be an integral multiple of, the integral multiple amount.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:group ref="PartialExercise.model"/>
-			<xsd:element name="maximumNotionalAmount" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The maximum notional amount that can be exercised on a given exercise date.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
+			<xsd:choice minOccurs="0">
+				<xsd:element name="maximumNotionalAmount" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The maximum notional amount that can be exercised on a given exercise date.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="maximumNumberOfOptions" type="xsd:nonNegativeInteger">
+					<xsd:annotation>
+						<xsd:documentation>The maximum number of options that can be exercised on a given exercise date. If the number is not specified, it means that the maximum number of options corresponds to the remaining unexercised options.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="NotionalAmountReference">
@@ -2288,6 +2321,20 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="SimplePayment">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A complex type to specified payments in a simpler fashion than the Payment type. This construct should be used from the version 4.3 onwards.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="PayerReceiver.model"/>
+			<xsd:element name="paymentAmount" type="Money"/>
+			<xsd:element name="paymentDate" type="AdjustableOrRelativeAndAdjustedDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The payment date. This date is subject to adjustment in accordance with any applicable business day convention.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="SplitSettlement">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type that supports the division of a gross settlement amount into a number of split settlements, each requiring its own settlement instruction.</xsd:documentation>
@@ -2527,9 +2574,9 @@
 	</xsd:group>
 	<xsd:group name="PartialExercise.model">
 		<xsd:sequence>
-			<xsd:element name="notionalReference" type="ScheduleReference" maxOccurs="unbounded">
+			<xsd:element name="notionalReference" type="ScheduleReference" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A pointer style reference to the associated notional schedule defined elsewhere in the document.</xsd:documentation>
+					<xsd:documentation xml:lang="en">A pointer style reference to the associated notional schedule defined elsewhere in the document.  This element has been made optional as part of its integration in the OptionBaseExtended, because not required for the options on securities.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="integralMultipleAmount" type="xsd:decimal" minOccurs="0">
@@ -2537,11 +2584,18 @@
 					<xsd:documentation xml:lang="en">A notional amount which restricts the amount of notional that can be exercised when partial exercise or multiple exercise is applicable. The integral multiple amount defines a lower limit of notional that can be exercised and also defines a unit multiple of notional that can be exercised, i.e. only integer multiples of this amount can be exercised.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="minimumNotionalAmount" type="xsd:decimal">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The minimum notional amount that can be exercised on a given exercise date. See multipleExercise.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
+			<xsd:choice>
+				<xsd:element name="minimumNotionalAmount" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The minimum notional amount that can be exercised on a given exercise date. See multipleExercise.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="minimumNumberOfOptions" type="xsd:nonNegativeInteger">
+					<xsd:annotation>
+						<xsd:documentation>The minimum number of options that can be exercised on a given exercise date.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="PayerReceiver.model">
@@ -2560,6 +2614,47 @@
 					<xsd:appinfo>
 						<view:override view="confirmation" minOccurs="1"/>
 					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="PaymentDiscounting.model">
+		<xsd:annotation>
+			<xsd:documentation>A model group for representing the discounting elements that can be associated with a payment.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="discountFactor" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The value representing the discount factor used to calculate the present value of the cash flow.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="presentValueAmount" type="Money" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount representing the present value of the forecast payment.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="Premium.model">
+		<xsd:annotation>
+			<xsd:documentation>A model group for representing the option premium when expressed in a way other than an amount.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="premiumType" type="PremiumTypeEnum" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Forward start Premium type</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="pricePerOption" type="Money" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of premium to be paid expressed as a function of the number of options.</xsd:documentation>
+					<xsd:documentation xml:lang="de">Zahlbare Prämie in Abhängigkeit von der Anzahl der Optionen.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="percentageOfNotional" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of premium to be paid expressed as a percentage of the notional value of the transaction. A percentage of 5% would be expressed as 0.05.</xsd:documentation>
+					<xsd:documentation xml:lang="de">Zahlbare Prämie, ausgedrückt als Prozentsatz des Nennwerts der Transaktion. (Ein Prozentsatz von 5 % wird als 0,05 dargestellt.)</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -2631,6 +2726,20 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:group name="SettlementAmountOrCurrency.model">
+		<xsd:choice>
+			<xsd:element name="settlementAmount" type="Money">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Settlement Amount</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementCurrency" type="Currency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Settlement Currency for use where the Settlement Amount cannot be known in advance</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:group>
 	<xsd:group name="VersionHistory.model">
 		<xsd:sequence>
 			<xsd:element name="version" type="xsd:nonNegativeInteger">

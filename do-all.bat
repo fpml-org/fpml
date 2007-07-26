@@ -30,13 +30,14 @@ echo  --------------------------------------------------------------------
 call do-left-menu-multiple-files.bat
 rem Generate Schema Reference Documentation
 echo  --------------------------------------------------------------------
-call do-schema-html.bat
+call generate-all-schema-doc ALL
+rem call do-schema-html.bat
 rem Generate docbook format schema reference 
 echo  .
 echo  --------------------------------------------------------------------
-call do-schema-xml.bat
+rem call do-schema-xml.bat
 rem Generate PDF for all sections
-call do-all-pdf.bat
+rem call do-all-pdf.bat
 echo  --------------------------------------------------------------------
 rem Generate individual files for coding Schemes
 call do-scheme-files.bat

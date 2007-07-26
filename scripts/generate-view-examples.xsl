@@ -447,6 +447,10 @@
 		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
         </xsl:template>
 
+	<xsl:template match="*:strikeReference|*:notionalReference" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
+        </xsl:template>
+
 	<xsl:template match="*:physicalSettlementPeriod|*:deliverableObligations|*:escrow" mode="apply-view">
 		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
         </xsl:template>

@@ -15,8 +15,14 @@ rem
 call env
 
 set VIEW=%2
-if "%VIEW%" == "" set VIEW=master
+if not "%VIEW%" == "" goto process
+call generate-all-schema-doc %1 master
+call generate-all-schema-doc %1 pretrade
+call generate-all-schema-doc %1 reporting
+call generate-all-schema-doc %1 confirmation
+goto end
 
+:process
 set DOCTYPE=%1
 if "%DOCTYPE%" == "" set DOCTYPE=ALL
 
@@ -65,3 +71,4 @@ echo Generating %DOCTYPE% documentation
 
 FOR %%I IN (%SOURCE_DIR%\fpml-*.xsd) DO call generate-schema-doc %%~nI %DOCTYPE% %SOURCE_DIR% %VIEW%
 
+:end
