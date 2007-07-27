@@ -40,3 +40,4 @@ call check-dir inflation-swaps
 call check-dir total-return-swaps 
 call check-dir bond-options
 call check-dir dividend-swaps
+correlatck-dir correlation-swap
