@@ -31,3 +31,4 @@ call update-example-versions variance-swaps %VERSION%
 call update-example-versions valuation %VERSION%
 call update-example-versions bond-options %VERSION%
 call update-example-versions dividend-swaps %VERSION%
+call update-example-versions correlation-swaps %VERSION%
