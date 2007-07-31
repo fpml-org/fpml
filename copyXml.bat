@@ -28,5 +28,6 @@ call tidy-examples xml
 rem call update-all-example-versions
 
 copy src\Readme.txt %TARGET%
+copy FpML.spp %TARGET%
 
 call deltildes.bat
