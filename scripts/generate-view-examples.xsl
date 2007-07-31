@@ -114,7 +114,7 @@
 				<xsl:value-of select="'requestQuote'"/>
 			</xsl:when>
 			<xsl:when test="$msg.type='TradeCreated'">
-				<xsl:value-of select="'tradeExecuted'"/>
+				<xsl:value-of select="'tradeExecutionNotification'"/>
 			</xsl:when>
 			<xsl:when test="$view='confirmation'">
 				<xsl:value-of select="$root.name"/>
@@ -140,8 +140,11 @@
 			<xsl:when test="$view='reporting' and contains($msg.type, 'Amendment')">
 				<xsl:text>tradeAmendmentRequest</xsl:text>
 			</xsl:when>
+			<xsl:when test="$view='reporting' and contains($msg.type, 'TradeCancelled')">
+				<xsl:text>tradeExecutionNotificationRetracted</xsl:text>
+			</xsl:when>
 			<xsl:when test="$view='reporting' and contains($msg.type, 'Confirm')">
-				<xsl:text>tradeExecuted</xsl:text>
+				<xsl:text>tradeExecutionNotification</xsl:text>
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:value-of select="$root.name"/>
@@ -439,12 +442,16 @@
 
 	<!-- CD definitions -->
 
-	<xsl:template match="*:feeLeg|*:protectionTerms|*:protectionTermsReference|*:settlementTermsReference" mode="apply-view">
+	<xsl:template match="*:feeLeg|*:protectionTerms|*:protectionTermsReference|*:settlementTermsReference|*:feature" mode="apply-view">
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
 	<xsl:template match="*:creditEventNotice" mode="apply-view">
 		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
+        </xsl:template>
+
+	<xsl:template match="*:strike" mode="apply-view">
+		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
 	<xsl:template match="*:strikeReference|*:notionalReference" mode="apply-view">

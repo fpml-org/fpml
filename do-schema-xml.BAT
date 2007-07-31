@@ -28,7 +28,9 @@ rem goto end
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-eqs-4-3.$$$ -PARAM schema "fpml-eqs-4-3.xsd" -PARAM area "Equity Swap" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-cd-4-3.$$$ -PARAM schema "fpml-cd-4-3.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-cm-4-3.$$$ -PARAM schema "fpml-cm-4-3.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%"
-%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-repo-4-3.$$$ -PARAM schema "fpml-repo-4-3.xsd" -PARAM area "Repo" -PARAM date "%DATE%"
+rem %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-repo-4-3.$$$ -PARAM schema "fpml-repo-4-3.xsd" -PARAM area "Repo" -PARAM date "%DATE%"
+%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-bond-option-4-3.$$$ -PARAM schema "fpml-bond-option-4-3.xsd" -PARAM area "Bond Options" -PARAM date "%DATE%"
+%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-option-shared-4-3.$$$ -PARAM schema "fpml-option-shared-4-3.xsd" -PARAM area "Option Shared" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-shared-4-3.$$$ -PARAM schema "fpml-shared-4-3.xsd" -PARAM area "Shared" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-enum-4-3.$$$ -PARAM schema "fpml-enum-4-3.xsd" -PARAM area "Enumerations" -PARAM date "%DATE%"
 rem new subschemas added in version 4.1
@@ -67,6 +69,8 @@ rename fpml-ird-4-3.$$$  fpml-ird-4-3.xml
 rename fpml-fx-4-3.$$$  fpml-fx-4-3.xml
 rename fpml-eqd-4-3.$$$  fpml-eqd-4-3.xml
 rename fpml-eqs-4-3.$$$  fpml-eqs-4-3.xml
+rename fpml-bond-option-4-3.$$$  fpml-bond-option-4-3.xml
+rename fpml-option-shared-4-3.$$$  fpml-option-shared-4-3.xml
 rename fpml-cd-4-3.$$$  fpml-cd-4-3.xml
 rename fpml-cm-4-3.$$$  fpml-cm-4-3.xml
 rename fpml-shared-4-3.$$$  fpml-shared-4-3.xml
@@ -102,6 +106,8 @@ rem ..\tidy -wrap 4096 -quiet -xml < fpml-cd-4-3.$$$ > fpml-cd-4-3.xml
 rem ..\tidy -wrap 4096 -quiet -xml < fpml-cm-4-3.$$$ > fpml-cm-4-3.xml
 rem ..\tidy -wrap 4096 -quiet -xml < fpml-repo-4-3.$$$ > fpml-repo-4-3.xml
 rem ..\tidy -wrap 4096 -quiet -xml < fpml-shared-4-3.$$$ > fpml-shared-4-3.xml
+rem ..\tidy -wrap 4096 -quiet -xml < fpml-bond-option-4-3.$$$ > fpml-bond-option-4-3.xml
+rem ..\tidy -wrap 4096 -quiet -xml < fpml-option-shared-4-3.$$$ > fpml-option-shared-4-3.xml
 
 
 erase *.$$$

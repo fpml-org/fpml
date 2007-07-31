@@ -179,3 +179,37 @@ IF NOT EXIST html\images\eqs\figure29_interestCalculation.jpg ECHO Missing file 
 IF NOT EXIST html\images\eqs\figure30_PrincipalExchangeFeatures.jpg ECHO Missing file html\images\eqs\figure30_PrincipalExchangeFeatures.jpg
 IF NOT EXIST html\images\eqs\figure31_additionalPayment.jpg ECHO Missing file html\images\eqs\figure31_additionalPayment.jpg
 IF NOT EXIST html\images\eqs\figure32_EquitySwapEarlyTermination.jpg ECHO Missing file html\images\eqs\figure32_EquitySwapEarlyTermination.jpg
+IF NOT EXIST html\images\bond-options\bondOption.jpg ECHO Missing file html\images\bond-options\bondOption.jpg
+IF NOT EXIST html\images\bond-options\convertibleBond.jpg ECHO Missing file html\images\bond-options\convertibleBond.jpg
+IF NOT EXIST html\images\bond-options\ExerciseProcedure.jpg ECHO Missing file html\images\bond-options\ExerciseProcedure.jpg
+IF NOT EXIST html\images\bond-options\MakeWholeAmount.jpg ECHO Missing file html\images\bond-options\MakeWholeAmount.jpg
+IF NOT EXIST html\images\bond-options\MultipleExercise.jpg ECHO Missing file html\images\bond-options\MultipleExercise.jpg
+IF NOT EXIST html\images\bond-options\OptionBase.jpg ECHO Missing file html\images\bond-options\OptionBase.jpg
+IF NOT EXIST html\images\bond-options\OptionBaseExtended2.jpg ECHO Missing file html\images\bond-options\OptionBaseExtended2.jpg
+IF NOT EXIST html\images\bond-options\OptionBaseExtended.jpg ECHO Missing file html\images\bond-options\OptionBaseExtended.jpg
+IF NOT EXIST html\images\bond-options\premium.jpg ECHO Missing file html\images\bond-options\premium.jpg
+IF NOT EXIST html\images\bond-options\strike.jpg ECHO Missing file html\images\bond-options\strike.jpg
+IF NOT EXIST html\images\bond-options\SwapCurveReference.jpg ECHO Missing file html\images\bond-options\SwapCurveReference.jpg
+rem IF NOT EXIST html\images\repo\spotLeg.jpg ECHO Missing file html\images\repo\spotLeg.jpg
+rem IF NOT EXIST html\images\repo\Repo.jpg ECHO Missing file html\images\repo\Repo.jpg
+rem IF NOT EXIST html\images\repo\rateObservation.jpg ECHO Missing file html\images\repo\rateObservation.jpg
+rem IF NOT EXIST html\images\repo\rateChange.jpg ECHO Missing file html\images\repo\rateChange.jpg
+rem IF NOT EXIST html\images\repo\principalExchanges.jpg ECHO Missing file html\images\repo\principalExchanges.jpg
+rem IF NOT EXIST html\images\repo\noticePeriod.jpg ECHO Missing file html\images\repo\noticePeriod.jpg
+rem IF NOT EXIST html\images\repo\midLifeEvent.jpg ECHO Missing file html\images\repo\midLifeEvent.jpg
+rem IF NOT EXIST html\images\repo\markToMarketEvent.jpg ECHO Missing file html\images\repo\markToMarketEvent.jpg
+rem IF NOT EXIST html\images\repo\margin.jpg ECHO Missing file html\images\repo\margin.jpg
+rem IF NOT EXIST html\images\repo\interestPayout.jpg ECHO Missing file html\images\repo\interestPayout.jpg
+rem IF NOT EXIST html\images\repo\forwardLeg.jpg ECHO Missing file html\images\repo\forwardLeg.jpg
+rem IF NOT EXIST html\images\repo\floatingRateCalculation.jpg ECHO Missing file html\images\repo\floatingRateCalculation.jpg
+rem IF NOT EXIST html\images\repo\fixedRateSchedule.jpg ECHO Missing file html\images\repo\fixedRateSchedule.jpg
+rem IF NOT EXIST html\images\repo\equity.jpg ECHO Missing file html\images\repo\equity.jpg
+rem IF NOT EXIST html\images\repo\duration.jpg ECHO Missing file html\images\repo\duration.jpg
+rem IF NOT EXIST html\images\repo\dayCountFraction.jpg ECHO Missing file html\images\repo\dayCountFraction.jpg
+rem IF NOT EXIST html\images\repo\couponEvent.jpg ECHO Missing file html\images\repo\couponEvent.jpg
+rem IF NOT EXIST html\images\repo\convertibleBond.jpg ECHO Missing file html\images\repo\convertibleBond.jpg
+rem IF NOT EXIST html\images\repo\collateralSubstitution.jpg ECHO Missing file html\images\repo\collateralSubstitution.jpg
+rem IF NOT EXIST html\images\repo\collateralInTrade.jpg ECHO Missing file html\images\repo\collateralInTrade.jpg
+rem IF NOT EXIST html\images\repo\cashRepricing.jpg ECHO Missing file html\images\repo\cashRepricing.jpg
+rem IF NOT EXIST html\images\repo\BondEquityModel.jpg ECHO Missing file html\images\repo\BondEquityModel.jpg
+rem IF NOT EXIST html\images\repo\bond.jpg ECHO Missing file html\images\repo\bond.jpg

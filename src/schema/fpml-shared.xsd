@@ -2,7 +2,7 @@
 == Copyright (c) 2002-2007. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/documents/license.html
---><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 1051 $" xmlns:view="http://www.fpml.org/views" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
+--><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 1051 $" xmlns:view="http://www.fpml.org/views" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" xmlns:dec="http://www.fpml.org/declaration">
 	<xsd:include schemaLocation="fpml-enum.xsd"/>
 	<xsd:simpleType name="HourMinuteTime">
 		<xsd:annotation>
@@ -519,7 +519,7 @@
 		<xsd:choice>
 			<xsd:element name="calculationAgentPartyReference" type="PartyReference" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A pointer style reference to a party identifier defined elsewhere in the document. The party referenced is the ISDA Calculation Agent for the trade. If more than one party is referenced then the parties are assumed to be co-calculation agents, i.e. they have joint reponsibility.</xsd:documentation>
+					<xsd:documentation xml:lang="en">A pointer style reference to a party identifier defined elsewhere in the document. The party referenced is the ISDA Calculation Agent for the trade. If more than one party is referenced then the parties are assumed to be co-calculation agents, i.e. they have joint responsibility.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="calculationAgentParty" type="CalculationAgentPartyEnum">
@@ -631,7 +631,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="CorrespondentInformation">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that describes the information to identify a correpondent correspondent bank that will make delivery of the funds on the paying bank's behalf in the country where the payment is to be made.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type that describes the information to identify a correspondent bank that will make delivery of the funds on the paying bank's behalf in the country where the payment is to be made.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:group ref="RoutingIdentification.model"/>
@@ -756,6 +756,18 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="DirectionalLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract base class for all leg types where a payer makes a stream of payments of greater than zero value to a receiver.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Leg">
+				<xsd:sequence>
+					<xsd:group ref="PayerReceiver.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="DividendConditions">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the conditions governing the payment of dividends to the receiver of the equity return. With the exception of the dividend payout ratio, which is defined for each of the underlying components.</xsd:documentation>
@@ -869,7 +881,7 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:choice>
-				<xsd:element name="contractualSupplement" type="ContractualSupplement" minOccurs="0" maxOccurs="unbounded">
+				<xsd:element name="contractualSupplement" type="ContractualSupplement" minOccurs="0" maxOccurs="unbounded" dec:deprecated="true" dec:deprecatedReason="The contractualTermsSupplement includes the publication date, which was not present in the contractualSupplement">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">DEPRECATED - This element will be removed in the next major version of FpML. The element contractualTermsSupplement should be used instead. Definition: A contractual supplement (such as those published by ISDA) that will apply to the trade.</xsd:documentation>
 					</xsd:annotation>
@@ -1221,7 +1233,7 @@
 			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="name" type="xsd:normalizedString"/>
-		<xsd:attribute name="href" type="xsd:IDREF">
+		<xsd:attribute name="href" type="xsd:IDREF"  dec:deprecated="true" dec:deprecatedReason="There was no definition on where this attribute should point at and no clear usage.">
 			<xsd:annotation>
 				<xsd:documentation xml:lang="en">Pointer to a numeric value defined elsewhere in the document that is used by the formula component.</xsd:documentation>
 			</xsd:annotation>
@@ -1569,7 +1581,7 @@
 	<xsd:complexType name="MasterConfirmationType">
 		<xsd:simpleContent>
 			<xsd:extension base="xsd:normalizedString">
-				<xsd:attribute name="masterConfirmationTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/master-confirmation-type-5-1"/>
+				<xsd:attribute name="masterConfirmationTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/master-confirmation-type-5-3"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1592,6 +1604,16 @@
 		<xsd:simpleContent>
 			<xsd:extension base="xsd:normalizedString">
 				<xsd:attribute name="matrixTermScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/credit-matrix-transaction-type-2-2"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="MimeType">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The type that indicates the type of media used to store the content. MimeType is used to determine the software product(s) that can read the content. MIME types are described in RFC 2046.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:normalizedString">
+				<xsd:attribute name="mimeTypeScheme" type="xsd:anyURI"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1806,13 +1828,6 @@
 					<xsd:documentation xml:lang="en">The name of the structure, e.g "USDLIBOR-3M EOD Curve".</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<!--
-				<xsd:element name="pricingStuctureType" type="PricingInputType" >
-				<xsd:annotation>
-				<xsd:documentation xml:lang="en">The type of the structure, e.g. yield curve, volatility matrix.</xsd:documentation>
-				</xsd:annotation>
-				</xsd:element>
-			-->
 			<xsd:element name="currency" type="Currency" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The currency that the structure is expressed in (this is relevant mostly for the Interes Rates asset class).</xsd:documentation>
@@ -1881,7 +1896,7 @@
 	<xsd:complexType name="ProductType">
 		<xsd:simpleContent>
 			<xsd:extension base="xsd:normalizedString">
-				<xsd:attribute name="productTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/product-type-simple-1-0"/>
+				<xsd:attribute name="productTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/product-type-simple-1-2"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -2507,6 +2522,14 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:simpleType name="UnrestrictedPercentage">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a percentage specified as decimal from 0 to unbounded. A percentage of 5% would be represented as 0.05.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:decimal">
+			<xsd:minInclusive value="0"/>
+		</xsd:restriction>
+	</xsd:simpleType>
 	<xsd:element name="americanExercise" type="AmericanExercise" substitutionGroup="exercise">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The parameters for defining the exercise period for an American style option together with any rules governing the notional amount of the underlying which can be exercised on any given exercise date and any associated exercise fees.</xsd:documentation>
