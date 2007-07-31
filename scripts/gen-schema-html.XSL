@@ -101,7 +101,7 @@
 		<h3>Latest Version:</h3>
 		<p>
 			<blockquote>
-				<a href="{$verfile/version/latestVersion/@url}">
+				<a href="{$verfile/version/latestVersion/@url}" target="_blank" title="Link opens in new window.">
 					<xsl:value-of select="$verfile/version/latestVersion/@uri"/>
 				</a>
 			</blockquote>
@@ -109,7 +109,7 @@
 		<h3>Previous Version:</h3>
 		<p>
 			<blockquote>
-				<a href="{$verfile/version/previousVersion/@url}">
+				<a href="{$verfile/version/previousVersion/@url}" target="_blank" title="Link opens in new window.">
 					<xsl:value-of select="$verfile/version/previousVersion/@uri"/>
 				</a>
 			</blockquote>
@@ -125,7 +125,7 @@
 		<p> Document built: <xsl:value-of select="concat($builddate, ' ', $buildtime)"/>
 		</p>
 		<!-- Copyright -->
-		<p><br/> Copyright (c) 1999 - 2006 by INTERNATIONAL SWAPS AND DERIVATIVES ASSOCIATION, INC.<br/> Financial Products Markup Language is subject to the FpML public license<br/> A copy of this license is available at <a href="http://www.fpml.org/documents/license.html">http://www.fpml.org/documents/license.html</a>
+		<p><br/> Copyright (c) 1999 - 2006 by INTERNATIONAL SWAPS AND DERIVATIVES ASSOCIATION, INC.<br/> Financial Products Markup Language is subject to the FpML public license<br/> A copy of this license is available at <a href="http://www.fpml.org/documents/license.html" target="_blank" title="Link opens in new window.">http://www.fpml.org/documents/license.html</a>
 		</p>
 		<br/>
 		<br/>

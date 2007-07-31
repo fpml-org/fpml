@@ -78,7 +78,7 @@
 	<xsl:template match="license">
 		<xsl:apply-templates/>
 		<xsl:if test="@uri and @url">
-			<p> A copy of this license is available at <a href="{@url}">
+			<p> A copy of this license is available at <a href="{@url}" target="_blank" title="Link opens in new window.">
 					<xsl:value-of select="@uri"/>
 				</a>
 			</p>
@@ -86,7 +86,7 @@
 	</xsl:template>
 	<xsl:template match="previousVersion">
 		<h4>Previous version: <xsl:if test="@url">
-				<a href="{@url}">
+			<a href="{@url}" target="_blank" title="Link opens in new window.">
 					<i>
 						<xsl:value-of select="@uri"/>
 					</i>
@@ -101,7 +101,7 @@
 	</xsl:template>
 	<xsl:template match="latestVersion">
 		<h4>Latest version: <xsl:if test="@url">
-				<a href="{@url}">
+			<a href="{@url}" target="_blank" title="Link opens in new window.">
 					<i>
 						<xsl:value-of select="@uri"/>
 					</i>
