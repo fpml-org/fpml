@@ -114,7 +114,7 @@
 					<div style="padding:2px;">
 						<span class="emph">Context: </span><span class="element"><xsl:value-of select="$rule/context"/></span>
 						<xsl:if test="$rule/context/@datatype='yes'">
-							<xsl:text> (data type)</xsl:text>
+							<xsl:text> (complex type)</xsl:text>
 						</xsl:if>
 					</div>
 -->
