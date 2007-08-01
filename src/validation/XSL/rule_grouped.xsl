@@ -231,7 +231,7 @@
 
 					<xsl:if test="context/@datatype='yes'">
 
-						<xsl:text> (data type)</xsl:text>
+						<xsl:text> (complex type)</xsl:text>
 
 					</xsl:if>
 
@@ -269,7 +269,7 @@
 
 					<xsl:if test="context/@datatype='yes'">
 
-						<xsl:text> (data type)</xsl:text>
+						<xsl:text> (complex type)</xsl:text>
 
 					</xsl:if>
 
