@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!-- 
 == Copyright (c) 2002-2007. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
-== A copy of this license is available at http://www.fpml.org/documents/license.html
+== A copy of this license is available at http://www.fpml.org/license/license.html
 --><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 884 $" xmlns:view="http://www.fpml.org/views" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
 	<xsd:annotation>
 		<xsd:appinfo>
@@ -9,7 +9,6 @@
 		</xsd:appinfo>
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-riskdef.xsd"/>
-	<xsd:include schemaLocation="fpml-doc.xsd"/>
 	<xsd:complexType name="AssetValuation">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A structure that holds a set of measures about an asset, including possibly their sensitivities.</xsd:documentation>
@@ -25,22 +24,6 @@
 					<xsd:element name="fxRate" type="FxRate" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Indicates the rate of a currency conversion that may have been used to compute valuations.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="BasicAssetValuation">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A structure that holds a set of measures about an asset.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Valuation">
-				<xsd:sequence>
-					<xsd:element name="quote" type="BasicQuotation" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">One or more numerical measures relating to the asset, possibly together with sensitivities of that measure to pricing inputs</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -119,17 +102,6 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
-	<xsd:complexType name="PositionId">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A unique identifier for the position. The id attribute is defined for intradocument referencing.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="xsd:normalizedString">
-				<xsd:attribute name="positionIdScheme" type="xsd:anyURI"/>
-				<xsd:attribute name="id" type="xsd:ID"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
 	<xsd:complexType name="PositionConstituent">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The items (trades, trade references, holdings, other positions) that comprise this position. Currently a position may consist only of a single trade, a reference to a previously submitted position, or a reference to the trade. The choice structure is optional to allow extensions to be placed within this container.</xsd:documentation>
@@ -151,23 +123,6 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:choice>
-	</xsd:complexType>
-	<xsd:complexType name="PricingInputReplacement">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The substitution of a pricing input (e.g. curve) for another, used in generating prices and risks for valuation scenarios.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="originalInputReference" type="PricingStructureReference">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference to the original value of the pricing input.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="replacementInputReference" type="PricingStructureReference">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference to the substitution to do.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="Quotation">
 		<xsd:annotation>
@@ -208,19 +163,6 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="RequestedPositions">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A definition of the positions that are requested.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="queryPortfolio" type="QueryPortfolio">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The desired query portfolio.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:group ref="PositionIdAndVersion.model"/>
-		</xsd:choice>
 	</xsd:complexType>
 	<xsd:complexType name="ScheduledDate">
 		<xsd:annotation>
@@ -307,72 +249,8 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="Valuation">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A valuation of an valuable object - an asset or a pricing input. This is an abstract type, used as a base for values of pricing structures such as yield curves as well as asset values. </xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="objectReference" type="AnyAssetReference" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference to the asset or pricing structure that this values.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="valuationScenarioReference" type="ValuationScenarioReference" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference to the valuation scenario used to calculate this valuation. If the Valuation occurs within a ValuationSet, this value is optional and is defaulted from the ValuationSet. If this value occurs in both places, the lower level value (i.e. the one here) overrides that in the higher (i.e. ValuationSet).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-		<xsd:attribute name="id" type="xsd:ID"/>
-		<xsd:attribute name="definitionRef" type="xsd:IDREF" ecore:reference="ValuationScenario">
-			<xsd:annotation>
-				<xsd:documentation xml:lang="en">An optional reference to the scenario that this valuation applies to.</xsd:documentation>
-			</xsd:annotation>
-		</xsd:attribute>
-	</xsd:complexType>
-	<xsd:complexType name="ValuationReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a Valuation or any derived structure such as PricingStructureValuation.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="Valuation"/>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="ValuationScenario">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A set of rules for generating a valuation.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="name" type="xsd:string" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The (optional) name for this valuation scenario, used for understandability. For example "EOD Valuations".</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="valuationDate" type="IdentifiedDate">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The date for which the assets are valued.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="marketReference" type="MarketReference" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference to the market environment used to price the asset.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="shift" type="PricingParameterShift" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A collection of shifts to be applied to market inputs prior to computation of the derivative.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="replacement" type="PricingInputReplacement" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A collection of shifts to be applied to market inputs prior to computation of the derivative.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-		<xsd:attribute name="id" type="xsd:ID"/>
-	</xsd:complexType>
+	
+	
 	<xsd:complexType name="Valuations">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A set of valuation.</xsd:documentation>
@@ -380,16 +258,6 @@
 		<xsd:sequence>
 			<xsd:group ref="AssetValuationOrReference.model" maxOccurs="unbounded"/>
 		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="ValuationScenarioReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a valuation scenario.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="ValuationScenario"/>
-			</xsd:extension>
-		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="ValuationSet">
 		<xsd:annotation>
@@ -495,22 +363,5 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:choice>
-	</xsd:group>
-	<xsd:group name="PositionIdAndVersion.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A model group that includes a position ID and an optional version.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="positionId" type="PositionId">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A version-independent identifier for the position, possibly based on trade identifier.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="version" type="xsd:positiveInteger" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A version identifier. Version identifiers must be ascending, i.e. higher numbers imply newer versions. There is no requirement that version identifiers for a position be sequential or small, so for example timestamp-based version identifiers could be used.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
 	</xsd:group>
 </xsd:schema>
