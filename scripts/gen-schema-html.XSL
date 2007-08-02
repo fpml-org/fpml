@@ -93,7 +93,7 @@
 		<h3>This Version:</h3>
 		<p>
 			<blockquote>
-				<a href="{$verfile/version/@uri}">
+				<a href="{$verfile/version/@uri}" target="_blank" title="Link opens in new window.">
 					<xsl:value-of select="$verfile/version/@uri"/>
 				</a>
 			</blockquote>
