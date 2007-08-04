@@ -36,7 +36,7 @@
 		</xsl:choose>
 	</xsl:variable>
 	<!-- Configuration parameters -->
-	<xsl:variable name="imagePath" select="concat('svg/',substring-before ($schema,'.xsd'),'-4-3_xsd/')"/>
+	<xsl:variable name="imagePath" select="concat('svg/',substring-before ($schema,'.xsd'),'_xsd/')"/>
 	<xsl:variable name="imageMap" select="document(concat('../html/',$imagePath,'id-map.xml'))"/>
 	<!-- Create nodesets for the section to be processed -->
 	<xsl:variable name="subschema" select="/data/file[@name=$schema]"/>
@@ -93,7 +93,7 @@
 		<h3>This Version:</h3>
 		<p>
 			<blockquote>
-				<a href="{$verfile/version/@uri}">
+				<a href="{$verfile/version/@uri}" target="_blank" title="Link opens in new window.">
 					<xsl:value-of select="$verfile/version/@uri"/>
 				</a>
 			</blockquote>
