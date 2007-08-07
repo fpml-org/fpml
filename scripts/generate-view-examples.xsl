@@ -446,7 +446,7 @@
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
         </xsl:template>
 
-	<xsl:template match="*:creditEventNotice" mode="apply-view">
+	<xsl:template match="*:creditEventNotice[local-name(..)='creditEvents']" mode="apply-view">
 		<xsl:apply-templates mode="keep-in-confirmation" select="."/>
         </xsl:template>
 
