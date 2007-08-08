@@ -69,6 +69,8 @@
 					and not($scheme = 'mimeTypeScheme')
 					and not($scheme = 'entityIdScheme')
 					and not($scheme = 'entityNameScheme')
+					and not($scheme = 'indexIdScheme')
+					and not($scheme = 'indexNameScheme')
 					and not($scheme = 'basketIdScheme')
 					and not($scheme = 'basketNameScheme')
 					and not($scheme = 'facilityTypeScheme')
@@ -95,6 +97,7 @@
 					and not($scheme = 'rateSourcePageScheme')
 					and not($scheme = 'validationScheme')
 					and not($scheme = 'countryScheme')
+					and not($scheme = 'additionalDataScheme')
 					" >
 					<xsl:value-of select="$filename"/>: ***<xsl:value-of select="$scheme"/>
 					<xsl:text> not found
