@@ -1,7 +1,7 @@
 @echo off
 rem Author: Brian Lynn, Gem Soup LLC, for ISDA, 
 rem Created:  Jan., 2003.
-rem Copyright ISDA 2003
+rem Copyright ISDA 2007
 rem
 rem Generate PDF version of FpML spec 
 rem
@@ -10,7 +10,7 @@ echo Generate PDF files
 echo ==================
 rem set environment variables
 call env
-
+REM %TARGET_VER% - is the current version of the FpML schema (for example %TARGET_VER%). The value is set in env.bat
 rem set up directories
 rem temporary directory
 if exist %TEMPDIR% del %TEMPDIR%\*.fo
@@ -22,47 +22,47 @@ if not exist %PDFDIR% md %PDFDIR%
 rem goto index
 
 :intro
-call makepdf fpml-main documentBaseFO fpml-4-3-intro
+call makepdf fpml-main documentBaseFO fpml-%TARGET_VER%-intro
 
 :schemes
 rem make schemes file pdf
-call makepdf fpml-schemeDefinitions schemeDefinitionsFO fpml-4-3-schemes
+call makepdf fpml-schemeDefinitions schemeDefinitionsFO fpml-%TARGET_VER%-schemes
 :ex
 rem rem make examples file pdf
-call makepdf fpml-examples documentBaseFO fpml-4-3-examples
+call makepdf fpml-examples documentBaseFO fpml-%TARGET_VER%-examples
 
 :schemas
 rem skip this
 goto index
 rem make schema files pdf
-call makepdf ..\%TEMPDIR%\fpml-asset-4-3 schemaDocBookFO fpml-asset-4-3
-call makepdf ..\%TEMPDIR%\fpml-bond-option-4-3 schemaDocBookFO fpml-bond-option.xsd-4-3
-call makepdf ..\%TEMPDIR%\fpml-cashflow-matching-4-3 schemaDocBookFO fpml-cashflow-matching-4-3
-call makepdf ..\%TEMPDIR%\fpml-cd-4-3 schemaDocBookFO fpml-cd-4-3
-call makepdf ..\%TEMPDIR%\fpml-cm-4-3 schemaDocBookFO fpml-cm-4-3
-call makepdf ..\%TEMPDIR%\fpml-doc-4-3 schemaDocBookFO fpml-doc-4-3
-call makepdf ..\%TEMPDIR%\fpml-enum-4-3 schemaDocBookFO fpml-enum-4-3
-call makepdf ..\%TEMPDIR%\fpml-eqd-4-3 schemaDocBookFO fpml-eqd-4-3
-call makepdf ..\%TEMPDIR%\fpml-eq-shared-4-3 schemaDocBookFO fpml-eq-shared-4-3
-call makepdf ..\%TEMPDIR%\fpml-fx-4-3 schemaDocBookFO fpml-fx-4-3
-call makepdf ..\%TEMPDIR%\fpml-ird-4-3 schemaDocBookFO fpml-ird-4-3
-call makepdf ..\%TEMPDIR%\fpml-main-4-3 schemaDocBookFO fpml-main-4-3
-call makepdf ..\%TEMPDIR%\fpml-mktenv-4-3 schemaDocBookFO fpml-mktenv-4-3
-call makepdf ..\%TEMPDIR%\fpml-msg-4-3 schemaDocBookFO fpml-msg-4-3
-call makepdf ..\%TEMPDIR%\fpml-posttrade-4-3 schemaDocBookFO fpml-posttrade-4-3
-call makepdf ..\%TEMPDIR%\fpml-option-shared-4-3 schemaDocBookFO fpml-option-shared-4-3
-rem call makepdf ..\%TEMPDIR%\fpml-repo-4-3 schemaDocBookFO fpml-repo-4-3
-call makepdf ..\%TEMPDIR%\fpml-reporting-4-3 schemaDocBookFO fpml-reporting-4-3
-call makepdf ..\%TEMPDIR%\fpml-return-swaps-4-3 schemaDocBookFO fpml-return-swaps-4-3
-call makepdf ..\%TEMPDIR%\fpml-riskdef-4-3 schemaDocBookFO fpml-riskdef-4-3
-call makepdf ..\%TEMPDIR%\fpml-shared-4-3 schemaDocBookFO fpml-shared-4-3
-call makepdf ..\%TEMPDIR%\fpml-tradeexec-4-3 schemaDocBookFO fpml-tradeexec-4-3
-call makepdf ..\%TEMPDIR%\fpml-valuation-4-3 schemaDocBookFO fpml-valuation-4-3
-call makepdf ..\%TEMPDIR%\fpml-valuation-base-4-3 schemaDocBookFO fpml-valuation-base-4-3
+call makepdf ..\%TEMPDIR%\fpml-asset-%TARGET_VER% schemaDocBookFO fpml-asset-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-bond-option-%TARGET_VER% schemaDocBookFO fpml-bond-option.xsd-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-cashflow-matching-%TARGET_VER% schemaDocBookFO fpml-cashflow-matching-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-cd-%TARGET_VER% schemaDocBookFO fpml-cd-%TARGET_VER%
+rem call makepdf ..\%TEMPDIR%\fpml-cm-%TARGET_VER% schemaDocBookFO fpml-cm-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-doc-%TARGET_VER% schemaDocBookFO fpml-doc-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-enum-%TARGET_VER% schemaDocBookFO fpml-enum-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-eqd-%TARGET_VER% schemaDocBookFO fpml-eqd-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-eq-shared-%TARGET_VER% schemaDocBookFO fpml-eq-shared-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-fx-%TARGET_VER% schemaDocBookFO fpml-fx-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-ird-%TARGET_VER% schemaDocBookFO fpml-ird-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-main-%TARGET_VER% schemaDocBookFO fpml-main-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-mktenv-%TARGET_VER% schemaDocBookFO fpml-mktenv-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-msg-%TARGET_VER% schemaDocBookFO fpml-msg-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-posttrade-%TARGET_VER% schemaDocBookFO fpml-posttrade-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-option-shared-%TARGET_VER% schemaDocBookFO fpml-option-shared-%TARGET_VER%
+rem call makepdf ..\%TEMPDIR%\fpml-repo-%TARGET_VER% schemaDocBookFO fpml-repo-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-reporting-%TARGET_VER% schemaDocBookFO fpml-reporting-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-return-swaps-%TARGET_VER% schemaDocBookFO fpml-return-swaps-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-riskdef-%TARGET_VER% schemaDocBookFO fpml-riskdef-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-shared-%TARGET_VER% schemaDocBookFO fpml-shared-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-tradeexec-%TARGET_VER% schemaDocBookFO fpml-tradeexec-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-valuation-%TARGET_VER% schemaDocBookFO fpml-valuation-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-valuation-base-%TARGET_VER% schemaDocBookFO fpml-valuation-base-%TARGET_VER%
 
 rem assumes xref has been generated
 :index
-call makepdf ..\%TEMPDIR%\xref documentBaseFO fpml-4-3-index
+call makepdf ..\%TEMPDIR%\xref documentBaseFO fpml-%TARGET_VER%-index
 
 @echo off
 echo Done

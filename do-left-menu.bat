@@ -1,11 +1,12 @@
 @echo off
 rem Author:  Marc Gratacos (ISDA)
 rem February. 2004
-rem copyright ISDA, 2004
+rem copyright ISDA, 2007
 rem
 echo Copy Javascript Files
 echo ================
 call env
+REM %TARGET_VER% - is the current version of the FpML schema (for example 4-3). The value is set in env.bat
 set TARGET=%HTMLDIR%\
 
 rem copy files from source to images directory
@@ -19,7 +20,7 @@ rem Generate HTML Schemes frame
 echo -----------------------
 echo Generate HTML Schemes frame
 echo -----------------------
-set FILE=%HTMLDIR%\fpml-4-3-schemes-frame.html
+set FILE=%HTMLDIR%\fpml-%TARGET_VER%-schemes-frame.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js"
 
@@ -29,7 +30,7 @@ echo Generate tocTab4 javascript file
 echo --------------------------------
 set FILE=%HTMLDIR%\tocTab4.js
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\createTocTabSchemes.xsl targetFile="fpml-4-3-schemes.html"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\createTocTabSchemes.xsl targetFile="fpml-%TARGET_VER%-schemes.html"
 
 echo =======================================
 
@@ -37,7 +38,7 @@ rem Generate HTML Intro frame
 echo -----------------------
 echo Generate HTML Intro frame
 echo -----------------------
-set FILE=%HTMLDIR%\fpml-4-3-intro-frame.html
+set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-frame.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab1.js"
 
@@ -47,7 +48,7 @@ echo Generate tocTab1 javascript file
 echo --------------------------------
 set FILE=%HTMLDIR%\tocTab1.js
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-4-3-intro.html"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-%TARGET_VER%-intro.html"
 
 echo =======================================
 
@@ -55,7 +56,7 @@ rem Generate HTML Examples frame
 echo ---------------------------
 echo Generate HTML Examples frame
 echo ---------------------------
-set FILE=%HTMLDIR%\fpml-4-3-examples-frame.html
+set FILE=%HTMLDIR%\fpml-%TARGET_VER%-examples-frame.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab2.js"
 
@@ -66,7 +67,7 @@ echo Generate tocTab2 javascript file
 echo --------------------------------
 set FILE=%HTMLDIR%\tocTab2.js
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-4-3-examples.html"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-%TARGET_VER%-examples.html"
 
 echo =======================================
 
@@ -84,7 +85,7 @@ echo Generate tocTab3 javascript file
 echo --------------------------------
 set FILE=%HTMLDIR%\tocTab3.js
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-4-3-index.html"
+%SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-%TARGET_VER%-index.html"
 
 
 

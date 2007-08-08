@@ -9,7 +9,7 @@ rem Usage:
 rem 	add-schema-versions [version] [view]
 rem
 rem E.g.:
-rem 	add-schema-versions 4-2
+rem 	add-schema-versions 4-3
 rem
 
 call env

@@ -26,7 +26,7 @@
 	<xsl:param name="view" select="'Master'"/>
 
 	<!-- Configuration parameters -->
-	<xsl:variable name="imagePath" select="concat('svg/',substring-before ($schema,'.xsd'),'-4-3_xsd/')"/>
+	<xsl:variable name="imagePath" select="concat('svg/',substring-before ($schema,'.xsd'),'_xsd/')"/>
 	<xsl:variable name="imageMap" select="document(concat('../html/',$imagePath,'id-map.xml'))"/>
 	<!-- Create nodesets for the section to be processed -->
 	<xsl:variable name="subschema" select="/data/file[@name=$schema]"/>
