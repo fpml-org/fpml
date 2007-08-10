@@ -94,13 +94,13 @@ echo ----------------------
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%"
 
 rem Generate cross-refs
-echo ---------------------
-echo Generating cross-refs
-echo ---------------------
-call do-xref
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-index.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%"
+rem echo ---------------------
+rem echo Generating cross-refs
+rem echo ---------------------
+rem call do-xref
+rem set FILE=%HTMLDIR%\fpml-%TARGET_VER%-index.html
+rem rem if exist %FILE% del %FILE%
+rem %SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%"
 
 call copyImages
 

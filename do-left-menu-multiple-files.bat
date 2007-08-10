@@ -19,14 +19,6 @@ rem Generate HTML Schemes frame
 echo -----------------------
 echo Generate HTML Schemes frame
 echo -----------------------
-    /**
-     * TODOC.
-     * @param xml TODOC
-     */
-    protected void writeRecordIdFilter(GdGuiWriter xml) {
-        String record_id = (String) queryParams.get(FILTER_INPUT_ID);
-        writeFilter(xml, FILTER_INPUT_ID, "text", "Input ID", record_id);
-    }
 set FILE=%HTMLDIR%\fpml-%TARGET-VER%-schemes-frame.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js"
@@ -92,7 +84,7 @@ echo Generate tocTab3 javascript file
 echo --------------------------------
 set FILE=%HTMLDIR%\tocTab3.js
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-%TARGET_VER%-index.html"
+%SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-%TARGET_VER%-index.html" version="%TARGET_VER%"
 
 
 

@@ -5,7 +5,7 @@ rem March. 2004
 rem copyright ISDA, 2004-2007
 rem
 rem parameter ... directory (asset class) to check
-rem eg.  check-dir eqd [logfile]
+rem eg.  check-dir eqd [ALL|SCHEMA|CODES] [logfile]
 
 rem call xerces to check examples
 rem then call msxsl to do the same (it's a little stricter)
@@ -13,12 +13,15 @@ rem then call msxsl to do the same (it's a little stricter)
 rem set XERCESPATH=\apps\xerces-2_3_0\xercesImpl.jar;\apps\xerces-2_3_0\xercesSamples.jar
 call env.bat
 
-set LOG=%2
+set CHECK=%2
+if "%CHECK%" == "" set CHECK=ALL
+
+set LOG=%3
 if "%LOG%" == "" set LOG=%1
 set LOGFILE=schema_errors\%LOG:\=_%_errors.txt
 
-set LOG_PREFIX=%2_
-if "%2" == "" set LOG_PREFIX=
+set LOG_PREFIX=%3_
+if "%3" == "" set LOG_PREFIX=
 
 echo ==========================================================
 echo Check %1 %LOGFILE% %LOG_PREFIX%
@@ -32,6 +35,7 @@ for %%I IN (%1\*.xml) DO set XML=1
 rem if no xml files, skip checks and just recurse
 if "%XML%" == "" goto recurse
 
+if "%CHECK%" == "CODES" goto codes
 java -cp %XERCESPATH% sax.Counter -n -v -s -f %1/*.xml 2> %LOGFILE%
 rem java -cp %XERCESPATH% dom.Counter -n -v -s -f xml/%1/*.xml
 if not errorlevel 1 goto ms_val
@@ -40,9 +44,13 @@ type %LOGFILE%
 
 :ms_val
 set LOGP=schema_errors\%LOG:\=_%
+
+if "%CHECK%" == "SCHEMA" goto recurse
 call check-dir-ms %1 %LOGP%
+
+:codes
 call check-schemes %1 %LOGP%
 
 :recurse
 rem recursively descend
-FOR /d %%I IN (%1\*) DO call check-dir %1\%%~nI %LOG_PREFIX%%%~nI
+FOR /d %%I IN (%1\*) DO call check-dir %1\%%~nI %CHECK% %LOG_PREFIX%%%~nI

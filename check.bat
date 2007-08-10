@@ -3,10 +3,14 @@ rem Author:  Brian Lynn, GEM LLC for ISDA
 rem March. 2003
 rem copyright ISDA, 2003-2007
 rem
+rem Usage:
+rem   check [ALL|SCHEMA|CODES]
 
 rem call all validation for each directory to check examples
 
 rem copy xml files to target locations
+set CHECK=%1
+if "%CHECK%" == "" set CHECK=ALL
 call copyxml
 
 rem create directory to output error files
@@ -16,7 +20,7 @@ if not exist tmp md tmp
 
 
 rem check each directory
-call check-dir xml
+call check-dir xml %CHECK%
 
 call combine_errors confirmation
 call combine_errors reporting

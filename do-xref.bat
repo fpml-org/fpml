@@ -7,7 +7,7 @@ call env
 
 REM Merge all the schemas into one big file
 
-call copyxml
+rem call copyxml [assumes copyxml was done prior to this]
 cd xml
 java -cp ..\ibmext.jar com.ibm.fpml.Merge fpml*.xsd > ..\%TEMPDIR%\MERGED.$$$
 cd ..
