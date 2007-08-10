@@ -3,6 +3,8 @@ REM Generate the XML files for the schemes
 echo Do XML files for the FpML Schemes
 echo ==================================
 REM set up environment variables
+set VIEW=%1
+if "%VIEW%" == "" set VIEW=master
 call env
 
 %SAXON% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="C:\Irina-Local\Subversion\trunk\codelist"

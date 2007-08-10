@@ -49,13 +49,13 @@ echo make PDFdir
 MD %PDFOUT%
 
 :clean
-echo clean Tempdir
-if /i "%DOCTYPE%" == "ALL" del /q %TEMPDIR%\*.*
-if /i "%DOCTYPE%" == "XML" del /q %TEMPDIR%\*.*
-if /i "%DOCTYPE%" == "XMLPDF" del /q %TEMPDIR%\*.*
-echo clean HTML dir
-if /i "%DOCTYPE%" == "ALL" del /q %HTMLOUT%\*.*
-if /i "%DOCTYPE%" == "HTML" del /q %HTMLOUT%\*.*
+rem echo clean Tempdir
+rem if /i "%DOCTYPE%" == "ALL" del /q %TEMPDIR%\*.*
+rem if /i "%DOCTYPE%" == "XML" del /q %TEMPDIR%\*.*
+rem if /i "%DOCTYPE%" == "XMLPDF" del /q %TEMPDIR%\*.*
+rem echo clean HTML dir
+rem if /i "%DOCTYPE%" == "ALL" del /q %HTMLOUT%\*.*
+rem if /i "%DOCTYPE%" == "HTML" del /q %HTMLOUT%\*.*
 
 :merge
 echo Merging files

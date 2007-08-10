@@ -1,9 +1,11 @@
 @echo OFF
 echo Fetch SVG files from Turbo XML's directory
 echo ==========================================
+set VIEW=%1
+if not "%VIEW%" == "" set VIEW=master
 call env
 REM %TARGET_VER% - is the current version of the FpML schema (for example 4-3). The value is set in env.bat
-set DEST=%HTMLDIR%\svg
+set DEST=%HTMLDIR%\%VIEW%\svg
 
 REM Kill old SVG directory and build anew
 if exist %DEST% rmdir /q /s %DEST%

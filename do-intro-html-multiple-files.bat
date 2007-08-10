@@ -1,5 +1,5 @@
 @echo off
-rem Author: Brian Lynn, Gem Soup LLC, for ISDA, 
+rem Author: Brian Lynn, GEM LLC, for ISDA, 
 rem Created:  Jan., 2003.
 rem Copyright 2007
 rem
@@ -7,10 +7,13 @@ rem Generate HTML version of FpML spec
 rem
 echo Do HTML for Introduction, Scheme descriptions, and examples
 echo ===========================================================
+set VIEW=%1
+if "%VIEW%" == "" set VIEW=master
 call env
 REM %TARGET_VER% - is the current version of the FpML schema (for example 4-3). The value is set in env.bat
 rem Generate HTML version of schemes files
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-schemes.html
+set TARGET=%HTMLDIR%\%VIEW%
+set FILE=%TARGET%\fpml-%TARGET_VER%-schemes.html
 if exist %FILE% del %FILE%
 echo Generate scheme definitions
 echo ---------------------------
@@ -20,73 +23,73 @@ rem Generate HTML version of intro files
 echo -----------------------------------------
 echo Generate intro sections in different files
 echo -----------------------------------------
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-1.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-1.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-1.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="1"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-2.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-2.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-2.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="2"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-3.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-3.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-3.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="3"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-4.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-4.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-4.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="4"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-5.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-5.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-5.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="5"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-6.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-6.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-6.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="6"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-7.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-7.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-7.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="7"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-8.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-8.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-8.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="8"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-9.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-9.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-9.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="9"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-10.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-10.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-10.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="10"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-11.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-11.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-11.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="11"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-12.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-12.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-12.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="12"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-13.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-13.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-13.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="13"
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-14.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-14.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-14.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="14"
 
 
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-15.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-15.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-15.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="15"
 
-rem set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-16.html
+rem set FILE=%TARGET%\fpml-%TARGET_VER%-intro-16.html
 rem if exist %FILE% del %FILE%
 rem %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-16.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="16"
 
 rem Generate HTML version of examples file
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-examples.html
+set FILE=%TARGET%\fpml-%TARGET_VER%-examples.html
 if exist %FILE% del %FILE%
 echo ----------------------
 echo Generate examples file
@@ -98,16 +101,16 @@ rem echo ---------------------
 rem echo Generating cross-refs
 rem echo ---------------------
 rem call do-xref
-rem set FILE=%HTMLDIR%\fpml-%TARGET_VER%-index.html
+rem set FILE=%TARGET%\fpml-%TARGET_VER%-index.html
 rem rem if exist %FILE% del %FILE%
 rem %SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%"
 
-call copyImages
+call copyImages %VIEW%
 
 rem copy confirmations
 echo ---------------------
 echo Copying confirmations
 echo ---------------------
-xcopy /i /q /s /y %SOURCEDIR%\cd\confirmations %HTMLDIR%\confirmations
+xcopy /i /q /s /y %SOURCEDIR%\cd\confirmations %TARGET%\confirmations
 
 :end

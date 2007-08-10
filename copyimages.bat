@@ -5,8 +5,10 @@ rem copyright ISDA, 2003
 rem
 echo Copy Image Files
 echo ================
+set VIEW=%1
+if "%VIEW%" == "" set VIEW=master
 call env
-set TARGET=%HTMLDIR%\images
+set TARGET=%HTMLDIR%\%VIEW%\images
 
 rem clear out the directory
 if exist %TARGET% rd /s /q %TARGET%
