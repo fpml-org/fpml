@@ -10,6 +10,7 @@
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
         xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:drw="xalan://com.ibm.fpml.xslt.Diagram"
         xmlns:fmt="xalan://com.ibm.fpml.xslt.Format" exclude-result-prefixes="xsl xsd drw fmt">
+        <xsl:param name="version" select="'4-3'"/>
         <xsl:variable name="startLevel" select="'1'"/>
         <xsl:variable name="space" select="' '"/>
         <!-- The targetFile parameter gets its value from the do-left-menu.bat script. -->
@@ -18,7 +19,8 @@
         <!-- This template creates tocTab.js. This javascript file has a specific format to show the left side menu-->
         <xsl:template
                         match="documentBase"><![CDATA[var tocTab = new Array();var ir=0;tocTab[ir++] = new Array ("Top", "]]><xsl:value-of
-                        select="title"/><![CDATA[", "fpml-4-3-intro-1.html");]]><xsl:for-each select="section">
+                        select="title"/><![CDATA[", "]]><xsl:value-of select="concat('fpml-',$version,'-intro-1.html')"/><![CDATA[");]]>
+                <xsl:for-each select="section">
                         <xsl:apply-templates select="." mode="frame">
                                 <xsl:with-param name="level" select="$startLevel"/>
                                 <xsl:with-param name="sectionName" select="position()"/>
@@ -66,19 +68,19 @@
                 <xsl:param name="sectionName"/><![CDATA[tocTab[ir++] = new Array ("]]><xsl:value-of
                         select="$sectionName"/><![CDATA[", "]]><xsl:value-of
                         select="$name"/><![CDATA[", "]]><xsl:value-of
-                        select="concat('fpml-4-3-intro-',$sectionName,'.html')"/><![CDATA[#s]]><xsl:value-of select="$sectionName"/><![CDATA[");]]></xsl:template>
+                        select="concat('fpml-',$version,'-intro-',$sectionName,'.html')"/><![CDATA[#s]]><xsl:value-of select="$sectionName"/><![CDATA[");]]></xsl:template>
         <xsl:template name="tocFrameHeading2">
                 <xsl:param name="name"/>
                 <xsl:param name="sectionName"/><![CDATA[tocTab[ir++] = new Array ("]]><xsl:value-of
                         select="$sectionName"/><![CDATA[", "]]><xsl:value-of
                         select="$name"/><![CDATA[", "]]><xsl:value-of
-                        select="concat('fpml-4-3-intro-',substring-before($sectionName,'.'),'.html')"/><![CDATA[#s]]><xsl:value-of select="$sectionName"/><![CDATA[");]]></xsl:template>
+                                select="concat('fpml-',$version,'-intro-',substring-before($sectionName,'.'),'.html')"/><![CDATA[#s]]><xsl:value-of select="$sectionName"/><![CDATA[");]]></xsl:template>
         <xsl:template name="tocFrameHeading3">
                 <xsl:param name="name"/>
                 <xsl:param name="sectionName"/><![CDATA[tocTab[ir++] = new Array ("]]><xsl:value-of
                         select="$sectionName"/><![CDATA[", "]]><xsl:value-of
                         select="$name"/><![CDATA[", "]]><xsl:value-of
-                        select="concat('fpml-4-3-intro-',substring-before($sectionName,'.'),'.html')"/><![CDATA[#s]]><xsl:value-of select="$sectionName"/><![CDATA[");]]></xsl:template>
+                                select="concat('fpml-',$version,'-intro-',substring-before($sectionName,'.'),'.html')"/><![CDATA[#s]]><xsl:value-of select="$sectionName"/><![CDATA[");]]></xsl:template>
         <xsl:template name="tocFrameHeading4">
                 <xsl:param name="name"/>
                 <xsl:param name="sectionName"/><![CDATA[tocTab[ir++] = new Array ("]]><xsl:value-of
