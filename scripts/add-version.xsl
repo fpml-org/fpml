@@ -10,7 +10,7 @@
 	>
         <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="no"></xsl:output>
 
-	<xsl:param name="version" select="'4-2'"/>
+	<xsl:param name="version" select="'4-3'"/>
 	<xsl:param name="view" select="'confirmation'"/>
 	<xsl:param name="bump.level" select="0"/>
 	<xsl:variable name="prefix">
