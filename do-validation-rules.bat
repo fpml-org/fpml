@@ -1,11 +1,16 @@
 @echo off
+set VIEW=%1
+if "%VIEW%" == "" set VIEW=master
 rem Creates the individual validation rule HTML files and directory
 
-java -jar extern\saxon.jar -o html\validation-rules\rules-english-cd.html src\validation\rules-english-cd.xml src\validation\XSL\rule_grouped.xsl
-java -jar extern\saxon.jar -o html\validation-rules\rules-english-eqd.html src\validation\rules-english-eqd.xml src\validation\XSL\rule_grouped.xsl
-java -jar extern\saxon.jar -o html\validation-rules\rules-english-fx.html src\validation\rules-english-fx.xml src\validation\XSL\rule_grouped.xsl
-java -jar extern\saxon.jar -o html\validation-rules\rules-english-ird.html src\validation\rules-english-ird.xml src\validation\XSL\rule_grouped.xsl
-rem java -jar extern\saxon.jar -o html\validation-rules\rules-english-repo.html src\validation\rules-english-repo.xml src\validation\XSL\rule_grouped.xsl
-java -jar extern\saxon.jar -o html\validation-rules\rules-english-shared.html src\validation\rules-english-shared.xml src\validation\XSL\rule_grouped.xsl
+set TARGDIR=html\%VIEW%\validation-rules
+if not exist %TARGDIR% md %TARGDIR%
 
-copy src\validation\rules.css html\validation-rules
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-cd.html src\validation\rules-english-cd.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-eqd.html src\validation\rules-english-eqd.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-fx.html src\validation\rules-english-fx.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ird.html src\validation\rules-english-ird.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+rem java -jar extern\saxon.jar -o %TARGDIR%\rules-english-repo.html src\validation\rules-english-repo.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-shared.html src\validation\rules-english-shared.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+
+copy src\validation\rules.css %TARGDIR%

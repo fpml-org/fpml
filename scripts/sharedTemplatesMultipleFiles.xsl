@@ -5,6 +5,8 @@
 <xsl:transform version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns="http://www.w3.org/1999/xhtml" xmlns:saxon="http://icl.com/saxon" exclude-result-prefixes="saxon">
 	<!-- Some global variables -->
 	<xsl:output method="xml" indent="yes" encoding="UTF-8" doctype-system="http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd" doctype-public="-//W3C//DTD XHTML 1.1//EN"/>
+	<xsl:param name="stripver" select="'0'"/>
+	<xsl:param name="version" select="'0'"/>
 	<xsl:variable name="startLevel" select="'1'"/>
 	<xsl:variable name="space" select="' '"/>
 	<xsl:template match="bullets">
@@ -23,7 +25,10 @@
 				<xsl:value-of select="@uri"/>
 			</a>) </xsl:if>
 		<xsl:if test="@url and not(@uri)">
-			<a class="web" href="{@url}">
+			<xsl:variable name="link">
+				<xsl:apply-templates mode="get.link" select="."/>
+			</xsl:variable>
+			<a class="web" href="{$link}">
 				<xsl:value-of select="."/>
 			</a>
 		</xsl:if>
@@ -32,6 +37,26 @@
 				<xsl:value-of select="."/>
 			</a>
 		</xsl:if>
+	</xsl:template>
+	<xsl:template match="link" mode="get.link">
+		<xsl:choose>
+			<xsl:when test="$stripver = '1' and $version">
+				<xsl:variable name="targ" select="concat('-',$version)"/>
+				<xsl:variable name="before" select="substring-before(@url,$targ)"/>
+				<xsl:variable name="after" select="substring-after(@url,$targ)"/>
+				<xsl:choose>
+					<xsl:when test="$before">
+						<xsl:value-of select="concat($before,$after)"/>
+					</xsl:when>
+					<xsl:otherwise>
+						<xsl:value-of select="@url"/>
+					</xsl:otherwise>
+				</xsl:choose>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:value-of select="@url"/>
+			</xsl:otherwise>
+		</xsl:choose>
 	</xsl:template>
 	<xsl:template match="section">
 		<!-- do nothing -->

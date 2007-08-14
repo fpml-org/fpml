@@ -75,18 +75,22 @@ set FILE=%TARGET%\fpml-%TARGET_VER%-intro-13.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-13.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="13"
 
+rem schema reference
+rem note the parameter
+set STRIPVER=
+if /i "%VIEW%" == "MASTER" set STRIPVER=1
+
 set FILE=%TARGET%\fpml-%TARGET_VER%-intro-14.html
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-14.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="14"
-
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-14.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="14" stripver="%STRIPVER%" version="%TARGET_VER%"
 
 set FILE=%TARGET%\fpml-%TARGET_VER%-intro-15.html
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-15.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="15"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-15.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="15" 
 
-rem set FILE=%TARGET%\fpml-%TARGET_VER%-intro-16.html
-rem if exist %FILE% del %FILE%
-rem %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-16.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="16"
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-16.html
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-16.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="16"
 
 rem Generate HTML version of examples file
 set FILE=%TARGET%\fpml-%TARGET_VER%-examples.html
@@ -107,10 +111,16 @@ rem %SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\documentBase.xsl date="%DAT
 
 call copyImages %VIEW%
 
+if /i "%VIEW%" == "MASTER" goto copyconfo
+if /i "%VIEW%" == "CONFIRMATION" goto copyconfo
+goto end
+
+:copyconfo
 rem copy confirmations
 echo ---------------------
 echo Copying confirmations
 echo ---------------------
+md %TARGET%\confirmations
 xcopy /i /q /s /y %SOURCEDIR%\cd\confirmations %TARGET%\confirmations
 
 :end
