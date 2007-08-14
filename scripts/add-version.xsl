@@ -8,9 +8,11 @@
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
 	exclude-result-prefixes="common xsd xsi"
 	>
-        <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="no"></xsl:output>
+	<!-- reference version number directly from &fpml.version.number; in src/fpml-version-entities.ent-->
+	<xsl:variable name="verfile" select="document('../src/fpml-version.xml')"/>
+	<xsl:param name="version" select="$verfile/wrapper/@version-dash"/>
+        	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="no"></xsl:output>
 
-	<xsl:param name="version" select="'4-3'"/>
 	<xsl:param name="view" select="'confirmation'"/>
 	<xsl:param name="bump.level" select="0"/>
 	<xsl:variable name="prefix">

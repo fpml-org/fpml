@@ -10,7 +10,9 @@
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
         xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:drw="xalan://com.ibm.fpml.xslt.Diagram"
         xmlns:fmt="xalan://com.ibm.fpml.xslt.Format" exclude-result-prefixes="xsl xsd drw fmt">
-        <xsl:param name="version" select="'4-3'"/>
+        <!-- reference version number directly from &fpml.version.number; in src/fpml-version-entities.ent-->
+        <xsl:variable name="verfile" select="document('../src/fpml-version.xml')"/>
+        <xsl:param name="version" select="$verfile/wrapper/@version-dash"/>
         <xsl:variable name="startLevel" select="'1'"/>
         <xsl:variable name="space" select="' '"/>
         <!-- The targetFile parameter gets its value from the do-left-menu.bat script. -->

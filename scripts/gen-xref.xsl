@@ -46,7 +46,7 @@
 <!-- The main template -->
 <xsl:template match="/">
 	<documentBase>
-		<title>FpML 4.3 - Indexes and Cross References</title>
+		<title>FpML <xsl:value-of select="$version/@version"/>  - Indexes and Cross References</title>
 		<xsl:copy-of select="$version/version"/>
 		<xsl:apply-templates select="$config/*" mode="xref"/>
 	</documentBase>
