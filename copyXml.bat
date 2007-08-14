@@ -7,7 +7,7 @@ if "%VIEW%" == "" set VIEW=all
 
 if  "%VIEW%" == "master" goto end
 
-if  not "%VIEW%" == "ALL" goto xref
+if /i not "%VIEW%" == "ALL" goto xref
 call copyXml pretrade
 call copyXml reporting
 call copyXml confirmation
@@ -16,10 +16,10 @@ goto end
 
 :xref
 rem
-echo Copy XML files
-echo ==============
+echo Generate %VIEW% view
+echo ======================
 call env
-set TARGET=%XMLDIR%
+set TARGET=%XMLDIR%\%VIEW%
 
 if exist %TARGET% rd /s /q %TARGET%
 md %TARGET%
