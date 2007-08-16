@@ -27,6 +27,7 @@ call update-example-versions interest-rate-derivatives %VERSION%
 call update-example-versions messaging %VERSION%
 rem call update-example-versions repo %VERSION%
 call update-example-versions total-return-swaps %VERSION%
+call update-example-versions validation %VERSION%
 call update-example-versions variance-swaps %VERSION%
 call update-example-versions valuation %VERSION%
 call update-example-versions bond-options %VERSION%
