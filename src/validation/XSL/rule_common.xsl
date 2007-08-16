@@ -145,11 +145,11 @@
 					<xsl:text>Test cases: </xsl:text>
 					<xsl:for-each select="$rule/testcases/valid">
 						<xsl:text> </xsl:text>
-						<a href="{concat('fragments/',concat(substring-before(@href,'.xml'),'-fragment.html'))}" target="_blank">[Valid]</a>
+						<a href="{concat('../../xml/validation/valid-testcases/',@href)}" target="_blank">[Valid]</a>
 					</xsl:for-each>
 					<xsl:for-each select="$rule/testcases/invalid">
 						<xsl:text> </xsl:text>
-						<a href="{concat('fragments/',concat(substring-before(@href,'.xml'),'-fragment.html'))}" target="_blank">[Invalid]</a>
+						<a href="{concat('../../xml/validation/invalid-testcases/',@href)}" target="_blank">[Invalid]</a>
 					</xsl:for-each>
 					<!--
 					<div>
