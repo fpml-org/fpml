@@ -24,7 +24,7 @@ echo Generate HTML Schemes frame
 echo -----------------------
 set FILE=%TARGET%\fpml-%TARGET_VER%-schemes-frame.html
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js" view="%VIEW%"
 
 rem Generate tocTab4 javascript file
 echo -------------------------------

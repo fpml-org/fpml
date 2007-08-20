@@ -24,10 +24,14 @@
 	<xsl:param name="buildtime" select="$time"/>
 	<xsl:param name="lang" select="'en'"/>
 	<xsl:param name="view" select="'Master'"/>
+	<xsl:variable name="is.master" select="$view = 'master' or $view='Master' or $view = 'MASTER'"/>
+	<xsl:variable name="imagePath" select="'schemaDiagrams/'"/>
 
 	<!-- Configuration parameters -->
+	<!--
 	<xsl:variable name="imagePath" select="concat('svg/',substring-before ($schema,'.xsd'),'_xsd/')"/>
 	<xsl:variable name="imageMap" select="document(concat('../html/',$imagePath,'id-map.xml'))"/>
+	-->
 	<!-- Create nodesets for the section to be processed -->
 	<xsl:variable name="subschema" select="/data/file[@name=$schema]"/>
 	<xsl:variable name="elements" select="$subschema/xsd:schema/xsd:element"/>
@@ -356,12 +360,36 @@
 		<xsl:variable name="target">
 			<xsl:apply-templates select="." mode="imageTarget"/>
 		</xsl:variable>
+		<!--
+		<xsl:variable name="verfile" select="document('../src/fpml-version.xml')/wrapper"/>
+		-->
+		<xsl:variable name="imageSuffix">
+			<xsl:choose>
+				<xsl:when test="$is.master"></xsl:when>
+				<xsl:otherwise>
+					<xsl:text>_httpwww.fpml.orgFpML</xsl:text>
+					<!--
+					<xsl:value-of select="$verfile/@major"/>
+					<xsl:value-of select="$verfile/@minor"/>
+					-->
+					<xsl:text>50</xsl:text>
+
+					<xsl:value-of select="$view"/>
+				</xsl:otherwise>
+			</xsl:choose>
+		</xsl:variable>
+		<xsl:call-template name="outputImage">
+			<xsl:with-param name="loc" select="concat($target, $imageSuffix)"/>
+		</xsl:call-template>
+		<!--
 		<xsl:for-each select="$imageMap//entry[@path=$target]">
 			<xsl:apply-templates mode="outputImage" select="."/>
 		</xsl:for-each>
+		-->
 	</xsl:template>
 
 	<!-- image lookup -->
+	<!--
 	<xsl:template match="xsd:element" mode="imageTarget">
 		<xsl:value-of select="concat('e:',@name)"/>
 	</xsl:template>
@@ -370,5 +398,18 @@
 	</xsl:template>
 	<xsl:template match="xsd:group" mode="imageTarget">
 		<xsl:value-of select="concat('mg:',@name)"/>
+	</xsl:template>
+	-->
+	<xsl:template match="xsd:element" mode="imageTarget">
+		<xsl:value-of select="concat('element_',@name)"/>
+	</xsl:template>
+	<xsl:template match="xsd:attributeGroup" mode="imageTarget">
+		<xsl:value-of select="concat('attributeGroup',@name)"/>
+	</xsl:template>
+	<xsl:template match="xsd:complexType" mode="imageTarget">
+		<xsl:value-of select="concat('type_',@name)"/>
+	</xsl:template>
+	<xsl:template match="xsd:group" mode="imageTarget">
+		<xsl:value-of select="concat('group_',@name)"/>
 	</xsl:template>
 </xsl:stylesheet>

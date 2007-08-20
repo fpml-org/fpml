@@ -21,12 +21,10 @@
 	
 	<!-- The main template -->
 	<xsl:template match="/data">
-		<!-- added BAL -->
 		<xsl:variable name="verfile" select="document('../src/fpml-version.xml')/wrapper"/>
 		<chapter>
 			<title><xsl:value-of select="concat('FpML - ',$pretty.area)"/> Component Definitions</title>
 			<xsl:copy-of select="$verfile/*"/>
-			<!-- added BAL - version file -->
 			<xsl:call-template name="doBody"/>
 		</chapter>
 	</xsl:template>
@@ -361,11 +359,19 @@
 		</xsl:if>
 	</xsl:template>
 	<!-- image output -->
-	<xsl:template match="node()" mode="outputImage">
+	<xsl:template name="outputImage">
+		<!--
 		<xsl:variable name="image" select="concat($imagePath,@id,'.svg')"/>
 		<graphic format="SVG" width="{@width}" depth="{@height}" fileref="{$image}"/>
 		<p>
 			<object width="{@width}" height="{@height}" data="{$image}" type="image/svg+xml">No SVG plugin installed</object>
+		</p>
+		-->
+		<xsl:param name="loc" select="''"/>
+		<xsl:variable name="image" select="concat($imagePath,$loc,'.png')"/>
+		<graphic format="PNG" fileref="{$image}"/>
+		<p>
+			<object data="{$image}" type="image/png">PNG not supported</object>
 		</p>
 	</xsl:template>
 	<xsl:template mode="generateUse" match="xsd:complexType">

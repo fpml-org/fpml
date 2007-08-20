@@ -89,7 +89,7 @@
 		</section>
 		<section name="Identification of Purpose">
 			<paragraph>The receiver of a message needs to be able to determine the function that the message is invoking. In XML there are three different techniques that can be used for indicating the purpose of a message.</paragraph>
-			<paragraph>The FpML message framework is based on type substitution (option 3 - By Element Type) as it gives the greatest control over validation whilst allowing easy extension of the message elements. Below is a short explanation of the three techniques:</paragraph>
+			<paragraph>The FpML 5.0 message framework is based on element naming (option 2 - By Element Name).  Below is a short explanation of the three techniques:</paragraph>
 			<section name="By Namespace (not used by FpML)">
 				<paragraph>The receiver can look at the namespace from which the element definitions have been drawn and determine from it the function requested.</paragraph>
 				<programlisting><![CDATA[<?xml version="1.0"?>
@@ -104,23 +104,19 @@
 				<paragraph>Using namespaces it would be possible to create a highly extensible framework for FpML but it could lead to documents having to have every FpML element prefixed with a suitable namespace abbreviation although it may be possible to mitigate this by having the 'core' sub-schemas use no namespaces in their definition and take on the namespace of the one they are including into.</paragraph>
 				<paragraph>There may be further issues with related XML standards such as XPath as the namespace of the same included elements may not be consistent between documents.</paragraph>
 			</section>
-			<section name="By Element Name (not used by FpML)">
+			<section name="By Element Name (used by FpML 5.x)">
 				<paragraph>The receiver can look at the name associated with an element within the message (either the root or one of the first level children) to determine the function requested.</paragraph>
 				<programlisting><![CDATA[<?xml version="1.0"?>
 
-<FpML version="4-0" xmlns="http://www.fpml.org/2002/FpML-4-0">
+					<tradeConfirmationRequest fpmlVersion="5-0" xmlns="http://www.fpml.org/2007/FpML-5-0/confirmation">
   <header>
     ... Message header
   </header>
-  <tradeConfirmationRequest>
     ... Business data
-  </tradeConfirmationRequest>
-</FpML>]]></programlisting>
-				<paragraph>To ensure that the content of the FpML element is always a valid message element the grammar would have to use either a choice group (which would limit extensibility) or a substitution group (which is extensible) to define the acceptable elements.</paragraph>
-				<paragraph>Whilst the root element could be used to indicate the function it is more likely that a child would be used so that all FpML documents would still have the FpML element as the root.</paragraph>
-				<paragraph>In this model the message header must be generic, that is suitable for any kind of message. There is no way in XML to validate that the content is suitable for the type of message content that follows.</paragraph>
+</tradeConfirmationRequest>]]></programlisting>
+<paragraph>In this model the root element is a global element of a type derived from the base FpML Document type, typically a message type.</paragraph>
 			</section>
-			<section name="By Element Type">
+			<section name="By Element Type (used by FpML 4.x">
 				<paragraph>The receiver can look at the type associated with an element within the message (e.g. the root or a child).</paragraph>
 				<programlisting><![CDATA[<?xml version="1.0"?>
 
@@ -155,11 +151,11 @@
 		<paragraph>Versions of FpML prior to 4.0 have allowed the construction of documents which contain only product definitions. The original proposal for FpML 4.0 was to force a transition directly to messages by making some message elements mandatory in every document. However after further consideration it was decided to restructure the framework to allow both styles of definition giving FpML backwards compatibility with existing solutions and the scope to expand into new B2B (or A2A) messaging applications.</paragraph>
 		<section name="The Base Document">
 			<paragraph>The XML schema for FpML 4.0 defines the type of the root FpML element to be 'Document', an abstract type with an empty content model save only for the standard FpML version.</paragraph>
-			<diagram imageSource="images/messaging/Document.jpg"/>
+			<diagram imageSource="images/messaging/Document.png"/>
 			<paragraph>The Document type serves as the base type in an inheritance scheme that provides the content model definitions for actual message types.</paragraph>
 			<section name="Data Documents">
 				<paragraph>The DataDocument type provides the same content model as the pre XML schema version of FpML allowing the construction of documents that contain only product definitions.</paragraph>
-				<diagram imageSource="images/messaging/DataDocument.jpg"/>
+				<diagram imageSource="images/messaging/dataDocument.png"/>
 				<paragraph>To make an FpML 3.0 DTD based document compatible with the FpML 4.0 schema as a DataDocument a number of changes are required to the instance document, namely:</paragraph>
 				<bullets>
 					<bullet>The &lt;!DOCTYPE&gt; reference must be removed from the document.</bullet>
@@ -173,8 +169,10 @@
 			</section>
 		</section>
 		<section name="The Base Message">
-			<paragraph>The core definitions within the schema establish a set of abstract base classes, 'Message' , 'MessageHeader' and a model group called 'MessageHeader.model' from which all the other definitions are composed by.</paragraph>
-			<diagram imageSource="images/messaging/Message.jpg"/>
+			<paragraph>The core definitions within the schema establish a set of abstract base classes, 'Message' , 'MessageHeader' and a model group called 'MessageHeader.model' from which all the other definitions are composed.</paragraph>
+			<diagram imageSource="images/messaging/Message.png"/>
+			<paragraph>A specific type of message is the Notification Message; this demonstrates how the Message Header is included in the message:</paragraph>
+			<diagram imageSource="images/messaging/NotificationMessage.png"/>
 			<!--<paragraph>The 'Message' type contains a single element 'header' that holds the message identification and delivery data defined by the 'MessageHeader' type. The Message type inherits the set of attributes used to identify the FpML coding schemes by extending the Document type. The elements that comprise a 'MessageHeader' are the superset of elements required for both request/response and notification messaging styles.</paragraph>-->
 			<paragraph>The message header used xsd:restriction in previous versions in order to restrict the content model for requests, responses, and notifications. But tools issues with xsd:restriction made the Architecture Working Group to change the architecture of the message header using model groups and xsd:extension instead of xsd:restriction.</paragraph>
 			<paragraph>The following XML schema fragment shows how these types and group are defined.</paragraph>
@@ -224,7 +222,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 		<section name="Requests, Responses and Notifications">
 			<!--<paragraph>The schema derives three abstract message style types from the core messaging classes by restriction. For example a request message may not have an inReplyTo element where as it is made mandatory in a response.</paragraph>-->
 			<paragraph>The following image shows the construction of just one message style type, as with in the exception of the type of the header element, they are all the same.</paragraph>
-			<diagram imageSource="images/messaging/RequestMessage.jpg" title="RequestMessage"/>
+			<diagram imageSource="images/messaging/RequestMessage.png" title="RequestMessage"/>
 			<!--<paragraph>In each case inheritance is used to restrict the content model of the base 'Message' type and change the type of the 'header' element. Each of these types is in turn a restriction of the generic 'MessageHeader' type with some elements either excluded or made mandatory.</paragraph>-->
 			<programlisting><![CDATA[
 <xsd:complexType name="RequestMessage" abstract="true">
@@ -315,7 +313,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 				</bullet>
 			</bullets>
 			<paragraph>Another additionalData element is associated with the MessageRejected message after the error list to allow the source for the failed XML document to be returned. A CDATA section must be placed around the source message to prevent its interpretation as XML content. The following diagram shows the design for the complete message.</paragraph>
-			<diagram imageSource="images/messaging/MessageRejected.jpg"/>
+			<diagram imageSource="images/messaging/messageRejected.png"/>
 			<paragraph>In order to encapsulate one XML message within another the addition data section would have to use an XML CDATA encoding to prevent the parser from attempting to process the contents.</paragraph>
 			<paragraph>Message rejections may use any of the following list of error codes to indicate the reason for failure. Institutions may define their own additional error codes in the numeric range provided for user errors.</paragraph>
 			<paragraph>Level 100: Message transport and delivery problems</paragraph>
@@ -367,7 +365,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 			<paragraph>Level 500: User Defined</paragraph>
 		</section>
 	</section>
-	<section name="The Pre-Trade Business Processes">
+	<section name="The Pre-Trade Business Processes" view="pretrade">
 		<paragraph>FpML releases to date have concentrated on defining only product structure. These products are the key part of many messages but in order to have a meaningful 'conversation' additional information is required to express the action that the message sender believes the message receiver should perform upon receipt of the message. Usually a key data structure like a product and/or party is the main component of the data that accompanies the request but for some actions additional parameters may need to be included.</paragraph>
 		<section name="B2B Request for Quote">
 			<paragraph>This section outlines a process for requesting and obtaining a quote for a trade prior to entering into a full contractual trade. The processes shown are based on those in use today in markets that already have an established electronic market.</paragraph>
@@ -385,54 +383,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 			<paragraph>A request for quote process could be conducted directly between a market maker and a market taker (e.g. Citigroup's 'CitiFx FX Benchmark' service) or more commonly through an electronic exchange or trading portal where several market makers may quote on the same request.</paragraph>
 			<section name="Product Specification for RFQ">
 				<paragraph>The specification of products in request for quote messages is different than for those in post trade messages. The product may be more ambiguous (e.g. it may not specify whether it is a buy or sell) and irrelevant settlement specific data can be omitted.</paragraph>
-				<paragraph>The 'symmetric' nature of FpML product specifications creates some additional problems when considering their generalization into pre-trade messages. FpML avoids the use of simple 'buy' and 'sell' indicators by associating parties with components of a product and indicating their obligation (i.e. payer or receiver). However this approach has three problems in the pre-trade space.</paragraph>
-				<bullets>
-					<bullet>
-						<paragraph>Anonymity</paragraph>
-						<paragraph>In some negotiations the identity of the market taker may not be known until an agreement has been reached. FpML requires party information within a product specification to identify obligations. An identity could only be hidden if a standard 'dummy' party was allowed in negotiation messages.</paragraph>
-					</bullet>
-					<bullet>
-						<paragraph>Multicasting</paragraph>
-						<paragraph>A market taker may request quotes on the same product from many market makers. Given the current definitions the product definition would need to be customized for each potential recipient. Alternatively another 'dummy' party could be used to represent any maker.</paragraph>
-					</bullet>
-					<bullet>
-						<paragraph>Two Way Quotes</paragraph>
-						<paragraph>In many negotiations the intent of the market taker is unclear and market maker provides both a buy and a sell price. The use of party to identify obligation in an FpML product means that can only have one interpretation (i.e. it is either a buy or a sale, it can never be both).</paragraph>
-					</bullet>
-				</bullets>
-				<paragraph>It is clear that if the current style of product definition is to be used for pre-trade then some additional conventions will need to be adopted.</paragraph>
-				<paragraph>Whilst it would be possible to generalize the current post trade definitions by making some of the current elements optional (so they could be excluded in RFQs) and the addition of extra optional elements of quote specific data this would lead to possibility that RFQ products could appear in post trade messages (and vice versa). Syntactically such messages would be valid and extra validation rules could need to defined to detect this semantic error. </paragraph>
-				<paragraph>A simpler solution would be to define a new set of product definitions specifically for pre-trade messages based on a similar framework as is used for the existing post-trade products. To implement this a new global element and base type are needed to serve as the attachment point for substituting definitions.</paragraph>
-				<diagram imageSource="images/messaging/QuotableProduct.jpg"/>
-				<paragraph>Given these definitions quotable versions of the existing products can be created, for example for FX:</paragraph>
-				<diagram imageSource="images/messaging/QuotableFXLeg.jpg"/>
-				<paragraph>Using this definition it is possible to express the intention of the transaction (e.g. the currencies, delivery date(s) and notional amount) whilst leaving other values (i.e. the exchange rate) out.</paragraph>
-				<programlisting><![CDATA[
-<quotableFxSingleLeg>
-  <exchangedCurrency>
-    <paymentAmount>
-      <currency>GBP</currency>
-      <amount>1000000</amount>
-    </paymentAmount>
-    <paymentDate>
-      <unadjustedDate>2003-07-25</unadjustedDate>
-      <dateAdjustments>
-        <businessDayConvention>FOLLOWING</businessDayConvention>
-        <businessCentersReference href="CENTERS"/>
-      </dateAdjustments>
-    </paymentDate>
- </exchangedCurrency1>
-  <exchangeRate>
-    <quotedCurrencyPair>
-      <currency1>USD</currency1>
-      <currency2>GBP</currency2>
-      <quoteBasis>CCY1PERCCY2</quoteBasis>
-    </quotedCurrencyPair
-  </exchangRate>
-</quotableFxSingleLeg>]]></programlisting>
-				<paragraph>By keeping the quotation product definition close to that of the post-trade product (e.g. using the same element names and ordering) a responding message can be constructed by copying sections of the input message (e.g. parts of the parsed DOM tree representation) and enriching it with any required data to form the full product definition. </paragraph>
-				<paragraph>In order to create the example definition for FX two other definitions had to be generalized, namely QuotablePayment (from Payment) and QuotableMoney (from Money). These definitions have no direct relationship with their fully formed partners, they are simply modified copies of the original XML schema definitions, although it would be possible to define them using 'inheritance by restriction' (e.g. Money could be inherited from QuotableMoney making the amount element mandatory, Payment and QuotablePayment could be derived from some generic common base class).</paragraph>
-			</section>
+				<paragraph>In FpML version 5.x, this is supported by providing a different "view" of products that makes many of the fields optional.  This allows an implementer to fill in only those elements that are required for the specific process.</paragraph>
 			<section name="Bilateral Request for Quote">
 				<paragraph>This section describes the follow of messages required in a bilateral exchange directly between a market maker and a market maker. It is assumed that market maker operates two systems to support his trading business: one to manage his communication with market takers (the quotation system) and one to record transactions (the trading system). The features of these two logical systems could reside in a single physical implementation.</paragraph>
 				<paragraph>The following diagram shows the sequence of message exchanges (including an additional flow for a quote update) under normal operation.</paragraph>
@@ -443,20 +394,20 @@ minOccurs="0" maxOccurs="unbounded"/>
 						<paragraph>The market taker sends the quotation system a RequestQuote message describing the properties of the transaction in which he is interested in. The quotation system forwards the message on to the market maker for attention. The RequestQuote message uses the QuotableProduct definition to allow the product to be loosely defined.</paragraph>
 					</bullet>
 				</bullets>
-				<diagram imageSource="images/messaging/RequestQuote.jpg"/>
+				<diagram imageSource="images/messaging/requestQuote.png"/>
 				<paragraph>Note that the message allows more than one product be to included to allow a number of quotes to be request simultaneously.</paragraph>
 				<bullets>
 					<bullet>
-						<paragraph>The market determines either a one-way or two-way price for the product and the left of time for which that quote will be honored and returns it to the market taker via the quotation system. The market marker can quote for a subset of the requested products (or none of them by not responding at all).</paragraph>
+						<paragraph>The market determines either a one-way or two-way price for the product and the left of time for which that quote will be honored and returns it to the market taker via the quotation system. The market marker can quote for a subset of the requested products (or none of them by not responding at all). (Please note that the FpML Business Process working group is considering whether to change the name of the response message to something more generic, such as "quotePrice"; this may be implemented in a future working draft of 5.0).</paragraph>
 					</bullet>
 				</bullets>
-				<diagram imageSource="images/messaging/RequestQuoteResponse.jpg"/>
+				<diagram imageSource="images/messaging/requestQuoteResponse.png"/>
 				<bullets>
 					<bullet>
 						<paragraph>The market taker accepts the quote and informs the quotation system of which quote (if the price was two-way) was taken by returning a fully formed trade (possibly containing the market takers settlement information). The quotation system forwards the acceptance to the trading system.</paragraph>
 					</bullet>
 				</bullets>
-				<diagram imageSource="images/messaging/AcceptQuote.jpg"/>
+				<diagram imageSource="images/messaging/acceptQuote.png"/>
 				<bullets>
 					<bullet>
 						<paragraph>The quotation system should ensure that details of the trade within the QuoteAcceptance match the quotation provided earlier and that the quote is still valid.</paragraph>
@@ -465,7 +416,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 						<paragraph>When the trading system confirms its acceptance of the transaction by returning it in a QuoteAcceptanceConfirmed message (possibly after adding its own settlement information) the quotation system can issue TradeAffirmations to inform each party that the trade is complete.</paragraph>
 					</bullet>
 				</bullets>
-				<diagram imageSource="images/messaging/QuoteAcceptanceConfirmed.jpg"/>
+				<diagram imageSource="images/messaging/tradeExecutionNotification.png"/>
 				<bullets>
 					<bullet>
 						<paragraph>Finally both parties confirm their acceptance of the TradeAffirmation to the quotation system to allow it to record the successful end of the transaction. (The TradeAffirmation and TradeAffirmed messages are described later)</paragraph>
@@ -488,7 +439,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 					</bullet>
 				</bullets>
 				<diagram imageSource="images/messaging/BilateralUpdateQuote.gif"/>
-				<diagram imageSource="images/messaging/QuoteUpdated.jpg"/>
+				<diagram imageSource="images/messaging/quoteUpdated.png"/>
 				<bullets>
 					<bullet>
 						<paragraph>The market taker may re-request a quote for the same product for which he requested an earlier quotation. If the earlier quotation is still active then the request could be ignored or an update sent to original request. If the quote has expired then the normal quotation process is repeated.</paragraph>
@@ -501,11 +452,27 @@ minOccurs="0" maxOccurs="unbounded"/>
 					</bullet>
 				</bullets>
 				<diagram imageSource="images/messaging/BilateralRejectHit.gif"/>
-				<diagram imageSource="images/messaging/QuoteAlreadyExpired.jpg"/>
+				<diagram imageSource="images/messaging/quoteAlreadyExpired.png"/>
 			</section>
 		</section>
 	</section>
-	<section name="The Confirmation Business Processes">
+	</section>
+	<section name="The Confirmation Business Processes" view="confirmation">
+		<section name="B2B Trade Affirmation">
+			<paragraph>Within the context of FpML, trade affirmation is considered to be a notification of trade execution. An affirmation message may be sent internally or externally after the trade negotiation has completed. At this point the trade may not have been legally confirmed between the two principal parties. Trade affirmations may also be sent by a third party, e.g. a broker, to the principal parties involved.</paragraph>
+			<section name="The Affirmation Process">
+				<paragraph>There are a few basic patterns that are used in the industry today for delivery of trade affirmation messages. In all cases the workflow is basically the same. That is, a notification message is sent from a trading system (either an internal/external system or broker) followed by an acknowledgement of receipt (response message) from the message receiver. Acknowledgement of receipt is used to complement the asynchronous nature of the affirmation message and to assure that the message is not deleted from the originating system prior to being persisted in the destination system.</paragraph>
+				<paragraph>The following sequence diagram illustrates the process for one side of a bilateral affirmation. Both parties to the trade may be executing this process to obtain an affirmation from each other.</paragraph>
+				<diagram imageSource="images/messaging/BilateralTradeAffirmation.gif"/>
+				<paragraph>The affirmation message typically contains the same information that is contained in a trade confirmation message. Some details, such as settlement information, could be omitted if it is unknown to the affirmation sender. The following diagram shows the content model for a 'TradeAffirmation' message.</paragraph>
+				<diagram imageSource="images/messaging/tradeAffirmation.png"/>
+				<paragraph>The response to the affirmation message indicates its acceptance and indicates the transaction to which it applies. The content model for it is as follows:</paragraph>
+				<diagram imageSource="images/messaging/tradeAffirmed.png"/>
+				<paragraph>If the trade affirmation is being generated by a third party, such as a broker, then affirmation could be sought from one side and then the other, or from both simultaneously as shown in the following diagram.</paragraph>
+				<diagram imageSource="images/messaging/TrilateralTradeAffirmation.gif"/>
+				<paragraph>The data content of the messages is the same as in the bilateral case.</paragraph>
+			</section>
+		</section>
 		<section name="B2B Trade Confirmation">
 			<paragraph>Today the procedure for achieving trade confirmation is manual for most OTC derivative transactions. Principally this is because the information describing the economic and legal liabilities of the transaction are embedded within a native text document and set amongst legal wording. A skilled human reader is needed to extract and compare the relevant information to determine if it matches the bank's own definition of the same deal.</paragraph>
 			<paragraph>This section describes how the process of trade confirmation for OTC derivatives might be achieved electronically through the exchange of a sequence of 'messages' between the two parties' computer systems. This can only take place if the parties involved have identified and 'marked-up' the salient details of the transaction using a common vocabulary of terms and data structure, such as those provided by the FpML product definitions.</paragraph>
@@ -563,15 +530,15 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<paragraph>Under normal operation we would expect a match to be found as soon as both the internally and externally generated copies of the trade are submitted to the confirmation engine.</paragraph>
 					<diagram imageSource="images/messaging/BilateralNormalOperation.gif"/>
 					<paragraph>Following a trade negotiation each side generates a 'RequestTradeConfirmation' message which is sent to the confirmation provider's system. These requests are used to initiate a trade matching operation. The structure of the request message is shown below.</paragraph>
-					<diagram imageSource="images/messaging/RequestTradeConfirmation.jpg"/>
+					<diagram imageSource="images/messaging/requestTradeConfirmation.png"/>
 					<paragraph>If the request is valid then the trade is passed to the matching engine for processing. The 'RequestTradeMatch' message needs the same basic data content as the confirmation request message.</paragraph>
-					<diagram imageSource="images/messaging/RequestTradeMatch.jpg"/>
+					<diagram imageSource="images/messaging/requestTradeMatch.png"/>
 					<paragraph>When a match is found the associated notification message needs to identify the two trades (via their identifiers) to the participants.</paragraph>
-					<diagram imageSource="images/messaging/TradeMatched.jpg"/>
+					<diagram imageSource="images/messaging/tradeMatched.png"/>
 					<paragraph>To finish the process the confirmation requestor confirms his acceptance of the match by issuing a 'ConfirmTrade' message that contains a reference to the matched trade.</paragraph>
-					<diagram imageSource="images/messaging/ConfirmTrade.jpg"/>
+					<diagram imageSource="images/messaging/confirmTrade.png"/>
 					<paragraph>The final notification of the confirmation provider reiterates the legally binding definition of the trade.</paragraph>
-					<diagram imageSource="images/messaging/TradeConfirmed.jpg"/>
+					<diagram imageSource="images/messaging/tradeConfirmed.png"/>
 					<paragraph>If the request contains the details for a transaction which has already been processed by the confirmation service then a number of possible errors can result in response to the request:</paragraph>
 					<bullets>
 						<bullet>
@@ -584,7 +551,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 							<paragraph>The 'TradeAlreadySubmitted' message has the following content model:</paragraph>
 						</bullet>
 					</bullets>
-					<diagram imageSource="images/messaging/TradeAlreadySubmitted.jpg"/>
+					<diagram imageSource="images/messaging/tradeAlreadySubmitted.png"/>
 					<bullets>
 						<bullet>
 							<paragraph>If a request to confirm the same trade was made previously and the trade was successfully matched, then the service should reply with a 'TradeAlreadyMatched' message.</paragraph>
@@ -596,18 +563,18 @@ minOccurs="0" maxOccurs="unbounded"/>
 							<paragraph>The 'TradeAlreadyMatched' message has the following content model:</paragraph>
 						</bullet>
 					</bullets>
-					<diagram imageSource="images/messaging/TradeAlreadyMatched.jpg"/>
+					<diagram imageSource="images/messaging/tradeAlreadyMatched.png"/>
 				</section>
 				<section name="Mismatch">
 					<paragraph>If a mistake has occurred in the generation of one trade confirmation request it is possible that the system can detect that two trades should have matched (e.g. they contain a common unique trade identifier) but that they cannot due to significant differences.</paragraph>
 					<diagram imageSource="images/messaging/BilateralMismatch.gif"/>
 					<paragraph>The confirmation system keeps trades in its pool following the mismatch notification to allow a subsequent correction or cancellation to be applied to the trade.</paragraph>
 					<paragraph>The 'TradeMismatched' notification must contain the participants trade identifier as well as the identifier for the counter-trade that it should have matched, together with any other potential matches.</paragraph>
-					<diagram imageSource="images/messaging/TradeMismatched.jpg" width="600"/>
+					<diagram imageSource="images/messaging/tradeMismatched.png" width="600"/>
 				</section>
 				<section name="Confirmation Correction">
 					<paragraph>Whilst a trade is unconfirmed the requesting party may send new copies of the transaction data to replace the original trade details. The data content of the replacing transaction should match the same requirements as those for initiation. Transactions must be fully re-specified (rather than just the incremental differences). The content model for the 'ModifyTradeConfirmation' message which requests this is as follows:</paragraph>
-					<diagram imageSource="images/messaging/ModifyTradeConfirmation.jpg"/>
+					<diagram imageSource="images/messaging/modifyTradeConfirmation.png"/>
 					<paragraph>There are a number of scenarios that can result in the processing of such messages:</paragraph>
 					<bullets>
 						<bullet>
@@ -620,7 +587,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 							<paragraph>The generated 'TradeNotFound' message contains the identifier for the trade the system was unable to find.</paragraph>
 						</bullet>
 					</bullets>
-					<diagram imageSource="images/messaging/TradeNotFound.jpg"/>
+					<diagram imageSource="images/messaging/tradeNotFound.png"/>
 					<bullets>
 						<bullet>
 							<paragraph>The modification may be accepted and propagated to the matching engine but the trade remains unmatched.</paragraph>
@@ -632,7 +599,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 							<paragraph>As with the initial matching request the 'ModifyTradeMatch' message contains a full copy of the trade.</paragraph>
 						</bullet>
 					</bullets>
-					<diagram imageSource="images/messaging/ModifyTradeMatch.jpg"/>
+					<diagram imageSource="images/messaging/modifyTradeMatch.png"/>
 					<bullets>
 						<bullet>
 							<paragraph>The modification may be accepted and propagated to the matching engine resulting in a mismatched trade.</paragraph>
@@ -648,7 +615,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 				</section>
 				<section name="Confirmation Cancellation">
 					<paragraph>Whilst a trade is unconfirmed the requesting party may ask the entire confirmation action to be cancelled. The cancellation message needs only to contain the information necessary to identify the transaction it affects and must match a currently unconfirmed transaction.</paragraph>
-					<diagram imageSource="images/messaging/CancelTradeConfirmation.jpg"/>
+					<diagram imageSource="images/messaging/cancelTradeConfirmation.png"/>
 					<paragraph>As in earlier cases there are a number of possible processing scenarios depending on the state of the trade within the confirmation system, namely:</paragraph>
 					<bullets>
 						<bullet>
@@ -667,13 +634,13 @@ minOccurs="0" maxOccurs="unbounded"/>
 							<paragraph>Once the confirmation system has identified the trade as unmatched it must request that the matching system remove the trade from its storage. This is done through a 'CancelTradeMatch' message.</paragraph>
 						</bullet>
 					</bullets>
-					<diagram imageSource="images/messaging/CancelTradeMatch.jpg"/>
+					<diagram imageSource="images/messaging/cancelTradeMatch.png"/>
 					<bullets>
 						<bullet>
 							<paragraph>The response to the confirmation requester completes the process by acknowledging that the confirmation request is cancelled.</paragraph>
 						</bullet>
 					</bullets>
-					<diagram imageSource="images/messaging/ConfirmationCancelled.jpg"/>
+					<diagram imageSource="images/messaging/confirmationCancelled.png"/>
 					<bullets>
 						<bullet>
 							<paragraph>If the cancellation applies to a trade which has already been matched, then the message flow is as follows:</paragraph>
@@ -685,13 +652,13 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<paragraph>When the confirmation provider detects an unmatched trade that has been outstanding for a period of time, it sends a copy of the transaction to the indicated counterparty. The trade is not removed from the unmatched trade set so that a subsequent new trade confirmation or modification request may match against the trade.</paragraph>
 					<diagram imageSource="images/messaging/BilateralTradeAlleged.gif"/>
 					<paragraph>The 'TradeAlleged' message must provide the identification information for the transaction that is alleged against the counterparty. A confirmation service might provide additional information to suggest current unmatched trades that might be a counter transaction.</paragraph>
-					<diagram imageSource="images/messaging/TradeAlleged.jpg"/>
+					<diagram imageSource="images/messaging/tradeAlleged.png"/>
 				</section>
 				<section name="Unmatched">
 					<paragraph>A request for trade confirmation that remains unmatched, even after alleged trade processing, for a length of time, should be returned to the requester within a message indicating a failure to match.</paragraph>
 					<diagram imageSource="images/messaging/BilateralTradeUnmatched.gif"/>
 					<paragraph>The 'TradeUnmatched' notification contains identification information for the unmatched trade and may contain suggestions for possible counter trades.</paragraph>
-					<diagram imageSource="images/messaging/TradeUnmatched.jpg"/>
+					<diagram imageSource="images/messaging/tradeUnmatched.png"/>
 				</section>
 			</section>
 			<section name="Trilateral Confirmation">
@@ -777,23 +744,8 @@ minOccurs="0" maxOccurs="unbounded"/>
 			</section>
 		</section>
 	</section>
-	<section name="The Reporting Business Processes">
-		<section name="B2B Trade Affirmation">
-			<paragraph>Within the context of FpML, trade affirmation is considered to be a notification of trade execution. An affirmation message may be sent internally or externally after the trade negotiation has completed. At this point the trade may not have been legally confirmed between the two principal parties. Trade affirmations may also be sent by a third party, e.g. a broker, to the principal parties involved.</paragraph>
-			<section name="The Affirmation Process">
-				<paragraph>There are a few basic patterns that are used in the industry today for delivery of trade affirmation messages. In all cases the workflow is basically the same. That is, a notification message is sent from a trading system (either an internal/external system or broker) followed by an acknowledgement of receipt (response message) from the message receiver. Acknowledgement of receipt is used to complement the asynchronous nature of the affirmation message and to assure that the message is not deleted from the originating system prior to being persisted in the destination system.</paragraph>
-				<paragraph>The following sequence diagram illustrates the process for one side of a bilateral affirmation. Both parties to the trade may be executing this process to obtain an affirmation from each other.</paragraph>
-				<diagram imageSource="images/messaging/BilateralTradeAffirmation.gif"/>
-				<paragraph>The affirmation message typically contains the same information that is contained in a trade confirmation message. Some details, such as settlement information, could be omitted if it is unknown to the affirmation sender. The following diagram shows the content model for a 'TradeAffirmation' message.</paragraph>
-				<diagram imageSource="images/messaging/TradeAffirmation.jpg"/>
-				<paragraph>The response to the affirmation message indicates its acceptance and indicates the transaction to which it applies. The content model for it is as follows:</paragraph>
-				<diagram imageSource="images/messaging/TradeAffirmed.jpg"/>
-				<paragraph>If the trade affirmation is being generated by a third party, such as a broker, then affirmation could be sought from one side and then the other, or from both simultaneously as shown in the following diagram.</paragraph>
-				<diagram imageSource="images/messaging/TrilateralTradeAffirmation.gif"/>
-				<paragraph>The data content of the messages is the same as in the bilateral case.</paragraph>
-			</section>
-		</section>
-		<section name="Allocations">
+	<section name="The Post-Trade Business Processes" view="reporting confirmation">
+		<section name="Allocations" view="reporting">
 			<paragraph>Allocations are the division of a single market trade across two or more investors/funds.</paragraph>
 			<section name="Linking Mechanism">
 				<paragraph>This section describes the way of representing allocations in FpML. This is done using the existing FpML trade structure in order to represent both, the block and the allocated trades.</paragraph>
@@ -828,14 +780,14 @@ minOccurs="0" maxOccurs="unbounded"/>
                                                 ]]></programlisting>
 					<paragraph>BlockTradeIdentifier and AllocationTradeIdentifier are derived types (extension) of PartyTradeIdentifier.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/PartyTradeIdentifier.jpg" title="PartyTradeIdentifier"/>
+						<diagram imageSource="images/messaging/PartyTradeIdentifier.png" title="PartyTradeIdentifier"/>
 					</paragraph>
 					<paragraph>This is the schema structure for the new types:</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/BlockTradeIdentifier.jpg" title="BlockTradeIdentifier"/>
+						<diagram imageSource="images/messaging/BlockTradeIdentifier.png" title="BlockTradeIdentifier"/>
 					</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/AllocationTradeIdentifier.jpg" title="AllocationTradeIdentifier"/>
+						<diagram imageSource="images/messaging/AllocationTradeIdentifier.png" title="AllocationTradeIdentifier"/>
 					</paragraph>
 				</section>
 				<section name="Examples">
@@ -950,25 +902,25 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<paragraph>The BlockTradeIdentifier type supports the representation of N-level allocations in FpML. This basically means the ability to allocate a block trade to multiple allocation trades, and then allocate these in turn to other allocation trades (and so on if desired).</paragraph>
 					<paragraph>The support of N-Level Allocations is done with partyTradeIdentifier derived type named BlockTradeIdentifier that includes the allocationTradeId element and the blockTradeId element.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/BlockTradeIdentifier.jpg" title="BlockTradeIdentifier"/>
+						<diagram imageSource="images/messaging/BlockTradeIdentifier.png" title="BlockTradeIdentifier"/>
 					</paragraph>
 				</section>
 			</section>
 			<section name="AllocationCreated, AllocationAmended, AllocationCancelled">
 				<paragraph>This section introduces three generic A2A allocation messages in FpML. Each one of these is a notification message sending an allocation (represented as collection of trades). This allocation is a group of trades identified as block or allocated trades. The identification of these trades is done using the linking mechanism described above in order to identify and to link block and allocated trades in FpML. </paragraph>
-				<paragraph>The implementation introduces three notification messages named AllocationCreated, AllocationAmended, and AllocationCancelled. The structure of these messages is very similar to the existing “generic A2A notification messages” called TradeCreated, TradeAmended, and TradeCancelled messages. However, instead of sending a single trade, the new allocation messages are sending a collection of trades.</paragraph>
-				<paragraph>This is the proposed schema structure:</paragraph>
+				<paragraph>The implementation introduces three notification messages named AllocationCreated, AllocationAmended, and AllocationCancelled. The structure of these messages is very similar to the existing “generic A2A notification messages” called TradeCreated, TradeAmended, and TradeCancelled messages. However, instead of sending a single trade, the allocation messages are sending a collection of trades.</paragraph>
+				<paragraph>This is the schema structure:</paragraph>
 				<paragraph>AllocationCreated:</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/AllocationCreated.jpg" title="AllocationCreated"/>
+					<diagram imageSource="images/messaging/allocationCreated.png" title="AllocationCreated"/>
 				</paragraph>
 				<paragraph>AllocationAmended:</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/AllocationAmended.jpg" title="AllocationAmended"/>
+					<diagram imageSource="images/messaging/allocationAmended.png" title="AllocationAmended"/>
 				</paragraph>
 				<paragraph>AllocationCancelled:</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/AllocationCancelled.jpg" title="AllocationCancelled"/>
+					<diagram imageSource="images/messaging/allocationCancelled.png" title="AllocationCancelled"/>
 				</paragraph>
 			</section>
 			<section name="Allocations - Short Form Representation">
@@ -996,26 +948,16 @@ minOccurs="0" maxOccurs="unbounded"/>
 				<section name="RequestAllocation">
 					<paragraph>FpML message supporting the allocation "short-form" representation with a reference to the trade instead of sending the whole trade details.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/RequestAllocation.jpg" title="RequestAllocation"/>
+						<diagram imageSource="images/messaging/requestAllocation.png" title="RequestAllocation"/>
 					</paragraph>
 					<paragraph>The response to this message would be an AllocationCreated notification message incorporating full FpML trade representation for the block and the allocated trades.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/AllocationCreated.jpg" title="AllocationCreated"/>
+						<diagram imageSource="images/messaging/allocationCreated.png" title="AllocationCreated"/>
 					</paragraph>
 				</section>
 			</section>
 		</section>
-		<section name="B2B General Processes">
-			<section name="Trade Status Enquiry">
-				<paragraph>At a number of points in the confirmation process it is possible that one or the other or both parties to a transaction received an unexpected error message from the other or the central service.</paragraph>
-				<paragraph>In order to determine the correct course of action to recover from such an error the participants need to determine the perceived state of their transaction within the other party's systems. This indicates that a simple status enquiry operation would be required to recover the necessary information.</paragraph>
-				<diagram imageSource="images/messaging/GeneralTradeStatus.gif"/>
-				<paragraph>For efficiency the trade status enquiry message should allow more than one transaction to be checked at a time (e.g. all outstanding unmatched trades, etc.). Its content model is as follows:</paragraph>
-				<diagram imageSource="images/messaging/RequestTradeStatus.jpg"/>
-				<paragraph>The response message returns each identifier with a suitable status code value (i.e. unmatched, matched, confirmed, not known, etc.).</paragraph>
-				<diagram imageSource="images/messaging/TradeStatus.jpg"/>
-			</section>
-			<section name="The Novation Process">
+			<section name="The Novation Process" view="reporting confirmation">
 				<paragraph>
 					<b>Scenario:</b>
 				</paragraph>
@@ -1035,10 +977,10 @@ minOccurs="0" maxOccurs="unbounded"/>
 					</paragraph>
 					<paragraph>The XML model of the ‘NovationConsentRequest’ would look as follows.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/NovationConsentRequest.jpg" title="NovationConsentRequest"/>
+						<diagram imageSource="images/messaging/novationConsentRequest.png" title="NovationConsentRequest"/>
 					</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/Novation.jpg" title="Novation"/>
+						<diagram imageSource="images/messaging/novation.png" title="Novation"/>
 					</paragraph>
 					<paragraph>The required ‘transferor’, ‘transferee’, and ‘remainingParty’ elements, with the optional ‘otherRemainingParty’ element, indicate the roles in the transaction by providing references to the ‘party’ elements.</paragraph>
 					<paragraph>The optional ‘otherRemainingParty’ element is not applicable in a three-way novation and should be omitted. In a four-way novation the party referenced is Transferee 2. Transferee 2 means a party which accepts by way of novation the rights, liabilities, duties and obligations of Transferor 2. ISDA 2004 Novation Term: Transferee 2 (four-way novation).</paragraph>
@@ -1071,11 +1013,11 @@ minOccurs="0" maxOccurs="unbounded"/>
 </novation>
                                         ]]></programlisting>
 					<paragraph>
-						<diagram imageSource="images/messaging/NovationConsentGranted.jpg" title="NovationConsentGranted"/>
+						<diagram imageSource="images/messaging/novationConsentGranted.png" title="NovationConsentGranted"/>
 					</paragraph>
 					<paragraph>If the transferee or remaining party choose not to perform the requested novation then they can respond with a ‘NovationConsentRefused’ message.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/NovationConsentRefused.jpg" title="NovationConsentRefused"/>
+						<diagram imageSource="images/messaging/novationConsentRefused.png" title="NovationConsentRefused"/>
 					</paragraph>
 					<paragraph>The use of this message results in three possible message flows in the case of refusal (e.g. transferee refuses, remaining party refuses or both refuse). In all cases all of the parties are aware of the outcome and can continue processing appropriately.</paragraph>
 					<paragraph>
@@ -1099,7 +1041,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<paragraph>At end of the process each party should be aware of consent status of the others. Once the transferor has received two; NovationConsentGranted’ messages and has assessed the payment terms specified by the transferee they may either begin the actual novation or request an alternative novation consent with another transferee.</paragraph>
 					<paragraph>All of the messages exchanged during the negotiation may have passed through an intermediary (such as a confirmation provider) who may monitor message flow, but who plays no part in the initial discovery stage.</paragraph>
 				</section>
-				<section name="Transfer of Rights and Obligations">
+				<section name="Transfer of Rights and Obligations" view="confirmation">
 					<paragraph>Once all parties have consented to novate a transaction a message from any of the parties may start the transfer process.</paragraph>
 					<paragraph>The novation process closely resembles that for trade matching and confirmation however there are two underlying transactions that must both be matched for the novation as a whole to be confirmed.</paragraph>
 					<bullets>
@@ -1109,10 +1051,10 @@ minOccurs="0" maxOccurs="unbounded"/>
 					</bullets>
 					<paragraph>A novation is considered confirmed when all three parties have submitted a valid ‘RequestNovationConfirmation’ message containing matching transaction descriptions. Any of the parties may initiate the matching process by sending their message first.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/RequestNovationConfirmation.jpg" title="RequestNovationConfirmation"/>
+						<diagram imageSource="images/messaging/requestNovationConfirmation.png" title="RequestNovationConfirmation"/>
 					</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/Novation.jpg" title="Novation"/>
+						<diagram imageSource="images/messaging/novation.png" title="Novation"/>
 					</paragraph>
 					<paragraph>The data content of this message varies according to the sender, specifically:</paragraph>
 					<bullets>
@@ -1139,19 +1081,19 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<paragraph>The following diagrams show the model for each status message:</paragraph>
 					<!--<paragraph>NovationStatusNotification Message:</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/NovationStatusNotification.jpg" title="NovationStatusNotification"/>
+						<diagram imageSource="images/messaging/NovationStatusNotification.png" title="NovationStatusNotification"/>
 					</paragraph>-->
 					<paragraph>NovationAlleged Message:</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/NovationAlleged.jpg" title="NovationAlleged"/>
+						<diagram imageSource="images/messaging/novationAlleged.png" title="NovationAlleged"/>
 					</paragraph>
 					<paragraph>NovationMatched Message:</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/NovationMatched.jpg" title="NovationMatched"/>
+						<diagram imageSource="images/messaging/novationMatched.png" title="NovationMatched"/>
 					</paragraph>
 					<paragraph>NovationConfirmed Message</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/NovationConfirmed.jpg" title="NovationConfirmed"/>
+						<diagram imageSource="images/messaging/novationConfirmed.png" title="NovationConfirmed"/>
 					</paragraph>
 					<paragraph>The following items are not specifically addressed in the examples above: </paragraph>
 					<bullets>
@@ -1160,97 +1102,96 @@ minOccurs="0" maxOccurs="unbounded"/>
 					</bullets>
 				</section>
 			</section>
-		</section>
-		<section name="Terminations">
+			<section name="Terminations" view="reporting confirmation">
 			<paragraph>The Termination representation in FpML is used for decreasing the notional value of a trade or fully terminating the trade.</paragraph>
 			<paragraph>
-				<diagram imageSource="images/messaging/Termination.jpg" title="Termination"/>
+				<diagram imageSource="images/messaging/termination.png" title="Termination"/>
 			</paragraph>
 			<paragraph>
-				<diagram imageSource="images/messaging/partial.jpg" title="Partial Termination Structure"/>
+				<diagram imageSource="images/messaging/PartialTerminationAmount.png" title="Partial Termination Structure"/>
 			</paragraph>
 			<paragraph>The trade element allows the details of the underlying trade to be specified. Alternately, the tradeReference can be used to reference the previously confirmed trade. The terminationTradeDate is the date on which the the parties enter into the termination transaction. The terminationEffectiveDate is the date on which the termination becomes effective.</paragraph>
 			<paragraph>To indicate a full termination the “full” element is used. Alternately, for partial terminations the “partial” element is used. Depending on the type of product, the amount of the decrease is specified in the decreaseInNotionalAmount or decreaseInNumberOfOptions elements. Similarly, the outstanding amount of the trade after the partial termination is specified in the outstandingNotionalAmount or outstandingNumberOfOptions elements.</paragraph>
 			<paragraph>A payment for the right of termination may occur.</paragraph>
-			<section name="Negotiation Messages">
+			<section name="Negotiation Messages" view="reporting">
 				<paragraph>FpML defines simple request/response messages for negotiating Terminations:</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/TradeTerminationRequest.jpg" title="TradeTerminationRequest"/>
+					<diagram imageSource="images/messaging/tradeTerminationRequest.png" title="TradeTerminationRequest"/>
 				</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/TradeTerminationResponse.jpg" title="TradeTerminationResponse"/>
+					<diagram imageSource="images/messaging/tradeTerminationResponse.png" title="TradeTerminationResponse"/>
 				</paragraph>
 				<paragraph>TradeTerminationRequest is a request message for requesting a Termination. TradeTerminationResponse is a response to the request for Termination.</paragraph>
 			</section>
 			<section name="Confirmation Messages">
 				<paragraph>FpML defines a request and a notification message for confirming Terminations:</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/RequestTerminationConfirmation.jpg" title="RequestTerminationConfirmation"/>
+					<diagram imageSource="images/messaging/requestTerminationConfirmation.png" title="RequestTerminationConfirmation"/>
 				</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/TerminationConfirmed.jpg" title="TerminationConfirmed"/>
+					<diagram imageSource="images/messaging/terminationConfirmed.png" title="TerminationConfirmed"/>
 				</paragraph>
 				<paragraph>RequestTerminationConfirmation is used for requesting that the contained termination be put forward for matching and confirmation.The TerminationConfirmed (notification) message is generated when a Termination is determined to be confirmed.</paragraph>
 			</section>
 		</section>
-		<section name="Increases">
+		<section name="Increases" view="reporting confirmation">
 			<paragraph>The Increase representation in FpML is used for increasing the notional amount of a trade.</paragraph>
 			<paragraph>
-				<diagram imageSource="images/messaging/Increase.jpg" title="Increase"/>
+				<diagram imageSource="images/messaging/increase.png" title="Increase"/>
 			</paragraph>
 			<paragraph>The trade element allows the details of the underlying trade to be specified. Alternately, the tradeReference can be used to reference the previously confirmed trade. The increaseTradeDate is the date on which the parties enter into the increase transaction. The increaseEffectiveDate is the date on which the increase becomes effective.</paragraph>
 			<paragraph>Depending on the type of product, the amount of the increase is specified in the increaseInNotionalAmount or increaseInNumberOfOptions elements. Similarly, the outstanding amount of the trade after the increase is specified in the outstandingNotionalAmount or outstandingNumberOfOptions elements.</paragraph>
 			<paragraph>A payment for the right of increase may occur.</paragraph>
-			<section name="Negotiation Messages">
+			<section name="Negotiation Messages" view="reporting">
 				<paragraph>FpML defines simple request/response messages for negotiating Increases:</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/TradeIncreaseRequest.jpg" title="TradeIncreaseRequest"/>
+					<diagram imageSource="images/messaging/tradeIncreaseRequest.png" title="TradeIncreaseRequest"/>
 				</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/TradeIncreaseResponse.jpg" title="TradeIncreaseResponse"/>
+					<diagram imageSource="images/messaging/tradeIncreaseResponse.png" title="TradeIncreaseResponse"/>
 				</paragraph>
 				<paragraph>TradeIncreaseRequest is a request message for requesting an Increase. TradeIncreaseResponse is a response to the request for an Increase.</paragraph>
 			</section>
-			<section name="Confirmation Messages">
+			<section name="Confirmation Messages" view="confirmation">
 				<paragraph>FpML defines a request and a notification message for confirming Increases:</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/RequestIncreaseConfirmation.jpg" title="RequestIncreaseConfirmation"/>
+					<diagram imageSource="images/messaging/requestIncreaseConfirmation.png" title="RequestIncreaseConfirmation"/>
 				</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/IncreaseConfirmed.jpg" title="IncreaseConfirmed"/>
+					<diagram imageSource="images/messaging/increaseConfirmed.png" title="IncreaseConfirmed"/>
 				</paragraph>
 				<paragraph>RequestIncreaseConfirmation is used for requesting that the contained increase be put forward for matching and confirmation.The IncreaseConfirmed (notification) message is generated when an Increase is determined to be confirmed.</paragraph>
 			</section>
 		</section>
-		<section name="Amendments">
+		<section name="Amendments" view="reporting confirmation">
 			<paragraph>The Amendment representation in FpML is used for amending the terms of a trade.</paragraph>
 			<paragraph>
-				<diagram imageSource="images/messaging/Amendment.jpg" title="Amendment"/>
+				<diagram imageSource="images/messaging/amendment.png" title="Amendment"/>
 			</paragraph>
 			<paragraph>The trade element is used to represent the details of the amended trade. (Note that the use of tradeReference is insufficient for providing the amended trade details and is not allowed.) The amendmentTradeDate is the date on which the parties enter into the amendment transaction. The amendmentEffectiveDate is the date on which the amendment becomes effective.</paragraph>
 			<paragraph>A payment for the right of amendment may occur.</paragraph>
-			<section name="Negotiation Messages">
+			<section name="Negotiation Messages" view="reporting">
 				<paragraph>FpML defines simple request/response messages for negotiating Amendments:</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/TradeAmendmentRequest.jpg" title="TradeAmendmentRequest"/>
+					<diagram imageSource="images/messaging/tradeAmendmentRequest.png" title="TradeAmendmentRequest"/>
 				</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/TradeAmendmentResponse.jpg" title="TradeAmendmentResponse"/>
+					<diagram imageSource="images/messaging/tradeAmendmentResponse.png" title="TradeAmendmentResponse"/>
 				</paragraph>
 				<paragraph>TradeAmendmentRequest is a request message for requesting an Amendment. TradeAmendmentResponse is a response to the request for an Amendment.</paragraph>
 			</section>
-			<section name="Confirmation Messages">
+			<section name="Confirmation Messages" view="confirmation">
 				<paragraph>FpML defines a request and a notification message for confirming Amendments:</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/RequestAmendmentConfirmation.jpg" title="RequestAmendmentConfirmation"/>
+					<diagram imageSource="images/messaging/requestAmendmentConfirmation.png" title="RequestAmendmentConfirmation"/>
 				</paragraph>
 				<paragraph>
-					<diagram imageSource="images/messaging/AmendmentConfirmed.jpg" title="AmendmentConfirmed"/>
+					<diagram imageSource="images/messaging/amendmentConfirmed.png" title="AmendmentConfirmed"/>
 				</paragraph>
 				<paragraph>RequestAmendmentConfirmation is used for requesting that the contained amendment be put forward for matching and confirmation.The AmendmentConfirmed (notification) message is generated when an Amendment is determined to be confirmed.</paragraph>
 			</section>
 		</section>
-		<section name="Cashflow Matching">
+		<section name="Cashflow Matching" view="reporting">
 			<paragraph>The FpML standard for cashflow matching is aimed at providing a messaging standard to support the ISDA guideline developed by the ISDA Operations Committee.</paragraph>
 			<paragraph/>
 			<section name="Model Overview">
@@ -1359,26 +1300,26 @@ minOccurs="0" maxOccurs="unbounded"/>
 							<b>tradeIdentifyingItems</b>: Structure that holds reference to the trade through the tradeId and optionally some trade-specific elements for identifying the trade in the case of trades that have not been negotiated through electronic platforms and for which the counterparty's trade ID has not been captured. The underlyingAsset element is a head of a substitution group. This means that this element is replaced by one of the possible underlying components defined in the fpml-asset subschema. These components include: equity, index, bond, convertible bond, fx rate, and other underlyers. </bullet>
 					</bullets>
 					<paragraph>
-						<diagram imageSource="images/messaging/TradeIdentifyingItems.jpg"/>
+						<diagram imageSource="images/messaging/TradeIdentifyingItems.png"/>
 					</paragraph>
 					<bullets>
 						<bullet><b>adjustedPaymentDate</b>: The adjusted date in which the net payments are being paid/received. </bullet>
 						<bullet><b>payment</b>: Defines a net payment in a given currency and optionally contains the gross cash flow information and its related calculation details that sustains this payment.</bullet>
 					</bullets>
 					<paragraph>
-						<diagram imageSource="images/messaging/payment.jpg"/>
+						<diagram imageSource="images/messaging/CashflowMatching.png"/>
 					</paragraph>
 					<bullets>
 						<bullet><b>matchId</b>: A unique identifier assigned by either party, or matching service, as agreed, to each set of matched cashflows.</bullet>
 					</bullets>
 					<paragraph>
-						<diagram imageSource="images/messaging/TradeCashflowsAsserted.jpg"/>
+						<diagram imageSource="images/messaging/tradeCashflowsAsserted.png"/>
 					</paragraph>
 				</section>
 				<section name="TradeCashflowsMatchResult">
 					<paragraph>The result of the reconciliation process is reported using the TradeCashflowsMatchResult message:</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/TradeCashflowsMatchResult.jpg"/>
+						<diagram imageSource="images/messaging/tradeCashflowsMatchResult.png"/>
 					</paragraph>
 					<paragraph>The message includes a status element. The values are defined using a coding scheme. The values include:</paragraph>
 					<bullets>
@@ -1390,7 +1331,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 				</section>
 				<section name="CancelTradeCashflows">
 					<paragraph>The set of net payments can be cancelled using CancelTradeCashflows message:</paragraph>
-					<diagram imageSource="images/messaging/CancelTradeCashflows.jpg"/>
+					<diagram imageSource="images/messaging/cancelTradeCashflows.png"/>
 				</section>
 				<section name="Reference Data">
 					<paragraph>In order to standardize the values of some of the elements defined by the cash flow matching subschema, a set of schemes is provided. The schemes provided include:</paragraph>
@@ -1516,7 +1457,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 				</paragraph>
 			</section>
 		</section>
-		<section name="Portfolio Reconciliation">
+		<section name="Portfolio Reconciliation" view="reporting">
 			<section name="Introduction">
 				<paragraph>This section describes the specification to support trade reconciliation as described in the recent ISDA Operations Committee paper <link url="http://www.isda.org/c_and_a/pdf/portrec021406.pdf">Recommended Practices for Portfolio Reconciliation</link>. It details the reconciliation scenarios that it has been designed to support and required assumptions and goes on to define the ‘protocol’ that allows their execution through the exchange of electronic messages between participating parties.</paragraph>
 				<paragraph>The main drivers for these enhancements are the best practices stated by the ISDA Operations Committee and the work developed by the Data Standards Working Group (DSWG), a group of US hedge funds that developed a position reporting format based on FpML. The FpML portfolio reconciliation integrates this position representation into its framework.</paragraph>
@@ -1584,7 +1525,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 				<section name="PositionsAsserted">
 					<paragraph>The ‘PositionsAsserted’ message type is used to either start the construction of a new portfolio or modify the contents of an existing one.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/PositionsAsserted.jpg"/>
+						<diagram imageSource="images/messaging/positionsAsserted.png"/>
 					</paragraph>
 					<paragraph>The message includes:</paragraph>
 					<bullets>
@@ -1595,7 +1536,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 					</bullets>
 					<paragraph>To specify a position, whether it is a new or updated position, the ‘definePosition’ element is used.  It has the structure shown in the following diagram and it is based on the Position representation developed by the FpML Pricing and Risk Working Group. This guarantees a consistent position model, which is used for both: position reporting as well as portfolio reconciliation. This structure allows for positions in unique OTC derivative contracts, and through extensions could potentially allow for listed securities (identified by an instrument code value and qualifying URL) and cash as well. It can be appear multiple times within a request.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/DefinePosition.jpg"/>
+						<diagram imageSource="images/messaging/DefinePosition.png"/>
 					</paragraph>
 					<paragraph>This structure is an extension of the Pricing and Risk Position type and includes:</paragraph>
 					<bullets>
@@ -1606,7 +1547,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 					</bullets>
 					<paragraph>If a position is no longer needed (e.g. a change to a trade’s details means that it falls outside the scope of the reconciliation) it may be removed by sending a ‘removePosition’ element, which simply contains a “PositionReference” type.  This is a reference to a previously identified position.  Its structure is as follows:</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/PositionReference.jpg"/>
+						<diagram imageSource="images/messaging/PositionReference.png"/>
 					</paragraph>
 					<paragraph>The PositionReference contains a position ID, which is version-independent, and an optional version.  If the version is specified, the reference is to a particular version of the position; if not, the reference is to any version (which typically means the latest version).</paragraph>
 					<paragraph>In the case of a “removePosition” element, the “version” is not needed to specify the position, and if supplied should be treated as informational.</paragraph>
@@ -1616,19 +1557,19 @@ minOccurs="0" maxOccurs="unbounded"/>
 				<section name="PositionsAcknowledged">
 					<paragraph>When a reconciliation provider has processed a ‘PositionsAsserted’ it MAY return a ‘PositionsAcknowledged’ to the requestor. The decision on whether use this message will depend on the implementation. As the request may have contained many position adjustments the response must be capable of providing status information of each adjustment.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/PositionsAcknowledged.jpg"/>
+						<diagram imageSource="images/messaging/positionsAcknowledged.png"/>
 					</paragraph>
 					<paragraph>For each ‘definePosition’ element in the request the response SHOULD contain either a ‘definedPosition’ or ‘unprocessedPosition’ element. Similarly a ‘removePosition’ element in the request SHOULD have either a corresponding ‘removedPosition’ or ‘unprocessedPosition’ element.</paragraph>
 					<paragraph>The ‘definedPosition’ element describes a position adjustment that succeeded.   It contains a PositionReference to the position that was created.  Similarly, a “removedPosition” element contains a PositionReference to the position that was removed.</paragraph>
 					<paragraph>If an entire position change cannot be processed then in addition to the position identification information, the reason that the position change could not be processed should be provided.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/UnprocessedPosition.jpg"/>
+						<diagram imageSource="images/messaging/UnprocessedPosition.png"/>
 					</paragraph>
 				</section>
 				<section name="PositionsMatchResults">
 					<paragraph>The result of a reconciliation operation is one (“snapshot approach”) or more (“incremental approach”) ‘PositionsMatchResults’ messages sent by the provider. A single notification message may contain the results of comparing multiple positions and hence must support the match, mismatched, unmatched and alleged position results. However, the data reported for each one of these status is quite similar, i.e. an implementation may choose to report differences between positions even thought they are matched objects.</paragraph>
 					<paragraph>
-						<diagram imageSource="images/messaging/PositionsMatchResults.jpg"/>
+						<diagram imageSource="images/messaging/positionsMatchResults.png"/>
 					</paragraph>
 					<paragraph>The message includes a status element. The values are defined using a coding scheme. The values include:</paragraph>
 					<bullets>
@@ -1692,7 +1633,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 				<paragraph>A set of scenarios and examples have been developed. These scenarios and examples are available at the examples section (SCHEMAS and EXAMPLES) - Business Process Examples - Portfolio Reconciliation.</paragraph>
 			</section>
 		</section>
-		<section name="Contract Notifications">
+		<section name="Contract Notifications" view="reporting">
 			<paragraph>With the introduction of the new messages described further in this document we want to make a clearer distinction between the notifications distributed between the active participants in a business process and those who do not play an active role but need to be informed of the outcome.</paragraph>
 			<paragraph>Participants within a business process typically establish a common context (such as a trade) for their messages and can often abbreviate their communications through the use of reference identifiers rather than having to pass complete data descriptions every time.</paragraph>
 			<paragraph>Downstream participants (i.e. not directly involved in the business process) typically do not see any of this communication and the final notification most likely is the first time downstream participants see the affected business data. To simplify their processing it is often better to send them a summary of the business process that contains both the initial and final states of the affected data.</paragraph>
@@ -1706,7 +1647,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<bullet><b>brokerPartyReference</b>: this is a single reference to a party. The model doesn’t support brokers acting on behalf of multiple parties. </bullet>
 					<bullet><b>tradeSide</b>: even though there is a need to support roles within the contract model, the current tradeSide model needs to be reviewed in order to make sure that it supports only the relevant information for contracts. This will be done in a later phase.</bullet>
 				</bullets>
-				<diagram imageSource="images/messaging/Contract.jpg"/>
+				<diagram imageSource="images/messaging/Contract.png"/>
 			</section>
 			<section name="Contract Identification">
 				<section name="Primary Contract Identifier">
@@ -1733,11 +1674,11 @@ minOccurs="0" maxOccurs="unbounded"/>
 			</section>
 			<section name="ContractCreated">
 				<paragraph>The notification message indicating that a contract has been created at the allocation level. The FpML trade representation has an allocation node, the assumption is that the contract definition is at the allocation level, so no allocation node appears.</paragraph>
-				<diagram imageSource="images/messaging/ContractCreated.jpg"/>
+				<diagram imageSource="images/messaging/contractCreated.png"/>
 			</section>
 			<section name="ContractCancelled">
 				<paragraph>The ContractCancelled notification allows a contract created by mistake to be cancelled entirely.</paragraph>
-				<diagram imageSource="images/messaging/ContractCancelled.jpg"/>
+				<diagram imageSource="images/messaging/contractCancelled.png"/>
 			</section>
 			<section name="Business Event Notifications">
 				<paragraph>The business events notifications are considered to be ‘facts’ to be acted upon immediately.</paragraph>
@@ -1754,18 +1695,18 @@ minOccurs="0" maxOccurs="unbounded"/>
 					</paragraph>
 					<section name="ContractFullTermination">
 						<paragraph>A ‘ContractFullTermination’ message provides the recipient with the latest terms for a full termination of the indicated contract.</paragraph>
-						<diagram imageSource="images/messaging/ContractFullTermination.jpg"/>
+						<diagram imageSource="images/messaging/contractFullTermination.png"/>
 					</section>
 					<section name="ContractPartialTermination">
 						<paragraph>The ‘ContractPartialTermination’ message indicates that a contract has been terminated partially.</paragraph>
-						<diagram imageSource="images/messaging/ContractPartialTermination.jpg"/>
+						<diagram imageSource="images/messaging/contractPartialTermination.png"/>
 					</section>
 				</section>
 				<section name="Novation">
 					<paragraph>The novation messages allow details of a full or partial novation to be distributed to downstream participants.</paragraph>
 					<section name="ContractNovated">
 						<paragraph>A ‘ContractNovated’ message provides the recipient with the latest terms for a full or partial novation of the indicated contract.</paragraph>
-						<diagram imageSource="images/messaging/ContractNovated.jpg"/>
+						<diagram imageSource="images/messaging/contractNovated.png"/>
 					</section>
 				</section>
 				<section name="Increase">
@@ -1773,7 +1714,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<paragraph>Please note that increase and partial termination use the same ChangeContractSize content model.</paragraph>
 					<section name="ContractIncreased">
 						<paragraph>A ‘ContractIncreased’ message provides the recipient with the terms for an economic enlargement of the indicated contract.</paragraph>
-						<diagram imageSource="images/messaging/ContractIncreased.jpg"/>
+						<diagram imageSource="images/messaging/contractIncreased.png"/>
 					</section>
 				</section>
 			</section>
@@ -1795,15 +1736,15 @@ minOccurs="0" maxOccurs="unbounded"/>
 			<paragraph>The A2A Trade Notifications messages have been deprecated. See Contract Notifications section for new meessages replacing them.</paragraph>
 			<section name="Trade Creation (Deprecated)">
 				<paragraph>When a system that acts as source of trade information detects that a new trade has been created it should create and send a TradeCreated notification to inform downstream systems.</paragraph>
-				<diagram imageSource="images/messaging/TradeCreated.jpg"/>
+				<diagram imageSource="images/messaging/TradeCreated.png"/>
 			</section>
 			<section name="Trade Amendment (Deprecated)">
 				<paragraph>When a system that acts as source of trade information detects that an existing trade has been modified it should create and send a TradeAmended notification to inform downstream systems.</paragraph>
-				<diagram imageSource="images/messaging/TradeAmended.jpg"/>
+				<diagram imageSource="images/messaging/TradeAmended.png"/>
 			</section>
 			<section name="Trade Cancellation (Deprecated)">
 				<paragraph>When a system that acts as source of trade information detects that a previously existing trade has been cancelled it should create and send a TradeCancelled notification to inform downstream systems.</paragraph>
-				<diagram imageSource="images/messaging/TradeCancelled.jpg"/>
+				<diagram imageSource="images/messaging/TradeCancelled.png"/>
 			</section>
 		</section>
 			-->
@@ -1820,6 +1761,17 @@ minOccurs="0" maxOccurs="unbounded"/>
 				<paragraph>As the negotiation today is largely conducted by telephone the first stage of the process is optional and processing can begin directly with the second stage.</paragraph>
 			</section>
 		</section>
+		</section>
 	</section>
-	</section>
+		<section name="B2B General Processes">
+			<section name="Trade Status Enquiry">
+				<paragraph>At a number of points in the confirmation process it is possible that one or the other or both parties to a transaction received an unexpected error message from the other or the central service.</paragraph>
+				<paragraph>In order to determine the correct course of action to recover from such an error the participants need to determine the perceived state of their transaction within the other party's systems. This indicates that a simple status enquiry operation would be required to recover the necessary information.</paragraph>
+				<diagram imageSource="images/messaging/GeneralTradeStatus.gif"/>
+				<paragraph>For efficiency the trade status enquiry message should allow more than one transaction to be checked at a time (e.g. all outstanding unmatched trades, etc.). Its content model is as follows:</paragraph>
+				<diagram imageSource="images/messaging/requestTradeStatus.png"/>
+				<paragraph>The response message returns each identifier with a suitable status code value (i.e. unmatched, matched, confirmed, not known, etc.).</paragraph>
+				<diagram imageSource="images/messaging/tradeStatus.png"/>
+			</section>
+		</section>
 </section>

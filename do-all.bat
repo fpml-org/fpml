@@ -1,5 +1,5 @@
 @echo off
-rem Author: Brian Lynn, Gem Soup LLC, for ISDA, 
+rem Author: Brian Lynn, GEM LLC, for ISDA, 
 rem Modified by Marc Gratacos, ISDA
 rem Created:  March., 2003.
 rem Last Time Mofidified: March 2004.
@@ -57,6 +57,7 @@ rem Generate HTML intro sections (copies images, too)
 echo  --------------------------------------------------------------------
 echo Generating intros for %GENVIEW%
 echo ---------------------
+copy src\fpml.css html\%GENVIEW%
 call do-intro-html.bat %GENVIEW%
 rem Generate Menu for Navigation
 echo  --------------------------------------------------------------------

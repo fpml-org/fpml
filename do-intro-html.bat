@@ -33,7 +33,7 @@ if exist %FILE% del %FILE%
 echo ----------------------
 echo Generate examples file
 echo ----------------------
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%" view="%VIEW%"
 
 rem Generate HTML version of Errata file
 set FILE=%TARGET%\fpml-%TARGET_VER%-errata.html

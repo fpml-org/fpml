@@ -1,40 +1,45 @@
 FpML 4.3 Working Draft - Readme file
 ===========================================
 
-The "xml" directory contains the following:
+The "xml" directory contains three directories:
+* pretrade - contains the pretrade view of FpML
+* reporting - contains the reporting view of FpML
+* confirmation - contains the confirmation view of FpML
 
-fpml-XXX-4-3.xsd : schema files, as follows:
-    * fpml-main-4-3.xsd - Root definitions.
-    * fpml-doc-4-3.xsd - Trade and contract definitions and definitions relating to validation.
-    * fpml-shared-4-3.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
-    * fpml-enum-4-3.xsd - Shared enumeration definitions. These definitions list the values that enumerated types may take.
-    * fpml-asset-4-3.xsd - Underlyer definitions plus some types used by them (e.g. ones relating to commissions or dividend payouts).
-    * fpml-msg-4-3.xsd - Definitions related to messaging and workflow.
-    * fpml-ird-4-3.xsd - Interest rate derivative product definitions.
-    * fpml-fx-4-3.xsd - Foreign exchange product definitions.
-    * fpml-cd-4-3.xsd - Credit derivative product definitions.
-    * fpml-eqd-4-3.xsd - Equity Option and Equity Forward Product Definitions.
-    * fpml-return-swaps-4-3.xsd - Return Swaps Product Definitions.
-    * fpml-eq-shared-4-3.xsd - Definitions shared by types with Equity Underlyers.
-    * fpml-bond-option-4-3.xsd - Bond and Convertible Bond Options Product Definitions.
-    * fpml-option-shared-4-3.xsd - Shared option definitions used for defining the common features of options.
-    * fpml-valuation-4-3.xsd – Valuation result sets and related definitions.
-    * fpml-reporting-4-3.xsd – Messages used for requesting and providing valuation reporting results.
-    * fpml-mktenv-4-3.xsd – Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
-    * fpml-riskdef-4-3.xsd – Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
-    * fpml-allocation-4-3.xsd - Allocation Components
-    * fpml-confirmation-4-3.xsd - Confirmation components
-    * fpml-contract-notification-4-3.xsd - Contract notification components
-    * fpml-credit-event-notification-4-3.xsd - Credit event notification components
-    * fpml-matching-status-4-3.xsd - Matching Status Components
-    * fpml-pretrade-4-3.xsd - Pre-trade messaging components
-    * fpml-tradeexec-4-3.xsd - Trade execution messaging components
-    * fpml-trade-notification-4-3.xsd - Trade notification Components
-    * fpml-posttrade-confirmation-4-3.xsd - Post-trade confirmation messaging components
-    * fpml-posttrade-execution-4-3.xsd - Post-trade execution messaging components
-    * fpml-posttrade-negotiation-4-3.xsd - Post-trade negotiation messaging components
-    * fpml-posttrade-4-3.xsd - Post-trade messaging components
-    * fpml-reconciliation-4-3.xsd - Cash flow matching and Portfolio Reconciliation messaging components
+Within each of these directories, there are schema files and example subdirectories.
+
+The schema files are labelled fpml-XXX-5-0.xsd, as follows:
+    * fpml-main-5-0.xsd - Root definitions.
+    * fpml-doc-5-0.xsd - Trade and contract definitions and definitions relating to validation.
+    * fpml-shared-5-0.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
+    * fpml-enum-5-0.xsd - Shared enumeration definitions. These definitions list the values that enumerated types may take.
+    * fpml-asset-5-0.xsd - Underlyer definitions plus some types used by them (e.g. ones relating to commissions or dividend payouts).
+    * fpml-msg-5-0.xsd - Definitions related to messaging and workflow.
+    * fpml-ird-5-0.xsd - Interest rate derivative product definitions.
+    * fpml-fx-5-0.xsd - Foreign exchange product definitions.
+    * fpml-cd-5-0.xsd - Credit derivative product definitions.
+    * fpml-eqd-5-0.xsd - Equity Option and Equity Forward Product Definitions.
+    * fpml-return-swaps-5-0.xsd - Return Swaps Product Definitions.
+    * fpml-eq-shared-5-0.xsd - Definitions shared by types with Equity Underlyers.
+    * fpml-bond-option-5-0.xsd - Bond and Convertible Bond Options Product Definitions.
+    * fpml-option-shared-5-0.xsd - Shared option definitions used for defining the common features of options.
+    * fpml-valuation-5-0.xsd – Valuation result sets and related definitions.
+    * fpml-reporting-5-0.xsd – Messages used for requesting and providing valuation reporting results.
+    * fpml-mktenv-5-0.xsd – Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
+    * fpml-riskdef-5-0.xsd – Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
+    * fpml-allocation-5-0.xsd - Allocation Components
+    * fpml-confirmation-5-0.xsd - Confirmation components
+    * fpml-contract-notification-5-0.xsd - Contract notification components
+    * fpml-credit-event-notification-5-0.xsd - Credit event notification components
+    * fpml-matching-status-5-0.xsd - Matching Status Components
+    * fpml-pretrade-5-0.xsd - Pre-trade messaging components
+    * fpml-tradeexec-5-0.xsd - Trade execution messaging components
+    * fpml-trade-notification-5-0.xsd - Trade notification Components
+    * fpml-posttrade-confirmation-5-0.xsd - Post-trade confirmation messaging components
+    * fpml-posttrade-execution-5-0.xsd - Post-trade execution messaging components
+    * fpml-posttrade-negotiation-5-0.xsd - Post-trade negotiation messaging components
+    * fpml-posttrade-5-0.xsd - Post-trade messaging components
+    * fpml-reconciliation-5-0.xsd - Cash flow matching and Portfolio Reconciliation messaging components
 
 
 

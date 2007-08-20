@@ -15,6 +15,7 @@
         <!-- The targetFile parameter gets its value from the do-left-menu.bat script. -->
         <xsl:param name="targetFile" select="'default value'"/>
 	 <xsl:param name="version" select="'x-y'"/>
+	<xsl:param name="view" select="'master'"/>
         <xsl:output method="text" indent="yes"/>
         <!-- This template creates tocTab.js. This javascript file has a specific format to show the left side menu-->
         <xsl:template
@@ -29,6 +30,7 @@
         <xsl:template match="section" mode="frame">
                 <xsl:param name="level"/>
                 <xsl:param name="sectionName"/>
+		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
                 <xsl:choose>
                         <xsl:when test="$level=1">
                                 <xsl:call-template name="tocFrameHeading1">
@@ -61,6 +63,7 @@
                                 <xsl:with-param name="sectionName" select="concat($sectionName,'.',position())"/>
                         </xsl:apply-templates>
                 </xsl:for-each>
+		</xsl:if>
         </xsl:template>
         <xsl:template name="tocFrameHeading1">
                 <xsl:param name="name"/>

@@ -59,11 +59,10 @@
 	</xsl:template>
 	<!-- Generate the title page -->
 	<xsl:template name="doTitlePage">
-		<!-- added BAL -->
-		<xsl:variable name="verfile" select="document('../src/fpml-version.xml')/wrapper"/>
 		<p>
 			<img src="images/fpml-logo.gif" width="208" height="107"/>
 		</p>
+		<xsl:variable name="verfile" select="document('../src/fpml-version.xml')/wrapper"/>
 		<h1>
 			<xsl:value-of select="$verfile/@title"/>
 		</h1>
@@ -594,10 +593,17 @@
 		</p>
 	</xsl:template>
 	<!-- image output -->
-	<xsl:template match="node()" mode="outputImage">
+	<xsl:template name="outputImage">
+		<!--
 		<xsl:variable name="image" select="concat($imagePath,@id,'.svg')"/>
+		-->
+		<xsl:param name="loc" select="''"/>
+		<xsl:variable name="image" select="concat($imagePath,$loc,'.png')"/>
 		<p>
+			<!--
 			<object width="{@width}" height="{@height}" data="{$image}" type="image/svg+xml">No SVG plugin installed</object>
+			-->
+			<img src="{$image}"/>
 		</p>
 	</xsl:template>
 </xsl:stylesheet>

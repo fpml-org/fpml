@@ -4,6 +4,7 @@
         <xsl:import href="sharedTemplates.xsl"/>
         <xsl:param name="date" select="'default value'"/>
         <xsl:param name="time" select="'default value'"/>
+
         <xsl:output method="xml" indent="yes" encoding="UTF-8"
                 doctype-system="http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd" doctype-public="-//W3C//DTD XHTML 1.1//EN"/>
         <xsl:template match="documentBase">

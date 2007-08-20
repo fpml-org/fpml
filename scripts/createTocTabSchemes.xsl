@@ -15,6 +15,7 @@
         <!-- The targetFile parameter gets its value from the do-left-menu.bat script. -->
             <xsl:variable name="schemeTitle"> FpML Schemes</xsl:variable>
        <xsl:param name="targetFile" select="'default value'"/>
+	<xsl:param name="view" select="'master'"/>
         
         <!-- #### Define FpML and External Schemes #### -->
         <xsl:variable name="schemeDefinitions">FpML SCHEME DEFINITIONS</xsl:variable>  
@@ -81,6 +82,7 @@
         <xsl:template match="section" mode="frame">
                 <xsl:param name="level"/>
                 <xsl:param name="sectionName"/>
+		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
                 <xsl:choose>
                         <xsl:when test="$level=1">
                                 <xsl:call-template name="tocFrameHeading1">
@@ -113,6 +115,7 @@
                                 <xsl:with-param name="sectionName" select="concat($sectionName,'.',position())"/>
                         </xsl:apply-templates>
                 </xsl:for-each>
+		</xsl:if>
         </xsl:template>
         <xsl:template name="tocFrameHeading1">
                 <xsl:param name="name"/>

@@ -7,6 +7,7 @@
 	<xsl:output method="xml" indent="yes" encoding="UTF-8" doctype-system="http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd" doctype-public="-//W3C//DTD XHTML 1.1//EN"/>
 	<xsl:param name="stripver" select="'0'"/>
 	<xsl:param name="version" select="'0'"/>
+	<xsl:param name="view" select="'master'"/>
 	<xsl:variable name="startLevel" select="'1'"/>
 	<xsl:variable name="space" select="' '"/>
 	<xsl:template match="bullets">
@@ -234,6 +235,7 @@
 		<xsl:param name="sectionName"/>
 		<xsl:param name="sectionNumber"/>
 		<xsl:param name="pos" select="1"/>
+		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
 		<div>
 			<xsl:choose>
 				<xsl:when test="$level=1">
@@ -276,6 +278,7 @@
 				</xsl:apply-templates>
 			</xsl:for-each>
 		</div>
+		</xsl:if>
 	</xsl:template>
 	<xsl:template name="heading1">
 		<xsl:param name="name"/>
@@ -367,6 +370,7 @@
 	<xsl:template match="section" mode="toc">
 		<xsl:param name="level"/>
 		<xsl:param name="sectionName"/>
+		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
 		<xsl:choose>
 			<xsl:when test="$level=1">
 				<xsl:call-template name="tocHeading1">
@@ -399,6 +403,7 @@
 				<xsl:with-param name="sectionName" select="concat($sectionName,'.',position())"/>
 			</xsl:apply-templates>
 		</xsl:for-each>
+		</xsl:if>
 	</xsl:template>
 	<xsl:template name="tocHeading1">
 		<xsl:param name="name"/>

@@ -10,6 +10,7 @@
 	<xsl:param name="buildtime" />
 	<xsl:param name="filename"/>
 	<xsl:param name="baseurl" select="/documentBase/version/latestVersion/@url"/>
+	<xsl:param name="view" select="'master'"/>
 
 	<!-- Some global variables -->
 	<xsl:variable name="startLevel" select="'1'"/>
@@ -360,6 +361,7 @@
 		<xsl:param name="level"/>
 		<xsl:param name="sectionNumber"/>
 		<xsl:param name="pos"/>
+		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
 		<xsl:choose>
 			<xsl:when test="$level=1">
 				<xsl:call-template name="heading1WithSectionNumber">
@@ -400,11 +402,13 @@
 			</xsl:apply-templates>
 		</xsl:for-each>
 
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template match="section" mode="outline">
 		<xsl:param name="sectionNumber"/>
 		<xsl:param name="sectionName"/>
+		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
 		<fox:outline internal-destination="{$sectionNumber}">
 			<fox:label><xsl:value-of select="$sectionName"/></fox:label>
 
@@ -416,6 +420,7 @@
 			</xsl:for-each>
 
 		</fox:outline>
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template match="object">
@@ -445,6 +450,7 @@
 	<xsl:template match="section" mode="toc">
 		<xsl:param name="level"/>
 		<xsl:param name="sectionNumber"/>
+		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
 		<xsl:choose>
 			<xsl:when test="$level=1">
 				<xsl:call-template name="tocHeading1">
@@ -479,6 +485,7 @@
 			</xsl:apply-templates>
 		</xsl:for-each>
 
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template match="table">
