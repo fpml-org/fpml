@@ -3,6 +3,7 @@
 <!--Script to change the namespace version of an FpML instance document, Not being used for any script yet-->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:fo="http://www.w3.org/1999/XSL/Format" exclude-result-prefixes="fo fpml">
         <xsl:strip-space elements="*"/>
+        <!-- <xsl:preserve-space elements="*"/> -->
         <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"></xsl:output>
         <xsl:template match="/">
                 <xsl:comment> 
@@ -21,6 +22,9 @@
                         <xsl:copy-of select="@*"></xsl:copy-of>
                         <xsl:apply-templates></xsl:apply-templates>
                 </xsl:element>
+        </xsl:template>
+        <xsl:template match="comment()">
+                <xsl:copy/>
         </xsl:template>
 </xsl:stylesheet>
 <!-- Lyteck note: alternate method = use <xsl:element> to construct the FpML root element...
