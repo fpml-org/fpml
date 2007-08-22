@@ -13,7 +13,8 @@
                 <xsl:apply-templates select="*"></xsl:apply-templates>
         </xsl:template>
         <xsl:template match="//*[name(.)='FpML']">
-                <FpML version="4-4" xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-4 ../fpml-main-4-4.xsd http://www.w3.org/2000/09/xmldsig# xmldsig-core-schema.xsd" xsi:type="DataDocument">
+                <FpML version="4-4" xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-4 ../fpml-main-4-4.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd">
+                        <xsl:attribute name="xsi:type"><xsl:value-of  select="@xsi:type"/></xsl:attribute>
                         <xsl:apply-templates select="./*"></xsl:apply-templates>
                 </FpML>
         </xsl:template>
