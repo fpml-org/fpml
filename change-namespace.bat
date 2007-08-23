@@ -26,6 +26,7 @@ rem the following examples are burried one level deep and require the paths in x
 %SAXON% -o %SOURCEDIR%\total-return-swaps\examples\new %SOURCEDIR%\total-return-swaps\examples\ %SCRIPTDIR%\changeNamespace.xsl
 %SAXON% -o %SOURCEDIR%\valuation\examples\new %SOURCEDIR%\valuation\examples\ %SCRIPTDIR%\changeNamespace.xsl
 %SAXON% -o %SOURCEDIR%\variance-swaps\examples\new %SOURCEDIR%\variance-swaps\examples\ %SCRIPTDIR%\changeNamespace.xsl
+%SAXON% -o %SOURCEDIR%\messaging\examples\new %SOURCEDIR%\messaging\examples\ %SCRIPTDIR%\changeNamespace.xsl
 
 rem the following examples are burried an extra level deep (2-level) and require the paths in xsi:schemaLocation modified from ../ to ../../
 %SAXON% -o %SOURCEDIR%\messaging\examples\allocations\new %SOURCEDIR%\messaging\examples\allocations\ %SCRIPTDIR%\changeNamespace.xsl
@@ -38,6 +39,5 @@ rem the following examples are burried an extra level deep (2-level) and require
 %SAXON% -o %SOURCEDIR%\messaging\examples\party-roles\new %SOURCEDIR%\messaging\examples\party-roles\ %SCRIPTDIR%\changeNamespace.xsl
 %SAXON% -o %SOURCEDIR%\messaging\examples\portfolio-reconciliation\new %SOURCEDIR%\messaging\examples\portfolio-reconciliation\ %SCRIPTDIR%\changeNamespace.xsl
 %SAXON% -o %SOURCEDIR%\messaging\examples\terminations\new %SOURCEDIR%\messaging\examples\terminations\ %SCRIPTDIR%\changeNamespace.xsl
-%SAXON% -o %SOURCEDIR%\messaging\examples\new %SOURCEDIR%\messaging\examples\ %SCRIPTDIR%\changeNamespace.xsl
 %SAXON% -o %SOURCEDIR%\validation\examples\invalid-testcases\new %SOURCEDIR%\validation\examples\invalid-testcases\ %SCRIPTDIR%\changeNamespace.xsl
 %SAXON% -o %SOURCEDIR%\validation\examples\valid-testcases\new %SOURCEDIR%\validation\examples\valid-testcases\ %SCRIPTDIR%\changeNamespace.xsl
