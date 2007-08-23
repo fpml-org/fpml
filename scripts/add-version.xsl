@@ -21,6 +21,7 @@
 	<xsl:variable name="namespacesTF">
 		<namespace ver="4-2" view="confirmation">http://www.fpml.org/2005/FpML-4-2</namespace>
 		<namespace ver="4-3" view="confirmation">http://www.fpml.org/2007/FpML-4-3</namespace>
+		<namespace ver="4-4" view="confirmation">http://www.fpml.org/2007/FpML-4-4</namespace>
 		<namespace ver="5-0" view="confirmation">http://www.fpml.org/FpML-5-0/confirmation</namespace>
 		<namespace ver="5-0" view="reporting">http://www.fpml.org/FpML-5-0/reporting</namespace>
 	</xsl:variable>
