@@ -16,6 +16,8 @@
 	xmlns:view="http://www.fpml.org/views" 
 	exclude-result-prefixes="xsl xsd drw fmt">
 
+	<xsl:import href="utils.xsl"/>
+
 	<xsl:param name="area" select="'default value'"/>
 	<xsl:param name="schema" select="'default value'"/>
 	<xsl:param name="date" select="'default value'"/>
@@ -69,15 +71,6 @@
 			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>
-	<!-- initial upper case of string -->
-	<xsl:template name="Init.Upper">
-		<xsl:param name="str" />
-		<xsl:variable name="first" select="substring($str, 1,1)"/>
-		<xsl:variable name="rest" select="substring($str, 2)"/>
-		<xsl:value-of select="translate($first,'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"/>
-		<xsl:value-of select="$rest"/>
-	</xsl:template>
-
 	<!-- body structure -->
 	<xsl:template name="doBody">
 		<xsl:call-template name="doApplicability"/>

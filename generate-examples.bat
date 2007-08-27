@@ -38,12 +38,12 @@ goto %VIEW%
 goto skip
 
 :reporting
-if "%1"=="confirmations" goto skip
+if "%1"=="confirmation" goto skip
 goto generate
 
 
 :confirmation
-if "%1"=="confirmations" goto generate
+if "%1"=="confirmation" goto generate
 goto skip
 
 goto generate

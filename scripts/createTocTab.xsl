@@ -20,17 +20,19 @@
         <xsl:template
                         match="documentBase"><![CDATA[var tocTab = new Array();var ir=0;tocTab[ir++] = new Array ("Top", "]]><xsl:value-of
                         select="title"/><![CDATA[", "]]><xsl:value-of
-                        select="$targetFile"/><![CDATA[");]]><xsl:for-each select="section">
-                        <xsl:apply-templates select="." mode="frame">
-                                <xsl:with-param name="level" select="$startLevel"/>
-                                <xsl:with-param name="sectionName" select="position()"/>
-                        </xsl:apply-templates>
-                </xsl:for-each><![CDATA[var nCols = 4;]]></xsl:template>
+                        select="$targetFile"/><![CDATA[");]]>
+			<xsl:message>view is <xsl:value-of select="$view"/></xsl:message>
+			<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
+				<xsl:apply-templates select="." mode="frame">
+					<xsl:with-param name="level" select="$startLevel"/>
+					<xsl:with-param name="sectionName" select="position()"/>
+				</xsl:apply-templates>
+			</xsl:for-each>
+                <![CDATA[var nCols = 4;]]></xsl:template>
         <!-- Table of contents for the frame-->
         <xsl:template match="section" mode="frame">
                 <xsl:param name="level"/>
                 <xsl:param name="sectionName"/>
-		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
                 <xsl:choose>
                         <xsl:when test="$level=1">
                                 <xsl:call-template name="tocFrameHeading1">
@@ -57,13 +59,12 @@
                                 </xsl:call-template>
                         </xsl:otherwise>
                 </xsl:choose>
-                <xsl:for-each select="section">
+                <xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
                         <xsl:apply-templates select="." mode="frame">
                                 <xsl:with-param name="level" select="number($level)+1"/>
                                 <xsl:with-param name="sectionName" select="concat($sectionName,'.',position())"/>
                         </xsl:apply-templates>
                 </xsl:for-each>
-		</xsl:if>
         </xsl:template>
         <xsl:template name="tocFrameHeading1">
                 <xsl:param name="name"/>

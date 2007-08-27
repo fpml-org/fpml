@@ -3,9 +3,11 @@
 <!-- Author: Steven Lord -->
 <!--Modified by Marc Gratacos (ISDA)-->
 <xsl:transform version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns="http://www.w3.org/1999/xhtml" xmlns:saxon="http://icl.com/saxon" exclude-result-prefixes="saxon">
+	<xsl:import href="utils.xsl"/>
 	<!-- Some global variables -->
 	<xsl:output method="xml" indent="yes" encoding="UTF-8" doctype-system="http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd" doctype-public="-//W3C//DTD XHTML 1.1//EN"/>
 	<xsl:param name="view" select="'master'"/>
+	<xsl:param name="version" select="'0'"/>
 	<xsl:variable name="startLevel" select="'1'"/>
 	<xsl:variable name="space" select="' '"/>
 	<xsl:template match="bullets">
@@ -17,22 +19,6 @@
 		<li>
 			<xsl:apply-templates/>
 		</li>
-	</xsl:template>
-	<xsl:template match="link">
-		<xsl:if test="@url and @uri">
-			<xsl:value-of select="."/>(<a href="{@url}">
-				<xsl:value-of select="@uri"/>
-			</a>) </xsl:if>
-		<xsl:if test="@url and not(@uri)">
-			<a class="web" href="{@url}">
-				<xsl:value-of select="."/>
-			</a>
-		</xsl:if>
-		<xsl:if test="@href">
-			<a class="web" href="{@href}">
-				<xsl:value-of select="."/>
-			</a>
-		</xsl:if>
 	</xsl:template>
 	<xsl:template match="section">
 		<!-- do nothing -->
@@ -211,7 +197,7 @@
 		<xsl:param name="level"/>
 		<xsl:param name="sectionName"/>
 		<xsl:param name="pos" select="1"/>
-		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
+		<xsl:if test="not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))">
 		<div>
 			<xsl:choose>
 				<xsl:when test="$level=1">
@@ -241,7 +227,7 @@
 				</xsl:otherwise>
 			</xsl:choose>
 			<xsl:apply-templates/>
-			<xsl:for-each select="section">
+			<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
 				<xsl:apply-templates select="." mode="main">
 					<xsl:with-param name="level" select="number($level)+1"/>
 					<xsl:with-param name="pos" select="position()"/>
@@ -339,7 +325,7 @@
 	<xsl:template match="section" mode="toc">
 		<xsl:param name="level"/>
 		<xsl:param name="sectionName"/>
-		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
+		<xsl:if test="not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))">
 		<xsl:choose>
 			<xsl:when test="$level=1">
 				<xsl:call-template name="tocHeading1">
@@ -366,7 +352,7 @@
 				</xsl:call-template>
 			</xsl:otherwise>
 		</xsl:choose>
-		<xsl:for-each select="section">
+		<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
 			<xsl:apply-templates select="." mode="toc">
 				<xsl:with-param name="level" select="number($level)+1"/>
 				<xsl:with-param name="sectionName" select="concat($sectionName,'.',position())"/>

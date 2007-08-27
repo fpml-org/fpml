@@ -25,8 +25,12 @@ echo Generate intro sections
 echo -----------------------
 set FILE=%TARGET%\fpml-%TARGET_VER%-intro.html
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%"
+set STRIPVER=0
+if /i "%VIEW%" == "MASTER" set STRIPVER=1
 
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%" stripver="%STRIPVER%" version="%TARGET_VER%" view="%VIEW%"
+
+if /i "%VIEW%" == "master" goto errata
 rem Generate HTML version of examples file
 set FILE=%TARGET%\fpml-%TARGET_VER%-examples.html
 if exist %FILE% del %FILE%
@@ -35,6 +39,7 @@ echo Generate examples file
 echo ----------------------
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%" view="%VIEW%"
 
+:errata
 rem Generate HTML version of Errata file
 set FILE=%TARGET%\fpml-%TARGET_VER%-errata.html
 if exist %FILE% del %FILE%

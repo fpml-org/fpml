@@ -16,9 +16,6 @@ if /i not "%GENVIEW%" == "ALL" goto gen
 if exist html del /s /q html\*.*
 if exist html rd /s /q html
 md html
-if exist pdf del /s /q pdf\*.*
-if exist pdf rd /s /q pdf
-md pdf
 if exist tmp del /s /q tmp\*.*
 if exist tmp rd /s /q tmp
 md tmp
@@ -71,7 +68,7 @@ call do-left-menu-multiple-files.bat %GENVIEW%
 rem Generate Schema Reference Documentation
 echo  --------------------------------------------------------------------
 echo Generating schema documentation for %GENVIEW%
-call generate-all-schema-doc ALL %GENVIEW%
+call generate-all-schema-doc HTML %GENVIEW%
 echo  --------------------------------------------------------------------
 echo  --------------------------------------------------------------------
 rem Generate individual files for coding Schemes

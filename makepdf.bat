@@ -6,15 +6,15 @@ rem Copyright 2003-2007
 rem
 rem Generate PDF version of FpML spec 
 rem
-rem usage:  makepdf srcfile xslfile pdffile [outputdir]
+rem usage:  makepdf srcfile xslfile pdffile view
 rem set directories
 call env
-set OUTPUT_DIR=%4
-if "%4" == "" set OUTPUT_DIR=%PDFDIR%
+set VIEW=%4
+set OUTPUT_DIR=%PDFDIR%\%VIEW%
 
 echo "Making PDF for %3, output dir =%OUTPUT_DIR%"
 echo ===========================================
-%SAXON% -o %TEMPDIR%\%3.fo %SOURCEDIR%\%1.xml %SCRIPTDIR%\%2.xsl filename=%3
+%SAXON% -o %TEMPDIR%\%3.fo %SOURCEDIR%\%1.xml %SCRIPTDIR%\%2.xsl filename=%3 view=%VIEW%
 
 call pdf %TEMPDIR%\%3.fo %OUTPUT_DIR%\%3.pdf
 echo .

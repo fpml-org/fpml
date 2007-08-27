@@ -16,14 +16,15 @@
 	<xsl:param name="buildtime" />
 	<xsl:param name="filename"/>
 	<xsl:param name="baseurl" select="/chapter/version/latestVersion/@url"/>
+	<xsl:param name="view" select="'Master'"/>
 
 	<!-- Some global variables -->
 	<xsl:variable name="startLevel" select="'1'"/>
 	<xsl:variable name="pageBreakLevel" select="'3'"/> 
 	<xsl:variable name="space" select="' '"/>
-	<xsl:variable name="imageBaseDir" select="'../html/'"/>
-	<xsl:variable name="svgDir" select="'../html/'"/>
-	<xsl:variable name="jpgDir" select="'../tmp/'"/>
+	<xsl:variable name="imageBaseDir" select="concat('../html/',$view,'/')"/>
+	<xsl:variable name="svgDir" select="concat('../html/',$view,'/')"/>
+	<xsl:variable name="jpgDir" select="concat('../tmp/',$view,'/')"/>
 
 <!-- 	Set up some variables for fonts and font sizes - make it easier to change globally
 		across the whole document -->

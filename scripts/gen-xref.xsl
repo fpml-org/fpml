@@ -36,11 +36,11 @@
 <xsl:variable name="allGroups" select="/data/file/xsd:schema/xsd:group"/>
 
 <!-- xref config file -->
-<xsl:param name="config-file" select="'../../src/fpml-xref-patterns.xml'"/>
+<xsl:param name="config-file" select="'../src/fpml-xref-patterns.xml'"/>
 <xsl:variable name="config" select="document($config-file)/xref"/>
 
 <!--  version file -->
-<xsl:param name="version-file" select="'../../src/fpml-version.xml'"/>
+<xsl:param name="version-file" select="'../src/fpml-version.xml'"/>
 <xsl:variable name="version" select="document($version-file)/wrapper"/>
 
 <!-- The main template -->

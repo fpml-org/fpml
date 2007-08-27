@@ -13,13 +13,22 @@
 	xmlns:fmt="xalan://com.ibm.fpml.xslt.Format"
 	exclude-result-prefixes="xsl xsd drw fmt">
 
+<xsl:import href="utils.xsl"/>
 <xsl:param name="tocTabFile" select="'default value'"/>
+<xsl:param name="view" select="'master'"/>
 <!-- To create the frame template -->
 <xsl:output method="html" indent="yes"/>
 <xsl:template match="documentBase">
 	<html>
 		<head>
-			<title><xsl:value-of select="title"/></title>
+			<title>
+				<xsl:value-of select="title"/>
+				<xsl:text> (</xsl:text>
+				<xsl:call-template name="Init.Upper">
+					<xsl:with-param name="str" select="$view"/>
+				</xsl:call-template>
+				<xsl:text>)</xsl:text>
+			</title>
 			<script language="JavaScript" src="{$tocTabFile}"></script>
 			<script language="JavaScript" src="tocParas.js"></script>
 			<script language="JavaScript" src="displayToc.js"></script>

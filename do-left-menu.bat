@@ -54,6 +54,7 @@ if exist %FILE% del %FILE%
 
 echo =======================================
 
+if /i "%VIEW%" == "master" goto postexamples
 rem Generate HTML Examples frame
 echo ---------------------------
 echo Generate HTML Examples frame
@@ -61,6 +62,8 @@ echo ---------------------------
 set FILE=%TARGET%\fpml-%TARGET_VER%-examples-frame.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab2.js"
+
+:postexamples
 
 
 rem Generate tocTab2 javascript file

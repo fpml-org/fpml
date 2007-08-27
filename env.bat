@@ -41,7 +41,7 @@ set XERCESPATH=%LIBDIR%\xercesImpl-2.2.1.jar;%LIBDIR%\xercesSamples.jar;%LIBDIR%
 :saxon
 rem Saxon
 rem we use Saxon for some things because Xalan is having a hard time resolving external entity references
-set SAXON=%JAVAEXE% -jar %SAXONDIR%\saxon.jar 
+set SAXON=%JAVAEXE% -Xmx400m -jar %SAXONDIR%\saxon.jar 
 set SAXON8=%JAVAEXE% -jar %SAXONDIR%\saxon8.jar 
 rem echo "JAVAEXE is %JAVAEXE%
 
@@ -62,7 +62,7 @@ rem echo Saxon: %SAXON%
 rem FOP
 
 rem Class path for FOP ... FOP, hacked version of Batik, Xalan/Xerces, logging stuff
-set FOPCLASSPATH=%FOPBASEDIR%\build\fop.jar;%LIBDIR%\batik-fixed.jar;%LIBDIR%\xalan-2.4.1.jar;%LIBDIR%\xercesImpl-2.2.1.jar;%LIBDIR%\xml-apis.jar;%LIBDIR%\avalon-framework-cvs-20020806.jar
+set FOPCLASSPATH=%FOPBASEDIR%\build\fop.jar;%LIBDIR%\batik-fixed.jar;%LIBDIR%\xalan-2.4.1.jar;%LIBDIR%\xercesImpl-2.2.1.jar;%LIBDIR%\xml-apis.jar;%LIBDIR%\avalon-framework-cvs-20020806.jar;%LIBDIR%\jimi-1.0.jar
 
 rem Max memory to be used by FOP ... adjust if necessary
 rem Too little -> lots of garbage collection & may run out; too much -> thrashing

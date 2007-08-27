@@ -63,7 +63,7 @@ if /i "%DOCTYPE%" == "XML" goto :EOF
 
 :PDF
 @echo on
-call makepdf ..\%TEMPDIR%\%SCHEMA% schemaDocBookFO %SCHEMA% pdf\%VIEW% %PDFOUT%
+call makepdf ..\%TEMPDIR%\%SCHEMA% schemaDocBookFO %SCHEMA% %VIEW% 
 @echo off
 
 goto :EOF

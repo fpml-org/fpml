@@ -6,17 +6,20 @@
 	xmlns:fo="http://www.w3.org/1999/XSL/Format"
 	xmlns:fox="http://xml.apache.org/fop/extensions">
 	
+	<xsl:import href="utils.xsl"/>
+
 	<xsl:param name="builddate" />
 	<xsl:param name="buildtime" />
 	<xsl:param name="filename"/>
 	<xsl:param name="baseurl" select="/documentBase/version/latestVersion/@url"/>
 	<xsl:param name="view" select="'master'"/>
+	<xsl:param name="version" select="'0'"/>
 
 	<!-- Some global variables -->
 	<xsl:variable name="startLevel" select="'1'"/>
 	<xsl:variable name="space" select="' '"/>
-	<xsl:variable name="imageBaseDir" select="'../html/'"/>
-	<xsl:variable name="svgDir" select="'../html/'"/>
+	<xsl:variable name="imageBaseDir" select="concat('../html/',$view,'/')"/>
+	<xsl:variable name="svgDir" select="concat('../html/',$view,'/')"/>
 
 <!-- 	Set up some variables for fonts and font sizes - make it easier to change globally
 		across the whole document -->
@@ -326,8 +329,8 @@
 		<!-- <fo:block> -->
 		<xsl:variable name="link">
 			<xsl:choose>
-			<xsl:when test="@url"><xsl:value-of select="@url"/></xsl:when>
-			<xsl:otherwise><xsl:value-of select="@href"/></xsl:otherwise>
+				<xsl:when test="@url"><xsl:apply-templates mode="get.link" select="."/></xsl:when>
+				<xsl:otherwise><xsl:value-of select="@href"/></xsl:otherwise>
 			</xsl:choose>
 		</xsl:variable>
 		<xsl:variable name="linkfile" select="substring-before($link, 'html')"/>
@@ -361,7 +364,7 @@
 		<xsl:param name="level"/>
 		<xsl:param name="sectionNumber"/>
 		<xsl:param name="pos"/>
-		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
+		<xsl:if test="not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))">
 		<xsl:choose>
 			<xsl:when test="$level=1">
 				<xsl:call-template name="heading1WithSectionNumber">
@@ -394,7 +397,7 @@
 		</xsl:choose>
 		<xsl:apply-templates/>
 
-		<xsl:for-each select="section">
+		<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
 			<xsl:apply-templates select="." mode="main">
 				<xsl:with-param name="level" select="number($level)+1"/>
 				<xsl:with-param name="sectionNumber" select="concat($sectionNumber,'.',position())"/>
@@ -408,11 +411,11 @@
 	<xsl:template match="section" mode="outline">
 		<xsl:param name="sectionNumber"/>
 		<xsl:param name="sectionName"/>
-		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
+		<xsl:if test="not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))">
 		<fox:outline internal-destination="{$sectionNumber}">
 			<fox:label><xsl:value-of select="$sectionName"/></fox:label>
 
-			<xsl:for-each select="section">
+			<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
 				<xsl:apply-templates select="." mode="outline">
 					<xsl:with-param name="sectionName" select="@name"/>
 					<xsl:with-param name="sectionNumber" select="concat($sectionNumber,'.',position())"/>
@@ -450,7 +453,7 @@
 	<xsl:template match="section" mode="toc">
 		<xsl:param name="level"/>
 		<xsl:param name="sectionNumber"/>
-		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
+		<xsl:if test="not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))">
 		<xsl:choose>
 			<xsl:when test="$level=1">
 				<xsl:call-template name="tocHeading1">
@@ -478,7 +481,7 @@
 			</xsl:otherwise>
 		</xsl:choose>
 
-		<xsl:for-each select="section">
+		<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
 			<xsl:apply-templates select="." mode="toc">
 				<xsl:with-param name="level" select="number($level)+1"/>
 				<xsl:with-param name="sectionNumber" select="concat($sectionNumber,'.',position())"/>

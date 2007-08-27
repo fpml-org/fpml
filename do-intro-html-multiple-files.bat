@@ -92,14 +92,16 @@ set FILE=%TARGET%\fpml-%TARGET_VER%-intro-16.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-16.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="16" view="%VIEW%"
 
+if /i "%VIEW%" == "master" goto errata
 rem Generate HTML version of examples file
 set FILE=%TARGET%\fpml-%TARGET_VER%-examples.html
 if exist %FILE% del %FILE%
 echo ----------------------
 echo Generate examples file
 echo ----------------------
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%" view="%VIEW%"
 
+:errata
 rem Generate cross-refs
 rem echo ---------------------
 rem echo Generating cross-refs

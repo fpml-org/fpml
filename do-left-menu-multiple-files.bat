@@ -6,9 +6,9 @@ rem
 echo Copy Javascript Files
 echo ================
 call env
-set TARGET=%HTMLDIR%\%VIEW%\
 set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
+set TARGET=%HTMLDIR%\%VIEW%\
 
 rem copy files from source to images directory
 
@@ -23,7 +23,7 @@ echo Generate HTML Schemes frame
 echo -----------------------
 set FILE=%TARGET%\fpml-%TARGET-VER%-schemes-frame.html
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js" view="%VIEW%"
 
 rem Generate tocTab4 javascript file
 echo -------------------------------
@@ -53,6 +53,7 @@ if exist %FILE% del %FILE%
 
 echo =======================================
 
+if /i "%VIEW%" == "master" goto postexamples
 rem Generate HTML Examples frame
 echo ---------------------------
 echo Generate HTML Examples frame
@@ -61,6 +62,7 @@ set FILE=%TARGET%\fpml-%TARGET_VER%-examples-frame.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab2.js" view="%VIEW%"
 
+:postexamples
 
 rem Generate tocTab2 javascript file
 echo -------------------------------
