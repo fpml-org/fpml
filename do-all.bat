@@ -10,7 +10,7 @@ rem Usage:
 rem 	do-all [all|master|<view>]
 rem
 set GENVIEW=%1
-if "%GENVIEW%" == "" set GENVIEW=master
+if "%GENVIEW%" == "" set GENVIEW=all
 
 if /i not "%GENVIEW%" == "ALL" goto gen
 if exist html del /s /q html\*.*
