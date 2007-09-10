@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- <!DOCTYPE book SYSTEM "mini-book.dtd"> -->
+<!--<?xml-stylesheet type="text/xsl" href="quick-view.xsl"?>-->
 <documentBase>
 	<title>FpML Architecture Specification 2.1</title>
 	<section name="Introduction">
-		<paragraph>The FpML Architecture Version 2.1 Working Draft defines that standards and principles on which the FpML grammatical definitions are based.</paragraph>
+		<paragraph>The FpML Architecture Version 2.1 Specification defines that standards and principles on which the FpML grammatical definitions are based.</paragraph>
 		<paragraph>The FpML 2.1 Architecture builds upon the earlier FpML 1.0 and 2.0 Architecture specification and the conventions of FpML 1.02b before that. The refinement of the FpML architecture is an evolutionary process bought about by changes in the XML technology upon which it is based and the requirements of the standard as its scope expands.</paragraph>
 		<section name="Changes compared to Architecture 2.0">
 			<bullets>
@@ -51,6 +53,10 @@
 				<section name="Embedded Annotation">
 					<paragraph>XML Schema allows for the embedding of (multi-lingual) annotations against every schema component definition. This feature is used extensively in FpML 4.0 to allow the reference documentation to be directly generated from the schema itself.</paragraph>
 					<paragraph>Embedding the documentation in this manner enlarges the size of the schema but only seems to have a marginal affect on parsing performance. However some FpML schema users may wish to remove it from the schema if it proves to be a problem in time critical processing tasks.</paragraph>
+				</section>
+				<section name="eCore Annotations">
+					<paragraph>The FpML 4.3 schemas have been enhanced with eCore annotations. eCore definitions provide additional information to schema processing applications, for example those written using the Eclipse Modelling Framework (EMF), to enable a simpler mapping between XML schema and UML models.</paragraph>
+					<paragraph>Only limited use of eCore has been made at this time, primarily to identify the type of the target business object referenced by an IDREF attribute. FpML may make greater use of eCore in the future. The presence of the annotations does not interfere with normal XML schema parsing.</paragraph>
 				</section>
 			</section>
 			<section name="Migration to Messaging">
@@ -208,8 +214,8 @@
 			</bullets>
 			<section name="date &amp; dateTime">
 				<paragraph>The global nature of the finance industry means that under some circumstances it may be important to take into account time difference between the producer and consumer of FpML documents. For example a trade negotiated between parties in Sydney and San Francisco may appear to have two different trade dates when sent to matching service. Similar issues occur internally when trades negotiated in one geographic region are transmitted to another for processing and settlement. </paragraph>
-				<paragraph>The XML schema datatype for date and datetime values allow the inclusion of a time duration expressing the difference between local time and UTC (e.g. 2006-07-06+05:00). The  time duration can be an hours and minutes value (e.g hh:mm) up to plus or minus 14 hours from UTC.</paragraph>
-				<paragraph>The XML schema specification datatype section contains a description of how date and datetime values should be compared, taking into account their time duration offsets. These rules are implementented as part of XPath 2.0.</paragraph>
+				<paragraph>The XML schema datatype for date and datetime values allow the inclusion of a time duration expressing the difference between local time and UTC (e.g. 2006-07-06+05:00). The  time duration can be an hours and minutes value (e.g. hh:mm) up to plus or minus 14 hours from UTC.</paragraph>
+				<paragraph>The XML schema specification datatype section contains a description of how date and datetime values should be compared, taking into account their time duration offsets. These rules are implemented as part of XPath 2.0.</paragraph>
 				<bullets>
 					<bullet>
 						<paragraph>
@@ -222,7 +228,7 @@
 						</paragraph>
 					</bullet>
 				</bullets>
-				<paragraph>The AWG recommends that document creators be consistent and either generate a time duration offset on all date and dateTime values in an instance or none at all.  Documents MUST not contain a mixture of values with and without time duration offsets. Processors of FpML documents MUST be capable of processing values with or without time duration offsets and SHOULD implement comparisions as defined in the XML schema datatypes specification.</paragraph>
+				<paragraph>The AWG recommends that document creators be consistent and either generate a time duration offset on all date and dateTime values in an instance or none at all.  Documents MUST not contain a mixture of values with and without time duration offsets. Processors of FpML documents MUST be capable of processing values with or without time duration offsets and SHOULD implement comparisons as defined in the XML schema datatypes specification.</paragraph>
 			</section>
 		</section>
 		<section name="Naming Conventions">
@@ -307,7 +313,7 @@
 		<section name="XML Schema Design Rules">
 			<paragraph>This section defines the design rules that FpML imposes of each feature of the XML schema language to ensure consistency of usage during the modelling process.</paragraph>
 			<section name="Qualification">
-				<!-- <sidebar who="AJJ">Should global elements be qualified and local elements unqualified to allow cross namespace restrictiion?</sidebar> -->
+				<!-- <sidebar who="AJJ">Should global elements be qualified and local elements unqualified to allow cross namespace restriction?</sidebar> -->
 				<paragraph>All FpML defining schema MUST specify the qualification of their schema components such that:</paragraph>
 				<bullets>
 					<bullet>
@@ -329,7 +335,11 @@
 				</programlisting>
 			</section>
 			<section name="File Structure">
-				<paragraph>In FpML each schema document when processed as the root schema must be valid XML Schema and have valid eCore reference attributes. This is not a rule enforced by the W3C XML Specification but it is required in FpML to avoid issues with tools.</paragraph>
+				<paragraph>In FpML each schema document when processed as the root schema must be valid XML Schema and have valid eCore reference attributes. This is not a rule enforced by the W3C XML Specification but it is required by FpML to avoid issues with tools.</paragraph>
+				<section name="Circular Dependency">
+					<paragraph>A circular dependency arises when an included schema document includes a schema document that has been previously processed. A number of XML schema processing tools do not detect this situation and malfunction.</paragraph>
+					<paragraph>FpML schema documents MUST NOT include each other in a circular manner.</paragraph>
+				</section>
 			</section>
 			<section name="Attributes">
 				<paragraph>FpML allows the use of attributes but restricts their usage to 'meta-data' such as the FpML version number, IDREF based intra-document links and URI definitions for externally referenced items.</paragraph>
@@ -372,6 +382,7 @@
 						<paragraph>All elements other than the document root element (&lt;FpML>) and those which are used to create substitution groups MUST be defined locally within a containing complex type or model group.</paragraph>
 					</bullet>
 				</bullets>
+				<paragraph>The names of elements SHOULD be carefully selected to indicate clearly the business meaning of the data value or data structure. As XML structures information hierarchically the name of a contained element SHOULD NOT be prefixed with all or part of its parent element's name.</paragraph>
 				<section name="nillable">
 					<paragraph>Element definitions within an FpML compliant schema may be marked as nillable to allow their content to be omitted from an instance document without breaking XML validation rules.</paragraph>
 					<paragraph>The use of nillable is only allowed within the schema to allow a document creator to omit element content which they can not reasonably be expected to provide at all times (e.g. to allow summary product definitions in pricing reports, etc.). Types and elements used to construct messages where full product definitions are required (e.g. confirmation, matching, etc.) are SHOULD NOT allow nillable element content.</paragraph>
@@ -445,7 +456,7 @@
 			</section>
 			<section name="Simple Types">
 				<paragraph>FpML allows the definition of simple types, especially where such definitions can be used to provide additional validation of scalar values. When a simple type is defined it MUST have an UpperCamelCase name.</paragraph>
-				<paragraph>Simple types may be defined as a restriction of an existing simple types (by means of a regular expression) or as a list of values. It should be noted that values accepted by the new type must also be accepted by all the parent types (e.g. it is not possible to remove the seconds component from a time, but you can ensure that it is always zero).</paragraph>
+				<paragraph>Simple types may be defined as a restriction of an existing simple types (by means of a regular expression) or as a list of values (e.g. an enumeration). It should be noted that values accepted by the new type must also be accepted by all the parent types (e.g. it is not possible to remove the seconds component from a time, but you can ensure that it is always zero).</paragraph>
 			</section>
 			<section name="Complex Types">
 				<paragraph>Complex types account for almost all of FpML's XML schema definitions. They are subject to the following conditions:</paragraph>
@@ -477,8 +488,16 @@
 					<paragraph>This grammar is non-deterministic because the two of the rules start with the same element pattern (e.g. &lt;a>) and the parser could select the wrong one. The correct way to express this simple choice is to combine the &lt;a> and &lt;a>&lt;b> options into a single rule in which element &lt;b> is optional. Each of the choices now starts with a different element making the correct rule obvious to the parser.</paragraph>
 					<diagram imageSource="images/RightChoice.jpg"/>
 				</section>
+				<section name="Ordering within Repetitions">
+					<paragraph>Many of the elements that comprise of the FpML schema are allowed to repeat (i.e. their 'maxOccurs' attribute has a value greater than one or is 'unbound'). In almost all cases the order in which the repeating structures are generated within the document has no impact on the overall business interpretation of the data being described.</paragraph>
+					<paragraph>There are a small number of exceptions to this where the business data has no naturally occurring values that can be used to imply an ordering (e.g. repeating postal address lines) and the order of appearance must be treated as significant.</paragraph>
+					<paragraph>Processing applications MUST NOT assume that the order of data in a document is significant if it contains sufficient business values to allow an ordering to derived during processing. For example the sequence of 'legs' within a product, business center codes in a list, cashflows, Bermudian exercise dates, etc. SHOULD NOT be assumed to be any particular order (e.g. first to last, lexical, etc.).</paragraph>
+				</section>
 				<section name="Unordered Content">
 					<paragraph>XML schema provides a facility for defining a content model in which the contained elements may appear in any order within the instance document. This style of definition is not relevant to FpML documents and SHOULD NOT be used in FpML define XML schemata.</paragraph>
+				</section>
+				<section name="Mixed Content">
+					<paragraph>FpML DOES NOT allow the used of mixed content within elements. An FpML element MUST contain either a single data value (e.g. integer, date, enumerated value, etc.) or a series of sub-elements described by a selection of sequences and/or choice groups.</paragraph>
 				</section>
 				<section name="Validation">
 					<paragraph>The way in which the content model for a complex type or model group is designed directly affects the amount of validation that can be performed during XML parsing and the amount that will have to be performed subsequently by program code. For example, it is often the case that the elements comprising the definition of a complex business object are related such that the presence of one implies the presence or absence of others.</paragraph>
@@ -488,113 +507,57 @@
 				</section>
 			</section>
 			<section name="Boolean Values">
-				<paragraph>There are some features of an FpML product can take only one of two values. The first instinct of the modeler might be to use some sort of boolean value, but this poses some problems of clarity. Further problems emerge if the schema needs to be modified to support more than two values.</paragraph>
-				<paragraph>For example, in FpML 2.1, an equity swap can be settled either in cash or physically. It is not unlikely that a future version of FpML will support not two, but three settlement methods (say in cash, physically, and in shares).</paragraph>
-				<paragraph>The following examples show how this scenario can be modelled in XML Schema.</paragraph>
-				<section name="Option 1">
-					<paragraph>Optional empty element &lt;isCashSettled/>.</paragraph>
-					<bullets>
-						<bullet>Semantics:
-							<bullets>
-								<bullet>A document for a trade settled in cash will contain the element &lt;isCashSettled> whereas a document for a trade settled physically will not contain the element. The choice of having an element called &lt;isCashSettled/> or &lt;isPhysicallySettled/> purely conventional.</bullet>
-							</bullets>
-						</bullet>
-						<bullet>PROs:
-							<bullets>
-								<bullet>It is simple.</bullet>
-							</bullets>
-						</bullet>
-						<bullet>CONs:
-							<bullets>
-								<bullet>Not very explicit. The problem with this solution is that the XML document states the settlement method explicitly only when the trade is settled in cash.</bullet>
-							</bullets>
-						</bullet>
-						<bullet>Extension:
-							<bullets>
-								<bullet>It is possible to support more than two values by using an optional choice group of empty elements such as &lt;isCashSettled/> and &lt;isShareSettled/>.</bullet>
-							</bullets>
-						</bullet>
-					</bullets>
-				</section>
-				<section name="Option 2">
-					<paragraph>Required &lt;cashSettled>true/false&lt;/cashSettled>.</paragraph>
-					<bullets>
-						<bullet>Semantics:
-							<bullets>
-								<bullet>The semantics is obvious: if trade is settled in cash the value of the element is "true" and if it is settled physically the value is false. Also in this case the choice of having either a &lt;cashSettled>true/false&lt;/cashSettled> or a &lt;physicallySettled>true/false&lt;/physicallySettled> is purely conventional.</bullet>
-							</bullets>
-						</bullet>
-						<bullet>PROs: 
-							<bullets>
-								<bullet>It is more explicit than option 1 because the element is required.</bullet>
-							</bullets>
-						</bullet>
-						<bullet>CONs:
-							<bullets>
-								<bullet>It is still not as explicit as it could be. If the trade is settled physically the word "physically" still does not appear either in as part of element name nor in the value of the element.</bullet>
-							</bullets>
-						</bullet>
-						<bullet>Extension:
-							<bullets>
-								<bullet>Extension is not straightforward. The type of the value element &lt;cashSettled> is boolean, it can only be "true" or "false" and that can not be changed.</bullet>
-								<bullet>One very bad solution could be to change the type of element &lt;cashSettled> to an enumeration, then define an enumeration of these values like: "true", "false", and "shares". In this way the new schema would be compatible with the old one but the an instance document representing a trade settled in shares would look like this: 
-									<bullets>
-										<bullet>&lt;cashSettled> shares &lt;/cashSettled>. </bullet>
-										<bullet>Obviously undesirable.</bullet>
-									</bullets>
-								</bullet>
-							</bullets>
-						</bullet>
-					</bullets>
-				</section>
-				<section name="Option 3">
-					<paragraph>Use an enumeration: &lt;settlementType>cash/physically&lt;/settlementType>.</paragraph>
-					<bullets>
-						<bullet>Semantics:
-							<bullets>
-								<bullet>Obvious</bullet>
-							</bullets>
-						</bullet>
-						<bullet>PROs: 
-							<bullets>
-								<bullet>It is more explicit because the element is required and its value describes clearly the type of settlement.</bullet>
-							</bullets>
-						</bullet>
-						<bullet>CONs:
-							<bullets>
-								<bullet>None. This is the ideal solution.</bullet>
-							</bullets>
-						</bullet>
-						<bullet>Extension:
-							<bullets>
-								<bullet>Extension is easy: Just add another value in the enumeration. Old documents are still valid and new document can have as value also "shares", so backward compatibility is preserved.</bullet>
-							</bullets>
-						</bullet>
-					</bullets>
-				</section>
-				<section name="Option 4">
-					<paragraph>Use a Scheme: &lt;settlementType>cash/physically/...&lt;/settlementType>. The instance document would look exactly like for option 3. This solution is mentioned for sake of completeness, as it would be a clear misuse of schemes.</paragraph>
-					<bullets>
-						<bullet>PROs:
-							<bullets>
-								<bullet>None over option 3, which is equally effective and much simpler.</bullet>
-							</bullets>
-						</bullet>
-						<bullet>CONs:
-							<bullets>
-								<bullet>A scheme is more suitable to model a large collection of values that change independently from the schema, such as currency codes. Usage of schemes is discussed in section 3.4.</bullet>
-							</bullets>
-						</bullet>
-						<bullet>Extension:
-							<bullets>
-								<bullet>Extension is easy: Just add another item to the list of values for in the scheme.</bullet>
-							</bullets>
-						</bullet>
-					</bullets>
-				</section>
+				<paragraph>A boolean value is one that can have only two possible states. The simplicity of these values means that there are several possible ways to model them in XML schema, each having its own set of pros and cons. Further complexity is often introduced by the requirement to have the value itself be optional, so that it can be excluded from product variants or a message structure where it is not required.</paragraph>
+				<paragraph>Using the features of schema and the conventions established for FpML there are four techniques that could be applied to the modelling of booleans, namely:</paragraph>
+				<bullets>
+					<bullet>
+						<paragraph>The presence or absence of an optional empty element.</paragraph>
+						<programlisting>
+							<![CDATA[
+<isCashSettled/>]]>
+						</programlisting>
+					</bullet>
+					<bullet>
+						<paragraph>An element defined using the XML schema defined boolean type and allowed to contain one of the values 'true', 'false', '1' or '0'.</paragraph>
+						<programlisting>
+							<![CDATA[
+<isCashSettled>false</isCashSettled>]]>
+						</programlisting>
+					</bullet>
+					<bullet>
+						<paragraph>An element defined using a simple type representing an enumeration of two possible values.</paragraph>
+						<programlisting>
+							<![CDATA[
+<settlementMethod>Cash</settlementMethod>
+<settlementMethod>Physical</settlementMethod>]]>
+						</programlisting>
+					</bullet>
+					<bullet>
+						<paragraph>An element defined using a scheme referencing type where the scheme itself supports only two valid code values.</paragraph>
+						<programlisting>
+							<![CDATA[
+<settlementMethod settlementMethodScheme="http//...">Cash</settlementMethod>
+<settlementMethod settlementMethodScheme="http//...">Physical</settlementMethod>]]>
+						</programlisting>
+					</bullet>
+				</bullets>
+				<paragraph>If the values 'true' and 'false' adequately express the semantics of the data value then the  preferred FpML approach is the second, that is, boolean values MUST BE modelled using the XML schema type boolean. For example:</paragraph>
+				<programlisting>
+					<![CDATA[
+..
+<principalExchanges>
+  <initialExchange>true</initialExchange>
+  <finalExchange>true</finalExchange>
+  <intermediateExchange>false</intermediateExchange>
+</principalExchanges>
+...]]>
+				</programlisting>
+				<paragraph>This approach is consistent with the modelling of other value types and allows values to be absent if not required.</paragraph>
+				<paragraph>There are a few cases in the FpML schema where the existence of an empty element has been used in the model. These MAY BE deprecated and replaced in future releases of FpML.</paragraph>
+				<paragraph>In many cases the use of an enumeration may provide clearer business explanation of the two states than a simple 'true' or 'false'. This method SHOULD also be used if there is any possibility of there being more that two states at some point in the future. For example if we wanted to add 'Chattel' an acceptable form of settlement at a later time then using an enumeration would allow the new state to be introduced without breaking backwards compatibility.</paragraph>
+				<paragraph>Scheme based enumerations  usually have a large domain of possible values which change frequently. Whilst technically possible, using a scheme reference to express a boolean value is not an effective solution.</paragraph>
 			</section>
 			<section name="Annotation">
-				<!--paragraph>Designers of FpML XML schemata SHOULD embed documentation within their schema components to enable the production of documentation automatically from the schema source. XML schema allows multiple annotations for each component differentiated by the 'xml:lang' attribute and designers MAY provide multi-lingual text. Documentation MUST always be included within an xsd:annotation. 'Floating' documentation (or comments) is not allowed in the FpML schemata.</paragraph-->
 				<paragraph>Designers of FpML XML schemata MUST embed documentation within their schema components to enable the production of documentation automatically from the schema source. All global types and elements MUST have a definition. XML schema allows multiple annotations for each component differentiated by the 'xml:lang' attribute and designers MAY provide multi-lingual text. Documentation MUST always be included within an xsd:annotation. 'Floating' documentation (or comments) is not allowed in the FpML schemata.</paragraph>
 				<programlisting>
 					<![CDATA[
@@ -614,21 +577,25 @@
 			<section name="Deprecated Structures">
 				<section name="Definition">
 					<paragraph>Any feature that appears in the resultant XML document or process instance may be deprecated - a node, code value, URI, correlation, etc. </paragraph>
-					<paragraph>A deprecated feature of FpML is one that should not be used. Deprecation is indicated to discourage usage. A feature is marked as deprecated temporarily to provide backwards compatability.</paragraph>
-					<paragraph>A deprecated feature will almost always be removed in the next major verson, though retention can be justified.</paragraph>
-					<paragraph>For full backwards compatability, it is recommended to stay on the same version of the schema the implementer wishes to remain compatible with.</paragraph>
+					<paragraph>A deprecated feature of FpML is one that should not be used. Deprecation is indicated to discourage usage. A feature is marked as deprecated temporarily to provide backwards compatibility.</paragraph>
+					<paragraph>A deprecated feature will almost always be removed in the next major version, though retention can be justified.</paragraph>
+					<paragraph>For full backwards compatibility, it is recommended to stay on the same version of the schema the implementer wishes to remain compatible with.</paragraph>
 				</section>
 				<section name="Flag">
-				<paragraph>FpML defines a deprecated flag as an attribute to the FpML Schema to point at deprecated features that will be removed in the next major release. fpml-annotation:deprecated="true" is used to mark something as deprecated. In addition, a fpml-annotation:deprecatedReason attribute contains the rationale of the deprecation. These attributes are defined within a separate namespace called http://www.fpml.org/annotation.</paragraph>
-				<programlisting>
-					<![CDATA[
-				<xsd:element name="contractualSupplement" type="ContractualSupplement" minOccurs="0" maxOccurs="unbounded" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="The contractualTermsSupplement includes the publication date, which was not present in the contractualSupplement">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">DEPRECATED - This element will be removed in the next major version of FpML. The element contractualTermsSupplement should be used instead. Definition: A contractual supplement (such as those published by ISDA) that will apply to the trade.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-					]]>
-				</programlisting>
+					<paragraph>FpML defines a deprecated flag as an attribute to the FpML Schema to point at deprecated features that will be removed in the next major release. fpml-annotation:deprecated="true" is used to mark something as deprecated. In addition, a fpml-annotation:deprecatedReason attribute contains the rationale of the deprecation. These attributes are defined within a separate namespace called http://www.fpml.org/annotation.</paragraph>
+					<programlisting>
+						<![CDATA[
+<xsd:element name="contractualSupplement" type="ContractualSupplement" minOccurs="0"
+ maxOccurs="unbounded" fpml-annotation:deprecated="true"
+ fpml-annotation:deprecatedReason="The contractualTermsSupplement includes the publication date,
+ which was not present in the contractualSupplement">
+  <xsd:annotation>
+    <xsd:documentation xml:lang="en">DEPRECATED - This element will be removed in the next major
+	  version of FpML. The element contractualTermsSupplement should be used instead. Definition: A
+	  contractual supplement (such as those published by ISDA) that will apply to the trade</xsd:documentation>
+  </xsd:annotation>
+</xsd:element>]]>
+					</programlisting>
 				</section>
 			</section>
 		</section>
@@ -643,8 +610,8 @@
 					<![CDATA[
 <xsd:complexType name = "Money">
   <xsd:sequence>
-	<xsd:element name = "currency" type = "xsd:token"/>
-	<xsd:element name = "amount" type = "xsd:decimal"/>
+	<xsd:element name="currency" type="xsd:token"/>
+	<xsd:element name="amount" type="xsd:decimal"/>
   </xsd:sequence>
 </xsd:complexType>]]>
 				</programlisting>
@@ -668,6 +635,7 @@
 					<diagram imageSource="images/Restriction.gif"/>
 					<paragraph>Inheritance by restriction is useful where each of the sub-type appears to be a variation sharing many similar properties to its siblings.</paragraph>
 					<paragraph>Where as inheritance by extension has a simple and direct mapping into object orient programming class structures that allow many usage errors to be detected during compilation. If restriction is present then many of checks must be performed at runtime as instances are accessed.</paragraph>
+					<paragraph>FpML no longer recommends the use of inheritance by restriction (for complex types) because of implementation issues and all instances of it where removed in release 4.2.</paragraph>
 				</section>
 			</section>
 			<section name="Abstract Types">
@@ -766,6 +734,7 @@
 			</section>
 			<section name="Inter-Document">
 				<paragraph>A FpML document MAY make reference to a data object specified outside the scope of the referencing document. Where such references are required they should be specified in the form of a URI. HTTP URLs are just one kind of URI that might be used for such a reference.</paragraph>
+				<paragraph>For example the element &lt;publiclyAvailableInformation> structure used within a CreditEventNotification message contains a &lt;url> element that may contain the HTTP address of some information describing the event, for example an online news article or press release.</paragraph>
 				<paragraph>The opportunities to use inter-document references in 'Bank-to-Bank' (B2B) communications may be limited. For example they may not be practical in situations where a change to the content of the referenced document would affect the interpretation or valuation of the referencing document. It is likely that URIs for referenced information would have be include some time stamp or version identification as part of its definition.</paragraph>
 			</section>
 		</section>
@@ -880,6 +849,14 @@
 			<paragraph>The task of validating a scheme value falls on the document processing application rather than the XML parser as it may require access to data files or data bases which are implementation specific.</paragraph>
 			<paragraph>This change combined with the switch to enumerations has eliminated all the attributes from the FpML root element with the exception of the version number specification. It allows schema extenders to reference new domains without the need to modify the root element (to add a default for each new scheme) and it ensures that an instance contains all the scheme URIs it needs.</paragraph>
 			<paragraph>An additional benefit for message processing is that portions of an input message maintain their interpretation when copied into a new XML document, such as occurs in message processing where a result often contains elements (and their sub-elements) copied from an earlier request.</paragraph>
+			<section name="Genericode">
+				<paragraph>Since FpML 4.2 the standard scheme code lists documented within the specification have also been available as XML data files encoded using the Genericode representation. More information about Genericode can be found at the following location.</paragraph>
+				<bullets>
+					<bullet>
+						<link url="http://www.genericode.org/">http://www.genericode.org/</link>
+					</bullet>
+				</bullets>
+			</section>
 		</section>
 	</section>
 	<section name="Namespaces &amp; URIs">
