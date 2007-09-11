@@ -9,5 +9,6 @@ rem java -jar extern\saxon.jar -o html\validation-rules\rules-english-repo.html 
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-bp.html src\validation\rules-english-bp.xml src\validation\XSL\rule_grouped.xsl
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-pr.html src\validation\rules-english-pr.xml src\validation\XSL\rule_grouped.xsl
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-shared.html src\validation\rules-english-shared.xml src\validation\XSL\rule_grouped.xsl
+java -jar extern\saxon.jar -o html\validation-rules\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl
 
 copy src\validation\rules.css html\validation-rules
