@@ -1,5 +1,5 @@
 @echo off
-
+REM script supplied by oXygen and slightly modified for FpML needs (September 2007)
 
 echo Script file for generating XML Schema documentation
 echo using xs3p schema documentation generator.
@@ -27,6 +27,7 @@ echo -cssURL - Optional. The URL of the stylesheet to be used by the generated H
 echo -searchImportedSchemas - Optional (defaults to false). If true searches imported schemas for schema components when generating links and XML Instance Representation tables.
 echo -searchIncludedSchemas - Optional (defaults to false). If true searches included schemas for schema components when generating links and XML Instance Representation tables.
 echo -linksFile - Optional (defaults to empty string). File containing the mapping from file locations of external (that is included or imported) schemas to file locations of their HTML documentation. It must be provided if either "searchIncludedSchemas" or "searchImportedSchemas" is set to true.
+echo -useJavascript - Optional (defaults to false).
 echo ---------------------
 echo Example: schemaDocumentation.bat -xsdPath=samples\personal.xsd -imageFolder=schemaDiagrams -mainOutputDir=samples -htmlFileName=personal.xsd.html -diagramExtension=.png -useHashCodes=true -generateChunks=false -cssURL=personal.css -hideComments=true -hideAnnotations=true
 echo ----------------------------------------------------------------------------------------------
@@ -41,6 +42,7 @@ SET HIDE_ANNOTATIONS=false
 SET DIAGRAMS_EXTENSION=.png
 SET SEARCH_IMPORTED_SCHEMAS=true
 SET SEARCH_INCLUDED_SCHEMAS=true
+SET USE_JAVASCRIPT=false
 SET LINKS_FILE=
 
 rem Slurp the command line arguments. This loop allows for an unlimited number
@@ -64,7 +66,9 @@ echo %1 = %2
   if %1 == -cssURL (set CSS_URL=%2)
   if %1 == -searchImportedSchemas (set SEARCH_IMPORTED_SCHEMAS=%2)
   if %1 == -searchIncludedSchemas (set SEARCH_INCLUDED_SCHEMAS=%2)
+  if %1 == -useJavaScript (set USE_JAVASCRIPT=%2)
   if %1 == -linksFile (set LINKS_FILE=%2)
+  
 
 shift
 shift
@@ -120,6 +124,7 @@ SET PARAMS=%PARAMS% generateChunks=%GENERATE_CHUNKS%
 SET PARAMS=%PARAMS% useHashcodes=%USE_HASH_CODES%
 SET PARAMS=%PARAMS% searchImportedSchemas=%SEARCH_IMPORTED_SCHEMAS%
 SET PARAMS=%PARAMS% searchIncludedSchemas=%SEARCH_INCLUDED_SCHEMAS%
+SET PARAMS=%PARAMS% useJavaScript=%USE_JAVASCRIPT%
 SET PARAMS=%PARAMS% linksFile=%LINKS_FILE%
 
 if not ""%CSS_URL%""=="""" SET PARAMS=%PARAMS% externalCSSURL=%CSS_URL%
