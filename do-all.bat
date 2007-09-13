@@ -32,7 +32,7 @@ rem Generate Schema Reference Documentation
 rem DISABLED (switch to oXygen documentation) call do-schema-html.bat
 echo  --------------------------------------------------------------------
 rem Generate schema documentation using oXygen
-call do-schemaDocumentation_oXygen.bat
+rem call do-schemaDocumentation_oXygen.bat
 echo  --------------------------------------------------------------------
 call do-schema-xml.bat
 rem Generate PDF for all sections
