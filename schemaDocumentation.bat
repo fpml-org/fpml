@@ -101,8 +101,8 @@ rem generates diagrams
 
 echo Running transformation
 
-"%BASE_DIR%\jre\bin\java" -cp "%BASE_DIR%;%BASE_DIR%/classes;%BASE_DIR%/lib/oxygen.jar;%BASE_DIR%/lib/xml-apis.jar;%BASE_DIR%/lib/xercesImpl.jar;%BASE_DIR%/lib/log4j.jar;%BASE_DIR%/lib/resolver.jar" ro.sync.exml.SwingSDImageGenerator -xsdPath %XSD_PATH% -imageFolder %MAIN_OUTPUT_DIR%\\%IMAGES_FOLDER% -diagramExtension %DIAGRAMS_EXTENSION% -useHashCodes %USE_HASH_CODES% -generateChunks %GENERATE_CHUNKS% -hideComments %HIDE_COMMENTS% -hideAnnotations %HIDE_ANNOTATIONS% -htmlFileName %HTML_FILE_NAME%
-
+REM "%BASE_DIR%\jre\bin\java" -cp "%BASE_DIR%;%BASE_DIR%/classes;%BASE_DIR%/lib/oxygen.jar;%BASE_DIR%/lib/xml-apis.jar;%BASE_DIR%/lib/xercesImpl.jar;%BASE_DIR%/lib/log4j.jar;%BASE_DIR%/lib/resolver.jar" ro.sync.exml.SwingSDImageGenerator -xsdPath %XSD_PATH% -imageFolder %MAIN_OUTPUT_DIR%\\%IMAGES_FOLDER% -diagramExtension %DIAGRAMS_EXTENSION% -useHashCodes %USE_HASH_CODES% -generateChunks %GENERATE_CHUNKS% -hideComments %HIDE_COMMENTS% -hideAnnotations %HIDE_ANNOTATIONS% -htmlFileName %HTML_FILE_NAME%
+java -cp "%BASE_DIR%;%BASE_DIR%/classes;%BASE_DIR%/lib/oxygen.jar;%BASE_DIR%/lib/xml-apis.jar;%BASE_DIR%/lib/xercesImpl.jar;%BASE_DIR%/lib/log4j.jar;%BASE_DIR%/lib/resolver.jar" ro.sync.exml.SwingSDImageGenerator -xsdPath %XSD_PATH% -imageFolder %MAIN_OUTPUT_DIR%\\%IMAGES_FOLDER% -diagramExtension %DIAGRAMS_EXTENSION% -useHashCodes %USE_HASH_CODES% -generateChunks %GENERATE_CHUNKS% -hideComments %HIDE_COMMENTS% -hideAnnotations %HIDE_ANNOTATIONS% -htmlFileName %HTML_FILE_NAME%
 
 rem generate the documentation file
 
@@ -131,7 +131,8 @@ if not ""%CSS_URL%""=="""" SET PARAMS=%PARAMS% externalCSSURL=%CSS_URL%
 
 echo.
 echo Starting stylesheet processor
-"%BASE_DIR%\jre\bin\java" -cp "%BASE_DIR%/lib/saxon8.jar;" net.sf.saxon.Transform -o %MAIN_OUTPUT_DIR%\\%HTML_FILE_NAME% %XSD_PATH% "%BASE_DIR%/frameworks/xs3p/xs3p.xsl" %PARAMS%
+REM "%BASE_DIR%\jre\bin\java" -cp "%BASE_DIR%/lib/saxon8.jar;" net.sf.saxon.Transform -o %MAIN_OUTPUT_DIR%\\%HTML_FILE_NAME% %XSD_PATH% "%BASE_DIR%/frameworks/xs3p/xs3p.xsl" %PARAMS%
+java -cp "%BASE_DIR%/lib/saxon8.jar;" net.sf.saxon.Transform -o %MAIN_OUTPUT_DIR%\\%HTML_FILE_NAME% %XSD_PATH% "%BASE_DIR%/frameworks/xs3p/xs3p.xsl" %PARAMS%
 echo Finished
 
 :end
