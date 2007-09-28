@@ -898,16 +898,19 @@
 			<xsd:documentation xml:lang="en">The abstract base class for all types of Return Swap Leg.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Leg">
+			<xsd:extension base="DirectionalLeg">
 				<xsd:sequence>
-					<xsd:group ref="PayerReceiver.model"/>
-					<xsd:element name="paymentFrequency" type="Interval" minOccurs="0">
+					<xsd:element name="paymentFrequency" type="Interval" minOccurs="0"  fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Payment frequency should always be taken from the payment details on the leg itself.">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Frequency at which this leg pays.</xsd:documentation>
+							<xsd:documentation xml:lang="en">DEPRECATED Frequency at which this leg pays. Payment frequency should always be taken from the payment details on the leg itself.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
-				<xsd:attribute name="legIdentifier" type="xsd:ID"/>
+				<xsd:attribute name="legIdentifier" type="xsd:ID" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="This attribute will be named id in all release from FpML-5-0 onwards to conform to the FpML Architecture and all other usage.">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">DEPRECATED. This attribute will be named id in all release from FpML-5-0 onwards to conform to the FpML Architecture and all other usage.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:attribute>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -1005,8 +1008,16 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:choice>
-				<xsd:element name="initialLevel" type="xsd:decimal"/>
-				<xsd:element name="closingLevel" type="xsd:boolean"/>
+				<xsd:element name="initialLevel" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The initial assigned level of the underlyer.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="closingLevel" type="xsd:boolean">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The closing level of the underlyer on trade date.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
 				<xsd:element name="expiringLevel" type="xsd:boolean">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">If present and true this contract will strike off the default exchange traded contract</xsd:documentation>
@@ -1015,17 +1026,32 @@
 			</xsd:choice>
 			<xsd:element name="varianceAmount" type="Money"/>
 			<xsd:choice>
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Volatility and Variance are mathematically related, to avoid duplication or error a choice group is provided to express strike price.</xsd:documentation>
+				</xsd:annotation>
 				<xsd:element name="volatilityStrikePrice" type="xsd:decimal"/>
 				<xsd:element name="varianceStrikePrice" type="xsd:decimal"/>
 			</xsd:choice>
-			<xsd:element name="expectedN" type="xsd:positiveInteger" minOccurs="0"/>
-			<xsd:element name="varianceCap" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="expectedN" type="xsd:positiveInteger" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Expected number of trading days.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="varianceCap" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If present and true then variance cap is applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="unadjustedVarianceCap" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">For use when varianceCap is applicable. Contains the scaling factor of the Variance Cap that can differ on a trade-by-trade basis in the European market. For example, a Variance Cap of 2.5^2 x Variance Strike Price has an unadjustedVarianceCap of 2.5.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="exchangeTradedContractNearest" type="ExchangeTradedContract" minOccurs="0"/>
+			<xsd:element name="exchangeTradedContractNearest" type="ExchangeTradedContract" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Explicit identification of exchange traded contract nearest as required by ISDA documentation for Variance Swaps, in contrast to other usage within Equity Derivatives, where this is a boolean, because the contract can be derived.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="vegaNotionalAmount" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Vega Notional represents the approximate gain/loss at maturity for a 1% difference between RVol (realised vol) and KVol (strike vol). It does not necessarily represent the Vega Risk of the trade.</xsd:documentation>
