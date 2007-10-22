@@ -59,6 +59,9 @@
 	<xsl:template match="preconditions">
 		<xsl:apply-templates/>
 	</xsl:template>
+	<xsl:template match="context" mode="documentation">
+		(context: <xsl:apply-templates mode="documentation"/>)
+	</xsl:template>
 	<xsl:template match="para">
 		<p>
 			<xsl:apply-templates mode="documentation"/>
@@ -107,6 +110,12 @@
 					<div style="padding:2px">
 						<span class="emph">DEPRECATED: </span>
 						<xsl:apply-templates select="$rule/deprecated" mode="documentation"/>
+					</div>
+				</xsl:when>
+				<xsl:when test="count($rule/removed)!=0">
+					<div style="padding:2px">
+						<span class="emph">REMOVED: </span>
+						<xsl:apply-templates select="$rule/removed" mode="documentation"/>
 					</div>
 				</xsl:when>
 				<xsl:otherwise>
