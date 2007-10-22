@@ -253,6 +253,12 @@
 
 			</li>
 
+			<li>
+				
+				<a href="#{generate-id(.)}rmvd">Removed rules</a>
+				
+			</li>
+
 		</ul>
 
 		
@@ -316,7 +322,19 @@
 			</xsl:call-template>
 
 		</xsl:for-each>
-
+		
+		<h4 id="{generate-id(.)}rmvd">Removed rules</h4>
+		
+		<xsl:for-each select="rule[removed]">
+			
+			<xsl:call-template name="showrule">
+				
+				<xsl:with-param name="rule" select="."/>
+				
+			</xsl:call-template>
+			
+		</xsl:for-each>
+		
 		<hr/>
 
 		<!--<xsl:apply-templates/>-->
