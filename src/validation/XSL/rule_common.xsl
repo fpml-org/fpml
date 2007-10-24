@@ -59,6 +59,11 @@
 	<xsl:template match="preconditions">
 		<xsl:apply-templates/>
 	</xsl:template>
+	<xsl:template match="namespace">
+		<p>
+			<xsl:apply-templates  mode="documentation"/>
+		</p>
+	</xsl:template>
 	<xsl:template match="context" mode="documentation">
 		(context: <xsl:apply-templates mode="documentation"/>)
 	</xsl:template>
@@ -100,11 +105,11 @@
 				<xsl:value-of select="$rule/@severity"/>
 				<xsl:text>)</xsl:text>
 			</div>
-			<!--
+			<!-- 
 			<div style="padding:2px;">
 				<span class="emph">Versions: </span><xsl:value-of select="$rule/@version-min"/> to <xsl:value-of select="$rule/@version-max"/>
 			</div>
--->
+			-->
 			<xsl:choose>
 				<xsl:when test="count($rule/deprecated)!=0">
 					<div style="padding:2px">

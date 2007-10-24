@@ -68,6 +68,13 @@
 				<xsl:call-template name="maketoc"/>
 
 
+				<xsl:if test="namespace">
+					
+					<h2 id="namespace">Namespace</h2>
+					
+					<xsl:apply-templates select="namespace"/>
+					
+				</xsl:if>
 
 				<xsl:if test="definitions">
 
@@ -128,7 +135,11 @@
 				</li>
 
 			</xsl:if>
-
+			<xsl:if test="namespace">
+				<li>
+					<a href="#namespace">Namespace</a>
+				</li>
+			</xsl:if>
 			<xsl:if test="preconditions">
 
 				<li>
