@@ -6,23 +6,47 @@
 	<xsd:include schemaLocation="fpml-option-shared.xsd"/>
 	<xsd:complexType name="AdditionalDisruptionEvents">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type for defining ISDA 2002 Equity Derivative Additional Disruption Events"</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type for defining ISDA 2002 Equity Derivative Additional Disruption Events</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="changeInLaw" type="xsd:boolean"/>
+			<xsd:element name="changeInLaw" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If true, then change in law is applicable</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="failureToDeliver" type="xsd:boolean" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Where the underlying is shares and the transaction is physically settled, then, if true, a failure to deliver the shares on the settlement date will not be an event of default for the purposes of the master agreement.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="insolvencyFiling" type="xsd:boolean"/>
-			<xsd:element name="hedgingDisruption" type="xsd:boolean"/>
-			<xsd:element name="lossOfStockBorrow" type="xsd:boolean"/>
-			<xsd:element name="increasedCostOfStockBorrow" type="xsd:boolean"/>
-			<xsd:element name="increasedCostOfHedging" type="xsd:boolean"/>
+			<xsd:element name="insolvencyFiling" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If true, then insolvency filing is applicable</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="hedgingDisruption" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If true, then hedging disruption is applicable</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="lossOfStockBorrow" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If true, then loss of stock borrow is applicable</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="increasedCostOfStockBorrow" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If true, then increased cost of stock borrow is applicable</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="increasedCostOfHedging" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If true, then increased cost of hedging is applicable</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="determiningPartyReference" type="PartyReference">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference to a party element within this document.</xsd:documentation>
+					<xsd:documentation xml:lang="en">A reference to the party which determines additional disruption events</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -94,14 +118,75 @@
 					<xsd:documentation xml:lang="en">The contract specifies whether the notional should be scaled by the Number of Days in Range divided by the Expected N.  The number of Days in Ranges refers to the number of returns that contribute to the realized volatility.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="upperBarrier" type="xsd:decimal" minOccurs="0">
+			<xsd:element name="upperBarrier" type="NonNegativeDecimal" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">All observations above this price level will be excluded from the variance calculation.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="lowerBarrier" type="xsd:decimal" minOccurs="0">
+			<xsd:element name="lowerBarrier" type="NonNegativeDecimal" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">All observations below this price level will be excluded from the variance calculation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CalculatedAmount" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract base class for all calculated money amounts, which are in the currency of the cash multiplier of the calculation.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="calculationDates" type="AdjustableRelativeOrPeriodicDates" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the date on which a calculation or an observation will be performed for the purpose of calculating the amount.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="observationStartDate" type="AdjustableOrRelativeDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The start of the period over which observations are made which are used in the calculation Used when the observation start date differs from the trade date such as for forward starting swaps.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="optionsExchangeDividends" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If present and true, then options exchange dividends are applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="additionalDividends" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If present and true, then additional dividends are applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="allDividends" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Represents the European Master Confirmation value of 'All Dividends' which, when applicable, signifies that, for a given Ex-Date, the daily observed Share Price for that day is adjusted (reduced) by the cash dividend and/or the cash value of any non cash dividend per Share (including Extraordinary Dividends) declared by the Issuer.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CalculationFromObservation" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Abstract base class for all calculation from observed values</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:element name="initialLevel" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Contract will strike off this initial level</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="closingLevel" type="xsd:boolean">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">If true this contract will strike off the closing level of the default exchange traded contract</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="expiringLevel" type="xsd:boolean">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">If true this contract will strike off the expiring level of the default exchange traded contract</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="expectedN" type="xsd:positiveInteger" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Expected number of trading days</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -144,54 +229,201 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the correlation amount of a correlation swap</xsd:documentation>
 		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CalculationFromObservation">
+				<xsd:sequence>
+					<xsd:element name="notionalAmount" type="Money">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Notional amount, which is a cash multiplier</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="correlationStrikePrice" type="CorrelationValue">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Correlation Strike Price</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="boundedCorrelation" type="BoundedCorrelation" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Bounded Correlation</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="numberOfDataSeries" type="xsd:positiveInteger" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Number of data series, normal market practice is that correlation data sets are drawn from geographic market areas, such as America, Europe and Asia Pacific, each of these geographic areas will have its own data series to avoid contagion</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="DeprecatedVarianceAmount" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Return Swap model should not be used for Variance Swaps, use the Variance Swap Product">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">DEPRECATED This type will be removed in the next FpML major version. Return Swap model should not be used for Variance Swaps, use the Variance Swap Product. Specifies, in relation to each Equity Payment Date, the amount to which the Equity Payment Date relates for Variance Swaps. Unless otherwise specified, this term has the meaning defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ReturnSwapAmount">
+				<xsd:sequence>
+					<xsd:element name="cashSettlementPaymentDate" type="AdjustableOrRelativeDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Typically specified as a number of days following the valuation date, such as one settlement cycle following the valuation date. Number of days can vary in the European market.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="observationStartDate" type="StartingDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The start of the period over which observations are made to determine the variance. Used when the date differs from the trade date such as for forward starting variance swaps.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="allDividends" type="xsd:boolean" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Represents the European Master Confirmation value of &quot;All Dividends&quot; which, when applicable, signifies that, for a given Ex-Date, the daily observed Share Price for that day is adjusted (reduced) by the cash dividend and/or the cash value of any non cash dividend per Share (including Extraordinary Dividends) declared by the Issuer.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="DeprecatedVarianceLeg" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Return Swap model should not be used for Variance Swaps, use the Variance Swap Product">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">DEPRECATED This type will be removed in the next FpML major version. Return Swap model should not be used for Variance Swaps, use the Variance Swap Product. A type describing the variance leg of the return swap.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ReturnSwapLeg">
+				<xsd:sequence>
+					<xsd:element name="underlyer" type="Underlyer">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the underlyer of the leg.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="equityValuation" type="EquityValuation">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Valuation of the underlyer.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="equityAmount" type="DeprecatedVarianceAmount">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies, in relation to each Equity Payment Date, the amount to which the Equity Payment Date relates. Unless otherwise specified, this term has the meaning defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="DirectionalLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract base class for all directional leg types with effective date, termination date, where a payer makes a stream of payments of greater than zero value to a receiver.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Leg">
+				<xsd:sequence>
+					<xsd:group ref="PayerReceiver.model"/>
+					<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the effective date of this leg of the swap. When defined in relation to a date specified somewhere else in the document (through the relativeDate component), this element will typically point to the effective date of the other leg of the swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="terminationDate" type="AdjustableOrRelativeDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the termination date of this leg of the swap. When defined in relation to a date specified somewhere else in the document (through the relativeDate component), this element will typically point to the termination date of the other leg of the swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:attribute name="id" type="xsd:ID"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="DirectionalLegUnderlyer" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract base class for all directional leg types with effective date, termination date, and underlyer where a payer makes a stream of payments of greater than zero value to a receiver.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="DirectionalLeg">
+				<xsd:sequence>
+					<xsd:element name="underlyer" type="Underlyer">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the underlyer of the leg.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="OptionSettlement.model"/>
+					<xsd:element name="fxFeature" type="FxFeature" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Quanto, Composite, or Cross Currency FX features.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="DirectionalLegUnderlyerValuation" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract base class for all directional leg types with effective date, termination date, and underlyer, where a payer makes a stream of payments of greater than zero value to a receiver.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="DirectionalLegUnderlyer">
+				<xsd:sequence>
+					<xsd:element name="valuation" type="EquityValuation">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Valuation of the underlyer.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="DividendAdjustment">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Container for Dividend Adjustment Periods, which are used to calculate the Deviation between Expected Dividend and Actual Dividend in that Period.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="closingLevel" type="xsd:boolean">
+			<xsd:element name="dividendPeriod" type="DividendPeriodDividend" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">If present and true then take the closing level for each stock in the basket prior to calculating the correlation</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="notionalAmount" type="Money">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">This is a cash multiplier</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="correlationStrikePrice" type="xsd:decimal">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Correlation Strike Price</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="expectedN" type="xsd:positiveInteger" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Expected number of trading days</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="boundedCorrelation" type="BoundedCorrelation" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Bounded Correlation</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="numberOfDataSeries" type="xsd:positiveInteger">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Number of data series, normal market practice is that correlation data sets are drawn from geographic market areas, such as America, Europe and Asia Pacific, each of these geographic areas will have its own data series to avoid contagion</xsd:documentation>
+					<xsd:documentation xml:lang="en">A single Dividend Adjustment Period.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="CorrelationLeg">
+	<xsd:complexType name="DividendPeriod" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type describing return which is driven by a Correlation calculation.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Abstract base class of all time bounded dividend period types.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="unadjustedStartDate" type="IdentifiedDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Unadjusted inclusive dividend period start date.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="unadjustedEndDate" type="IdentifiedDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Unadjusted inclusive dividend period end date.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="dateAdjustments" type="BusinessDayAdjustments">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Date adjustments for all unadjusted dates in this dividend period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="underlyerReference" type="AssetReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to the underlyer which is paying dividends. This should be used in all cases, and must be used where there are multiple underlying assets, to avoid any ambiguity about which asset the dividend period relates to.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<xsd:complexType name="DividendPeriodDividend">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A time bounded dividend period, with an expected dividend for each period.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="ReturnSwapLegUnderlyer">
+			<xsd:extension base="DividendPeriod">
 				<xsd:sequence>
-					<xsd:element name="valuation" type="EquityValuation">
+					<xsd:element name="dividend" type="Money">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Valuation of the underlyer</xsd:documentation>
+							<xsd:documentation xml:lang="en">Expected dividend in this period.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="amount" type="VarianceAmount">
+					<xsd:element name="multiplier" type="PositiveDecimal">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies, in relation to each Equity Payment Date, the amount to which the Equity Payment Date relates. Unless otherwise specified, this term has the meaning defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Multiplier is a percentage value which is used to produce Deviation by multiplying the difference between Expected Dividend and Actual Dividend Deviation = Multiplier * (Expected Dividend — Actual Dividend).	</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -269,11 +501,18 @@
 						<xsd:documentation xml:lang="en">The price or level at which the option has been struck.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="strikePercentage" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The price or level expressed as a percentage of the forward starting spot price.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
+				<xsd:sequence>
+					<xsd:element name="strikePercentage" type="xsd:decimal">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The price or level expressed as a percentage of the forward starting spot price.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="strikeDeterminationDate" type="AdjustableOrRelativeDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The date on which the strike is determined, where this is not the effective date of a forward starting option.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
 			</xsd:choice>
 			<xsd:element name="currency" type="Currency" minOccurs="0">
 				<xsd:annotation>
@@ -332,17 +571,41 @@
 					<xsd:documentation xml:lang="en">Occurs when the underlying ceases to exist following a merger between the Issuer and another company.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="tenderOffer" type="xsd:boolean" minOccurs="0"/>
-			<xsd:element name="tenderOfferEvents" type="EquityCorporateEvents" minOccurs="0"/>
-			<xsd:element name="compositionOfCombinedConsideration" type="xsd:boolean" minOccurs="0"/>
-			<xsd:element name="indexAdjustmentEvents" type="IndexAdjustmentEvents" minOccurs="0"/>
+			<xsd:element name="tenderOffer" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If present and true, then tender offer is applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="tenderOfferEvents" type="EquityCorporateEvents" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">ISDA 2002 Equity Tender Offer Events.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="compositionOfCombinedConsideration" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If present and true, then composition of combined consideration is applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="indexAdjustmentEvents" type="IndexAdjustmentEvents" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">ISDA 2002 Equity Index Adjustment Events.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:choice>
-				<xsd:element name="additionalDisruptionEvents" type="AdditionalDisruptionEvents"/>
-				<xsd:element name="failureToDeliver" type="xsd:boolean"/>
+				<xsd:element name="additionalDisruptionEvents" type="AdditionalDisruptionEvents">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">ISDA 2002 Equity Additional Disruption Events.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="failureToDeliver" type="xsd:boolean">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">If true, failure to deliver is applicable.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
 			</xsd:choice>
 			<xsd:element name="representations" type="Representations" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">ISDA 2002 Equity Derivative Representations</xsd:documentation>
+					<xsd:documentation xml:lang="en">ISDA 2002 Equity Derivative Representations.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="nationalisationOrInsolvency" type="NationalisationOrInsolvencyOrDelistingEventEnum" minOccurs="0">
@@ -362,9 +625,21 @@
 			<xsd:documentation xml:lang="en">Defines the specification of the consequences of Index Events as defined by the 2002 ISDA Equity Derivatives Definitions.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="indexModification" type="IndexEventConsequenceEnum"/>
-			<xsd:element name="indexCancellation" type="IndexEventConsequenceEnum"/>
-			<xsd:element name="indexDisruption" type="IndexEventConsequenceEnum"/>
+			<xsd:element name="indexModification" type="IndexEventConsequenceEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Consequence of index modification.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="indexCancellation" type="IndexEventConsequenceEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Consequence of index cancellation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="indexDisruption" type="IndexEventConsequenceEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Consequence of index disruption.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="InterestCalculation">
@@ -492,6 +767,16 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
+			<xsd:element name="initialFixingDate" type="RelativeDateOffset" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Initial fixing date expressed as an offset to another date defined elsewhere in the document.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="fixingDates" type="AdjustableDatesOrRelativeDateOffset" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the fixing date relative to the reset date in terms of a business days offset, or by providing a series of adjustable dates</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="LegAmount">
@@ -537,20 +822,15 @@
 						<xsd:documentation xml:lang="en">Description of the leg amount when represented through an encoded image.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="variance" type="Variance">
+				<xsd:element name="variance" type="Variance" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Return Swap model should not be used for Variance Swaps, use the Variance Swap Product">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies Variance for Variance Leg</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="correlation" type="Correlation">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies Correlation for Correlation Leg</xsd:documentation>
+						<xsd:documentation xml:lang="en">DEPRECATED This element will be removed in the next FpML major version. Return Swap model should not be used for Variance Swaps, use the Variance Swap Product. Specifies Variance for Variance Leg.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
 			<xsd:element name="calculationDates" type="AdjustableRelativeOrPeriodicDates" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the date ion which a calculation or an observation will be performed for the purpose of defining the Equity Amount, and in accordance to the definition terms of this latter.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies the date on which a calculation or an observation will be performed for the purpose of defining the Equity Amount, and in accordance to the definition terms of this latter.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -571,6 +851,27 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="NettedSwapBase" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract base class for all swap types which have a single netted leg, such as Variance Swaps, and Correlation Swaps.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Product">
+				<xsd:sequence>
+					<xsd:element name="additionalPayment" type="ClassifiedPayment" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies additional payment(s) between the principal parties to the netted swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="extraordinaryEvents" type="ExtraordinaryEvents" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Where the underlying is shares, specifies events affecting the issuer of those shares that may require the terms of the transaction to be adjusted.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="OptionFeatures">
 		<xsd:annotation>
@@ -597,6 +898,11 @@
 					<xsd:documentation xml:lang="en">Pass through payments from the underlyer, such as dividends.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="dividendAdjustment" type="DividendAdjustment" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Dividend adjustment of the contract is driven by the difference between the Expected Dividend, and the Actual Dividend, which is multiplied by an agreed Factor to produce a Deviation, which is used as the basis for adjusting the contract. The parties acknowledge that in determining the Call Strike Price of the Transaction the parties have assumed that the Dividend scheduled to be paid by the Issuer to holders of record of the Shares, in the period set out in Column headed Relevant Period will equal per Share the amount stated in respect of such Relevant Period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="PrincipalExchangeAmount">
@@ -604,7 +910,11 @@
 			<xsd:documentation xml:lang="en">Specifies the principal exchange amount, either by explicitly defining it, or by point to an amount defined somewhere else in the swap document.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:choice>
-			<xsd:element name="amountRelativeTo" type="AmountReference"/>
+			<xsd:element name="amountRelativeTo" type="AmountReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to an amount defined elsewhere in the document.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="determinationMethod" type="DeterminationMethod">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the method according to which an amount or a date is determined.</xsd:documentation>
@@ -654,13 +964,29 @@
 	</xsd:complexType>
 	<xsd:complexType name="Representations">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type for defining ISDA 2002 Equity Derivative Representations</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type for defining ISDA 2002 Equity Derivative Representations.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="nonReliance" type="xsd:boolean"/>
-			<xsd:element name="agreementsRegardingHedging" type="xsd:boolean"/>
-			<xsd:element name="indexDisclaimer" type="xsd:boolean" minOccurs="0"/>
-			<xsd:element name="additionalAcknowledgements" type="xsd:boolean"/>
+			<xsd:element name="nonReliance" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If true, then non reliance is applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="agreementsRegardingHedging" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If true, then agreements regarding hedging are applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="indexDisclaimer" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If present and true, then index disclaimer is applicable</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="additionalAcknowledgements" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If true, then additional acknowledgements are applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="Return">
@@ -813,7 +1139,11 @@
 					<xsd:documentation xml:lang="en">Specifies the value date of the fee payment/receipt.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="paymentType" type="PaymentType" minOccurs="0"/>
+			<xsd:element name="paymentType" type="PaymentType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Classification of the payment</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="ReturnSwapAmount">
@@ -823,14 +1153,26 @@
 		<xsd:complexContent>
 			<xsd:extension base="LegAmount">
 				<xsd:sequence>
-					<xsd:element name="cashSettlement" type="xsd:boolean"/>
-					<xsd:element name="optionsExchangeDividends" type="xsd:boolean" minOccurs="0"/>
-					<xsd:element name="additionalDividends" type="xsd:boolean" minOccurs="0"/>
+					<xsd:element name="cashSettlement" type="xsd:boolean">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">If true, then cash settlement is applicable.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="optionsExchangeDividends" type="xsd:boolean" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">If present and true, then options exchange dividends are applicable.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="additionalDividends" type="xsd:boolean" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">If present and true, then additional dividends are applicable.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="ReturnSwapBase">
+	<xsd:complexType name="ReturnSwapBase" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the components that are common for return type swaps, including short and long form equity swaps representations.</xsd:documentation>
 		</xsd:annotation>
@@ -843,11 +1185,11 @@
 						</xsd:annotation>
 					</xsd:group>
 					<xsd:element ref="returnSwapLeg" maxOccurs="unbounded"/>
-          					<xsd:element name="principalExchangeFeatures" type="PrincipalExchangeFeatures" minOccurs="0">
-            						<xsd:annotation>
-              							<xsd:documentation xml:lang="en">This is used to document a Fully Funded Return Swap.</xsd:documentation>
-            						</xsd:annotation>
-          					</xsd:element>
+					<xsd:element name="principalExchangeFeatures" type="PrincipalExchangeFeatures" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">This is used to document a Fully Funded Return Swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -857,7 +1199,11 @@
 			<xsd:documentation xml:lang="en">A type describing the date from which each of the party may be allowed to terminate the trade.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="partyReference" type="PartyReference"/>
+			<xsd:element name="partyReference" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to a party defined elsewhere in this document which may be allowed to terminate the trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="startingDate" type="StartingDate">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the date from which the early termination clause can be exercised.</xsd:documentation>
@@ -870,17 +1216,18 @@
 			<xsd:documentation xml:lang="en">The abstract base class for all types of Return Swap Leg.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="DirectionalLeg">
+			<xsd:extension base="Leg">
 				<xsd:sequence>
-					<xsd:element name="paymentFrequency" type="Interval" minOccurs="0"  fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Payment frequency should always be taken from the payment details on the leg itself.">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">DEPRECATED Frequency at which this leg pays. Payment frequency should always be taken from the payment details on the leg itself.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-				<xsd:attribute name="legIdentifier" type="xsd:ID" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="This attribute will be named id in all release from FpML-5-0 onwards to conform to the FpML Architecture and all other usage.">
+				<xsd:group ref="PayerReceiver.model"/>
+				<xsd:element name="paymentFrequency" type="Interval" minOccurs="0" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Payment Frequency is controlled by the implementations of this abstract base class">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">DEPRECATED. This attribute will be named id in all release from FpML-5-0 onwards to conform to the FpML Architecture and all other usage.</xsd:documentation>
+						<xsd:documentation xml:lang="en">DEPRECATED This element will be removed in the next FpML major version. Frequency at which this leg pays.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				</xsd:sequence>
+				<xsd:attribute name="legIdentifier" type="xsd:ID" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="All attributes of type=xsd:ID should have name=id following FpML Architecture">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">DEPRECATED This element will be renamed to id in the next major FpML version.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:attribute>
 			</xsd:extension>
@@ -893,12 +1240,12 @@
 		<xsd:complexContent>
 			<xsd:extension base="ReturnSwapLeg">
 				<xsd:sequence>
-					<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate" minOccurs="0">
+					<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the effective date of this leg of the swap. When defined in relation to a date specified somewhere else in the document (through the relativeDate component), this element will typically point to the effective date of the other leg of the swap</xsd:documentation>
+							<xsd:documentation xml:lang="en">Specifies the effective date of this leg of the swap. When defined in relation to a date specified somewhere else in the document (through the relativeDate component), this element will typically point to the effective date of the other leg of the swap.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="terminationDate" type="AdjustableOrRelativeDate" minOccurs="0">
+					<xsd:element name="terminationDate" type="AdjustableOrRelativeDate">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies the termination date of this leg of the swap. When defined in relation to a date specified somewhere else in the document (through the relativeDate component), this element will typically point to the termination date of the other leg of the swap.</xsd:documentation>
 						</xsd:annotation>
@@ -917,6 +1264,11 @@
 			<xsd:documentation xml:lang="en">Specifies the notional of return type swap. When used in the equity leg, the definition will typically combine the actual amount (using the notional component defined by the FpML industry group) and the determination method. When used in the interest leg, the definition will typically point to the definition of the equity leg.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:choice>
+			<xsd:element name="amountRelativeTo" type="AmountReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to an amount defined elsewhere in this document.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="determinationMethod" type="DeterminationMethod">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the method according to which an amount or a date is determined.</xsd:documentation>
@@ -927,7 +1279,6 @@
 					<xsd:documentation xml:lang="en">The notional amount.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="amountRelativeTo" type="AmountReference"/>
 		</xsd:choice>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
@@ -956,10 +1307,14 @@
 		<xsd:choice>
 			<xsd:element name="dateRelativeTo" type="DateReference">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the anchor as an href attribute. The href attribute value is a pointer style reference to the element or component elsewhere in the document where the anchor date is defined.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Reference to a date defined elswhere in the document</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="adjustableDate" type="AdjustableDate"/>
+			<xsd:element name="adjustableDate" type="AdjustableDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Date from which early termination clause can be exercised</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:choice>
 	</xsd:complexType>
 	<xsd:complexType name="StubCalculationPeriod">
@@ -967,6 +1322,9 @@
 			<xsd:documentation xml:lang="en">A type describing the Stub Calculation Period</xsd:documentation>
 		</xsd:annotation>
 		<xsd:choice>
+			<xsd:annotation>
+				<xsd:documentation xml:lang="en">Choice group between mandatory specification of initial stub and optional specification of final stub, or mandatory final stub.</xsd:documentation>
+			</xsd:annotation>
 			<xsd:sequence>
 				<xsd:element name="initialStub" type="Stub"/>
 				<xsd:element name="finalStub" type="Stub" minOccurs="0"/>
@@ -978,121 +1336,50 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the variance amount of a variance swap</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:choice>
-				<xsd:element name="initialLevel" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The initial assigned level of the underlyer.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="closingLevel" type="xsd:boolean">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The closing level of the underlyer on trade date.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="expiringLevel" type="xsd:boolean">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">If present and true this contract will strike off the default exchange traded contract</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-			<xsd:element name="varianceAmount" type="Money"/>
-			<xsd:choice>
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Volatility and Variance are mathematically related, to avoid duplication or error a choice group is provided to express strike price.</xsd:documentation>
-				</xsd:annotation>
-				<xsd:element name="volatilityStrikePrice" type="xsd:decimal"/>
-				<xsd:element name="varianceStrikePrice" type="xsd:decimal"/>
-			</xsd:choice>
-			<xsd:element name="expectedN" type="xsd:positiveInteger" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Expected number of trading days.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="varianceCap" type="xsd:boolean" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">If present and true then variance cap is applicable.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="unadjustedVarianceCap" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">For use when varianceCap is applicable. Contains the scaling factor of the Variance Cap that can differ on a trade-by-trade basis in the European market. For example, a Variance Cap of 2.5^2 x Variance Strike Price has an unadjustedVarianceCap of 2.5.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="exchangeTradedContractNearest" type="ExchangeTradedContract" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Explicit identification of exchange traded contract nearest as required by ISDA documentation for Variance Swaps, in contrast to other usage within Equity Derivatives, where this is a boolean, because the contract can be derived.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="vegaNotionalAmount" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Vega Notional represents the approximate gain/loss at maturity for a 1% difference between RVol (realised vol) and KVol (strike vol). It does not necessarily represent the Vega Risk of the trade.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="boundedVariance" type="BoundedVariance" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Conditions which bound variance. The contract specifies one or more boundary levels.  These levels are expressed as prices for confirmation purposes Underlyer price must be equal to or higher than Lower Barrier is known as Up Conditional Swap Underlyer price must be equal to or lower than Upper Barrier is known as Down Conditional Swap Underlyer price must be equal to or higher than Lower Barrier and must be equal to or lower than Upper Barrier is known as Barrier Conditional Swap.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="fxFeature" type="FxFeature" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Quanto, Composite, or Cross Currency FX features</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="VarianceAmount">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Specifies, in relation to each Equity Payment Date, the amount to which the Equity Payment Date relates for Variance Swaps. Unless otherwise specified, this term has the meaning defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
-		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="ReturnSwapAmount">
+			<xsd:extension base="CalculationFromObservation">
 				<xsd:sequence>
-					<xsd:element name="cashSettlementPaymentDate" type="AdjustableOrRelativeDate" minOccurs="0">
+					<xsd:element name="varianceAmount" type="Money">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Typically specified as a number of days following the valuation date, such as one settlement cycle following the valuation date. Number of days can vary in the European market.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Variance amount, which is a cash multiplier.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="observationStartDate" type="StartingDate" minOccurs="0">
+					<xsd:choice>
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The start of the period over which observations are made to determine the variance. Used when the date differs from the trade date such as for forward starting variance swaps.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Choice between expressing the strike as volatility or variance.</xsd:documentation>
+						</xsd:annotation>
+						<xsd:element name="volatilityStrikePrice" type="NonNegativeDecimal"/>
+						<xsd:element name="varianceStrikePrice" type="NonNegativeDecimal"/>
+					</xsd:choice>
+					<xsd:element name="varianceCap" type="xsd:boolean" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">If present and true, then variance cap is applicable.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="allDividends" type="xsd:boolean" minOccurs="0">
+					<xsd:element name="unadjustedVarianceCap" type="PositiveDecimal" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Represents the European Master Confirmation value of 'All Dividends' which, when applicable, signifies that, for a given Ex-Date, the daily observed Share Price for that day is adjusted (reduced) by the cash dividend and/or the cash value of any non cash dividend per Share (including Extraordinary Dividends) declared by the Issuer.</xsd:documentation>
+							<xsd:documentation xml:lang="en">For use when varianceCap is applicable. Contains the scaling factor of the Variance Cap that can differ on a trade-by-trade basis in the European market. For example, a Variance Cap of 2.5^2 x Variance Strike Price has an unadjustedVarianceCap of 2.5.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="boundedVariance" type="BoundedVariance" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Conditions which bound variance. The contract specifies one or more boundary levels.  These levels are expressed as prices for confirmation purposes Underlyer price must be equal to or higher than Lower Barrier is known as Up Conditional Swap Underlyer price must be equal to or lower than Upper Barrier is known as Down Conditional Swap Underlyer price must be equal to or higher than Lower Barrier and must be equal to or lower than Upper Barrier is known as Barrier Conditional Swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="exchangeTradedContractNearest" type="ExchangeTradedContract" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specification of the exchange traded contract nearest.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="vegaNotionalAmount" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Vega Notional represents the approximate gain/loss at maturity for a 1% difference between RVol (realised vol) and KVol (strike vol). It does not necessarily represent the Vega Risk of the trade.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="VarianceLeg">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type describing the variance leg of the equity swap.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="ReturnSwapLegUnderlyer">
-				<xsd:sequence>
-					<xsd:element name="equityValuation" type="EquityValuation">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Equity Valuation</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="equityAmount" type="VarianceAmount">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies, in relation to each Equity Payment Date, the amount to which the Equity Payment Date relates. Unless otherwise specified, this term has the meaning defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:element name="correlationLeg" type="CorrelationLeg" substitutionGroup="returnSwapLeg">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The correlation leg of the return swap</xsd:documentation>
-		</xsd:annotation>
-	</xsd:element>
 	<xsd:element name="interestLeg" type="InterestLeg" substitutionGroup="returnSwapLeg">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The fixed income amounts of the return type swap.</xsd:documentation>
@@ -1113,14 +1400,14 @@
 			<xsd:documentation xml:lang="en">An placeholder for the actual Return Swap Leg definition.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="varianceLeg" type="VarianceLeg" substitutionGroup="returnSwapLeg">
+	<xsd:element name="varianceLeg" type="DeprecatedVarianceLeg" substitutionGroup="returnSwapLeg" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Return Swap model should not be used for Variance Swaps, use the Variance Swap Product">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The variance leg of the equity swap</xsd:documentation>
+			<xsd:documentation xml:lang="en">DEPRECATED This element will be removed in the next FpML major version. Return Swap model should not be used for Variance Swaps, use the Variance Swap Product. The variance leg of the return swap.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:group name="Feature.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A group containing Swap and Derivate features</xsd:documentation>
+			<xsd:documentation xml:lang="en">A group containing Swap and Derivative features</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="feature" type="OptionFeatures" minOccurs="0">
