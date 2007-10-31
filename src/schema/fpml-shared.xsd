@@ -2,9 +2,17 @@
 == Copyright (c) 2002-2007. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
--->
-<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2007/FpML-4-3" targetNamespace="http://www.fpml.org/2007/FpML-4-3" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision$" xmlns:fpml="http://www.fpml.org/2007/FpML-4-3" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" xmlns:fpml-annotation="http://www.fpml.org/annotation">
+--><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2007/FpML-4-3" targetNamespace="http://www.fpml.org/2007/FpML-4-3" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision$" xmlns:fpml="http://www.fpml.org/2007/FpML-4-3" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" xmlns:fpml-annotation="http://www.fpml.org/annotation">
 	<xsd:include schemaLocation="fpml-enum.xsd"/>
+	<xsd:simpleType name="CorrelationValue">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a number specified as a decimal between -1 and 1 inclusive.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:decimal">
+			<xsd:minInclusive value="-1"/>
+			<xsd:maxInclusive value="1"/>
+		</xsd:restriction>
+	</xsd:simpleType>
 	<xsd:simpleType name="HourMinuteTime">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining a time specified in hh:mm:ss format where the second component must be '00', e.g. 11am would be represented as 11:00:00.</xsd:documentation>
@@ -22,14 +30,6 @@
 			<xsd:maxInclusive value="1"/>
 		</xsd:restriction>
 	</xsd:simpleType>
-	<xsd:simpleType name="RestrictedNumberOfOptions">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a number specified as positive decimal greater than 0.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:restriction base="xsd:decimal">
-			<xsd:minExclusive value="0"/>
-		</xsd:restriction>
-	</xsd:simpleType>
 	<xsd:complexType name="AccountReference">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Reference to an account.</xsd:documentation>
@@ -40,6 +40,22 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:simpleType name="PositiveDecimal">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a number specified as positive decimal greater than 0 exclusive.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:decimal">
+			<xsd:minExclusive value="0"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="NonNegativeDecimal">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a number specified as non negative decimal greater than 0 inclusive.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:decimal">
+			<xsd:minInclusive value="0"/>
+		</xsd:restriction>
+	</xsd:simpleType>
 	<xsd:complexType name="Account">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A generic account that represents any party's account at another party. Parties may be identified by the account at another party.</xsd:documentation>
@@ -174,6 +190,23 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="AdjustableDatesOrRelativeDateOffset">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type for defining a series of dates, either as a list of adjustable dates, or a as a repeating sequence from a base date</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="adjustableDates" type="AdjustableDates">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A series of adjustable dates</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="relativeDate" type="RelativeDateOffset">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A series of dates specified as a repeating sequence from a base date</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
 	</xsd:complexType>
 	<xsd:complexType name="AdjustableOrRelativeAndAdjustedDate">
 		<xsd:annotation>
@@ -748,18 +781,6 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-	<xsd:complexType name="DirectionalLeg" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An abstract base class for all leg types where a payer makes a stream of payments of greater than zero value to a receiver.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Leg">
-				<xsd:sequence>
-					<xsd:group ref="PayerReceiver.model"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="DividendConditions">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the conditions governing the payment of dividends to the receiver of the equity return. With the exception of the dividend payout ratio, which is defined for each of the underlying components.</xsd:documentation>
@@ -849,18 +870,27 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the date on which the dividend will be paid/received. This type is also used to specify the date on which the FX rate will be determined, when applicable.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="dividendDateReference" type="DividendDateReferenceEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Reference to a dividend date, either the pay date, the ex date or the record date.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="adjustableDate" type="AdjustableDate">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A date that shall be subject to adjustment if it would otherwise fall on a day that is not a business day in the specified business centers, together with the convention for adjusting the date.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:choice>
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:sequence>
+					<xsd:element name="dividendDateReference" type="DividendDateReferenceEnum">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specification of the dividend date using an enumeration, with values such as the pay date, the ex date or the record date.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="paymentDateOffset" type="Offset" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Only to be used when SharePayment has been specified in the dividendDateReference element. The number of Currency Business Days following the day on which the Issuer of the Shares pays the relevant dividend to holders of record of the Shares.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:element name="adjustableDate" type="AdjustableDate">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A date that shall be subject to adjustment if it would otherwise fall on a day that is not a business day in the specified business centers, together with the convention for adjusting the date.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="Documentation">
 		<xsd:annotation>
@@ -1392,7 +1422,7 @@
 			</xsd:element>
 			<xsd:element name="rateSourcePageHeading" type="xsd:string" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The heading for the rate source on a given rate source page. It allows a more granular identification of a rate on a screen page where multiple rates exist. For example, some ISDA-defined Floating Rate Option descriptions in the 2000/2006 ISDA Definitions include mention of a page heading. An example would be the definition of USD-TBILL-H.15 in the 2006 ISDA Definitions. It says "USD-TBILL-H.15" means that the rate for a Reset Date on which United States Treasury bills are auctioned will be the rate for that day which appears on either the Reuters Screen USAUCTION10 Page or the Reuters Screen USAUCTION11 Page opposite the Designated Maturity under the heading "INVEST RATE".</xsd:documentation>
+					<xsd:documentation xml:lang="en">The heading for the rate source on a given rate source page.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -2546,14 +2576,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:simpleType name="UnrestrictedPercentage">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a percentage specified as decimal from 0 to unbounded. A percentage of 5% would be represented as 0.05.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:restriction base="xsd:decimal">
-			<xsd:minInclusive value="0"/>
-		</xsd:restriction>
-	</xsd:simpleType>
 	<xsd:element name="americanExercise" type="AmericanExercise" substitutionGroup="exercise">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The parameters for defining the exercise period for an American style option together with any rules governing the notional amount of the underlying which can be exercised on any given exercise date and any associated exercise fees.</xsd:documentation>
