@@ -76,14 +76,25 @@ set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-14.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-14.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="14"
 
-
 set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-15.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-15.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="15"
 
-rem set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-16.html
+set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-16.html
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-16.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="16"
+
+set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-17.html
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-17.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="17"
+
+set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-18.html
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-18.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="18"
+
+rem set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-19.html
 rem if exist %FILE% del %FILE%
-rem %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-16.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="16"
+rem %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-19.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="19"
 
 rem Generate HTML version of examples file
 set FILE=%HTMLDIR%\fpml-%TARGET_VER%-examples.html

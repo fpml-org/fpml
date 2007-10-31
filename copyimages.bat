@@ -21,6 +21,9 @@ xcopy /i /q /y  src\interest-rate-derivatives\images %TARGET%\interest-rate-deri
 xcopy /i /q /y  src\fx-derivatives\images %TARGET%\fx-derivatives
 xcopy /i /q /y  src\equity-options\images %TARGET%\equity-options
 xcopy /i /q /y  src\equity-swaps\images %TARGET%\equity-swaps
+xcopy /i /q /y  src\correlation-swaps\images %TARGET%\correlation-swaps
+xcopy /i /q /y  src\variance-swaps\images %TARGET%\variance-swaps
+xcopy /i /q /y  src\dividend-swaps\images %TARGET%\dividend-swaps
 xcopy /i /q /y  src\main\images %TARGET%\main
 rem xcopy /i /q /y  src\architecture\images %TARGET%\architecture
 xcopy /i /q /y  src\messaging\images %TARGET%\messaging

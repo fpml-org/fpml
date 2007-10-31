@@ -57,7 +57,10 @@ rem new subschemas added in version 4.3
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-posttrade-execution-%TARGET_VER%.$$$ -PARAM schema "fpml-posttrade-execution-%TARGET_VER%.xsd" -PARAM area "Post-trade Execution" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-posttrade-negotiation-%TARGET_VER%.$$$ -PARAM schema "fpml-posttrade-negotiation-%TARGET_VER%.xsd" -PARAM area "Post-trade Negotiation" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-trade-notification-%TARGET_VER%.$$$ -PARAM schema "fpml-trade-notification-%TARGET_VER%.xsd" -PARAM area "Trade Notification" -PARAM date "%DATE%"
-
+rem new subschemas added in version 4.3 LCWD-2
+%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-correlation-swaps-%TARGET_VER%.$$$ -PARAM schema "fpml-correlation-swaps-%TARGET_VER%.xsd" -PARAM area "Correlation Swaps" -PARAM date "%DATE%"
+%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-variance-swaps-%TARGET_VER%.$$$ -PARAM schema "fpml-variance-swaps-%TARGET_VER%.xsd" -PARAM area "Variance Swaps" -PARAM date "%DATE%"
+%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-dividend-swaps-%TARGET_VER%.$$$ -PARAM schema "fpml-dividend-swaps-%TARGET_VER%.xsd" -PARAM area "Dividend Swaps" -PARAM date "%DATE%"
 :end
 @echo off
 cd %TEMPDIR%
@@ -87,6 +90,9 @@ rename fpml-reporting-%TARGET_VER%.$$$  fpml-reporting-%TARGET_VER%.xml
 rename fpml-riskdef-%TARGET_VER%.$$$  fpml-riskdef-%TARGET_VER%.xml
 rename fpml-tradeexec-%TARGET_VER%.$$$  fpml-tradeexec-%TARGET_VER%.xml
 rename fpml-return-swaps-%TARGET_VER%.$$$  fpml-return-swaps-%TARGET_VER%.xml
+rename fpml-correlation-swaps-%TARGET_VER%.$$$  fpml-correlation-swaps-%TARGET_VER%.xml
+rename fpml-variance-swaps-%TARGET_VER%.$$$  fpml-variance-swaps-%TARGET_VER%.xml
+rename fpml-dividend-swaps-%TARGET_VER%.$$$  fpml-dividend-swaps-%TARGET_VER%.xml
 rename fpml-reconciliation-%TARGET_VER%.$$$  fpml-reconciliation-%TARGET_VER%.xml
 rename fpml-allocation-%TARGET_VER%.$$$  fpml-allocation-%TARGET_VER%.xml
 rename fpml-confirmation-%TARGET_VER%.$$$  fpml-confirmation-%TARGET_VER%.xml
