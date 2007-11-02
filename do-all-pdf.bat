@@ -52,6 +52,9 @@ call makepdf ..\%TEMPDIR%\fpml-option-shared-%TARGET_VER% schemaDocBookFO fpml-o
 rem call makepdf ..\%TEMPDIR%\fpml-repo-%TARGET_VER% schemaDocBookFO fpml-repo-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-reporting-%TARGET_VER% schemaDocBookFO fpml-reporting-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-return-swaps-%TARGET_VER% schemaDocBookFO fpml-return-swaps-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-correlation-swaps-%TARGET_VER% schemaDocBookFO fpml-correlation-swaps-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-variance-swaps-%TARGET_VER% schemaDocBookFO fpml-variance-swaps-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-dividend-swaps-%TARGET_VER% schemaDocBookFO fpml-dividend-swaps-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-riskdef-%TARGET_VER% schemaDocBookFO fpml-riskdef-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-shared-%TARGET_VER% schemaDocBookFO fpml-shared-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-tradeexec-%TARGET_VER% schemaDocBookFO fpml-tradeexec-%TARGET_VER%
