@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <section name="RETURN SWAPS PRODUCT ARCHITECTURE">
 	<section name="Introduction">
-		<paragraph>FpML Return Swaps Product Architecture amends the previous Equity Swaps Product Architecture since it describes a more generic representation of return type swaps, not only equities. The generic representation includes the product coverage introduced in previous versions of FpML to support full conformance with ISDA 2002 Equity Derivative Definitions, intial and final stubs, and Equity Swap Transaction Supplement. In addition, it supports the representation of Total Return Swaps, Variance Swaps and Correlation Swaps.</paragraph>
+		<paragraph>FpML Return Swaps Product Architecture amends the previous Equity Swaps Product Architecture since it describes a more generic representation of return type swaps, not only equities. The generic representation includes the product coverage introduced in previous versions of FpML to support full conformance with ISDA 2002 Equity Derivative Definitions, intial and final stubs, and Equity Swap Transaction Supplement. In addition, it supports the representation of Total Return Swaps, Variance Swaps (deprecated).</paragraph>
 		<paragraph>This document provides an in-depth review of the technical architecture of the FpML Return Swap subschema. The scope as well as the current limitations of this schema, which will be addressed through a next release, are described in the first section of this document.</paragraph>
 	</section>
 	<section name="Deprecation of the equitySwap element">
@@ -19,11 +19,10 @@
 		</paragraph>
 		<paragraph>Swaps may have 1-to-many Legs, the principal components of the return swap schema are as follows:</paragraph>
 		<bullets>
-			<bullet>Return-type Swaps have 1-to-many Legs, all of which must be derived from the ReturnSwapLeg type. Instances of Legs are returnLeg (old equityLeg), interestLeg, varianceLeg and correlationLeg<bullets>
+			<bullet>Return-type Swaps have 1-to-many Legs, all of which must be derived from the ReturnSwapLeg type. Instances of Legs are returnLeg (old equityLeg), interestLeg, varianceLeg (deprecated)<bullets>
 				<bullet>The returnLeg (old equityLeg) component specifies the return leg of the swap. There can be one or several return legs;</bullet>
 				<bullet>The interestLeg component defines the interest leg of the swap. The possibility is provided for having swaps that do not have an interest leg (case of an outperformance swap where 2 equity underlyers are swapped, or a fully-funded swap where there is no financing component);</bullet>
-				<bullet>The varianceLeg component defines the variance leg of the swap.</bullet>
-				<bullet>The correlationLeg component defines the correlation leg of the swap.</bullet>
+				<bullet>The varianceLeg (deprecated) component defines the variance leg of the swap.</bullet>
 			</bullets>
 			</bullet>
 			<bullet>Note: The equityLeg has been <b>deprecated</b> in FpML 4.2 Second Working Draft and it will removed in the next major release. FpML encourages the use of the returnLeg instead of equityLeg since it's a more generic representation.</bullet>
@@ -31,6 +30,22 @@
 			<bullet>Similarly to the interest rate swap (but with a different structure, that serves the specific features of the return swaps), the additionalPayment component supports the other types of payments involving the parties to the trade, such as fees;</bullet>
 			<bullet>Finally, the earlyTermination component specifies, for one or for both the parties to the trade, the date from which it can be early terminated.</bullet>
 		</bullets>
+	</section>
+	<section name="The Return Swap Framework">
+		<paragraph>The Return Swap Framework is based on the Equity Swap proposal from Goldman Sachs, which has been a major contribution to FpML, and proved its value over time, acting both as a basis for extension, and an inspiration for other work.</paragraph>
+		<paragraph>The scope of the Return Swap is the exchange of price and/or cash flow return on and asset against a payment stream. The key points from a modelling perspective are that:</paragraph>
+		<bullets>
+			<bullet>We have clearly identified the nature of the Product at the top level</bullet>
+			<bullet>Are exchanging directional streams, which are not netted</bullet>
+			<bullet>Only have content in the which is required to model a Return Swap</bullet>
+		</bullets>
+		<paragraph>Due to the utility of the Return Swap model, we have used it to model Variance Swap, and propose to use it to model Correlation Swap, by creating leg types within the Return Swap model which:</paragraph>
+		<bullets>
+			<bullet>Do not identify the nature of the Product at the top level, which remains Return Swap, rather the 'Product per Risk Factor'</bullet>
+			<bullet>Use single netted legs</bullet>
+			<bullet>Have content in the Return Swap model which is not applicable, meaning that we have a great deal of content which is schema legal, but has no business sense, and so requires the creation and application of business rules for correct processing</bullet>
+		</bullets>
+		<paragraph>For all these reasons, the working group is moving to a 'Product per Risk Factor' approach. The varianceLeg has been deprecated in version 4.3 and a new varianceSwap product has been created. Future products will follow the same direction.</paragraph>
 	</section>
 	<section name="Equity Swap Transaction Supplement">
 		<paragraph>
