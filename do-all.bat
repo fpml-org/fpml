@@ -1,7 +1,7 @@
 @echo off
 rem Author: Brian Lynn, Gem Soup LLC, for ISDA, 
 rem Created:  March., 2003.
-rem Mofidified: September 2007
+rem Mofidified: November 2007
 rem Modified to migrate to oXygen-generated documentation for schema
 rem Copyright 2007, ISDA
 rem
@@ -19,6 +19,9 @@ call copyXml.bat
 rem Generate HTML intro sections (copies images, too)
 echo  --------------------------------------------------------------------
 call do-intro-html.bat
+rem  copy CSS into HTML folder
+echo  --------------------------------------------------------------------
+call copyCSS.bat
 rem Generate Menu for Navigation
 echo  --------------------------------------------------------------------
 call do-left-menu.bat
