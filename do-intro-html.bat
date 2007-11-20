@@ -57,4 +57,12 @@ echo Copying confirmations
 echo ---------------------
 xcopy /i /q /s /y %SOURCEDIR%\cd\confirmations %HTMLDIR%\confirmations
 
+
+rem copy CSS
+echo ---------------------
+echo Copying CSS
+echo ---------------------
+copy %SOURCEDIR%\*.css html
+
+
 :end
