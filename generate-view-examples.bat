@@ -19,6 +19,7 @@ if "%VERSION%" == "" set VERSION=%TARGET_VER%
 if "%VIEW%" == "" set VIEW=confirmation
 
 rem call generate-examples commodity-derivatives %VERSION% %VIEW%
+call generate-examples extensions %VERSION% %VIEW%
 call generate-examples credit-derivatives %VERSION% %VIEW%
 call generate-examples equity-forwards %VERSION% %VIEW%
 call generate-examples equity-options %VERSION% %VIEW%
