@@ -7,16 +7,20 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
 	xmlns:view="http://www.fpml.org/views" 
+	xmlns:abc="http://www.abc.com/master" 
 	exclude-result-prefixes="common xsd xsi view"
 	>
 
 
+	<!--
 <xsl:import href="add-version.xsl"/>
+	-->
+<xsl:import href="generate-extension-view.xsl"/>
 
         <xsl:template match="/">
 		<xsl:comment>View is <xsl:value-of select="$view"/></xsl:comment>
 		<xsl:comment>Version is <xsl:value-of select="$version"/></xsl:comment>
-		<xsl:comment>NS is <xsl:value-of select="$ns"/></xsl:comment>
+		<xsl:comment>NS is <xsl:value-of select="$FpML.ns"/></xsl:comment>
 		<xsl:apply-templates mode="go" />
         </xsl:template>
 
@@ -24,17 +28,17 @@
 		<xsl:apply-templates mode="go" />
         </xsl:template>
 
-	<xsl:template match="*:FpML" mode="go">
+	<xsl:template match="*:FpML|*:dataDocument" mode="go">
 		<xsl:call-template name="intro.comment"/>
 		<!--
 		<xsl:variable name="ns-node">
-			<xsl:element name="ns-element" namespace="{$ns}"/>
+			<xsl:element name="ns-element" namespace="{$FpML.ns}"/>
 		</xsl:variable>
 		-->
 		<xsl:variable name="rootName">
 			<xsl:apply-templates mode="root.elem.name" select="."/>
 		</xsl:variable>
-		<xsl:element name="{$rootName}" namespace="{$ns}">
+		<xsl:element name="{$rootName}" namespace="{$FpML.ns}">
 			<!--
 			<xsl:copy-of select="common:node-set($ns-node)/*/namespace::*[local-name()='']"/>
 			-->
@@ -48,19 +52,41 @@
         </xsl:template>
 
 	<xsl:template name="msg.header">
-		<xsl:element name="header" namespace="{$ns}">
-			<xsl:element name="messageId" namespace="{$ns}">
+		<xsl:element name="header" namespace="{$FpML.ns}">
+			<xsl:element name="messageId" namespace="{$FpML.ns}">
 				<xsl:attribute name="messageIdScheme">http://www.fpml.org/msg-id</xsl:attribute>
 				<xsl:text>123</xsl:text>
 			</xsl:element>
-			<xsl:element name="sentBy" namespace="{$ns}">DEF</xsl:element>
-			<xsl:element name="sendTo" namespace="{$ns}">ABC</xsl:element>
-			<xsl:element name="creationTimestamp" namespace="{$ns}">2007-04-02T15:38:00-00:00</xsl:element>
+			<xsl:element name="sentBy" namespace="{$FpML.ns}">DEF</xsl:element>
+			<xsl:element name="sendTo" namespace="{$FpML.ns}">ABC</xsl:element>
+			<xsl:element name="creationTimestamp" namespace="{$FpML.ns}">2007-04-02T15:38:00-00:00</xsl:element>
 		</xsl:element>
+        </xsl:template>
+	<xsl:template match="abc:*" mode="apply-view" priority="5">
+		<xsl:element name="abc:{local-name(.)}" namespace="{$ABC.ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="apply-view"/>
+		</xsl:element>
+        </xsl:template>
+	<xsl:template match="*[contains(@xsi:schemaLocation, 'abc.com')]" mode="schema-loc">
+		<xsl:attribute name="xsi:schemaLocation">
+			<xsl:value-of select="$ABC.ns"/>
+			<xsl:text> </xsl:text>
+			<xsl:value-of select="$prefix"/>
+			<xsl:text>../example-extension-</xsl:text>
+			<xsl:value-of select="$version"/>
+			<xsl:text>.xsd </xsl:text>
+			<xsl:value-of select="$FpML.ns"/>
+			<xsl:text> </xsl:text>
+			<xsl:value-of select="$prefix"/>
+			<xsl:text>../fpml-main-</xsl:text>
+			<xsl:value-of select="$version"/>
+			<xsl:text>.xsd</xsl:text>
+		</xsl:attribute>
         </xsl:template>
 	<xsl:template match="*:FpML" mode="schema-loc">
 		<xsl:attribute name="xsi:schemaLocation">
-			<xsl:value-of select="$ns"/>
+			<xsl:value-of select="$FpML.ns"/>
 			<xsl:text> </xsl:text>
 			<xsl:value-of select="$prefix"/>
 			<xsl:text>../fpml-main-</xsl:text>
@@ -81,6 +107,10 @@
 				<xsl:comment>Include all information required for a confirmation.</xsl:comment>
 			</xsl:otherwise>
 		</xsl:choose>
+        </xsl:template>
+
+	<xsl:template match="*" mode="root.elem.name" priority="-1">
+		<xsl:value-of select="local-name(.)"/>
         </xsl:template>
 
 	<xsl:template match="*:FpML" mode="root.elem.name">
@@ -182,7 +212,7 @@
 		<!--
 		<xsl:message>Do apply, loc name=<xsl:value-of select="local-name(.)"/></xsl:message>
 		-->
-		<xsl:element name="{local-name(.)}" namespace="{$ns}">
+		<xsl:element name="{local-name(.)}" namespace="{$FpML.ns}">
 			<xsl:copy-of select="@*"/>
 			<xsl:apply-templates mode="apply-view" />
 		</xsl:element>
@@ -269,7 +299,7 @@
 		<xsl:choose>
 			<xsl:when test="$view='reporting'">
 				<!-- strip out the scheme attribute -->
-				<xsl:element name="{local-name(.)}" namespace="{$ns}">
+				<xsl:element name="{local-name(.)}" namespace="{$FpML.ns}">
 					<xsl:copy-of select="@*"/>
 					<xsl:copy-of select="text()"/>
 				</xsl:element>
@@ -284,7 +314,7 @@
 
 	<!-- migration-->
 	<xsl:template match="*:contractDate" mode="apply-view">
-		<xsl:element name="tradeDate" namespace="{$ns}">
+		<xsl:element name="tradeDate" namespace="{$FpML.ns}">
 			<xsl:copy-of select="@*"/>
 			<xsl:copy-of select="text()"/>
 		</xsl:element>
@@ -317,14 +347,14 @@
 		<!--
 		<xsl:comment>relative date</xsl:comment>
 		-->
-		<xsl:element name="{local-name(.)}" namespace="{$ns}">
+		<xsl:element name="{local-name(.)}" namespace="{$FpML.ns}">
 			<xsl:copy-of select="@*"/>
 			<xsl:apply-templates mode="apply-view" select="*"/>
 		</xsl:element>
         </xsl:template>
 
 	<xsl:template match="*:adjustableDate" mode="adj.date">
-		<xsl:element name="{local-name(.)}" namespace="{$ns}">
+		<xsl:element name="{local-name(.)}" namespace="{$FpML.ns}">
 			<xsl:copy-of select="@*"/>
 			<xsl:apply-templates mode="adj.date"/>
 		</xsl:element>
@@ -334,7 +364,7 @@
 		<!--
 		<xsl:comment>adj.date on <xsl:value-of select="local-name(.)"/></xsl:comment>
 		-->
-		<xsl:element name="{local-name(.)}" namespace="{$ns}">
+		<xsl:element name="{local-name(.)}" namespace="{$FpML.ns}">
 			<xsl:copy-of select="@*"/>
 			<xsl:choose>
 				<xsl:when test="$view='pretrade'">
@@ -559,7 +589,7 @@
 
 	<!-- skip all processing, just copy in the right namespace -->
 	<xsl:template match="*" mode="copy">
-		<xsl:element name="{local-name(.)}" namespace="{$ns}">
+		<xsl:element name="{local-name(.)}" namespace="{$FpML.ns}">
 			<xsl:copy-of select="@*"/>
 			<xsl:apply-templates mode="copy"/>
 		</xsl:element>
