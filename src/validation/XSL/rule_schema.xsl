@@ -7,32 +7,13 @@
 
 ]>
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-	<xsl:param name="view" select="'confirmation'"/>
-	<xsl:param name="master" select="$view = 'master' or $view = 'MASTER'"/>
-	<xsl:variable name="prefix">
-		<xsl:choose>
-			<xsl:when test="$master">../../schema/</xsl:when>
-			<xsl:otherwise>
-				<xsl:value-of select="concat('../../../xml/',$view,'/')"/>
-			</xsl:otherwise>
-		</xsl:choose>
-	</xsl:variable>
-	<xsl:variable name="suffix">
-		<xsl:choose>
-			<xsl:when test="$master" />
-			<xsl:otherwise>
-				<xsl:value-of select="'-&fpml.version.file.number;'"/>
-			</xsl:otherwise>
-		</xsl:choose>
-		<xsl:text>.xsd</xsl:text>
-	</xsl:variable>
 
-	<xsl:variable name="sharedSchema" select="document(concat($prefix,'fpml-shared',$suffix))/xsd:schema"/>
-	<xsl:variable name="irdSchema" select="document(concat($prefix,'fpml-ird',$suffix))/xsd:schema"/>
-	<xsl:variable name="eqdSchema" select="document(concat($prefix,'fpml-eqd',$suffix))/xsd:schema"/>
-	<xsl:variable name="eqsSchema" select="document(concat($prefix,'fpml-return-swaps',$suffix))/xsd:schema"/>
-	<xsl:variable name="cdSchema" select="document(concat($prefix,'fpml-cd',$suffix))/xsd:schema"/>
-	<xsl:variable name="fxSchema" select="document(concat($prefix,'fpml-fx',$suffix))/xsd:schema"/>	
+	<xsl:variable name="sharedSchema" select="document('../../schema/fpml-shared-&fpml.version.file.number;.xsd')/xsd:schema"/>
+	<xsl:variable name="irdSchema" select="document('../../schema/fpml-ird-&fpml.version.file.number;.xsd')/xsd:schema"/>
+	<xsl:variable name="eqdSchema" select="document('../../schema/fpml-eqd-&fpml.version.file.number;.xsd')/xsd:schema"/>
+	<xsl:variable name="eqsSchema" select="document('../../schema/fpml-return-swaps-&fpml.version.file.number;.xsd')/xsd:schema"/>
+	<xsl:variable name="cdSchema" select="document('../../schema/fpml-cd-&fpml.version.file.number;.xsd')/xsd:schema"/>
+	<xsl:variable name="fxSchema" select="document('../../schema/fpml-fx-&fpml.version.file.number;.xsd')/xsd:schema"/>	
 	
 	<!-- List all elements that instantiate a data type, even if they implement a descendant data type -->
 

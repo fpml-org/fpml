@@ -59,6 +59,14 @@
 	<xsl:template match="preconditions">
 		<xsl:apply-templates/>
 	</xsl:template>
+	<xsl:template match="namespace">
+		<p>
+			<xsl:apply-templates  mode="documentation"/>
+		</p>
+	</xsl:template>
+	<xsl:template match="context" mode="documentation">
+		(context: <xsl:apply-templates mode="documentation"/>)
+	</xsl:template>
 	<xsl:template match="para">
 		<p>
 			<xsl:apply-templates mode="documentation"/>
@@ -97,16 +105,22 @@
 				<xsl:value-of select="$rule/@severity"/>
 				<xsl:text>)</xsl:text>
 			</div>
-			<!--
+			<!-- 
 			<div style="padding:2px;">
 				<span class="emph">Versions: </span><xsl:value-of select="$rule/@version-min"/> to <xsl:value-of select="$rule/@version-max"/>
 			</div>
--->
+			-->
 			<xsl:choose>
 				<xsl:when test="count($rule/deprecated)!=0">
 					<div style="padding:2px">
 						<span class="emph">DEPRECATED: </span>
 						<xsl:apply-templates select="$rule/deprecated" mode="documentation"/>
+					</div>
+				</xsl:when>
+				<xsl:when test="count($rule/removed)!=0">
+					<div style="padding:2px">
+						<span class="emph">REMOVED: </span>
+						<xsl:apply-templates select="$rule/removed" mode="documentation"/>
 					</div>
 				</xsl:when>
 				<xsl:otherwise>
@@ -145,11 +159,11 @@
 					<xsl:text>Test cases: </xsl:text>
 					<xsl:for-each select="$rule/testcases/valid">
 						<xsl:text> </xsl:text>
-						<a href="{concat('fragments/',concat(substring-before(@href,'.xml'),'-fragment.html'))}" target="_blank">[Valid]</a>
+						<a href="{concat('../../xml/validation/valid-testcases/',@href)}" target="_blank">[Valid]</a>
 					</xsl:for-each>
 					<xsl:for-each select="$rule/testcases/invalid">
 						<xsl:text> </xsl:text>
-						<a href="{concat('fragments/',concat(substring-before(@href,'.xml'),'-fragment.html'))}" target="_blank">[Invalid]</a>
+						<a href="{concat('../../xml/validation/invalid-testcases/',@href)}" target="_blank">[Invalid]</a>
 					</xsl:for-each>
 					<!--
 					<div>

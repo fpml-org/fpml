@@ -68,6 +68,13 @@
 				<xsl:call-template name="maketoc"/>
 
 
+				<xsl:if test="namespace">
+					
+					<h2 id="namespace">Namespace</h2>
+					
+					<xsl:apply-templates select="namespace"/>
+					
+				</xsl:if>
 
 				<xsl:if test="definitions">
 
@@ -128,7 +135,11 @@
 				</li>
 
 			</xsl:if>
-
+			<xsl:if test="namespace">
+				<li>
+					<a href="#namespace">Namespace</a>
+				</li>
+			</xsl:if>
 			<xsl:if test="preconditions">
 
 				<li>
@@ -253,6 +264,12 @@
 
 			</li>
 
+			<li>
+				
+				<a href="#{generate-id(.)}rmvd">Removed rules</a>
+				
+			</li>
+
 		</ul>
 
 		
@@ -316,7 +333,19 @@
 			</xsl:call-template>
 
 		</xsl:for-each>
-
+		
+		<h4 id="{generate-id(.)}rmvd">Removed rules</h4>
+		
+		<xsl:for-each select="rule[removed]">
+			
+			<xsl:call-template name="showrule">
+				
+				<xsl:with-param name="rule" select="."/>
+				
+			</xsl:call-template>
+			
+		</xsl:for-each>
+		
 		<hr/>
 
 		<!--<xsl:apply-templates/>-->
