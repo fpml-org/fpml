@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <section name="RETURN SWAPS PRODUCT ARCHITECTURE">
 	<section name="Introduction">
-		<paragraph>FpML Return Swaps Product Architecture amends the previous Equity Swaps Product Architecture since it describes a more generic representation of return type swaps, not only equities. The generic representation includes the product coverage introduced in previous versions of FpML to support full conformance with ISDA 2002 Equity Derivative Definitions, intial and final stubs, and Equity Swap Transaction Supplement. In addition, it supports the representation of Total Return Swaps, Variance Swaps and Correlation Swaps.</paragraph>
+		<paragraph>FpML Return Swaps Product Architecture amends the previous Equity Swaps Product Architecture since it describes a more generic representation of return type swaps, not only equities. The generic representation includes the product coverage introduced in previous versions of FpML to support full conformance with ISDA 2002 Equity Derivative Definitions, intial and final stubs, and Equity Swap Transaction Supplement. In addition, it supports the representation of Total Return Swaps, Variance Swaps (deprecated).</paragraph>
 		<paragraph>This document provides an in-depth review of the technical architecture of the FpML Return Swap subschema. The scope as well as the current limitations of this schema, which will be addressed through a next release, are described in the first section of this document.</paragraph>
 	</section>
 	<section name="Deprecation of the equitySwap element">
@@ -19,11 +19,10 @@
 		</paragraph>
 		<paragraph>Swaps may have 1-to-many Legs, the principal components of the return swap schema are as follows:</paragraph>
 		<bullets>
-			<bullet>Return-type Swaps have 1-to-many Legs, all of which must be derived from the ReturnSwapLeg type. Instances of Legs are returnLeg (old equityLeg), interestLeg, varianceLeg and correlationLeg<bullets>
+			<bullet>Return-type Swaps have 1-to-many Legs, all of which must be derived from the ReturnSwapLeg type. Instances of Legs are returnLeg (old equityLeg), interestLeg, varianceLeg (deprecated)<bullets>
 				<bullet>The returnLeg (old equityLeg) component specifies the return leg of the swap. There can be one or several return legs;</bullet>
 				<bullet>The interestLeg component defines the interest leg of the swap. The possibility is provided for having swaps that do not have an interest leg (case of an outperformance swap where 2 equity underlyers are swapped, or a fully-funded swap where there is no financing component);</bullet>
-				<bullet>The varianceLeg component defines the variance leg of the swap.</bullet>
-				<bullet>The correlationLeg component defines the correlation leg of the swap.</bullet>
+				<bullet>The varianceLeg (deprecated) component defines the variance leg of the swap.</bullet>
 			</bullets>
 			</bullet>
 			<bullet>Note: The equityLeg has been <b>deprecated</b> in FpML 4.2 Second Working Draft and it will removed in the next major release. FpML encourages the use of the returnLeg instead of equityLeg since it's a more generic representation.</bullet>
@@ -31,6 +30,22 @@
 			<bullet>Similarly to the interest rate swap (but with a different structure, that serves the specific features of the return swaps), the additionalPayment component supports the other types of payments involving the parties to the trade, such as fees;</bullet>
 			<bullet>Finally, the earlyTermination component specifies, for one or for both the parties to the trade, the date from which it can be early terminated.</bullet>
 		</bullets>
+	</section>
+	<section name="The Return Swap Framework">
+		<paragraph>The Return Swap Framework is based on the Equity Swap proposal from Goldman Sachs, which has been a major contribution to FpML, and proved its value over time, acting both as a basis for extension, and an inspiration for other work.</paragraph>
+		<paragraph>The scope of the Return Swap is the exchange of price and/or cash flow return on and asset against a payment stream. The key points from a modelling perspective are that:</paragraph>
+		<bullets>
+			<bullet>We have clearly identified the nature of the Product at the top level</bullet>
+			<bullet>Are exchanging directional streams, which are not netted</bullet>
+			<bullet>Only have content in the which is required to model a Return Swap</bullet>
+		</bullets>
+		<paragraph>Due to the utility of the Return Swap model, we have used it to model Variance Swap, and propose to use it to model Correlation Swap, by creating leg types within the Return Swap model which:</paragraph>
+		<bullets>
+			<bullet>Do not identify the nature of the Product at the top level, which remains Return Swap, rather the 'Product per Risk Factor'</bullet>
+			<bullet>Use single netted legs</bullet>
+			<bullet>Have content in the Return Swap model which is not applicable, meaning that we have a great deal of content which is schema legal, but has no business sense, and so requires the creation and application of business rules for correct processing</bullet>
+		</bullets>
+		<paragraph>For all these reasons, the working group is moving to a 'Product per Risk Factor' approach. The varianceLeg has been deprecated in version 4.3 and a new varianceSwap product has been created. Future products will follow the same direction.</paragraph>
 	</section>
 	<section name="Equity Swap Transaction Supplement">
 		<paragraph>
@@ -874,7 +889,7 @@
                         ]]></programlisting>
 		</section>
 	</section>
-	<section name="The variance leg">
+	<section name="The variance leg (deprecated)">
 		<paragraph>The variance leg supports equity variance swaps as defined in ISDA Equity Variance Swap Transaction Supplements. Due to the need to maintain backwards compatibility in this release it has not been possible to change the existing equity leg in order to support both a "short form" representation, and the concept of return based on variance. Due to the diversity of choices supported by the Equity Swap Transacation Supplement a "short form" would in any case not be much more compact than "long form".</paragraph>
 		<paragraph>
 			<diagram imageSource="images/equity-swaps/varianceLeg.jpg" title="varianceLeg" width="600"/>
@@ -888,12 +903,6 @@
 				<diagram imageSource="images/equity-swaps/BoundedVariance.jpg" title="BoundedVariance" width="600"/>
 			</paragraph>
 		</section>
-	</section>
-	<section name="The correlation leg">
-		<paragraph>A correlation swap is represented as a correlation leg.  A correlation leg is a type of return swap.</paragraph>
-		<paragraph>
-			<diagram imageSource="images/equity-/correlationLeg.jpg" title="correlationLeg" width="600"/>
-		</paragraph>
 	</section>
 	<section name="The initial and final stub">
 		<paragraph>The representation of the stub periods for the equity swaps schema makes use of the Stub type that was initially developed for the interest rates schema.</paragraph>
@@ -1025,36 +1034,5 @@
   </startingDate>
 </earlyTermination>
                 ]]></programlisting>
-	</section>
-	<section name="Dividend Swap Transaction Supplement">
-		<paragraph>The dividendSwapTransactionSupplement defines support for a Dividend Swap Transaction Supplement as defined by ISDA, and incorporates the following features:</paragraph>
-		<bullets>
-			<bullet>Distinct Product type, which avoids further overloading Return Swap</bullet>
-			<bullet>Two legged approach, one dividend leg, one fixed payment, for clear distinction between drivers of economic return in each leg, and the possibility of netting out payments if desired</bullet>
-			<bullet>Dividend Periods are modelled as specified by ISDA (start date, end date, strike, payment date)</bullet>
-			<bullet>To avoid the possibility of data duplication and inconsistency the fixed payment must refer to dividend periods, for example to make payments on the same day where netting is desired</bullet>
-		</bullets>
-		<section name="Top Level">
-			<paragraph>Dividend Swap Transaction Supplement extends Product, and has two mandatory legs, fixed leg for the fixed amount payments, and float leg for the dividend amount payments.</paragraph>
-			<paragraph>
-				<diagram imageSource="images/equity-swaps/DividendSwapTransactionSupplement.jpg" title="DividendSwapTransactionSupplement"/>
-			</paragraph>
-		</section>
-		<section name="DividendLeg">
-			<paragraph>Dividend payments are supported by a directional leg of dividend payments arising from distinct dividend periods.</paragraph>
-			<paragraph>
-				<diagram imageSource="images/equity-swaps/DividendLeg.jpg" title="DividendLeg"/>
-			</paragraph>
-			<paragraph>each dividend period uses the complex type Dividend Period Payment as below:</paragraph>
-			<paragraph>
-				<diagram imageSource="images/equity-swaps/DividendPeriodPayment.jpg" title="DividendPeriodPayment"/>
-			</paragraph>
-		</section>
-		<section name="FixedLeg">
-			<paragraph>Fixed payments are supported by a directional leg of fixed payments, whose payment dates must refer to the dividend period payment date:</paragraph>
-			<paragraph>
-				<diagram imageSource="images/equity-swaps/FixedPaymentLeg.jpg" title="FixedPaymentLeg"/>
-			</paragraph>
-		</section>
 	</section>
 </section>
