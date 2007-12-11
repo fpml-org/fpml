@@ -17,7 +17,7 @@
                     <thead>
                         <tr>
                             <th align="left">Example</th>
-                            <th align="left">Error</th>
+                            <th align="left">Status</th>
                         </tr>
                     </thead>
                     <body>
