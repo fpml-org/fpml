@@ -44,6 +44,7 @@ call makepdf ..\%TEMPDIR%\fpml-eqd-%TARGET_VER% schemaDocBookFO fpml-eqd-%TARGET
 call makepdf ..\%TEMPDIR%\fpml-eq-shared-%TARGET_VER% schemaDocBookFO fpml-eq-shared-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-fx-%TARGET_VER% schemaDocBookFO fpml-fx-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-ird-%TARGET_VER% schemaDocBookFO fpml-ird-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-loan-%TARGET_VER% schemaDocBookFO fpml-loan-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-main-%TARGET_VER% schemaDocBookFO fpml-main-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-mktenv-%TARGET_VER% schemaDocBookFO fpml-mktenv-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-msg-%TARGET_VER% schemaDocBookFO fpml-msg-%TARGET_VER%

@@ -63,6 +63,8 @@ rem goto shared
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-variance-swaps-%TARGET_VER%.html -PARAM schema "fpml-variance-swaps-%TARGET_VER%.xsd" -PARAM area "Variance Swap" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-dividend-swaps-%TARGET_VER%.html -PARAM schema "fpml-dividend-swaps-%TARGET_VER%.xsd" -PARAM area "Dividend Swap" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 
+%XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-loan-%TARGET_VER%.html -PARAM schema "fpml-loan-%TARGET_VER%.xsd" -PARAM area "Loan" -PARAM date "%DATE%"  -PARAM time "%TIME%"
+
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-cd-%TARGET_VER%.html -PARAM schema "fpml-cd-%TARGET_VER%.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 rem %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-cm-%TARGET_VER%.html -PARAM schema "fpml-cm-%TARGET_VER%.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%" -PARAM time "%TIME%"
 rem %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-repo-%TARGET_VER%.html -PARAM schema "fpml-repo-%TARGET_VER%.xsd" -PARAM area "Repo" -PARAM date "%DATE%" -PARAM time "%TIME%"

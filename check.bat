@@ -24,7 +24,8 @@ call check-dir equity-options
 call check-dir equity-swaps 
 call check-dir fx-derivatives 
 call check-dir inflation-swaps
-call check-dir interest-rate-derivatives 
+call check-dir interest-rate-derivatives
+call check-dir loan
 call check-dir messaging 
 call check-dir messaging/allocations messaging_allocations
 call check-dir messaging/amendments messaging_amendments

@@ -61,6 +61,8 @@ rem new subschemas added in version 4.3 LCWD-2
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-correlation-swaps-%TARGET_VER%.$$$ -PARAM schema "fpml-correlation-swaps-%TARGET_VER%.xsd" -PARAM area "Correlation Swaps" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-variance-swaps-%TARGET_VER%.$$$ -PARAM schema "fpml-variance-swaps-%TARGET_VER%.xsd" -PARAM area "Variance Swaps" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-dividend-swaps-%TARGET_VER%.$$$ -PARAM schema "fpml-dividend-swaps-%TARGET_VER%.xsd" -PARAM area "Dividend Swaps" -PARAM date "%DATE%"
+rem new subschemas added in version 4.4 WD
+%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-loan-%TARGET_VER%.$$$ -PARAM schema "fpml-loan-%TARGET_VER%.xsd" -PARAM area "Loan" -PARAM date "%DATE%"
 :end
 @echo off
 cd %TEMPDIR%
@@ -103,6 +105,7 @@ rename fpml-posttrade-confirmation-%TARGET_VER%.$$$  fpml-posttrade-confirmation
 rename fpml-posttrade-execution-%TARGET_VER%.$$$  fpml-posttrade-execution-%TARGET_VER%.xml
 rename fpml-posttrade-negotiation-%TARGET_VER%.$$$  fpml-posttrade-negotiation-%TARGET_VER%.xml
 rename fpml-trade-notification-%TARGET_VER%.$$$  fpml-trade-notification-%TARGET_VER%.xml
+rename fpml-loan-%TARGET_VER%.$$$  fpml-loan-%TARGET_VER%.xml
 
 rem ..\tidy -wrap 4096 -quiet -xml < fpml-main-%TARGET_VER%.$$$ > fpml-main-%TARGET_VER%.xml
 rem ..\tidy -wrap 4096 -quiet -xml < fpml-ird-%TARGET_VER%.$$$ > fpml-ird-%TARGET_VER%.xml
