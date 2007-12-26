@@ -1581,7 +1581,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<paragraph>Trades describing positions created by negotiated OTC transactions. The unique nature of these contracts means that they cannot be aggregated. The products supported include complete range of OTC products that are supported by FpML. Currently the coverage is limited to OTC products. It doesn’t include multiply traded contracts.</paragraph>
 					<paragraph>The potential extended coverage could include:</paragraph>
 					<bullets>
-						<bullet>Positions in multiply traded contracts such as equity, bonds, futures, exchange traded options and warrants. Such positions are normally expressed and an opening and closing amount of some contract and MAY be supported by a list of the transactions that affected the position. A proposal for representing trades of securitised products is available on the FpML website on the proposals section <link url="http://www.fpml.org/proposals">www.fpml.org/proposals (Non derivative products)</link> and this framework can be extended to support these products.</bullet>
+						<bullet>Positions in multiply traded contracts such as equity, bonds, futures, exchange traded options and warrants. Such positions are normally expressed and an opening and closing amount of some contract and MAY be supported by a list of the transactions that affected the position. A proposal for representing trades of securitised products is available on the FpML website on the proposals section <link url="http://www.fpml.org/documents/proposals.html">www.fpml.org/proposals (Non derivative products)</link> and this framework can be extended to support these products.</bullet>
 						<bullet>Cash positions resulting from foreign exchange transactions, coupons and dividends. As with securitised positions theses should be expressed as an opening and closing amount for each currency and MAY be supported by a list of affecting transactions. Whilst currencies have been modelled in FpML since version 1.0 they are not treated the same ways as OTC and non-derivative products so they require separate handling.</bullet>
 					</bullets>
 				</section>
@@ -1730,7 +1730,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 			</section>
 		</section>
 		<section name="Contract Notifications">
-			<paragraph>With the introduction of the new messages described further in this document we want to make a clearer distinction between the notifications distributed between the active participants in a business process and those who do not play an active role but need to be informed of the outcome.</paragraph>
+			<paragraph>With the introduction of the new messages described further in this section we want to make a clearer distinction between the notifications distributed between the active participants in a business process and those who do not play an active role but need to be informed of the outcome.</paragraph>
 			<paragraph>Participants within a business process typically establish a common context (such as a trade) for their messages and can often abbreviate their communications through the use of reference identifiers rather than having to pass complete data descriptions every time.</paragraph>
 			<paragraph>Downstream participants (i.e. not directly involved in the business process) typically do not see any of this communication and the final notification most likely is the first time downstream participants see the affected business data. To simplify their processing it is often better to send them a summary of the business process that contains both the initial and final states of the affected data.</paragraph>
 			<paragraph>Since FpML release 4.0 the schema has included some basic trade notification messages which where described as ‘Application to Application’ (A2A). The use of these messages (e.g. ‘TradeCreated’, ‘TradeAmended’ and ‘TradeCancelled’) is deprecated and that the notification message types described in this section are used instead.</paragraph>
@@ -1779,11 +1779,14 @@ minOccurs="0" maxOccurs="unbounded"/>
 			<section name="Business Event Notifications">
 				<paragraph>The business events notifications are considered to be ‘facts’ to be acted upon immediately.</paragraph>
 				<paragraph>This section describes the messages to support notification of full and partial terminations, novations, and increases.</paragraph>
-				<paragraph>The model for these messages assumes that all the negotiation is performed by some out of scope means that that down stream observers are only informed if it reaches a successful conclusion.</paragraph>
+				<!--<paragraph>The model for these messages assumes that all the negotiation is performed by some out of scope means that that down stream observers are only informed if it reaches a successful conclusion.</paragraph>
 				<paragraph>Downstream observers should begin processing a notification as soon as they receive it, updating their own records and communication with other parties as necessary.</paragraph>
 				<paragraph>Downstream observers should begin processing a notification as soon as they receive it, updating their own records and communication with other parties as necessary.
 					If any of these notifications of business events is subsequently found to have been a mistake then the negotiating participant will send one or more notifications to correct the actions of the previous messages. For example an increase might be corrected by a subsequent partial termination or vice versa. Another option to correct may be to send the same notification message with an updated contract version number.
-				</paragraph>
+					</paragraph>-->
+				<paragraph>The contract notifications represent an instruction to in some way adjust a contract on an effective date. The act of negotiating the instruction is 'historic fact' but the actual execution of the instruction MAY BE a future action (e.g. to be performed sometime after the instruction has been sent). As a consequence it should be possible to issue corrections or cancellations to the original instruction without needing using compensating transactions.</paragraph>
+				<paragraph>A simple analogy is a hotel room booking. Having made room booking (e.g. ContractCreated) the client can change the date, type of room, cancel etc. right up until the date that he's supposed to stay (‘instruction execution’). After then his booking is ‘executed’ and he's financially liable regardless of whether he actually stayed or not. If he was to receive a refund for not staying it is likely that it would have to be negotiated and take into account some administration fees (like a termination).</paragraph>
+				<paragraph>Once the instruction is executed correction and/or cancellation should not be possible and a compensating transaction would have to be issued. When we expand the message set in a future phase it would be possible to include reverse flows for status information (e.g. notification of actual instruction execution) and error conditions (e.g. rejection of corrections to executed instructions).</paragraph>
 				<paragraph>The pattern of message is simple notification with business errors generated for ‘negative acknowledgement’ conditions.</paragraph>
 				<section name="Termination">
 					<paragraph>The termination messages allow details of a full or partial termination to be distributed to downstream participants.
@@ -1793,9 +1796,17 @@ minOccurs="0" maxOccurs="unbounded"/>
 						<paragraph>A ‘ContractFullTermination’ message provides the recipient with the latest terms for a full termination of the indicated contract.</paragraph>
 						<diagram imageSource="images/messaging/ContractFullTermination.jpg"/>
 					</section>
+					<section name="ContractFullTerminationCancelled">
+						<paragraph>A ‘ContractFullTerminationCancelled’ message provides the recipient with an instruction to cancel a specific full termination event of the indicated contract.</paragraph>
+						<diagram imageSource="images/messaging/ContractFullTerminationCancelled.jpg"/>
+					</section>
 					<section name="ContractPartialTermination">
 						<paragraph>The ‘ContractPartialTermination’ message indicates that a contract has been terminated partially.</paragraph>
 						<diagram imageSource="images/messaging/ContractPartialTermination.jpg"/>
+					</section>
+					<section name="ContractPartialTerminationCancelled">
+						<paragraph>A ‘ContractPartialTerminationCancelled’ message provides the recipient with an instruction to cancel a specific partial termination event of the indicated contract.</paragraph>
+						<diagram imageSource="images/messaging/ContractPartialTerminationCancelled.jpg"/>
 					</section>
 				</section>
 				<section name="Novation">
@@ -1804,6 +1815,10 @@ minOccurs="0" maxOccurs="unbounded"/>
 						<paragraph>A ‘ContractNovated’ message provides the recipient with the latest terms for a full or partial novation of the indicated contract.</paragraph>
 						<diagram imageSource="images/messaging/ContractNovated.jpg"/>
 					</section>
+					<section name="ContractNovatedCancelled">
+						<paragraph>A ‘ContractNovatedCancelled’ message provides the recipient with an instruction to cancel a specific novation event of the indicated contract.</paragraph>
+						<diagram imageSource="images/messaging/ContractNovatedCancelled.jpg"/>
+					</section>
 				</section>
 				<section name="Increase">
 					<paragraph>The increase message describes a negotiated increase in the economic value of a trade. An increase can also be used to correct an erroneous partial termination.</paragraph>
@@ -1811,6 +1826,10 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<section name="ContractIncreased">
 						<paragraph>A ‘ContractIncreased’ message provides the recipient with the terms for an economic enlargement of the indicated contract.</paragraph>
 						<diagram imageSource="images/messaging/ContractIncreased.jpg"/>
+					</section>
+					<section name="ContractIncreasedCancelled">
+						<paragraph>A ‘ContractIncreasedCancelled’ message provides the recipient with an instruction to cancel a specific increase event of the indicated contract.</paragraph>
+						<diagram imageSource="images/messaging/ContractIncreasedCancelled.jpg"/>
 					</section>
 				</section>
 			</section>
