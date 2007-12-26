@@ -46,6 +46,7 @@ Plus, the xml directory contains subdirectories for each subset of the
 FpML standard, namely:
 
 credit-derivatives
+correlation-swaps
 equity-options
 equit-forwards
 bond-options
@@ -87,4 +88,3 @@ This simplified validation of the examples and helped certain tools to work
 properly, but caused some users confusion.
 
 The examples have been validated using Xerces J v 2.4.1.
-
