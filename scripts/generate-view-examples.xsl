@@ -312,14 +312,6 @@
 
 	<!-- shared -->
 
-	<!-- migration-->
-	<xsl:template match="*:contractDate" mode="apply-view">
-		<xsl:element name="tradeDate" namespace="{$FpML.ns}">
-			<xsl:copy-of select="@*"/>
-			<xsl:copy-of select="text()"/>
-		</xsl:element>
-        </xsl:template>
-
 
 	<!-- show termination date only in the first stream -->
 	<xsl:template match="*:terminationDate" mode="apply-view">
@@ -599,6 +591,21 @@
 		<xsl:copy-of select="."/>
 	</xsl:template>
 
+
+	<!-- version 4.0 -> 5.0 migration-->
+	<xsl:template match="*:contractDate" mode="apply-view">
+		<xsl:element name="tradeDate" namespace="{$FpML.ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:copy-of select="text()"/>
+		</xsl:element>
+        </xsl:template>
+
+	<xsl:template match="*:cashFlowType" mode="apply-view">
+		<xsl:element name="cashflowType" namespace="{$FpML.ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:copy-of select="text()"/>
+		</xsl:element>
+        </xsl:template>
 
 
 </xsl:stylesheet>
