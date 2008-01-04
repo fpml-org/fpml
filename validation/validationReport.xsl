@@ -45,7 +45,7 @@
                     </body>
                 </table>
                 <h3>Statistics</h3>
-                <p class="statistics">The examples were validated using HandCoded Software Toolkit for Java version 1.1 alpha 2 (using a customized version of class demo.com.handcoded.fpml.Validate)</p>
+                <p class="statistics">The examples were validated using HandCoded Software Toolkit for Java version 1.1 alpha 2, updated to 1/04/2008 (using a customized version of class demo.com.handcoded.fpml.Validate)</p>
                 <xsl:for-each select="validationReport/statistics/entry">
                     <p class="statistics"><xsl:value-of select="."/></p>
                 </xsl:for-each>
