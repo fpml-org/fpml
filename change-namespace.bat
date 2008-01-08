@@ -27,6 +27,7 @@ rem the following examples are burried one level deep and require the paths in x
 %SAXON% -o %SOURCEDIR%\valuation\examples\new %SOURCEDIR%\valuation\examples\ %SCRIPTDIR%\changeNamespace.xsl
 %SAXON% -o %SOURCEDIR%\variance-swaps\examples\new %SOURCEDIR%\variance-swaps\examples\ %SCRIPTDIR%\changeNamespace.xsl
 %SAXON% -o %SOURCEDIR%\messaging\examples\new %SOURCEDIR%\messaging\examples\ %SCRIPTDIR%\changeNamespace.xsl
+%SAXON% -o %SOURCEDIR%\loan\examples\new %SOURCEDIR%\loan\examples\ %SCRIPTDIR%\changeNamespace.xsl
 
 rem the following examples are burried an extra level deep (2-level) and require the paths in xsi:schemaLocation modified from ../ to ../../
 %SAXON% -o %SOURCEDIR%\messaging\examples\allocations\new %SOURCEDIR%\messaging\examples\allocations\ %SCRIPTDIR%\changeNamespace.xsl
