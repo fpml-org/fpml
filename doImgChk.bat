@@ -213,3 +213,11 @@ rem IF NOT EXIST html\images\repo\collateralInTrade.jpg ECHO Missing file html\i
 rem IF NOT EXIST html\images\repo\cashRepricing.jpg ECHO Missing file html\images\repo\cashRepricing.jpg
 rem IF NOT EXIST html\images\repo\BondEquityModel.jpg ECHO Missing file html\images\repo\BondEquityModel.jpg
 rem IF NOT EXIST html\images\repo\bond.jpg ECHO Missing file html\images\repo\bond.jpg
+IF NOT EXIST html\images\loan\DealIdentifier.jpg ECHO Missing file html\images\loan\DealIdentifier.jpg
+IF NOT EXIST html\images\loan\DrawdownNotice.jpg ECHO Missing file html\images\loan\DrawdownNotice.jpg
+IF NOT EXIST html\images\loan\FacilityCommitmentPosition.jpg ECHO Missing file html\images\loan\FacilityCommitmentPosition.jpg
+IF NOT EXIST html\images\loan\FacilityIdentifier.jpg ECHO Missing file html\images\loan\FacilityIdentifier.jpg
+IF NOT EXIST html\images\loan\FacilityNotice.jpg ECHO Missing file html\images\loan\FacilityNotice.jpg
+IF NOT EXIST html\images\loan\FeeAccrualSchedule.jpg ECHO Missing file html\images\loan\FeeAccrualSchedule.jpg
+IF NOT EXIST html\images\loan\InterestAccrualSchedule.jpg ECHO Missing file html\images\loan\InterestAccrualSchedule.jpg
+IF NOT EXIST html\images\loan\InterestPaymentNotice.jpg ECHO Missing file html\images\loan\InterestPaymentNotice.jpg
