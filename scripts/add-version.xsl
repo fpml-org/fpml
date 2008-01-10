@@ -49,14 +49,17 @@
 	<xsl:template match="xsd:schema" mode="add-version" >
 		<xsl:comment>View is <xsl:value-of select="$view"/></xsl:comment>
 		<!-- overrides for this view -->
-		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@name=$view]"/>
+		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@view=$view]"/>
+		<!-- is this skipped in this view? -->
+		<xsl:variable name="skip" select="xsd:annotation/xsd:appinfo/view:skip[@view=$view]"/>
 		<!-- list of view for which this file is exclusive -->
 		<xsl:variable name="exclusives" select="xsd:annotation/xsd:appinfo/view:exclusive"/>
 		<!-- boolean - is this file excluded from this view?  (has exclusives not including this view) -->
 		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
+
 		<xsl:choose>
 			<!-- when this is excluded from/skipped in this view, generate a message and terminate -->
-			<xsl:when test="$excluded or $overrides[@skip='true']">
+			<xsl:when test="$excluded or $skip">
 				<xsl:comment>!!!!!!! This subschema is not needed in this view !!!!!</xsl:comment>
 				<xsl:message terminate="yes">not needed - skipping.</xsl:message>
 			</xsl:when>
@@ -130,10 +133,11 @@
 		<xsl:variable name="front" select="substring($sl, 1, $len - 4)"/>
 		<xsl:variable name="new.sl" select="concat($front, '-', $version, '.xsd')"/>
 		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@view=$view]"/>
+		<xsl:variable name="skip" select="xsd:annotation/xsd:appinfo/view:skip[@view=$view]"/>
 		<xsl:variable name="exclusives" select="xsd:annotation/xsd:appinfo/view:exclusive"/>
 		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
 
-		<xsl:if test="not($excluded) and not($overrides[@skip='true'])">
+		<xsl:if test="not($excluded) and not($skip)">
 			<xsd:include>
 				<xsl:attribute name="schemaLocation"><xsl:value-of select="$new.sl"/></xsl:attribute>
 			</xsd:include>
@@ -152,13 +156,14 @@
 		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@view=$view]"/>
 		<xsl:variable name="exclusives" select="xsd:annotation/xsd:appinfo/view:exclusive"/>
 		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
+		<xsl:variable name="skip" select="xsd:annotation/xsd:appinfo/view:skip[@view=$view]"/>
 
 		<!--
 		<xsl:if test="$overrides">
 			<xsl:comment>Has overrides</xsl:comment>
 		</xsl:if>
 		-->
-		<xsl:if test="not($excluded) and not($overrides[@skip='true'])"> <!-- if not skipped -->
+		<xsl:if test="not($excluded) and not($skip)"> <!-- if not skipped -->
 			<!-- generate an element in the right namespace with the appropriate attributes -->
 			<xsl:element name="xsd:{local-name(.)}" namespace="{namespace-uri(.)}">
 				<!-- convert the attributes based on the overrides -->
@@ -166,9 +171,22 @@
 					<xsl:with-param name="overrides" select="$overrides"/>
 				</xsl:apply-templates>
 				<!-- copy override attributes, other than the view name -->
-				<xsl:copy-of select="$overrides/@*[local-name(.)!='view']"/>
+				<xsl:apply-templates mode="copy.override.attrs" select="$overrides/@*[local-name(.)!='view']"/>
 				<!-- recurse to do children  -->
-				<xsl:apply-templates mode="conv.schema" select="node()"/>
+				<xsl:variable name="doc" select="$overrides/view:documentation"/>
+				<xsl:choose>
+					<xsl:when test="$doc">
+						<xsd:annotation>
+							<xsd:documentation>
+								<xsl:value-of select="$doc/text()"/>
+							</xsd:documentation>
+						</xsd:annotation>
+						<xsl:apply-templates mode="conv.schema" select="*[not(local-name(.)='annotation')]|comment()|text()"/>
+					</xsl:when>
+					<xsl:otherwise>
+						<xsl:apply-templates mode="conv.schema" select="*|comment()|text()"/>
+					</xsl:otherwise>
+				</xsl:choose>
 			</xsl:element>
 		</xsl:if>
         </xsl:template>
@@ -179,8 +197,10 @@
 		<xsl:variable name="override" select="$overrides/@*[local-name(.)=$atname]"/>
 		<xsl:choose>
 			<xsl:when test="$override">
+				<xsl:variable name="isDefaulted" select="$atname='minOccurs' or $atname = 'maxOccurs'"/>
+				<xsl:variable name="isDefault" select="$override = 1 and $isDefaulted"/>
 				<!-- when attribute is overridden, adjust -->
-				<xsl:if test="not((($atname='minOccurs') or ($atname='maxOccurs')) and ($override = 1))">
+				<xsl:if test="not($isDefault = 'true')">
 					<xsl:attribute name="{$atname}">
 						<xsl:value-of select="$override"/>
 					</xsl:attribute>
@@ -191,6 +211,16 @@
 				<xsl:apply-templates mode="copy.attr" select="."/>
 			</xsl:otherwise>
 		</xsl:choose>
+        </xsl:template>
+
+	<!-- copy the override attributes -->
+	<xsl:template match="@*" mode="copy.override.attrs">
+		<xsl:variable name="atname" select="local-name(.)"/>
+		<xsl:variable name="isDefaulted" select="$atname='minOccurs' or $atname = 'maxOccurs'"/>
+		<xsl:variable name="isDefault" select=". = 1 and $isDefaulted"/>
+		<xsl:if test="not($isDefault = 'true')">
+			<xsl:copy-of select="."/>
+		</xsl:if>
         </xsl:template>
 
 	<!-- copy an attribute
