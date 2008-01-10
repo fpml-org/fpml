@@ -18,3 +18,6 @@ if exist %XMLDIR% rd /s /q %XMLDIR%
 rem clean temporary directory
 if exist %TEMPDIR% rd /s /q %TEMPDIR%
 
+rem clean pdf directory
+if exist %PDFDIR% rd /s /q %PDFDIR%
+
