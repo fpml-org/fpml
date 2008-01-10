@@ -1,9 +1,11 @@
 @echo off
 rem Author: Brian Lynn, GEM LLC, for ISDA, 
 rem Modified by Marc Gratacos, ISDA
+rem Modified by Irina Yermakova, ISDA
 rem Created:  March., 2003.
-rem Last Time Mofidified: March 2004.
-rem Copyright 2004, ISDA
+rem Mofidified: March 2004.
+rem Last Time Mofidified: January 2008.
+rem Copyright 2008, ISDA
 rem
 rem Generate Documentation for FpML spec 
 rem Usage:
@@ -35,7 +37,7 @@ del /s *.*~
 
 
 rem copy SVG files from Turbo XML directory 
-call fetch-svg %GENVIEW%
+rem DISABLED (switch to oXygen documentation) call fetch-svg %GENVIEW%
 rem copy examples and schema files
 echo  --------------------------------------------------------------------
 echo Generating schemas and examples for %GENVIEW%
@@ -66,10 +68,20 @@ rem Generate Menu for Navigation (multiple files)
 echo  --------------------------------------------------------------------
 call do-left-menu-multiple-files.bat %GENVIEW%
 rem Generate Schema Reference Documentation
+rem echo  --------------------------------------------------------------------
+rem echo Generating schema documentation for %GENVIEW%
+rem DISABLED (switch to oXygen documentation) call generate-all-schema-doc HTML %GENVIEW%
 echo  --------------------------------------------------------------------
-echo Generating schema documentation for %GENVIEW%
-call generate-all-schema-doc HTML %GENVIEW%
+echo Generate schema documentation using oXygen  for %GENVIEW%
+call do-schemaDocumentation_oXygen.bat %GENVIEW%
 echo  --------------------------------------------------------------------
+rem Generates schema documentation to be transformed into PDF  by Adobe Acrobat 8 Professional
+echo Generates schema documentation to be transformed into PDF  by Adobe Acrobat 8 Professional using oXygen  for %GENVIEW% 
+call do-schemaDocumentation_oXygen_noChunks.bat %GENVIEW%
+echo  --------------------------------------------------------------------
+rem Generate pdf paper confirmations for confirmation view only
+echo Generate pdf-confirmations for confirmation only
+call do-all-pdf-confirmations.bat confirmation
 echo  --------------------------------------------------------------------
 rem Generate individual files for coding Schemes
 echo Generating coding scheme documentation for %GENVIEW%
