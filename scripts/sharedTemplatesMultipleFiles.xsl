@@ -20,6 +20,28 @@
 			<xsl:apply-templates/>
 		</li>
 	</xsl:template>
+	<xsl:template match="link">
+		<xsl:if test="@url and @uri">
+			<xsl:value-of select="."/>(<a href="{@url}">
+				<xsl:value-of select="@uri"/>
+			</a>) </xsl:if>
+		<!-- 20070912 LL: modified to open URL in new browser window when source <link> contains attribute "external" e.g., <link external="true"... -->
+		<xsl:if test="@url and not(@uri) and not(@external)">
+			<a class="web" href="{@url}">
+				<xsl:value-of select="."/>
+			</a>
+		</xsl:if>
+		<xsl:if test="@url and not(@uri) and @external">
+			<a class="web" href="{@url}" target="_blank" title="Link opens in new window.">
+				<xsl:value-of select="."/>
+			</a>
+		</xsl:if>
+		<xsl:if test="@href ">
+			<a class="web" href="{@href}">
+				<xsl:value-of select="."/>
+			</a>
+		</xsl:if>
+	</xsl:template>
 	<xsl:template match="section">
 		<!-- do nothing -->
 	</xsl:template>
