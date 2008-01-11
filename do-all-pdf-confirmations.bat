@@ -2,9 +2,9 @@
 rem Copyright ISDA 2008
 rem
 rem Generate PDF confirmations for confirmation view of FpML spec
-set GENVIEW=%1
-if "%GENVIEW%" == "" set GENVIEW=master
-if /i not "%GENVIEW%" == "ALL" goto gen
+set VIEW=%1
+if "%VIEW%" == "" set VIEW=master
+if /i not "%VIEW%" == "ALL" goto gen
 
 call do-all-pdf-confirmations master
 call do-all-pdf-confirmations confirmation
@@ -17,13 +17,13 @@ echo ==================
 rem set environment variables
 call env
 
-rem creates /PDF/%GENVIEW%/confirmations/ directory 
-rem  in this case  /%GENVIEW%/ should be always /confirmation. this variable is passed from do-all.bat
-set TARGDIR=%PDFDIR%\%GENVIEW%\confirmations
+rem creates /PDF/%VIEW%/confirmations/ directory 
+rem  in this case  /%VIEW%/ should be always /confirmation. this variable is passed from do-all.bat
+set TARGDIR=%PDFDIR%\%VIEW%\confirmations
 if not exist %PDFDIR% md %PDFDIR%
 cd %PDFDIR%
-if not exist %GENVIEW% md %GENVIEW%
-cd %GENVIEW%
+if not exist %VIEW% md %VIEW%
+cd %VIEW%
 if not exist confirmations md confirmations
 cd..
 cd..
@@ -33,6 +33,6 @@ echo Done
 rem copy confirmations into PDF dir
 xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations %TARGDIR%
 rem copy confirmations into HTML dir
-xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations %HTMLDIR%\%GENVIEW%\confirmations
+xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations %HTMLDIR%\%VIEW%\confirmations
 
 :end
