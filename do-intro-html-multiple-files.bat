@@ -8,6 +8,10 @@ rem
 echo Do HTML for Introduction, Scheme descriptions, and examples
 echo ===========================================================
 call env
+
+rem create a \tmp directory if it doesn't already exist
+if not exist %TEMPDIR% md %TEMPDIR%
+
 REM %TARGET_VER% - is the current version of the FpML schema (for example 4-3). The value is set in env.bat
 rem Generate HTML version of schemes files
 set FILE=%HTMLDIR%\fpml-%TARGET_VER%-schemes.html
