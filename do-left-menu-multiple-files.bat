@@ -8,6 +8,9 @@ echo ================
 call env
 set TARGET=%HTMLDIR%\
 
+rem create a \tmp directory if it doesn't already exist
+if not exist %TEMPDIR% md %TEMPDIR%
+
 rem copy files from source to images directory
 
 copy src\javascript\*.js %TARGET%
