@@ -33,7 +33,7 @@
 			<paragraph>In order to create the messages and business processes described in this document some design assumptions had to be made, principally:</paragraph>
 			<bullets>
 				<bullet>
-					<paragraph>Throughout this document we have assumed that message exchanges will be carried by a not necessarily synchronous passing of messages over a highly assured transport, such is provided by a messaging queuing system. This form of transport is commonly used today in the finance industry (e.g. AMQP, Apache QPid, FIX engines, MQSeries, MSMQ, RabbitMQ, SwiftNet Interact 'Store and Forward', etc.).</paragraph>
+					<paragraph>Throughout this document we have assumed that message exchanges will be carried by a passing of messages over a highly assured transport, such is provided by a messaging queuing system. This form of transport is commonly used today in the finance industry (e.g. AMQP, Apache QPid, FIX engines, MQSeries, MSMQ, RabbitMQ, SwiftNet Interact 'Store and Forward', etc.).</paragraph>
 					<paragraph>One important consequence of this decision is that error cases related to non-delivery do not have to be considered (e.g. once accepted a guaranteed messaging queuing system WILL ALWAYS deliver a message) although the 'freshness' of the message may need to be considered (e.g. has the message been stuck in a queue waiting to be delivered for a long period of time). Similarly message queuing system can normally eliminate duplicate messages so these are not considered either.</paragraph>
 				</bullet>
 				<bullet>
@@ -47,6 +47,51 @@
 				<bullet>All business process definitions must have an observable completion. The set of messages defining a business process needs to be complete. In addition, timeouts must be defined if necessary.</bullet>
 			</bullets>
 			<paragraph>Implementers attempting to construct software based on these protocols using a non queuing transport (e.g. WebServices, DCOM, CORBA) will need to implement a reliable message layer to encapsulate the current message sequences (e.g. a get/put message interface using sequence numbers to detect lost or duplicated messages and positive/negative acknowledgments). The W3C site contains links to proposals for such extensions for use with WebServices.</paragraph>
+			<section name="Transport Characteristics">
+				<section name="Purpose">
+					<paragraph>The definition of the FpML business processes assumes the use of reliable messaging, meaning high predictability. Generally, increasing reliability increases latency. The assumption of reliable messaging is provided to make it easier to design standard business processes and messages. If the transport characteristics were not defined, the business process definition would be ambiguous.</paragraph>
+				</section>
+				<section name="Layers">
+					<paragraph>The protocol that is used for exchanging FpML messages is defined in being in three main layers:</paragraph>
+					<bullets>
+						<bullet>The Business Layer is the higher layer and deals with FpML documents. The exchange of FpML documents is fully described in the message choreography and the structure of the FpML documents is fully described by the schemata and the related validation rules. The Business Layer is equivalent to adding a Layer 9 to the OSI model.</bullet>
+						<bullet>The Message Transport Layer is the lower layer and deals with transport messages. The implementation of this layer is outside the scope of FpML since it varies. The Transport Characteristics apply to the Message Transport Layer. This layer is equivalent to adding a Layer 8 to the OSI model.</bullet>
+						<bullet>The layer immediately beneath the FpML Protocol is the Messaging Application Layer. FpML allows any Messaging Application that supports the requirements of the Transport Characteristics defined below. The Messaging Application Layer is Layer 7 of the OSI model.</bullet>
+						<bullet><diagram imageSource="images/messaging/TransportLayers.jpg"/></bullet>
+					</bullets>
+				</section>
+				<section name="Reliable Mode">
+					<paragraph>Specifically, the transport characteristics that FpML assumes in order to implement most of its business process definition are defined by:</paragraph>
+					<bullets>
+						<bullet>The delivery of a message is highly assured so the receiving messaging endpoint receives the message at least once.</bullet>
+						<bullet>A sending messaging endpoint must not block the sending or receipt of other messages while waiting for a response to the sent message.</bullet>
+						<bullet>The same applies to the receiving messaging endpoint. It must not block the receipt or processing of other messages while processing the current message.</bullet>
+						<bullet>Messages may arrive in any order at the receiving messaging endpoints. However the message must be delivered before the maximum duration of time permitted.</bullet>
+						<bullet>For each FpML document sent, sixty seconds is the maximum duration of time in within which all its preceding FpML documents must be sent.</bullet>
+						<bullet>Messages are addressed to nought to many receiving messaging endpoints. </bullet>
+						<bullet>The maximum duration of time within which a message must be delivered is sixty seconds. </bullet>
+						<bullet>Only valid FpML documents are delivered; invalid FpML documents are rejected to the sending messaging endpoint.</bullet>
+						<bullet>The messaging transport system must ensure that the FpML document is well-formed, W3C Schema valid, validated against the constraints defined in the validation rules, and validated against the message choreography. It is important to note that the messaging transport system is a role that can be played by either endpoint in a peer to peer setup, or by one or more third party systems. In addition, multiple messaging transport systems can be chained together into a single messaging transport system.</bullet>
+						<bullet>The messaging transport system must ensure that the message is kept available until it is received by the messaging endpoint or until it is expired because it was delivered later than the maximum duration of delivery time. So, it can be queued on the messaging transport system within the maximum delivery time duration, but it can be queued at the destination indefinitely.</bullet>
+						<bullet>The maximum size of a message is 100,000kb (100Mb). Any message exceeding this size must be treated as an invalid message.</bullet>
+					</bullets>
+				</section>
+				<section name="Bulk Transfer Mode">
+					<paragraph>In some processes such as Portfolio Reconciliation or Position Report, FpML assumes the following transport characteristics:</paragraph>
+					<bullets>
+						<bullet>The delivery of a message is highly assured so the receiving messaging endpoint receives the message at least once.</bullet>
+						<bullet>A sending messaging endpoint must not block the sending or receipt of other messages while waiting for a response to the sent message.</bullet>
+						<bullet>The same applies to the receiving messaging endpoint. It must not block the receipt or processing of other messages while processing the current message.</bullet>
+						<bullet>Messages may arrive in any order at the receiving messaging endpoints. However the message must be delivered before the maximum duration of time permitted.</bullet>
+						<bullet>Messages are addressed to nought to many receiving messaging endpoints. </bullet>
+						<bullet>The maximum duration of time within which a message must be delivered is ten minutes (600 seconds). </bullet>
+						<bullet>Only valid FpML documents are delivered; invalid FpML documents are rejected to the sending messaging endpoint.</bullet>
+						<bullet>The messaging transport system must ensure that the FpML document is well-formed, W3C Schema valid, validated against the constraints defined in the validation rules, and validated against the message choreography. It is important to note that the messaging transport system is a role that can be played by either endpoint in a peer to peer setup, or by one or more third party systems. In addition, multiple messaging transport systems can be chained together into a single messaging transport system.</bullet>
+						<bullet>The messaging transport system must ensure that the message is kept available until it is received by the messaging endpoint or until it is expired because it was delivered later than the maximum duration of delivery time. So, it can be queued on the messaging transport system within the maximum delivery time duration, but it can be queued at the destination indefinitely.</bullet>
+						<bullet>The maximum size of a message is 100,000kb (100Mb). Any message exceeding this size must be treated as an invalid message</bullet>
+					</bullets>
+				</section>
+			</section>
 		</section>
 		<section name="Styles of Messaging">
 			<paragraph>In general computer systems commonly use two styles of messaging to exchange information between each other, namely:</paragraph>
