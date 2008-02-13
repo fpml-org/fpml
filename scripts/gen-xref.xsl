@@ -46,7 +46,7 @@
 <!-- The main template -->
 <xsl:template match="/">
 	<documentBase>
-		<title>FpML 4.3 - Indexes and Cross References</title>
+		<title>FpML <xsl:value-of select="$version/@version"/>  - Indexes and Cross References</title>
 		<xsl:copy-of select="$version/version"/>
 		<xsl:apply-templates select="$config/*" mode="xref"/>
 	</documentBase>
@@ -192,7 +192,7 @@
 	<xsl:variable name="file" select="./ancestor::file/@name"/>
 	<xsl:variable name="link"><xsl:apply-templates mode="link" select="."/></xsl:variable>
 <tr name="{@name}">
-<td><link url="{$link}"><xsl:value-of select="@name"/></link></td>
+<td><xsl:value-of select="@name"/></td>
 <td></td>
 <td><xsl:value-of select="$file"/></td>
 </tr>
@@ -213,7 +213,7 @@
 		<xsl:otherwise>
 			<tr name="{$name}-{$parent/@name}">
 				<td>
-					<P><link url="{$link}"><xsl:value-of select="$name"/></link></P>
+					<P><xsl:value-of select="$name"/></P>
 				</td>
 				<td>
 					<xsl:value-of select="$parent/@name"/>
