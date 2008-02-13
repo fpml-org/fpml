@@ -92,6 +92,18 @@ set FILE=%TARGET%\fpml-%TARGET_VER%-intro-16.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-16.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="16" view="%VIEW%"
 
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-17.html
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-17.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="17" view="%VIEW%"
+
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-18.html
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-18.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="18" view="%VIEW%"
+
+set FILE=%TARGET%\fpml-%TARGET_VER%-intro-19.html
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-19.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="19" view="%VIEW%"
+
 if /i "%VIEW%" == "master" goto errata
 rem Generate HTML version of examples file
 set FILE=%TARGET%\fpml-%TARGET_VER%-examples.html
