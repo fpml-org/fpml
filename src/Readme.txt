@@ -1,4 +1,4 @@
-FpML 4.3 Working Draft - Readme file
+FpML 5.0 Working Draft - Readme file
 ===========================================
 
 The "xml" directory contains three directories:
