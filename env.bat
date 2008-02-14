@@ -27,10 +27,12 @@ rem Java
 rem you may need to edit the following lines depending on your java version & location
 rem Set this to the java version you use
 if NOT "%JAVA_HOME%" == "" GOTO gotjavahome
+
+goto error
 rem In the following, set JAVA_HOME to the home directory of your java installation
 rem (be sure not to put a trailing space on the java home variable value!)
 rem set JAVA_HOME=\JRE\1.3.1_07
-set JAVA_HOME="C:\Sun\AppServer\jdk"
+rem set JAVA_HOME="C:\Sun\AppServer\jdk"
 :gotjavahome
 set JAVAEXE="%JAVA_HOME%\bin\java"
 set JAVA_VER=1.4
@@ -84,7 +86,7 @@ goto :end
 echo ERROR: JAVA_HOME not found in your environment, or Java version not known
 echo Please, set the JAVA_HOME variable in your environment to match the
 echo location of the Java Virtual Machine you want to use.
-
+exit /b 1
 :end
 
 rem set LOCALCLASSPATH=
