@@ -41,7 +41,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="Asset" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Abstract base class for all assets</xsd:documentation>
+			<xsd:documentation xml:lang="en">Abstract base class for all underlying assets.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
@@ -181,6 +181,9 @@
 		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="Bond">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An exchange traded bond.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="ExchangeTraded">
 				<xsd:sequence>
@@ -343,11 +346,17 @@
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="EquityAsset">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An exchange traded equity asset.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="ExchangeTraded"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="ExchangeTraded" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract base class for all exchange traded financial products.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="UnderlyingAsset">
 				<xsd:sequence>
@@ -356,9 +365,25 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="ExchangeTradedCalculatedPrice" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Abstract base class for all exchange traded financial products with a price which is calculated from exchange traded constituents.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ExchangeTraded">
+				<xsd:sequence>
+					<xsd:element name="constituentExchangeId" type="ExchangeId" minOccurs="0" maxOccurs="unbounded"> 
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identification of all the exchanges where constituents are traded. The term "Exchange" is assumed to have the meaning as defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation> 
+						</xsd:annotation> 
+					</xsd:element> 
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="ExchangeTradedContract">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type an Exchange Traded Contract</xsd:documentation>
+			<xsd:documentation xml:lang="en">An exchange traded derivative contract.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="ExchangeTraded">
@@ -383,8 +408,11 @@
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="ExchangeTradedFund">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An exchange traded fund whose price depends on exchange traded constituents.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="ExchangeTraded">
+			<xsd:extension base="ExchangeTradedCalculatedPrice">
 				<xsd:sequence>
 					<xsd:element name="fundManager" type="xsd:string" minOccurs="0">
 						<xsd:annotation>
@@ -406,6 +434,9 @@
 		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="Future">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An exchange traded future contract.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="ExchangeTraded">
 				<xsd:sequence>
@@ -468,15 +499,19 @@
 	</xsd:complexType>
 	<xsd:complexType name="IdentifiedAsset" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A generic type describing an identified asset</xsd:documentation>
+			<xsd:documentation xml:lang="en">A generic type describing an identified asset.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Asset">
 				<xsd:sequence>
-					<xsd:element name="instrumentId" type="InstrumentId" maxOccurs="unbounded"/>
+					<xsd:element name="instrumentId" type="InstrumentId" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identification of the underlying asset, using public and/or private identifiers.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:element name="description" type="xsd:string" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The long name of an asset</xsd:documentation>
+							<xsd:documentation xml:lang="en">Long name of the underlying asset.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -484,8 +519,11 @@
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="Index">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A published index whose price depends on exchange traded constituents.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="ExchangeTraded">
+			<xsd:extension base="ExchangeTradedCalculatedPrice">
 				<xsd:sequence>
 					<xsd:element name="futureId" type="FutureId" minOccurs="0">
 						<xsd:annotation>
@@ -861,18 +899,26 @@
 	</xsd:complexType>
 	<xsd:complexType name="UnderlyingAsset" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type describing the basic components of a security of index underlyer.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Abstract base class for all underlying assets.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="IdentifiedAsset">
 				<xsd:sequence>
 					<xsd:element name="currency" type="Currency" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The currency in which an amount is denominated.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Currency in which the underlying asset is denominated.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="exchangeId" type="ExchangeId" minOccurs="0"/>
-					<xsd:element name="clearanceSystem" type="ClearanceSystem" minOccurs="0"/>
+					<xsd:element name="exchangeId" type="ExchangeId" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identification of the exchange on which this asset is transacted for the purposes of calculating a contractural payoff. The term "Exchange" is assumed to have the meaning as defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="clearanceSystem" type="ClearanceSystem" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identification of the clearance system associated with the transaction exchange.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:element name="definition" type="ProductReference" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">An optional reference to a full FpML product that defines the simple product in greater detail. In case of inconsistency between the terms of the simple product and those of the detailed definition, the values in the simple product override those in the detailed definition.</xsd:documentation>
