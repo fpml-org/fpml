@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <section name="RETURN SWAPS PRODUCT ARCHITECTURE">
 	<section name="Introduction">
-		<paragraph>FpML Return Swaps Product Architecture amends the previous Equity Swaps Product Architecture since it describes a more generic representation of return type swaps, not only equities. The generic representation includes the product coverage introduced in previous versions of FpML to support full conformance with ISDA 2002 Equity Derivative Definitions, intial and final stubs, and Equity Swap Transaction Supplement. In addition, it supports the representation of Total Return Swaps, Variance Swaps (deprecated).</paragraph>
+		<paragraph>FpML Return Swaps Product Architecture amends the previous Equity Swaps Product Architecture since it describes a more generic representation of return type swaps, not only equities. The generic representation includes the product coverage introduced in previous versions of FpML to support full conformance with ISDA 2002 Equity Derivative Definitions, intial and final stubs, and Equity Swap Transaction Supplement. In addition, it supports the representation of Total Return Swaps.</paragraph>
 		<paragraph>This document provides an in-depth review of the technical architecture of the FpML Return Swap subschema. The scope as well as the current limitations of this schema, which will be addressed through a next release, are described in the first section of this document.</paragraph>
 	</section>
-	<section name="Deprecation of the equitySwap element">
+	<!--section name="Deprecation of the equitySwap element">
 		<paragraph>
 			<diagram imageSource="images/equity-swaps/figure1_equitySwap.jpg" title="equitySwap"/>
 		</paragraph>
 		<paragraph>The use of the term 'equity' reflected the historical origin of the products defined in fpml-eqs (equity swap) subschema. They came out of the equity market as products and the contribution out of an equity team.</paragraph>
-		<paragraph>However, one of the most frequent uses of the 'equitySwap' element was for representing multiple types of Total Return Swaps, which could not be described as equities. The EquitySwap product type coped admirably with these but was misnamed. This was very confusing for implementers so the FpML Standards Committee decided that the EquitySwap types should be renamed ReturnSwap and that the equitySwap element should be <b>deprecated</b> and substituted by a new returnSwap element.</paragraph>
+		<paragraph>However, one of the most frequent uses of the 'equitySwap' element was for representing multiple types of Total Return Swaps, which could not be described as equities. The EquitySwap product type coped admirably with these but was misnamed. This was very confusing for implementers so the FpML Standards Committee decided that the EquitySwap types should be renamed ReturnSwap and that the equitySwap element is now <b>removed</b> and substituted by a new returnSwap element.</paragraph>
 		<paragraph>The equitySwap element will be removed in FpML version 5.0. It will still be represented in the 4.x versions for backward compatibility reasons.</paragraph>
-	</section>
+	</section-->
 	<!-- the content of the scope section is gotten from the eqs-scope.xml file--> &eqs.scope; <section name="The structure of the generic Return Swap">
 		<paragraph> The FpML representation of the returnSwap relies on the structures that are presented in the figure below:</paragraph>
 		<paragraph>
@@ -19,13 +19,12 @@
 		</paragraph>
 		<paragraph>Swaps may have 1-to-many Legs, the principal components of the return swap schema are as follows:</paragraph>
 		<bullets>
-			<bullet>Return-type Swaps have 1-to-many Legs, all of which must be derived from the ReturnSwapLeg type. Instances of Legs are returnLeg (old equityLeg), interestLeg, varianceLeg (deprecated)<bullets>
+			<bullet>Return-type Swaps have 1-to-many Legs, all of which must be derived from the ReturnSwapLeg type. Instances of Legs are returnLeg (old equityLeg), interestLeg.<bullets>
 				<bullet>The returnLeg (old equityLeg) component specifies the return leg of the swap. There can be one or several return legs;</bullet>
 				<bullet>The interestLeg component defines the interest leg of the swap. The possibility is provided for having swaps that do not have an interest leg (case of an outperformance swap where 2 equity underlyers are swapped, or a fully-funded swap where there is no financing component);</bullet>
-				<bullet>The varianceLeg (deprecated) component defines the variance leg of the swap.</bullet>
 			</bullets>
 			</bullet>
-			<bullet>Note: The equityLeg has been <b>deprecated</b> in FpML 4.2 Second Working Draft and it will removed in the next major release. FpML encourages the use of the returnLeg instead of equityLeg since it's a more generic representation.</bullet>
+			<bullet>Note: The equityLeg that has been deprecated in FpML 4.2 Second Working Draft and is <b>removed</b> from in this version and replaced with the returnLeg.</bullet>
 			<bullet>The principalExchangeFeatures is an optional component that describes the case where principal cashflows are exchanged between the parties to the trade;</bullet>
 			<bullet>Similarly to the interest rate swap (but with a different structure, that serves the specific features of the return swaps), the additionalPayment component supports the other types of payments involving the parties to the trade, such as fees;</bullet>
 			<bullet>Finally, the earlyTermination component specifies, for one or for both the parties to the trade, the date from which it can be early terminated.</bullet>
@@ -45,7 +44,7 @@
 			<bullet>Use single netted legs</bullet>
 			<bullet>Have content in the Return Swap model which is not applicable, meaning that we have a great deal of content which is schema legal, but has no business sense, and so requires the creation and application of business rules for correct processing</bullet>
 		</bullets>
-		<paragraph>For all these reasons, the working group is moving to a 'Product per Risk Factor' approach. The varianceLeg has been deprecated in version 4.3 and a new varianceSwap product has been created. Future products will follow the same direction.</paragraph>
+		<paragraph>For all these reasons, the working group is moving to a 'Product per Risk Factor' approach.  A new varianceSwap product has been created. Future products will follow the same direction.</paragraph>
 	</section>
 	<section name="Equity Swap Transaction Supplement">
 		<paragraph>
@@ -887,21 +886,6 @@
   <dayCountFraction>ACT/360</dayCountFraction>
 </interestCalculation>
                         ]]></programlisting>
-		</section>
-	</section>
-	<section name="The variance leg (deprecated)">
-		<paragraph>The variance leg supports equity variance swaps as defined in ISDA Equity Variance Swap Transaction Supplements. Due to the need to maintain backwards compatibility in this release it has not been possible to change the existing equity leg in order to support both a "short form" representation, and the concept of return based on variance. Due to the diversity of choices supported by the Equity Swap Transacation Supplement a "short form" would in any case not be much more compact than "long form".</paragraph>
-		<paragraph>
-			<diagram imageSource="images/equity-swaps/varianceLeg.jpg" title="varianceLeg" width="600"/>
-		</paragraph>
-		<section name="The Vanilla variance swaps">
-			<paragraph>The vanilla variance swaps provide exposure to variance. They are considered to be path independent because the pay-off function is indifferent to the level of the underlyer closing prices when calculating realized variance.</paragraph>
-		</section>
-		<section name="conditional variance swaps ">
-			<paragraph>The conditional variance swaps introduce price path dependency.  A daily return is only generated if the underlyer price satisfies one or more boundary levels (‘in range’).  Therefore, the investor can take a composite view across underlyer variance and price levels.</paragraph>
-			<paragraph>
-				<diagram imageSource="images/equity-swaps/BoundedVariance.jpg" title="BoundedVariance" width="600"/>
-			</paragraph>
 		</section>
 	</section>
 	<section name="The initial and final stub">
