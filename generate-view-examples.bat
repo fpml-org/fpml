@@ -29,5 +29,6 @@ call generate-examples inflation-swaps %VERSION% %VIEW%
 call generate-examples interest-rate-derivatives %VERSION% %VIEW%
 call generate-examples messaging %VERSION% %VIEW%
 call generate-examples total-return-swaps %VERSION% %VIEW%
+call generate-examples validation %VERSION% %VIEW%
 call generate-examples variance-swaps %VERSION% %VIEW%
 call generate-examples valuation %VERSION% %VIEW%
