@@ -87,12 +87,28 @@
 			<!-- generate target version -->
 			<xsl:attribute name="targetNamespace"><xsl:value-of select="$target.ns"/></xsl:attribute>
 			<!-- copy schema attributes -->
-			<xsl:copy-of select="@ecore:*"/>
+			<xsl:if test="@ecore:documentRoot"> <!-- do for FpML schemas, not extension example -->
+				<xsl:attribute name="ecore:documentRoot">FpML</xsl:attribute>
+				<xsl:attribute name="ecore:nsPrefix">
+					<xsl:call-template name="get.view.prefix"/>
+				</xsl:attribute>
+				<xsl:attribute name="ecore:package">
+					<xsl:text>org.fpml.</xsl:text>
+					<xsl:value-of select="$view"/>
+				</xsl:attribute>
+			</xsl:if>
 			<xsl:copy-of select="@version"/>
 			<xsl:copy-of select="@attributeFormDefault|@elementFormDefault"/>
 			<!-- recursively generate the rest of the schema -->
 			<xsl:apply-templates select="node()" mode="conv.schema"/>
 		</xsd:schema>
+	</xsl:template>
+	<xsl:template name="get.view.prefix">
+		<xsl:choose>
+			<xsl:when test="$view='confirmation'">conf</xsl:when>
+			<xsl:when test="$view='pretrade'">pre</xsl:when>
+			<xsl:when test="$view='reporting'">rpt</xsl:when>
+		</xsl:choose>
 	</xsl:template>
 	<!-- extension point-->
 	<xsl:template name="additional.schema.attributes">
