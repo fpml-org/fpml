@@ -185,9 +185,9 @@
 			<xsd:documentation xml:lang="en">An exchange traded bond.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="ExchangeTraded">
+			<xsd:extension base="UnderlyingAsset">
 				<xsd:sequence>
-					<xsd:group ref="BondContent.model"/>
+					<xsd:group ref="FixedIncomeSecurityContent.model"/>
 					<xsd:element name="parValue" type="xsd:decimal" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies the nominal amount of a fixed income security or convertible bond.</xsd:documentation>
@@ -297,6 +297,37 @@
 				<xsd:attribute name="couponTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/coupon-type-1-0"/>
 			</xsd:extension>
 		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="CurveInstrument" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Abstract base class for instruments intended to be used primarily for building curves.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="IdentifiedAsset">
+				<xsd:sequence>
+					<xsd:element name="currency" type="Currency" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Currency in which the underlying asset is denominated.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="exchangeId" type="ExchangeId" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identification of the exchange on which this asset is transacted for the purposes of calculating a contractural payoff. The term "Exchange" is assumed to have the meaning as defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="clearanceSystem" type="ClearanceSystem" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identification of the clearance system associated with the transaction exchange.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="definition" type="ProductReference" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An optional reference to a full FpML product that defines the simple product in greater detail. In case of inconsistency between the terms of the simple product and those of the detailed definition, the values in the simple product override those in the detailed definition.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="Deposit">
 		<xsd:complexContent>
@@ -601,7 +632,7 @@
 						<xsd:element name="insurer" type="LegalEntity"/>
 						<xsd:element name="insurerReference" type="LegalEntityReference"/>
 					</xsd:choice>
-					<xsd:group ref="BondContent.model"/>
+					<xsd:group ref="FixedIncomeSecurityContent.model"/>
 					<xsd:group ref="BondCalculation.model"/>
 					<xsd:element name="originalPrincipalAmount" type="xsd:decimal" minOccurs="0">
 						<xsd:annotation>
@@ -942,82 +973,87 @@
 	</xsd:element>
 	<xsd:element name="bond" type="Bond" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the underlying asset when it is a bond.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies the underlying asset when it is a series or a class of bonds.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="cash" type="Cash" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a simple underlying asset type that is a cash payment. Used for specifying discounting factors for future cash flows in the pricing and risk model.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies a simple underlying asset type that is a cash payment. Used for specifying discounting factors for future cash flows in the pricing and risk model.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="convertibleBond" type="ConvertibleBond" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the underlying asset when it is a convertible bond.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies the underlying asset when it is a convertible bond.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="deposit" type="Deposit" substitutionGroup="underlyingAsset">
+	<xsd:element name="curveInstrument" type="Asset" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a simple underlying asset that is a term deposit.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Defines the underlying asset when it is a curve instrument.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="deposit" type="Deposit" substitutionGroup="curveInstrument">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Identifies a simple underlying asset that is a term deposit.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="equity" type="EquityAsset" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the underlying asset when it is a listed equity.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies the underlying asset when it is a listed equity.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="exchangeTradedFund" type="ExchangeTradedFund" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the underlying asset when it is an exchange-traded fund.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies the underlying asset when it is an exchange-traded fund.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="future" type="Future" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the underlying asset when it is a listed future contract.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies the underlying asset when it is a listed future contract.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="fxRate" type="FxRateAsset" substitutionGroup="underlyingAsset">
+	<xsd:element name="fxRate" type="FxRateAsset" substitutionGroup="curveInstrument">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a simple underlying asset type that is an FX rate. Used for specifying FX rates in the pricing and risk model.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies a simple underlying asset type that is an FX rate. Used for specifying FX rates in the pricing and risk model.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="index" type="Index" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the underlying asset when it is a financial index.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies the underlying asset when it is a financial index.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="loan" type="Loan" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a simple underlying asset that is a loan.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies a simple underlying asset that is a loan.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="mortgage" type="Mortgage" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines an underlying asset that is a mortgage.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies a mortgage backed security.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="mutualFund" type="MutualFund" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the underlying asset when it is a mutual fund.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies the class of unit issued by a fund.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="rateIndex" type="RateIndex" substitutionGroup="underlyingAsset">
+	<xsd:element name="rateIndex" type="RateIndex" substitutionGroup="curveInstrument">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a simple underlying asset that is an interest rate index. Used for specifying benchmark assets in the market environment in the pricing and risk model.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies a simple underlying asset that is an interest rate index. Used for specifying benchmark assets in the market environment in the pricing and risk model.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="simpleCreditDefaultSwap" type="SimpleCreditDefaultSwap" substitutionGroup="underlyingAsset">
+	<xsd:element name="simpleCreditDefaultSwap" type="SimpleCreditDefaultSwap" substitutionGroup="curveInstrument">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a simple underlying asset that is a credit default swap.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies a simple underlying asset that is a credit default swap.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="simpleFra" type="SimpleFra" substitutionGroup="underlyingAsset">
+	<xsd:element name="simpleFra" type="SimpleFra" substitutionGroup="curveInstrument">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a simple underlying asset that is a forward rate agreement.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies a simple underlying asset that is a forward rate agreement.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="simpleIrSwap" type="SimpleIRSwap" substitutionGroup="underlyingAsset">
+	<xsd:element name="simpleIrSwap" type="SimpleIRSwap" substitutionGroup="curveInstrument">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a simple underlying asset that is a swap.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Identifies a simple underlying asset that is a swap.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="underlyingAsset" type="Asset" abstract="true">
@@ -1085,7 +1121,7 @@
 			</xsd:element>
 		</xsd:choice>
 	</xsd:group>
-	<xsd:group name="BondContent.model">
+	<xsd:group name="FixedIncomeSecurityContent.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en"> A group that specifies Bond Content elements </xsd:documentation>
 		</xsd:annotation>
