@@ -16,7 +16,7 @@ REM in order to keep all scripts/configuration files together, you need to set a
 REM for example, if your batch files are located in C:\local\subversion\trunk, then SET BATCH_PATH=../../../../Local/subversion/trunk/
 REM make sure - generateChunks=false
 REM SET BATCH_PATH=../../../../Lyteck/FpML/specification/trunk
-SET BATCH_PATH=../../../../rina-Local/Subversion/branches/FpML-5-0
+SET BATCH_PATH=../../../../Irina-Local/Subversion/branches/FpML-5-0
 SET OPTIONS= -oxygendir=C:\Program Files\Oxygen XML Editor 8.2
 SET OPTIONS=%OPTIONS% -mainOutputDir=%TARGET%
 SET OPTIONS=%OPTIONS% -imageFolder=schemaDiagrams
