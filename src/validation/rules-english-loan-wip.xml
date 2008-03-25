@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="XSL/rule_grouped.xsl"?>
+<!DOCTYPE version [
+
+<!-- version definitions (in XML entities) -->
+<!ENTITY % fpml.version.entities SYSTEM "../fpml-version-entities.ent">
+%fpml.version.entities;
+
+]>
+<rules status="Released" name="Rules for Loan Messages" testCaseBase="testcases/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="rules.xsd">
+	<introduction>
+		<para> This is the Loan part of the validation rule set accompanying the &fpml.spec.title;. The introductory section in the validation section of the specifications contains background information and documentation for this page. </para>
+		<para> The rules contained on this page contain links to cut down versions of valid and invalid test cases. The cut down test cases are <emph>non-normative</emph> and are provided for the purpose of documentation only. </para>
+	</introduction>
+	<namespace>&fpml.version.uri;	</namespace>
+	<!--<definitions> 
+		<termdef id="sampleterm" name="sample term"> Sample definition.</termdef>
+		</definitions>	-->
+	<preconditions>
+		<para>The Validation Preconditions only apply when specific rules reference them. The following preconditions are always to be executed relative to the root of the FpML document being validated. The context of the rule is NOT carried through to the precondition.</para>
+		<precondition id="loancontractinterestrate"><context datatype="yes">Loan Contract</context> LoanContract.currentInterestRatePeriod.floatingRateIndex = PRIME</precondition>
+		<precondition id="interestrateperiod1"><context datatype="yes">Interest Rate Period</context> (InterestRatePeriod.mlaCost IS NULL) AND (InterestRatePeriod.interestRate AND InterestRatePeriod.margin AND InterestRatePeriod.allInRate) ARE NOT NULL</precondition> 
+		<precondition id="interestrateperiod2"><context datatype="yes">Interest Rate Period</context> (InterestRatePeriod.mlaCost AND InterestRatePeriod.interestRate AND InterestRatePeriod.margin AND InterestRatePeriod.allInRate) ARE NOT NULL</precondition>
+		<precondition id="facilityloancontractnotice1"><context datatype="yes">Facility / Loan Contract Notice</context> (FacilityNotice.FacilityNoticeDetails.facilityIdentifier.originalCommitmentAmount AND FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition.loanContractPosition.loanContractIdentifier.originalAmount.amount ARE NOT NULL) AND (both are same currency)</precondition>
+		<precondition id="facilityloancontractnotice2"><context datatype="yes">Facility / Loan Contract Notice</context> (FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition AND FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition.loanContractPosition ARE NOT NULL) AND (both are same currency)</precondition>
+		<precondition id="facilityloancontractnotice3"><context datatype="yes">Facility / Loan Contract Notice</context> (FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition AND FacilityNotice.FacilityNoticeDetails.loanContractPosition ARE NOT NULL) AND (both are same currency)</precondition>
+		<precondition id="drawdownratesetnotice1"><context datatype="yes">Drawdown / RateSet Notice</context> (DrawdownNotice.loanContract IS AVAILABLE) AND (both are same currency)</precondition>
+		<precondition id="drawdownratesetnotice2"><context datatype="yes">Drawdown / RateSet Notice</context> (DrawdownNotice.FacilityNoticeDetails.dealIdentifier.creditAgreementDate) IS NOT NULL</precondition>
+		<precondition id="drawdownratesetnotice3"><context datatype="yes">Drawdown / RateSet Notice</context> (DrawdownNotice.facilityCommitmentPosition.priorAmount.shareAmount IS NOT NULL) AND (both are same currency)</precondition>
+		<precondition id="drawdownratesetnotice4"><context datatype="yes">Drawdown / RateSet Notice</context> (DrawdownNotice.loanContract IS AVAILABLE) AND (both are same currency)</precondition>
+		<precondition id="drawdownratesetnotice5"><context datatype="yes">Drawdown / RateSet Notice</context> (DrawdownNotice.loanContractIdentifier IS AVAILABLE) AND (both are same currency)</precondition>
+		<precondition id="interestpaymentnotice1"><context datatype="yes">Interest Payment Notice</context> (both are same currency)</precondition>
+		<precondition id="repaymentnotice1"><context datatype="yes">Repayment Notice</context> (DrawdownNotice.loanContractRepayment.loanContractIdentifier.originalAmount) IS NOT NULL</precondition>
+		<precondition id="repaymentnotice2"><context datatype="yes">Repayment Notice</context> (RepaymentNotice.FacilityNoticeDetails.facilityCommitmentPosition IS NOT NULL)</precondition>
+		<precondition id="repaymentnotice3"><context datatype="yes">Repayment Notice</context> (RepaymentNotice.repayment.loanContractRepayment.amount.globalAmount IS NOT NULL)</precondition>
+		<precondition id="oneofffeenotice1"><context datatype="yes">One Off Fee Notice</context> (OneOffFeeNotice.feePayment.feeType = "Breakage Cost")</precondition>
+		<precondition id="oneofffeenotice2"><context datatype="yes">One Off Fee Notice</context> (OneOffFeeNotice.feePayment.feeType = "Assignment Fee")</precondition>
+	</preconditions>
+	<rule id="ln-0" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Loan Contract</context>
+		<description>LoanContract.currentInterestRatePeriod.startDate >= LoanContract.effectiveDate</description>
+	</rule>
+	<rule id="ln-1" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Loan Contract</context>
+		<precondition href="loancontractinterestrate"/>
+		<description>LoanContract.currentInterestRatePeriod.rateFixingDate = LoanContract.effectiveDate</description>
+	</rule>
+	<rule id="ln-2" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Interest Rate Period</context>
+		<description>InterestRatePeriod.endDate >= InterestRatePeriod.startDate >= InterestRatePeriod.rateFixingDate</description>
+	</rule>
+	<rule id="ln-3" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Interest Rate Period</context>
+		<precondition href="interestrateperiod1"/>
+		<description>InterestRatePeriod.allInRate = InterestRatePeriod.margin + InterestRatePeriod.interestRate</description>
+	</rule>
+	<rule id="ln-4" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Interest Rate Period</context>
+		<precondition href="interestrateperiod2"/>
+		<description>InterestRatePeriod.interestAccrualSchedule.interestRatePeriod.allInRate = InterestRatePeriod.interestAccrualSchedule.interestRatePeriod.margin + InterestRatePeriod.interestAccrualSchedule.interestRatePeriod.interestRate + InterestRatePeriod.interestAccrualSchedule.interestRatePeriod.mlaCost
+		</description>
+	</rule>
+	<rule id="ln-5" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Interest Accrual Schedule</context>
+		<description>First InterestAccrualSchedule.interestRatePeriod.startDate = First InterestAccrualSchedule.lenderLoanContractPeriod.startDate = First InterestAccrualSchedule.interestAccrualPeriod.startDate</description>
+	</rule>	
+	<rule id="ln-6" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Interest Accrual Schedule</context>
+		<description>InterestAccrualSchedule.[nth]interestRatePeriod.endDate is previous calendar day of InterestAccrualSchedule.[n+1th]interestRatePeriod.startDate</description>
+	</rule>		
+	<rule id="ln-7" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Interest Accrual Schedule</context>
+		<description>InterestAccrualSchedule.[nth]lenderLoanContractPeriod.endDate is previous calendar day of InterestAccrualSchedule.[n+1th]lenderLoanContractPeriod.startDate</description>
+	</rule>		
+	<rule id="ln-8" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Interest Accrual Schedule</context>
+		<description>InterestAccrualSchedule.[nth]interestAccrualPeriod.endDate is previous calendar day of InterestAccrualSchedule.[n+1th]interestAccrualPeriod.startDate</description>
+	</rule>	
+	<rule id="ln-9" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Facility / Loan Contract Notice</context>
+		<precondition href="facilityloancontractnotice1"/>
+		<description>(FacilityNotice.FacilityNoticeDetails.facilityIdentifier.originalCommitmentAmount >= FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition.loanContractPosition.loanContractIdentifier.originalAmount.amount)</description>
+	</rule>
+	<rule id="ln-10" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Facility / Loan Contract Notice</context>
+		<precondition href="facilityloancontractnotice2"/>
+		<description>(FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition.currentAmount >= FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition.loanContractPosition.currentAmount)</description>
+	</rule>
+	<rule id="ln-11" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Facility / Loan Contract Notice</context>
+		<precondition href="facilityloancontractnotice3"/>
+		<description>(FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition.priorAmount >= FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition.loanContractPosition.priorAmount)</description>
+	</rule>
+	<rule id="ln-12" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Drawdown / RateSet Notice</context>
+		<description>(DrawdownNotice.FacilityNoticeDetails.noticeDate &lt;= DrawdownNotice.drawdownPayment.paymentDate). <el>Note:</el> Future: think about capturing the #days notice required.</description>
+	</rule>
+	<rule id="ln-13" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Drawdown / RateSet Notice</context>
+		<precondition href="drawdownratesetnotice1"/>
+		<description>(DrawdownNotice.drawdownPayment.paymentDate >= DrawdownNotice.loanContract.effectiveDate)</description>
+	</rule>
+	<rule id="ln-14" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Drawdown / RateSet Notice</context>
+		<precondition href="drawdownratesetnotice2"/>
+		<description>(DrawdownNotice.loanContract.effectiveDate AND DrawdownNotice.drawdownPayment.paymentDate  >= DrawdownNotice.dealIdentifier.creditAgreementDate)</description>
+	</rule>
+	<rule id="ln-15" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Drawdown / RateSet Notice</context>
+		<precondition href="drawdownratesetnotice3"/>
+		<description>(DrawdownNotice.drawdownPayment.shareLoanContractAmount &lt;= DrawdownNotice.facilityCommitmentPosition.priorAmount.shareAmount). <el>Note:</el> facilityCommitmentPosition.currentAmount.shareAmount does not have to be related to the drawdownPayment.shareLoanContractAmount</description>
+	</rule>
+	<rule id="ln-16" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Drawdown / RateSet Notice</context>
+		<precondition href="drawdownratesetnotice4"/>
+		<description>(DrawdownNotice.loanContract.loanContractIdentifier.originalAmount.amount >= DrawdownNotice.drawdownPayment.shareLoanContractAmount.amount)</description>
+	</rule>
+	<rule id="ln-17" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Drawdown / RateSet Notice</context>
+		<precondition href="drawdownratesetnotice5"/>
+		<description>(DrawdownNotice.loanContractIdentifier.originalAmount.amount >= DrawdownNotice.drawdownPayment.shareLoanContractAmount.amount)</description>
+	</rule>
+	<rule id="ln-18" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">RateSet Notice</context>
+		<precondition href="ratesetnotice1"/>
+		<description>(DrawdownNotice.loanContract.interestRatePeriod.interestRate AND DrawdownNotice.loanContract.interestRatePeriod.margin AND DrawdownNotice.loanContract.interestRatePeriod.allInRate AND DrawdownNotice.loanContract.interestRatePeriod.interestDayBasis AND DrawdownNotice.loanContract.interestRatePeriod.FloatingRateIndex.model.indexTenor) MUST NOT BE NULL</description>
+	</rule>
+	<rule id="ln-19" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Interest Payment Notice</context>
+		<precondition href="interestpaymentnotice1"/>
+		<description>(InterestPaymentNotice.interestPayment.amount.shareAmount = Sum of all InterestPaymentNotice.interestAccrualSchedule.interestAccrualPeriod.shareInterestAccrualAmount)</description>
+	</rule>
+	<rule id="ln-20" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Interest Payment Notice</context>
+		<description>For all InterestPaymentNotice.interestAccrualSchedule elements: (InterestPaymentNotice.interestAccrualSchedule.interestRatePeriod.interestRate AND InterestPaymentNotice.interestAccrualSchedule.interestRatePeriod.margin AND InterestPaymentNotice.interestAccrualSchedule.interestRatePeriod.allInRate AND InterestPaymentNotice.interestAccrualSchedule.interestRatePeriod.interestDayBasis AND InterestPaymentNotice.interestAccrualSchedule.interestRatePeriod.FloatingRateIndex.model.indexTenor) MUST NOT BE NULL</description>
+	</rule>
+	<rule id="ln-21" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Repayment Notice</context>
+		<precondition href="repaymentnotice1"/>
+		<description>(RepaymentNotice.loanContractRepayment.loanContractIdentifier.originalAmount.amount >= RepaymentNotice.repayment.loanContractRepayment.amount.globalAmount.amount)</description>
+	</rule>
+	<rule id="ln-22" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Repayment Notice</context>
+		<description>(RepaymentNotice.repayment.facilityRepayment.amount.globalAmount.amount) >= (SUM OF ALL RepaymentNotice.repayment.loanContractRepayment.loanContractIdentifier.originalAmount.amount)</description>
+	</rule>
+	<rule id="ln-23" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Repayment Notice</context>
+		<precondition href="repaymentnotice2"/>
+		<description>(RepaymentNotice.FacilityNoticeDetails.facilityCommitmentPosition.priorAmount.shareAmount.amount >= RepaymentNotice.repayment.facilityRepayment.amount.shareAmount.amount)</description>
+	</rule>
+	<rule id="ln-24" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Repayment Notice</context>
+		<description>(RepaymentNotice.repayment.facilityRepayment.amount.shareAmount.amount >= SUM OF ALL (RepaymentNotice.repayment.loanContractRepayment.amount.shareAmount.amount))</description>
+	</rule>
+	<rule id="ln-25" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">Repayment Notice</context>
+		<precondition href="repaymentnotice3"/>
+		<description>(RepaymentNotice.repayment.facilityRepayment.amount.globalAmount.amount >= SUM OF ALL (RepaymentNotice.repayment.loanContractRepayment.amount.globalAmount.amount))</description>
+	</rule>
+	<rule id="ln-26" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">One Off Fee Notice</context>
+		<precondition href="oneofffeenotice1"/>
+		<description>(OneOffFeeNotice.loanContractIdentifier MUST NOT BE NULL)</description>
+	</rule>
+	<rule id="ln-27" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">One Off Fee Notice</context>
+		<precondition href="oneofffeenotice2"/>
+		<description>(OneOffFeeNotice.loanContractIdentifier MUST BE NULL)</description>
+	</rule>
+	<rule id="ln-28" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">One Off Fee Notice</context>
+		<description>(OneOffFeeNotice.feePayment.paymentDate >= OneOffFeeNotice.feePayment.effectiveDate)</description>
+	</rule>
+</rules>
