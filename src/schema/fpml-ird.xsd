@@ -498,6 +498,18 @@
 		</xsd:choice>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
+	<xsd:complexType name="DateRelativeToCalculationPeriodDates">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type to provide the ability to point to multiple payment nodes in the document through the unbounded paymentDatesReference.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="calculationPeriodDatesReference" type="PaymentDatesReference" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A set of href pointers to payment dates defined somewhere else in the document.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="DateRelativeToPaymentDates">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type to provide the ability to point to multiple payment nodes in the document through the unbounded paymentDatesReference.</xsd:documentation>
@@ -885,14 +897,18 @@
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="BusinessCentersOrReference.model" minOccurs="0"/>
-					<xsd:element name="dateRelativeToPaymentDates" type="DateRelativeToPaymentDates" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The payment date references on which settlements in non-deliverable currency are due and will then have to be converted according to the terms specified through the other parts of the nonDeliverableSettlement structure.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="confirmation" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:choice>
+						<xsd:element name="dateRelativeToPaymentDates" type="DateRelativeToPaymentDates">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The payment date references on which settlements in non-deliverable currency are due and will then have to be converted according to the terms specified through the other parts of the nonDeliverableSettlement structure.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="dateRelativeToCalculationPeriodDates" type="DateRelativeToCalculationPeriodDates">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The calculation period references on which settlements in non-deliverable currency are due and will then have to be converted according to the terms specified through the other parts of the nonDeliverableSettlement structure.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -1357,6 +1373,14 @@
 						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:element>
+				<xsd:element name="valuationDatesReference" type="ValuationDatesReference" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A pointer style reference to the associated valuation dates component defined elsewhere in the document.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="confirmation" minOccurs="1" />
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
 			</xsd:choice>
 			<xsd:element name="paymentFrequency" type="Interval">
 				<xsd:annotation>
@@ -1697,6 +1721,16 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ValuationDatesReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to an FX fixing dates component.</xsd:documentation> 
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxFixingDate"/> 
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="ValuationPostponement">
 		<xsd:annotation>
