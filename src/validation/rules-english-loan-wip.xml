@@ -15,23 +15,7 @@
 	<namespace>&fpml.version.uri;	</namespace>
 	<preconditions>
 		<para>The Validation Preconditions only apply when specific rules reference them. The following preconditions are always to be executed relative to the root of the FpML document being validated. The context of the rule is NOT carried through to the precondition.</para>
-		<precondition id="loancontractinterestrate"><context datatype="yes">Loan Contract</context> LoanContract.currentInterestRatePeriod.floatingRateIndex = PRIME</precondition>
-		<precondition id="interestrateperiod1"><context datatype="yes">Interest Rate Period</context> (InterestRatePeriod.mlaCost IS NULL) AND (InterestRatePeriod.interestRate AND InterestRatePeriod.margin AND InterestRatePeriod.allInRate) ARE NOT NULL</precondition> 
-		<precondition id="interestrateperiod2"><context datatype="yes">Interest Rate Period</context> (InterestRatePeriod.mlaCost AND InterestRatePeriod.interestRate AND InterestRatePeriod.margin AND InterestRatePeriod.allInRate) ARE NOT NULL</precondition>
-		<precondition id="facilityloancontractnotice1"><context datatype="yes">Facility / Loan Contract Notice</context> (FacilityNotice.FacilityNoticeDetails.facilityIdentifier.originalCommitmentAmount AND FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition.loanContractPosition.loanContractIdentifier.originalAmount.amount ARE NOT NULL) AND (both are same currency)</precondition>
-		<precondition id="facilityloancontractnotice2"><context datatype="yes">Facility / Loan Contract Notice</context> (FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition AND FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition.loanContractPosition ARE NOT NULL) AND (both are same currency)</precondition>
-		<precondition id="facilityloancontractnotice3"><context datatype="yes">Facility / Loan Contract Notice</context> (FacilityNotice.FacilityNoticeDetails.facilityCommitmentPosition AND FacilityNotice.FacilityNoticeDetails.loanContractPosition ARE NOT NULL) AND (both are same currency)</precondition>
-		<precondition id="drawdownratesetnotice1"><context datatype="yes">Drawdown / RateSet Notice</context> (DrawdownNotice.loanContract IS AVAILABLE) AND (both are same currency)</precondition>
-		<precondition id="drawdownratesetnotice2"><context datatype="yes">Drawdown / RateSet Notice</context> (DrawdownNotice.FacilityNoticeDetails.dealIdentifier.creditAgreementDate) IS NOT NULL</precondition>
-		<precondition id="drawdownratesetnotice3"><context datatype="yes">Drawdown / RateSet Notice</context> (DrawdownNotice.facilityCommitmentPosition.priorAmount.shareAmount IS NOT NULL) AND (both are same currency)</precondition>
-		<precondition id="drawdownratesetnotice4"><context datatype="yes">Drawdown / RateSet Notice</context> (DrawdownNotice.loanContract IS AVAILABLE) AND (both are same currency)</precondition>
-		<precondition id="drawdownratesetnotice5"><context datatype="yes">Drawdown / RateSet Notice</context> (DrawdownNotice.loanContractIdentifier IS AVAILABLE) AND (both are same currency)</precondition>
-		<precondition id="interestpaymentnotice1"><context datatype="yes">Interest Payment Notice</context> (both are same currency)</precondition>
-		<precondition id="repaymentnotice1"><context datatype="yes">Repayment Notice</context> (DrawdownNotice.loanContractRepayment.loanContractIdentifier.originalAmount) IS NOT NULL</precondition>
-		<precondition id="repaymentnotice2"><context datatype="yes">Repayment Notice</context> (RepaymentNotice.FacilityNoticeDetails.facilityCommitmentPosition IS NOT NULL)</precondition>
-		<precondition id="repaymentnotice3"><context datatype="yes">Repayment Notice</context> (RepaymentNotice.repayment.loanContractRepayment.amount.globalAmount IS NOT NULL)</precondition>
-		<precondition id="oneofffeenotice1"><context datatype="yes">One Off Fee Notice</context> (OneOffFeeNotice.feePayment.feeType = "Breakage Cost")</precondition>
-		<precondition id="oneofffeenotice2"><context datatype="yes">One Off Fee Notice</context> (OneOffFeeNotice.feePayment.feeType = "Assignment Fee")</precondition>
+		<precondition id="SameCurrency"><context datatype="yes">DrawdownNotice, InterestPaymentNotice, FacilityNotice</context> Both are same currency (ask Bhavik to elaborate)</precondition>
 	</preconditions>
 	<rule id="ln-0" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">LoanContract</context>
@@ -39,8 +23,7 @@
 	</rule>
 	<rule id="ln-1" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">LoanContract</context>
-		<precondition href="loancontractinterestrate"/>
-		<description><el>currentInterestRatePeriod/rateFixingDate</el> = <el>effectiveDate</el>.</description>
+		<description>If <el>currentInterestRatePeriod/floatingRateIndex</el> = PRIME then <el>currentInterestRatePeriod/rateFixingDate</el> = <el>effectiveDate</el>.</description>
 	</rule>
 	<rule id="ln-2" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestRatePeriod</context>
@@ -48,44 +31,42 @@
 	</rule>
 	<rule id="ln-3" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestRatePeriod</context>
-		<precondition href="interestrateperiod1"/>
-		<description><el>allInRate</el> = <el>margin</el> + <el>interestRate</el>.</description>
+		<description>If <el>mlaCost</el> doesn't exist and <el>interestRate</el> and <el>margin</el> and <el>allInRate</el> exist, then <el>allInRate</el> = <el>margin</el> + <el>interestRate</el>.</description>
 	</rule>
 	<rule id="ln-4" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestRatePeriod</context>
-		<precondition href="interestrateperiod2"/>
-		<description><el>interestAccrualSchedule/interestRatePeriod/allInRate</el> = <el>interestAccrualSchedule/interestRatePeriod/margin</el> + <el>interestAccrualSchedule/interestRatePeriod/interestRate</el> + <el>interestAccrualSchedule/interestRatePeriod/mlaCost</el></description>
+		<description>If <el>mlaCost</el> and <el>interestRate</el> and <el>margin</el> and <el>allInRate</el> exist, then <el>interestAccrualSchedule/interestRatePeriod/allInRate</el> = <el>interestAccrualSchedule/interestRatePeriod/margin</el> + <el>interestAccrualSchedule/interestRatePeriod/interestRate</el> + <el>interestAccrualSchedule/interestRatePeriod/mlaCost</el></description>
 	</rule>
 	<rule id="ln-5" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestAccrualSchedule</context>
-		<description>The first of each <el>interestRatePeriod/startDate</el> ,<el>lenderLoanContractPeriod/startDate</el>, <el>First interestAccrualPeriod/startDate</el> must be equal.</description>
+		<description>The first occurence of each <el>interestRatePeriod/startDate</el>,<el>lenderLoanContractPeriod/startDate</el>, <el>First interestAccrualPeriod/startDate</el> must be equal.</description>
 	</rule>	
 	<rule id="ln-6" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestAccrualSchedule</context>
-		<description>The [nth] <el>interestRatePeriod/endDate</el> is previous calendar day of the [n+1th] <el>interestRatePeriod/startDate</el>.</description>
+		<description>The [n]th <el>interestRatePeriod/endDate</el> must be the previous calendar day of the [n+1]th <el>interestRatePeriod/startDate</el>.</description>
 	</rule>		
 	<rule id="ln-7" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestAccrualSchedule</context>
-		<description>The [nth] <el>lenderLoanContractPeriod/endDate</el> is previous calendar day of the [n+1th] <el>lenderLoanContractPeriod/startDate</el>.</description>
+		<description>The [n]th <el>lenderLoanContractPeriod/endDate</el> must be the previous calendar day of the [n+1]th <el>lenderLoanContractPeriod/startDate</el>.</description>
 	</rule>
 	<rule id="ln-8" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestAccrualSchedule</context>
-		<description>The [nth] <el>interestAccrualPeriod/endDate</el> is previous calendar day of the [n+1th] <el>interestAccrualPeriod/startDate</el>.</description>
+		<description>The [n]th <el>interestAccrualPeriod/endDate</el> must be the previous calendar day of the [n+1]th <el>interestAccrualPeriod/startDate</el>.</description>
 	</rule>	
 	<rule id="ln-9" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">FacilityNotice</context>
-		<precondition href="facilityloancontractnotice1"/>
-		<description><el>FacilityNoticeDetails/facilityIdentifier/originalCommitmentAmount</el> &gt;= <el>FacilityNoticeDetails/facilityCommitmentPosition/loanContractPosition/loanContractIdentifier/originalAmount/amount</el>.</description>
+		<precondition href="SameCurrency"/>
+		<description>If <el>FacilityNoticeDetails/facilityIdentifier/originalCommitmentAmount</el> and <el>FacilityNoticeDetails/facilityCommitmentPosition/loanContractPosition/loanContractIdentifier/originalAmount/amount</el> exist, then <el>FacilityNoticeDetails/facilityIdentifier/originalCommitmentAmount</el> &gt;= <el>FacilityNoticeDetails/facilityCommitmentPosition/loanContractPosition/loanContractIdentifier/originalAmount/amount</el>.</description>
 	</rule>
 	<rule id="ln-10" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">FacilityNotice</context>
-		<precondition href="facilityloancontractnotice2"/>
-		<description><el>FacilityNoticeDetails/facilityCommitmentPosition/currentAmount</el> &gt;= <el>FacilityNoticeDetails/facilityCommitmentPosition/loanContractPosition/currentAmount</el>.</description>
+		<precondition href="SameCurrency"/>
+		<description> If <el>FacilityNoticeDetails/facilityCommitmentPosition</el> and <el>FacilityNoticeDetails/facilityCommitmentPosition/loanContractPosition</el> exist, then <el>FacilityNoticeDetails/facilityCommitmentPosition/currentAmount</el> &gt;= <el>FacilityNoticeDetails/facilityCommitmentPosition/loanContractPosition/currentAmount</el>.</description>
 	</rule>
 	<rule id="ln-11" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">FacilityNotice</context>
-		<precondition href="facilityloancontractnotice3"/>
-		<description><el>FacilityNoticeDetails/facilityCommitmentPosition/priorAmount</el> &gt;= <el>FacilityNoticeDetails/facilityCommitmentPosition/loanContractPosition/priorAmount</el>.</description>
+		<precondition href="SameCurrency"/>
+		<description>If <el>FacilityNoticeDetails/facilityCommitmentPosition</el> and <el>FacilityNoticeDetails/loanContractPosition</el> exist, then <el>FacilityNoticeDetails/facilityCommitmentPosition/priorAmount</el> &gt;= <el>FacilityNoticeDetails/facilityCommitmentPosition/loanContractPosition/priorAmount</el>.</description>
 	</rule>
 	<rule id="ln-12" version-min="4.4" severity="Mandatory">
 		<comment>Future: think about capturing the #days notice required.</comment>
@@ -94,76 +75,69 @@
 	</rule>
 	<rule id="ln-13" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">DrawdownNotice</context>
-		<precondition href="drawdownratesetnotice1"/>
-		<description><el>drawdownPayment/paymentDate</el> &gt;= <el>loanContract/effectiveDate</el>.</description>
+		<precondition href="SameCurrency"/>
+		<description>If <el>loanContract</el> exists, then <el>drawdownPayment/paymentDate</el> &gt;= <el>loanContract/effectiveDate</el>.</description>
 	</rule>
 	<rule id="ln-14" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">DrawdownNotice</context>
-		<precondition href="drawdownratesetnotice2"/>
-		<description><el>loanContract/effectiveDate</el> and <el>drawdownPayment/paymentDate</el> &gt;= <el>dealIdentifier/creditAgreementDate</el>.</description>
+		<description>If <el>FacilityNoticeDetails/dealIdentifier/creditAgreementDate</el> exists, then <el>loanContract/effectiveDate</el> and <el>drawdownPayment/paymentDate</el> &gt;= <el>dealIdentifier/creditAgreementDate</el>.</description>
 	</rule>
 	<rule id="ln-15" version-min="4.4" severity="Mandatory">
-		<comment>facilityCommitmentPosition.currentAmount.shareAmount does not have to be related to the drawdownPayment.shareLoanContractAmount</comment>
+		<comment>facilityCommitmentPosition/currentAmount/shareAmount does not have to be related to the drawdownPayment/shareLoanContractAmount</comment>
 		<context datatype="yes">DrawdownNotice</context>
-		<precondition href="drawdownratesetnotice3"/>
-		<description><el>drawdownPayment/shareLoanContractAmount</el> &lt;= <el>facilityCommitmentPosition/priorAmount/shareAmount</el>.</description>
+		<precondition href="SameCurrency"/>
+		<description>If <el>facilityCommitmentPosition/priorAmount/shareAmount</el> exists, then <el>drawdownPayment/shareLoanContractAmount</el> &lt;= <el>facilityCommitmentPosition/priorAmount/shareAmount</el>.</description>
 	</rule>
 	<rule id="ln-16" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">DrawdownNotice</context>
-		<precondition href="drawdownratesetnotice4"/>
-		<description><el>loanContract/loanContractIdentifier/originalAmount/amount</el> &gt;= <el>drawdownPayment/shareLoanContractAmount/amount</el>.</description>
+		<precondition href="SameCurrency"/>
+		<description><el>loanContract</el> exists, then <el>loanContract/loanContractIdentifier/originalAmount/amount</el> &gt;= <el>drawdownPayment/shareLoanContractAmount/amount</el>.</description>
 	</rule>
 	<rule id="ln-17" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">DrawdownNotice</context>
-		<precondition href="drawdownratesetnotice5"/>
-		<description><el>loanContractIdentifier/originalAmount/amount</el> &gt;= <el>drawdownPayment/shareLoanContractAmount/amount</el>.</description>
+		<precondition href="SameCurrency"/>
+		<description>If <el>loanContractIdentifier</el> exists, then <el>loanContractIdentifier/originalAmount/amount</el> &gt;= <el>drawdownPayment/shareLoanContractAmount/amount</el>.</description>
 	</rule>
 	<rule id="ln-18" version-min="4.4" severity="Mandatory">
-		<context datatype="yes">RateSet Notice</context>
-		<precondition href="ratesetnotice1"/>
-		<description><el>loanContract/interestRatePeriod/interestRate</el> AND <el>loanContract/interestRatePeriod/margin</el> AND <el>loanContract/interestRatePeriod/allInRate</el> AND <el>loanContract/interestRatePeriod/interestDayBasis</el> AND <el>loanContract/interestRatePeriod/FloatingRateIndex/model/indexTenor</el> must exist.</description>
+		<context datatype="yes">DrawdownNotice</context>
+		<description>If  <el>drawdownEventType</el> = "RateSetEvent" and <el>loanContract</el> exists, then <el>loanContract/interestRatePeriod/interestRate</el> and <el>loanContract/interestRatePeriod/margin</el> and <el>loanContract/interestRatePeriod/allInRate</el> and <el>loanContract/interestRatePeriod/interestDayBasis</el> and <el>loanContract/interestRatePeriod/FloatingRateIndex/model/indexTenor</el> must exist.</description>
 	</rule>
 	<rule id="ln-19" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestPaymentNotice</context>
-		<precondition href="interestpaymentnotice1"/>
-		<description><el>interestPayment/amount/shareAmount</el> = SUM OF ALL (<el>interestAccrualSchedule/interestAccrualPeriod/shareInterestAccrualAmount</el>).</description>
+		<precondition href="SameCurrency"/>
+		<description><el>interestPayment/amount/shareAmount</el> must be equal to the sum of all (<el>interestAccrualSchedule/interestAccrualPeriod/shareInterestAccrualAmount</el>).</description>
 	</rule>
 	<rule id="ln-20" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestPaymentNotice</context>
-		<description>For all <el>interestAccrualSchedule</el> elements: (<el>interestAccrualSchedule/interestRatePeriod/interestRate</el> AND <el>interestAccrualSchedule/interestRatePeriod/margin</el> AND <el>interestAccrualSchedule/interestRatePeriod/allInRate</el> AND <el>interestAccrualSchedule/interestRatePeriod/interestDayBasis</el> AND <el>interestAccrualSchedule/interestRatePeriod/FloatingRateIndex/model/indexTenor</el>) must exist.</description>
+		<description><el>interestAccrualSchedule/interestRatePeriod/interestRate</el> and <el>interestAccrualSchedule/interestRatePeriod/margin</el> and <el>interestAccrualSchedule/interestRatePeriod/allInRate</el> and <el>interestAccrualSchedule/interestRatePeriod/interestDayBasis</el> and <el>interestAccrualSchedule/interestRatePeriod/FloatingRateIndex/model/indexTenor</el>) must exist.</description>
 	</rule>
 	<rule id="ln-21" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">RepaymentNotice</context>
-		<precondition href="repaymentnotice1"/>
-		<description><el>loanContractRepayment/loanContractIdentifier/originalAmount/amount</el> &gt;= <el>repayment/loanContractRepayment/amount/globalAmount/amount</el>.</description>
+		<description>If <el>DrawdownNotice/loanContractRepayment/loanContractIdentifier/originalAmount</el> exists, then <el>loanContractRepayment/loanContractIdentifier/originalAmount/amount</el> &gt;= <el>repayment/loanContractRepayment/amount/globalAmount/amount</el>.</description>
 	</rule>
 	<rule id="ln-22" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">RepaymentNotice</context>
-		<description><el>repayment/facilityRepayment/amount/globalAmount/amount</el> &gt;= SUM OF ALL (<el>repayment/loanContractRepayment/loanContractIdentifier/originalAmount/amount</el>).</description>
+		<description><el>repayment/facilityRepayment/amount/globalAmount/amount</el> must be &gt;= the sum of all (<el>repayment/loanContractRepayment/loanContractIdentifier/originalAmount/amount</el>).</description>
 	</rule>
 	<rule id="ln-23" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">RepaymentNotice</context>
-		<precondition href="repaymentnotice2"/>
-		<description><el>FacilityNoticeDetails/facilityCommitmentPosition/priorAmount/shareAmount/amount</el> &gt;= <el>repayment/facilityRepayment.amount/shareAmount/amount</el>.</description>
+		<description>If <el>FacilityNoticeDetails/facilityCommitmentPosition</el> exists, then <el>FacilityNoticeDetails/facilityCommitmentPosition/priorAmount/shareAmount/amount</el> &gt;= <el>repayment/facilityRepayment/amount/shareAmount/amount</el>.</description>
 	</rule>
 	<rule id="ln-24" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">RepaymentNotice</context>
-		<description><el>repayment/facilityRepayment/amount/shareAmount/amount</el> &gt;= SUM OF ALL (<el>repayment/loanContractRepayment/amount/shareAmount/amount</el>).</description>
+		<description><el>repayment/facilityRepayment/amount/shareAmount/amount</el> must be &gt;= the sum of all (<el>repayment/loanContractRepayment/amount/shareAmount/amount</el>).</description>
 	</rule>
 	<rule id="ln-25" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">RepaymentNotice</context>
-		<precondition href="repaymentnotice3"/>
-		<description><el>repayment/facilityRepayment/amount/globalAmount/amount</el> &gt;= SUM OF ALL (<el>repayment/loanContractRepayment/amount/globalAmount/amount</el>).</description>
+		<description>If <el>repayment/loanContractRepayment/amount/globalAmount</el> exists, then <el>repayment/facilityRepayment/amount/globalAmount/amount</el> must be &gt;= the sum of all (<el>repayment/loanContractRepayment/amount/globalAmount/amount</el>).</description>
 	</rule>
 	<rule id="ln-26" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">OneOffFeeNotice</context>
-		<precondition href="oneofffeenotice1"/>
-		<description><el>loanContractIdentifier</el> must exist.</description>
+		<description>If <el>feePayment/feeType</el> = "BreakageFee" then <el>loanContractIdentifier</el> must exist.</description>
 	</rule>
 	<rule id="ln-27" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">OneOffFeeNotice</context>
-		<precondition href="oneofffeenotice2"/>
-		<description><el>loanContractIdentifier</el> must not exist.</description>
+		<description>If <el>feePayment/feeType</el> = "AssignmentFee" then <el>loanContractIdentifier</el> must not exist.</description>
 	</rule>
 	<rule id="ln-28" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">OneOffFeeNotice</context>
