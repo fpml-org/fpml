@@ -240,7 +240,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="CalculationFromObservation">
 				<xsd:sequence>
-					<xsd:element name="notionalAmount" type="Money">
+					<xsd:element name="notionalAmount" type="NonNegativeMoney">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Notional amount, which is a cash multiplier</xsd:documentation>
 						</xsd:annotation>
@@ -374,7 +374,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="DividendPeriod">
 				<xsd:sequence>
-					<xsd:element name="dividend" type="Money">
+					<xsd:element name="dividend" type="NonNegativeMoney">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Expected dividend in this period.</xsd:documentation>
 						</xsd:annotation>
@@ -414,39 +414,37 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type used to describe the amount paid for an equity option.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="PayerReceiver.model"/>
-			<xsd:element name="premiumType" type="PremiumTypeEnum" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Forward start Premium type</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="paymentAmount" type="Money" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The currency amount of the payment.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="paymentDate" type="AdjustableDate" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The payment date. This date is subject to adjustment in accordance with any applicable business day convention.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="swapPremium" type="xsd:boolean" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether or not the premium is to be paid in the style of payments under an interest rate swap contract.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="pricePerOption" type="Money" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount of premium to be paid expressed as a function of the number of options.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="percentageOfNotional" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount of premium to be paid expressed as a percentage of the notional value of the transaction. A percentage of 5% would be expressed as 0.05.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
+		<xsd:complexContent>
+			<xsd:extension base="NonNegativePayment">
+				<xsd:sequence>
+					<xsd:choice minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Choice between expressing amount of premium paid as either price per option, or percentage of notional amount.</xsd:documentation>
+						</xsd:annotation>
+						<xsd:element name="pricePerOption" type="NonNegativeMoney">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The amount of premium to be paid expressed as a function of the number of options.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="percentageOfNotional" type="NonNegativeDecimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The amount of premium to be paid expressed as a percentage of the notional value of the transaction. A percentage of 5% would be expressed as 0.05.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:element name="premiumType" type="PremiumTypeEnum" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Premium type for a forward starting equity option.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="swapPremium" type="xsd:boolean" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies whether or not the premium is to be paid in the style of payments under an interest rate swap contract.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="EquityStrike">
 		<xsd:annotation>
@@ -497,7 +495,7 @@
 				</xsd:element>
 				<xsd:element name="valuationDates" type="AdjustableRelativeOrPeriodicDates">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the interim equity valuation dates of the swap.</xsd:documentation>
+						<xsd:documentation xml:lang="en">Specifies the interim equity valuation dates of a swap.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
@@ -612,7 +610,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="InterestCalculation">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Specifies the calculation method of the interest rate leg of the equity swap. Includes the floating or fixed rate calculation definitions, along with the determination of the day count fraction.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Specifies the calculation method of the interest rate leg of the return swap. Includes the floating or fixed rate calculation definitions, along with the determination of the day count fraction.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="InterestAccrualsMethod">
@@ -647,7 +645,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="InterestLeg">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type describing the fixed income leg of the equity swap.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type describing the interest leg of the return swap.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="ReturnSwapLeg">
@@ -686,7 +684,7 @@
 					</xsd:element>
 					<xsd:element name="stubCalculationPeriod" type="StubCalculationPeriod" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the stub calculation period</xsd:documentation>
+							<xsd:documentation xml:lang="en">Specifies the stub calculation period.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -897,7 +895,7 @@
 					<xsd:documentation xml:lang="en">Specifies the method according to which an amount or a date is determined.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="principalAmount" type="Money">
+			<xsd:element name="principalAmount" type="NonNegativeMoney">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Principal exchange amount when explictly stated.</xsd:documentation>
 				</xsd:annotation>
@@ -1292,7 +1290,7 @@
 					<xsd:documentation xml:lang="en">Specifies the method according to which an amount or a date is determined.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="notionalAmount" type="Money">
+			<xsd:element name="notionalAmount" type="NonNegativeMoney">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The notional amount.</xsd:documentation>
 				</xsd:annotation>
@@ -1357,7 +1355,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="CalculationFromObservation">
 				<xsd:sequence>
-					<xsd:element name="varianceAmount" type="Money" minOccurs="0">
+					<xsd:element name="varianceAmount" type="NonNegativeMoney" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Variance amount, which is a cash multiplier.</xsd:documentation>
 							<xsd:appinfo>
