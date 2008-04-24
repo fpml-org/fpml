@@ -57,7 +57,9 @@
 						<bullet>The Business Layer is the higher layer and deals with FpML documents. The exchange of FpML documents is fully described in the message choreography and the structure of the FpML documents is fully described by the schemata and the related validation rules. The Business Layer is equivalent to adding a Layer 9 to the OSI model.</bullet>
 						<bullet>The Message Transport Layer is the lower layer and deals with transport messages. The implementation of this layer is outside the scope of FpML since it varies. The Transport Characteristics apply to the Message Transport Layer. This layer is equivalent to adding a Layer 8 to the OSI model.</bullet>
 						<bullet>The layer immediately beneath the FpML Protocol is the Messaging Application Layer. FpML allows any Messaging Application that supports the requirements of the Transport Characteristics defined below. The Messaging Application Layer is Layer 7 of the OSI model.</bullet>
-						<bullet><diagram imageSource="images/messaging/TransportLayers.jpg"/></bullet>
+						<bullet>
+							<diagram imageSource="images/messaging/TransportLayers.jpg"/>
+						</bullet>
 					</bullets>
 				</section>
 				<section name="Reliable Mode">
@@ -549,6 +551,43 @@ minOccurs="0" maxOccurs="unbounded"/>
 				</bullets>
 				<diagram imageSource="images/messaging/BilateralRejectHit.gif"/>
 				<diagram imageSource="images/messaging/QuoteAlreadyExpired.jpg"/>
+			</section>
+		</section>
+		<section name="Trade Execution">
+			<paragraph>This section contains the set of messages to report a new block trade and to modify or cancel the report.</paragraph>
+			<section name="TradeExecution">
+				<paragraph>This message is used to report the execution of a block-level trade. Its content model is similar to the previous TradeCreated message, which was deprecated in FpML 4.2. It is also similar to an NOE (Notice of Execution) in FIX.</paragraph>
+				<paragraph>It contains a trade and 2 or more parties.</paragraph>
+				<diagram imageSource="images/messaging/TradeExecution.jpg"/>
+			</section>
+			<section name="TradeExecutionModified">
+				<paragraph>This message is used to report a modification to a previously-reported trade execution.</paragraph>
+				<paragraph>Content model includes:</paragraph>
+				<bullets>
+					<bullet>optionally, the original version of the trade, or just an identifier</bullet>
+					<bullet>the revised version of the trade</bullet>
+					<bullet>2+ parties</bullet>
+				</bullets>
+				<diagram imageSource="images/messaging/TradeExecutionModified.jpg"/>
+			</section>
+			<section name="TradeExecutionCancelled">
+				<paragraph>This message is used to cancel a previously reported trade execution, e.g. if the trade was raised in error.</paragraph>
+				<paragraph>Content model includes either a trade identification section or a complete trade, plus one or more parties.</paragraph>
+				<diagram imageSource="images/messaging/TradeExecutionCancelled.jpg"/>
+			</section>
+			<section name="Workflows">
+				<section name="TradeExecution within the Trade Lifecycle">
+					<paragraph>The TradeExecution message could be the first message in a flow, or could happen as the result of a previous RFQ process.</paragraph>
+					<paragraph>In the case of an RFQ, the 'QuoteAcceptanceConfirmed' message of FpML 4.x has been deprecated in 4.4, and removed in version 5.0, and the TradeExecution message must be used in its place.</paragraph>
+					<paragraph>The TradeExecution message would typically be followed by an allocation process, initiated by the RequestAllocation message.</paragraph>
+					<paragraph>The following diagram illustrates the overall flow of an RFQ, Trade Execution, and Allocation process:</paragraph>
+					<diagram imageSource="images/messaging/RFQTradeExecAllocation.jpg"/>
+				</section>
+				<section name="Correction and cancellation flow">
+					<paragraph>In the case of an error in the original TradeExecution message, the TradeExecutionModified message is provided to correct the details.</paragraph>
+					<paragraph>The following diagram illustrates the scenario where a trading platform reports an execution, then corrects it twice (presumably due to an interaction out of scope of this diagram, such as GUI interactions), then finally decides that the trade was raised in error and cancels it.</paragraph>
+					<diagram imageSource="images/messaging/TradeExecCorrectionCancellation.jpg"/>
+				</section>
 			</section>
 		</section>
 		<section name="B2B Trade Affirmation">
@@ -1394,8 +1433,8 @@ minOccurs="0" maxOccurs="unbounded"/>
 						<paragraph>
 							<b>Cashflow granularity:</b>
 						</paragraph>
-						<paragraph>The high-level guideline developed by the ISDA Operations Working Group recommends that “Each cashflow leg forming part of a trade should be matched independently.” The FpML Business Process Working Group expressed the concern that this might cause issues in the case of less vanilla OTC derivatives, as it would imply that the various parties have a similar modeling approach for the trade. As a result, the FpML standard recommends the <b>matching, within each trade, of the cashflow that the counterparty intends to settle, with the gross cashflow component(s) being provided as an underlying calculation detail</b>. Considering the industry practice of reducing settlement risk by netting cashflows whenever practically possible, this means that in most of the cases netted cashflows per payment date and currency should be reconciled (netted float vs. fix in the case of interest rate swaps, netted price, interest and dividend
-							components in the case the reset or unwind of a total return swap, etc.). In the fewer cases where two counterparties would, for example, intend to settle separately their fixed and float legs, they would expose these two cashflows independently.</paragraph>
+						<paragraph>The high-level guideline developed by the ISDA Operations Working Group recommends that “Each cashflow leg forming part of a trade should be matched independently.” The FpML Business Process Working Group expressed the concern that this might cause issues in the case of less vanilla OTC derivatives, as it would imply that the various parties have a similar modeling approach for the trade. As a result, the FpML standard recommends the <b>matching, within each trade, of the cashflow that the counterparty intends to settle, with the gross cashflow component(s) being provided as an underlying calculation detail</b>. Considering the industry practice of reducing settlement risk by netting cashflows whenever practically possible, this means that in most of the cases netted cashflows per payment date and currency should be reconciled (netted float vs. fix in the case of interest rate swaps, netted price, interest and dividend components in the case the reset
+							or unwind of a total return swap, etc.). In the fewer cases where two counterparties would, for example, intend to settle separately their fixed and float legs, they would expose these two cashflows independently.</paragraph>
 					</bullet>
 					<paragraph/>
 					<bullet>
@@ -1674,25 +1713,25 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<bullets>
 						<bullet>A portfolio identification section, identifying the portfolio name, the defining and matching parties, the as-of date, and the new portfolio definition flag as described above.</bullet>
 						<bullet>An indicator called ‘submissionsComplete’ that specifies whether this message completes the updating of the portfolio for the as-of date.</bullet>
-						<bullet>A set of instructions for specifying the positions contained in the portfolio.  There is a choice between completely restating the portfolio’s positions (by specifying “replaceAllPositions” and listing the up-to-date positions), and incrementally updating the portfolio by updating or removing positions.</bullet>
+						<bullet>A set of instructions for specifying the positions contained in the portfolio. There is a choice between completely restating the portfolio’s positions (by specifying “replaceAllPositions” and listing the up-to-date positions), and incrementally updating the portfolio by updating or removing positions.</bullet>
 						<bullet>The parties referenced by the above.</bullet>
 					</bullets>
-					<paragraph>To specify a position, whether it is a new or updated position, the ‘definePosition’ element is used.  It has the structure shown in the following diagram and it is based on the Position representation developed by the FpML Pricing and Risk Working Group. This guarantees a consistent position model, which is used for both: position reporting as well as portfolio reconciliation. This structure allows for positions in unique OTC derivative contracts, and through extensions could potentially allow for listed securities (identified by an instrument code value and qualifying URL) and cash as well. It can be appear multiple times within a request.</paragraph>
+					<paragraph>To specify a position, whether it is a new or updated position, the ‘definePosition’ element is used. It has the structure shown in the following diagram and it is based on the Position representation developed by the FpML Pricing and Risk Working Group. This guarantees a consistent position model, which is used for both: position reporting as well as portfolio reconciliation. This structure allows for positions in unique OTC derivative contracts, and through extensions could potentially allow for listed securities (identified by an instrument code value and qualifying URL) and cash as well. It can be appear multiple times within a request.</paragraph>
 					<paragraph>
 						<diagram imageSource="images/messaging/DefinePosition.jpg"/>
 					</paragraph>
 					<paragraph>This structure is an extension of the Pricing and Risk Position type and includes:</paragraph>
 					<bullets>
-						<bullet>Identification information (a position ID and version), which allows the position to be referenced across messages.  The positionId may be based on one of the trade IDs in an included trade, or it may be something different.  The version is a positive, increasing number.  Higher version numbers imply “newer” positions, i.e. ones that replace previously supplied information.  There is no requirement that the version number be small or that version numbers be sequential, so a timestamp-based integer could potentially be used as a version identifier.  The positionId and version are assumed to have been created by the sender of the message (i.e. the definingParty), rather than by any of the parties to the trade.</bullet>
+						<bullet>Identification information (a position ID and version), which allows the position to be referenced across messages. The positionId may be based on one of the trade IDs in an included trade, or it may be something different. The version is a positive, increasing number. Higher version numbers imply “newer” positions, i.e. ones that replace previously supplied information. There is no requirement that the version number be small or that version numbers be sequential, so a timestamp-based integer could potentially be used as a version identifier. The positionId and version are assumed to have been created by the sender of the message (i.e. the definingParty), rather than by any of the parties to the trade.</bullet>
 						<bullet>Complete trade details, or an element identifying the version of the position that included the full trade definition, or trade reference (mainly used for reporting purposes).</bullet>
-						<bullet>An optional reference to a base party, from whose point of view valuations are computed.  This allows the reconciliation service to determine the sign with which valuations should be compared.</bullet>
+						<bullet>An optional reference to a base party, from whose point of view valuations are computed. This allows the reconciliation service to determine the sign with which valuations should be compared.</bullet>
 						<bullet>A “force match” element, which is an optional reference to a position specified by the matchingParty that is known to correspond to this position.</bullet>
 					</bullets>
-					<paragraph>If a position is no longer needed (e.g. a change to a trade’s details means that it falls outside the scope of the reconciliation) it may be removed by sending a ‘removePosition’ element, which simply contains a “PositionReference” type.  This is a reference to a previously identified position.  Its structure is as follows:</paragraph>
+					<paragraph>If a position is no longer needed (e.g. a change to a trade’s details means that it falls outside the scope of the reconciliation) it may be removed by sending a ‘removePosition’ element, which simply contains a “PositionReference” type. This is a reference to a previously identified position. Its structure is as follows:</paragraph>
 					<paragraph>
 						<diagram imageSource="images/messaging/PositionReference.jpg"/>
 					</paragraph>
-					<paragraph>The PositionReference contains a position ID, which is version-independent, and an optional version.  If the version is specified, the reference is to a particular version of the position; if not, the reference is to any version (which typically means the latest version).</paragraph>
+					<paragraph>The PositionReference contains a position ID, which is version-independent, and an optional version. If the version is specified, the reference is to a particular version of the position; if not, the reference is to any version (which typically means the latest version).</paragraph>
 					<paragraph>In the case of a “removePosition” element, the “version” is not needed to specify the position, and if supplied should be treated as informational.</paragraph>
 					<paragraph>Positions that net to a zero closing amount within the scope of the reconciliation SHOULD be expressed using ‘definePosition’ and NOT removed. Example: If I opened with 50 shares in IBM stock that were sold during the period being reconciled then I should have a position with zero closing units to represent this. If I do no further trading in IBM stock then there does not need to be a position for IBM stock in future reconciliation portfolios until some is reacquired.</paragraph>
 					<paragraph>If a reconciliation provider cannot process a PositionsAsserted, for example because the message cannot be parsed, is schema-invalid, or contains illegal header information (defining or matching parties, as-of date, or portfolio name), it should return an FpML “MessageRejected” message, specifying the reason the message was rejected.</paragraph>
@@ -1703,7 +1742,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 						<diagram imageSource="images/messaging/PositionsAcknowledged.jpg"/>
 					</paragraph>
 					<paragraph>For each ‘definePosition’ element in the request the response SHOULD contain either a ‘definedPosition’ or ‘unprocessedPosition’ element. Similarly a ‘removePosition’ element in the request SHOULD have either a corresponding ‘removedPosition’ or ‘unprocessedPosition’ element.</paragraph>
-					<paragraph>The ‘definedPosition’ element describes a position adjustment that succeeded.   It contains a PositionReference to the position that was created.  Similarly, a “removedPosition” element contains a PositionReference to the position that was removed.</paragraph>
+					<paragraph>The ‘definedPosition’ element describes a position adjustment that succeeded. It contains a PositionReference to the position that was created. Similarly, a “removedPosition” element contains a PositionReference to the position that was removed.</paragraph>
 					<paragraph>If an entire position change cannot be processed then in addition to the position identification information, the reason that the position change could not be processed should be provided.</paragraph>
 					<paragraph>
 						<diagram imageSource="images/messaging/UnprocessedPosition.jpg"/>
@@ -1836,9 +1875,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 				<paragraph>Once the instruction is executed correction and/or cancellation should not be possible and a compensating transaction would have to be issued. When we expand the message set in a future phase it would be possible to include reverse flows for status information (e.g. notification of actual instruction execution) and error conditions (e.g. rejection of corrections to executed instructions).</paragraph>
 				<paragraph>The pattern of message is simple notification with business errors generated for ‘negative acknowledgement’ conditions.</paragraph>
 				<section name="Termination">
-					<paragraph>The termination messages allow details of a full or partial termination to be distributed to downstream participants.
-						Please note that the notification messages split between full and partial terminations. This allows recipient to know the action at the message type level without having to inspect the content of the message.
-					</paragraph>
+					<paragraph>The termination messages allow details of a full or partial termination to be distributed to downstream participants. Please note that the notification messages split between full and partial terminations. This allows recipient to know the action at the message type level without having to inspect the content of the message. </paragraph>
 					<section name="ContractFullTermination">
 						<paragraph>A ‘ContractFullTermination’ message provides the recipient with the latest terms for a full termination of the indicated contract.</paragraph>
 						<diagram imageSource="images/messaging/ContractFullTermination.jpg"/>
