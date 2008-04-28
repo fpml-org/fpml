@@ -57,7 +57,9 @@
 						<bullet>The Business Layer is the higher layer and deals with FpML documents. The exchange of FpML documents is fully described in the message choreography and the structure of the FpML documents is fully described by the schemata and the related validation rules. The Business Layer is equivalent to adding a Layer 9 to the OSI model.</bullet>
 						<bullet>The Message Transport Layer is the lower layer and deals with transport messages. The implementation of this layer is outside the scope of FpML since it varies. The Transport Characteristics apply to the Message Transport Layer. This layer is equivalent to adding a Layer 8 to the OSI model.</bullet>
 						<bullet>The layer immediately beneath the FpML Protocol is the Messaging Application Layer. FpML allows any Messaging Application that supports the requirements of the Transport Characteristics defined below. The Messaging Application Layer is Layer 7 of the OSI model.</bullet>
-						<bullet><diagram imageSource="images/messaging/TransportLayers.jpg"/></bullet>
+						<bullet>
+							<diagram imageSource="images/messaging/TransportLayers.jpg"/>
+						</bullet>
 					</bullets>
 				</section>
 				<section name="Reliable Mode">
@@ -136,7 +138,7 @@
 		</section>
 		<section name="Identification of Purpose">
 			<paragraph>The receiver of a message needs to be able to determine the function that the message is invoking. In XML there are three different techniques that can be used for indicating the purpose of a message.</paragraph>
-			<paragraph>The FpML 5.0 message framework is based on element naming (option 2 - By Element Name).  Below is a short explanation of the three techniques:</paragraph>
+			<paragraph>The FpML 5.0 message framework is based on element naming (option 2 - By Element Name). Below is a short explanation of the three techniques:</paragraph>
 			<section name="By Namespace (not used by FpML)">
 				<paragraph>The receiver can look at the namespace from which the element definitions have been drawn and determine from it the function requested.</paragraph>
 				<programlisting><![CDATA[<?xml version="1.0"?>
@@ -161,7 +163,7 @@
   </header>
     ... Business data
 </tradeConfirmationRequest>]]></programlisting>
-<paragraph>In this model the root element is a global element of a type derived from the base FpML Document type, typically a message type.</paragraph>
+				<paragraph>In this model the root element is a global element of a type derived from the base FpML Document type, typically a message type.</paragraph>
 			</section>
 			<section name="By Element Type (used by FpML 4.x">
 				<paragraph>The receiver can look at the type associated with an element within the message (e.g. the root or a child).</paragraph>
@@ -426,79 +428,111 @@ minOccurs="0" maxOccurs="unbounded"/>
 			<paragraph>A request for quote process could be conducted directly between a market maker and a market taker (e.g. Citigroup's 'CitiFx FX Benchmark' service) or more commonly through an electronic exchange or trading portal where several market makers may quote on the same request.</paragraph>
 			<section name="Product Specification for RFQ">
 				<paragraph>The specification of products in request for quote messages is different than for those in post trade messages. The product may be more ambiguous (e.g. it may not specify whether it is a buy or sell) and irrelevant settlement specific data can be omitted.</paragraph>
-				<paragraph>In FpML version 5.x, this is supported by providing a different "view" of products that makes many of the fields optional.  This allows an implementer to fill in only those elements that are required for the specific process.</paragraph>
-			<section name="Bilateral Request for Quote">
-				<paragraph>This section describes the follow of messages required in a bilateral exchange directly between a market maker and a market maker. It is assumed that market maker operates two systems to support his trading business: one to manage his communication with market takers (the quotation system) and one to record transactions (the trading system). The features of these two logical systems could reside in a single physical implementation.</paragraph>
-				<paragraph>The following diagram shows the sequence of message exchanges (including an additional flow for a quote update) under normal operation.</paragraph>
-				<diagram imageSource="images/messaging/BilateralRequestForQuote.gif"/>
-				<paragraph>The role of each of the messages is as follows:</paragraph>
-				<bullets>
-					<bullet>
-						<paragraph>The market taker sends the quotation system a RequestQuote message describing the properties of the transaction in which he is interested in. The quotation system forwards the message on to the market maker for attention. The RequestQuote message uses the QuotableProduct definition to allow the product to be loosely defined.</paragraph>
-					</bullet>
-				</bullets>
-				<diagram imageSource="images/messaging/requestQuote.png"/>
-				<paragraph>Note that the message allows more than one product be to included to allow a number of quotes to be request simultaneously.</paragraph>
-				<bullets>
-					<bullet>
-						<paragraph>The market determines either a one-way or two-way price for the product and the left of time for which that quote will be honored and returns it to the market taker via the quotation system. The market marker can quote for a subset of the requested products (or none of them by not responding at all). (Please note that the FpML Business Process working group is considering whether to change the name of the response message to something more generic, such as "quotePrice"; this may be implemented in a future working draft of 5.0).</paragraph>
-					</bullet>
-				</bullets>
-				<diagram imageSource="images/messaging/requestQuoteResponse.png"/>
-				<bullets>
-					<bullet>
-						<paragraph>The market taker accepts the quote and informs the quotation system of which quote (if the price was two-way) was taken by returning a fully formed trade (possibly containing the market takers settlement information). The quotation system forwards the acceptance to the trading system.</paragraph>
-					</bullet>
-				</bullets>
-				<diagram imageSource="images/messaging/acceptQuote.png"/>
-				<bullets>
-					<bullet>
-						<paragraph>The quotation system should ensure that details of the trade within the QuoteAcceptance match the quotation provided earlier and that the quote is still valid.</paragraph>
-					</bullet>
-					<bullet>
-						<paragraph>When the trading system confirms its acceptance of the transaction by returning it in a QuoteAcceptanceConfirmed message (possibly after adding its own settlement information) the quotation system can issue TradeAffirmations to inform each party that the trade is complete.</paragraph>
-					</bullet>
-				</bullets>
-				<diagram imageSource="images/messaging/tradeExecutionNotification.png"/>
-				<bullets>
-					<bullet>
-						<paragraph>Finally both parties confirm their acceptance of the TradeAffirmation to the quotation system to allow it to record the successful end of the transaction. (The TradeAffirmation and TradeAffirmed messages are described later)</paragraph>
-					</bullet>
-				</bullets>
-				<paragraph>The role of the quotation system in the above processing is to ensure that both market makers and market takers are treated fairly during the quotation process, by maintaining an audit record of message from both parties in order of arrival.</paragraph>
-				<paragraph>In practice the negotiation of a rate or price for a transaction may require more message exchanges than shown in the last example and there are a number of different outcomes that can occur, namely:</paragraph>
-				<bullets>
-					<bullet>
-						<paragraph>The market taker may choose not to act on the quote, leaving it instead to expire at the time designated by the market maker.</paragraph>
-					</bullet>
-				</bullets>
-				<diagram imageSource="images/messaging/BilateralQuoteNotUsed.gif"/>
-				<bullets>
-					<bullet>
-						<paragraph>There are no messages to inform parties of the expiration of a quote, rather it is discovered by exception when a stale quote is acted upon (shown later).</paragraph>
-					</bullet>
-					<bullet>
-						<paragraph>The market maker may choose to refine a previously made quote to reflect a change in market conditions. A marker taker may be tempted to trade on the new quote (as shown in the following diagram) or may leave it to expire or be cancelled.</paragraph>
-					</bullet>
-				</bullets>
-				<diagram imageSource="images/messaging/BilateralUpdateQuote.gif"/>
-				<diagram imageSource="images/messaging/quoteUpdated.png"/>
-				<bullets>
-					<bullet>
-						<paragraph>The market taker may re-request a quote for the same product for which he requested an earlier quotation. If the earlier quotation is still active then the request could be ignored or an update sent to original request. If the quote has expired then the normal quotation process is repeated.</paragraph>
-					</bullet>
-				</bullets>
-				<diagram imageSource="images/messaging/BilateralRepeatQuote.gif"/>
-				<bullets>
-					<bullet>
-						<paragraph>A market taker may attempt to take up a quotation after it has become expired. This could be accidental or caused through synchronization issues between the systems (e.g. differences between system clocks, message delays or processing order).</paragraph>
-					</bullet>
-				</bullets>
-				<diagram imageSource="images/messaging/BilateralRejectHit.gif"/>
-				<diagram imageSource="images/messaging/quoteAlreadyExpired.png"/>
+				<paragraph>In FpML version 5.x, this is supported by providing a different "view" of products that makes many of the fields optional. This allows an implementer to fill in only those elements that are required for the specific process.</paragraph>
+				<section name="Bilateral Request for Quote">
+					<paragraph>This section describes the follow of messages required in a bilateral exchange directly between a market maker and a market maker. It is assumed that market maker operates two systems to support his trading business: one to manage his communication with market takers (the quotation system) and one to record transactions (the trading system). The features of these two logical systems could reside in a single physical implementation.</paragraph>
+					<paragraph>The following diagram shows the sequence of message exchanges (including an additional flow for a quote update) under normal operation.</paragraph>
+					<diagram imageSource="images/messaging/BilateralRequestForQuote.jpg"/>
+					<paragraph>The role of each of the messages is as follows:</paragraph>
+					<bullets>
+						<bullet>
+							<paragraph>The market taker sends the quotation system a RequestQuote message describing the properties of the transaction in which he is interested in. The quotation system forwards the message on to the market maker for attention. The RequestQuote message uses the QuotableProduct definition to allow the product to be loosely defined.</paragraph>
+						</bullet>
+					</bullets>
+					<diagram imageSource="images/messaging/requestQuote.png"/>
+					<paragraph>Note that the message allows more than one product be to included to allow a number of quotes to be request simultaneously.</paragraph>
+					<bullets>
+						<bullet>
+							<paragraph>The market determines either a one-way or two-way price for the product and the left of time for which that quote will be honored and returns it to the market taker via the quotation system. The market marker can quote for a subset of the requested products (or none of them by not responding at all). (Please note that the FpML Business Process working group is considering whether to change the name of the response message to something more generic, such as "quotePrice"; this may be implemented in a future working draft of 5.0).</paragraph>
+						</bullet>
+					</bullets>
+					<diagram imageSource="images/messaging/quote.png"/>
+					<bullets>
+						<bullet>
+							<paragraph>The market taker accepts the quote and informs the quotation system of which quote (if the price was two-way) was taken by returning a fully formed trade (possibly containing the market takers settlement information). The quotation system forwards the acceptance to the trading system.</paragraph>
+						</bullet>
+					</bullets>
+					<diagram imageSource="images/messaging/acceptQuote.png"/>
+					<bullets>
+						<bullet>
+							<paragraph>The quotation system should ensure that details of the trade within the AcceptQuote match the quotation provided earlier and that the quote is still valid.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>When the trading system confirms its acceptance of the transaction by returning it in a TradeExecution message, informing each party that the trade is complete.</paragraph>
+						</bullet>
+					</bullets>
+					<diagram imageSource="images/messaging/tradeExecution.png"/>
+					<paragraph>The role of the quotation system in the above processing is to ensure that both market makers and market takers are treated fairly during the quotation process, by maintaining an audit record of message from both parties in order of arrival.</paragraph>
+					<paragraph>In practice the negotiation of a rate or price for a transaction may require more message exchanges than shown in the last example and there are a number of different outcomes that can occur, namely:</paragraph>
+					<bullets>
+						<bullet>
+							<paragraph>The market taker may choose not to act on the quote, leaving it instead to expire at the time designated by the market maker.</paragraph>
+						</bullet>
+					</bullets>
+					<diagram imageSource="images/messaging/BilateralQuoteNotUsed.jpg"/>
+					<bullets>
+						<bullet>
+							<paragraph>There are no messages to inform parties of the expiration of a quote, rather it is discovered by exception when a stale quote is acted upon (shown later).</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>The market maker may choose to refine a previously made quote to reflect a change in market conditions. A marker taker may be tempted to trade on the new quote (as shown in the following diagram) or may leave it to expire or be cancelled.</paragraph>
+						</bullet>
+					</bullets>
+					<diagram imageSource="images/messaging/BilateralUpdateQuote.jpg"/>
+					<diagram imageSource="images/messaging/quoteUpdated.png"/>
+					<bullets>
+						<bullet>
+							<paragraph>The market taker may re-request a quote for the same product for which he requested an earlier quotation. If the earlier quotation is still active then the request could be ignored or an update sent to original request. If the quote has expired then the normal quotation process is repeated.</paragraph>
+						</bullet>
+					</bullets>
+					<diagram imageSource="images/messaging/BilateralRepeatQuote.jpg"/>
+					<bullets>
+						<bullet>
+							<paragraph>A market taker may attempt to take up a quotation after it has become expired. This could be accidental or caused through synchronization issues between the systems (e.g. differences between system clocks, message delays or processing order).</paragraph>
+						</bullet>
+					</bullets>
+					<diagram imageSource="images/messaging/BilateralRejectHit.jpg"/>
+					<diagram imageSource="images/messaging/quoteAlreadyExpired.png"/>
+				</section>
 			</section>
 		</section>
 	</section>
+	<section name="Trade Execution" view="pretrade">
+		<paragraph>This section contains the set of messages to report a new block trade and to modify or cancel the report.</paragraph>
+		<section name="tradeExecution">
+			<paragraph>This message is used to report the execution of a block-level trade. Its content model is similar to the previous TradeCreated message, which was deprecated in FpML 4.2. It is also similar to an NOE (Notice of Execution) in FIX.</paragraph>
+			<paragraph>It contains a trade and 2 or more parties.</paragraph>
+			<diagram imageSource="images/messaging/tradeExecution.png"/>
+		</section>
+		<section name="tradeExecutionModified">
+			<paragraph>This message is used to report a modification to a previously-reported trade execution.</paragraph>
+			<paragraph>Content model includes:</paragraph>
+			<bullets>
+				<bullet>optionally, the original version of the trade, or just an identifier</bullet>
+				<bullet>the revised version of the trade</bullet>
+				<bullet>2+ parties</bullet>
+			</bullets>
+			<diagram imageSource="images/messaging/tradeExecutionModified.png"/>
+		</section>
+		<section name="tradeExecutionCancelled">
+			<paragraph>This message is used to cancel a previously reported trade execution, e.g. if the trade was raised in error.</paragraph>
+			<paragraph>Content model includes either a trade identification section or a complete trade, plus one or more parties.</paragraph>
+			<diagram imageSource="images/messaging/tradeExecutionCancelled.png"/>
+		</section>
+		<section name="Workflows">
+			<section name="Trade Execution within the Trade Lifecycle">
+				<paragraph>The tradeExecution message could be the first message in a flow, or could happen as the result of a previous RFQ process.</paragraph>
+				<paragraph>In the case of an RFQ, the 'QuoteAcceptanceConfirmed' message of FpML 4.x has been deprecated in 4.4, and removed in version 5.0, and the tradeExecution message must be used in its place.</paragraph>
+				<paragraph>The tradeExecution message would typically be followed by an allocation process, initiated by the requestAllocation message.</paragraph>
+				<paragraph>The following diagram illustrates the overall flow of an RFQ, Trade Execution, and Allocation process:</paragraph>
+				<diagram imageSource="images/messaging/RFQTradeExecAllocation.jpg"/>
+			</section>
+			<section name="Correction and cancellation flow">
+				<paragraph>In the case of an error in the original tradeExecution message, the tradeExecutionModified message is provided to correct the details.</paragraph>
+				<paragraph>The following diagram illustrates the scenario where a trading platform reports an execution, then corrects it twice (presumably due to an interaction out of scope of this diagram, such as GUI interactions), then finally decides that the trade was raised in error and cancels it.</paragraph>
+				<diagram imageSource="images/messaging/TradeExecCorrectionCancellation.jpg"/>
+			</section>
+		</section>
 	</section>
 	<section name="The Confirmation Business Processes" view="confirmation">
 		<section name="B2B Trade Affirmation">
@@ -1000,44 +1034,44 @@ minOccurs="0" maxOccurs="unbounded"/>
 				</section>
 			</section>
 		</section>
-			<section name="The Novation Process" view="reporting confirmation">
+		<section name="The Novation Process" view="reporting confirmation">
+			<paragraph>
+				<b>Scenario:</b>
+			</paragraph>
+			<paragraph>
+				<b>Institutions ABC (the ‘transferor’) and DEF (the ‘remaining party’) have previously negotiated and confirmed a transaction of some kind. ABC now decides that it would like to novate all or part of the transaction to a third party XYZ (the ‘transferee’).</b>
+			</paragraph>
+			<paragraph>The following diagrams assume direct and reliable communication between all of the parties (possibly through some central hub).</paragraph>
+			<section name="Phase 1: Consent and Negotiation">
+				<paragraph>Before a novation can take place all the parties must give consent to the transfer of rights and liabilities. As the transferor is the initiator of the novation they should be the party that sends the initial messages.</paragraph>
+				<paragraph>The key problem is one of ensuring that all parties are aware of the acceptance or non-acceptance of their counterparts. The transferor could contact each in turn to request their consent but a more elegant solution to use multiple ‘sendTo’ and ‘copyTo’ facilities of the message header to pass requests and responses between all parties simultaneously.</paragraph>
+				<paragraph>A ‘NovationConsentRequest’ message passes details of the previously negotiated transaction that the transferor wishes to novate as well as describing the identity and roles of each party. As the same message is sent to both the transferee and remaining party it must contain the complete description of the underlying transaction (rather than just a reference) as the transferee will have no record of it.</paragraph>
 				<paragraph>
-					<b>Scenario:</b>
+					<diagram imageSource="images/messaging/SuccessfulNovationConsent.jpg" title="Successful Novation Consent"/>
 				</paragraph>
 				<paragraph>
-					<b>Institutions ABC (the ‘transferor’) and DEF (the ‘remaining party’) have previously negotiated and confirmed a transaction of some kind. ABC now decides that it would like to novate all or part of the transaction to a third party XYZ (the ‘transferee’).</b>
+					<b>Figure 1 (above) Successful Novation Consent</b>
 				</paragraph>
-				<paragraph>The following diagrams assume direct and reliable communication between all of the parties (possibly through some central hub).</paragraph>
-				<section name="Phase 1: Consent and Negotiation">
-					<paragraph>Before a novation can take place all the parties must give consent to the transfer of rights and liabilities. As the transferor is the initiator of the novation they should be the party that sends the initial messages.</paragraph>
-					<paragraph>The key problem is one of ensuring that all parties are aware of the acceptance or non-acceptance of their counterparts. The transferor could contact each in turn to request their consent but a more elegant solution to use multiple ‘sendTo’ and ‘copyTo’ facilities of the message header to pass requests and responses between all parties simultaneously.</paragraph>
-					<paragraph>A ‘NovationConsentRequest’ message passes details of the previously negotiated transaction that the transferor wishes to novate as well as describing the identity and roles of each party. As the same message is sent to both the transferee and remaining party it must contain the complete description of the underlying transaction (rather than just a reference) as the transferee will have no record of it.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/SuccessfulNovationConsent.jpg" title="Successful Novation Consent"/>
-					</paragraph>
-					<paragraph>
-						<b>Figure 1 (above) Successful Novation Consent</b>
-					</paragraph>
-					<paragraph>The XML model of the ‘NovationConsentRequest’ would look as follows.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/novationConsentRequest.png" title="NovationConsentRequest"/>
-					</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/novation.png" title="Novation"/>
-					</paragraph>
-					<paragraph>The required ‘transferor’, ‘transferee’, and ‘remainingParty’ elements, with the optional ‘otherRemainingParty’ element, indicate the roles in the transaction by providing references to the ‘party’ elements.</paragraph>
-					<paragraph>The optional ‘otherRemainingParty’ element is not applicable in a three-way novation and should be omitted. In a four-way novation the party referenced is Transferee 2. Transferee 2 means a party which accepts by way of novation the rights, liabilities, duties and obligations of Transferor 2. ISDA 2004 Novation Term: Transferee 2 (four-way novation).</paragraph>
-					<paragraph>The ‘oldTransaction’ indicates the original trade between the transferor and the remaining party. This can alternately be represented by the ‘oldTransactionReference’. The ‘newTransaction’ indicates the new trade between the transferor and the remaining party (for a 3-way novation) or other remaining party (for a 4-way novation). This can alternately be represented by 'newTransactionReference'.</paragraph>
-					<paragraph>The ‘novationDate' is the date on which the rights, obligations etc. transfer between the parties. The 'novationTradeDate' is the date on which the parties agree that they will novate. If a 'novationTradeDate' is not specified, the 'novationTradeDate' will be deemed to be the 'novationDate'. The ‘novatedAmount’ (or ‘novatedNumberOfOptions’) by validation rule must be of the same currency and equal to or less than the appropriate notional amount in the product element within the ‘oldTransaction’ between the transferor and the remaining party.</paragraph>
-					<paragraph>The 'fullFirstCalculationPeriod’ is of type boolean. If its value is 'true', ‘fullFirstCalculationPeriod’ has the implicit value of “applicable” as detailed in the ISDA novation agreement. On the other hand, if its value is 'false', it has the implicit value of "inapplicable".</paragraph>
-					<paragraph>The 'firstPeriodStartDate' with respect to the Transferee and Remaining Party is included in the Novations message to be able to make sense of the “new transaction” without requiring reference back to the “old transaction”. The 'href' attribute references the relevant party that is making the payments </paragraph>
-					<paragraph>The 'nonReliance' element corresponds to the non-Reliance section in the 2004 ISDA Novation Definitions, section 2.1 (c) (i). The element appears in the instance document when non-Reliance is applicable</paragraph>
-					<paragraph>The 'creditDerivativesNotices' element should be specified if one or more of either a Credit Event Notice, Notice of Publicly Available Information, Notice of Physical Settlement or Notice of Intended Physical Settlement, as applicable, has been delivered by or to the Transferor or the Remaining Party. The type of notice or notices that have been delivered should be indicated by setting the relevant boolean element value(s) to true.</paragraph>
-					<paragraph>The absence of the 'creditDerivativesNotices' element means that no Credit Event Notice, Notice of Publicly Available Information, Notice of Physical Settlement or Notice of Intended Physical Settlement, as applicable, has been delivered by or to the Transferor or the Remaining Party.</paragraph>
-					<paragraph>If the receiving party agrees with the novation then they should respond with a ‘NovationConsentGranted’ message. The Transferor or the Transferee may include the details of a payment representing the market value of the transaction.</paragraph>
-					<paragraph>Since the Novation transaction itself is governed by one or more ISDA contractual definitions and supplements these are specified within the Novation structure with the following two elements: 'contractualDefinitions' and 'contractualSupplements'.</paragraph>
-					<paragraph>For example, for an IRS novation this will typically reference the 2004 ISDA Novation Definitions and the 2000 ISDA Definitions. For Credit Derivatives it references the 2004 ISDA Novation Definitions, the 2003 ISDA Credit Derivatives Definitions and the May Supplement. So for interest rate products, the following values might be specified:</paragraph>
-					<programlisting><![CDATA[
+				<paragraph>The XML model of the ‘NovationConsentRequest’ would look as follows.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/novationConsentRequest.png" title="NovationConsentRequest"/>
+				</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/novation.png" title="Novation"/>
+				</paragraph>
+				<paragraph>The required ‘transferor’, ‘transferee’, and ‘remainingParty’ elements, with the optional ‘otherRemainingParty’ element, indicate the roles in the transaction by providing references to the ‘party’ elements.</paragraph>
+				<paragraph>The optional ‘otherRemainingParty’ element is not applicable in a three-way novation and should be omitted. In a four-way novation the party referenced is Transferee 2. Transferee 2 means a party which accepts by way of novation the rights, liabilities, duties and obligations of Transferor 2. ISDA 2004 Novation Term: Transferee 2 (four-way novation).</paragraph>
+				<paragraph>The ‘oldTransaction’ indicates the original trade between the transferor and the remaining party. This can alternately be represented by the ‘oldTransactionReference’. The ‘newTransaction’ indicates the new trade between the transferor and the remaining party (for a 3-way novation) or other remaining party (for a 4-way novation). This can alternately be represented by 'newTransactionReference'.</paragraph>
+				<paragraph>The ‘novationDate' is the date on which the rights, obligations etc. transfer between the parties. The 'novationTradeDate' is the date on which the parties agree that they will novate. If a 'novationTradeDate' is not specified, the 'novationTradeDate' will be deemed to be the 'novationDate'. The ‘novatedAmount’ (or ‘novatedNumberOfOptions’) by validation rule must be of the same currency and equal to or less than the appropriate notional amount in the product element within the ‘oldTransaction’ between the transferor and the remaining party.</paragraph>
+				<paragraph>The 'fullFirstCalculationPeriod’ is of type boolean. If its value is 'true', ‘fullFirstCalculationPeriod’ has the implicit value of “applicable” as detailed in the ISDA novation agreement. On the other hand, if its value is 'false', it has the implicit value of "inapplicable".</paragraph>
+				<paragraph>The 'firstPeriodStartDate' with respect to the Transferee and Remaining Party is included in the Novations message to be able to make sense of the “new transaction” without requiring reference back to the “old transaction”. The 'href' attribute references the relevant party that is making the payments </paragraph>
+				<paragraph>The 'nonReliance' element corresponds to the non-Reliance section in the 2004 ISDA Novation Definitions, section 2.1 (c) (i). The element appears in the instance document when non-Reliance is applicable</paragraph>
+				<paragraph>The 'creditDerivativesNotices' element should be specified if one or more of either a Credit Event Notice, Notice of Publicly Available Information, Notice of Physical Settlement or Notice of Intended Physical Settlement, as applicable, has been delivered by or to the Transferor or the Remaining Party. The type of notice or notices that have been delivered should be indicated by setting the relevant boolean element value(s) to true.</paragraph>
+				<paragraph>The absence of the 'creditDerivativesNotices' element means that no Credit Event Notice, Notice of Publicly Available Information, Notice of Physical Settlement or Notice of Intended Physical Settlement, as applicable, has been delivered by or to the Transferor or the Remaining Party.</paragraph>
+				<paragraph>If the receiving party agrees with the novation then they should respond with a ‘NovationConsentGranted’ message. The Transferor or the Transferee may include the details of a payment representing the market value of the transaction.</paragraph>
+				<paragraph>Since the Novation transaction itself is governed by one or more ISDA contractual definitions and supplements these are specified within the Novation structure with the following two elements: 'contractualDefinitions' and 'contractualSupplements'.</paragraph>
+				<paragraph>For example, for an IRS novation this will typically reference the 2004 ISDA Novation Definitions and the 2000 ISDA Definitions. For Credit Derivatives it references the 2004 ISDA Novation Definitions, the 2003 ISDA Credit Derivatives Definitions and the May Supplement. So for interest rate products, the following values might be specified:</paragraph>
+				<programlisting><![CDATA[
 <novation>
 		...
 		<contractualDefinitions>ISDA2004Novation</contractualDefinitions>
@@ -1045,8 +1079,8 @@ minOccurs="0" maxOccurs="unbounded"/>
 		 ...
 </novation>
                                         ]]></programlisting>
-					<paragraph>And for credit derivatives, the following values might be specified:</paragraph>
-					<programlisting><![CDATA[
+				<paragraph>And for credit derivatives, the following values might be specified:</paragraph>
+				<programlisting><![CDATA[
 <novation>
 		...
 		<contractualDefinitions>ISDA2004Novation</contractualDefinitions>
@@ -1055,93 +1089,93 @@ minOccurs="0" maxOccurs="unbounded"/>
 		...
 </novation>
                                         ]]></programlisting>
-					<paragraph>
-						<diagram imageSource="images/messaging/novationConsentGranted.png" title="NovationConsentGranted"/>
-					</paragraph>
-					<paragraph>If the transferee or remaining party choose not to perform the requested novation then they can respond with a ‘NovationConsentRefused’ message.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/novationConsentRefused.png" title="NovationConsentRefused"/>
-					</paragraph>
-					<paragraph>The use of this message results in three possible message flows in the case of refusal (e.g. transferee refuses, remaining party refuses or both refuse). In all cases all of the parties are aware of the outcome and can continue processing appropriately.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/UnsuccessfulNovationConsentRemainingParty.jpg" title="Unsuccessful Novation Consent (Remaining Party Refuses)" width="600"/>
-					</paragraph>
-					<paragraph>
-						<b>Figure 2 (above) Unsuccessful Novation Consent (Remaining Party Refuses)</b>
-					</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/UnsuccessfulNovationConsentTransferee.jpg" title="Unsuccessful Novation Consent (Transferee Refuses)" width="600"/>
-					</paragraph>
-					<paragraph>
-						<b>Figure 3 (above) Unsuccessful Novation Consent (Transferee Refuses)</b>
-					</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/UnsuccessfulNovationConsentBothParties.jpg" title="Unsuccessful Novation Consent (Both Parties Refuse)" width="600"/>
-					</paragraph>
-					<paragraph>
-						<b>Figure 4 (above) Unsuccessful Novation Consent (Both Parties Refuse)</b>
-					</paragraph>
-					<paragraph>At end of the process each party should be aware of consent status of the others. Once the transferor has received two; NovationConsentGranted’ messages and has assessed the payment terms specified by the transferee they may either begin the actual novation or request an alternative novation consent with another transferee.</paragraph>
-					<paragraph>All of the messages exchanged during the negotiation may have passed through an intermediary (such as a confirmation provider) who may monitor message flow, but who plays no part in the initial discovery stage.</paragraph>
-				</section>
-				<section name="Transfer of Rights and Obligations" view="confirmation">
-					<paragraph>Once all parties have consented to novate a transaction a message from any of the parties may start the transfer process.</paragraph>
-					<paragraph>The novation process closely resembles that for trade matching and confirmation however there are two underlying transactions that must both be matched for the novation as a whole to be confirmed.</paragraph>
-					<bullets>
-						<bullet>The transferor and remaining party must agree on the details of the old transaction </bullet>
-						<bullet>The transferee and remaining party must agree on the details of the new transaction</bullet>
-						<bullet>Transferor and transferee need to agree on the payment</bullet>
-					</bullets>
-					<paragraph>A novation is considered confirmed when all three parties have submitted a valid ‘RequestNovationConfirmation’ message containing matching transaction descriptions. Any of the parties may initiate the matching process by sending their message first.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/requestNovationConfirmation.png" title="RequestNovationConfirmation"/>
-					</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/novation.png" title="Novation"/>
-					</paragraph>
-					<paragraph>The data content of this message varies according to the sender, specifically:</paragraph>
-					<bullets>
-						<bullet>The transferor will provide only the old transaction details (or old transaction identifier) and possible payment details if to the transferee</bullet>
-						<bullet>The transferee will provide only the new transaction details and possible payment details if to the transferor</bullet>
-						<bullet>The remaining party will provide both the old and new transaction details.</bullet>
-					</bullets>
-					<paragraph>The XML grammar for this message does not enforce this content model, rather it is intended to be asserted by a validation rule.</paragraph>
-					<paragraph>The sequence of processing and messages generated by a confirmation system in response to a request for confirmation will vary according to the order of their arrival from the parties. The diagram ‘Novation model 1’ shows an example of the flows assuming that remaining party sends first followed by the transferor and finally the transferee.</paragraph>
-					<paragraph>Similar to the trade confirmation process, first request generates ‘NovationAlleged’ messages to inform the other parties that a novation process has been started. Once a party has sent in its confirmation request it receives status notifications until either confirmation is achieved or the process is aborted.</paragraph>
-					<paragraph>The main difference being that for trade confirmation the alleged messages are only sent after a timeout period.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/NovationModel1.jpg" title="Novation model 1"/>
-					</paragraph>
-					<paragraph>
-						<b>Novation model 1(above)</b>
-					</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/NovationModel2.jpg" title="Novation model 2"/>
-					</paragraph>
-					<paragraph>
-						<b>Novation model 2 (above): Order as per original Trade Confirmation</b>
-					</paragraph>
-					<paragraph>The following diagrams show the model for each status message:</paragraph>
-					<paragraph>NovationAlleged Message:</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/novationAlleged.png" title="NovationAlleged"/>
-					</paragraph>
-					<paragraph>NovationMatched Message:</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/novationMatched.png" title="NovationMatched"/>
-					</paragraph>
-					<paragraph>NovationConfirmed Message</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/novationConfirmed.png" title="NovationConfirmed"/>
-					</paragraph>
-					<paragraph>The following items are not specifically addressed in the examples above: </paragraph>
-					<bullets>
-						<bullet>The matching of the payment details</bullet>
-						<bullet>The error conditions</bullet>
-					</bullets>
-				</section>
+				<paragraph>
+					<diagram imageSource="images/messaging/novationConsentGranted.png" title="NovationConsentGranted"/>
+				</paragraph>
+				<paragraph>If the transferee or remaining party choose not to perform the requested novation then they can respond with a ‘NovationConsentRefused’ message.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/novationConsentRefused.png" title="NovationConsentRefused"/>
+				</paragraph>
+				<paragraph>The use of this message results in three possible message flows in the case of refusal (e.g. transferee refuses, remaining party refuses or both refuse). In all cases all of the parties are aware of the outcome and can continue processing appropriately.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/UnsuccessfulNovationConsentRemainingParty.jpg" title="Unsuccessful Novation Consent (Remaining Party Refuses)" width="600"/>
+				</paragraph>
+				<paragraph>
+					<b>Figure 2 (above) Unsuccessful Novation Consent (Remaining Party Refuses)</b>
+				</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/UnsuccessfulNovationConsentTransferee.jpg" title="Unsuccessful Novation Consent (Transferee Refuses)" width="600"/>
+				</paragraph>
+				<paragraph>
+					<b>Figure 3 (above) Unsuccessful Novation Consent (Transferee Refuses)</b>
+				</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/UnsuccessfulNovationConsentBothParties.jpg" title="Unsuccessful Novation Consent (Both Parties Refuse)" width="600"/>
+				</paragraph>
+				<paragraph>
+					<b>Figure 4 (above) Unsuccessful Novation Consent (Both Parties Refuse)</b>
+				</paragraph>
+				<paragraph>At end of the process each party should be aware of consent status of the others. Once the transferor has received two; NovationConsentGranted’ messages and has assessed the payment terms specified by the transferee they may either begin the actual novation or request an alternative novation consent with another transferee.</paragraph>
+				<paragraph>All of the messages exchanged during the negotiation may have passed through an intermediary (such as a confirmation provider) who may monitor message flow, but who plays no part in the initial discovery stage.</paragraph>
 			</section>
-			<section name="Terminations" view="reporting confirmation">
+			<section name="Transfer of Rights and Obligations" view="confirmation">
+				<paragraph>Once all parties have consented to novate a transaction a message from any of the parties may start the transfer process.</paragraph>
+				<paragraph>The novation process closely resembles that for trade matching and confirmation however there are two underlying transactions that must both be matched for the novation as a whole to be confirmed.</paragraph>
+				<bullets>
+					<bullet>The transferor and remaining party must agree on the details of the old transaction </bullet>
+					<bullet>The transferee and remaining party must agree on the details of the new transaction</bullet>
+					<bullet>Transferor and transferee need to agree on the payment</bullet>
+				</bullets>
+				<paragraph>A novation is considered confirmed when all three parties have submitted a valid ‘RequestNovationConfirmation’ message containing matching transaction descriptions. Any of the parties may initiate the matching process by sending their message first.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/requestNovationConfirmation.png" title="RequestNovationConfirmation"/>
+				</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/novation.png" title="Novation"/>
+				</paragraph>
+				<paragraph>The data content of this message varies according to the sender, specifically:</paragraph>
+				<bullets>
+					<bullet>The transferor will provide only the old transaction details (or old transaction identifier) and possible payment details if to the transferee</bullet>
+					<bullet>The transferee will provide only the new transaction details and possible payment details if to the transferor</bullet>
+					<bullet>The remaining party will provide both the old and new transaction details.</bullet>
+				</bullets>
+				<paragraph>The XML grammar for this message does not enforce this content model, rather it is intended to be asserted by a validation rule.</paragraph>
+				<paragraph>The sequence of processing and messages generated by a confirmation system in response to a request for confirmation will vary according to the order of their arrival from the parties. The diagram ‘Novation model 1’ shows an example of the flows assuming that remaining party sends first followed by the transferor and finally the transferee.</paragraph>
+				<paragraph>Similar to the trade confirmation process, first request generates ‘NovationAlleged’ messages to inform the other parties that a novation process has been started. Once a party has sent in its confirmation request it receives status notifications until either confirmation is achieved or the process is aborted.</paragraph>
+				<paragraph>The main difference being that for trade confirmation the alleged messages are only sent after a timeout period.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/NovationModel1.jpg" title="Novation model 1"/>
+				</paragraph>
+				<paragraph>
+					<b>Novation model 1(above)</b>
+				</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/NovationModel2.jpg" title="Novation model 2"/>
+				</paragraph>
+				<paragraph>
+					<b>Novation model 2 (above): Order as per original Trade Confirmation</b>
+				</paragraph>
+				<paragraph>The following diagrams show the model for each status message:</paragraph>
+				<paragraph>NovationAlleged Message:</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/novationAlleged.png" title="NovationAlleged"/>
+				</paragraph>
+				<paragraph>NovationMatched Message:</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/novationMatched.png" title="NovationMatched"/>
+				</paragraph>
+				<paragraph>NovationConfirmed Message</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/novationConfirmed.png" title="NovationConfirmed"/>
+				</paragraph>
+				<paragraph>The following items are not specifically addressed in the examples above: </paragraph>
+				<bullets>
+					<bullet>The matching of the payment details</bullet>
+					<bullet>The error conditions</bullet>
+				</bullets>
+			</section>
+		</section>
+		<section name="Terminations" view="reporting confirmation">
 			<paragraph>The Termination representation in FpML is used for decreasing the notional value of a trade or fully terminating the trade.</paragraph>
 			<paragraph>
 				<diagram imageSource="images/messaging/termination.png" title="Termination"/>
@@ -1290,8 +1324,8 @@ minOccurs="0" maxOccurs="unbounded"/>
 						<paragraph>
 							<b>Cashflow granularity:</b>
 						</paragraph>
-						<paragraph>The high-level guideline developed by the ISDA Operations Working Group recommends that “Each cashflow leg forming part of a trade should be matched independently.” The FpML Business Process Working Group expressed the concern that this might cause issues in the case of less vanilla OTC derivatives, as it would imply that the various parties have a similar modeling approach for the trade. As a result, the FpML standard recommends the <b>matching, within each trade, of the cashflow that the counterparty intends to settle, with the gross cashflow component(s) being provided as an underlying calculation detail</b>. Considering the industry practice of reducing settlement risk by netting cashflows whenever practically possible, this means that in most of the cases netted cashflows per payment date and currency should be reconciled (netted float vs. fix in the case of interest rate swaps, netted price, interest and dividend
-							components in the case the reset or unwind of a total return swap, etc.). In the fewer cases where two counterparties would, for example, intend to settle separately their fixed and float legs, they would expose these two cashflows independently.</paragraph>
+						<paragraph>The high-level guideline developed by the ISDA Operations Working Group recommends that “Each cashflow leg forming part of a trade should be matched independently.” The FpML Business Process Working Group expressed the concern that this might cause issues in the case of less vanilla OTC derivatives, as it would imply that the various parties have a similar modeling approach for the trade. As a result, the FpML standard recommends the <b>matching, within each trade, of the cashflow that the counterparty intends to settle, with the gross cashflow component(s) being provided as an underlying calculation detail</b>. Considering the industry practice of reducing settlement risk by netting cashflows whenever practically possible, this means that in most of the cases netted cashflows per payment date and currency should be reconciled (netted float vs. fix in the case of interest rate swaps, netted price, interest and dividend components in the case the reset
+							or unwind of a total return swap, etc.). In the fewer cases where two counterparties would, for example, intend to settle separately their fixed and float legs, they would expose these two cashflows independently.</paragraph>
 					</bullet>
 					<paragraph/>
 					<bullet>
@@ -1570,25 +1604,25 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<bullets>
 						<bullet>A portfolio identification section, identifying the portfolio name, the defining and matching parties, the as-of date, and the new portfolio definition flag as described above.</bullet>
 						<bullet>An indicator called ‘submissionsComplete’ that specifies whether this message completes the updating of the portfolio for the as-of date.</bullet>
-						<bullet>A set of instructions for specifying the positions contained in the portfolio.  There is a choice between completely restating the portfolio’s positions (by specifying “replaceAllPositions” and listing the up-to-date positions), and incrementally updating the portfolio by updating or removing positions.</bullet>
+						<bullet>A set of instructions for specifying the positions contained in the portfolio. There is a choice between completely restating the portfolio’s positions (by specifying “replaceAllPositions” and listing the up-to-date positions), and incrementally updating the portfolio by updating or removing positions.</bullet>
 						<bullet>The parties referenced by the above.</bullet>
 					</bullets>
-					<paragraph>To specify a position, whether it is a new or updated position, the ‘definePosition’ element is used.  It has the structure shown in the following diagram and it is based on the Position representation developed by the FpML Pricing and Risk Working Group. This guarantees a consistent position model, which is used for both: position reporting as well as portfolio reconciliation. This structure allows for positions in unique OTC derivative contracts, and through extensions could potentially allow for listed securities (identified by an instrument code value and qualifying URL) and cash as well. It can be appear multiple times within a request.</paragraph>
+					<paragraph>To specify a position, whether it is a new or updated position, the ‘definePosition’ element is used. It has the structure shown in the following diagram and it is based on the Position representation developed by the FpML Pricing and Risk Working Group. This guarantees a consistent position model, which is used for both: position reporting as well as portfolio reconciliation. This structure allows for positions in unique OTC derivative contracts, and through extensions could potentially allow for listed securities (identified by an instrument code value and qualifying URL) and cash as well. It can be appear multiple times within a request.</paragraph>
 					<paragraph>
 						<diagram imageSource="images/messaging/DefinePosition.png"/>
 					</paragraph>
 					<paragraph>This structure is an extension of the Pricing and Risk Position type and includes:</paragraph>
 					<bullets>
-						<bullet>Identification information (a position ID and version), which allows the position to be referenced across messages.  The positionId may be based on one of the trade IDs in an included trade, or it may be something different.  The version is a positive, increasing number.  Higher version numbers imply “newer” positions, i.e. ones that replace previously supplied information.  There is no requirement that the version number be small or that version numbers be sequential, so a timestamp-based integer could potentially be used as a version identifier.  The positionId and version are assumed to have been created by the sender of the message (i.e. the definingParty), rather than by any of the parties to the trade.</bullet>
+						<bullet>Identification information (a position ID and version), which allows the position to be referenced across messages. The positionId may be based on one of the trade IDs in an included trade, or it may be something different. The version is a positive, increasing number. Higher version numbers imply “newer” positions, i.e. ones that replace previously supplied information. There is no requirement that the version number be small or that version numbers be sequential, so a timestamp-based integer could potentially be used as a version identifier. The positionId and version are assumed to have been created by the sender of the message (i.e. the definingParty), rather than by any of the parties to the trade.</bullet>
 						<bullet>Complete trade details, or an element identifying the version of the position that included the full trade definition, or trade reference (mainly used for reporting purposes).</bullet>
-						<bullet>An optional reference to a base party, from whose point of view valuations are computed.  This allows the reconciliation service to determine the sign with which valuations should be compared.</bullet>
+						<bullet>An optional reference to a base party, from whose point of view valuations are computed. This allows the reconciliation service to determine the sign with which valuations should be compared.</bullet>
 						<bullet>A “force match” element, which is an optional reference to a position specified by the matchingParty that is known to correspond to this position.</bullet>
 					</bullets>
-					<paragraph>If a position is no longer needed (e.g. a change to a trade’s details means that it falls outside the scope of the reconciliation) it may be removed by sending a ‘removePosition’ element, which simply contains a “PositionReference” type.  This is a reference to a previously identified position.  Its structure is as follows:</paragraph>
+					<paragraph>If a position is no longer needed (e.g. a change to a trade’s details means that it falls outside the scope of the reconciliation) it may be removed by sending a ‘removePosition’ element, which simply contains a “PositionReference” type. This is a reference to a previously identified position. Its structure is as follows:</paragraph>
 					<paragraph>
 						<diagram imageSource="images/messaging/PositionReference.png"/>
 					</paragraph>
-					<paragraph>The PositionReference contains a position ID, which is version-independent, and an optional version.  If the version is specified, the reference is to a particular version of the position; if not, the reference is to any version (which typically means the latest version).</paragraph>
+					<paragraph>The PositionReference contains a position ID, which is version-independent, and an optional version. If the version is specified, the reference is to a particular version of the position; if not, the reference is to any version (which typically means the latest version).</paragraph>
 					<paragraph>In the case of a “removePosition” element, the “version” is not needed to specify the position, and if supplied should be treated as informational.</paragraph>
 					<paragraph>Positions that net to a zero closing amount within the scope of the reconciliation SHOULD be expressed using ‘definePosition’ and NOT removed. Example: If I opened with 50 shares in IBM stock that were sold during the period being reconciled then I should have a position with zero closing units to represent this. If I do no further trading in IBM stock then there does not need to be a position for IBM stock in future reconciliation portfolios until some is reacquired.</paragraph>
 					<paragraph>If a reconciliation provider cannot process a PositionsAsserted, for example because the message cannot be parsed, is schema-invalid, or contains illegal header information (defining or matching parties, as-of date, or portfolio name), it should return an FpML “MessageRejected” message, specifying the reason the message was rejected.</paragraph>
@@ -1599,7 +1633,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 						<diagram imageSource="images/messaging/positionsAcknowledged.png"/>
 					</paragraph>
 					<paragraph>For each ‘definePosition’ element in the request the response SHOULD contain either a ‘definedPosition’ or ‘unprocessedPosition’ element. Similarly a ‘removePosition’ element in the request SHOULD have either a corresponding ‘removedPosition’ or ‘unprocessedPosition’ element.</paragraph>
-					<paragraph>The ‘definedPosition’ element describes a position adjustment that succeeded.   It contains a PositionReference to the position that was created.  Similarly, a “removedPosition” element contains a PositionReference to the position that was removed.</paragraph>
+					<paragraph>The ‘definedPosition’ element describes a position adjustment that succeeded. It contains a PositionReference to the position that was created. Similarly, a “removedPosition” element contains a PositionReference to the position that was removed.</paragraph>
 					<paragraph>If an entire position change cannot be processed then in addition to the position identification information, the reason that the position change could not be processed should be provided.</paragraph>
 					<paragraph>
 						<diagram imageSource="images/messaging/UnprocessedPosition.png"/>
@@ -1732,9 +1766,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 				<paragraph>Once the instruction is executed correction and/or cancellation should not be possible and a compensating transaction would have to be issued. When we expand the message set in a future phase it would be possible to include reverse flows for status information (e.g. notification of actual instruction execution) and error conditions (e.g. rejection of corrections to executed instructions).</paragraph>
 				<paragraph>The pattern of message is simple notification with business errors generated for ‘negative acknowledgement’ conditions.</paragraph>
 				<section name="Termination">
-					<paragraph>The termination messages allow details of a full or partial termination to be distributed to downstream participants.
-						Please note that the notification messages split between full and partial terminations. This allows recipient to know the action at the message type level without having to inspect the content of the message.
-					</paragraph>
+					<paragraph>The termination messages allow details of a full or partial termination to be distributed to downstream participants. Please note that the notification messages split between full and partial terminations. This allows recipient to know the action at the message type level without having to inspect the content of the message. </paragraph>
 					<section name="ContractFullTermination">
 						<paragraph>A ‘ContractFullTermination’ message provides the recipient with the latest terms for a full termination of the indicated contract.</paragraph>
 						<diagram imageSource="images/messaging/contractFullTermination.png"/>
@@ -1776,30 +1808,30 @@ minOccurs="0" maxOccurs="unbounded"/>
 					</section>
 				</section>
 			</section>
-		<section name="Novations">
-			<section name="Introduction">
-				<paragraph>This section looks at how the entire trade novation process can be represented as an exchange of FpML based messages between parties.</paragraph>
-				<paragraph>A novation is a transaction in which a ‘transferor’ transfers to a ‘transferee’, with the consent of the ‘remaining party’, all of its rights and obligations under the contract in respect to the novated amount. The effect of the agreement is that for the ‘novated amount’ (i.e. all or part of the outstanding notional amount), the old transaction between the transferor and the remaining party is terminated, and a new transaction is executed between the remaining party and the transferee with economic terms identical to those of the old transaction.</paragraph>
-				<paragraph>A three-way novation is between a transferee, a transferor and a remaining party. The typical four-way novation is between a transferee, a transferor, a remaining party and a related second remaining party (where remaining party had the deal with the transferor, and the second remaining party is a related company to the remaining party who assumes the deal with the transferee).</paragraph>
-				<paragraph>The process model for novation has been split into two sections.</paragraph>
-				<bullets>
-					<bullet>During the discovery stage the parties negotiate the details of the novation (e.g. the amount to be novated and any payment required in return) and consent for the novation is obtained from each party.</bullet>
-					<bullet>Assuming consent has been obtained then in the second stage the negotiated details are acted upon and the actual transfer of rights and obligations is performed.</bullet>
-				</bullets>
-				<paragraph>As the negotiation today is largely conducted by telephone the first stage of the process is optional and processing can begin directly with the second stage.</paragraph>
+			<section name="Novations">
+				<section name="Introduction">
+					<paragraph>This section looks at how the entire trade novation process can be represented as an exchange of FpML based messages between parties.</paragraph>
+					<paragraph>A novation is a transaction in which a ‘transferor’ transfers to a ‘transferee’, with the consent of the ‘remaining party’, all of its rights and obligations under the contract in respect to the novated amount. The effect of the agreement is that for the ‘novated amount’ (i.e. all or part of the outstanding notional amount), the old transaction between the transferor and the remaining party is terminated, and a new transaction is executed between the remaining party and the transferee with economic terms identical to those of the old transaction.</paragraph>
+					<paragraph>A three-way novation is between a transferee, a transferor and a remaining party. The typical four-way novation is between a transferee, a transferor, a remaining party and a related second remaining party (where remaining party had the deal with the transferor, and the second remaining party is a related company to the remaining party who assumes the deal with the transferee).</paragraph>
+					<paragraph>The process model for novation has been split into two sections.</paragraph>
+					<bullets>
+						<bullet>During the discovery stage the parties negotiate the details of the novation (e.g. the amount to be novated and any payment required in return) and consent for the novation is obtained from each party.</bullet>
+						<bullet>Assuming consent has been obtained then in the second stage the negotiated details are acted upon and the actual transfer of rights and obligations is performed.</bullet>
+					</bullets>
+					<paragraph>As the negotiation today is largely conducted by telephone the first stage of the process is optional and processing can begin directly with the second stage.</paragraph>
+				</section>
 			</section>
-		</section>
 		</section>
 	</section>
-		<section name="B2B General Processes">
-			<section name="Trade Status Enquiry">
-				<paragraph>At a number of points in the confirmation process it is possible that one or the other or both parties to a transaction received an unexpected error message from the other or the central service.</paragraph>
-				<paragraph>In order to determine the correct course of action to recover from such an error the participants need to determine the perceived state of their transaction within the other party's systems. This indicates that a simple status enquiry operation would be required to recover the necessary information.</paragraph>
-				<diagram imageSource="images/messaging/GeneralTradeStatus.gif"/>
-				<paragraph>For efficiency the trade status enquiry message should allow more than one transaction to be checked at a time (e.g. all outstanding unmatched trades, etc.). Its content model is as follows:</paragraph>
-				<diagram imageSource="images/messaging/requestTradeStatus.png"/>
-				<paragraph>The response message returns each identifier with a suitable status code value (i.e. unmatched, matched, confirmed, not known, etc.).</paragraph>
-				<diagram imageSource="images/messaging/tradeStatus.png"/>
-			</section>
+	<section name="B2B General Processes">
+		<section name="Trade Status Enquiry">
+			<paragraph>At a number of points in the confirmation process it is possible that one or the other or both parties to a transaction received an unexpected error message from the other or the central service.</paragraph>
+			<paragraph>In order to determine the correct course of action to recover from such an error the participants need to determine the perceived state of their transaction within the other party's systems. This indicates that a simple status enquiry operation would be required to recover the necessary information.</paragraph>
+			<diagram imageSource="images/messaging/GeneralTradeStatus.gif"/>
+			<paragraph>For efficiency the trade status enquiry message should allow more than one transaction to be checked at a time (e.g. all outstanding unmatched trades, etc.). Its content model is as follows:</paragraph>
+			<diagram imageSource="images/messaging/requestTradeStatus.png"/>
+			<paragraph>The response message returns each identifier with a suitable status code value (i.e. unmatched, matched, confirmed, not known, etc.).</paragraph>
+			<diagram imageSource="images/messaging/tradeStatus.png"/>
 		</section>
+	</section>
 </section>
