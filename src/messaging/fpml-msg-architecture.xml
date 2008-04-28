@@ -485,7 +485,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 			<section name="Bilateral Request for Quote">
 				<paragraph>This section describes the follow of messages required in a bilateral exchange directly between a market maker and a market maker. It is assumed that market maker operates two systems to support his trading business: one to manage his communication with market takers (the quotation system) and one to record transactions (the trading system). The features of these two logical systems could reside in a single physical implementation.</paragraph>
 				<paragraph>The following diagram shows the sequence of message exchanges (including an additional flow for a quote update) under normal operation.</paragraph>
-				<diagram imageSource="images/messaging/BilateralRequestForQuote.gif"/>
+				<diagram imageSource="images/messaging/BilateralRequestForQuote.jpg"/>
 				<paragraph>The role of each of the messages is as follows:</paragraph>
 				<bullets>
 					<bullet>
@@ -499,7 +499,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 						<paragraph>The market determines either a one-way or two-way price for the product and the left of time for which that quote will be honored and returns it to the market taker via the quotation system. The market marker can quote for a subset of the requested products (or none of them by not responding at all).</paragraph>
 					</bullet>
 				</bullets>
-				<diagram imageSource="images/messaging/RequestQuoteResponse.jpg"/>
+				<diagram imageSource="images/messaging/Quote.jpg"/>
 				<bullets>
 					<bullet>
 						<paragraph>The market taker accepts the quote and informs the quotation system of which quote (if the price was two-way) was taken by returning a fully formed trade (possibly containing the market takers settlement information). The quotation system forwards the acceptance to the trading system.</paragraph>
@@ -508,18 +508,13 @@ minOccurs="0" maxOccurs="unbounded"/>
 				<diagram imageSource="images/messaging/AcceptQuote.jpg"/>
 				<bullets>
 					<bullet>
-						<paragraph>The quotation system should ensure that details of the trade within the QuoteAcceptance match the quotation provided earlier and that the quote is still valid.</paragraph>
+						<paragraph>The quotation system should ensure that details of the trade within the AcceptQuote match the quotation provided earlier and that the quote is still valid.</paragraph>
 					</bullet>
 					<bullet>
-						<paragraph>When the trading system confirms its acceptance of the transaction by returning it in a QuoteAcceptanceConfirmed message (possibly after adding its own settlement information) the quotation system can issue TradeAffirmations to inform each party that the trade is complete.</paragraph>
+						<paragraph>When the trading system confirms its acceptance of the transaction by returning it in a TradeExecution message, informing each party that the trade is complete.</paragraph>
 					</bullet>
 				</bullets>
-				<diagram imageSource="images/messaging/QuoteAcceptanceConfirmed.jpg"/>
-				<bullets>
-					<bullet>
-						<paragraph>Finally both parties confirm their acceptance of the TradeAffirmation to the quotation system to allow it to record the successful end of the transaction. (The TradeAffirmation and TradeAffirmed messages are described later)</paragraph>
-					</bullet>
-				</bullets>
+				<diagram imageSource="images/messaging/TradeExecution.jpg"/>
 				<paragraph>The role of the quotation system in the above processing is to ensure that both market makers and market takers are treated fairly during the quotation process, by maintaining an audit record of message from both parties in order of arrival.</paragraph>
 				<paragraph>In practice the negotiation of a rate or price for a transaction may require more message exchanges than shown in the last example and there are a number of different outcomes that can occur, namely:</paragraph>
 				<bullets>
@@ -527,7 +522,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 						<paragraph>The market taker may choose not to act on the quote, leaving it instead to expire at the time designated by the market maker.</paragraph>
 					</bullet>
 				</bullets>
-				<diagram imageSource="images/messaging/BilateralQuoteNotUsed.gif"/>
+				<diagram imageSource="images/messaging/BilateralQuoteNotUsed.jpg"/>
 				<bullets>
 					<bullet>
 						<paragraph>There are no messages to inform parties of the expiration of a quote, rather it is discovered by exception when a stale quote is acted upon (shown later).</paragraph>
@@ -536,20 +531,20 @@ minOccurs="0" maxOccurs="unbounded"/>
 						<paragraph>The market maker may choose to refine a previously made quote to reflect a change in market conditions. A marker taker may be tempted to trade on the new quote (as shown in the following diagram) or may leave it to expire or be cancelled.</paragraph>
 					</bullet>
 				</bullets>
-				<diagram imageSource="images/messaging/BilateralUpdateQuote.gif"/>
+				<diagram imageSource="images/messaging/BilateralUpdateQuote.jpg"/>
 				<diagram imageSource="images/messaging/QuoteUpdated.jpg"/>
 				<bullets>
 					<bullet>
 						<paragraph>The market taker may re-request a quote for the same product for which he requested an earlier quotation. If the earlier quotation is still active then the request could be ignored or an update sent to original request. If the quote has expired then the normal quotation process is repeated.</paragraph>
 					</bullet>
 				</bullets>
-				<diagram imageSource="images/messaging/BilateralRepeatQuote.gif"/>
+				<diagram imageSource="images/messaging/BilateralRepeatQuote.jpg"/>
 				<bullets>
 					<bullet>
 						<paragraph>A market taker may attempt to take up a quotation after it has become expired. This could be accidental or caused through synchronization issues between the systems (e.g. differences between system clocks, message delays or processing order).</paragraph>
 					</bullet>
 				</bullets>
-				<diagram imageSource="images/messaging/BilateralRejectHit.gif"/>
+				<diagram imageSource="images/messaging/BilateralRejectHit.jpg"/>
 				<diagram imageSource="images/messaging/QuoteAlreadyExpired.jpg"/>
 			</section>
 		</section>
