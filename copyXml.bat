@@ -18,6 +18,8 @@ rem goto schema
 rem copy examples from src\*\examples to xml\*
 FOR /d %%I IN (%SOURCEDIR%\*) DO xcopy /S /Y /I %SOURCEDIR%\%%~nI\examples\*.* %XMLDIR%\%%~nI
 
+rem Changes namespace and the xsi:schemaLocation paths of FpML examples, inside xml/* 
+call change-examples-namespace.bat
 
 :schema
 rem generate schema files from source to xml directory 
