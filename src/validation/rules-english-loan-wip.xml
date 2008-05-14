@@ -22,6 +22,9 @@
 			<context datatype="yes">LoanContractRepayment</context>
 			<context datatype="yes">Repayment</context>
 			 All instances of <el>currency</el> values within the context of this rule must be identical.</precondition>
+		<precondition id="MultipleInterestRatePeriod"><context datatype="yes">InterestAccrualSchedule</context>More than one interestRatePeriod exist.</precondition>
+		<precondition id="MultipleLenderLoanContractPeriod"><context datatype="yes">InterestAccrualSchedule</context>More than one lenderLoanContractPeriod exist.</precondition>
+		<precondition id="MultipleInterestAccrualPeriod"><context datatype="yes">InterestAccrualSchedule</context>More than one interestAccrualPeriod exist.</precondition>
 	</preconditions>
 	<rule id="ln-1" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">LoanContract</context>
@@ -67,6 +70,7 @@
 	</rule>	
 	<rule id="ln-7" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestAccrualSchedule</context>
+		<precondition href="MultipleInterestRatePeriod"/>
 		<description>The [n]th <el>interestRatePeriod/endDate</el> must be the previous calendar day of the [n+1]th <el>interestRatePeriod/startDate</el>.</description>
 		<testcases>
 			<invalid href="invalid-ln-7-01.xml"/>
@@ -74,6 +78,7 @@
 	</rule>		
 	<rule id="ln-8" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestAccrualSchedule</context>
+		<precondition href="MultipleLenderLoanContractPeriod"/>
 		<description>The [n]th <el>lenderLoanContractPeriod/endDate</el> must be the previous calendar day of the [n+1]th <el>lenderLoanContractPeriod/startDate</el>.</description>
 		<testcases>
 			<invalid href="invalid-ln-8-01.xml"/>
@@ -81,6 +86,7 @@
 	</rule>
 	<rule id="ln-9" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">InterestAccrualSchedule</context>
+		<precondition href="MultipleInterestAccrualPeriod"/>
 		<description>The [n]th <el>interestAccrualPeriod/endDate</el> must be the previous calendar day of the [n+1]th <el>interestAccrualPeriod/startDate</el>.</description>
 		<testcases>
 			<invalid href="invalid-ln-9-01.xml"/>
@@ -97,7 +103,7 @@
 	<rule id="ln-11" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">FacilityNotice</context>
 		<precondition href="SameCurrency"/>
-		<description> If <el>facilityCommitmentPosition/loanContractPosition</el> exists, then <el>facilityCommitmentPosition/currentAmount</el> &gt;= <el>facilityCommitmentPosition/loanContractPosition/currentAmount</el>.</description>
+		<description> If <el>facilityCommitmentPosition/loanContractPosition</el> exists, then <el>facilityCommitmentPosition/currentAmount/shareAmount/amount</el> &gt;= the sum of all <el>facilityCommitmentPosition/loanContractPosition/currentAmount/shareAmount/amount</el>.</description>
 		<testcases>
 			<invalid href="invalid-ln-11-01.xml"/>
 		</testcases>
@@ -105,7 +111,7 @@
 	<rule id="ln-12" version-min="4.4" severity="Mandatory">
 		<context datatype="yes">FacilityNotice</context>
 		<precondition href="SameCurrency"/>
-		<description>If <el>facilityCommitmentPosition/loanContractPosition</el> exists, then <el>facilityCommitmentPosition/priorAmount</el> &gt;= <el>facilityCommitmentPosition/loanContractPosition/priorAmount</el>.</description>
+		<description>If <el>facilityCommitmentPosition/loanContractPosition</el> exists, then <el>facilityCommitmentPosition/priorAmount/shareAmount/amount</el> &gt;= the sum of all <el>facilityCommitmentPosition/loanContractPosition/priorAmount/shareAmount/amount</el>.</description>
 		<testcases>
 			<invalid href="invalid-ln-12-01.xml"/>
 		</testcases>
@@ -236,6 +242,22 @@
 		<description><el>paymentDate</el> &gt;= <el>effectiveDate</el>.</description>
 		<testcases>
 			<invalid href="invalid-ln-29-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ln-30" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">FacilityNotice</context>
+		<precondition href="SameCurrency"/>
+		<description> If <el>facilityCommitmentPosition/loanContractPosition/currentAmount/globalAmount</el> and <el>facilityCommitmentPosition/currentAmount/globalAmount/</el> exist, then <el>facilityCommitmentPosition/currentAmount/globalAmount/amount</el> &gt;= the sum of all <el>facilityCommitmentPosition/loanContractPosition/currentAmount/globalAmount/amount</el>.</description>
+		<testcases>
+			<invalid href="invalid-ln-30-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ln-31" version-min="4.4" severity="Mandatory">
+		<context datatype="yes">FacilityNotice</context>
+		<precondition href="SameCurrency"/>
+		<description>If <el>facilityCommitmentPosition/loanContractPosition/priorAmount/globalAmount</el> and <el>facilityCommitmentPosition/priorAmount/globalAmount</el> exist, then <el>facilityCommitmentPosition/priorAmount/globalAmount/amount</el> &gt;= the sum of all <el>facilityCommitmentPosition/loanContractPosition/priorAmount/globalAmount/amount</el>.</description>
+		<testcases>
+			<invalid href="invalid-ln-31-01.xml"/>
 		</testcases>
 	</rule>
 </rules>
