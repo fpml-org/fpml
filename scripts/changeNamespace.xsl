@@ -3,18 +3,26 @@
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:fo="http://www.w3.org/1999/XSL/Format" exclude-result-prefixes="fo fpml">
         <xsl:strip-space elements="*"/>
         <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"></xsl:output>
+        <xsl:param name="bump.level" select="0"/>
+        <!--If there is more than one level of folders passes, concatenate extra "../"-->
+        <xsl:variable name="prefix">
+                <xsl:if test="$bump.level &gt; 1">../</xsl:if>
+         </xsl:variable>
         <xsl:template match="/">
 <!--                 <xsl:comment> 
-== Copyright (c) 2002-2007. All rights reserved. 
+== Copyright (c) 2002-2008. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html</xsl:comment>-->
                 <xsl:apply-templates select="*|comment()"></xsl:apply-templates>
         </xsl:template>
         <xsl:template match="//*[name(.)='FpML']">
-                <FpML version="4-4" xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-4 ../fpml-main-4-4.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd">
+                <!--FpML xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-4" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-4 ../../../schema/fpml-main-4-4.xsd http://www.w3.org/2000/09/xmldsig# ../../../schema/xmldsig-core-schema.xsd" xsi:type="DataDocument"-->
+                <FpML version="4-4" xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
                         <xsl:attribute name="xsi:type"><xsl:value-of  select="@xsi:type"/></xsl:attribute>
+                        <xsl:variable name="schemaloc" select="concat('http://www.fpml.org/2007/FpML-4-4 ', $prefix, '../fpml-main-4-4.xsd ', 'http://www.w3.org/2000/09/xmldsig# ', $prefix, '../xmldsig-core-schema.xsd')"/>                        
+                        <xsl:attribute name="xsi:schemaLocation"><xsl:value-of  select="$schemaloc"/></xsl:attribute>
                         <xsl:apply-templates select="./*"></xsl:apply-templates>
-                </FpML>
+                </FpML>                        
         </xsl:template>
         <xsl:template match="*">
                 <xsl:element name="{name()}"  namespace="http://www.fpml.org/2007/FpML-4-4">
