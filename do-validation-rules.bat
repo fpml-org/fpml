@@ -12,3 +12,4 @@ java -jar extern\saxon.jar -o html\validation-rules\rules-english-shared.html sr
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-loan.html src\validation\rules-english-loan.xml src\validation\XSL\rule_grouped.xsl
 copy src\validation\rules.css html\validation-rules
+xcopy /i /q /y  src\validation\xquery html\validation-rules\xquery
