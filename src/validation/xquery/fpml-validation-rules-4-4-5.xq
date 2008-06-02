@@ -5,7 +5,7 @@ declare construction preserve;
 declare copy-namespaces no-preserve, inherit;
 
 declare default element namespace "http://www.fpml.org/2007/FpML-4-4";
-import schema namespace fpml="http://www.fpml.org/2007/FpML-4-4" at "fpml-main.xsd"; 
+import schema namespace fpml="http://www.fpml.org/2007/FpML-4-4" at "../../schema/fpml-main.xsd"; 
 import schema namespace val="http://www.fpml.org/2007/FpML-4-4/validation" at "Validation.xsd";
 
 declare function val:absent($arg as item()*) as xs:boolean
