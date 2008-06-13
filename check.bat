@@ -9,6 +9,9 @@ rem call all validation for each directory to check examples
 rem copy xml files to target locations
 call copyxml
 
+rem check whether there are circular includes between schema files
+call check-circular-includes
+
 rem create directory to output error files
 if not exist schema_errors md schema_errors
 if not exist tmp md tmp
