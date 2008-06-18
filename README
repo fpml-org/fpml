@@ -1,22 +1,24 @@
 README File for FpML Spec Generation and Editing
 
-Note that with the 4.3 version, the version-specific file extensions have been removed from the schema file names in the source directory.  This simplifies cross-version source code control.  Now, the versions are appended during generation of the xml directory, and the xsd:include directives, version attributes, and namespaces are updated appropriately.  This means that generating the XML directory will take longer.  In particular, now the example versions are automatically updated; this takes time to process all of the examples.
+Note that with the 4.3 version, the version-specific file extensions were removed from the schema file names in the source directory.  This simplifies cross-version source code control.  Now, the versions are appended during generation of the xml directory, and the xsd:include directives, version attributes, and namespaces are updated appropriately.  This means that generating the XML directory will take longer.  In particular, now the example versions are automatically updated; this takes time to process all of the examples.
 
-To generate a version-free schema set from an existing schema set, eg. fpml-*-4.2.xsd, run "strip-schema-versions.bat".  This will move the versioned schema set to src\schema-versioned, and put the non-versioned one in src\schema.  It assumes that the files in the src\schema directory have versions, and will fail if they don't.
+To generate a version-free schema set from an existing schema set, eg. fpml-*-5-0.xsd, run "strip-schema-versions.bat".  This will move the versioned schema set to src\schema-versioned, and put the non-versioned one in src\schema.  It assumes that the files in the src\schema directory have versions, and will fail if they don't.
 
-To generate a versioned schema set from a non-versioned schema set,  run "add-schema-versions.bat 4-3".  This will put the versioned schema in the XML directory.  This script is also run automatically by the copyXml script.
+To generate a versioned schema set from a non-versioned schema set,  run "add-schema-versions.bat 5-0".  This will put the versioned schema in the XML directory.  This script is also run automatically by the copyXml script.
 
 
 A quick guide for the impatient (more details below):
 
 Building
 ========
-Overview of steps to generate a copy of the spec
-	* Checkout module fpml401 from sourcecast to your local machine  *FIXME* [SVN]
+The building process generates three separate builds, one for each view: pre-trade, confirmation, and reporting. In addition it generates a folder for the master schema.
+Overview of steps to generate a copy of the whole spec (including all views):
+	* Checkout the fpml project from the Subversion repository to your local machine
+	* Go to the branches\FpML-5-0 folder. This is the folder containing version 5.0
 	* Update the ENV.BAT file if necessary, e.g. with your java install dir
-	* Generate Turbo XML Schema Docs for each .xsd file
 	* If desired, update src/fpml-version-entities.ent with the date/version
 	* If desired, check the examples by running "copyXml" and then "check"
+	* If desired, install Oxygen (www.oxygenxml.com) in order to create the detailed documentation for each schema file.
 	* Run "do-all.bat" to generate the spec
 
 Editing
@@ -30,12 +32,13 @@ Overview of steps to create and edit a new working group
 		- examples overview
 	* create your examples and your images in the corresponding directory
 	* create your schema file in the src/schema directory
+		- add appropriate annotations within the schema file (more information about annotations at http://www.fpml.org/documents/technote/FpMLViewGenerationSyntax20080207.doc)
 	* get the overall editor do the following:
-		- add external entity declarations to fpml-4-0-main.xml for your 
+		- add external entity declarations to fpml-main.xml for your 
 		  members, scope, and architecture overview, and
-		  add an EE reference for your architecture *FIXME*
-		- add EE references to the fpml-4-0-intro.xml file for your members and scope
-		- add an external entity declaration and reference to fpml-4-0-examples.xml
+		  add an entity reference for your architecture section, and
+		- add entity references for your members and scope
+		- add an external entity declaration and reference to fpml-examples.xml
 		- update the batch files to add your new files.  This will include:
 			. check
 			. copyimages
@@ -47,30 +50,29 @@ Overview of steps to create and edit a new working group
 
 Details on Building the spec
 ============================
-* Checkout module fpml401 from sourcecast to your local machine  *FIXME*
-	Consult Tony's document on using SourceCast to do this.
-	You will get the following directories:
+* Checkout the fpml project from the Subversion repository to your local machine
+	Contact webmaster@fpml.org for any doubts on how to do this.
+	You will get the following directories: trunk, tags, branches.
+	The trunk and tags directories are read-only access while the branches directory is read-write access. 
+	Each directory has the following structure:
 		/ 		- batch files
 		extern 		- contains the necessary jar files
 		scripts 	- XSLT scripts
 		src 		- XML source and schemas
 
+* In order to generate the 5.0 build, you should go to branches\FpML-5-0
+
 * Update the ENV.BAT file if necessary
 	All of the necessary Jars are contained in the extern directory.
 	You shouldn't need to touch definitions for Saxon, Xalan, Batik, etc.
 	You could very well need to adjust the JAVA_HOME and Java_VER
-	It has been tested with one release of Java 1.3 and one of Java 1.4
+	It has been tested with Java 1.3, 1.4, and 1.5
 	You might want to play with the memory settings for FOP; defaults will probably work.
 	(See issue on Java 1.3 below; you might prefer 1.4 for this reason).
 
 	Note that the version of Batik in the extern directory (batik-fixed.jar) HAS A BUG FIX
 	and is not the standard download.  The bug is fixed (a different way) in a development 
 	version of Batik so hopefully eventually we can revert to the standard Batik.
-
-* Generate Turbo XML Schema Docs for each .xsd file
-	Open each file in turn in Turbo XML and do <ctrl-D>, or if you are less lazy,
-	Tools | SchemaDoc.
-	This will put a copy of the svgs and an index for it in the Turbo XML directories.
 
 * If desired, update src/fpml-version-entities.ent with the date/version
 	This file defines the version date strings, version numbers, etc.
@@ -79,20 +81,23 @@ Details on Building the spec
 	This will copy the schemas and the example files into the XML directory, 
 	and uses Xerces to count the elements in validating mode.  If it runs without errors,
 	the examples validate.
+	
+* If desired, install Oxygen (www.oxygenxml.com) in order to create the detailed documentation for each schema file.
+	Once installed, you can run do-schemaDocumentation_oXygen.bat to generate the html documentation for each schema file.
+	The script is also called from do-all.bat
 
 * You can do "checkimages"  (checkimages.bat), after having run "copyimages", to check that
   all of the images needed for the intro section are present.
 
 * Run "do-all.bat" to generate the spec
-	This takes about 12-15 minutes on my machine using Java 1.4
+	This takes about 12-15 minutes on a regular machine using Java 1.5
 	Process is:
-		- fetch the svg files from Turbo's directory
 		- copy the XML schema and example files
 		- generate HTML for introduction, scheme values, and examples
 		(this copies the image files for the intro)
-		- generate HTML for schema reference
+		- generate HTML schema documentation using Oxygen
 		- generate XML version of schema reference (used for PDF)
-		- generate all of the PDFs
+		- generate all of the PDFs (note that the whole html documentation is not available in pdf, only supplemental documents).
 	
 NOTES:
 Java 1.3:
@@ -108,7 +113,7 @@ Java 1.3:
 	I might be able to fix it by going to a different version of one of the jars,
 	or setting the FOP parameters differently.
 		
-FOP Error Messages:
+FOP Error Messages:	
 	FOP is quite noisy.  Here are some of the error messages:
 
 	[ERROR] unknown font - this is a problem in font selection between FOP and Batik.
@@ -127,6 +132,8 @@ FOP Error Messages:
 	It is probably a problem with the nesting of bullet lists.  (We don't currently support
 	nested bullet lists.)  
 	Check the page number and try to fix the source.
+	
+	Note that the whole html documentation is not available in pdf, only supplemental documents
 
 * You can do "clean"  (clean.bat) to remove the generated directories; guarantees fresh results.
 
@@ -142,8 +149,8 @@ Overview of steps to create and edit a new working group
 * create your source files:
 	- member list:		wg\wg-members.xml
 	- scope description	wg\wg-scope.xml
-	- architecture overview	wg\fpml-wg-4-0-architecture.xml
-	- examples overview	wg\fpml-wg-4-0-examples.xml
+	- architecture overview	wg\fpml-wg-architecture.xml
+	- examples overview	wg\fpml-wg-examples.xml
 
 	For all of the above, follow the XML tags from other examples.
 	Key tags include:
@@ -158,28 +165,30 @@ Overview of steps to create and edit a new working group
 
 * create your examples and your images in the corresponding directory
 	examples should be called:
-		wg\examples\wg40_exNN_short_description_of_example.xml
+		wg\examples\wg_exNN_short_description_of_example.xml
 	images should be called
-		wg\images\ShortName.xyz (where xyz = jpg, gif, or svg)
+		wg\images\ShortName.xyz (where xyz = jpg)
 
 * create your schema file in the src/schema directory
 	it should be called:
-		schema\fpml-wg-4-0.xsd
+		schema\fpml-wg.xsd
+		It should not contain the version number, which is added in the generation process.
+	add appropriate annotations within the schema file (more information about annotations at http://www.fpml.org/documents/technote/FpMLViewGenerationSyntax20080207.doc)
 
 * get the overall editor do the following:
-	- add external entity declarations to fpml-4-0-main.xml for your 
+	- add external entity declarations to fpml-main.xml for your 
 	  members, scope, and architecture overview, and
 	  add an EE reference for your architecture, for instance:
-		<!ENTITY wg.arch SYSTEM "wg/fpml-wg-4-0-architecture.xml">
+		<!ENTITY wg.arch SYSTEM "wg/fpml-wg-architecture.xml">
 	  and 
 		&wg.arch;
 	
-	- add EE references to the fpml-4-0-intro.xml file for your members and scope
+	- add entity references to the fpml-intro.xml file for your members and scope
 		&wg.wg.members;
 		&wg.scope;
 
-	- add an external entity declaration and reference to fpml-4-0-examples.xml, eg.
-		<!ENTITY wg.examples SYSTEM "wg/fpml-wg-4-0-examples.xml">
+	- add an external entity declaration and reference to fpml-examples.xml, eg.
+		<!ENTITY wg.examples SYSTEM "wg/fpml-wg-examples.xml">
 
 	- update the batch files to add your new files/directory.  This will include:
 		. check
