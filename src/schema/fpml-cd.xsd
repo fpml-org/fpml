@@ -3,7 +3,7 @@
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
-<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2007/FpML-4-4" targetNamespace="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 1133 $" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" xmlns:fpml-annotation="http://www.fpml.org/annotation">
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2007/FpML-4-4" targetNamespace="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision$" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" xmlns:fpml-annotation="http://www.fpml.org/annotation">
 	<xsd:include schemaLocation="fpml-option-shared.xsd"/>
 	<xsd:complexType name="AdditionalFixedPayments">
 		<xsd:sequence>
@@ -133,11 +133,18 @@
 							<xsd:documentation xml:lang="en">The number of business days used in the determination of the cash settlement payment date. If a cash settlement amount is specified, the cash settlement payment date will be this number of business days following the calculation of the final price. If a cash settlement amount is not specified, the cash settlement payment date will be this number of business days after all conditions to settlement are satisfied. ISDA 2003 Term: Cash Settlement Date</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="cashSettlementAmount" type="Money" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The amount paid by the seller to the buyer for cash settlement on the cash settlement date. If not otherwise specified, would typically be calculated as 100 (or the Reference Price) minus the price of the Reference Obligation (all expressed as a percentage) times Floating Rate Payer Calculation Amount. ISDA 2003 Term: Cash Settlement Amount</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:choice minOccurs="0">
+						<xsd:element name="cashSettlementAmount" type="Money">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The amount paid by the seller to the buyer for cash settlement on the cash settlement date. If not otherwise specified, would typically be calculated as 100 (or the Reference Price) minus the price of the Reference Obligation (all expressed as a percentage) times Floating Rate Payer Calculation Amount. ISDA 2003 Term: Cash Settlement Amount.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="recoveryFactor" type="RestrictedPercentage">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Used for fixed recovery, specifies the recovery level, determined at contract inception, to be applied on a default.  Used to calculate the amount paid by the seller to the buyer for cash settlement on the cash settlement date.  Amount calculation is (1 minus the Recovery Factor) multiplied by the Floating Rate Payer Calculation Amount.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
 					<xsd:element name="accruedInterest" type="xsd:boolean" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Indicates whether accrued interest is included (true) or not (false). For cash settlement this specifies whether quotations should be obtained inclusive or not of accrued interest. For physical settlement this specifies whether the buyer should deliver the obligation with an outstanding principal balance that includes or excludes accrued interest. ISDA 2003 Term: Include/Exclude Accrued Interest</xsd:documentation>
