@@ -86,14 +86,21 @@
 
 
 
-				<xsl:if test="preconditions">
+				<xsl:if test="globalConditions">
 
-					<h2 id="preconditions">Preconditions</h2>
+					<h2 id="conditions">Conditions</h2>
 
-					<xsl:apply-templates select="preconditions"/>
+					<xsl:apply-templates select="globalConditions"/>
 
 				</xsl:if>
 
+				<xsl:if test="functions">
+					
+					<h2 id="functions">Functions</h2>
+					
+					<xsl:apply-templates select="functions"/>
+					
+				</xsl:if>
 				
 
 				<h2 id="rules">Rules</h2>
@@ -140,15 +147,15 @@
 					<a href="#namespace">Namespace</a>
 				</li>
 			</xsl:if>
-			<xsl:if test="preconditions">
+			<xsl:if test="globalConditions">
 
 				<li>
 
-					<a href="#preconditions">Preconditions</a>
+					<a href="#conditions">Conditions</a>
 
 					<ul>
 
-						<xsl:for-each select="preconditions/precondition">
+						<xsl:for-each select="globalConditions/precondition">
 
 							<li>	
 
@@ -162,7 +169,31 @@
 
 				</li>
 
+			</xsl:if>			
+			<xsl:if test="functions">
+				
+				<li>
+					
+					<a href="#functions">Functions</a>
+					
+					<ul>
+						
+						<xsl:for-each select="functions/function">
+							
+							<li>	
+								
+								<a href="#{@id}"><xsl:value-of select="@id"/></a>
+								
+							</li>
+							
+						</xsl:for-each>
+						
+					</ul>
+					
+				</li>
+				
 			</xsl:if>
+
 
 			<li>
 
@@ -234,11 +265,7 @@
 
 				<li>
 
-					<a href="#{generate-id(.)}">
-
-						<span class="element"><xsl:value-of select="context"/></span>
-
-					</a>
+					<span class="element"><xsl:value-of select="context"/></span>
 
 					<xsl:if test="context/@datatype='yes'">
 
@@ -273,50 +300,13 @@
 		</ul>
 
 		
-
-		<xsl:for-each select="rule[generate-id(.) = generate-id(key('contexts', context)[1])]">
-
-			<div style="background-color:#ddddff;border:1px solid black;padding:3px;margin-bottom:0.5em;margin-top:2em;">
-
-				<h4 id="{generate-id(.)}">
-
-					Context: 
-
-					<xsl:value-of select="context"/>
-
-					<xsl:if test="context/@datatype='yes'">
-
-						<xsl:text> (complex type)</xsl:text>
-
-					</xsl:if>
-
-				</h4>
-
-				<xsl:if test="context/@datatype='yes' and $showSchemaInfo=1">
-
-					<div>
-
-						<xsl:call-template name="listInstances">
-
-							<xsl:with-param name="dataType" select="context"/>
-
-						</xsl:call-template>
-
-					</div>
-
-				</xsl:if>
-
-			</div>
-
-			<xsl:for-each select="../rule[context=current()/context]">
+		<xsl:for-each select="rule[not(deprecated) and not(removed)]">
 
 				<xsl:call-template name="showrule">
 
 					<xsl:with-param name="rule" select="."/>
 
-				</xsl:call-template>
-
-			</xsl:for-each>			
+				</xsl:call-template>			
 
 		</xsl:for-each>
 

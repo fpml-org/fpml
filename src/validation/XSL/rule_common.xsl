@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format">
 	<xsl:key name="terms" match="//termdef" use="@id"/>
+	<xsl:key name="functions" match="//function" use="@id"/>
 	<xsl:template match="bullets" mode="documentation">
 		<ul>
 			<xsl:apply-templates mode="documentation"/>
@@ -25,6 +26,9 @@
 		<span class="element">
 			<xsl:value-of select="text()"/>
 		</span>
+	</xsl:template>
+	<xsl:template match="condition" mode="documentation">
+		<span class="element">[<xsl:value-of select="text()"/>]</span>
 	</xsl:template>
 	<xsl:template match="value" mode="documentation">
 		<span class="value">
@@ -56,7 +60,7 @@
 			</div>
 		</div>
 	</xsl:template>
-	<xsl:template match="preconditions">
+	<xsl:template match="globalConditions">
 		<xsl:apply-templates/>
 	</xsl:template>
 	<xsl:template match="namespace">
@@ -72,10 +76,10 @@
 			<xsl:apply-templates mode="documentation"/>
 		</p>
 	</xsl:template>
-	<xsl:template match="precondition">
+	<xsl:template match="condition">
 		<a name="{@id}"/>
 		<div class="termdef">
-			<span class="emph">Precondition: </span>
+			<span class="emph">Condition: </span>
 			<span class="termname">
 				<xsl:value-of select="@id"/>
 			</span>
@@ -84,9 +88,57 @@
 			</div>
 		</div>
 	</xsl:template>
+	<!-- functions START -->
+	<xsl:template match="functions">
+		<xsl:apply-templates/>
+	</xsl:template>
+	<xsl:template match="functions/function">
+		<a name="{@id}"/>
+		<div class="termdef">
+			<span class="emph">Function: </span>
+			<span class="termname">
+				<xsl:value-of select="@id"/>
+			</span>
+			<div style="margin-top:0.5em">
+				<xsl:apply-templates mode="documentation"/>
+			</div>
+		</div>
+	</xsl:template>
+	<xsl:template match="function" mode="documentation">
+		<a href="#{@href}">
+			<xsl:value-of select="@href"/>
+		</a>
+	</xsl:template>
+	<xsl:template match="name" mode="documentation">
+		<span class="element"><xsl:value-of select="text()"/></span>
+	</xsl:template>
+	<xsl:template match="type" mode="documentation">
+		(<xsl:apply-templates mode="documentation"/>)
+	</xsl:template>
+	<xsl:template match="parameters" mode="documentation">
+		<ul>
+			<xsl:apply-templates mode="documentation"/>
+		</ul>
+	</xsl:template>
+	<xsl:template match="parameter" mode="documentation">
+		<li>
+			parameter: <xsl:apply-templates mode="documentation"/> (cardinality: min=<xsl:value-of select="@minOccurs"/>, max=<xsl:value-of select="@maxOccurs"/>)
+		</li>
+	</xsl:template>
+	<xsl:template match="result" mode="documentation">
+		<ul><li>
+			result: <xsl:apply-templates mode="documentation"/>
+		</li></ul>
+	</xsl:template>
+	<xsl:template match="test" mode="documentation">
+		<ul><li>
+			test: <xsl:apply-templates mode="documentation"/>
+		</li></ul>
+	</xsl:template>
+	<!-- functions END -->
 	<xsl:template name="showrule">
 		<xsl:param name="rule"/>
-		<div id="{@id}" class="rule">
+		<div id="{@id}" class="rule" style="padding:3px;margin-bottom:2em;margin-top:2em;">
 			<xsl:attribute name="class">
 				<xsl:choose>
 					<xsl:when test="$rule/@status='wip'">
@@ -124,18 +176,35 @@
 					</div>
 				</xsl:when>
 				<xsl:otherwise>
-					<!--
-					<div style="padding:2px;">
-						<span class="emph">Context: </span><span class="element"><xsl:value-of select="$rule/context"/></span>
+					<div style="background-color:#d0d0d0;padding:5px;margin-bottom:2px;">
+						Context: <xsl:value-of select="$rule/context"/>
 						<xsl:if test="$rule/context/@datatype='yes'">
 							<xsl:text> (complex type)</xsl:text>
 						</xsl:if>
+						<xsl:text> </xsl:text>
+						<xsl:if test="$rule/condition">
+							<xsl:if test="$rule/condition[@href]">
+								<xsl:for-each select="$rule/condition[@href]">
+									<xsl:text>[</xsl:text>
+									<a href="#{@href}">
+										<xsl:value-of select="@href"/>
+									</a>
+									<xsl:text>] </xsl:text>
+								</xsl:for-each>
+							</xsl:if>
+							<xsl:if test="$rule/condition[not(@href)]">
+								<xsl:for-each select="$rule/condition[not(@href)]">
+									<xsl:text>[</xsl:text>
+										<xsl:apply-templates mode="documentation"/>
+									<xsl:text>] </xsl:text>
+								</xsl:for-each>
+							</xsl:if>
+						</xsl:if>
 					</div>
--->
-					<xsl:if test="$rule/precondition">
+					<xsl:if test="$rule/function">
 						<div style="background-color:#d0d0d0;padding:5px;margin-bottom:2px;">
-							<span class="emph">Preconditions: </span>
-							<xsl:for-each select="$rule/precondition">
+							<span class="emph">Functions: </span>
+							<xsl:for-each select="$rule/function">
 								<a href="#{@href}">
 									<xsl:value-of select="@href"/>
 								</a>
