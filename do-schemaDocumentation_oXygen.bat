@@ -10,8 +10,8 @@ REM -linksFile switch expects links.xml file under C:\Program Files\Oxygen XML E
 REM in order to keep all scripts/configuration files together, you need to set a relative path to the location of the batch files directory on your LOCAL PC. Do not include drive C:\
 REM for example, if your batch files are located in C:\local\subversion\trunk, then SET BATCH_PATH=../../../../Local/subversion/trunk/
 
-REM SET BATCH_PATH=../../../../Lyteck/FpML/specification/trunk
-SET BATCH_PATH=../../../../Irina-Local/Subversion/trunk
+REM SET BATCH_PATH=../../../../../Lyteck/FpML/specification/branches/FpML-4-4-REC
+SET BATCH_PATH=../../../../../Irina-Local/Subversion/branches/FpML-4-4-REC
 
 call schemaDocumentation.bat -xsdPath=xml\fpml-main-%TARGET_VER%.xsd -imageFolder=schemaDiagrams -mainOutputDir=html\schemaRef -htmlFileName=fpml-main-%TARGET_VER%.xsd.html -diagramExtension=.png -useHashCodes=false -generateChunks=true -hideComments=true -hideAnnotations=false -searchIncludedSchemas=true -linksFile=%BATCH_PATH%/schemaDocumentation_links_FpML.xml
 call schemaDocumentation.bat -xsdPath=xml\fpml-allocation-%TARGET_VER%.xsd -imageFolder=schemaDiagrams -mainOutputDir=html\schemaRef -htmlFileName=fpml-allocation-%TARGET_VER%.xsd.html -diagramExtension=.png -useHashCodes=false -generateChunks=true -hideComments=true -hideAnnotations=false -searchIncludedSchemas=true -linksFile=%BATCH_PATH%/schemaDocumentation_links_FpML.xml
