@@ -177,10 +177,12 @@
 				</xsl:when>
 				<xsl:otherwise>
 					<div style="background-color:#d0d0d0;padding:5px;margin-bottom:2px;">
-						Context: <xsl:value-of select="$rule/context"/>
-						<xsl:if test="$rule/context/@datatype='yes'">
-							<xsl:text> (complex type)</xsl:text>
-						</xsl:if>
+						Context:
+							<xsl:for-each select="$rule/context">
+								<xsl:value-of select="."/>
+								<xsl:if test="@datatype='yes'"><xsl:text> (complex type)</xsl:text></xsl:if>
+								<br/>								
+							</xsl:for-each>
 						<xsl:text> </xsl:text>
 						<xsl:if test="$rule/condition">
 							<xsl:if test="$rule/condition[@href]">
