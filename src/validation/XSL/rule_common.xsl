@@ -122,7 +122,10 @@
 	</xsl:template>
 	<xsl:template match="parameter" mode="documentation">
 		<li>
-			parameter: <xsl:apply-templates mode="documentation"/> (cardinality: min=<xsl:value-of select="@minOccurs"/>, max=<xsl:value-of select="@maxOccurs"/>)
+			parameter: <xsl:apply-templates mode="documentation"/> 
+			<xsl:if test="@minOccurs or @maxOccurs">
+				(cardinality: <xsl:if test="@minOccurs">min=<xsl:value-of select="@minOccurs"/></xsl:if><xsl:if test="@maxOccurs"> , max=<xsl:value-of select="@maxOccurs"/></xsl:if>)
+			</xsl:if>
 		</li>
 	</xsl:template>
 	<xsl:template match="result" mode="documentation">
