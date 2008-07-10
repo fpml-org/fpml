@@ -18,6 +18,19 @@
 		<para>The Validation Preconditions only apply when specific rules reference them. The following preconditions are always to be executed relative to the root of the FpML document being validated. The context of the rule is NOT carried through to the precondition.</para>
 		<condition id="SameCurrency"> All instances of <el>currency</el> values within the context of this rule must be identical. </condition>
 	</globalConditions>
+	<functions>
+		<function id="same-currency" name="same-currency">
+			<description>All instances of <el>currency</el> values within the context of this rule must be identical. </description>
+			<parameters>
+				<parameter minOccurs="2" maxOccurs="unbounded">
+					<name>money</name>
+					<type>fpml:Money</type>
+				</parameter>
+			</parameters>
+			<result>true/false (boolean)</result>
+			<test>All (<el>money/currency</el> and <el>money/currency/@currencyScheme</el>) must be the same</test> 
+		</function>
+	</functions>
 	<rule id="eqd-1" version-min="4.1" version-max="4.3" severity="Mandatory">
 		<removed>
 			<paragraph>Context: Trade; Description: <el>//equityExercise/equityAmericanExercise/commencementDate/adjustableDate/unadjustedDate</el> must be equal to <el>tradeHeader/tradeDate</el>.</paragraph>
@@ -196,19 +209,27 @@
 		</testcases>
 	</rule>
 	<rule id="eqd-19" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
-		<context datatype="yes">EquityOption, EquityDerivativeShortFormBase</context>
-		<condition href="SameCurrency"/>
-		<description> If <el>notional</el>, <el>equityPremium/percentageOfNotional</el> and <el>equityPremium/paymentAmount</el> exist, then <el>equityPremium/paymentAmount/amount</el> = <el>notional/amount</el> * <el>equityPremium/percentageOfNotional</el>
-		</description>
+		<context datatype="yes">EquityOption</context>
+		<context datatype="yes">EquityDerivativeShortFormBase</context>
+		<condition>if <el>notional</el> exists</condition>
+		<condition>if <el>equityPremium/percentageOfNotional</el> exists</condition>
+		<condition>if <el>equityPremium/paymentAmount</el> exists</condition>
+		<condition><el>equityPremium/paymentAmount</el> and <el>notional</el> must have the <function href="same-currency"/></condition>
+		<description> <el>equityPremium/paymentAmount/amount</el> = <el>notional/amount</el> * <el>equityPremium/percentageOfNotional</el></description>
 		<testcases>
 			<valid href="valid-eqd-19-01.xml"/>
 			<invalid href="invalid-eqd-19-01.xml"/>
 		</testcases>
 	</rule>
 	<rule id="eqd-20" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
-		<context datatype="yes">EquityOption, EquityDerivativeShortFormBase</context>
-		<condition href="SameCurrency"/>
-		<description> If <el>numberOfOptions</el>, <el>optionEntitlement</el>, <el>equityPremium/paymentAmount</el> and <el>equityPremium/pricePerOption</el> exist then: <el>equityPremium/pricePerOption/amount</el> * <el>numberOfOptions</el> * <el>optionEntitlement</el> = <el>equityPremium/paymentAmount/amount</el>. </description>
+		<context datatype="yes">EquityOption</context>
+		<context datatype="yes">EquityDerivativeShortFormBase</context>
+		<condition>if <el>numberOfOptions</el> exists</condition>
+		<condition>if <el>optionEntitlement</el> exists</condition>
+		<condition>if <el>equityPremium/paymentAmount</el> exists</condition>
+		<condition>if <el>equityPremium/pricePerOption</el> exists</condition>
+		<condition><el>equityPremium/paymentAmount</el> and <el>equityPremium/pricePerOption</el> must have the <function href="same-currency"/></condition>
+		<description> <el>equityPremium/pricePerOption/amount</el> * <el>$equityOption/numberOfOptions</el> * <el>$equityOption/optionEntitlement</el> = <el>$equityOption/equityPremium/paymentAmount/amount</el>. </description>
 		<testcases>
 			<valid href="valid-eqd-20-01.xml"/>
 			<valid href="valid-eqd-20-02.xml"/>
