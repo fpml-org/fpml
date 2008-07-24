@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--Script to change the namespace version of an FpML instance document, Not being used for any script yet-->
-<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:fo="http://www.w3.org/1999/XSL/Format" exclude-result-prefixes="fo fpml">
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fpml="http://www.fpml.org/2008/FpML-4-5" xmlns:fo="http://www.w3.org/1999/XSL/Format" exclude-result-prefixes="fo fpml">
         <xsl:strip-space elements="*"/>
         <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"></xsl:output>
         <xsl:param name="bump.level" select="0"/>
@@ -16,16 +16,16 @@
                 <xsl:apply-templates select="*|comment()"></xsl:apply-templates>
         </xsl:template>
         <xsl:template match="//*[name(.)='FpML']">
-                <!--FpML xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-4" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-4 ../../../schema/fpml-main-4-4.xsd http://www.w3.org/2000/09/xmldsig# ../../../schema/xmldsig-core-schema.xsd" xsi:type="DataDocument"-->
-                <FpML version="4-4" xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+                <!--FpML xmlns="http://www.fpml.org/2007/FpML-4-5" xmlns:fpml="http://www.fpml.org/2007/FpML-4-5" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-5" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-5 ../../../schema/fpml-main-4-5.xsd http://www.w3.org/2000/09/xmldsig# ../../../schema/xmldsig-core-schema.xsd" xsi:type="DataDocument"-->
+                <FpML version="4-5" xmlns="http://www.fpml.org/2008/FpML-4-5" xmlns:fpml="http://www.fpml.org/2008/FpML-4-5" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
                         <xsl:attribute name="xsi:type"><xsl:value-of  select="@xsi:type"/></xsl:attribute>
-                        <xsl:variable name="schemaloc" select="concat('http://www.fpml.org/2007/FpML-4-4 ', $prefix, '../fpml-main-4-4.xsd ', 'http://www.w3.org/2000/09/xmldsig# ', $prefix, '../xmldsig-core-schema.xsd')"/>                        
+                        <xsl:variable name="schemaloc" select="concat('http://www.fpml.org/2008/FpML-4-5 ', $prefix, '../fpml-main-4-5.xsd ', 'http://www.w3.org/2000/09/xmldsig# ', $prefix, '../xmldsig-core-schema.xsd')"/>                        
                         <xsl:attribute name="xsi:schemaLocation"><xsl:value-of  select="$schemaloc"/></xsl:attribute>
                         <xsl:apply-templates select="./*"></xsl:apply-templates>
                 </FpML>                        
         </xsl:template>
         <xsl:template match="*">
-                <xsl:element name="{name()}"  namespace="http://www.fpml.org/2007/FpML-4-4">
+                <xsl:element name="{name()}"  namespace="http://www.fpml.org/2008/FpML-4-5">
                         <xsl:copy-of select="@*"></xsl:copy-of>
                         <xsl:apply-templates/>
                 </xsl:element>
