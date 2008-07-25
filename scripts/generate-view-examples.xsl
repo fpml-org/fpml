@@ -144,7 +144,7 @@
 				<xsl:value-of select="'requestQuote'"/>
 			</xsl:when>
 			<xsl:when test="$msg.type='TradeCreated'">
-				<xsl:value-of select="'tradeExecutionNotification'"/>
+				<xsl:value-of select="'tradeExecution'"/>
 			</xsl:when>
 			<xsl:when test="$view='confirmation'">
 				<xsl:value-of select="$root.name"/>
@@ -171,10 +171,10 @@
 				<xsl:text>tradeAmendmentRequest</xsl:text>
 			</xsl:when>
 			<xsl:when test="$view='reporting' and contains($msg.type, 'TradeCancelled')">
-				<xsl:text>tradeExecutionNotificationRetracted</xsl:text>
+				<xsl:text>tradeExecutionCancelled</xsl:text>
 			</xsl:when>
 			<xsl:when test="$view='reporting' and contains($msg.type, 'Confirm')">
-				<xsl:text>tradeExecutionNotification</xsl:text>
+				<xsl:text>tradeExecution</xsl:text>
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:value-of select="$root.name"/>
