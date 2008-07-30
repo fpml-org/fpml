@@ -91,30 +91,8 @@
 					<xsd:documentation xml:lang="en">A structure used to define all positions held by the lender at the loan contract level. This structure is design to hold either some or all loan contracts.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="lcPosition" type="LcPosition" minOccurs="0" maxOccurs="unbounded"/>
 		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="FacilitySummary">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A reference to a single credit limit within a deal (also referred to in the secondary markets as a 'tranche'). The list of ids should include the value of the id and a system reference to denote which internal/external source created the id.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="IdentifiedAsset">
-				<xsd:sequence>
-					<xsd:choice minOccurs="0">
-						<xsd:element name="currency" type="Currency">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Facility denomination currency.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="originalCommitmentAmount" type="Money">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Original global commitment amount of the facility.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:choice>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="FacilityNotice" abstract="true">
 		<xsd:annotation>
@@ -164,6 +142,29 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="FacilitySummary">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A reference to a single credit limit within a deal (also referred to in the secondary markets as a 'tranche'). The list of ids should include the value of the id and a system reference to denote which internal/external source created the id.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="IdentifiedAsset">
+				<xsd:sequence>
+					<xsd:choice minOccurs="0">
+						<xsd:element name="currency" type="Currency">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Facility denomination currency.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="originalCommitmentAmount" type="Money">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Original global commitment amount of the facility.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="FeeAccrualPeriod">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The period for within a fee accrual calculation where the fee rate and underlying position amount (commitment, utilization or unutilized) is constant.</xsd:documentation>
@@ -200,6 +201,11 @@
 				<xsd:element name="lenderUnutilizedPeriod" type="LenderPositionPeriod" maxOccurs="unbounded">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">The minimal period within the entire fee period where both lender and global unutilized amounts remain constant.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="lcBalancePeriod" type="LenderPositionPeriod" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The minimal period where both lender and global LC amounts remain constant.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
@@ -398,6 +404,76 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="LcBalanceNotice">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Letter of Credit balance change notice.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FacilityNotice">
+				<xsd:sequence>
+					<xsd:element name="lcIdentifier" type="LcIdentifier"/>
+					<xsd:element name="issuingBankPartyReference" type="PartyReference"/>
+					<xsd:element name="effectiveDate" type="xsd:date"/>
+					<xsd:element name="priorAmount" type="ParticipationAmount"/>
+					<xsd:element name="currentAmount" type="ParticipationAmount"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LcCancellationNotice">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Letter of Credit cancellation notice.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FacilityNotice">
+				<xsd:sequence>
+					<xsd:element name="lcIdentifier" type="LcIdentifier"/>
+					<xsd:element name="cancellationDate" type="xsd:date"/>
+					<xsd:element name="currentAmount" type="ParticipationAmount"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LcEvergreenOption">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Represents the evergreen option that is available within Letter of Credit contracts.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="extensionNoticePeriod" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="extensionPeriod" type="xsd:decimal"/>
+			<xsd:element name="finalExpirationDate" type="xsd:date"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="LcIdentifier">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A basic set of fields to identify an LC. Please note that the partyReference within the contract identifier should refer to the Issuing Bank.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="identifier" type="ContractIdentifier" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="LcIssuanceNotice">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Letter of Credit issuance notice.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FacilityNotice">
+				<xsd:sequence>
+					<xsd:element name="letterOfCredit" type="LetterOfCredit"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LcPosition">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Represents outstanding letter of credit amounts on both global and lender position levels</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="lcIdentifier" type="LcIdentifier"/>
+			<xsd:element name="currentAmount" type="ParticipationAmount"/>
+			<xsd:element name="priorAmount" type="ParticipationAmount"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="LenderLoanContractPeriod">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A period within which the lender maintains a constant loan contract position.</xsd:documentation>
@@ -435,6 +511,49 @@
 					<xsd:documentation xml:lang="en">Global and lender share amounts.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="LetterOfCredit">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An unfunded borrowing</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="lcIdentifier" type="LcIdentifier"/>
+			<xsd:element name="lcType" type="LcTypeEnum"/>
+			<xsd:element name="lcPurpose" type="LcPurposeEnum"/>
+			<xsd:element name="borrowerPartyReference" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">There could be multiple borrowers against a loan contract however the agents have been trying to promote the concept of an administrative borrower. Hence, only one being shown in the field list.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="beneficiaryPartyReference" type="PartyReference"/>
+			<xsd:element name="originalAmount" type="Money">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Original amount associated with the LC.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="amount" type="Money">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An amount associated with the letter of credit.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="effectiveDate" type="xsd:date">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Effective date of the loan contract. This is the date on which the funds are passed to the borrower.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="expiryDate" type="xsd:date">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Maturity date of the LC.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="fxTerms" type="FxTerms" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines FX exchange rate when loan contract and facility currencies are different.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="evergreenOption" type="LcEvergreenOption" minOccurs="0"/>
+			<xsd:element name="party" type="Party" minOccurs="3" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="LoanContract">
@@ -587,6 +706,42 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="MaturingLoanContract">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Information about single maturing loan contract.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="loanContractIdentifier" type="LoanContractIdentifier"/>
+			<xsd:element name="interestPayment" type="InterestPayment" minOccurs="0"/>
+			<xsd:element name="interestAccrualSchedule" type="InterestAccrualSchedule" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="MaturingLoanContracts">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Section in the rollover describing new loan contracts</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="maturingLoanContract" type="MaturingLoanContract" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Loan contract interest payment</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="repayment" type="Repayment" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="NewLoanContracts">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Section in the rollover describing new loan contracts</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="loanContract" type="LoanContract" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">New loan contract created as the result of rollover.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="drawdownPayment" type="DrawdownPayment" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="OneOffFeeNotice">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">This defines a notification of a one-off fee being paid at either the loan contract or facility levels.</xsd:documentation>
@@ -647,6 +802,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="FacilityNotice">
 				<xsd:sequence>
+					<xsd:element name="lcIdentifier" type="LcIdentifier" minOccurs="0"/>
 					<xsd:element name="feePayment" type="OnGoingFeePayment">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A representation of the on-going fee payment.</xsd:documentation>
@@ -775,6 +931,20 @@
 							<xsd:documentation xml:lang="en">The parties involved with the associated transaction.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="RolloverNotice">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Rollower notice.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FacilityNotice">
+				<xsd:sequence>
+					<xsd:element name="maturingLoanContracts" type="MaturingLoanContracts"/>
+					<xsd:element name="newLoanContracts" type="NewLoanContracts"/>
+					<xsd:element name="party" type="Party" minOccurs="2" maxOccurs="unbounded"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
