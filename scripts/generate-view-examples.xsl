@@ -57,6 +57,7 @@
 				<xsl:attribute name="messageIdScheme">http://www.fpml.org/msg-id</xsl:attribute>
 				<xsl:text>123</xsl:text>
 			</xsl:element>
+			<xsl:element name="inReplyTo" namespace="{$FpML.ns}">120</xsl:element>
 			<xsl:element name="sentBy" namespace="{$FpML.ns}">DEF</xsl:element>
 			<xsl:element name="sendTo" namespace="{$FpML.ns}">ABC</xsl:element>
 			<xsl:element name="creationTimestamp" namespace="{$FpML.ns}">2007-04-02T15:38:00-00:00</xsl:element>
