@@ -1,4 +1,4 @@
-FpML 4.4 Trial Recommendation - Readme file
+FpML 4.4 Recommendation - Readme file
 ===========================================
 
 The "xml" directory contains the following:
