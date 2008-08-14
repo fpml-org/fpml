@@ -78,11 +78,11 @@ YY is the subset identifier and
 NN is an integer number.
 
 The examples have a schemaLocation attribute that references their parent 
-directory.  In other words, the FpML schema much be present in the parent 
+directory.  In other words, the FpML schema must be present in the parent 
 directory of the example file for the example file to validate using the 
 schemaLocation attribute.
 
-The schemaLocation attribute previously referenced the examples own directory, 
+The schemaLocation attribute previously referenced the examples' own directory, 
 and extra copies of the schema files were placed in each example directory.
 This simplified validation of the examples and helped certain tools to work
 properly, but caused some users confusion.
