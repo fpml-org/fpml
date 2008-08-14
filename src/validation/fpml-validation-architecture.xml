@@ -16,7 +16,7 @@
 			<bullet>Test Cases (zip file): <link href="validation-rules/testcases.zip">Download file containing normative test cases.</link></bullet>
 		</bullets>
 		<paragraph/>
-		<paragraph> The validation rules follow the principles and guidelines defined in the <link href="ValidationRuleSpecifications-PrinciplesAndGuidelines.doc" external="true">Validation Rule Specifications</link> document.</paragraph>
+		<paragraph> The validation rules follow the principles and guidelines defined in the <link href="#s4.6">Validation Rule Specifications</link> section.</paragraph>
 		<paragraph> Previous versions of the validation rules, expressed in English:</paragraph>
 		<bullets>
 			<bullet>Validation Rules 4.1 - July 19, 2004: <link href="http://www.fpml.org/spec/2004/FpML-4-1/validation/" external="true">http://www.fpml.org/spec/2004/FpML-4-1/validation/</link></bullet>
@@ -287,6 +287,109 @@
 			<bullet>Reference data validity, or other checks against external documents or databases</bullet>
 		</bullets>
 		<paragraph> The validation working group has considered these problems and their implications, and has attempted to address a number of questions. How do we extract the knowledge about what constitutes a correct trade from business experts? What, if any, guarantees will we give that our work is complete? What is the normative status of the validation rules? How can parties override or tailor the rule set? What infrastructure support is necessary in the FpML architecture to enable rule-based checking? What support is necessary in the new messaging framework? The answers to these questions are addressed in the remainder of this section. </paragraph>
+	</section>
+	<section name="Rule Specifications">
+		<paragraph>This section defines the guiding principles and requirements for how rules should be defined and written. The Validation Working Group’s desire is to define a set of guidelines, which when followed produce a set of rules which conforms to an agreed standard of layout and content, with the intention that the rules are coherent, complete and well-defined; and therefore usable by practitioners.</paragraph>
+		<section name="General Principles and Guidelines">
+			<paragraph>Validation rules should be written in a stylized plain English which is both precise and complete, but not necessarily formal:</paragraph>
+			<bullets> 
+				<bullet>The target audience is business analysts and programmers familiar with OTC derivatives</bullet>
+				<bullet>The rule definitions must be precise</bullet>
+				<bullet>Rules must be written in the terms of an infoset. At present the only suitable infoset is XDM *</bullet>
+				<bullet>For each context of a rule, the rule must evaluate to a single XML schema Boolean value +</bullet>
+				<bullet>The definition of each English term should correspond to an XPath 2 expression. NB all other terms or tests must be defined using terms already defined or existing XPath 2 expressions (cf. <link href="http://www.w3.org/TR/xpath20/" external="true">http://www.w3.org/TR/xpath20</link>). Any reference to XPath is to XPath 2.</bullet>
+			</bullets>
+			<paragraph>* XML infoset does not contain schema information; PVSI contains gaps and impossible scenarios when used for rules, and therefore is unsuitable; this is why the W3C created the XDM infoset. NB model groups do not appear in XDM and therefore cannot be defined in the rule (they are also context free)</paragraph>
+			<paragraph>+ other cases would result in ambiguity, e.g. an optional Boolean value or more than one Boolean value (multiplicity)</paragraph>
+		</section>
+		<section name="Mathematical Notation">
+			<paragraph>There is a list of approved mathematical symbols which must be used instead of their natural language equivalents. This list contains the commonly understood mathematical symbols. Only the symbols on the approved list may be used. Their advantage is their terseness and readability compared to natural language.</paragraph>
+			<paragraph>To avoid confusion with XPath definitions. The approved mathematical symbols are:</paragraph>
+			<bullets> 
+				<bullet>=         equality</bullet>
+				<bullet>!=         inequality</bullet>
+				<bullet>&lt; and &gt;         is less/greater than</bullet>
+				<bullet>&lt;= and &gt;=         is less/greater than or equal</bullet>
+				<bullet>+         addition (plus)</bullet>
+				<bullet>-          substraction (minus)</bullet>
+				<bullet>*         multiplication</bullet>
+				<bullet>/          division</bullet>
+				<bullet>()        precedence grouping</bullet>
+			</bullets>
+		</section>
+		<section name="Rule Definition and Layout">
+			<paragraph>To ensure consistency and improve readability rules should be defined using the following syntax (the notation is expressed using EBNF):</paragraph>
+			<paragraph>
+<!--
+	Rule		::=	RuleIdExpr Contexts RuleDef Tests
+	RuleIdExpr	::=	RuleId “(” “Mandatory” | “Warning” “)”
+	RuleId		::=	ProductType “-” Digits
+	ProductType	::=	One of the product type or shared
+	Digits		::=	[0-9]+
+	Contexts	::=	Context (“,” Context)*
+	Context		::=	“Context:” TypeName (ContextConds)
+	ContextConds	::=	ContextCond (ContextCond)*
+	ContextCond	::=	“[”ConditionExpr | ValCondition “]”
+	ConditionExpr	::=	Precise definition of the rule expressed in English using defined terms
+	ValCondition	::=	Reference to a global validation condition (ref) expressed in English.
+	TypeName	::=	XML Schema Type Name (complex type)
+	RuleDef	::=	Precise definition of the rule expressed in English using defined terms
+	Tests		::=	“Test Cases:” Valid (Valid)* Invalid (Invalid)*
+	Valid		“[“ DocLink “]”
+	Invalid		“[“ DocLink “]”
+	DocLink	Link to a test case document-->
+			</paragraph>
+			<bullets>
+				<bullet>Rule		::=	RuleIdExpr Contexts RuleDef Tests</bullet>
+				<bullet>RuleIdExpr	::=	RuleId “(” “Mandatory” | “Warning” “)”</bullet>
+				<bullet>RuleId		::=	ProductType “-” Digits</bullet>
+				<bullet>ProductType	::=	One of the product type or shared</bullet>
+				<bullet>Digits		::=	[0-9]+</bullet>
+				<bullet>Contexts	::=	Context (“,” Context)*</bullet>
+				<bullet>Context		::=	“Context:” TypeName (ContextConds)</bullet>
+				<bullet>ContextConds	::=	ContextCond (ContextCond)*</bullet>
+				<bullet>ContextCond	::=	“[”ConditionExpr | ValCondition “]”</bullet>
+				<bullet>ConditionExpr	::=	Precise definition of the rule expressed in English using defined terms</bullet>
+				<bullet>ValCondition	::=	Reference to a global validation condition (ref) expressed in English.</bullet>
+				<bullet>TypeName	::=	XML Schema Type Name (complex type)</bullet>
+				<bullet>RuleDef	::=	Precise definition of the rule expressed in English using defined terms</bullet>
+				<bullet>Tests		::=	“Test Cases:” Valid (Valid)* Invalid (Invalid)*</bullet>
+				<bullet>Valid		“[“ DocLink “]”</bullet>
+				<bullet>Invalid		“[“ DocLink “]”</bullet>
+				<bullet>DocLink	Link to a test case document</bullet>
+			</bullets>
+			<bullets> 
+				<bullet>rule identifier must be unique and as appropriate the product type they apply to should prefix any numbering scheme (e.g. eqd-5 for rule 5 of Equity Derivatives)</bullet>
+				<bullet>a Context evaluates from the document node to a resulting set of element nodes, the rule should then be applied separately to each member of the set</bullet>
+				<bullet>a Context is qualified by an appropriate namespace unless it is in the default namespace (NB a section should define all applicable namespaces)</bullet>
+				<bullet>context conditions qualify a context and therefore should appear after the context (this is important in the case of multiple contexts where different context conditions may apply)</bullet>
+				<bullet>the current context is not carried through into a function. The function has no context other than its parameters</bullet>
+				<bullet>a suitable set of valid and invalid test cases, which exercise the rule, will also need to be developed. NB each invalid test case must invalidate a single rule (and not any other rule)</bullet>
+				<bullet>when a new rule is defined it should not invalidate any existing test cases</bullet>
+				<bullet>there should be no redundant rules, e.g. A&gt;B, B&gt;C would make a rule of the form A&gt;C redundant</bullet>
+				<bullet>any term that is defined in XPath then that meaning is used for the term in the RuleDef. Any other term must be defined as a function</bullet>
+				<bullet>literal values must be given a datatype. For example, "the string ISDA1999" refers to a value of xs:string</bullet>
+			</bullets>
+			<paragraph>An example rule:</paragraph>
+			<diagram imageSource="samplerule.jpg"/>
+			<paragraph>The above definition describes rule 3 for credit derivatives. The context is type <i>Trade</i>, which is a complex type. The precondition ISDA1999 must evaluate to true, the condition that node-element <i>documentation/contractualSupplement</i> (as expressed using XPath 2) should exist. The rule body specifies that the node-element type must not begin with string <i>“ISDA2003Credit”</i> (finally links to applicable valid and invalid test case documents.)</paragraph>
+		</section>
+		<section name="Defining New Terms as Functions">
+			<paragraph>In the previous sections, the notion of expressing rules using stylized English was introduced; and the concomitant concept that a term should have the same meaning as the equivalent XPath expression. This section introduces functions as a mechanism to define repeatable tests that are applied independent of a context. Functions take node-element types as parameters and return a typed result.</paragraph>
+			<paragraph>Consider a test requiring that all currencies must be the same and that this applies for several different contexts. With reference to the schema it’s possible to identify that currency is applicable to all Money types and therefore define a function which accepts as a parameter a set of Money nodes:</paragraph>
+			<bullets>
+				<bullet>Function Name	:	same-currency</bullet>
+				<bullet>Description	:	the set of money elements must all contain the same currency</bullet>
+				<bullet>Parameter 1	:	$money (fpml:Money) min=2 max=*</bullet>
+				<bullet>Result type	:	xs:boolean</bullet>
+				<bullet>Test		:	Every $money/currency must be the same and every $money/currency/@currencyScheme must be the same</bullet>
+			</bullets>
+			<paragraph>This creates a new term <i>same-currency</i> which can be used as part of the definition of any validation rule. NB The function does not inherit the context of where it is called from.</paragraph>
+			<paragraph>Each parameter name is prefixed with "$" to distinguish it from an XPath. Otherwise "money" might be either the parameter "$money" or the XPath "./money".</paragraph>
+			<paragraph>Each parameter has a minimum and maximum cardinality. This is given in the style of XML Schema. The cardinality must always be present.</paragraph>
+			<paragraph>Each function must have a single result type.</paragraph>
+			<paragraph>There can be any number of parameters to a function.</paragraph>
+		</section>
 	</section>
 	<section name="Technical Guidelines">
 		<section name="Implementations">
