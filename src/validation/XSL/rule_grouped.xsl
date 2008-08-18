@@ -31,7 +31,7 @@
 
 			<head>
 
-				<title>FpML &fpml.version.number; Validation Rules - <xsl:value-of select="$releaseDate"/></title>
+				<title><xsl:value-of select="@shortname"/> - FpML &fpml.version.number; Validation Rules - <xsl:value-of select="$releaseDate"/></title>
 
 				<link rel="stylesheet" type="text/css" href="rules.css"/>
 
