@@ -17,28 +17,6 @@
 	</introduction>
 	<namespace>&fpml.namespace.uri;</namespace>
 	<functions>
-		<function id="same-accountIds" name="same-accountIds">
-			<description>All <el>accountId</el>s must be the same.</description>
-			<parameters>
-				<parameter minOccurs="1">
-					<name>account</name>
-					<type>fpml:Account</type>
-				</parameter>
-			</parameters>
-			<test>all <el>account/accountId</el> must be the same and all <el>account/accountId/@accountIdScheme</el> must be the same.</test>
-			<result>true/false (boolean)</result>
-		</function>
-		<function id="same-partyIds" name="same-partyIds">
-			<description>All <el>partyId</el>s must be the same.</description>
-			<parameters>
-				<parameter minOccurs="1">
-					<name>party</name>
-					<type>fpml:Party</type>
-				</parameter>
-			</parameters>
-			<test>all <el>party/partyId</el> must be the same and all <el>party/partyId/@partyIdScheme</el> must be the same.</test> 
-			<result>true/false (boolean)</result>
-		</function>
 		<function id="same-routingIds" name="same-routingIds">
 			<description>All <el>routingId</el>s must be the same.</description>
 			<parameters>
@@ -48,17 +26,6 @@
 				</parameter>
 			</parameters>
 			<test>All <el>routing/routingId</el> must be the same and all <el>routing/routingId/@routingIdCodeScheme</el> must be the same.</test> 
-			<result>true/false (boolean)</result>
-		</function>
-		<function id="different-BusinessCenters" name="different-BusinessCenters">
-			<description>The combination of <el>businessCenter</el> and <el>businessCenter/@businessCenterScheme</el> must be distinct for each businessCenter.</description>
-			<parameters>
-				<parameter minOccurs="1">
-					<name>businessCenter</name>
-					<type>fpml:BusinessCenter</type>
-				</parameter>
-			</parameters>
-			<test>All <el>businessCenter</el> must not be the same and all <el>businessCenter/@businessCenterScheme</el> must not be the same.</test>
 			<result>true/false (boolean)</result>
 		</function>
 	</functions>
@@ -107,7 +74,7 @@
 	</rule>
 	<rule id="shared-4" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
 		<context datatype="yes">RelativeDateOffset</context>
-		<condition>If <el>dayType</el> = <value>Business</value></condition>
+		<condition><el>dayType</el> = <value>Business</value></condition>
 		<description> <el>businessDayConvention</el> = <value>NONE</value>. </description>
 		<testcases>
 			<valid href="valid-shared-4-01.xml"/>
@@ -136,7 +103,7 @@
 		<context datatype="yes">ReturnSwapAdditionalPayment</context>
 		<context datatype="yes">ReturnSwapLeg</context>
 		<context datatype="yes">SimplePayment</context>
-		<description> <el>payerPartyReference/@href</el> must not be equal to <el>receiverPartyReference/@href</el>. </description>
+		<description> <el>payerPartyReference/@href</el> != <el>receiverPartyReference/@href</el>. </description>
 		<testcases>
 			<valid href="valid-shared-5-01.xml"/>
 			<invalid href="invalid-shared-5-01.xml"/>
@@ -145,7 +112,7 @@
 	</rule>
 	<rule id="shared-6" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
 		<context datatype="yes">AmericanExercise</context>
-		<condition>if <el>latestExerciseTime</el> exists</condition>
+		<condition><el>latestExerciseTime</el> exists</condition>
 		<description>
 			<el>earliestExerciseTime/hourMinuteTime</el> &lt; <el>latestExerciseTime/hourMinuteTime</el>.</description>
 		<testcases>
@@ -156,7 +123,7 @@
 	</rule>
 	<rule id="shared-7" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
 		<context datatype="yes">BermudaExercise</context>
-		<condition>if <el>latestExerciseTime</el> exists</condition>
+		<condition><el>latestExerciseTime</el> exists</condition>
 		<description>
 			<el>earliestExerciseTime/hourMinuteTime</el> &lt; <el>latestExerciseTime/hourMinuteTime</el>.</description>
 		<testcases>
@@ -248,7 +215,7 @@
 		<description> For <el>account/@href</el> anywhere within the <el>tradeSide</el> element, <el>href</el> shall match the <el>@id</el> attribute of an <el>/FpML/party/account</el> element.</description>
 	</rule>
 	<rule id="shared-18" version-min="4" version-max="&fpml.version.number;"  severity="Mandatory">
-		<comment>Each party must be disjoint.</comment>
+		<comment>Both a party's name and party Id must be unique. The partyIdScheme is part of the partyId uniqueness check.</comment>
 		<context datatype="yes">AcceptQuote</context>
 		<context datatype="yes">AllocationAmended</context>
 		<context datatype="yes">AllocationCancelled</context>
@@ -328,10 +295,10 @@
 		<context datatype="yes">TradeTerminationResponse</context>
 		<context datatype="yes">TradeUnmatched</context>
 		<context datatype="yes">ValuationReport</context>
-		<description> Each <el>party/partyId</el> must be unique, parties must have the <function href="same-partyIds"/>, and, where it exists, each <el>party/partyName</el> must be unique.</description>
+		<description>Each <el>party/partyId</el> must be unique. Each <el>party/partyName</el> must be unique.</description>
 	</rule>
 	<rule id="shared-19" version-min="4" version-max="&fpml.version.number;"  severity="Mandatory">
-		<comment>Each account must be disjoint.</comment>
+		<comment>Both an account's name and account Id must be unique. The accountIdScheme is part of the accountId uniqueness check.</comment>
 		<context datatype="yes">AcceptQuote</context>
 		<context datatype="yes">AllocationAmended</context>
 		<context datatype="yes">AllocationCancelled</context>
@@ -411,16 +378,16 @@
 		<context datatype="yes">TradeTerminationResponse</context>
 		<context datatype="yes">TradeUnmatched</context>
 		<context datatype="yes">ValuationReport</context>
-		<description> Each <el>party/account/accountId</el> must be unique, accounts should have the <function href="same-accountIds"/>, and, where it exists, each <el>party/account/accountName</el> must be unique.</description>
+		<description> Each <el>party/account/accountId</el> must be unique. An account is identified by <el>party/account/accountId</el> or by <el>party/account/accountName</el>.</description>
 	</rule>
 	<rule id="shared-20" version-min="4" version-max="&fpml.version.number;"  severity="Mandatory">
 		<context datatype="yes">AdjustableDates</context>
 		<description> Each <el>unadjustedDate</el> must be distinct.</description>
 	</rule>
 	<rule id="shared-21" version-min="4" version-max="&fpml.version.number;"  severity="Mandatory">
-		<comment>Each business centre must be uniquely identified.</comment>
+		<comment>Each business centre must be uniquely identified. The businessCenterScheme is part of the businessCenter uniqueness check.</comment>
 		<context datatype="yes">BusinessCenters</context>
-		<description><el>businessCenter</el>s should have <function href="different-BusinessCenters"/>.</description>
+		<description>Each <el>businessCenter</el> must be unique. An business center is identified by <el>businessCenter</el>.</description>
 	</rule>
 	<rule id="shared-22" version-min="4" version-max="&fpml.version.number;"  severity="Mandatory">
 		<comment>Each party needs only be referenced once as a calculation agent.</comment>
