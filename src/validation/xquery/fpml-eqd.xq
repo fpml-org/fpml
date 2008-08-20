@@ -67,7 +67,7 @@ return res:pretty-result(xs:NMTOKEN("eqd-29"), $equityMultipleExercise/maximumNu
 (for $equityOption in (//element(*, EquityOption)|//element(*, EquityDerivativeShortFormBase))[equityExercise/equityBermudaExercise/equityMultipleExercise][exists(numberOfOptions)]
 return res:pretty-result(xs:NMTOKEN("eqd-18"), ($equityOption/equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions * $equityOption/equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise) le $equityOption/numberOfOptions, $equityOption, "See issue http://www.fpml.org/issues/view.php?id=677."))
 , 
-(for $equityOption in (//element(*, EquityOption)|//element(*, EquityDerivativeShortFormBase))[notional][equityPremium/percentageOfNotional][equityPremium/paymentAmount][fun:same-currency((notional, equityPremium/paymentAmount))]
+(for $equityOption in (//element(*, EquityOption)|//element(*, EquityOptionTransactionSupplement))[notional][equityPremium/percentageOfNotional][equityPremium/paymentAmount][fun:same-currency((notional, equityPremium/paymentAmount))]
 return res:pretty-result(xs:NMTOKEN("eqd-19"), $equityOption/equityPremium/paymentAmount/amount eq ($equityOption/notional/amount * $equityOption/equityPremium/percentageOfNotional), $equityOption, "See the issues: http://www.fpml.org/issues/view.php?id=683 and http://www.fpml.org/issues/view.php?id=677."))
 ,
 (for $equityOption in (//element(*, EquityOption)|//element(*, EquityDerivativeShortFormBase))[numberOfOptions][optionEntitlement][equityPremium/paymentAmount][equityPremium/pricePerOption][fun:same-currency((equityPremium/pricePerOption, equityPremium/paymentAmount))]
