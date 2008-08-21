@@ -100,6 +100,9 @@ set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-19.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main-19.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="19"
 
+set FILE=%HTMLDIR%\fpml-%TARGET_VER%-intro-20.html
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-20.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="20"
 
 rem Generate HTML version of examples file
 set FILE=%HTMLDIR%\fpml-%TARGET_VER%-examples.html
