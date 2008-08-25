@@ -12,7 +12,7 @@ rem this works: java -jar extern\saxon.jar -t -o src\credit-derivatives\examples
 
 rem the following examples are burried one level deep and require the paths in xsi:schemaLocation to be ../
 %SAXON% -o %SOURCEDIR%\bond-options\examples\new %SOURCEDIR%\bond-options\examples\ %SCRIPTDIR%\changeNamespace.xsl
-%SAXON% -o %SOURCEDIR%\commodity-derivatives\todo_examples\new %SOURCEDIR%\commodity-derivatives\todo_examples\ %SCRIPTDIR%\changeNamespace.xsl
+%SAXON% -o %SOURCEDIR%\commodity-derivatives\examples\new %SOURCEDIR%\commodity-derivatives\examples\ %SCRIPTDIR%\changeNamespace.xsl
 %SAXON% -o %SOURCEDIR%\correlation-swaps\examples\new %SOURCEDIR%\correlation-swaps\examples\ %SCRIPTDIR%\changeNamespace.xsl
 %SAXON% -o %SOURCEDIR%\credit-derivatives\examples\new %SOURCEDIR%\credit-derivatives\examples\ %SCRIPTDIR%\changeNamespace.xsl
 %SAXON% -o %SOURCEDIR%\dividend-swaps\examples\new %SOURCEDIR%\dividend-swaps\examples\ %SCRIPTDIR%\changeNamespace.xsl

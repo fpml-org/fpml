@@ -37,7 +37,7 @@ call makepdf ..\%TEMPDIR%\fpml-asset-%TARGET_VER% schemaDocBookFO fpml-asset-%TA
 call makepdf ..\%TEMPDIR%\fpml-bond-option-%TARGET_VER% schemaDocBookFO fpml-bond-option.xsd-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-cashflow-matching-%TARGET_VER% schemaDocBookFO fpml-cashflow-matching-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-cd-%TARGET_VER% schemaDocBookFO fpml-cd-%TARGET_VER%
-rem call makepdf ..\%TEMPDIR%\fpml-cm-%TARGET_VER% schemaDocBookFO fpml-cm-%TARGET_VER%
+call makepdf ..\%TEMPDIR%\fpml-com-%TARGET_VER% schemaDocBookFO fpml-com-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-doc-%TARGET_VER% schemaDocBookFO fpml-doc-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-enum-%TARGET_VER% schemaDocBookFO fpml-enum-%TARGET_VER%
 call makepdf ..\%TEMPDIR%\fpml-eqd-%TARGET_VER% schemaDocBookFO fpml-eqd-%TARGET_VER%
@@ -74,8 +74,8 @@ xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations pdf\confirmations
 rem copy confirmations
 xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations html\confirmations
 rem copy confirmations
-rem xcopy /q /s /y /i %SOURCEDIR%\commodity-derivatives\confirmations pdf\confirmations
+xcopy /q /s /y /i %SOURCEDIR%\commodity-derivatives\confirmations pdf\confirmations
 rem copy confirmations
-rem xcopy /q /s /y /i %SOURCEDIR%\commodity-derivatives\confirmations html\confirmations
+xcopy /q /s /y /i %SOURCEDIR%\commodity-derivatives\confirmations html\confirmations
 
 :end

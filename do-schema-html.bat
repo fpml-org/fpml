@@ -2,6 +2,7 @@
 rem do-schema-html.bat
 rem Originally Written by Andrew Jacobs, IBM, for ISDA, January 2003
 rem Modified by Brian Lynn, Gem Soup LLC, for ISDA, May 2003
+rem Copyright  ISDA, 2008
 
 echo Do HTML for schema reference
 echo ============================
@@ -24,7 +25,7 @@ rem cd ..
 
 REM Generate each component section
 REM Do it from project root directory to prevent some XALAN/XERCES errors with Java 1.4/Xalan 2.4.1
-REM %TARGET_VER% - is the current version of the FpML schema (for example 4-3). The value is set in env.bat
+REM %TARGET_VER% - is the current version of the FpML schema (for example 4-4). The value is set in env.bat
 rem goto shared
 
 @echo on
@@ -66,7 +67,7 @@ rem goto shared
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-loan-%TARGET_VER%.html -PARAM schema "fpml-loan-%TARGET_VER%.xsd" -PARAM area "Loan" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-cd-%TARGET_VER%.html -PARAM schema "fpml-cd-%TARGET_VER%.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"  -PARAM time "%TIME%"
-rem %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-cm-%TARGET_VER%.html -PARAM schema "fpml-cm-%TARGET_VER%.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%" -PARAM time "%TIME%"
+%XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-com-%TARGET_VER%.html -PARAM schema "fpml-com-%TARGET_VER%.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%" -PARAM time "%TIME%"
 rem %XALAN% -HTML -IN %TEMPDIR%\MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-html.xsl -OUT %HTMLDIR%\fpml-repo-%TARGET_VER%.html -PARAM schema "fpml-repo-%TARGET_VER%.xsd" -PARAM area "Repo" -PARAM date "%DATE%" -PARAM time "%TIME%"
 %XALAN% -HTML -IN tmp\MERGED.$$$ -XSL scripts\gen-schema-html.xsl -OUT html\fpml-bond-option-%TARGET_VER%.html -PARAM schema "fpml-bond-option-%TARGET_VER%.xsd" -PARAM area "Bond Options" -PARAM date "%DATE%"  -PARAM time "%TIME%"
 

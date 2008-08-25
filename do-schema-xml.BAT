@@ -1,6 +1,6 @@
 REM do-schema-xml.bat
 REM Generate the XML documentation for the schema files (to be converted to PDF)
-rem Copyright 2007
+rem Copyright 2008
 echo Do XML version of Schema reference
 echo ==================================
 REM set up environment variables
@@ -28,7 +28,7 @@ rem goto end
 rem goto end
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-eqs-%TARGET_VER%.$$$ -PARAM schema "fpml-eqs-%TARGET_VER%.xsd" -PARAM area "Equity Swap" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-cd-%TARGET_VER%.$$$ -PARAM schema "fpml-cd-%TARGET_VER%.xsd" -PARAM area "Credit Derivative" -PARAM date "%DATE%"
-rem %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-cm-%TARGET_VER%.$$$ -PARAM schema "fpml-cm-%TARGET_VER%.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%"
+%XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-com-%TARGET_VER%.$$$ -PARAM schema "fpml-com-%TARGET_VER%.xsd" -PARAM area "Commodity Derivative" -PARAM date "%DATE%"
 rem %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-repo-%TARGET_VER%.$$$ -PARAM schema "fpml-repo-%TARGET_VER%.xsd" -PARAM area "Repo" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-bond-option-%TARGET_VER%.$$$ -PARAM schema "fpml-bond-option-%TARGET_VER%.xsd" -PARAM area "Bond Options" -PARAM date "%DATE%"
 %XALAN% -XML -IN %TEMPDIR%\MERGED.$$$ -XSL scripts\gen-schema-xml.xsl -OUT %TEMPDIR%\fpml-option-shared-%TARGET_VER%.$$$ -PARAM schema "fpml-option-shared-%TARGET_VER%.xsd" -PARAM area "Option Shared" -PARAM date "%DATE%"
@@ -78,7 +78,7 @@ rename fpml-eqs-%TARGET_VER%.$$$  fpml-eqs-%TARGET_VER%.xml
 rename fpml-bond-option-%TARGET_VER%.$$$  fpml-bond-option-%TARGET_VER%.xml
 rename fpml-option-shared-%TARGET_VER%.$$$  fpml-option-shared-%TARGET_VER%.xml
 rename fpml-cd-%TARGET_VER%.$$$  fpml-cd-%TARGET_VER%.xml
-rename fpml-cm-%TARGET_VER%.$$$  fpml-cm-%TARGET_VER%.xml
+rename fpml-com-%TARGET_VER%.$$$  fpml-com-%TARGET_VER%.xml
 rename fpml-shared-%TARGET_VER%.$$$  fpml-shared-%TARGET_VER%.xml
 rename fpml-enum-%TARGET_VER%.$$$  fpml-enum-%TARGET_VER%.xml
 rename fpml-eq-shared-%TARGET_VER%.$$$  fpml-eq-shared-%TARGET_VER%.xml

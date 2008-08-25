@@ -18,7 +18,7 @@ if not exist tmp md tmp
 
 rem check each directory
 call check-dir bond-options
-rem call check-dir commodity-derivatives 
+call check-dir commodity-derivatives 
 call check-dir correlation-swaps
 call check-dir credit-derivatives 
 call check-dir dividend-swaps

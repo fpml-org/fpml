@@ -20,7 +20,7 @@ call env
 
 rem *********the following examples are burried "1" level deep and require the paths in xsi:schemaLocation modified from../../schema/  to  ../ *****
 call change-example-namespace bond-options 1
-rem call change-example-namespace commodity-derivatives 1
+call change-example-namespace commodity-derivatives 1
 call change-example-namespace correlation-swaps 1
 call change-example-namespace credit-derivatives 1
 call change-example-namespace dividend-swaps 1
