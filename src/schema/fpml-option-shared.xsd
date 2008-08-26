@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?><!-- 
-== Copyright (c) 2002-2007. All rights reserved. 
+== Copyright (c) 2002-2008. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 --><xsd:schema targetNamespace="http://www.fpml.org/FpML-5/master" xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 2590 $" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" xmlns:view="http://www.fpml.org/views">
@@ -44,7 +44,7 @@
 			</xsd:element>
 			<xsd:element name="marketDisruption" type="MarketDisruption" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The market disruption event as defined by ISDA 2002 Definitions</xsd:documentation>
+					<xsd:documentation xml:lang="en">The market disruption event as defined by ISDA 2002 Definitions.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="confirmation" minOccurs="1" />
 					</xsd:appinfo>
@@ -271,45 +271,40 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!-- AP 20080307 non negative payment as per EQD WG today TODO compare to classified payment-->
+	<!--IY By extending this type with  “NonNegativePament” , it adds  "paymentAmount" element. -->
 	<xsd:complexType name="FeaturePayment">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Payment made following trigger occurence.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="PayerReceiver.model"/>
-			<xsd:choice minOccurs="0">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="confirmation" minOccurs="1" />
-					</xsd:appinfo>
-				</xsd:annotation>
-				<xsd:element name="levelPercentage" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The trigger level percentage.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="amount" type="NonNegativeDecimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The monetary quantity in currency units.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-			<xsd:element name="time" type="TimeTypeEnum" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The feature payment time.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="currency" type="Currency" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The currency in which an amount is denominated.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="featurePaymentDate" type="AdjustableOrRelativeDate" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The feature payment date.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
+		<xsd:complexContent>
+			<xsd:extension base="NonNegativePayment">
+				<xsd:sequence>
+					<xsd:choice minOccurs="0">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="confirmation" minOccurs="1" />
+							</xsd:appinfo>
+						</xsd:annotation>
+						<xsd:element name="levelPercentage" type="xsd:decimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The trigger level percentage.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="amount" type="NonNegativeDecimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The monetary quantity in currency units.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:element name="time" type="TimeTypeEnum" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The feature payment time.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="FrequencyType">
 		<xsd:annotation>
@@ -607,22 +602,23 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<!-- AP 20080306 added documentation TODO review content model -->
 	<xsd:complexType name="StrategyFeature">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type for definining equity option simple strike or calendar spread strategy features.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="strikeSpread" type="StrikeSpread">
+		<xsd:sequence>
+			<xsd:element name="strikeSpread" type="StrikeSpread" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Definition of the upper strike in a strike spread.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="calendarSpread" type="CalendarSpread">
+			<xsd:element name="calendarSpread" type="CalendarSpread"  minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Definition of the later expiration date in a calendar spread.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-		</xsd:choice>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="StrikeSpread">
 		<xsd:annotation>
@@ -763,6 +759,7 @@
 			<xsd:documentation xml:lang="en">A group which has Option Settlement elements</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
+			<!--Is this an optional or required elemnt ?-->
 			<xsd:element name="settlementType" type="SettlementTypeEnum" minOccurs="0"/>
 			<xsd:element name="settlementDate" type="AdjustableOrRelativeDate" minOccurs="0"/>
 			<xsd:group ref="SettlementAmountOrCurrency.model" minOccurs="0"/>
