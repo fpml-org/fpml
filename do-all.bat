@@ -30,6 +30,9 @@ echo  --------------------------------------------------------------------
 call do-intro-html-multiple-files.bat
 rem Generate Menu for Navigation (multiple files) 
 echo  --------------------------------------------------------------------
+call do-scheme-html.bat
+rem Generate HTML documentation for the coding schemes 
+echo  --------------------------------------------------------------------
 call do-left-menu-multiple-files.bat
 rem Generate Schema Reference Documentation
 rem DISABLED (switch to oXygen documentation) call do-schema-html.bat

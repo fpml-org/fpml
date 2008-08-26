@@ -5,20 +5,14 @@ rem Copyright 2007
 rem
 rem Generate HTML version of FpML spec 
 rem
-echo Do HTML for Introduction, Scheme descriptions, and examples
-echo ===========================================================
+echo Do HTML for Introduction and examples
+echo ======================================
 call env
 
 rem create a \tmp directory if it doesn't already exist
 if not exist %TEMPDIR% md %TEMPDIR%
 
 REM %TARGET_VER% - is the current version of the FpML schema (for example 4-3). The value is set in env.bat
-rem Generate HTML version of schemes files
-set FILE=%HTMLDIR%\fpml-%TARGET_VER%-schemes.html
-if exist %FILE% del %FILE%
-echo Generate scheme definitions
-echo ---------------------------
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\schemeDefinitions.xsl date="%DATE%" time="%TIME%"
 
 rem Generate HTML version of intro files
 echo -----------------------------------------

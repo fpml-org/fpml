@@ -18,6 +18,7 @@ set SOURCEDIR=src
 set SOURCE_SCHEMA_DIR=%SOURCEDIR%\schema
 set SCRIPTDIR=scripts
 set HTMLDIR=html
+set SCHEMEDIR=coding-scheme
 set PDFDIR=pdf
 set TEMPDIR=tmp
 set XMLDIR=xml
