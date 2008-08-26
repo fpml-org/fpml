@@ -3,7 +3,8 @@
 <!--Modified by Marc Gratacos to generate valid xhtml-->
 <xsl:transform version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
         xmlns="http://www.w3.org/1999/xhtml" xmlns:saxon="http://icl.com/saxon" exclude-result-prefixes="saxon">
-        <xsl:import href="sharedTemplates.xsl"/>
+        <!--<xsl:import href="sharedTemplates.xsl"/>-->
+        <xsl:import href="schemeHeader.xsl"/>
         <xsl:param name="date" select="'default value'"/>
         <xsl:param name="time" select="'default value'"/>
         <xsl:output method="xml" indent="yes" encoding="UTF-8"
@@ -16,9 +17,7 @@
         <xsl:template match="schemeDefinitions">
                 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
                         <head>
-                                <title>
-                                        <xsl:value-of select="$title"/>
-                                </title>
+                                <title>FpML Coding Schemes</title>
                                 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
                                 <meta http-equiv="Content-Style-Type" content="text/css"/>
                                 <style type="text/css"> ul.simple {list-style-type: none}
@@ -183,11 +182,12 @@
                 </p>               
                 <h4>Scheme Identification:</h4>
                 <ul>
-                        <li><strong>URI:</strong>&#160;<xsl:value-of select="@uri"/></li>
-                <xsl:if test="schemeValues">
                         <li><strong>Canonical URI:</strong>&#160;<xsl:value-of select="@canUri"/><br/></li>
-                        <li><strong>Version:</strong>&#160;<xsl:value-of select="@version"/></li>  
+                        <li><strong>Latest Version:</strong>&#160;<xsl:value-of select="@version"/></li>
+                        <li><strong>URI:</strong>&#160;<xsl:value-of select="@uri"/></li>
+                        <xsl:if test="schemeValues">
                         <li><strong>Location URL:</strong>&#160;<a href="{@url}"><xsl:value-of select="@url"/></a></li>
+                                <li><strong>All Versions:</strong>&#160;<a href="http://www.fpml.org/coding-scheme">http://www.fpml.org/coding-scheme</a></li>
                 </xsl:if>
                 </ul>
                 <xsl:if test="schemeDescription">
