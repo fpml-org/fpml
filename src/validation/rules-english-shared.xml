@@ -17,9 +17,9 @@
 	</introduction>
 	<namespace>&fpml.namespace.uri;</namespace>
 	<rule id="shared-1" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment><el>businessCentersReference</el> or <el>businessCenters</el> must exist if and only if the value of <el>businessDayConvention</el> is not equal to <value>NONE</value> or <value>NotApplicable</value>. </comment>
 		<context datatype="yes">BusinessDayAdjustments</context>
-		<description>
-			<el>businessCentersReference</el> or <el>businessCenters</el> must exist if and only if the value of <el>businessDayConvention</el> is not equal to <value>NONE</value> or <value>NotApplicable</value>. </description>
+		<description><function href="iff"/>(exist <el>businessCentersReference</el> or <el>businessCenters</el>, <el>businessDayConvention</el> != <value>NONE</value> or <value>NotApplicable</value>).</description>
 		<testcases>
 			<valid href="valid-shared-1-01.xml"/>
 			<valid href="valid-shared-1-02.xml"/>
@@ -99,7 +99,7 @@
 	</rule>
 	<rule id="shared-6" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
 		<context datatype="yes">AmericanExercise</context>
-		<condition><el>latestExerciseTime</el> exists</condition>
+		<condition>exists(<el>latestExerciseTime</el>)</condition>
 		<description>
 			<el>earliestExerciseTime/hourMinuteTime</el> &lt; <el>latestExerciseTime/hourMinuteTime</el>.</description>
 		<testcases>
@@ -110,7 +110,7 @@
 	</rule>
 	<rule id="shared-7" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
 		<context datatype="yes">BermudaExercise</context>
-		<condition><el>latestExerciseTime</el> exists</condition>
+		<condition>exists(<el>latestExerciseTime</el>)</condition>
 		<description>
 			<el>earliestExerciseTime/hourMinuteTime</el> &lt; <el>latestExerciseTime/hourMinuteTime</el>.</description>
 		<testcases>
@@ -133,9 +133,8 @@
 	</rule>
 	<rule id="shared-9" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
 		<context datatype="yes">BusinessDateRange</context>
-		<condition>if and only if neither <el>businessCentersReference</el> nor <el>businessCenters</el> exists</condition>
-		<description>
-			<el>businessDayConvention</el> = (<value>NONE</value>, <value>NotApplicable</value>).</description>
+		<comment>if and only if neither <el>businessCentersReference</el> nor <el>businessCenters</el> exists, <el>businessDayConvention</el> = (<value>NONE</value>, <value>NotApplicable</value>).</comment>
+		<description><function href="iff"/>(not exist (<el>businessCentersReference</el> or <el>businessCenters</el>), <el>businessDayConvention</el> = (<value>NONE</value>, <value>NotApplicable</value>)).</description>
 		<testcases>
 			<valid href="valid-shared-9-01.xml"/>
 			<valid href="valid-shared-9-02.xml"/>
@@ -153,7 +152,8 @@
 	</rule>
 	<rule id="shared-11" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
 		<context datatype="yes">Trade</context>
-		<description> If <el>businessDateRange</el> exists within any descendant element of the trade, then <el>businessCentersReference/@href</el>, if present in any descendant element of the trade, must match some <el>businessCenters/@id</el> within any descendant of the same trade.</description>
+		<condition>exists(//businessDateRange)</condition>
+		<description>Every <el>$businessCentersReference</el> in <el>//businessCentersReference</el> satisfies <el>$businessCentersReference/@href</el> = <el>//businessCenters/@id</el></description>
 		<testcases>
 			<valid href="valid-shared-11-01.xml"/>
 			<valid href="valid-shared-11-02.xml"/>
@@ -170,7 +170,7 @@
 	</rule>
 	<rule id="shared-13" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
 		<context datatype="yes">Document</context>
-		<description> For <el>sellerPartyReference</el> anywhere in the document, <el>@href</el> shall match the <el>@id</el> attribute of a <el>party</el> element or the <el>@id</el> attribute of a <el>tradeSide</el> element. </description>
+		<description>Every <el>$sellerPartyReference</el> in <el>//sellerPartyReference</el> satisfies <el>$sellerPartyReference/@href</el> = <el>(trade/tradeSide, party)/@id</el>.</description>
 		<testcases>
 			<valid href="valid-shared-13-01.xml"/>
 			<invalid href="invalid-shared-13-01.xml"/>
@@ -178,7 +178,7 @@
 	</rule>
 	<rule id="shared-14" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
 		<context datatype="yes">Document</context>
-		<description> For <el>calculationAgentPartyReference/@href</el> anywhere in the document, <el>href</el> shall match the <el>@id</el> attribute of a <el>party</el> element. </description>
+		<description>Every <el>$calculationAgentPartyReference</el> in <el>//calculationAgentPartyReference</el> satisfies <el>$calculationAgentPartyReference/@href </el>= <el>party/@id</el>.</description>
 		<testcases>
 			<valid href="valid-shared-14-01.xml"/>
 			<invalid href="invalid-shared-14-01.xml"/>
@@ -186,7 +186,8 @@
 	</rule>
 	<rule id="shared-15" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">Offset</context>
-		<description><el>dayType</el> must only exist if and only if <el>period</el> is <value>D</value> and <el>periodMultiplier</el> is non-zero.</description>
+		<condition>exists(<el>dayType</el>)</condition>
+		<description><function href="iff"/>((<el>period</el> = xs:NMTOKEN('<value>D</value>')), (<el>offset/periodMultiplier</el> != <value>0</value>)).</description>
 		<testcases>
 			<valid href="valid-shared-15-01.xml"/>
 			<invalid href="invalid-shared-15-01.xml"/>
@@ -194,12 +195,14 @@
 		</testcases>
 	</rule>
 	<rule id="shared-16" version-min="4" version-max="&fpml.version.number;"  severity="Mandatory">
-		<context datatype="yes">TradeSide</context>
-		<description> For <el>party/@href</el> anywhere within the <el>tradeSide</el> element, <el>href</el> shall match the <el>@id</el> attribute of an <el>/FpML/party</el> element.</description>
+		<context datatype="yes">Document</context>
+		<condition>exists(<el>trade</el>)</condition>
+		<description>every <el>$party</el> in <el>trade/tradeSide/*/party</el> satisfies <el>$party/@href</el> = <el>party/@id</el>.</description>
 	</rule>
 	<rule id="shared-17" version-min="4" version-max="&fpml.version.number;"  severity="Mandatory">
-		<context datatype="yes">TradeSide</context>
-		<description> For <el>account/@href</el> anywhere within the <el>tradeSide</el> element, <el>href</el> shall match the <el>@id</el> attribute of an <el>/FpML/party/account</el> element.</description>
+		<context datatype="yes">Document</context>
+		<condition>exists(<el>trade</el>)</condition>
+		<description>Every <el>$account</el> in <el>trade/tradeSide/*/account</el> satisfies <el>$account/@href</el> = <el>party/account/@id</el>.</description>
 	</rule>
 	<rule id="shared-18" version-min="4" version-max="&fpml.version.number;"  severity="Mandatory">
 		<comment>Both a party's name and party Id must be unique. The partyIdScheme is part of the partyId uniqueness check.</comment>
@@ -393,7 +396,7 @@
 	</rule>
 	<rule id="shared-25" version-min="4" version-max="&fpml.version.number;"  severity="Mandatory">
 		<comment>Each step happens on a separate date.</comment>
-		<condition>the number of <el>step</el>s must be &gt;= 2</condition>
+		<condition>number of <el>step</el>s &gt;= 2</condition>
 		<context datatype="yes">Schedule</context>
 		<description> <el>step/stepDate</el> must be unique.</description>
 	</rule>
