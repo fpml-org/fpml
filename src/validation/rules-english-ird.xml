@@ -18,7 +18,7 @@
 		<termdef id="frequencyequiv" name="frequency equivalence"> A frequency is specified as a tuple of <el>period</el>, which is an integer, and <el>periodMultiplier</el>, which is one of <value>D</value>, <value>M</value>, <value>Y</value>, <value>W</value> or <value>T</value>, standing for day, month, year, week and term. Between any pair of frequencies, the following is the complete list of equivalences where the period multipliers differ: <bullets>
 				<bullet>12M=1Y</bullet>
 				<bullet>7D=1W</bullet>
-			</bullets>If the period multipliers of a pair of frequencies are equivalent, then they are equal if and only if the <el>period</el> elements are equal. For the purpose of calculating multiples of periods, the following additional rule holds: <bullets>
+		</bullets><function href="iff"/>(<el>period</el> elements are equal, If the period multipliers of a pair of frequencies are equivalent then they are equal). For the purpose of calculating multiples of periods, the following additional rule holds: <bullets>
 				<bullet>Any frequency &gt; 0 is a multiple of 1D</bullet>
 				<bullet>1T is a positive integer multiple (&gt;= 1) of any frequency</bullet>
 			</bullets>
@@ -63,8 +63,9 @@
 			<context datatype="yes">InterestRateStream</context> <el>paymentDates/firstPaymentDate</el> exists. </condition>
 	</globalConditions>
 	<rule id="ird-1" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment><el>resetDates</el> must exist if and only if a <el>floatingRateCalculation</el> or <el>inflationRateCalculation</el> exists in the <el>calculationPeriodAmount/calculation</el> element.</comment>
 		<context datatype="yes">InterestRateStream</context>
-		<description><el>resetDates</el> must exist if and only if a <el>floatingRateCalculation</el> or <el>inflationRateCalculation</el> exists in the <el>calculationPeriodAmount/calculation</el> element.</description>
+		<description><function href="iff"/>(exist <el>resetDates</el>, <el>floatingRateCalculation</el> or <el>inflationRateCalculation</el> exists in the <el>calculationPeriodAmount/calculation</el> element).</description>
 		<testcases>
 			<valid href="valid-ird-1-01.xml"/>
 			<valid href="valid-ird-1-02.xml"/>
@@ -78,7 +79,7 @@
 		<context datatype="yes">InterestRateStream</context>
 		<condition href="isParametric"/>
 		<description>
-			<el>paymentDates/paymentFrequency</el> must be an integer multiple (could be 1) of <el>calculationPeriodDates/calculationPeriodFrequency</el>. See also: <term ref="frequencyequiv"/>.</description>
+			<el>paymentDates/paymentFrequency</el> = an integer multiple (could be 1) of <el>calculationPeriodDates/calculationPeriodFrequency</el>. See also: <term ref="frequencyequiv"/>.</description>
 		<testcases>
 			<valid href="valid-ird-2-01.xml"/>
 			<valid href="valid-ird-2-02.xml"/>
@@ -91,7 +92,7 @@
 		<context datatype="yes">InterestRateStream</context>
 		<condition href="isParametric"/>
 		<description>
-			<el>paymentDates/firstPaymentDate</el> must match one of the <term ref="unadjcalcperioddates"/>.</description>
+			<el>paymentDates/firstPaymentDate</el> = one of the <term ref="unadjcalcperioddates"/>.</description>
 		<testcases>
 			<valid href="valid-ird-3-01.xml"/>
 			<valid href="valid-ird-3-02.xml"/>
@@ -105,7 +106,7 @@
 		<context datatype="yes">InterestRateStream</context>
 		<condition href="isParametric"/>
 		<description>
-			<el>paymentDates/lastRegularPaymentDate</el> must match one of the <term ref="unadjcalcperioddates"/></description>
+			<el>paymentDates/lastRegularPaymentDate</el> = one of the <term ref="unadjcalcperioddates"/></description>
 		<testcases>
 			<valid href="valid-ird-4-01.xml"/>
 			<valid href="valid-ird-4-02.xml"/>
@@ -118,8 +119,8 @@
 	</rule>
 	<rule id="ird-5" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">InterestRateStream</context>
-		<condition>(<el>cashflows/cashflowsMatchParameters</el> = <value>true</value>) or (<el>cashflows</el> does not exist)</condition>
-		<condition>resetDates exists</condition>
+		<condition>(<el>cashflows/cashflowsMatchParameters</el> = <value>true</value>) or (not(exists(<el>cashflows</el>)))</condition>
+		<condition>exists(<el>resetDates</el>)</condition>
 		<description>The frequency in <el>calculationPeriodDates/calculationPeriodFrequency</el> must be an integer multiple of the frequency in <el>resetDates/resetFrequency</el>. See also: <term ref="frequencyequiv"/></description>
 		<testcases>
 			<valid href="valid-ird-5-01.xml"/>
@@ -131,8 +132,8 @@
 	<rule id="ird-6" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">InterestRateStream</context>
 		<condition href="isParametric"/>
-		<condition><el>paymentDates/firstPaymentDate</el> exists</condition>
-		<condition><el>calculationPeriodDates/effectiveDate</el> exists</condition>
+		<condition>exists(<el>paymentDates/firstPaymentDate</el>)</condition>
+		<condition>exists(<el>calculationPeriodDates/effectiveDate</el>)</condition>
 		<description>
 			<el>paymentDates/firstPaymentDate</el> &gt; <el>calculationPeriodDates/effectiveDate/unadjustedDate</el>. </description>
 		<testcases>
@@ -143,8 +144,10 @@
 	<rule id="ird-7" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">InterestRateStream</context>
 		<condition href="isParametric"/>
+		<comment>
+			<el>calculationPeriodAmount/calculation/compoundingMethod</el> exists if and only if the frequencies in <el>paymentDates/paymentFrequency</el> and <el>calculationPeriodDates/calculationPeriodFrequency</el> are different.</comment>
 		<description>
-			<el>calculationPeriodAmount/calculation/compoundingMethod</el> exists if and only if the frequencies in <el>paymentDates/paymentFrequency</el> and <el>calculationPeriodDates/calculationPeriodFrequency</el> are different. See also: <term ref="frequencyequiv"/>.</description>
+			<function href="iff"/>(exist <el>calculationPeriodAmount/calculation/compoundingMethod</el>, <function href="different-frequencies"/>((<el>paymentDates/paymentFrequency</el>, <el>calculationPeriodDates/calculationPeriodFrequency</el>))). See also: <term ref="frequencyequiv"/>.</description>
 		<testcases>
 			<valid href="valid-ird-7-01.xml"/>
 			<valid href="valid-ird-7-02.xml"/>
@@ -163,7 +166,7 @@
 	</rule>
 	<rule id="ird-9" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">InterestRateStream</context>
-		<condition><el>calculationPeriodAmount/calculation/compoundingMethod</el> exists</condition>
+		<condition>exists(<el>calculationPeriodAmount/calculation/compoundingMethod</el>)</condition>
 		<description>
 			<!--original: <el>calculationPeriodAmount/calculation/compoundingMethod</el> can only exist if a <el>resetDates</el> element exists.</description>-->
 			<el>resetDates</el> must exist.</description>
@@ -320,15 +323,14 @@
 	</rule>
 	<rule id="ird-23" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">StubCalculationPeriodAmount</context>
-		<description>
-			<el>initialStub</el> exists if and only if the <el>calculationPeriodDates</el> element referenced by <el>calculationPeriodDates/@href</el> contains at least one of: <bullets>
+		<description><function href="iff"/>(exist <el>initialStub</el>, <el>calculationPeriodDates</el> element referenced by <el>calculationPeriodDates/@href</el> contains at least one of: <bullets>
 				<bullet>
 					<el>firstPeriodStartDate</el>
 				</bullet>
 				<bullet>
 					<el>firstRegularPeriodStartDate</el>
 				</bullet>
-			</bullets></description>
+			</bullets>).</description>
 		<testcases>
 			<valid href="valid-ird-23-01.xml"/>
 			<valid href="valid-ird-23-02.xml"/>
@@ -336,17 +338,16 @@
 		</testcases>
 	</rule>
 	<rule id="ird-24" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment><el>finalStub</el> exists if and only if the <el>calculationPeriodDates</el> element referenced by <el>calculationPeriodDates/@href</el> contains a <el>lastRegularPeriodEndDate</el> element.</comment>
 		<context datatype="yes">StubCalculationPeriodAmount</context>
-		<description>
-			<el>finalStub</el> exists if and only if the <el>calculationPeriodDates</el> element referenced by <el>calculationPeriodDates/@href</el> contains a <el>lastRegularPeriodEndDate</el> element.</description>
+		<description><function href="iff"/>(exist <el>finalStub</el>, <el>calculationPeriodDates</el> element referenced by <el>calculationPeriodDates/@href</el> contains a <el>lastRegularPeriodEndDate</el> element).</description>
 		<testcases>
 			<valid href="valid-ird-24-01.xml"/>
 			<invalid href="invalid-ird-24-01.xml"/>
 		</testcases>
 	</rule>
 	<rule id="ird-25" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
-		<!--<condition>not(exists(step))</condition>-->
-		<condition><el>step</el> does not exist</condition>
+		<condition>not(exists(<el>step</el>))</condition>
 		<context datatype="yes">Schedule</context>
 		<description><el>initialValue</el> not equal to zero.</description>
 		<testcases>
@@ -380,11 +381,11 @@
 	</rule>
 	<rule id="ird-28" version-min="2" version-max="&fpml.version.number;" severity="Mandatory">
 		<deprecated>
-			<paragraph>Context: MandatoryEarlyTermination; Description: If <el>cashSettlement/cashSettlementValuationDate</el> exists, the <el>cashSettlement/cashSettlementValuationDate/dateRelativeTo/@href</el> attribute must point to the <el>mandatoryEarlyTerminationDate/@id</el> attribute.</paragraph>
+			<paragraph>Context: MandatoryEarlyTermination; Description: If <el>cashSettlement/cashSettlementValuationDate</el> exists, the <el>cashSettlement/cashSettlementValuationDate/dateRelativeTo/@href</el> attribute = the <el>mandatoryEarlyTerminationDate/@id</el> attribute.</paragraph>
 			<paragraph>Rationale for deprecation: the rule has been replaced by the reference rule number 38 (ref-38)</paragraph>
 		</deprecated>
 		<context datatype="yes">MandatoryEarlyTermination</context>
-		<description>If <el>cashSettlement/cashSettlementValuationDate</el> exists, the <el>cashSettlement/cashSettlementValuationDate/dateRelativeTo/@href</el> attribute must point to the <el>mandatoryEarlyTerminationDate/@id</el> attribute.</description>
+		<description>If <el>cashSettlement/cashSettlementValuationDate</el> exists, the <el>cashSettlement/cashSettlementValuationDate/dateRelativeTo/@href</el> attribute = the <el>mandatoryEarlyTerminationDate/@id</el> attribute.</description>
 		<!--<testcases>
 			<valid href="valid-ird-28-01.xml"/>
 			<invalid href="invalid-ird-28-01.xml"/>
@@ -392,7 +393,7 @@
 	</rule>
 	<rule id="ird-29" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">Calculation</context>
-		<condition><el>compoundingMethod</el> exists</condition>
+		<condition>exists(<el>compoundingMethod</el>)</condition>
 		<description> <el>fixedRateSchedule</el> must not exist.</description>
 		<testcases>
 			<valid href="valid-ird-29-00.xml"/>
@@ -450,8 +451,8 @@
 	</rule>
 	<rule id="ird-35" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">PaymentDates</context>
-		<condition><el>firstPaymentDate</el> exists</condition>
-		<condition><el>lastRegularPaymentDate</el> exists</condition>
+		<condition>exists(<el>firstPaymentDate</el>)</condition>
+		<condition>exists(<el>lastRegularPaymentDate</el>)</condition>
 		<description> <el>firstPaymentDate</el> &lt; <el>lastRegularPaymentDate</el>.</description>
 		<testcases>
 			<valid href="valid-ird-35-00.xml"/>
@@ -461,8 +462,8 @@
 	</rule>
 	<rule id="ird-36" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">PaymentDates</context>
-		<condition><el>firstPaymentDate</el> exists</condition>
-		<condition><el>lastRegularPaymentDate</el> exists</condition>
+		<condition>exists(<el>firstPaymentDate</el>)</condition>
+		<condition>exists(<el>lastRegularPaymentDate</el>)</condition>
 		<description> The period defined by the dates <el>firstPaymentDate</el> and <el>lastRegularPaymentDate</el> must be an integer multiple of <el>paymentFrequency</el>.</description>
 		<testcases>
 			<valid href="valid-ird-36-00.xml"/>
@@ -546,8 +547,8 @@
 	</rule>
 	<rule id="ird-46" version-min="2" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">OptionalEarlyTermination</context>
-		<condition><el>cashSettlement/cashSettlementValuationDate</el> exists</condition>
-		<description> The <el>cashSettlement/cashSettlementValuationDate/dateRelativeTo/@href</el> attribute must point to the <el>cashSettlement/cashSettlementPaymentDate/@id</el> attribute.</description>
+		<condition>exists(<el>cashSettlement/cashSettlementValuationDate</el>)</condition>
+		<description> The <el>cashSettlement/cashSettlementValuationDate/dateRelativeTo/@href</el> attribute = the <el>cashSettlement/cashSettlementPaymentDate/@id</el> attribute.</description>
 		<testcases>
 			<valid href="valid-ird-46-01.xml"/>
 			<invalid href="invalid-ird-46-01.xml"/>
@@ -555,8 +556,8 @@
 	</rule>
 	<rule id="ird-47" version-min="2" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">OptionalEarlyTermination</context>
-		<condition><el>cashSettlement/cashSettlementPaymentDate</el> exists</condition>
-		<description> The <el>cashSettlement/cashSettlementPaymentDate/relativeDate/dateRelativeTo/@href</el> attribute must point to the <el>americanExercise/@id</el>, <el>bermudaExercise/@id</el> or <el>europeanExercise/@id</el>, whichever one exists.</description>
+		<condition>exists(<el>cashSettlement/cashSettlementPaymentDate</el>)</condition>
+		<description> The <el>cashSettlement/cashSettlementPaymentDate/relativeDate/dateRelativeTo/@href</el> attribute = the <el>americanExercise/@id</el>, <el>bermudaExercise/@id</el> or <el>europeanExercise/@id</el>, whichever one exists.</description>
 		<testcases>
 			<valid href="valid-ird-47-01.xml"/>
 			<invalid href="invalid-ird-47-01.xml"/>
@@ -564,17 +565,17 @@
 	</rule>
 	<rule id="ird-48" version-min="2" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">Swaption</context>
-		<condition><el>cashSettlement/cashSettlementPaymentDate</el> exists</condition>
-		<description> The <el>cashSettlement/cashSettlementPaymentDate/relativeDate/dateRelativeTo/@href</el> attribute must point to the <el>@id</el> attribute of <el>americanExercise</el>, <el>bermudaExercise</el> or <el>europeanExercise</el>, whichever one exists. </description>
+		<condition>exists(<el>cashSettlement/cashSettlementPaymentDate</el>)</condition>
+		<description> The <el>cashSettlement/cashSettlementPaymentDate/relativeDate/dateRelativeTo/@href</el> attribute = the <el>@id</el> attribute of <el>americanExercise</el>, <el>bermudaExercise</el> or <el>europeanExercise</el>, whichever one exists. </description>
 		<testcases>
 			<valid href="valid-ird-48-01.xml"/>
 			<invalid href="invalid-ird-48-01.xml"/>
 		</testcases>
 	</rule>
 	<rule id="ird-49" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment><el>weeklyRollConvention</el> should exist if and only if the period is <value>W</value>.</comment>
 		<context datatype="yes">ResetFrequency</context>
-		<description>
-			<el>weeklyRollConvention</el>should exist if and only if the period is <value>W</value>.</description>
+		<description><function href="iff"/>(exist <el>weeklyRollConvention</el>, period = <value>W</value>).</description>
 		<testcases>
 			<valid href="valid-ird-49-01.xml"/>
 			<valid href="valid-ird-49-02.xml"/>
@@ -653,7 +654,7 @@
 	</rule>
 	<rule id="ird-55" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">InterestRateStream</context>
-		<description>The <el>paymentDates/calculationPeriodDatesReference/@href</el> attribute must point to the <el>calculationPeriodDates/@id</el> attribute.</description>
+		<description>The <el>paymentDates/calculationPeriodDatesReference/@href</el> attribute = the <el>calculationPeriodDates/@id</el> attribute.</description>
 		<testcases>
 			<valid href="valid-ird-55-01.xml"/>
 			<invalid href="invalid-ird-55-01.xml"/>
@@ -661,7 +662,7 @@
 	</rule>
 	<rule id="ird-56" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">InterestRateStream</context>
-		<description>The <el>paymentDates/resetDatesReference/@href</el> attribute must point to the <el>resetDates/@id</el> attribute.</description>
+		<description>The <el>paymentDates/resetDatesReference/@href</el> attribute = the <el>resetDates/@id</el> attribute.</description>
 		<testcases>
 			<valid href="valid-ird-56-01.xml"/>
 			<invalid href="invalid-ird-56-01.xml"/>
@@ -695,7 +696,7 @@
 	</rule>
 	<rule id="ird-59" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">ResetDates</context>
-		<description>In <el>calculationPeriodDatesReference</el>, the <el>@href</el> attribute must point to the <el>@id</el> attribute of <el>calculationPeriodDates</el> in the same <el>swapStream</el>.</description>
+		<description>In <el>calculationPeriodDatesReference</el>, the <el>@href</el> attribute = the <el>@id</el> attribute of <el>calculationPeriodDates</el> in the same <el>swapStream</el>.</description>
 		<!--	<testcases>
 			<valid href="valid-ird-59-01.xml"/>
 			<invalid href="invalid-ird-59-01.xml"/>
