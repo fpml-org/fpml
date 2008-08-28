@@ -21,9 +21,10 @@
 
 
 
-	<xsl:key name="contexts" match="//rule" use="context"/>
-
-			
+	<xsl:key name="contexts" match="//rule" use="context[1]"/>
+	
+	<xsl:key name="functions" match="//function" use="@href"/>
+		
 
 	<xsl:template match="/rules">
 
@@ -94,12 +95,20 @@
 
 				</xsl:if>
 
-				<xsl:if test="functions">
+				<xsl:if test="//function">
 					
 					<h2 id="functions">Functions</h2>
 					
 					<xsl:apply-templates select="functions"/>
-					
+					<para>The following shared functions are used in the rules.</para>
+					<ul>
+						<xsl:for-each select="//function[generate-id(.) = generate-id(key('functions', @href))]">
+
+							<li>	
+								<a href="rules-functions.html#{@href}" target="_blank"><xsl:value-of select="@href"/></a>
+							</li>
+						</xsl:for-each>
+					</ul>
 				</xsl:if>
 				
 
@@ -170,26 +179,9 @@
 				</li>
 
 			</xsl:if>			
-			<xsl:if test="functions">
-				
+			<xsl:if test="//function">
 				<li>
-					
 					<a href="#functions">Functions</a>
-					
-					<ul>
-						
-						<xsl:for-each select="functions/function">
-							
-							<li>	
-								
-								<a href="#{@id}"><xsl:value-of select="@id"/></a>
-								
-							</li>
-							
-						</xsl:for-each>
-						
-					</ul>
-					
 				</li>
 				
 			</xsl:if>
