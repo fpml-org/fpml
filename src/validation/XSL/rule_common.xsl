@@ -92,7 +92,7 @@
 	<xsl:template match="functions">
 		<xsl:apply-templates/>
 	</xsl:template>
-	<xsl:template match="functions/function">
+	<xsl:template match="functions/function[@definition]">
 		<a name="{@id}"/>
 		<div class="termdef">
 			<span class="emph">Function: </span>
@@ -105,7 +105,7 @@
 		</div>
 	</xsl:template>
 	<xsl:template match="function" mode="documentation">
-		<a href="#{@href}">
+		<a href="rules-functions.html#{@href}" target="_blank">
 			<xsl:value-of select="@href"/>
 		</a>
 	</xsl:template>
@@ -124,7 +124,7 @@
 		<li>
 			parameter: <xsl:apply-templates mode="documentation"/> 
 			<xsl:if test="@minOccurs or @maxOccurs">
-				(cardinality: <xsl:if test="@minOccurs">min=<xsl:value-of select="@minOccurs"/></xsl:if><xsl:if test="@maxOccurs"> , max=<xsl:value-of select="@maxOccurs"/></xsl:if>)
+				<xsl:if test="not(@minOccurs=1) or @maxOccurs">(</xsl:if><xsl:if test="@minOccurs>1">min=<xsl:value-of select="@minOccurs"/>, </xsl:if> <xsl:if test="@maxOccurs">max=<xsl:value-of select="@maxOccurs"/></xsl:if><xsl:if test="not(@minOccurs=1) or @maxOccurs">)</xsl:if>
 			</xsl:if>
 		</li>
 	</xsl:template>
