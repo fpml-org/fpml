@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 
-	== Copyright (c) 2002-2007. All rights reserved. 
+	== Copyright (c) 2002-2008. All rights reserved. 
 	== Financial Products Markup Language is subject to the FpML public license. 
 	== A copy of this license is available at http://www.fpml.org/license/license.html-->
 <FpML xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-4" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-4 ../fpml-main-4-4.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd" xsi:type="RequestTradeConfirmation">
-	<!-- AP 03 May 2007
-	As per Correlation Swap DRAFT 16 04 2007 template
-	-->
+	<!-- AP 03 May 2007 As per Correlation Swap DRAFT 16 04 2007 template-->
 	<!-- message header information -->
 	<header>
 		<!-- unique message id -->
@@ -28,25 +26,6 @@
 			<tradeDate id="td9202">2007-05-01</tradeDate>
 		</tradeHeader>
 		<correlationSwap>
-			<!-- extraordinary events -->
-			<extraordinaryEvents>
-				<!-- calculation agent determines handling of these merger events -->
-				<mergerEvents>
-					<shareForShare>CalculationAgent</shareForShare>
-					<shareForOther>CalculationAgent</shareForOther>
-					<shareForCombined>CalculationAgent</shareForCombined>
-				</mergerEvents>
-				<!-- calculation agent determines handling of these merger events -->
-				<tenderOfferEvents>
-					<shareForShare>CalculationAgent</shareForShare>
-					<shareForOther>CalculationAgent</shareForOther>
-					<shareForCombined>CalculationAgent</shareForCombined>
-				</tenderOfferEvents>
-				<!-- failure to deliver or additional disruptions events mandatory -->
-				<failureToDeliver>true</failureToDeliver>
-				<!-- TODO do I need to add Share Substitution Procedure -->
-				<nationalisationOrInsolvency>CancellationAndPayment</nationalisationOrInsolvency>
-			</extraordinaryEvents>
 			<correlationLeg>
 				<!-- correlation seller responsible for making the payments defined by this structure -->
 				<payerPartyReference href="ab9560"/>
@@ -61,6 +40,13 @@
 						<dateRelativeTo href="sd2344"/>
 					</relativeDate>
 				</terminationDate>
+				<!--a required element notional is moved here. It also exists in "amount/correlation" structure ?-->
+				<notional>
+					<notionalAmount>
+						<currency>USD</currency>
+						<amount>350000</amount>
+					</notionalAmount>
+				</notional>
 				<!-- define the underlying basket -->
 				<underlyer>
 					<basket>
@@ -68,40 +54,43 @@
 							<equity>
 								<instrumentId instrumentIdScheme="http://www.fpml.org/spec/2002/instrument-id-ISIN-1-0">IBM.N</instrumentId>
 								<exchangeId>NYSE</exchangeId>
-								<relatedExchangeId></relatedExchangeId> 
+								<relatedExchangeId/>
 							</equity>
 						</basketConstituent>
 						<basketConstituent>
 							<equity>
 								<instrumentId instrumentIdScheme="http://www.fpml.org/spec/2002/instrument-id-ISIN-1-0">MSFT.O</instrumentId>
 								<exchangeId>NASDAQ</exchangeId>
-								<relatedExchangeId></relatedExchangeId> 
+								<relatedExchangeId/>
 							</equity>
 						</basketConstituent>
 						<basketConstituent>
 							<equity>
 								<instrumentId instrumentIdScheme="http://www.fpml.org/spec/2002/instrument-id-ISIN-1-0">B.N</instrumentId>
 								<exchangeId>NYSE</exchangeId>
-								<relatedExchangeId></relatedExchangeId> 
+								<relatedExchangeId/>
 							</equity>
 						</basketConstituent>
 					</basket>
 				</underlyer>
-				<settlementType>Cash</settlementType>
-				<!-- cash settlement payment date -->
-				<settlementDate id="sd2344">
-					<!-- 3 new york business days after valuation -->
-					<relativeDate>
-						<periodMultiplier>3</periodMultiplier>
-						<period>D</period>
-						<dayType>Business</dayType>							
-						<businessDayConvention>NONE</businessDayConvention>
-						<businessCenters>
-							<businessCenter>USNY</businessCenter>
-						</businessCenters>
-						<dateRelativeTo href="vs8292"/>
-					</relativeDate>
-				</settlementDate>
+				<!--refactored-->
+				<settlement>
+					<!-- cash settlement payment date -->
+					<date id="sd2344">
+						<!-- 3 new york business days after valuation -->
+						<relativeDate>
+							<periodMultiplier>3</periodMultiplier>
+							<period>D</period>
+							<dayType>Business</dayType>
+							<businessDayConvention>NONE</businessDayConvention>
+							<businessCenters>
+								<businessCenter>USNY</businessCenter>
+							</businessCenters>
+							<dateRelativeTo href="vs8292"/>
+						</relativeDate>
+					</date>
+					<type>Cash</type>
+				</settlement>
 				<valuation>
 					<!-- valuation date -->
 					<valuationDate id="vs8292">
@@ -112,6 +101,8 @@
 							</dateAdjustments>
 						</adjustableDate>
 					</valuationDate>
+					<!--made as required field-->
+					<valuationTimeType>AsSpecifiedInMasterConfirmation</valuationTimeType>
 				</valuation>
 				<amount>
 					<!-- implicit return type price -->
@@ -146,6 +137,25 @@
 					</correlation>
 				</amount>
 			</correlationLeg>
+			<!-- required extraordinary events structure is refactoed into correlationSwap   -->
+			<extraordinaryEvents>
+				<!-- calculation agent determines handling of these merger events -->
+				<mergerEvents>
+					<shareForShare>CalculationAgent</shareForShare>
+					<shareForOther>CalculationAgent</shareForOther>
+					<shareForCombined>CalculationAgent</shareForCombined>
+				</mergerEvents>
+				<!-- calculation agent determines handling of these merger events -->
+				<tenderOfferEvents>
+					<shareForShare>CalculationAgent</shareForShare>
+					<shareForOther>CalculationAgent</shareForOther>
+					<shareForCombined>CalculationAgent</shareForCombined>
+				</tenderOfferEvents>
+				<!-- failure to deliver or additional disruptions events mandatory -->
+				<failureToDeliver>true</failureToDeliver>
+				<!-- TODO do I need to add Share Substitution Procedure -->
+				<nationalisationOrInsolvency>CancellationAndPayment</nationalisationOrInsolvency>
+			</extraordinaryEvents>
 		</correlationSwap>
 		<!-- calculation agent -->
 		<calculationAgent>
