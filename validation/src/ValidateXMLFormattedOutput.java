@@ -12,8 +12,8 @@
 // OR DISTRIBUTING THIS SOFTWARE OR ITS DERIVATIVES.
 
 package demo.com.handcoded.fpml;
-
 import java.io.*;
+import java.io.File;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -37,7 +37,7 @@ import com.handcoded.xml.XmlUtility;
  * 
  * Original Validate class information:
  * @author	BitWise
- * @version	$Id: ValidateXMLFormattedOutput.java 120 2007-03-21 21:53:07Z andrew_jacobs $
+ * @version	$Id: ValidateXMLFormattedOutput.java 120 2008-09-10 00:00:00Z lyteck $
  * @since	TFP 1.0
  *
  */
@@ -92,6 +92,8 @@ public final class ValidateXMLFormattedOutput extends Application
 		ValidationErrorHandler	validationErrorHandler = new ValidationErrorHandler ();
 		boolean					schemaOnly = schemaOnlyOption.isPresent();
 		int						count = 0;
+		
+		arguments = findFiles (arguments);
 		
 		try {
 			//compute the directory
@@ -152,7 +154,7 @@ public final class ValidateXMLFormattedOutput extends Application
 	 */
 	protected String describeArguments ()
 	{
-		return (" files ...");
+		return (" files or directories ...");
 	}
 	
 	/**
