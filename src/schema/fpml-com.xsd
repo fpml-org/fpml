@@ -58,6 +58,22 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="CommodityCalculationPeriodsSchedule">
+		<xsd:annotation>
+			<xsd:documentation>A parametric representation of the Calculation Periods for on Asian option or a leg of a swap.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Interval">
+				<xsd:sequence>
+					<xsd:element name="balanceOfFirstPeriod" type="xsd:boolean">
+						<xsd:annotation>
+							<xsd:documentation>If true, indicates that that the first Calculation Period should run from the Effective Date to the end of the calendar period in which the Effective Date falls, e.g. Jan 15 - Jan 31 if the calculation periods are one month long and Effective Date is Jan 15. If false, the first Calculation Period should run from the Effective Date for one whole period, e.g. Jan 15 to Feb 14 if the calculation periods are one month long and Effective Date is Jan 15.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="CommodityExercise">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The parameters for defining how the commodity option can be exercised, how it is priced and how it is settled.</xsd:documentation>
@@ -167,8 +183,35 @@
 					<xsd:group ref="CommodityCalculationPeriodsPointer.model"/>
 				</xsd:sequence>
 			</xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="fxType" type="CommodityFxType" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A type to identify how the FX rate will be applied. This is intended to differentiate between the various methods for applying FX to the floating price such as a daily calculation, or averaging the FX and applying the average at the end of each CalculationPeriod.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="averagingMethod" type="AveragingMethodEnum" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The parties may specify a Method of Averaging when averaging of the FX rate is applicable.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:group ref="PricingDays.model" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The parties may specify the rules for FX observation when averaging of the FX rate is applicable.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:group>
+			</xsd:sequence>
 			<xsd:group ref="LagOrReference.model" minOccurs="0"/>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityFxType">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Identifes how the FX rate will be applied. This is intended to differentiate between the various methods for applying FX to the floating price such as a daily calculation, or averaging the FX and applying the average at the end of each CalculationPeriod.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="commodityFxTypeScheme" type="xsd:anyURI" use="required"/>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="CommodityMarketDisruption">
 		<xsd:annotation>
@@ -650,7 +693,7 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:choice>
-				<xsd:element name="calculationPeriodsSchedule" type="Interval">
+				<xsd:element name="calculationPeriodsSchedule" type="CommodityCalculationPeriodsSchedule">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">A parametric representation of the Calculation Periods of the Commodity Option Transaction.</xsd:documentation>
 					</xsd:annotation>
@@ -722,7 +765,7 @@
 					<xsd:documentation xml:lang="en">The Calculation Periods for this leg of the swap. This type is only intended to be used if the Calculation Periods differ on each leg. If Calculation Periods mirror another leg, then the calculationPeriodsReference element should be used to point to the Calculation Periods on that leg - or the calculationPeriodsScheduleReference can be used to point to the Calculation Periods Schedule for that leg.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="calculationPeriodsSchedule" type="Interval">
+			<xsd:element name="calculationPeriodsSchedule" type="CommodityCalculationPeriodsSchedule">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The Calculation Periods for this leg of the swap. This type is only intended to be used if the Calculation Periods differ on each leg. If Calculation Periods mirror another leg, then the calculationPeriodsReference element should be used to point to the Calculation Periods on the other leg - or the calculationPeriodsScheduleReference can be used to point to the Calculation Periods Schedule for that leg.</xsd:documentation>
 				</xsd:annotation>
