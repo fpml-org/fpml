@@ -5,21 +5,15 @@
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" targetNamespace="http://www.fpml.org/2007/FpML-4-4" version="$Revision: 2406 $" attributeFormDefault="unqualified" elementFormDefault="qualified">
-  <xsd:include schemaLocation="fpml-shared-4-4.xsd" />
+  <xsd:include schemaLocation="fpml-asset-4-4.xsd" />
   <xsd:include schemaLocation="fpml-msg-4-4.xsd" />
-  <xsd:include schemaLocation="fpml-doc-4-4.xsd" />
-  <xsd:complexType name="DealIdentifier">
+  <xsd:complexType name="DealSummary">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The reference to an agreement entered into between the borrower, the lenders, the agent, and other financial parties that describes the terms and conditions of the loan being made to the borrower and the obligations and requirements for the borrower, its related entities (if any), and the lenders. List of Ids should include at least CUSIP (if exists) and system Id of the system that generates the notice.</xsd:documentation>
     </xsd:annotation>
     <xsd:complexContent>
-      <xsd:extension base="Product">
+      <xsd:extension base="IdentifiedAsset">
         <xsd:sequence>
-          <xsd:element name="dealName" type="xsd:string" minOccurs="0">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">Usually defined as Legal Borrower Name + Credit Agreement Date (mm/yyyy)</xsd:documentation>
-            </xsd:annotation>
-          </xsd:element>
           <xsd:element name="creditAgreementDate" type="xsd:date" minOccurs="0">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">The credit agreement date is the closing date (the date where the agreement has been signed) for the loans in the credit agreement. Funding of the facilities occurs on (or sometimes a little after) the Credit Agreement date.</xsd:documentation>
@@ -67,7 +61,7 @@
     <xsd:sequence>
       <xsd:element name="paymentDate" type="xsd:date">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The date on which the principal payment is made by the lender to the agent bank. Usually defaults to the effective date of the loan contract.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The date on which the principal payment is made by the lender to the agent bank. This is an actual (adjusted) date. Usually defaults to the effective date of the loan contract.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="shareLoanContractAmount" type="Money">
@@ -98,34 +92,6 @@
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
-  </xsd:complexType>
-  <xsd:complexType name="FacilityIdentifier">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A reference to a single credit limit within a deal (also referred to in the secondary markets as a 'tranche'). The list of ids should include the value of the id and a system reference to denote which internal/external source created the id.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:complexContent>
-      <xsd:extension base="Product">
-        <xsd:sequence>
-          <xsd:element name="facilityName" type="xsd:string" minOccurs="0">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">The name by which the facility is referred to within the credit agreement.</xsd:documentation>
-            </xsd:annotation>
-          </xsd:element>
-          <xsd:choice minOccurs="0">
-            <xsd:element name="currency" type="Currency">
-              <xsd:annotation>
-                <xsd:documentation xml:lang="en">Facility denomination currency.</xsd:documentation>
-              </xsd:annotation>
-            </xsd:element>
-            <xsd:element name="originalCommitmentAmount" type="Money">
-              <xsd:annotation>
-                <xsd:documentation xml:lang="en">Original global commitment amount of the facility.</xsd:documentation>
-              </xsd:annotation>
-            </xsd:element>
-          </xsd:choice>
-        </xsd:sequence>
-      </xsd:extension>
-    </xsd:complexContent>
   </xsd:complexType>
   <xsd:complexType name="FacilityNotice" abstract="true">
     <xsd:annotation>
@@ -165,7 +131,7 @@
       </xsd:element>
       <xsd:element name="repaymentDate" type="xsd:date">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The date on which the principal repayment amount was paid to the lender by the agent bank.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The date on which the principal repayment amount was paid to the lender by the agent bank. This is an actual (adjusted) date.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="amount" type="ParticipationAmount">
@@ -175,6 +141,29 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
+  <xsd:complexType name="FacilitySummary">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A reference to a single credit limit within a deal (also referred to in the secondary markets as a 'tranche'). The list of ids should include the value of the id and a system reference to denote which internal/external source created the id.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="IdentifiedAsset">
+        <xsd:sequence>
+          <xsd:choice minOccurs="0">
+            <xsd:element name="currency" type="Currency">
+              <xsd:annotation>
+                <xsd:documentation xml:lang="en">Facility denomination currency.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="originalCommitmentAmount" type="Money">
+              <xsd:annotation>
+                <xsd:documentation xml:lang="en">Original global commitment amount of the facility.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
+          </xsd:choice>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
   <xsd:complexType name="FeeAccrualPeriod">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The period for within a fee accrual calculation where the fee rate and underlying position amount (commitment, utilization or unutilized) is constant.</xsd:documentation>
@@ -182,7 +171,7 @@
     <xsd:sequence>
       <xsd:group ref="Period.model">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The start and end date of the accrual period.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The start and end date of the accrual period. This is a period of actual (adjusted) dates.</xsd:documentation>
         </xsd:annotation>
       </xsd:group>
       <xsd:element name="accrualAmount" type="ParticipationAmount" minOccurs="0">
@@ -250,7 +239,7 @@
     <xsd:sequence>
       <xsd:group ref="Period.model">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">Defines the dates for a single FX term period.</xsd:documentation>
+          <xsd:documentation xml:lang="en">Defines the dates for a single FX term period. This is a period of actual (adjusted) dates.</xsd:documentation>
         </xsd:annotation>
       </xsd:group>
       <xsd:element name="fxTerms" type="FxTerms">
@@ -267,7 +256,7 @@
     <xsd:sequence>
       <xsd:group ref="Period.model">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">Defines the dates for a single interest accrual period.</xsd:documentation>
+          <xsd:documentation xml:lang="en">Defines the dates for a single interest accrual period. This is a period of actual (adjusted) dates.</xsd:documentation>
         </xsd:annotation>
       </xsd:group>
       <xsd:element name="shareInterestAccrualAmount" type="Money">
@@ -321,7 +310,7 @@
       </xsd:element>
       <xsd:element name="paymentDate" type="xsd:date">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The date on which interest was paid to the lender by the agent bank.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The date on which interest was paid to the lender by the agent bank. This is an actual (adjusted) date.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="amount" type="ParticipationAmount">
@@ -364,12 +353,12 @@
     <xsd:sequence>
       <xsd:element name="rateFixingDate" type="xsd:date">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The date on which the underlying interest rate is fixed. Note: This should default to the effective date of the loan contract in the case of a PRIME base rate.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The date on which the underlying interest rate is fixed. It is an actual (adjusted) date. Note: This should default to the effective date of the loan contract in the case of a PRIME base rate.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
       <xsd:group ref="Period.model">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The dates defining an interest rate period. Note: The end date, in the case of a PRIME-based loan contract, should default to the loan contract maturity date.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The dates defining an interest rate period. This is a period of actual (adjusted) dates. Note: The end date, in the case of a PRIME-based loan contract, should default to the loan contract maturity date.</xsd:documentation>
         </xsd:annotation>
       </xsd:group>
       <xsd:group ref="FloatingRateIndex.model">
@@ -416,7 +405,7 @@
     <xsd:sequence>
       <xsd:group ref="Period.model">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">Dates defining an lender loan contract period.</xsd:documentation>
+          <xsd:documentation xml:lang="en">Dates defining an lender loan contract period. This is a period of actual (adjusted) dates.</xsd:documentation>
         </xsd:annotation>
       </xsd:group>
       <xsd:element name="shareCommitmentAmount" type="Money" minOccurs="0">
@@ -436,7 +425,11 @@
       <xsd:documentation xml:lang="en">A period within which the lender maintains a constant position amount.</xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
-      <xsd:group ref="Period.model" />
+      <xsd:group ref="Period.model">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">This is a period of actual (adjusted) dates.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:group>
       <xsd:element name="positionAmount" type="ParticipationAmount" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Global and lender share amounts.</xsd:documentation>
@@ -449,7 +442,7 @@
       <xsd:documentation xml:lang="en">A core structure describing a loan contract between borrower and lenders forming part or all of the credit line offered by a facility structure within a deal.</xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
-      <xsd:element name="loanContractIdentifier" type="LoanContractIdentifier">
+      <xsd:element name="loanContractSummary" type="LoanContractSummary">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A set of fields used to uniquely identify a specific loan contract within a given facility.</xsd:documentation>
         </xsd:annotation>
@@ -466,7 +459,7 @@
       </xsd:element>
       <xsd:element name="effectiveDate" type="xsd:date">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The effective date of the loan contract. This is the date on which the funds are passed to the borrower.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The effective date of the loan contract. This is the date on which the funds are passed to the borrower. It is an actual (adjusted) date.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="conditionsPrecedentMet" type="xsd:boolean" minOccurs="0">
@@ -496,29 +489,7 @@
       </xsd:element>
       <xsd:element name="nextInterestPaymentDate" type="xsd:date" minOccurs="0">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The next interest payment is due on this date.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:sequence>
-  </xsd:complexType>
-  <xsd:complexType name="LoanContractIdentifier">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify the loan contract.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:element name="identifier" type="ContractIdentifier" maxOccurs="unbounded">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">A structure that can me used to store multiple identifiers for the loan contract. Each identifier has associated with it a scheme definition to tell the recepient the 'type' of the id.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="originalAmount" type="Money" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The original amount associated with the loan contract in loan contract currency.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="maturityDate" type="xsd:date" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The maturity date of the loan contract. In the case of a PRIME-based loan, this field should be set to the maturity date of the facility.&gt;</xsd:documentation>
+          <xsd:documentation xml:lang="en">The next interest payment is due on this date. This is an actual (adjusted) date.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
@@ -540,7 +511,7 @@
                 <xsd:documentation xml:lang="en">A core structure describing a loan contract between borrower and lenders forming part or all of the credit line offered by a facility structure within a deal.</xsd:documentation>
               </xsd:annotation>
             </xsd:element>
-            <xsd:element name="loanContractIdentifier" type="LoanContractIdentifier">
+            <xsd:element name="loanContractSummary" type="LoanContractSummary">
               <xsd:annotation>
                 <xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify the loan contract.</xsd:documentation>
               </xsd:annotation>
@@ -555,7 +526,7 @@
       <xsd:documentation xml:lang="en">Represents outstanding loan amounts on both the global and lender position levels.</xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
-      <xsd:element name="loanContractIdentifier" type="LoanContractIdentifier">
+      <xsd:element name="loanContractSummary" type="LoanContractSummary">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify the loan contract.</xsd:documentation>
         </xsd:annotation>
@@ -577,7 +548,7 @@
       <xsd:documentation xml:lang="en">The amount of principal repayment associated with a single loan contract.</xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
-      <xsd:element name="loanContractIdentifier" type="LoanContractIdentifier">
+      <xsd:element name="loanContractSummary" type="LoanContractSummary">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify the loan contract.</xsd:documentation>
         </xsd:annotation>
@@ -594,6 +565,28 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
+  <xsd:complexType name="LoanContractSummary">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify the loan contract.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="identifier" type="ContractIdentifier" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A structure that can me used to store multiple identifiers for the loan contract. Each identifier has associated with it a scheme definition to tell the recepient the 'type' of the id.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="originalAmount" type="Money" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The original amount associated with the loan contract in loan contract currency.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="maturityDate" type="xsd:date" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The maturity date of the loan contract. In the case of a PRIME-based loan, this field should be set to the maturity date of the facility.&gt;</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="OneOffFeeNotice">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">This defines a notification of a one-off fee being paid at either the loan contract or facility levels.</xsd:documentation>
@@ -601,7 +594,7 @@
     <xsd:complexContent>
       <xsd:extension base="FacilityNotice">
         <xsd:sequence>
-          <xsd:element name="loanContractIdentifier" type="LoanContractIdentifier" minOccurs="0">
+          <xsd:element name="loanContractSummary" type="LoanContractSummary" minOccurs="0">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify the loan contract.</xsd:documentation>
             </xsd:annotation>
@@ -632,12 +625,12 @@
       </xsd:element>
       <xsd:element name="effectiveDate" type="xsd:date">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The date on which the fee is due.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The date on which the fee is due. It is an actual (adjusted) date.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="paymentDate" type="xsd:date">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The date on which the fee is paid by the borrower to the agent bank.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The date on which the fee is paid by the borrower to the agent bank. This is an actual (adjusted) date.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="amount" type="ParticipationAmount">
@@ -685,7 +678,7 @@
       </xsd:element>
       <xsd:group ref="Period.model">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The period against which the on-going fee is due.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The period against which the on-going fee is due. This is a period of actual (adjusted) dates.</xsd:documentation>
         </xsd:annotation>
       </xsd:group>
       <xsd:element name="feeDayBasis" type="DayCountFraction" minOccurs="0">
@@ -695,7 +688,7 @@
       </xsd:element>
       <xsd:element name="paymentDate" type="xsd:date">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The day on which the fee is paid by the borrower to the agent bank.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The day on which the fee is paid by the borrower to the agent bank. This is an actual (adjusted) date.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="amount" type="ParticipationAmount">
@@ -721,7 +714,7 @@
     <xsd:sequence>
       <xsd:group ref="Period.model">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">Dates defining the period.</xsd:documentation>
+          <xsd:documentation xml:lang="en">Dates defining the period. This is a period of actual (adjusted) dates.</xsd:documentation>
         </xsd:annotation>
       </xsd:group>
       <xsd:element name="pikPercent" type="xsd:decimal">
@@ -738,7 +731,7 @@
     <xsd:sequence>
       <xsd:group ref="Period.model">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The dates defining the period.</xsd:documentation>
+          <xsd:documentation xml:lang="en">The dates defining the period. This is a period of actual (adjusted) dates.</xsd:documentation>
         </xsd:annotation>
       </xsd:group>
       <xsd:element name="rate" type="xsd:decimal">
@@ -808,12 +801,12 @@
           <xsd:documentation xml:lang="en">A reference to the lender(s) associated with the associated loan contract(s).</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="dealIdentifier" type="DealIdentifier">
+      <xsd:element name="dealSummary" type="DealSummary">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A data structure which contains the identifying characteristics of the given deal.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="facilityIdentifier" type="FacilityIdentifier">
+      <xsd:element name="facilitySummary" type="FacilitySummary">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A data structure which contains the identifying characteristics of the given facility.</xsd:documentation>
         </xsd:annotation>
