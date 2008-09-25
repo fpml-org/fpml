@@ -1,4 +1,5 @@
 xquery version "1.0" encoding "UTF-8";
+(: $Id: fpml-loan.xq 4818 2008-09-18 10:19:48Z matthew $ :)
 
 module namespace loan="http://www.fpml.org/2008/FpML-4-5/loan";
 
@@ -51,12 +52,6 @@ Context: InterestAccrualSchedule (complex type)
 ln-6 (Mandatory)
 interestRatePeriod/startDate,lenderLoanContractPeriod/startDate, interestAccrualPeriod/startDate must be equal in each period. 
 :)
-(:
-ln-7 (Mandatory)
-Preconditions: MultipleInterestRatePeriod
-The [n]th interestRatePeriod/endDate must be the previous calendar day of the [n+1]th interestRatePeriod/startDate.
-Test cases: [Invalid]
-:)
 for $interestAccrualSchedule in //element(*, InterestAccrualSchedule)[loan:multipleInterestRatePeriod(.)]
 return res:pretty-result(xs:NMTOKEN("ln-7"), every $startDate in $interestAccrualSchedule/interestRatePeriod[position() > 1]/startDate satisfies $startDate - xs:dayTimeDuration("P1D") = $interestAccrualSchedule/interestRatePeriod/endDate, $interestAccrualSchedule, ())
 ,
@@ -65,6 +60,15 @@ return res:pretty-result(xs:NMTOKEN("ln-8"), every $startDate in $interestAccrua
 ,
 for $interestAccrualSchedule in //element(*, InterestAccrualSchedule)[loan:multipleInterestAccrualPeriod(.)]
 return res:pretty-result(xs:NMTOKEN("ln-9"), every $startDate in $interestAccrualSchedule/interestAccrualPeriod[position() > 1]/startDate satisfies $startDate - xs:dayTimeDuration("P1D") = $interestAccrualSchedule/interestAccrualPeriod/endDate, $interestAccrualSchedule, ())
+,
+for $facilityNotice as element(*, FacilityNotice) in //element(*, FacilityNotice)[exists(facilitySummary/originalCommitmentAmount)] [exists(facilityCommitmentPosition/loanContractPosition/loanContractSummary/originalAmount)] [fun:same-currency((facilitySummary/originalCommitmentAmount,facilityCommitmentPosition/loanContractPosition/loanContractSummary/originalAmount))]
+return res:pretty-result(xs:NMTOKEN("ln-10"), $facilityNotice/facilitySummary/originalCommitmentAmount/amount ge $facilityNotice/facilityCommitmentPosition/loanContractPosition/loanContractSummary/originalAmount/amount, $facilityNotice, ())
+,
+for $facilityNotice as element(*, FacilityNotice) in //element(*, FacilityNotice)[exists(facilityCommitmentPosition/loanContractPosition)][fun:same-currency((facilityCommitmentPosition/currentAmount/shareAmount/amount,//facilityCommitmentPosition/loanContractPosition/currentAmount/shareAmount/amount))] 
+return res:pretty-result(xs:NMTOKEN("ln-11"), $facilityNotice/facilityCommitmentPosition/currentAmount/shareAmount/amount ge sum($facilityNotice/facilityCommitmentPosition/loanContractPosition/currentAmount/shareAmount/amount), $facilityNotice, ())
+,
+for $facilityNotice as element(*, FacilityNotice) in //element(*, FacilityNotice)[exists(facilityCommitmentPosition/loanContractPosition)][fun:same-currency((facilityCommitmentPosition/priorAmount/shareAmount/amount,//facilityCommitmentPosition/loanContractPosition/priorAmount/shareAmount/amount))] 
+return res:pretty-result(xs:NMTOKEN("ln-12"), $facilityNotice/facilityCommitmentPosition/priorAmount/shareAmount/amount ge sum($facilityNotice/facilityCommitmentPosition/loanContractPosition/currentAmount/shareAmount/amount), $facilityNotice, ("Major problems. see http://www.fpml.org/issues/view.php?id=785"))
 ,
 for $drawdownNotice in //element(*, DrawdownNotice)
 return res:pretty-result(xs:NMTOKEN("ln-13"), $drawdownNotice/noticeDate le $drawdownNotice/drawdownPayment/paymentDate, $drawdownNotice, ())
@@ -112,10 +116,10 @@ for $repayment  in //element(*, Repayment)[exists(loanContractRepayment/amount/g
 return res:pretty-result(xs:NMTOKEN("ln-26"), ($repayment/facilityRepayment/amount/globalAmount/amount ge sum($repayment/loanContractRepayment/amount/globalAmount/amount)), $repayment, ())
 ,
 for $oneOffFeeNotice  in //element(*, OneOffFeeNotice)[feePayment/feeType eq xs:token("BreakageFee")]
-return res:pretty-result(xs:NMTOKEN("ln-27"), (exists(loanContractSummary)), $oneOffFeeNotice, ())
+return res:pretty-result(xs:NMTOKEN("ln-27"), (exists($oneOffFeeNotice/loanContractSummary)), $oneOffFeeNotice, ())
 ,
 for $oneOffFeeNotice  in //element(*, OneOffFeeNotice)[feePayment/feeType eq xs:token("AssignmentFee")]
-return res:pretty-result(xs:NMTOKEN("ln-28"), (not(exists(loanContractSummary))), $oneOffFeeNotice, ())
+return res:pretty-result(xs:NMTOKEN("ln-28"), (not(exists($oneOffFeeNotice/loanContractSummary))), $oneOffFeeNotice, ())
 ,
 for $oneOffFeePayment  in //element(*, OneOffFeePayment)
 return res:pretty-result(xs:NMTOKEN("ln-29"), ($oneOffFeePayment/paymentDate ge $oneOffFeePayment/effectiveDate), $oneOffFeePayment, ())
