@@ -90,6 +90,11 @@
 					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The non-business date will be adjusted to the first preceding day that is a business day unless that day falls in the previous calendar month, in which case that date will be the first following day that us a business day.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:enumeration>
+			<xsd:enumeration value="NEAREST">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The non-business date will be adjusted to the nearest day that is a business day - i.e. if the non-business day falls on any day other than a Sunday or a Monday, it will be the first preceding day that is a business day, and will be the first following business day if it falls on a Sunday or a Monday.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
 			<xsd:enumeration value="NONE">
 				<xsd:annotation>
 					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The date will not be adjusted if it falls on a day that is not a business day.</xsd:documentation>
@@ -210,6 +215,11 @@
 					<xsd:documentation source="http://www.FpML.org" xml:lang="en">When calculating the number of days between two dates the count includes all calendar days.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:enumeration>
+			<xsd:enumeration value="CommodityBusiness">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">When calculating the number of days between two dates the count includes only commodity business days.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
 			<xsd:enumeration value="CurrencyBusiness">
 				<xsd:annotation>
 					<xsd:documentation source="http://www.FpML.org" xml:lang="en">When calculating the number of days between two dates the count includes only currency business days.</xsd:documentation>
@@ -223,6 +233,48 @@
 			<xsd:enumeration value="ScheduledTradingDay">
 				<xsd:annotation>
 					<xsd:documentation source="http://www.FpML.org" xml:lang="en">When calculating the number of days between two dates the count includes only scheduled trading days.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="DeliveryDatesEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">In respect of a Transaction and a Commodity Reference Price, the relevant date or month for delivery of the underlying Commodity.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="CalculationPeriod">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The Delivery Date of the underlying Commodity shall be the month of expiration of the futures contract that corresponds to the month and year of the Calculation Period. e.g. The JAN 09 contract when pricing in January '09 (In the case of contracts like Brent crude, this will mean that the contract expired in DEC 08.)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="FirstNearby">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The Delivery Date of the underlying Commodity shall be the month of expiration of the First Nearby Month futures contract.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="SecondNearby">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The Delivery Date of the underlying Commodity shall be the month of expiration of the Second Nearby Month futures contract.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="ThirdNearby">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The Delivery Date of the underlying Commodity shall be the month of expiration of the Third Nearby Month futures contract.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="SixthNearby">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The Delivery Date of the underlying Commodity shall be the month of expiration of the Sixth Nearby Month futures contract.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="TwelfthNearby">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The Delivery Date of the underlying Commodity shall be the month of expiration of the Twelfth Nearby Month futures contract.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Spot">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The Delivery Date of the underlying Commodity shall be the spot date.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:enumeration>
 		</xsd:restriction>
@@ -262,6 +314,14 @@
 					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Per ISDA 2000 Definitions, Section 8.4. Discounting, paragraph (b)</xsd:documentation>
 				</xsd:annotation>
 			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="DisruptionFallbacksEnum">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The specification of how disruption fallbacks will be represented.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="AsSpecifiedInMasterAgreement"/>
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="DividendAmountTypeEnum">
@@ -659,6 +719,28 @@
 			</xsd:enumeration>
 		</xsd:restriction>
 	</xsd:simpleType>
+	<xsd:simpleType name="MarketDisruptionEventsEnum">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The specification of how market disruption events will be represented.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Applicable">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Market Disruption Events are applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="NotApplicable">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Market Disruption Events are not applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="AsSpecifiedInMasterAgreement">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Market Disruption Event(s) are determined by reference to the relevant master agreement.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
 	<xsd:simpleType name="MethodOfAdjustmentEnum">
 		<xsd:annotation>
 			<xsd:documentation source="http://www.FpML.org" xml:lang="en">Defines how adjustments will be made to the contract should one or more of the extraordinary events occur.</xsd:documentation>
@@ -914,6 +996,11 @@
 					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Payments will occur relative to the last day of each calculation period.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:enumeration>
+			<xsd:enumeration value="LastPricingDate">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Payments will occur relative to the last Pricing Date of each Calculation Period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
 			<xsd:enumeration value="ResetDate">
 				<xsd:annotation>
 					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Payments will occur relative to the reset date.</xsd:documentation>
@@ -931,6 +1018,11 @@
 			<xsd:documentation source="http://www.FpML.org" xml:lang="en">The specification of a time period</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="H">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Hour.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
 			<xsd:enumeration value="D">
 				<xsd:annotation>
 					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Day.</xsd:documentation>
@@ -1437,6 +1529,28 @@
 			</xsd:enumeration>
 		</xsd:restriction>
 	</xsd:simpleType>
+	<xsd:simpleType name="SettlementPeriodDurationEnum">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines the Settlement Period Duration for an Electricity Transaction.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Hourly">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Hourly duration applies.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="HalfHourly">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Half-hourly duration applies.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="QuarterHourly">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Quarter-hourly duration applies.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
 	<xsd:simpleType name="SettlementTypeEnum">
 		<xsd:annotation>
 			<xsd:documentation source="http://www.FpML.org" xml:lang="en">Shows how the transaction is to be settled when it is exercised.</xsd:documentation>
@@ -1524,6 +1638,88 @@
 			<xsd:enumeration value="BaseCurrencyPerCurrency2">
 				<xsd:annotation>
 					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The amount of the baseCurrency for one unit of exchangedCurrency2.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="SpecifiedPriceEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">The Specified Price in respect of a Transaction and a Commodity Reference Price.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Afternoon">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Afternoon fixing reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Ask">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Ask price reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Bid">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Bid price reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Closing">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Closing price reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="High">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the High price reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Index">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Index price reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="MeanOfBidAndAsk">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Average of the Bid and Ask prices reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Low">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Low price reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="MeanOfHighAndLow">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Average of the High and Low prices reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Morning">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Morning fixing reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Official">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Official price reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Opening">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Opening price reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="OSP">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Official Settlement Price reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Settlement">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Settlement price reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Spot">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Specified Price shall be the Spot price reported in or by the relevant Price Source as specified in the relevant Confirmation.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:enumeration>
 		</xsd:restriction>
