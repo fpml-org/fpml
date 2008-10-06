@@ -1,5 +1,5 @@
 xquery version "1.0" encoding "UTF-8";
-(: $Id: fpml-fx.xq 4794 2008-09-16 22:04:48Z matthew $ :)
+(: $Id: fpml-fx.xq 4917 2008-10-01 17:25:36Z matthew $ :)
 
 module namespace fx="http://www.fpml.org/2008/FpML-4-5/fx";
 
@@ -94,11 +94,9 @@ return res:pretty-result(xs:NMTOKEN("fx-22"), $fxOptionLeg/buyerPartyReference/@
 ,
 for $fxOptionLeg in //element(*, FxOptionLeg)[fun:same-currency((putCurrencyAmount,callCurrencyAmount))]
 return res:pretty-result(xs:NMTOKEN("fx-23"), $fxOptionLeg/putCurrencyAmount/currency ne $fxOptionLeg/callCurrencyAmount/currency, $fxOptionLeg, ())
-(: fx-24 refers to "rate" which doesn't exist in the context.
 ,
-for $fxOptionLeg in //element(*, FxOptionLeg)[fun:same-currency((putCurrencyAmount,callCurrencyAmount))]
-return res:pretty-result(xs:NMTOKEN("fx-24"), $fxOptionLeg/rate gt 0, $fxOptionLeg, ("See issue: http://www.fpml.org/issues/view.php?id=818"))
-:)
+for $fxStrikePrice in //element(*, FxStrikePrice)
+return res:pretty-result(xs:NMTOKEN("fx-24"), $fxStrikePrice/rate gt 0, $fxStrikePrice, ())
 ,
 for $fxSwap in //element(*, FxSwap)
 return res:pretty-result(xs:NMTOKEN("fx-25"), count($fxSwap/fxSingleLeg) ge 2, $fxSwap, ())
@@ -144,6 +142,13 @@ return res:pretty-result(xs:NMTOKEN("fx-34"), $termDeposit/principal/amount gt 0
 ,
 for $termDeposit in //element(*, TermDeposit)
 return res:pretty-result(xs:NMTOKEN("fx-35"), $termDeposit/fixedRate gt 0, $termDeposit, ())
+,
+for $trade in //element(*, Trade)[exists(fxAverageRateOption)]
+return res:pretty-result(xs:NMTOKEN("fx-36"), $trade/fxAverageRateOption/expiryDateTime/expiryDate gt $trade/tradeHeader/tradeDate, $trade, ())
+,
+for $contract in //element(*, Contract )[exists(fxAverageRateOption)]
+return res:pretty-result(xs:NMTOKEN("fx-36b"), $contract/fxAverageRateOption/expiryDateTime/expiryDate gt $contract/header/contractDate, $contract, ())
+
 (: http://www.fpml.org/issues/view.php?id=820  	 The following FX Rules require extending to support Contracts in addition to Trades.
 fx-36
 fx-37
@@ -151,8 +156,6 @@ fx-38
 fx-39
 fx-40 
 ,
-for $trade in //element(*, Trade)
-return res:pretty-result(xs:NMTOKEN("fx-36"), $trade/fxAverageRateOption/expiryDateTime/expiryDate gt $trade/tradeHeader/tradeDate, $trade, ())
 fx-36 (Mandatory)
 Context: Trade (complex type)
 fxAverageRateOption/expiryDateTime/expiryDate > tradeHeader/tradeDate.
