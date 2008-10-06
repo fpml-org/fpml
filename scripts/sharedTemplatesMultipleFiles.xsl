@@ -196,6 +196,14 @@
 			<xsl:value-of select="."/>
 		</i>
 	</xsl:template>
+	<xsl:template match="font">
+		<xsl:element name="font">
+			<xsl:attribute name="size"><xsl:value-of select="@size"/></xsl:attribute>
+			<xsl:attribute name="face"><xsl:value-of select="@font"/></xsl:attribute>
+			<xsl:attribute name="color"><xsl:value-of select="@color"/></xsl:attribute>
+			<xsl:value-of select="."/>
+		</xsl:element>
+	</xsl:template>
 	<xsl:template match="text">
 		<xsl:value-of select="."/>
 	</xsl:template>
