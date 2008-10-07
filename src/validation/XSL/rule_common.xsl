@@ -31,9 +31,11 @@
 		<span class="element">[<xsl:value-of select="text()"/>]</span>
 	</xsl:template>
 	<xsl:template match="value" mode="documentation">
+		<xsl:if test="@type='string'">"</xsl:if>
 		<span class="value">
 			<xsl:value-of select="text()"/>
 		</span>
+		<xsl:if test="@type='string'">"</xsl:if>
 	</xsl:template>
 	<xsl:template match="term" mode="documentation">
 		<a href="#{@ref}">
