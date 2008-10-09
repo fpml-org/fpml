@@ -65,7 +65,7 @@
 	<rule id="ird-1" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<comment><el>resetDates</el> must exist if and only if a <el>floatingRateCalculation</el> or <el>inflationRateCalculation</el> exists in the <el>calculationPeriodAmount/calculation</el> element.</comment>
 		<context datatype="yes">InterestRateStream</context>
-		<description><function href="iff"/>(exist <el>resetDates</el>, <el>floatingRateCalculation</el> or <el>inflationRateCalculation</el> exists in the <el>calculationPeriodAmount/calculation</el> element).</description>
+		<description><function href="iff"/>(exists(<el>resetDates</el>), exists(<el>calculationPeriodAmount/calculation/floatingRateCalculation</el>) or exists(<el>calculationPeriodAmount/calculation/inflationRateCalculation</el>)).</description>
 		<testcases>
 			<valid href="valid-ird-1-01.xml"/>
 			<valid href="valid-ird-1-02.xml"/>
@@ -147,7 +147,7 @@
 		<comment>
 			<el>calculationPeriodAmount/calculation/compoundingMethod</el> exists if and only if the frequencies in <el>paymentDates/paymentFrequency</el> and <el>calculationPeriodDates/calculationPeriodFrequency</el> are different.</comment>
 		<description>
-			<function href="iff"/>(exist <el>calculationPeriodAmount/calculation/compoundingMethod</el>, <function href="different-frequencies"/>((<el>paymentDates/paymentFrequency</el>, <el>calculationPeriodDates/calculationPeriodFrequency</el>))). See also: <term ref="frequencyequiv"/>.</description>
+			<function href="iff"/>(exists(<el>calculationPeriodAmount/calculation/compoundingMethod</el>), <function href="different-frequencies"/>((<el>paymentDates/paymentFrequency</el>, <el>calculationPeriodDates/calculationPeriodFrequency</el>))). See also: <term ref="frequencyequiv"/>.</description>
 		<testcases>
 			<valid href="valid-ird-7-01.xml"/>
 			<valid href="valid-ird-7-02.xml"/>
@@ -165,11 +165,10 @@
 		</testcases>
 	</rule>
 	<rule id="ird-9" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment><el>resetDates</el> must exist.</comment>
 		<context datatype="yes">InterestRateStream</context>
 		<condition>exists(<el>calculationPeriodAmount/calculation/compoundingMethod</el>)</condition>
-		<description>
-			<!--original: <el>calculationPeriodAmount/calculation/compoundingMethod</el> can only exist if a <el>resetDates</el> element exists.</description>-->
-			<el>resetDates</el> must exist.</description>
+		<description>exists(<el>resetDates</el>).</description>
 		<testcases>
 			<valid href="valid-ird-9-01.xml"/>
 			<invalid href="invalid-ird-9-01.xml"/>
@@ -341,9 +340,10 @@
 		</testcases>
 	</rule>
 	<rule id="ird-25" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment><el>initialValue</el> not equal to zero.</comment>
 		<condition>not(exists(<el>step</el>))</condition>
 		<context datatype="yes">Schedule</context>
-		<description><el>initialValue</el> not equal to zero.</description>
+		<description><el>initialValue</el>!=<value>0</value>.</description>
 		<testcases>
 			<valid href="valid-ird-25-00.xml"/>
 			<valid href="valid-ird-25-01.xml"/>
@@ -365,9 +365,9 @@
 		</testcases>-->
 	</rule>
 	<rule id="ird-27" version-min="2" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment><el>cashSettlement/cashSettlementPaymentDate</el> must not exist.</comment>
 		<context datatype="yes">MandatoryEarlyTermination</context>
-		<description>
-			<el>cashSettlement/cashSettlementPaymentDate</el> must not exist.</description>
+		<description>not(exists(<el>cashSettlement/cashSettlementPaymentDate</el>)).</description>
 		<testcases>
 			<valid href="valid-ird-27-00.xml"/>
 			<invalid href="invalid-ird-27-00.xml"/>
@@ -386,17 +386,19 @@
 		</testcases>-->
 	</rule>
 	<rule id="ird-29" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment> <el>fixedRateSchedule</el> must not exist.</comment>
 		<context datatype="yes">Calculation</context>
 		<condition>exists(<el>compoundingMethod</el>)</condition>
-		<description> <el>fixedRateSchedule</el> must not exist.</description>
+		<description>not(exists(<el>fixedRateSchedule</el>)).</description>
 		<testcases>
 			<valid href="valid-ird-29-00.xml"/>
 			<invalid href="invalid-ird-29-00.xml"/>
 		</testcases>
 	</rule>
 	<rule id="ird-30" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment><el>unadjustedStartDate</el> exists or <el>adjustedStartDate</el> exists.</comment>
 		<context datatype="yes">CalculationPeriod</context>
-		<description><el>unadjustedStartDate</el> exists or <el>adjustedStartDate</el> exists.</description>
+		<description>exists(<el>unadjustedStartDate</el>) or exists(<el>adjustedStartDate</el>).</description>
 		<testcases>
 			<valid href="valid-ird-30-00.xml"/>
 			<valid href="valid-ird-30-01.xml"/>
@@ -404,8 +406,9 @@
 		</testcases>
 	</rule>
 	<rule id="ird-31" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment><el>unadjustedEndDate</el> exists or <el>adjustedEndDate</el> exists.</comment>
 		<context datatype="yes">CalculationPeriod</context>
-		<description><el>unadjustedEndDate</el> exists or <el>adjustedEndDate</el> exists.</description>
+		<description>exists(<el>unadjustedEndDate</el>) or exists(<el>adjustedEndDate</el>).</description>
 		<testcases>
 			<valid href="valid-ird-31-00.xml"/>
 			<valid href="valid-ird-31-01.xml"/>
@@ -435,8 +438,9 @@
 		</testcases>
 	</rule>
 	<rule id="ird-34" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment>Either <el>unadjustedPaymentDate</el> or <el>adjustedPaymentDate</el> must exist.</comment>
 		<context datatype="yes">PaymentCalculationPeriod</context>
-		<description>Either <el>unadjustedPaymentDate</el> or <el>adjustedPaymentDate</el> must exist.</description>
+		<description>exists(<el>unadjustedPaymentDate</el>) or exists(<el>adjustedPaymentDate</el>).</description>
 		<testcases>
 			<valid href="valid-ird-34-00.xml"/>
 			<valid href="valid-ird-34-01.xml"/>
@@ -519,8 +523,9 @@
 		</testcases>
 	</rule>
 	<rule id="ird-43" version-min="2" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment>At least one element must exist.</comment>
 		<context datatype="yes">FxLinkedNotionalAmount</context>
-		<description>At least one element must exist.</description>
+		<description>count(<el>//*</el>) &gt; <value>1</value>.</description>
 		<testcases>
 			<valid href="valid-ird-43-00.xml"/>
 			<invalid href="invalid-ird-43-00.xml"/>
