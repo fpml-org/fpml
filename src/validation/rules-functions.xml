@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="XSL/rule_grouped.xsl"?>
+<!DOCTYPE version [
+
+<!-- version definitions (in XML entities) -->
+<!ENTITY % fpml.version.entities SYSTEM "../fpml-version-entities.ent">
+%fpml.version.entities;
+
+]>
+<rules status="Released" name="Functions" shortname="Functions" testCaseBase="testcases/">
+	<introduction>
+		<para> This is the shared functions part of the validation rule set accompanying the &fpml.spec.title;. </para>
+		<para> This section introduces functions as a mechanism to define repeatable tests that are applied independent of a context. Functions take node-element types as parameters and return a typed result.</para>
+	</introduction>
+	<namespace>
+		<para>default element namespace = &fpml.namespace.uri;</para>
+		<para>namespace xsd = http://www.w3.org/2001/XMLSchema</para>
+	</namespace>
+	<functions>
+		<function id="different-frequencies" name="different-frequencies" definition="true">
+			<description>All frequencies within the context of this rule must be different. </description>
+			<parameters>
+				<parameter minOccurs="2" maxOccurs="*">
+					<name>$frequency</name>
+					<type>fpml:Interval</type>
+				</parameter>
+			</parameters>
+			<result>true/false (xsd:boolean)</result>
+			<test>All <el>$frequency</el> must not be the same</test> 
+		</function>
+		<function id="iff" name="iff" definition="true">
+			<description>Return the logical "if and only if" of two xs:boolean operands. This is defined as (operand1 implies operand2) and (operand2 implies operand1). In simple terms, either both are true or neither is true.
+			</description>
+			<parameters>
+				<parameter minOccurs="1">
+					<name>$p</name>
+					<type>xsd:boolean</type>
+				</parameter>
+				<parameter minOccurs="1">
+					<name>$q</name>
+					<type>xsd:boolean</type>
+				</parameter>
+			</parameters>
+			<result>true/false (xsd:boolean)</result>
+			<test><el>$p</el> = <el>$q</el></test> 
+		</function>
+		<function id="is-parametric" name="is-parametric" definition="true">
+			<description>Operand is parametric if <el>cashflows</el> does not exist, or <el>cashflows/cashflowsMatchParameters</el> is true.</description>
+			<parameters>
+				<parameter minOccurs="1">
+					<name>$cashflows</name>
+					<type>element(*, InterestRateStream)</type>
+				</parameter>
+			</parameters>
+			<result>true/false (xsd:boolean)</result>
+			<test>not(exists(<el>$cashflows</el>)) or  (<el>$cashflows/cashflowsMatchParameters</el>=<value>true</value>)</test> 
+		</function>
+		<function id="regular-period" name="regular-period" definition="true">
+			<description>The regular period of a set of calculation period dates is the period between a start date and an end date. If <el>firstRegularPeriodStartDate</el> exists, then the start date is <el>firstRegularPeriodStartDate</el>, else the start date is <el>effectiveDate/unadjustedDate</el>. If <el>lastRegularPeriodEndDate</el> exists, then the end date is <el>lastRegularPeriodEndDate</el>, else the end date is <el>terminationDate/unadjustedDate</el>.
+			</description>
+			<parameters>
+				<parameter minOccurs="1">
+					<name>$cpd</name>
+					<type>element(*, CalculationPeriodDates)</type>
+				</parameter>
+			</parameters>
+			<result>element(period)</result>
+			<test><el>startDate</el> has the value of (if exists(<el>$cpd/firstRegularPeriodStartDate</el>) then <el>$cpd/firstRegularPeriodStartDate</el> else <el>$cpd/effectiveDate/unadjustedDate</el>). <el>endDate</el> has the value of (if (exists(<el>$cpd/lastRegularPeriodEndDate</el>)) then data(<el>$cpd/lastRegularPeriodEndDate</el>) else data(<el>$cpd/terminationDate/unadjustedDate</el>))</test> 
+		</function>
+		<function id="same-currency" name="same-currency" definition="true">
+			<description>All instances of <el>currency</el> values within the context of this rule must be identical. </description>
+			<parameters>
+				<parameter minOccurs="2" maxOccurs="*">
+					<name>$money</name>
+					<type>fpml:Money</type>
+				</parameter>
+			</parameters>
+			<result>true/false (xsd:boolean)</result>
+			<test>All (<el>$money/currency</el> and <el>$money/currency/@currencyScheme</el>) must be the same</test> 
+		</function>
+		<function id="same-currency-scheme" name="same-currency-scheme" definition="true">
+			<description>All instances of <el>currencyScheme</el> URI values within the context of this rule must be identical. </description>
+			<parameters>
+				<parameter minOccurs="2" maxOccurs="*">
+					<name>$currency</name>
+					<type>fpml:Currency</type>
+				</parameter>
+			</parameters>
+			<result>true/false (xsd:boolean)</result>
+			<test>All (<el>$currency/@currencyScheme</el>) must be the same</test> 
+		</function>
+	</functions>
+</rules>
