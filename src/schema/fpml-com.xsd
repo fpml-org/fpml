@@ -158,6 +158,16 @@
 					<xsd:documentation xml:lang="en">An alternative, or secondary, source for where the rate observation will occur. Will typically be either a page or a reference bank published rate.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="fxType" type="CommodityFxType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A type to identify how the FX rate will be applied. This is intended to differentiate between the various methods for applying FX to the floating price such as a daily calculation, or averaging the FX and applying the average at the end of each CalculationPeriod.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="averagingMethod" type="AveragingMethodEnum" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The parties may specify a Method of Averaging when averaging of the FX rate is applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:choice minOccurs="0">
 				<xsd:element name="fixingTime" type="BusinessCenterTime">
 					<xsd:annotation>
@@ -166,44 +176,31 @@
 				</xsd:element>
 				<xsd:sequence>
 					<xsd:choice>
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">An Fx observation schedule may be specified as either a parameterised schedule reflecting the Calculation Periods on the trade, or else as a list of adjustable dates. In the case of specified observation dates, there must be a set of dates specified for each Calculation Period.</xsd:documentation>
-						</xsd:annotation>
 						<xsd:element name="fxObservationDates" type="AdjustableDates" maxOccurs="unbounded">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">A list of the fx observation dates for a given Calculation Period.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:element name="observationFrequency" type="CommodityFrequencyType"/>
+						<xsd:sequence>
+							<xsd:sequence minOccurs="0">
+								<xsd:group ref="PricingDays.model">
+									<xsd:annotation>
+										<xsd:documentation xml:lang="en">The parties may specify the rules for FX observation when averaging of the FX rate is applicable.</xsd:documentation>
+									</xsd:annotation>
+								</xsd:group>
+								<xsd:group ref="LagOrReference.model" minOccurs="0"/>
+							</xsd:sequence>
+							<xsd:group ref="CommodityCalculationPeriodsPointer.model"/>
+						</xsd:sequence>
 					</xsd:choice>
 					<xsd:element name="fixingTime" type="BusinessCenterTime" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The time at which the spot currency exchange rate will be observed. It is specified as a time in a specific business center, e.g. 11:00am London time.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:group ref="CommodityCalculationPeriodsPointer.model"/>
 				</xsd:sequence>
 			</xsd:choice>
-			<xsd:sequence>
-				<xsd:element name="fxType" type="CommodityFxType" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">A type to identify how the FX rate will be applied. This is intended to differentiate between the various methods for applying FX to the floating price such as a daily calculation, or averaging the FX and applying the average at the end of each CalculationPeriod.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="averagingMethod" type="AveragingMethodEnum" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The parties may specify a Method of Averaging when averaging of the FX rate is applicable.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:group ref="PricingDays.model" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The parties may specify the rules for FX observation when averaging of the FX rate is applicable.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:group>
-			</xsd:sequence>
-			<xsd:group ref="LagOrReference.model" minOccurs="0"/>
 		</xsd:sequence>
-		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="CommodityFxType">
 		<xsd:annotation>
@@ -439,6 +436,19 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
+	<xsd:complexType name="CommoditySpreadSchedule">
+		<xsd:annotation>
+			<xsd:documentation>The Spread per Calculation Period. There must be a Spread specified for each Calculation Period, regardless of whether the Spread changes or remains the same between periods.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="spreadStep" type="Money" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>The spread per Calculation Period. There must be a spread step specified for each Calculation Period, regardless of whether the spread changes or remains the same between periods.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="CommodityCalculationPeriodsPointer.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="CommodityStrikeSchedule">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The Strike Price per Unit per Calculation Period. There must be a Strike Price per Unit step specified for each Calculation Period, regardless of whether the Strike changes or remains the same between periods.</xsd:documentation>
@@ -573,17 +583,11 @@
 						<xsd:documentation xml:lang="en">The spread over or under the Commodity Reference Price for this leg of the trade. This element is intended to be used for basis trades.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:sequence>
+				<xsd:element name="spreadSchedule" type="CommoditySpreadSchedule" maxOccurs="unbounded">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The spread per Calculation Period. There must be a spread step specified for each Calculation Period, regardless of whether the spread changes or remains the same between periods.</xsd:documentation>
+						<xsd:documentation xml:lang="en">The spread over or under the Commodity Reference Price for this leg of the trade for each Calculation Period. This element is intended to be used for basis trades.</xsd:documentation>
 					</xsd:annotation>
-					<xsd:element name="spreadStep" type="Money" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The spread over or under the Commodity Reference Price for this leg of the trade for a given Calculation Period.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:group ref="CommodityCalculationPeriodsPointer.model"/>
-				</xsd:sequence>
+				</xsd:element>
 			</xsd:choice>
 			<xsd:element name="fx" type="CommodityFx" minOccurs="0">
 				<xsd:annotation>
