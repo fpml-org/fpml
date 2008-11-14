@@ -4,48 +4,48 @@ del *.xml
 
 ECHO Processing examples in ..\XML
 ECHO Processing bond-options
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/bond-options/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/bond-options/*.xml
 ECHO Processing commodity-derivatives
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/commodity-derivatives/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/commodity-derivatives/*.xml
 ECHO Processing correlation-swaps
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/correlation-swaps/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/correlation-swaps/*.xml
 ECHO Processing credit-derivatives
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/credit-derivatives/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/credit-derivatives/*.xml
 ECHO Processing dividend-swaps
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/dividend-swaps/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/dividend-swaps/*.xml
 ECHO Processing equity-forwards
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/equity-forwards/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/equity-forwards/*.xml
 ECHO Processing equity-options
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/equity-options/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/equity-options/*.xml
 ECHO Processing equity-swaps
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/equity-swaps/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/equity-swaps/*.xml
 ECHO Processing fx-derivatives
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/fx-derivatives/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/fx-derivatives/*.xml
 ECHO Processing inflation-swaps
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/inflation-swaps/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/inflation-swaps/*.xml
 ECHO Processing interest-rate-derivatives
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/interest-rate-derivatives/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/interest-rate-derivatives/*.xml
 ECHO Processing loan
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/loan/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/loan/*.xml
 ECHO Processing total-return-swaps
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/total-return-swaps/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/total-return-swaps/*.xml
 ECHO Processing validation/invalid-testcases
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/validation/invalid-testcases/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/validation/invalid-testcases/*.xml
 ECHO Processing validation/valid-testcases
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/validation/valid-testcases/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/validation/valid-testcases/*.xml
 ECHO Processing valuation
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/valuation/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/valuation/*.xml
 ECHO Processing variance-swaps
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/variance-swaps/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/variance-swaps/*.xml
 ECHO Processing messaging
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/messaging/*.xml
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/messaging/allocations/*.xml
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/messaging/amendments/*.xml
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/messaging/cash-flow-matching/*.xml
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/messaging/confirmations/*.xml
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/messaging/contract-notifications/*.xml
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/messaging/increases/*.xml
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/messaging/novations/*.xml
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/messaging/party-roles/*.xml
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/messaging/portfolio-reconciliation/*.xml
-java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/messaging/terminations/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/messaging/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/messaging/allocations/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/messaging/amendments/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/messaging/cash-flow-matching/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/messaging/confirmations/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/messaging/contract-notifications/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/messaging/increases/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/messaging/novations/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/messaging/party-roles/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/messaging/portfolio-reconciliation/*.xml
+java -cp lib\handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.ValidateXMLFormattedOutput -schemaOnly ../xml/confirmation/messaging/terminations/*.xml
