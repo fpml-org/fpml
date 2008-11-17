@@ -192,7 +192,7 @@
 		<section name="referenceObligation">
 			<paragraph>A referenceObligation element has either a bond, a convertibleBond, a mortgage, or loan as one of its child elements. The bond, convertibleBond, mortgage, and loan elements are shared FpML elements. In other words, they were not created specifically to support credit derivatives and are also used in other asset classes. </paragraph>
 			<section name="bond and convertibleBond">
-				<paragraph>For a credit default swap, bond or convertibleBond is used to specify a <i>Reference Obligation's CUSIP/ISIN</i>, <i>Maturity </i>and<i>Coupon</i> values. The instrumentId element is used to specify <i>CUSIP/ISIN</i>. The mandatory instrumentIdScheme is used to specify whether the id provided is a CUSIP or an ISIN. Since multiple occurrences of instrumentId are allowed, the schema supports the specification of both the obligation's CUSIP and ISIN, if they both exist. The couponRate and maturity elements are used to represent the <i>Coupon</i>and <i>Maturity</i> terms respectively.</paragraph>
+				<paragraph>For a credit default swap, bond or convertibleBond is used to specify a <i>Reference Obligation's CUSIP/ISIN</i>, <i>Maturity </i> and <i>Coupon</i> values. The instrumentId element is used to specify <i>CUSIP/ISIN</i>. The mandatory instrumentIdScheme is used to specify whether the id provided is a CUSIP or an ISIN. Since multiple occurrences of instrumentId are allowed, the schema supports the specification of both the obligation's CUSIP and ISIN, if they both exist. The couponRate and maturity elements are used to represent the <i>Coupon</i> and <i>Maturity</i> terms respectively.</paragraph>
 			</section>
 			<section name="mortgage">
 				<paragraph>A mortgage underlyer was added to the underlying classes that are part of the ReferenceObligation structure in order to support cds on mortgage. This Mortgage type uses most of the structures present at other underlying assets.</paragraph>
@@ -340,6 +340,8 @@
 				<paragraph>
 					<diagram imageSource="images/credit-derivatives/tranche.jpg" title="tranche"/>
 				</paragraph>
+			</section>
+			<section name="Settled Entity Matrix ">
 				<paragraph>The Dow Jones CDX Tranche Transactions Standard Terms Supplement requires the "Source of Relevant Settled Entity Matrix" field on a Confirmation. The optional settledEntityMatrix element supports it. It contains a required matrixSource element and an optional publicationDate element.</paragraph>
 			</section>
 			<programlisting><![CDATA[	
@@ -472,7 +474,7 @@ instrument-id-CUSIP-1-0">88033GAT7</instrumentId>
 	</section>
 	<section name="feeLeg">
 		<section name="Credit default swap">
-			<paragraph>The feeLeg element represents the information specified in the<i>Fixed Payments</i> section of the 2003 Confirmation. In other words, this is where the payment stream from <i>Fixed Rate Payer</i> to the<i>Floating Rate Payer</i> is specified. This element reuses types and elements from &fpml.version.string; Interest Rate Derivatives.</paragraph>
+			<paragraph>The feeLeg element represents the information specified in the <i>Fixed Payments</i> section of the 2003 Confirmation. In other words, this is where the payment stream from <i>Fixed Rate Payer</i> to the <i>Floating Rate Payer</i> is specified. This element reuses types and elements from &fpml.version.string; Interest Rate Derivatives.</paragraph>
 			<paragraph>The feeLeg allows representation of the following types of payment schedules for a credit default swap using a combination of the singlePayment and periodicPayment elements:</paragraph>
 			<bullets>
 				<bullet>Fixed Amount, Regular Schedule</bullet>
@@ -649,12 +651,11 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 			<programlisting><![CDATA[
 <feeLeg>
  <periodicPayment>
-    <firstPaymentDate>2003-02-01</firstPaymentDate>
     <paymentFrequency>
       <periodMultiplier>3</periodMultiplier>
       <period>M</period>
     </paymentFrequency>
-    <firstPaymentDate>2002-11-01</firstPaymentDate>
+    <firstPaymentDate>2003-02-01</firstPaymentDate>
     <rollConvention>1</rollConvention>
     <fixedAmountCalculation>
       <fixedRate>0.0085</fixedRate>
@@ -875,7 +876,6 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 			<bullets>
 				<bullet>Effective Date: 22 September, 2004 (the Novation Date)</bullet>
 				<bullet>Scheduled Termination Date: 20 June, 2009</bullet>
-				<bullet>Scheduled Termination Date: 20 June, 2009</bullet>
 				<bullet>First Fixed Rate Payer Payment Date: 20 December, 2004</bullet>
 				<bullet>Initial Calculation Period Start Date (element firstPeriodStartDate): 20 September, 2004</bullet>
 			</bullets>
@@ -1089,7 +1089,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 		</paragraph>
 		<paragraph>Figure 8: protectionTerms element</paragraph>
 		<paragraph>The only required child element of protectionTerms is calculationAmount. It represents the term <i>Floating Rate Payer Calculation Amount </i>in the 2003 Definitions.</paragraph>
-		<paragraph>In order to indicate that a particular Credit Event is applicable in an FpML credit default swap trade, an element whose name is the <i>Credit Event </i>it represents appears as a child of the creditEvents element. If a particular <i>Credit Event </i>has no attributes of its own (e.g. Bankruptcy), it appears as an empty element. On the other hand, if it does have attributes (e.g. Failure to Pay - Grace Period, Payment Requirement) then those attributes appear as child elements of the creditEvent.</paragraph>
+		<paragraph>In order to indicate that a particular Credit Event is applicable in an FpML credit default swap trade, an element whose name is the <i>Credit Event</i> it represents appears as a child of the creditEvents element. If a particular <i>Credit Event</i> has no attributes of its own (e.g. Bankruptcy), it appears as an element with its value set to true. On the other hand, if it does have attributes (e.g. Failure to Pay - Grace Period, Payment Requirement) then those attributes appear as child elements of the <i>Credit Event</i> with the "applicable" element's value set to true. If in an element doesn't appear it means that it's not applicable or its applicability is defined within the master confirmation. In general, the value set to false will be specified only in case the default in the master confirmation needs to be overridden.</paragraph>
 		<paragraph>In the following example, these credit events are applicable:</paragraph>
 		<bullets>
 			<bullet>Bankruptcy</bullet>
@@ -1104,7 +1104,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 		</bullets>
 		<programlisting><![CDATA[
 <creditEvents>
-  <bankruptcy/>
+  <bankruptcy>true</bankruptcy>
   <failureToPay>
     <paymentRequirement>
       <currency>USD</currency>
@@ -1112,6 +1112,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
     </paymentRequirement>
   </failureToPay>
   <restructuring>
+     <applicable>true</applicable>
     <restructuringType restructuringScheme =
       "http://www.fpml.org/spec/2003/restructuring-1-0">R</restructuringType>
   </restructuring>
@@ -1121,7 +1122,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
       <sellerPartyReference href = "def"/>
     </notifyingParty>
     <publiclyAvailableInformation>
-      <standardPublicSources/>
+      <standardPublicSources> true</standardPublicSources>
       <specifiedNumber>2</specifiedNumber>
     </publiclyAvailableInformation>
   </creditEventNotice>
@@ -1150,7 +1151,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 			<paragraph>Five credit event elements have been added as part of the CreditEvents container in order to support cds on derivatives: failureToPayPrincipal, failureToPayInterest, distressedRatingsDowngrade, maturityExtension and writedown. </paragraph>
 			<bullets>
 				<bullet><b>failureToPayInterest</b> and <b>failureToPayPrincipal</b> have been positioned as eligible credit events besides the pre-existing failureToPay element. The idea is that those new elements are distincts from this latter one, as they qualify the failure to pay in a manner that is explicit as part of the ISDA definitions. As such, there is no ambiguity. An alternative approach that consisted in qualifying this pre-existing failureToPay element was considered, but rejected because of its perceived level of indirection vis-à-vis the ISDA definitions.</bullet>
-				<bullet><b>distressedRatingsDowngrade</b>, <b>maturityExtension</b> and <b>writedown</b>: these three additional credit events have similarly been specified as empty elements, using the Empty type. Presence of the element as part of the instance document will then suffice to qualify any of those as an applicable credit event.</bullet>
+				<bullet><b>distressedRatingsDowngrade</b>, <b>maturityExtension</b> and <b>writedown</b>: these three additional credit events have similarly been specified as boolean elements, using the Empty type. Presence of the element as part of the instance document will then suffice to qualify any of those as an applicable credit event.</bullet>
 			</bullets>
 			<paragraph>Mortgage CDS introduce the concept of floating amount events, which is not applicable to corporate CDS contracts.</paragraph>
 			<paragraph>
@@ -1189,7 +1190,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 			<bullet>Revenue Obligation Liability</bullet>
 		</bullets>
 		<paragraph>The confirmation implied only one can be selected at a time.</paragraph>
-		<paragraph>These three elements were added as empty elements within an optional choice group to the corresponding Obligations and DeliverableObligations complex types.</paragraph>
+		<paragraph>These three elements were added as boolean elements within an optional choice group to the corresponding Obligations and DeliverableObligations complex types.</paragraph>
 		<paragraph>
 			<i>Obligation Characteristics</i> are defined in a manner similar to credit events. In other words, each <i>Obligation Characteristic</i> has its own element. The applicability of the characteristic is indicated by the appearance of its corresponding obligationCharactersitic element. </paragraph>
 		<paragraph/>
@@ -1226,7 +1227,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 				<paragraph>
 					<diagram imageSource="images/bond-options/OptionBase.jpg" title="OptionBase"/>
 				</paragraph>
-				<paragraph>The OptionBase type defines the schema structure associated with optionType: The type of option transaction. From a usage standpoint, put/call is the default option type, while payer/receiver indicator is used for options index credit default swaps as well as the swaptions. Straddle is used for the case of straddle strategy, which combines a call and a put with the same strike. The optionType is to be used if the underlyer does not carry any mention of the resulting trade direction as well as in the case of a straddle.</paragraph>
+				<paragraph>The OptionBase type defines the schema structure associated with optionType: The type of option transaction. From a usage standpoint, put/call is the default option type, while payer/receiver indicator is used for options index credit default swaps as well as the swaptions. Straddle is used for the case of straddle strategy, which combines a call and a put with the same strike. The optionType is to be used if the underlyer does not carry any mention of the resulting trade direction as well as in the case of a straddle. The forward entry will be deprecated as part of the 5.0 version and the integration of the equity option into this schema.</paragraph>
 			</section>
 			<section name="OptionBaseExtended">
 				<paragraph>Incorporates features that are not underlyer-specific and cannot be integrated as part of the OptionBase because of backward compatibility reasons with the eqd schema.</paragraph>
@@ -1234,7 +1235,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 					<diagram imageSource="images/bond-options/OptionBaseExtended.jpg" title="OptionBaseExtended"/>
 				</paragraph>
 				<section name="Premium">
-					<paragraph>The premium construct has a similar approach than the swaption (i.e. premium based upon a premium construct), but introduces a simplified payment that does not incorporate the settlement features. In order to make this construct forward applicable to the equity options, this new SimplePayment is then extended to incorporate some premium-specific concepts that currently exist as part of the eqd schema.</paragraph>
+					<paragraph>The premium construct has a similar approach to the swaption (i.e. premium based upon a premium construct), but introduces a simplified payment that does not incorporate the settlement features. In order to make this construct forward applicable to the equity options, this new SimplePayment is then extended to incorporate some premium-specific concepts that currently exist as part of the eqd schema.</paragraph>
 					<paragraph>
 						<diagram imageSource="images/bond-options/premium.jpg" title="premium"/>
 					</paragraph>
@@ -1302,11 +1303,12 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
                     </xsd:choice>
                     <xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded">
                         <xsd:annotation>
-                            <xsd:documentation xml:lang="en">The parties obligated to make payments
-                                from time to time during the term of the trade. This will include,
-                                at a minimum, the principal parties involved in the swap or forward
-                                rate agreement. Other parties paying or receiving fees, commissions
-                                etc. must also be specified if referenced in other party payments.</xsd:documentation>
+              			<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
+              			<xsd:documentation xml:lang="en">Parties can perform multiple roles in a trade lifecycle. For example, 
+				the principal parties obligated to make payments from time to time during the term of the trade, but may 
+				include other parties involved in, or incidental to, the trade, such as parties acting in the role of novation 
+				transferor/transferee, broker, calculation agent, etc. In FpML roles are defined in multiple places within 
+				a document.</xsd:documentation>
                         </xsd:annotation>
                     </xsd:element>
                 </xsd:sequence>
