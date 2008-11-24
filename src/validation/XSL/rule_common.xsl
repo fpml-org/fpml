@@ -65,6 +65,11 @@
 	<xsl:template match="globalConditions">
 		<xsl:apply-templates/>
 	</xsl:template>
+	<xsl:template match="englishDescription">
+		<p>
+			<xsl:apply-templates mode="documentation"/>
+		</p>
+	</xsl:template>
 	<xsl:template match="namespace">
 		<p>
 			<xsl:apply-templates  mode="documentation"/>
@@ -181,15 +186,24 @@
 					</div>
 				</xsl:when>
 				<xsl:otherwise>
-					<div style="background-color:#d0d0d0;padding:5px;margin-bottom:2px;">
-						Context:
-							<xsl:for-each select="$rule/context">
-								<xsl:value-of select="."/>
-								<xsl:if test="@datatype='yes'"><xsl:text> (complex type)</xsl:text></xsl:if>
-								<br/>								
-							</xsl:for-each>
-						<xsl:text> </xsl:text>
+					<div style="background-color:#d0d0d0;padding:5px;margin-bottom:5px;">
+					Context:
+						<xsl:for-each select="$rule/context">
+							<xsl:value-of select="."/>
+							<xsl:if test="@datatype='yes'"><xsl:text> (complex type)</xsl:text></xsl:if>
+							<br/>
+						</xsl:for-each>
+					</div>
+					<xsl:if test="$rule/englishDescription">
+						<div class="englishDescription">
+							<span class="title">English Description:</span><br/>
+							<xsl:apply-templates select="$rule/englishDescription" mode="documentation"/>
+						</div>
+					</xsl:if>
+					<div class="formalDescription">
+						<span class="title">Formal Description:</span><br/>
 						<xsl:if test="$rule/condition">
+							<div style="background-color:#d0d0d0;padding:5px">
 							<xsl:if test="$rule/condition[@href]">
 								<xsl:for-each select="$rule/condition[@href]">
 									<xsl:text>[</xsl:text>
@@ -206,9 +220,9 @@
 									<xsl:text>] </xsl:text>
 								</xsl:for-each>
 							</xsl:if>
+							</div>
 						</xsl:if>
-					</div>
-					<xsl:if test="$rule/function">
+						<xsl:if test="$rule/function">
 						<div style="background-color:#d0d0d0;padding:5px;margin-bottom:2px;">
 							<span class="emph">Functions: </span>
 							<xsl:for-each select="$rule/function">
@@ -218,9 +232,10 @@
 								<xsl:text> </xsl:text>
 							</xsl:for-each>
 						</div>
-					</xsl:if>
-					<div style="background-color:#d0d0d0;padding:5px">
-						<xsl:apply-templates select="$rule/description" mode="documentation"/>
+						</xsl:if>
+						<div style="background-color:#d0d0d0;padding:5px">
+							<xsl:apply-templates select="$rule/description" mode="documentation"/>
+						</div>
 					</div>
 					<xsl:if test="count($rule/comment)!=0">
 						<div class="comment">
@@ -231,7 +246,7 @@
 				</xsl:otherwise>
 			</xsl:choose>
 			<xsl:if test="$showTestcases=1 and count($rule/testcases)!=0">
-				<div style="margin:2px;margin-top:5px;padding:3px;border:1px solid black;">
+				<div class="testCases">
 					<xsl:text>Test cases: </xsl:text>
 					<xsl:for-each select="$rule/testcases/valid">
 						<xsl:text> </xsl:text>
