@@ -15,7 +15,7 @@
 
 	<xsl:include href="rule_config.xsl"/>
 
-	<xsl:include href="rule_common_test.xsl"/>
+	<xsl:include href="rule_common.xsl"/>
 
 	<xsl:include href="rule_schema.xsl"/>
 

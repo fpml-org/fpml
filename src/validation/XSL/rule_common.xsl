@@ -200,43 +200,45 @@
 							<xsl:apply-templates select="$rule/englishDescription" mode="documentation"/>
 						</div>
 					</xsl:if>
-					<div class="formalDescription">
-						<span class="title">Formal Description:</span><br/>
-						<xsl:if test="$rule/condition">
-							<div style="background-color:#d0d0d0;padding:5px">
-							<xsl:if test="$rule/condition[@href]">
-								<xsl:for-each select="$rule/condition[@href]">
-									<xsl:text>[</xsl:text>
+					<xsl:if test="$rule/description">
+						<div class="formalDescription">
+							<span class="title">Formal Description:</span><br/>
+							<xsl:if test="$rule/condition">
+								<div style="background-color:#d0d0d0;padding:5px">
+								<xsl:if test="$rule/condition[@href]">
+									<xsl:for-each select="$rule/condition[@href]">
+										<xsl:text>[</xsl:text>
+										<a href="#{@href}">
+											<xsl:value-of select="@href"/>
+										</a>
+										<xsl:text>] </xsl:text>
+									</xsl:for-each>
+								</xsl:if>
+								<xsl:if test="$rule/condition[not(@href)]">
+									<xsl:for-each select="$rule/condition[not(@href)]">
+										<xsl:text>[</xsl:text>
+											<xsl:apply-templates mode="documentation"/>
+										<xsl:text>] </xsl:text>
+									</xsl:for-each>
+								</xsl:if>
+								</div>
+							</xsl:if>
+							<xsl:if test="$rule/function">
+							<div style="background-color:#d0d0d0;padding:5px;margin-bottom:2px;">
+								<span class="emph">Functions: </span>
+								<xsl:for-each select="$rule/function">
 									<a href="#{@href}">
 										<xsl:value-of select="@href"/>
 									</a>
-									<xsl:text>] </xsl:text>
+									<xsl:text> </xsl:text>
 								</xsl:for-each>
-							</xsl:if>
-							<xsl:if test="$rule/condition[not(@href)]">
-								<xsl:for-each select="$rule/condition[not(@href)]">
-									<xsl:text>[</xsl:text>
-										<xsl:apply-templates mode="documentation"/>
-									<xsl:text>] </xsl:text>
-								</xsl:for-each>
-							</xsl:if>
 							</div>
-						</xsl:if>
-						<xsl:if test="$rule/function">
-						<div style="background-color:#d0d0d0;padding:5px;margin-bottom:2px;">
-							<span class="emph">Functions: </span>
-							<xsl:for-each select="$rule/function">
-								<a href="#{@href}">
-									<xsl:value-of select="@href"/>
-								</a>
-								<xsl:text> </xsl:text>
-							</xsl:for-each>
+							</xsl:if>
+							<div style="background-color:#d0d0d0;padding:5px">
+								<xsl:apply-templates select="$rule/description" mode="documentation"/>
+							</div>
 						</div>
-						</xsl:if>
-						<div style="background-color:#d0d0d0;padding:5px">
-							<xsl:apply-templates select="$rule/description" mode="documentation"/>
-						</div>
-					</div>
+					</xsl:if>
 					<xsl:if test="count($rule/comment)!=0">
 						<div class="comment">
 							<span class="emph">Comment: </span>
