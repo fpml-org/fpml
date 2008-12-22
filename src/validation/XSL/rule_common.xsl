@@ -186,23 +186,30 @@
 					</div>
 				</xsl:when>
 				<xsl:otherwise>
-					<div style="background-color:#d0d0d0;padding:5px;margin-bottom:5px;">
-					Context:
-						<xsl:for-each select="$rule/context">
-							<xsl:value-of select="."/>
-							<xsl:if test="@datatype='yes'"><xsl:text> (complex type)</xsl:text></xsl:if>
-							<br/>
-						</xsl:for-each>
-					</div>
 					<xsl:if test="$rule/englishDescription">
 						<div class="englishDescription">
 							<span class="title">English Description:</span><br/>
+								Context: <xsl:for-each select="$rule/context">
+									<xsl:value-of select="node()"/>
+									<xsl:if test="@datatype='yes'"><xsl:text> (complex type)</xsl:text></xsl:if>
+									<br/>
+								</xsl:for-each>
 							<xsl:apply-templates select="$rule/englishDescription" mode="documentation"/>
 						</div>
 					</xsl:if>
 					<xsl:if test="$rule/description">
 						<div class="formalDescription">
 							<span class="title">Formal Description:</span><br/>
+								Context: <xsl:for-each select="$rule/context">
+									<xsl:if test="child::xpath">
+										<xsl:value-of select="child::xpath"/>
+									</xsl:if>
+									<xsl:if test="not(child::xpath)">
+										<xsl:value-of select="."/>
+									</xsl:if>
+									<xsl:if test="@datatype='yes'"><xsl:text> (complex type)</xsl:text></xsl:if>
+									<br/>
+								</xsl:for-each>
 							<xsl:if test="$rule/condition">
 								<div style="background-color:#d0d0d0;padding:5px">
 								<xsl:if test="$rule/condition[@href]">
