@@ -17,23 +17,6 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-	<xsd:complexType name="CommitmentAmount">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A structure that defines the commitment amount against a facility, shows the utilization levels within the total commitment amount (in facility currency).</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="totalAmount" type="ParticipationAmount">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The total commitment level associated with the facility (in facility currency).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="utilizedAmount" type="UtilizedAmount" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The total utilized amount associated with the facility (in facility currency).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
 	<xsd:complexType name="DealSummary">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The reference to an agreement entered into between the borrower, the lenders, the agent, and other financial parties that describes the terms and conditions of the loan being made to the borrower and the obligations and requirements for the borrower, its related entities (if any), and the lenders. List of Ids should include at least CUSIP (if exists) and system Id of the system that generates the notice.</xsd:documentation>
@@ -616,127 +599,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="LenderPositionChange">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A specific change in the position of lenders facility/loan levels based on a business event occurrence.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="eventId" type="EventId">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The identifier that defines the business event causing the change in the lenders position.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="positionChangeType" type="PositionChangeType"/>
-			<xsd:element name="counterpartyPartyReference" type="PartyReference" minOccurs="0"/>
-			<xsd:element name="effectiveDate" type="xsd:date"/>
-			<xsd:element name="commitmentChangeAmount" type="CommitmentAmount" minOccurs="0"/>
-			<xsd:element name="fxTerms" type="FxTerms" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines FX exchange rate when facility change transaction and facility currencies are different.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="priorCommitmentAmount" type="CommitmentAmount"/>
-			<xsd:element name="postCommitmentAmount" type="CommitmentAmount"/>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="LenderPositionHistory">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Structure that shows the fluctuation in the lenders position for a specific facility commitment.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="Period.model">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">This is a period of actual (adjusted) dates.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:group>
-			<xsd:element name="startCommitmentAmount" type="CommitmentAmount">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount of principal commitment currently allocated to the lender within the facility (this is after any associated events).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="endCommitmentAmount" type="CommitmentAmount">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount of principal commitment that was allocated to the lender within the facility (this is prior to any associated events).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="lenderPositionChange" type="LenderPositionChange" minOccurs="0" maxOccurs="unbounded"/>
-			<xsd:choice minOccurs="0">
-				<xsd:element name="endingLoanContractSummary" type="LoanContractSummary" maxOccurs="unbounded">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The set of ending loan contracts (in a summary format) associated with a particular facility.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="endingLoanContract" type="LoanContract" maxOccurs="unbounded">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The set of ending loan contracts associated with a particular facility.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-			<xsd:choice minOccurs="0">
-				<xsd:element name="endingLcSummary" type="LcSummary" maxOccurs="unbounded">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The set of LC summaries associated with a particular facility.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="endingLetterOfCredit" type="LetterOfCredit" maxOccurs="unbounded">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The set of ending Letter Of Credits associated with a particular facility.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="LenderPositionHistoryReport">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A message that can be used to reconcile facility commitment and utilization level amounts between any two counterparties.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="NotificationMessage">
-				<xsd:sequence>
-					<xsd:element name="reportDate" type="xsd:date">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The date on which the report was generated.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="agentBankPartyReference" type="PartyReference" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A reference to the agent bank for the given deal.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="borrowerPartyReference" type="PartyReference" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A reference to the borrower against the associated loan contract(s).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="lenderPartyReference" type="PartyReference" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A reference to the lender(s) associated with the associated loan contract(s).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="dealSummary" type="DealSummary">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A data structure which contains the identifying characteristics of the given deal.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="facilitySummary" type="FacilitySummary">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A data structure which contains the identifying characteristics of the given facility.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="lenderPositionHistory" type="LenderPositionHistory">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A data structure which contains the identifying characteristics of the given facility.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="party" type="Party" minOccurs="2" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The parties involved with the associated transaction.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="LenderPositionPeriod">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A period within which the lender maintains a constant position amount.</xsd:documentation>
@@ -1251,16 +1113,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="PositionChangeType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A scheme which defines the types of business events which can cause a change in position for a given facility.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="positionChangeTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/position-change-type"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
 	<xsd:complexType name="PricingChangeNotice">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A notice used to notify changes in the pricing of a given facility.</xsd:documentation>
@@ -1391,23 +1243,6 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="UtilizedAmount">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A structure which defines the total utilization level for a given facility.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="fundedAmount" type="ParticipationAmount">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount of utilization which is funded.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="unfundedAmount" type="ParticipationAmount">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount of utilization which is unfunded.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:group name="FacilityNoticeDetails.model">
 		<xsd:annotation>
