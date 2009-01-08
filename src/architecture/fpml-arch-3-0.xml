@@ -4,11 +4,11 @@
 	<title>FpML Architecture Specification 3.0</title>
 	<section name="Introduction">
 		<paragraph>The FpML Architecture Specification defines the standards and principles on which the FpML grammatical definitions are based.</paragraph>
-		<paragraph>The FpML 3.0 Architecture builds upon the earlier FpML 1.0, 2.0 and 2.1 Architecture specifications and the conventions of FpML 1.02b before that. The 3.0 release updates the specification to include the new conventions adopted to support the FpML 5.0 grammar.</paragraph>
+		<paragraph>The FpML 3.0 Architecture builds upon the earlier FpML Architecture specifications and the conventions of FpML 1.02b before that. The 3.0 release updates the specification to include the new conventions adopted to support the FpML 5.0 grammar.</paragraph>
 		<paragraph>The refinement of the FpML architecture is an evolutionary process bought about by changes in the XML technology upon which it is based and the requirements of the standard as its scope expands.</paragraph>
 		<section name="Changes Compared to Previous Versions">
 			<paragraph>This section highlights the most significant changes that have been made to the architecture standards since previous releases.</paragraph>
-			<section name="Changes Compared to Architecture 2.1">
+			<section name="Changes Compared to Architecture 2.2">
 				<bullets>
 					<bullet>
 						<paragraph>The use of multiple namespaces.</paragraph>
@@ -26,6 +26,12 @@
 						<paragraph>The use of the root element name to express message type.</paragraph>
 						<paragraph>In FpML 5.0 every message has been given its own global element which can appear as a document root element. Business process related messages are typically only defined in one of the FpML process namespaces but some common messages used for error handling are defined in multiple namespaces (e.g. messageRejected).</paragraph>
 					</bullet>
+				</bullets>
+			</section>
+			<section name="Changes Compared to Architecture 2.1">
+				<bullets>
+					<bullet>Added a canonical form for all scheme URIs has been introduced along with processing semantics.</bullet>
+					<bullet>Added a physical maximum length constraint on scheme values and suggested length limits for FpML and user defined values.</bullet>
 				</bullets>
 			</section>
 			<section name="Changes Compared to Architecture 2.0">
@@ -605,6 +611,10 @@
 				<paragraph>In many cases the use of an enumeration may provide clearer business explanation of the two states than a simple 'true' or 'false'. This method SHOULD also be used if there is any possibility of there being more that two states at some point in the future. For example if we wanted to add 'Chattel' an acceptable form of settlement at a later time then using an enumeration would allow the new state to be introduced without breaking backwards compatibility.</paragraph>
 				<paragraph>Scheme based enumerations  usually have a large domain of possible values which change frequently. Whilst technically possible, using a scheme reference to express a boolean value is not an effective solution.</paragraph>
 			</section>
+			<section name="Scheme Values">
+				<paragraph>The XML schema type 'token' MUST be used as the datatype for elements containing scheme code values. In addition the 'maxLength' facet MUST be set so that the code is limited to 255 characters. This is a new constraint not imposed in FpML releases prior to 4.5 and is intended to assist with mapping XML to persistent storage, such as relational databases.</paragraph>
+				<paragraph>In practice code values SHOULD NEVER need to be as long as 255 characters and the AWG recommends that designers never create codes longer that 127 characters. FpML's own modelling working groups WILL NEVER define a code longer than 63 characters.</paragraph>
+			</section>
 			<section name="Annotation">
 				<paragraph>Designers of FpML XML schemata MUST embed documentation within their schema components to enable the production of documentation automatically from the schema source. All global types and elements MUST have a definition. XML schema allows multiple annotations for each component differentiated by the 'xml:lang' attribute and designers MAY provide multi-lingual text. Documentation MUST always be included within an xsd:annotation. 'Floating' documentation (or comments) is not allowed in the FpML schemata.</paragraph>
 				<programlisting>
@@ -985,6 +995,52 @@
 				<paragraph>Note that URIs do not necessarily resolve to physical resources. However, FpML SHOULD provide files that correspond to the FpML controlled schemes.</paragraph>
 				<paragraph>For implementation reasons the default URI for the external schemes may not be changed until the publication of a major version.</paragraph>
 			</section>
+			<section name="URIs for FpML Schemes">
+				<paragraph>The FpML 3.0 Architecture specification defines two formats for FpML controlled scheme URIs; a canonical form that does not include version information and a specific version URI.</paragraph>
+				<bullets>
+					<bullet>
+						<paragraph>Canonical form:</paragraph>
+						<paragraph>http://www.fpml.org/AAAA/BBBB</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>Versioned form:</paragraph>
+						<paragraph>http://www.fpml.org/AAAA/BBBB-CCC-DDDD-DD-DD</paragraph>
+					</bullet>
+				</bullets>
+				<paragraph>The components of these URIs are defined as follows:</paragraph>
+				<bullets>
+					<bullet>
+						<paragraph>The protocol and server identifier. FpML 1.0 and 2.* Architecture compliant documents use "http://www.fpml.org".</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>A marker string, "AAAA" in this example. This is "coding-scheme" for FpML issued specifications and "coding-scheme/external" for external schemes that are assigned and FpML URI because they do not have an externally defined URI of their own. Additional markers may be introduced in the future.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>A string, "BBBB", indicating the name of the particular coding scheme. The field consists of lower case letters and numbers. Minus signs ('-') can also be used, except for the initial or final character.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>The version, "CCC", indicates the version of the coding scheme. The field contains European digits. Minus signs ('-') can also be used, except for the initial or final character, to separate the major and minor parts. No part of the version number should contain more that 3 digits.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>An optional date, "DDDD-DD-DD", in "year-month number-day number" format. To be consistent with W3C practices, a date is required for re-issues, and optional for new specifications. Note that re-issues are situations where the version is not changed. A URI without a date refers to the latest re-issue. In general you should use the form of the URI without the date when referring to a document. For example URIs embedded in FpML compliant documents should not include the re-issue date. The form with a date exists to allow release notes and revision histories to refer to specific documents.</paragraph>
+					</bullet>
+				</bullets>
+				<paragraph>Note that URIs do not necessarily resolve to physical resources. However, FpML SHOULD provide files that correspond to the FpML controlled schemes.</paragraph>
+				<paragraph>For implementation reasons the default URI for the external schemes may not be changed until the publication of a major version.</paragraph>
+				<section name="Processing Scheme URIs">
+					<paragraph>The introduction of standard canonical URI forms for all FpML controlled schemes means that applications must apply slightly different validation processing logic depending on the type of scheme used on a document.</paragraph>
+					<bullets>
+						<bullet>
+							<paragraph>When a canonical URI is used to reference a scheme code list the processing application SHOULD validate code values against the latest set of codes that it is aware of.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>When a versioned URI is used the application MUST validate against the specific code list referenced and no other.</paragraph>
+						</bullet>
+					</bullets>
+					<paragraph>In practice it may be possible for applications to use the same processing logic to handle both conditions.</paragraph>
+					<paragraph>In releases of FpML between 4.0 and 4.4 inclusive the versioned scheme URI is used as the default value scheme URI attributes. From FpML 4.5 the default values will be based on the canonical form.</paragraph>
+				</section>
+			</section>
 			<section name="URI Examples">
 				<paragraph>As examples:</paragraph>
 				<bullets>
@@ -1088,8 +1144,9 @@
 			<paragraph>External standards have their own versioning methodology. For example, FpML uses ISO currency code. In this standard currency codes may be added or removed from day to day without any change to the version number. FpML does not lock the standard. In turn, new ISO currency codes can be used without requiring a new release of FpML.</paragraph>
 		</section>
 		<section name="Backwards Compatibility">
-			<paragraph>Where possible, every attempt should be made to keep changes to the FpML schema as backwards compatible as possible. In general, the loosening of restriction, or the adding of new optional elements is backwards compatible.</paragraph>
+			<paragraph>Where possible, every attempt should be made to keep changes to the FpML schema as backwards compatible as possible. In general, the loosening of restriction, or the adding of new optional elements or optional attributes is backwards compatible. The approach minimises the impact on bespoke FpML extensions and business rules.</paragraph>
 			<paragraph>For example, adding a completely new financial product in the form of a new substitutable element to the schema will not affect any existing products and the model is backwards compatible with previous releases.</paragraph>
+			<paragraph>The meaning of existing elements and attributes must not be affected by the additional elements and attributes. For example adding an optional element "quotationType" that changed whether an existing element was per cent or per mille, is not permitted.</paragraph>
 		</section>
 		<section name="Major and Minor Versions">
 			<paragraph>A processor of XML that is designed to interpret an FpML document of one major version number is not in general able to correctly interpret FpML of any other major version. A transformation or re-designed processor would be required.</paragraph>
