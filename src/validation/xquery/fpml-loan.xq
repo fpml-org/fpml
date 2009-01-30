@@ -1,14 +1,14 @@
 xquery version "1.0" encoding "UTF-8";
 (: $Id: fpml-loan.xq 4818 2008-09-18 10:19:48Z matthew $ :)
 
-module namespace loan="http://www.fpml.org/2008/FpML-4-5/loan";
+module namespace loan="http://www.fpml.org/2009/FpML-4-6/loan";
 
-declare default element namespace "http://www.fpml.org/2008/FpML-4-5";
-import schema namespace fpml="http://www.fpml.org/2008/FpML-4-5" at "../../schema/fpml-main.xsd"; 
-import schema namespace val="http://www.fpml.org/2008/FpML-4-5/validation" at "Validation.xsd";
+declare default element namespace "http://www.fpml.org/2009/FpML-4-6";
+import schema namespace fpml="http://www.fpml.org/2009/FpML-4-6" at "../../schema/fpml-main.xsd"; 
+import schema namespace val="http://www.fpml.org/2009/FpML-4-6/validation" at "Validation.xsd";
 
-import module namespace res="http://www.fpml.org/2008/FpML-4-5/results" at "fpml-results.xq";
-import module namespace fun="http://www.fpml.org/2008/FpML-4-5/functions" at "fpml-functions.xq";
+import module namespace res="http://www.fpml.org/2009/FpML-4-6/results" at "fpml-results.xq";
+import module namespace fun="http://www.fpml.org/2009/FpML-4-6/functions" at "fpml-functions.xq";
 
 declare function loan:multipleLenderLoanContractPeriod($interestAccrualSchedule as element(*, InterestAccrualSchedule)) as xs:boolean
 (: More than one lenderLoanContractPeriod exists for the InterestAccrualSchedule. :)
