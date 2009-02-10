@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 
-== Copyright (c) 2002-2008. All rights reserved. 
+== Copyright (c) 2002-2009. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
@@ -185,7 +185,7 @@
 					<xsd:documentation xml:lang="en">The start and end date of the accrual period. This is a period of actual (adjusted) dates.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:group>
-			<xsd:element name="accrualAmount" type="ParticipationAmount" minOccurs="0">
+			<xsd:element name="accrualAmount" type="ParticipationAmount">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The global and lender share of the accrued fee amount.</xsd:documentation>
 				</xsd:annotation>
@@ -343,16 +343,11 @@
 		<xsd:complexContent>
 			<xsd:extension base="LoanContractNotice">
 				<xsd:sequence>
-					<xsd:element name="interestPayment" type="InterestPayment">
+					<xsd:group ref="InterestPaymentAndInterestAccrualSchedule.model">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Represents the total amount of interest paid by the borrower to the agent bank and the share of it paid to the lender.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Represents the total amount of interest paid by the borrower to the agent bank and the share of it paid to the lender and a schedule that incorporates all sub-periods of an interest accrual calculation.</xsd:documentation>
 						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="interestAccrualSchedule" type="InterestAccrualSchedule">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A schedule that incorporates all sub-periods of an interest accrual calculation.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					</xsd:group>
 					<xsd:element name="party" type="Party" minOccurs="2" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The parties involved with the associated transaction.</xsd:documentation>
@@ -854,16 +849,18 @@
 			<xsd:documentation xml:lang="en">The amount by which the margin rate has changed within a facility.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="borrowingOptionType" type="BorrowingOptionType" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The type of funded product for which the margin is being amended.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="loanContractSummary" type="LoanContractSummary" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify the loan contract.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
+			<xsd:choice>
+				<xsd:element name="borrowingOptionType" type="BorrowingOptionType">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The type of funded product for which the margin is being amended.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="loanContractSummary" type="LoanContractSummary">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify the loan contract.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 			<xsd:element name="effectiveDate" type="xsd:date">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The effective date of the pricing change.</xsd:documentation>
@@ -886,9 +883,16 @@
 			<xsd:documentation xml:lang="en">Information about single maturing loan contract.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="loanContractSummary" type="LoanContractSummary"/>
-			<xsd:element name="interestPayment" type="InterestPayment" minOccurs="0"/>
-			<xsd:element name="interestAccrualSchedule" type="InterestAccrualSchedule" minOccurs="0"/>
+			<xsd:element name="loanContractSummary" type="LoanContractSummary">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify the loan contract.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="InterestPaymentAndInterestAccrualSchedule.model" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Represents the total amount of interest paid by the borrower to the agent bank and the share of it paid to the lender and a schedule that incorporates all sub-periods of an interest accrual calculation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:group>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="MaturingLoanContracts">
@@ -924,13 +928,13 @@
 		<xsd:complexContent>
 			<xsd:extension base="FacilityNotice">
 				<xsd:sequence>
-					<xsd:choice>
-						<xsd:element name="loanContractSummary" type="LoanContractSummary" minOccurs="0">
+					<xsd:choice minOccurs="0">
+						<xsd:element name="loanContractSummary" type="LoanContractSummary">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify the loan contract.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:element name="lcSummary" type="LcSummary" minOccurs="0">
+						<xsd:element name="lcSummary" type="LcSummary">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify a letter of credit.</xsd:documentation>
 							</xsd:annotation>
@@ -1016,13 +1020,13 @@
 		<xsd:complexContent>
 			<xsd:extension base="FacilityNotice">
 				<xsd:sequence>
-					<xsd:choice>
-						<xsd:element name="loanContractSummary" type="LoanContractSummary" minOccurs="0">
+					<xsd:choice minOccurs="0">
+						<xsd:element name="loanContractSummary" type="LoanContractSummary">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify the loan contract.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:element name="lcSummary" type="LcSummary" minOccurs="0">
+						<xsd:element name="lcSummary" type="LcSummary">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">A basic set of fields used to uniquely identify a letter of credit.</xsd:documentation>
 							</xsd:annotation>
@@ -1120,7 +1124,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="FacilityNotice">
 				<xsd:sequence>
-					<xsd:element name="pricingChangeReason" type="PricingChangeReason">
+					<xsd:element name="pricingChangeReason" type="PricingChangeReason"  minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Denotes the reason a facility has had to be re-priced.</xsd:documentation>
 						</xsd:annotation>
@@ -1244,6 +1248,20 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:group name="InterestPaymentAndInterestAccrualSchedule.model">
+		<xsd:sequence>
+			<xsd:element name="interestPayment" type="InterestPayment">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Represents the total amount of interest paid by the borrower to the agent bank and the share of it paid to the lender.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="interestAccrualSchedule" type="InterestAccrualSchedule">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A schedule that incorporates all sub-periods of an interest accrual calculation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:group name="FacilityNoticeDetails.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A model which contains all fields required on the business header section of a facility notice.</xsd:documentation>
