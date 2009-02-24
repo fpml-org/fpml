@@ -1,4 +1,4 @@
-FpML 4.5 Working Draft - Readme file
+FpML 4.5 - Readme file
 ===========================================
 
 The "xml" directory contains the following:
