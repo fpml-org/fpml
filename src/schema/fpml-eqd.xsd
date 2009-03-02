@@ -5,6 +5,7 @@
 == A copy of this license is available at http://www.fpml.org/license/license.html
 --><xsd:schema targetNamespace="http://www.fpml.org/FpML-5/master" xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 2864 $" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
 	<xsd:include schemaLocation="fpml-eq-shared.xsd"/>
+	
 	<xsd:complexType name="EquityAmericanExercise">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type for defining exercise procedures associated with an American style exercise of an equity option.</xsd:documentation>
@@ -31,6 +32,7 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	
 	<xsd:complexType name="EquityBermudaExercise">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type for defining exercise procedures associated with a Bermuda style exercise of an equity option. The term Bermuda is adopted in FpML for consistency with the ISDA Definitions.</xsd:documentation>
@@ -47,6 +49,8 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	
+	<!-- AP 20090121 added -->
 	<xsd:complexType name="EquityDerivativeBase" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type for defining the common features of equity derivatives.</xsd:documentation>
@@ -61,19 +65,9 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:group>
-					<xsd:element name="optionType" type="EquityOptionTypeEnum">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The type of option contract, either Put, Call or Chooser.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="optionTypeElectionDate" type="AdjustableOrRelativeDate" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">For a Chooser option, this is the date where he holder of the option determines a choice of either a Call or a Put.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
 					<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Effective date for a forward starting option. If this element is not present, the effective date is the trade date.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Effective date for a forward starting derivative. If this element is not present, the effective date is the trade date.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="underlyer" type="Underlyer">
@@ -81,6 +75,78 @@
 							<xsd:documentation xml:lang="en">Specifies the underlying component, which can be either a single asset, an index, or a custom basket of assets.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+					<!-- AP 20090121 renamed to be consistent with rest of fpml -->
+					<xsd:element name="notionalAmount" type="NonNegativeMoney">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The notional amount.</xsd:documentation>
+							<!-- AP 20090121 made optional in pre trade -->
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="0"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="numberOfOptions" type="NonNegativeDecimal">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The price per asset, index or basket observed on the trade or effective date.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="valuation" type="EquityValuation">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The parameters for defining when valuation of the underlying takes place.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="0"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="settlement" type="EquitySettlement">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Equity option contractural settlement information.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="0"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	
+	<!-- AP 20090121 renamed -->
+	<xsd:complexType name="EquityOption">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type for defining a long form equity option contract.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="EquityOptionShortFormBase">
+				<xsd:sequence>
+					<!-- AP 20090121 used model group -->
+					<xsd:group ref="LongFormDerivative.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	
+	<!-- AP 20090121 renamed type, used new base class -->
+	<xsd:complexType name="EquityOptionShortFormBase" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type for defining the common features of equity derivatives.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="EquityDerivativeBase">
+				<xsd:sequence>
+					<!-- AP 20090121 added choice group -->
+					<xsd:choice>
+						<xsd:element name="optionType" type="PutCallEnum">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Put or Call option contract</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="optionTypeElectionDate" type="AdjustableOrRelativeDate">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Date where he holder of a Chooser option contract determines a choice of either a Call or a Put</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
 					<xsd:element name="spotPrice" type="NonNegativeDecimal" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The initial spot price of the underlyer.</xsd:documentation>
@@ -89,16 +155,6 @@
 					<xsd:element name="strike" type="EquityStrike">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Defines whether it is a price or level at which the option has been, or will be, struck.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="notional" type="NonNegativeMoney" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The notional amount.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="numberOfOptions" type="NonNegativeDecimal">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The price per asset, index or basket observed on the trade or effective date.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:choice>
@@ -121,72 +177,33 @@
 							</xsd:annotation>
 						</xsd:element>
 					</xsd:choice>
-					<xsd:element name="valuation" type="EquityValuation">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The parameters for defining when valuation of the underlying takes place.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="pretrade" minOccurs="0"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="settlement" type="EquitySettlement">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Equity option contractural settlement information.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="pretrade" minOccurs="0"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="premium" type="EquityPremium" minOccurs="0">
+					<xsd:element name="premium" type="EquityPremium">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The equity option premium payable by the buyer to the seller.</xsd:documentation>
+							<!-- AP 20090121 made optional in pre trade -->
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="0"/>
+							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
+					<!-- AP 20090121 moved choice group to base -->
+					<xsd:choice minOccurs="0">
+						<xsd:element name="optionEntitlement" type="PositiveDecimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The number of shares per option comprised in the option transaction supplement.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="multiplier" type="PositiveDecimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies the contract multiplier that can be associated with an index option.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="EquityDerivativeLongFormBase" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type for defining the common features of long form equity derivative contracts.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="EquityDerivativeBase">
-				<xsd:sequence>
-					<xsd:element name="dividendConditions" type="DividendConditions">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A type describing the conditions governing the payment of dividends to the buyer of the equity return.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="pretrade" minOccurs="0"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="methodOfAdjustment" type="MethodOfAdjustmentEnum">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Defines how adjustments will be made to the contract should one or more of the extraordinary events occur.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="pretrade" minOccurs="0"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="extraordinaryEvents" type="ExtraordinaryEvents">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Where the underlying is shares, specifies events affecting the issuer of those shares that may require the terms of the transaction to be adjusted.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="pretrade" minOccurs="0"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:group ref="Feature.model" minOccurs="0"/>
-					<xsd:element name="strategyFeature" type="StrategyFeature" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Equity option strike and/or calendar spread strategy feature.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
+	
 	<xsd:complexType name="EquityEuropeanExercise">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type for defining exercise procedures associated with a European style exercise of an equity option.</xsd:documentation>
@@ -238,16 +255,27 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	
+	<!-- AP 20090121 refactored -->
 	<xsd:complexType name="EquityForward">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type for defining equity forwards.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="EquityDerivativeLongFormBase">
+			<xsd:extension base="EquityDerivativeBase">
 				<xsd:sequence>
-					<xsd:element name="forwardPrice" type="NonNegativeMoney" minOccurs="0">
+					<xsd:element name="forwardPrice" type="NonNegativeMoney">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The forward price per share, index or basket.</xsd:documentation>
+							<!-- AP 20090121 made optional in pre trade -->
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="0"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="europeanExercise" type="EquityEuropeanExercise">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The parameters for defining the expiration date and time for a European style equity option.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="prePayment" type="NonNegativePayment">
@@ -258,29 +286,13 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
+					<!-- AP 20090121 used model group -->
+					<xsd:group ref="LongFormDerivative.model"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="EquityOption">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type for defining long form equity options.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="EquityDerivativeLongFormBase">
-				<xsd:sequence>
-					<xsd:element name="optionEntitlement" type="PositiveDecimal">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The number of shares per option comprised in the option transaction.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="pretrade" minOccurs="0"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
+	
 	<xsd:complexType name="EquityOptionTermination">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type for defining Equity Option Termination.</xsd:documentation>
@@ -290,12 +302,13 @@
 			<xsd:element name="settlementAmount" type="NonNegativeMoney"/>
 		</xsd:sequence>
 	</xsd:complexType>
+	
 	<xsd:complexType name="EquityOptionTransactionSupplement">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type for defining equity option transaction supplements.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="EquityDerivativeBase">
+			<xsd:extension base="EquityOptionShortFormBase">
 				<xsd:sequence>
 					<xsd:element name="exchangeLookAlike" type="xsd:boolean" minOccurs="0">
 						<xsd:annotation>
@@ -307,37 +320,18 @@
 							<xsd:documentation xml:lang="en">For an index option transaction, a flag used in conjuction with Futures Price Valuation (ISDA defined term) to indicate whether the Nearest Index Contract provision is applicable. The Nearest Index Contract provision is a rule for determining the Exchange-traded Contract (ISDA defined term) without having to explicitly state the actual contract, delivery month and exchange on which it is traded.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="multipleExchangeIndexAnnexFallback" type="xsd:boolean" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">For an index option transaction, a flag to indicate whether a relevant Multiple Exchange Index Annex is applicable to the transaction. This annex defines additional provisions which are applicable where an index is comprised of component securities that are traded on multiple exchanges.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
 					<xsd:element name="methodOfAdjustment" type="MethodOfAdjustmentEnum" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Defines how adjustments will be made to the contract should one or more of the extraordinary events occur.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="localJurisdiction" type="CountryCode" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Local Jurisdiction is a term used in the AEJ Master Confirmation, which is used to determine local taxes, which shall mean taxes, duties, and similar charges imposed by the taxing authority of the Local Jurisdiction If this element is not present Local Jurisdiction is Not Applicable.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:choice minOccurs="0">
-						<xsd:element name="optionEntitlement" type="PositiveDecimal">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The number of shares per option comprised in the option transaction supplement.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="multiplier" type="PositiveDecimal">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Specifies the contract multiplier that can be associated with an index option.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:choice>
+					<!-- AP 20090121 used model group -->
+					<xsd:group ref="EquityUnderlyerProvisions.model"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	
 	<xsd:element name="equityForward" type="EquityForward" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A component describing an Equity Forward product.</xsd:documentation>
@@ -353,4 +347,5 @@
 			<xsd:documentation xml:lang="en">A component describing an Equity Option Transaction Supplement.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	
 </xsd:schema>
