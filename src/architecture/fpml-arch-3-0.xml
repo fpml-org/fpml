@@ -15,12 +15,20 @@
 						<paragraph>The FpML 5.0 grammar is distributed as multiple XML schemas, each specialised to suit a particular set of related business processes. This allows product, and other business object, representations to be adjusted to each usage (e.g. strict for confirmation, looser for reporting, etc.).</paragraph>
 					</bullet>
 					<bullet>
+						<paragraph>Namespaces shared by multiple releases</paragraph>
+						<paragraph>From FpML 5.0 onwards the namespace used to identifiy a schema release MAY not be unique. A series of compatible releases WILL share a common namespace URI  which is based on the major component of the version number (e.g. '5') and a 'service pack' indicator (e.g 'sp1') for all releases other than the first.</paragraph>
+					</bullet>
+					<bullet>
 						<paragraph>The removal of common FpML root element.</paragraph>
 						<paragraph>Type substitution on the root element is no longer used to select the message type and its associated content model. The &lt;FpML> element has been removed from the schema.</paragraph>
 					</bullet>
 					<bullet>
 						<paragraph>The FpML 'version' attribute has been renamed to 'fpmlVersion'.</paragraph>
-						<paragraph>To make it easier to search for the start of FpML content within an encapsulating XML document the version attribute has been renamed to make it more distinctive.</paragraph>
+						<paragraph>To make it easier to search for the start of FpML content within an encapsulating XML document the version attribute has been renamed to make it more distinctive. In addition instead of being a list of enumerated values (e.g. '5-0', '5-1') it is defined as a regular expression pattern that will match any version in the same major series (e.g. '5-(([1-9][0-9]+)|[0-9]')).</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>New fixed 'fpmlSchemaVersion' attribute added</paragraph>
+						<paragraph>Provides the actual schema version number in the XML infoset created during parsing as this can no longer be derived from the namespace. Application code designed to support multiple versions of FpML can use this to determine the schema that the namespace was resolved to at runtime.</paragraph>
 					</bullet>
 					<bullet>
 						<paragraph>The use of the root element name to express message type.</paragraph>
@@ -30,8 +38,15 @@
 			</section>
 			<section name="Changes Compared to Architecture 2.1">
 				<bullets>
-					<bullet>Added a canonical form for all scheme URIs has been introduced along with processing semantics.</bullet>
-					<bullet>Added a physical maximum length constraint on scheme values and suggested length limits for FpML and user defined values.</bullet>
+					<bullet>
+						<paragraph>Added a canonical form for all scheme URIs has been introduced along with processing semantics.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>Added a physical maximum length constraint on scheme values and suggested length limits for FpML and user defined values.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>Documentation annotations are restricted to English due to maintenance and tool issues with multi-lingual descriptions.</paragraph>
+					</bullet>
 				</bullets>
 			</section>
 			<section name="Changes Compared to Architecture 2.0">
@@ -616,20 +631,18 @@
 				<paragraph>In practice code values SHOULD NEVER need to be as long as 255 characters and the AWG recommends that designers never create codes longer that 127 characters. FpML's own modelling working groups WILL NEVER define a code longer than 63 characters.</paragraph>
 			</section>
 			<section name="Annotation">
-				<paragraph>Designers of FpML XML schemata MUST embed documentation within their schema components to enable the production of documentation automatically from the schema source. All global types and elements MUST have a definition. XML schema allows multiple annotations for each component differentiated by the 'xml:lang' attribute and designers MAY provide multi-lingual text. Documentation MUST always be included within an xsd:annotation. 'Floating' documentation (or comments) is not allowed in the FpML schemata.</paragraph>
+				<paragraph>Designers of FpML XML schemata MUST embed documentation within their schema components to enable the production of documentation automatically from the schema source. All global types and elements MUST have a definition. Documentation MUST always be included within an xsd:annotation. 'Floating' documentation (or comments) is not allowed in the FpML schemata.</paragraph>
 				<programlisting>
 					<![CDATA[
 <xsd:element name="valuationTime" type="BusinessCenterTime">
   <xsd:annotation>
-	<xsd:documentation
-	 xml:lang="de">Genaue Tageszeit, zu der die Bewertungsstelle den Basiswert bewertet.
-	</xsd:documentation>
 	<xsd:documentation
 	 xml:lang="en">The specific time of day at which the calculation agent values the underlying.
 	</xsd:documentation>
   </xsd:annotation>
 </xsd:element>]]>
 				</programlisting>
+				<paragraph>XML schema allows multiple annotations for each component differentiated by the 'xml:lang' attribute and this feature was used previously by FpML to support multi-lingual text for portions of the schema but it has proven difficult to maintain and caused problems with some tools. As a result the FpML architecture no longer supports the use of multi-lingual annotations and designers MUST only provide documentation in English.</paragraph>
 				<paragraph>The FpML organisation WILL maintain a fully annotated XML schema, at each release, as its normative definition of the FpML grammar. The FpML organisation MAY in addition publish non-annotated normative copies of the schema for time critical processing applications (to eliminate the risk that users may inadvertently change the schema whilst removing the annotation themselves).</paragraph>
 			</section>
 			<section name="Deprecated Structures">
@@ -933,10 +946,29 @@
 			<paragraph>This association is done by an arbitrary namespace prefix that is chosen by the author of the XML document. This prefix enables the author to associate the URI with an element, attribute or type whenever they are used. As the URI is in turn associated with a schema, the author is in effect, borrowing the semantics of that original schema component. By adding the notion of a default namespace, the XML can also remain relatively non-verbose (e.g. elements from the most commonly used namespace can be used without any prefixes).</paragraph>
 			<paragraph>In the FpML 4.x series of releases each schema has been assigned its own unique namespace URI.</paragraph>
 			<section name="Usage in FpML 5.0">
-				<paragraph>The FpML 5.0 specification uses namespaces to implement 'views' that adjust product definitions to suit particular business processes or stage of the trade life cycle. The idea of 'views' has existed since the inception of FpML but all the initial design and development focussed on just the product 'confirmation' view.</paragraph>
-				<paragraph>Starting with FpML 5.0 each release of the specification will be released as a set of schemas, one for each view. Each view will have its own unique namespace URI. There are no common sub-schemas shared by multiple views (e.g. chameleon schemas).</paragraph>
-				<paragraph>To maintain consistency between the schemas they are generated automatically from a master schema that contains special annotations used to determine which components should be present in each target view namespace. These annotations allow components to be modified (e.g. type and cardinality can be adjusted to suit the target view) or excluded altogether if necessary.</paragraph>
-				<paragraph>A separate technical note describing the master schema annotations and generation process has been published by FpML at <link url="http://www.fpml.org/documents/technote/FpMLViewGenerationSyntax20080207.doc">http://www.fpml.org/documents/technote/FpMLViewGenerationSyntax20080207.doc</link>.</paragraph>
+				<paragraph>The FpML 5.0 specification adjusts the previous use of namespace URIs in two ways, namely:</paragraph>
+				<bullets>
+					<bullet>
+						<paragraph>From FpML 5.0 onwards a schema release that is entirely backwards compatible with the previous release will share the same namespace URI. </paragraph>
+						<paragraph>Most FpML releases are completely backwards compatible, that is, they support all the products and messages defined in the previous release. Typically the only changes are new features to existing products, new products or new messages. Incompatible (or 'breaking changes') to established products are rarely made.</paragraph>
+						<paragraph>To support this change in namespace usage the URIs themselves must be created using a different pattern. From FpML 5.0 they will be formed from the major version number (e.g. '5') followed by a 'service pack' indicator (e.g. 'sp1') for all subsequent incompatibe releases. For example:</paragraph>
+						<bullets>
+							<bullet>http://www.fpml.org/2009/FpML-5/confirmation</bullet>
+							<bullet>http://www.fpml.org/2010/FpML-5-sp1/confirmation</bullet>
+							<bullet>http://www.fpml.org/2011/FpML-5-sp2/confirmation</bullet>
+							<bullet>http://www.fpml.org/2012/FpML-6/confirmation</bullet>
+						</bullets>
+						<paragraph>In the FpML 4.x series of schemas each release was given its own unique namespace URI derived from the version number. Documents referencing a particular namespace URI could only be parsed against the matching schema, and no other, without modification. Under the new namespace regime a document may be parsed against any 'compatible' schema associated with the referenced namespace URI.</paragraph>
+						<paragraph>A technical note describing the rationale behind the namespace changes has been published by the AWG and is downloadable from <link url="http://www.fpml.org/documents/technote/xxx.doc">http://www.fpml.org/documents/technote/xxx.doc</link>.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>Namespaces are used to implement 'views' that adjust product definitions to suit particular business processes or stage of the trade life cycle. The idea of 'views' has existed since the inception of FpML but all the initial design and development focussed on just the product 'confirmation' view.</paragraph>
+						<paragraph>Starting with FpML 5.0 each release of the specification will be released as a set of schemas, one for each view. Each view will have its own unique namespace URI. There are no common sub-schemas shared by multiple views (e.g. chameleon schemas).</paragraph>
+						<paragraph>To maintain consistency between the schemas they are generated automatically from a master schema that contains special annotations used to determine which components should be present in each target view namespace. These annotations allow components to be modified (e.g. type and cardinality can be adjusted to suit the target view) or excluded altogether if necessary.</paragraph>
+						<paragraph>A separate technical note describing the master schema annotations and generation process has been published by FpML at <link url="http://www.fpml.org/documents/technote/FpMLViewGenerationSyntax20080207.doc">http://www.fpml.org/documents/technote/FpMLViewGenerationSyntax20080207.doc</link>.</paragraph>
+					</bullet>
+				</bullets>
+				<paragraph>The introduction of shared namespace URIs provides greater flexibility when inter-connecting systems using FpML based messages. With the old approach the systems at both ends of the connection would have to be updated if the FpML version used by either is changed. The new approach allows the systems to operate with different FpML versions provided they are compatible. Both systems only need to be updated if an upgrade to an incompatible release is required.</paragraph>
 			</section>
 		</section>
 		<section name="URI Recommendations">
@@ -954,46 +986,24 @@
 			</bullets>
 			<paragraph>Where FpML uses a component outside of its control (e.g. XML Schema itself, digital signatures, etc.) the URI defined for that component by its controlling organisation is used as is. For other FpML controlled components the URIs are defined according to the rules defined in the following sections.</paragraph>
 			<section name="URIs for FpML XML Schema">
-				<paragraph>The URI convention adopted for naming the FpML schema itself is based on the W3C naming for XML Schema and is based on a initial 'http:' prefix for the FpML organisation followed by the year of release, an optional component name and the release version as show below.</paragraph>
+				<paragraph>The URI convention adopted for naming the FpML schema itself is based on the W3C naming for XML Schema and is based on a initial 'http:' prefix for the FpML organisation followed by the major portion of the version number, a service pack indicator (for all updates) and the view name as show below.</paragraph>
 				<bullets>
 					<bullet>
-						<paragraph>http://www.fpml.org/FpML-VERSION/VIEW</paragraph>
+						<paragraph>http://www.fpml.org/FpML-MAJORVERSION[-SERVICEPACK]/VIEW</paragraph>
 					</bullet>
 				</bullets>
 				<paragraph>Given this definition the URI that will be used to reference FpML 5.0 confirmation view schema will be as follows:</paragraph>
 				<bullets>
 					<bullet>
-						<paragraph>http://www.fpml.org/FpML-5-0/confirmation</paragraph>
+						<paragraph>http://www.fpml.org/FpML-5/confirmation</paragraph>
 					</bullet>
 				</bullets>
-			</section>
-			<section name="URIs for FpML Schemes">
-				<paragraph>The FpML 3.0 Architecture specification defines the structure of FpML controlled URIs as having five parts.</paragraph>
+				<paragraph>And the first service pack release will be as follows:</paragraph>
 				<bullets>
 					<bullet>
-						<paragraph>http://www.fpml.org/AAAA/BBBB-CCC-DDDD-DD-DD</paragraph>
+						<paragraph>http://www.fpml.org/FpML-5-sp1/confirmation</paragraph>
 					</bullet>
 				</bullets>
-				<paragraph>The components of this URI are defined as follows:</paragraph>
-				<bullets>
-					<bullet>
-						<paragraph>The protocol and server identifier. FpML 1.0 and 2.0 Architecture compliant documents use "http://www.fpml.org".</paragraph>
-					</bullet>
-					<bullet>
-						<paragraph>A marker string, "AAAA" in this example. This is "coding-scheme" for FpML issued specifications and "coding-scheme/external" for external schemes that are assigned and FpML URI because they do not have an externally defined URI of their own. Additional markers may be introduced in the future.</paragraph>
-					</bullet>
-					<bullet>
-						<paragraph>A string, "BBBB", indicating the name of the particular coding scheme. The field consists of lower case letters and numbers. Minus signs ('-') can also be used, except for the initial or final character.</paragraph>
-					</bullet>
-					<bullet>
-						<paragraph>The version, "CCC", indicates the version of the coding scheme. The field contains European digits. Minus signs ('-') can also be used, except for the initial or final character, to separate the major and minor parts. No part of the version number should contain more that 3 digits.</paragraph>
-					</bullet>
-					<bullet>
-						<paragraph>An optional date, "DDDD-DD-DD", in "year-month number-day number" format. To be consistent with W3C practices, a date is required for re-issues, and optional for new specifications. Note that re-issues are situations where the version is not changed. A URI without a date refers to the latest re-issue. In general you should use the form of the URI without the date when referring to a document. For example URIs embedded in FpML compliant documents should not include the re-issue date. The form with a date exists to allow release notes and revision histories to refer to specific documents.</paragraph>
-					</bullet>
-				</bullets>
-				<paragraph>Note that URIs do not necessarily resolve to physical resources. However, FpML SHOULD provide files that correspond to the FpML controlled schemes.</paragraph>
-				<paragraph>For implementation reasons the default URI for the external schemes may not be changed until the publication of a major version.</paragraph>
 			</section>
 			<section name="URIs for FpML Schemes">
 				<paragraph>The FpML 3.0 Architecture specification defines two formats for FpML controlled scheme URIs; a canonical form that does not include version information and a specific version URI.</paragraph>
@@ -1061,8 +1071,12 @@
 						<paragraph>is the URI for an FpML defined coding scheme.</paragraph>
 					</bullet>
 					<bullet>
-						<paragraph>http://www.fpml.org/FpML-5-0/confirmation</paragraph>
-						<paragraph>represents the latest release of the FpML 5.0 grammar for confirmation.</paragraph>
+						<paragraph>http://www.fpml.org/FpML-5/confirmation</paragraph>
+						<paragraph>represents the first release of the FpML 5 grammar for confirmation.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>http://www.fpml.org/FpML-5-sp2/confirmation</paragraph>
+						<paragraph>represents the second service pack of the FpML 5 grammar for confirmation.</paragraph>
 					</bullet>
 				</bullets>
 			</section>
@@ -1111,11 +1125,22 @@
 					<![CDATA[
 <someMessage
  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
- xmlns="http://www.fpml.org/FpML-5-0/confirmation"
- fpmlVersion="5-0">
+ xmlns="http://www.fpml.org/FpML-5/confirmation"
+ fpmlVersion="5-1">
   ...
 </someMessage>]]>
 				</programlisting>
+				<paragraph>The namespace changes introduced in FpML 5.0 mean that there is no longer a direct correspondance between the namespace URI and the schema version. In order to provide a processing application with a way of determining which schema a namespace has been resolved to during parsing a new defaulted attribute 'fpmlSchemaVersion' will be added to the schema. The XML infoset created by a validating parse will contain a new fixed attribute on the root element containing the actual schema version number. For example, parsing the previous XML example against the schema for FpML 5.2 would produce an XML infoset providing both the intended and actual versions as if the original XML had resembled the following.</paragraph>
+				<programlisting>
+					<![CDATA[
+<someMessage
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xmlns="http://www.fpml.org/FpML-5/confirmation"
+fpmlVersion="5-1" fpmlSchemaVersion="5-2">
+  ...
+</someMessage>]]>
+				</programlisting>
+				<paragraph>Many applications are built to process documents against a specific version of FpML and can safely ignore the new attribute, but those that accept multiple versions of FpML can use the version number to discover how their XML parser has been configured, for example when the mapping from namespace to schema file has been performed via an XML catalog file.</paragraph>
 			</section>
 		</section>
 		<section name="Modular XML Schema Structure">
@@ -1167,20 +1192,41 @@
 			<section name="Principles">
 				<paragraph>FpML defines a set of principles for business object identification for objects such as Trades:</paragraph>
 				<bullets>
-					<bullet>In terms of definitions, an identifying token is a string meeting the xsd:token data type requirements that does not include any embedded version information.</bullet>
-					<bullet>A token used by an institution to identify a business object (such as a trade) must uniquely identify that object; in other words, it may be assigned to only one object.</bullet>
-					<bullet>A token used by an institution to identify a business object (such as a trade) must not change during the life of that object. </bullet>
-					<bullet>Version numbers must be positive and increasing, but do not need to be monotonic (i.e. there may be gaps between the numbers). </bullet>
-					<bullet>Version numbers may be updated only by the institution that created them and maintains them. In other words, one institution cannot update a version number originally assigned by another institution.</bullet>
-					<bullet>It must be clear to the recipient of a message what identification token(s) and version number(s) for each business object: 
+					<bullet>
+						<paragraph>In terms of definitions, an identifying token is a string meeting the xsd:token data type requirements that does not include any embedded version information.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>A token used by an institution to identify a business object (such as a trade) must uniquely identify that object; in other words, it may be assigned to only one object.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>A token used by an institution to identify a business object (such as a trade) must not change during the life of that object.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>Version numbers must be positive and increasing, but do not need to be monotonic (i.e. there may be gaps between the numbers).</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>Version numbers may be updated only by the institution that created them and maintains them. In other words, one institution cannot update a version number originally assigned by another institution.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>It must be clear to the recipient of a message what identification token(s) and version number(s) for each business object:</paragraph>
 						<bullets>
-							<bullet>were assigned by the sender of the message.</bullet>
-							<bullet>are to be used for retrieving the current known state of the object.</bullet>
-							<bullet>are to be used for any reporting back to the originator.</bullet>
+							<bullet>
+								<paragraph>were assigned by the sender of the message.</paragraph>
+							</bullet>
+							<bullet>
+								<paragraph>are to be used for retrieving the current known state of the object.</paragraph>
+							</bullet>
+							<bullet>
+								<paragraph>are to be used for any reporting back to the originator.</paragraph>
+							</bullet>
 						</bullets>
 					</bullet>
-					<bullet>If more than one identification token or version may be used for these purposes, an unambiguous rule for resolving identification conflicts must be defined.</bullet>
-					<bullet>Identification conflict mechanisms that rely on information not contained in the message (for example, ones relying on lists of scheme URIs maintained by the recipient) are undesirable compared to mechanisms that rely only on the message content.</bullet>
+					<bullet>
+						<paragraph>If more than one identification token or version may be used for these purposes, an unambiguous rule for resolving identification conflicts must be defined.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>Identification conflict mechanisms that rely on information not contained in the message (for example, ones relying on lists of scheme URIs maintained by the recipient) are undesirable compared to mechanisms that rely only on the message content.</paragraph>
+					</bullet>
 				</bullets>
 				<paragraph>Implementations of object identification in FpML should follow these principles.</paragraph>
 			</section>
@@ -1221,11 +1267,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns="http://www.handcoded.com/2007/FpML-Extension"
  xmlns:xs="http://www.w3.org/2001/XMLSchema"
- xmlns:fpml="http://www.fpml.org/FpML-5-0/confirmation"
+ xmlns:fpml="http://www.fpml.org/FpML-5/confirmation"
  targetNamespace="http://www.handcoded.com/2007/FpML-Extension"
  elementFormDefault="qualified"
  attributeFormDefault="unqualified">
-  <xs:import namespace="http://www.fpml.org/FpML-5-0/confirmation"
+  <xs:import namespace="http://www.fpml.org/FpML-5/confirmation"
    schemaLocation="fpml-main-5-0.xsd"/>
   <!--New Product Type-->
   <xs:complexType name="AcmeOption">
@@ -1246,10 +1292,10 @@
 				<![CDATA[
 <?xml version="1.0" encoding="UTF-8"?>
 <requestTradeConfirmation fpmlVersion="5-0"
- xmlns="http://www.fpml.org/FpML-5-0/confirmation"
+ xmlns="http://www.fpml.org/FpML-5/confirmation"
  xmlns:ext="http://www.handcoded.com/2007/FpML-Extension"
  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
- xsi:schemaLocation="http://www.fpml.org/FpML-5-0/confirmation fpml-main-5-0.xsd http://www.handcoded.com/2007/FpML-Extension ExtensionSchema.xsd">
+ xsi:schemaLocation="http://www.fpml.org/FpML-5/confirmation fpml-main-5-0.xsd http://www.handcoded.com/2007/FpML-Extension ExtensionSchema.xsd">
   <header>
     <messageId messageIdScheme="http://www.handcoded.com/messageId">M293567/A</messageId>
     <sentBy>HANDCODED</sentBy>
@@ -1299,10 +1345,10 @@
 				<![CDATA[
 <?xml version="1.0" encoding="UTF-8"?>
 <ext:acmeMessage fpmlVersion="5-0"
- xmlns="http://www.fpml.org/FpML-5-0/confirmation"
+ xmlns="http://www.fpml.org/FpML-5/confirmation"
  xmlns:ext="http://www.handcoded.com/2007/FpML-Extension"
  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
- xsi:schemaLocation="http://www.fpml.org/FpML-5-0/confirmation fpml-main-5-0.xsd http://www.handcoded.com/2007/FpML-Extension ExtensionSchema.xsd">
+ xsi:schemaLocation="http://www.fpml.org/FpML-5/confirmation fpml-main-5-0.xsd http://www.handcoded.com/2007/FpML-Extension ExtensionSchema.xsd">
   <header>
     <messageId messageIdScheme="http://www.handcoded.com/messageId">M293578/A</messageId>
     <sentBy>HANDCODED</sentBy>
@@ -1333,9 +1379,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <requestTradeConfirmation fpmlVersion="5-0"
  xsi:type="ext:RequestTradeConfirmation"
- xmlns="http://www.fpml.org/FpML-5-0/confirmation"
+ xmlns="http://www.fpml.org/FpML-5/confirmation"
  xmlns:ext="http://www.handcoded.com/2007/FpML-Extension"
- xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fpml.org/FpML-5-0/confirmation fpml-main-5-0.xsd http://www.handcoded.com/2007/FpML-Extension ExtensionSchema.xsd">
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.fpml.org/FpML-5/confirmation fpml-main-5-0.xsd http://www.handcoded.com/2007/FpML-Extension ExtensionSchema.xsd">
   <header>
     <messageId messageIdScheme="http://www.handcoded.com/messageId">M293567/A</messageId>
     <sentBy>HANDCODED</sentBy>
@@ -1388,10 +1434,10 @@
 				<![CDATA[
 <?xml version="1.0" encoding="UTF-8"?>
 <requestTradeConfirmation fpmlVersion="5-0"
- xmlns="http://www.fpml.org/FpML-5-0/confirmation"
+ xmlns="http://www.fpml.org/FpML-5/confirmation"
  xmlns:ext="http://www.handcoded.com/2007/FpML-Extension"
  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
- xsi:schemaLocation="http://www.fpml.org/FpML-5-0/confirmation fpml-main-5-0.xsd http://www.handcoded.com/2007/FpML-Extension ExtensionSchema.xsd">
+ xsi:schemaLocation="http://www.fpml.org/FpML-5/confirmation fpml-main-5-0.xsd http://www.handcoded.com/2007/FpML-Extension ExtensionSchema.xsd">
   <header>
     <messageId messageIdScheme="http://www.handcoded.com/messageId">M293567/A</messageId>
     <sentBy>HANDCODED</sentBy>
@@ -1447,8 +1493,8 @@
 					<![CDATA[
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
- xmlns="http://www.fpml.org/FpML-5-0/confirmation"
- targetNamespace="http://www.fpml.org/FpML-5-0/confirmation"
+ xmlns="http://www.fpml.org/FpML-5/confirmation"
+ targetNamespace="http://www.fpml.org/FpML-5/confirmation"
  elementFormDefault="qualified"
  attributeFormDefault="unqualified">
   <xs:redefine schemaLocation="fpml-main-5-0.xsd">
@@ -1492,8 +1538,8 @@
 					<![CDATA[
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
- xmlns="http://www.fpml.org/FpML-5-0/confirmation"
- targetNamespace="http://www.fpml.org/FpML-5-0/confirmation"
+ xmlns="http://www.fpml.org/FpML-5/confirmation"
+ targetNamespace="http://www.fpml.org/FpML-5/confirmation"
  elementFormDefault="qualified"
  attributeFormDefault="unqualified">
   <!-- Either include or redefine the original FpML schema -->
@@ -1539,8 +1585,8 @@
 					<![CDATA[
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
- xmlns="http://www.fpml.org/FpML-5-0/confirmation"
- targetNamespace="http://www.fpml.org/FpML-5-0/confirmation"
+ xmlns="http://www.fpml.org/FpML-5/confirmation"
+ targetNamespace="http://www.fpml.org/FpML-5/confirmation"
  elementFormDefault="qualified"
  attributeFormDefault="unqualified">
   <xs:redefine schemaLocation="fpml-main-5-0.xsd">
@@ -1553,24 +1599,23 @@
           </xs:annotation>
         </xs:enumeration>
         <xs:enumeration value="MODFOLLOWING">
-			  <xs:annotation>
-				<xs:documentation source="http://www.FpML.org" xml:lang="en">The non-business date will be adjusted to the first following day that is a business day unless that day falls in the next calendar month, in which case that date will be the first preceding day that is a business day.</xs:documentation>
-			  </xs:annotation>
-			</xs:enumeration>
-			<xs:enumeration value="PRECEDING">
-			  <xs:annotation>
-				<xs:documentation source="http://www.FpML.org" xml:lang="en">The non-business day will be adjusted to the first preceding day that is a business day.</xs:documentation>
-			  </xs:annotation>
-			</xs:enumeration>
-			<xs:enumeration value="MODPRECEDING">
-			  <xs:annotation>
-				<xs:documentation source="http://www.FpML.org" xml:lang="en">The non-business date will be adjusted to the first preceding day that is a business day unless that day falls in the previous calendar month, in which case that date will be the first following day that us a business day.</xs:documentation>
-			  </xs:annotation>
-			</xs:enumeration>
-		  </xs:restriction>
-		</xs:simpleType>
-	  </xs:redefine>
-	</xs:schema>]]>
+          <xs:annotation>
+            <xs:documentation source="http://www.FpML.org" xml:lang="en">The non-business date will be adjusted to the first following day that is a business day unless that day falls in the next calendar month, in which case that date will be the first preceding day that is a business day.</xs:documentation>
+          </xs:annotation>
+       	<xs:enumeration value="PRECEDING">
+          <xs:annotation>
+            <xs:documentation source="http://www.FpML.org" xml:lang="en">The non-business day will be adjusted to the first preceding day that is a business day.</xs:documentation>
+          </xs:annotation>
+        </xs:enumeration>
+        <xs:enumeration value="MODPRECEDING">
+          <xs:annotation>
+            <xs:documentation source="http://www.FpML.org" xml:lang="en">The non-business date will be adjusted to the first preceding day that is a business day unless that day falls in the previous calendar month, in which case that date will be the first following day that us a business day.</xs:documentation>
+          </xs:annotation>
+        </xs:enumeration>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:redefine>
+</xs:schema>]]>
 				</programlisting>
 			</section>
 			<section name="Restricting a Scheme">
@@ -1578,25 +1623,25 @@
 				<paragraph>For example an electronic trading or brokerage system might limit its users to a subset on commonly traded currencies. This constraint can be added by creating a redefinition of the FpML type 'Currency' which adds an enumeration.</paragraph>
 				<programlisting>
 					<![CDATA[
-	<?xml version="1.0" encoding="UTF-8"?>
-	<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
-	 xmlns="http://www.fpml.org/FpML-5-0/confirmation"
-	 targetNamespace="http://www.fpml.org/FpML-5-0/confirmation"
-	 elementFormDefault="qualified"
-	 attributeFormDefault="unqualified">
-	  <xs:redefine schemaLocation="fpml-main-5-0.xsd">
-		<xs:complexType name="Currency">
-		  <xs:simpleContent>
-			<xs:restriction base="Currency">
-			  <xs:enumeration value="EUR"/>
-			  <xs:enumeration value="GBP"/>
-			  <xs:enumeration value="USD"/>
-			  <xs:attribute name="currencyScheme" type="xs:anyURI" default="http://www.fpml.org/ext/iso4217-2001-08-15"/>
-			</xs:restriction>
-		  </xs:simpleContent>
-		</xs:complexType>
-	  </xs:redefine>
-	</xs:schema>]]>
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+ xmlns="http://www.fpml.org/FpML-5/confirmation"
+ targetNamespace="http://www.fpml.org/FpML-5/confirmation"
+ elementFormDefault="qualified"
+ attributeFormDefault="unqualified">
+  <xs:redefine schemaLocation="fpml-main-5-0.xsd">
+    <xs:complexType name="Currency">
+      <xs:simpleContent>
+        <xs:restriction base="Currency">
+          <xs:enumeration value="EUR"/>
+          <xs:enumeration value="GBP"/>
+          <xs:enumeration value="USD"/>
+          <xs:attribute name="currencyScheme" type="xs:anyURI" default="http://www.fpml.org/ext/iso4217-2001-08-15"/>
+        </xs:restriction>
+      </xs:simpleContent>
+    </xs:complexType>
+  </xs:redefine>
+</xs:schema>]]>
 				</programlisting>
 			</section>
 		</section>
@@ -1618,8 +1663,8 @@
 				<![CDATA[
 <xsd:simpleType name = "BooleanLogic">
   <xsd:restriction base = "token">
-	<xsd:enumeration value = "false"/>
-	<xsd:enumeration value = "true"/>
+    <xsd:enumeration value = "false"/>
+    <xsd:enumeration value = "true"/>
   </xsd:restriction>
 </xsd:simpleType>]]>
 			</programlisting>
@@ -1629,11 +1674,11 @@
 				<![CDATA[
 <xsd:simpleType name = "FuzzyLogic">
   <xsd:union memberTypes = "BooleanLogic">
-	<xsd:simpleType>
-	  <xsd:restriction base = "token">
-		<xsd:enumeration value = "maybe"/>
-	  </xsd:restriction>
-	</xsd:simpleType>
+    <xsd:simpleType>
+      <xsd:restriction base = "token">
+        <xsd:enumeration value = "maybe"/>
+      </xsd:restriction>
+    </xsd:simpleType>
   </xsd:union>
 </xsd:simpleType>]]>
 			</programlisting>
