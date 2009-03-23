@@ -20,9 +20,9 @@
 	<xsl:variable name="FpML.namespaces.TF">
 		<namespace ver="4-2" view="confirmation">http://www.fpml.org/2005/FpML-4-2</namespace>
 		<namespace ver="4-3" view="confirmation">http://www.fpml.org/2007/FpML-4-3</namespace>
-		<namespace ver="5-0" view="pretrade">http://www.fpml.org/FpML-5-0/pretrade</namespace>
-		<namespace ver="5-0" view="confirmation">http://www.fpml.org/FpML-5-0/confirmation</namespace>
-		<namespace ver="5-0" view="reporting">http://www.fpml.org/FpML-5-0/reporting</namespace>
+		<namespace ver="5-0" view="pretrade">http://www.fpml.org/FpML-5/pretrade</namespace>
+		<namespace ver="5-0" view="confirmation">http://www.fpml.org/FpML-5/confirmation</namespace>
+		<namespace ver="5-0" view="reporting">http://www.fpml.org/FpML-5/reporting</namespace>
 	</xsl:variable>
 	<xsl:variable name="FpML.namespaces" select="common:node-set($FpML.namespaces.TF)"/>
 	<xsl:variable name="FpML.ns" select="$FpML.namespaces/namespace[@ver=$version and @view=$view]/text()"/>
