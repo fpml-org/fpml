@@ -26,12 +26,16 @@ set VIEW=%3
 set PREFIX=%4\
 if "%PREFIX%" == "\" set PREFIX=
 
+echo ***** Moving the loan examples only to the reporting view
+if "%ASSET%" == "loan" if not "%VIEW%" == "reporting" goto skip
+
 if not "%ASSET%" == "valuation" goto check_messaging
 if "%VIEW%" == "reporting" goto generate
 goto skip
 
 :check_messaging
 if not "%PREFIX%"=="messaging\" goto generate
+
 
 goto %VIEW%
 :pretrade
