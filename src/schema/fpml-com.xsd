@@ -4,7 +4,7 @@
   == Financial Products Markup Language is subject to the FpML public license. 
   == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
-<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2009/FpML-4-6" xmlns:fpml="http://www.fpml.org/2009/FpML-4-6" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" targetNamespace="http://www.fpml.org/2009/FpML-4-6" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 2406 $" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2009/FpML-4-6" xmlns:fpml="http://www.fpml.org/2009/FpML-4-6" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:fpml-annotation="http://www.fpml.org/annotation" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" targetNamespace="http://www.fpml.org/2009/FpML-4-6" version="$Revision: 2406 $" attributeFormDefault="unqualified" elementFormDefault="qualified">
   <xsd:include schemaLocation="fpml-option-shared.xsd"/>
   <xsd:complexType name="AbsoluteTolerance">
     <xsd:annotation>
@@ -62,11 +62,21 @@
   </xsd:complexType>
   <xsd:complexType name="CalculationPeriodsReference">
     <xsd:annotation>
-      <xsd:documentation xml:lang="en">A pointer style reference to a calculation periods schedule defined elsewhere - note that this schedule could consist of a series of actual dates in a calculationPeriods container or could consist of a parameterised schedule in a calculationPeriodsSchedule container."&gt;A reference to a Calculation Periods schedule in the form of a series of actual dates in a calculationPeriods container or in the form of a parameterised schedule in a calculationPeriodsSchedule container. If both such constructs exist, this type should only be used within the CommodityCalculationPeriodsPointer.model so that it is clear which is being referenced.</xsd:documentation>
+      <xsd:documentation xml:lang="en">A pointer style reference to a calculation periods schedule defined elsewhere - note that this schedule consists of a series of actual dates in a calculationPeriods container.</xsd:documentation>
     </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="Reference">
-        <xsd:attribute name="href" type="xsd:IDREF"/>
+        <xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="AdjustableDates"/>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="CalculationPeriodsScheduleReference">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A pointer style reference to a calculation periods schedule defined elsewhere - note that this schedule consists of a parameterised schedule in a calculationPeriodsSchedule container.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="Reference">
+        <xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CommodityCalculationPeriodsSchedule"/>
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
@@ -1014,11 +1024,7 @@
         <xsd:sequence>
           <xsd:group ref="PayerReceiver.model"/>
           <xsd:group ref="CommodityFixedPrice.model"/>
-          <xsd:element name="quantityReference" type="QuantityReference">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">A pointer style reference to a quantity defined on another leg.</xsd:documentation>
-            </xsd:annotation>
-          </xsd:element>
+          <xsd:group ref="QuantityOrQuantityScheduleReference"/>
           <xsd:group ref="CommodityPaymentDates.model"/>
         </xsd:sequence>
         <xsd:attribute name="id" type="xsd:ID"/>
@@ -1306,7 +1312,7 @@
     </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="Reference">
-        <xsd:attribute name="href" type="xsd:IDREF" use="required"/>
+        <xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="Lag"/>
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
@@ -1509,17 +1515,27 @@
     </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="Reference">
-        <xsd:attribute name="href" type="xsd:IDREF"/>
+        <xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CommodityPricingDates"/>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="QuantityScheduleReference">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A pointer tyle reference to a Quantity schedule defined elsewhere.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="Reference">
+        <xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CommodityNotionalQuantitySchedule"/>
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
   <xsd:complexType name="QuantityReference">
     <xsd:annotation>
-      <xsd:documentation xml:lang="en">A pointer tyle reference to a Quantity or Quantity schedule defined elsewhere.</xsd:documentation>
+      <xsd:documentation xml:lang="en">A pointer tyle reference to a Quantity defined elsewhere.</xsd:documentation>
     </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="Reference">
-        <xsd:attribute name="href" type="xsd:IDREF"/>
+        <xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CommodityNotionalQuantity"/>
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
@@ -1580,16 +1596,41 @@
     </xsd:sequence>
     <xsd:attribute name="id" type="xsd:ID"/>
   </xsd:complexType>
+  <xsd:complexType name="SettlementPeriodsFixedPrice">
+    <xsd:annotation>
+      <xsd:documentation>A type defining the Fixed Price applicable to a range or ranges of Settlement Periods.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="FixedPrice">
+        <xsd:sequence>
+          <xsd:element name="settlementPeriodsReference" type="SettlementPeriodsReference" maxOccurs="unbounded"/>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
   <xsd:complexType name="SettlementPeriodsReference">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">Allows a set of Settlement Periods to reference one already defined elsewhere in the trade.</xsd:documentation>
     </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="Reference">
-        <xsd:attribute name="href" type="xsd:IDREF"/>
+        <xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="SettlementPeriods"/>
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
+  <xsd:complexType name="SettlementPeriodsStep">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A reference to the range of Settlement Periods that applies to a given period of a transaction.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="settlementPeriodsReference" type="SettlementPeriodsReference" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The specification of the Settlement Periods in which the electricity will be delivered. The Settlement Periods will apply for the duration of the appliable period. If more than one settlementPeriods element is present this indicates multiple ranges of Settlement Periods apply for the duration of the applicable period.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  
   <xsd:complexType name="UnitQuantity">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A quantity and associated unit.</xsd:documentation>
@@ -1667,7 +1708,7 @@
           <xsd:documentation xml:lang="en">A pointer style reference to the Calculation Periods defined on another leg.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="calculationPeriodsScheduleReference" type="CalculationPeriodsReference">
+      <xsd:element name="calculationPeriodsScheduleReference" type="CalculationPeriodsScheduleReference">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A pointer style reference to the Calculation Periods Schedule defined on another leg.</xsd:documentation>
         </xsd:annotation>
@@ -1822,11 +1863,7 @@
           </xsd:annotation>
         </xsd:element>
       </xsd:sequence>
-      <xsd:element name="quantityReference" type="QuantityReference">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">A pointer style reference to a quantity defined on another leg.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
+     <xsd:group ref="QuantityOrQuantityScheduleReference"/>
     </xsd:choice>
   </xsd:group>
   <xsd:group name="CommodityPaymentDates.model">
@@ -1960,6 +1997,23 @@
       </xsd:choice>
     </xsd:sequence>
   </xsd:group>
+  <xsd:group name="QuantityOrQuantityScheduleReference">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A choice between referencing a quantity or a quantity schedule.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:choice>
+      <xsd:element name="quantityReference" type="QuantityReference">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A pointer style reference to a quantity defined on another leg.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="quantityScheduleReference" type="QuantityScheduleReference">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A pointer style reference to a quantity schedule defined on another leg.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:choice>
+  </xsd:group>
   <xsd:complexType name="SettlementPeriodsSchedule">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The specification of the Settlement Periods in which the electricity will be delivered for a "shaped" trade i.e. where different Settlement Period ranges will apply to different periods of the trade.</xsd:documentation>
@@ -1972,29 +2026,5 @@
       </xsd:element>
       <xsd:group ref="CommodityCalculationPeriodsPointer.model"/>
     </xsd:sequence>
-  </xsd:complexType>
-  <xsd:complexType name="SettlementPeriodsStep">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A reference to the range of Settlement Periods that applies to a given period of a transaction.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:element name="settlementPeriodsReference" type="SettlementPeriodsReference" maxOccurs="unbounded">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The specification of the Settlement Periods in which the electricity will be delivered. The Settlement Periods will apply for the duration of the appliable period. If more than one settlementPeriods element is present this indicates multiple ranges of Settlement Periods apply for the duration of the applicable period.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:sequence>
-  </xsd:complexType>
-  <xsd:complexType name="SettlementPeriodsFixedPrice">
-    <xsd:annotation>
-      <xsd:documentation>A type defining the Fixed Price applicable to a range or ranges of Settlement Periods.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:complexContent>
-      <xsd:extension base="FixedPrice">
-        <xsd:sequence>
-          <xsd:element name="settlementPeriodsReference" type="SettlementPeriodsReference" maxOccurs="unbounded"/>
-        </xsd:sequence>
-      </xsd:extension>
-    </xsd:complexContent>
   </xsd:complexType>
 </xsd:schema>
