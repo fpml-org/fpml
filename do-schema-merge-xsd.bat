@@ -7,15 +7,27 @@ echo ==================================
 REM set up environment variables
 call env
 
-Rem  ***************Merge fpml files into large file**************************************
+Rem  ***************Create merged directory **************************************
+md %SCHEMAMERGEDDIR%
 cd xml
 del *.*~
+
+Rem  ***************Remove XML Digital Signature Schema before merging other XSDs  **************************************
+copy xmldsig*.xsd ..\%SCHEMAMERGEDDIR%
+del xmldsig*.xsd
+
+Rem  ***************Merge fpml files into large file**************************************
 java -cp ..\ibmext.jar com.ibm.fpml.Merge *.xsd > ..\%TEMPDIR%\schema-MERGED.$$$
 cd ..
-md %SCHEMAMERGEDDIR%
+
 
 @echo on
 Rem *****************Remove extras and Convert to xsd ************************************
 %XALAN% org.apache.xalan.xslt.Process -XML -IN %TEMPDIR%\schema-MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-merge.xsl -OUT %SCHEMAMERGEDDIR%\fpml-schema-MERGED-%TARGET_VER%.xsd
+
+Rem  ***************Remove XML Digital Signature Schema before merging other XSDs  **************************************
+copy %SCHEMAMERGEDDIR%\xmldsig*.xsd %XMLDIR%
+
+
 :end
 @echo off
