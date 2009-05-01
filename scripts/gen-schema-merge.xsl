@@ -11,12 +11,6 @@
 
 	<!-- flaten the XML structure (discard file, xsd:schema) -->
 
-	<!--	<xsl:template match="data">
-		<xsl:copy>
-			<xsl:apply-templates select="file/xsd:schema/*"/>
-		</xsl:copy>
-	</xsl:template>-->
-
 	<xsl:template match="data">
 		<xsd:schema  
 			xmlns="http://www.fpml.org/2009/FpML-4-6" 
@@ -29,9 +23,21 @@
 			attributeFormDefault="unqualified"
 			elementFormDefault="qualified"
 			xmlns:fpml-annotation="http://www.fpml.org/annotation">
-		<xsl:for-each select="file/xsd:schema">
-			<xsl:apply-templates/>
-		</xsl:for-each>
+			
+			<!-- copy any xsd:import at the top of the schema -->
+			<xsl:copy-of select="//xsd:import"/>
+
+			<!-- copy the content of each subschema inside the new schema root element -->
+			<xsl:for-each select="file/xsd:schema">
+				<xsl:apply-templates/>
+			</xsl:for-each>
 		</xsd:schema>
 	</xsl:template>
+
+	<!-- discard any inclusion of other subschema xsds  -->
+	<xsl:template match="xsd:include"/>
+
+	<!-- discard any occurence of xsd:import (only allowed at the top of the schema element  -->
+	<xsl:template match="xsd:import"/>
+
 </xsl:stylesheet>
