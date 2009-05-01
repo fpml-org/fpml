@@ -1,26 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-    <xsl:strip-space elements="*"/>
-    <xsl:output method="xml" version="1.0" encoding="UTF-8"/>
-    <xsl:template match="data | file | xsd:schema | xsd:include | xsd:element | xsd:group | @*">
-        <xsl:copy>
-            <xsl:apply-templates select="@* | node()"/>
-        </xsl:copy>
-    </xsl:template>
-    <xsl:template match="xsd:complexType | xsd:simpleType">
-        <xsl:copy>
-            <xsl:apply-templates select="@* | node()"/>
-        </xsl:copy>
-    </xsl:template>
-    <xsl:template match="comment()"/>
-    <xsl:template match="xsd:include"/>
-    <xsl:template match="xsd:annotation"/>
-    <xsl:template match="xsd:documentation"/>
-    <!--xsl:template match="xsd:complexContent">
-            <xsl:attribute name="base"><xsl:value-of select="xsd:extension/@base"/></xsl:attribute>
-    </xsl:template-->
-    <xsl:template match="xsd:extension"/>
-    <xsl:template match="xsd:sequence"/>
-    <xsl:template match="xsd:choice"/>
-    <xsl:template match="xsd:simpleContent"/>
+	<xsl:strip-space elements="*"/>
+	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" standalone="yes"/>
+	
+	<xsl:template match="node() | @*">
+		<xsl:copy>
+			<xsl:apply-templates select="@*|node()"/>
+		</xsl:copy>
+	</xsl:template>	
+
+	<!-- flaten the XML structure (discard file, xsd:schema) -->
+
+	<!--	<xsl:template match="data">
+		<xsl:copy>
+			<xsl:apply-templates select="file/xsd:schema/*"/>
+		</xsl:copy>
+	</xsl:template>-->
+
+	<xsl:template match="data">
+		<xsd:schema  
+			xmlns="http://www.fpml.org/2009/FpML-4-6" 
+			xmlns:dsig="http://www.w3.org/2000/09/xmldsig#" 
+			xmlns:fpml="http://www.fpml.org/2009/FpML-4-6" 
+			xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" 
+			ecore:nsPrefix="fpml" ecore:package="org.fpml" 
+			ecore:documentRoot="FpML" 
+			targetNamespace="http://www.fpml.org/2009/FpML-4-6" 
+			attributeFormDefault="unqualified"
+			elementFormDefault="qualified"
+			xmlns:fpml-annotation="http://www.fpml.org/annotation">
+		<xsl:for-each select="file/xsd:schema">
+			<xsl:apply-templates/>
+		</xsl:for-each>
+		</xsd:schema>
+	</xsl:template>
 </xsl:stylesheet>
