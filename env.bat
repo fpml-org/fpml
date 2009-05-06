@@ -22,6 +22,7 @@ set SCHEMEDIR=coding-scheme
 set PDFDIR=pdf
 set TEMPDIR=tmp
 set XMLDIR=xml
+set SCHEMAMERGEDDIR=merged-schema
 set SCHEMADOCDIR="c:\Program Files\TIBCOExtensibility\Turbo\schemaDocs"
 
 rem Java
