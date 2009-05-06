@@ -1,4 +1,4 @@
-rem Copyright  ISDA, 2007-2008
+rem Copyright  ISDA, 2007-2009
 rem author: Lyteck Lynhiavu
 rem date: January 8, 2008
 rem description: Generate Schema Documentation from oXygen

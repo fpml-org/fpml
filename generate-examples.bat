@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, GEM, for ISDA
 rem Jan 2006
-rem copyright ISDA, 2006
+rem copyright ISDA, 2009
 rem
 rem Generate examples for a specific view
 rem

@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, GEM, for ISDA
 rem Jan 2006
-rem copyright ISDA, 2006
+rem copyright ISDA, 2009
 rem
 rem Generate all example files with updated version numbers
 rem
@@ -9,14 +9,14 @@ rem Usage:
 rem 	update-example-versions [version]
 rem
 rem E.g.:
-rem 	update-all-example-versions 4-2
+rem 	update-all-example-versions 5-0
 rem
 
 set VERSION=%1
 call env.bat
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
 
-rem call update-example-versions commodity-derivatives %VERSION%
+call update-example-versions commodity-derivatives %VERSION%
 call update-example-versions credit-derivatives %VERSION%
 call update-example-versions equity-forwards %VERSION%
 call update-example-versions equity-options %VERSION%
