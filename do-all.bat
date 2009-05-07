@@ -91,5 +91,9 @@ rem Generate individual HTML files for validation rules
 echo Generating validation rules documentation for %GENVIEW%
 call do-validation-rules.bat %GENVIEW%
 echo  --------------------------------------------------------------------
+rem Merge subschemas into one master schema.
+echo Generating merged schema for %GENVIEW%
+call do-schema-merge-xsd.bat %GENVIEW%
+echo  --------------------------------------------------------------------
 
 
