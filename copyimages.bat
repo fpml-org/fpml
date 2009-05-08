@@ -32,6 +32,7 @@ xcopy /i /q /y  src\messaging\images %TARGET%\messaging
 rem xcopy /i /q /y  src\repo\images %TARGET%\repo
 xcopy /i /q /y  src\bond-options\images %TARGET%\bond-options
 xcopy /i /q /y  src\loan\images %TARGET%\loan
+xcopy /i /q /y  src\validation\images %TARGET%\validation
 xcopy /i /q /y  src\valuation\images %TARGET%\valuation
 xcopy /i /q /y  src\images %TARGET%
 xcopy /i /q /y  src\images %HTMLDIR%\svg
