@@ -18,6 +18,7 @@ The schema files are labelled fpml-XXX-5-0.xsd, as follows:
     * fpml-ird-5-0.xsd - Interest rate derivative product definitions.
     * fpml-fx-5-0.xsd - Foreign exchange product definitions.
     * fpml-cd-5-0.xsd - Credit derivative product definitions.
+    * fpml-com-5-0.xsd - Commodity product definitions.
     * fpml-eqd-5-0.xsd - Equity Option and Equity Forward Product Definitions.
     * fpml-return-swaps-5-0.xsd - Return Swaps Product Definitions.
     * fpml-eq-shared-5-0.xsd - Definitions shared by types with Equity Underlyers.
@@ -46,7 +47,9 @@ The schema files are labelled fpml-XXX-5-0.xsd, as follows:
 Plus, the xml directory contains subdirectories for each subset of the 
 FpML standard, namely:
 
+commodity-derivatives
 credit-derivatives
+correlation-swaps
 equity-options
 equit-forwards
 bond-options
@@ -56,6 +59,7 @@ fx-derivatives
 interest-rate-derivatives
 inflation-swaps
 dividend-swaps
+loan
 msg - messaging; which includes examples for:
  allocations
  amendments
@@ -66,6 +70,7 @@ msg - messaging; which includes examples for:
  party-roles
  terminations
  portfolio reconciliation
+ contract notifications
 valuation
 
 
@@ -76,14 +81,13 @@ YY is the subset identifier and
 NN is an integer number.
 
 The examples have a schemaLocation attribute that references their parent 
-directory.  In other words, the FpML schema much be present in the parent 
+directory.  In other words, the FpML schema must be present in the parent 
 directory of the example file for the example file to validate using the 
 schemaLocation attribute.
 
-The schemaLocation attribute previously referenced the examples own directory, 
+The schemaLocation attribute previously referenced the examples' own directory, 
 and extra copies of the schema files were placed in each example directory.
 This simplified validation of the examples and helped certain tools to work
 properly, but caused some users confusion.
 
 The examples have been validated using Xerces J v 2.4.1.
-
