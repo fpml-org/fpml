@@ -17,6 +17,10 @@ set FILE=%SOURCEDIR%\schema\sorted\fpml-cd-%TARGET_VER%.xsd
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\schema\fpml-cd-%TARGET_VER%.xsd %SCRIPTDIR%\sortSchemas.xsl
 
+t FILE=%SOURCEDIR%\schema\sorted\fpml-com-%TARGET_VER%.xsd
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\schema\fpml-com-%TARGET_VER%.xsd %SCRIPTDIR%\sortSchemas.xsl
+
 set FILE=%SOURCEDIR%\schema\sorted\fpml-doc-%TARGET_VER%.xsd
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\schema\fpml-doc-%TARGET_VER%.xsd %SCRIPTDIR%\sortSchemas.xsl
