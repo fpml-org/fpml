@@ -32,7 +32,7 @@ call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-allocation.xsd
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-asset.xsd -htmlFileName=fpml-asset.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-bond-option.xsd -htmlFileName=fpml-bond-option.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-cd.xsd -htmlFileName=fpml-cd.xsd.html
-call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-cm.xsd -htmlFileName=fpml-cm.xsd.html
+call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-com.xsd -htmlFileName=fpml-com.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-confirmation.xsd -htmlFileName=fpml-confirmation.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-contract-notification.xsd -htmlFileName=fpml-contract-notification.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-correlation-swaps.xsd -htmlFileName=fpml-correlation-swaps.xsd.html
