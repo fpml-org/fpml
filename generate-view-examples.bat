@@ -20,7 +20,7 @@ if "%VIEW%" == "" set VIEW=confirmation
 
 call generate-examples extensions %VERSION% %VIEW%
 call generate-examples bond-options %VERSION% %VIEW%
-rem call generate-examples commodity-derivatives %VERSION% %VIEW%
+call generate-examples commodity-derivatives %VERSION% %VIEW%
 call generate-examples correlation-swaps %VERSION% %VIEW%
 call generate-examples credit-derivatives %VERSION% %VIEW%
 call generate-examples dividend-swaps %VERSION% %VIEW%
