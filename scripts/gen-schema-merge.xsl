@@ -2,6 +2,8 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 	<xsl:strip-space elements="*"/>
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" standalone="yes"/>
+	<xsl:param name="view" select="'default value'"/>
+	<!--<xsl:param name="uri">http://www.fpml.org/FpML-5/confirmation</xsl:param>-->
 	
 	<xsl:template match="node() | @*">
 		<xsl:copy>
@@ -12,16 +14,15 @@
 	<!-- flaten the XML structure (discard file, xsd:schema) -->
 
 	<xsl:template match="data">
-		<!-- WIP: the following code that sets schema attributes needs to be modified to use parameters instead to accomodate for variable view URIs (e.g., http://www.fpml.org/FpML-5/confirmation) which can vary based on view parameter passed through batch file. As is, this is only going to work for the conffirmation view  -->
 		<xsd:schema  
 			xmlns:xsd="http://www.w3.org/2001/XMLSchema"
 			xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
-			xmlns="http://www.fpml.org/FpML-5/confirmation"
+			xmlns="http://www.fpml.org/FpML-5/{$view}"
 			xmlns:dsig="http://www.w3.org/2000/09/xmldsig#"
-			targetNamespace="http://www.fpml.org/FpML-5/confirmation"
+			targetNamespace="http://www.fpml.org/FpML-5/{$view}"
 			ecore:documentRoot="FpML" 
 			ecore:nsPrefix="conf" 
-			ecore:package="org.fpml.confirmation" 
+			ecore:package="org.fpml.{$view}" 
 			version="5-0" 
 			elementFormDefault="qualified" 
 			attributeFormDefault="unqualified"
