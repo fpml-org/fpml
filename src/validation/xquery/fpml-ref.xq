@@ -26,9 +26,6 @@ return res:pretty-result(xs:NMTOKEN("ref-3"), id($protectionTermsReference/@href
 for $settlementTermsReference as element(*, SettlementTermsReference) in //element(*, SettlementTermsReference)
 return res:pretty-result(xs:NMTOKEN("ref-4"), id($settlementTermsReference/@href) instance of element(*, SettlementTerms), $settlementTermsReference, ())	
 ,
-for $interestCalculationReference as element(*, InterestCalculationReference) in //element(*, InterestCalculationReference)
-return res:pretty-result(xs:NMTOKEN("ref-6"), id($interestCalculationReference/@href) instance of element(*, InterestCalculation), $interestCalculationReference, ())	
-,
 for $interestLegCalculationPeriodDatesReference as element(*, InterestLegCalculationPeriodDatesReference) in //element(*, InterestLegCalculationPeriodDatesReference)
 return res:pretty-result(xs:NMTOKEN("ref-7"), id($interestLegCalculationPeriodDatesReference/@href) instance of element(*, InterestLegCalculationPeriodDates), $interestLegCalculationPeriodDatesReference, ())	
 ,
