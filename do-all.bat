@@ -1,9 +1,8 @@
 @echo off
 rem Author: Brian Lynn, Gem Soup LLC, for ISDA, 
 rem Created:  March., 2003.
-rem Mofidified: November 2007
+rem Copyright 2009, ISDA
 rem Modified to migrate to oXygen-generated documentation for schema
-rem Copyright 2007, ISDA
 rem
 rem Generate HTML version of FpML spec 
 rem
@@ -49,5 +48,9 @@ call do-scheme-files.bat
 echo  --------------------------------------------------------------------
 rem Generate individual HTML files for validation rules
 call do-validation-rules.bat
+echo  --------------------------------------------------------------------
+echo  --------------------------------------------------------------------
+rem Merge subschemas into one master schema.
+call do-schema-merge-xsd.bat
 echo  --------------------------------------------------------------------
 

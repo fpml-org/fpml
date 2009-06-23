@@ -198,8 +198,8 @@
 						</div>
 					</xsl:if>
 					<xsl:if test="$rule/description">
-						<div class="formalDescription">
-							<span class="title">Formal Description:</span><br/>
+						<div class="xpathDescription">
+							<span class="title">XPath Description:</span><br/>
 								Context: <xsl:for-each select="$rule/context">
 									<xsl:if test="child::xpath">
 										<xsl:value-of select="child::xpath"/>
@@ -211,7 +211,7 @@
 									<br/>
 								</xsl:for-each>
 							<xsl:if test="$rule/condition">
-								<div style="background-color:#d0d0d0;padding:5px">
+								<div style="background-color:#d0d0d0">
 								<xsl:if test="$rule/condition[@href]">
 									<xsl:for-each select="$rule/condition[@href]">
 										<xsl:text>[</xsl:text>
@@ -231,7 +231,7 @@
 								</div>
 							</xsl:if>
 							<xsl:if test="$rule/function">
-							<div style="background-color:#d0d0d0;padding:5px;margin-bottom:2px;">
+							<div style="background-color:#d0d0d0;margin-bottom:2px;">
 								<span class="emph">Functions: </span>
 								<xsl:for-each select="$rule/function">
 									<a href="#{@href}">

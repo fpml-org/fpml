@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <section name="COMMODITY DERIVATIVE PRODUCT ARCHITECTURE">
 	<section name="Introduction">
-		<paragraph>This section provides a detailed description of the product architecture for commodity derivatives. FpML provides support for commodity swaps (whether fix/float or float/float) and commodity options (American, European and Asian). A representation for a commodity underlyer has also been introduced, which is used within the commodity products but that can also be used within other products such as equity baskets.</paragraph>
+		<paragraph>This section provides a detailed description of the product architecture for commodity derivatives. FpML provides support for commodity swaps (whether fix/float or float/float) and commodity options (American, European and Asian). Physically-settled trades are also covered including swaps for Electricity, Natural Gas, and Oil commodities. Support for Bullion Forwards is also included. A representation for a commodity underlyer has also been introduced, which is used within the commodity products but that can also be used within other products such as equity baskets.</paragraph>
 	</section>
 	<section name="Commodity Underlyer">
-		<paragraph>The 'commodity' underlyer is meant to identify the commodity ‘index’ which is subject to the trade and is flexible enough to support agricultural products, and energy. Support for other commodity types has not been fully evaluated but this does preclude their being able to be represented A number of global elements are already defined in the FpML schema for various asset types. The commodity underlyer follows the same model.</paragraph>
+		<paragraph>The 'commodity' underlyer is meant to identify the commodity ‘index’ which is subject to the trade and is flexible enough to support agricultural products, and energy. Support for other commodity types has not been fully evaluated but this does not preclude their being able to be represented A number of global elements are already defined in the FpML schema for various asset types. The commodity underlyer follows the same model.</paragraph>
 		<diagram imageSource="images/commodity-derivatives/Commodity.jpg" title="Commodity"/>
 		<paragraph>The 'instrumentId' and the 'description' elements are derived from the IdentifiedAsset type, which is used by multiple underlyers. The 'instrumentId' contains the unique identifier for the asset, and is intended to hold a Commodity Reference Price in the format set out by ISDA in the 1993 or 2005 Commodity Definitions. However, a CUSIP, ISIN, or any other identifier could also be used. The 'description' contains the name of the asset.</paragraph>
 		<paragraph>The following sequence of elements is optional and they are specified only in the event that no ISDA Commodity Reference Price or other identifier for this commodity ‘index’ exists.</paragraph>
@@ -19,15 +19,15 @@
 		<paragraph>The 'deliveryDates' element is applicable for a Commodity Transaction that references a listed future.</paragraph>
 		<paragraph>The 'deliveryDateRollConvention' specifies, for a Commodity Transaction that references a listed future via the 'deliveryDates' element, the day on which the specified future will roll to the next nearby month when the referenced future expires.</paragraph>
 		<paragraph>The 'multiplier' specifies the multiplier associated with the transaction. This element is intended for use with freight transactions.</paragraph>
-		<paragraph>The ''settlementPeriod' specifies the Settlement Periods associated with an Electricity Transaction.</paragraph>
+	<!--	<paragraph>The ''settlementPeriod' specifies the Settlement Periods associated with an Electricity Transaction.</paragraph>-->
 	</section>
 	<section name="commoditySwap">
-		<paragraph>The commodity swap product is designed to support both fixed/float swaps and also float/float swaps. There is no support at present for describing the attributes of physical commodity delivery. Its design is fully compatible with other FpML products and reuses standard common types.</paragraph>
+		<paragraph>The commodity swap product is designed to support both fixed/float swaps and float/float swaps. There is also support for describing the attributes of physical commodity delivery. Its design is fully compatible with other FpML products and reuses standard common types.</paragraph>
 		<paragraph>As with all products in FpML the commodity swaps are accessed through a global element 'commoditySwap' which can substitute the 'product' element used in the construction of trade structures. The following diagram outlines the product structure.</paragraph>
 		<diagram imageSource="images/commodity-derivatives/commoditySwap.jpg" title="commoditySwap"/>
 		<paragraph>The 'commoditySwap' structure only defines parameters for product-related information (e.g. dates, rates, underlying commodity, price source, etc.). Other trade-related information (e.g. trade date, identifiers, legal documentation, etc.) is held in the containing trade structure.</paragraph>
 		<paragraph>The repeating 'fixedLeg' and 'floatingLeg' elements contain the details of any scheduled payments or exchanges during the life of the instrument and are described later. A simple commodity swap would contain two legs, typically one fixed and one floating, but the repetition allows more complex multi-legged exchanges to be described.</paragraph>
-		<paragraph>The optional 'commonPricing' flag may be relevant for a Transaction that references more than one Commodity Reference Price. If Common Pricing is not specified as applicable (value set to 'true'), it will be deemed not to apply.</paragraph>
+		<paragraph>The optional 'commonPricing' flag may be relevant for a Transaction that references more than one Commodity Reference Price. If Common Pricing is not specified or its value is set to 'false', it will be deemed not to apply.</paragraph>
 		<paragraph>The optional 'marketDisruption' structure defines how the product should behave if there is a market disruption as defined in the 'ISDA 1993 Commodity Definitions' or in the 'ISDA 2005 Commodity Definitions', as applicable.</paragraph>
 		<diagram imageSource="images/commodity-derivatives/CommodityMarketDisruption.jpg" title="CommodityMarketDisruption"/>
 		<paragraph>The commodity swap's 'rounding' element, if present, defines the direction and number of decimal places to which rounding should be performed in all amount calculations.</paragraph>
@@ -64,6 +64,44 @@
 				</bullets>
 			</section>
 		</section>
+		<section name="Physical Leg">
+			<section name="Coverage">
+				<paragraph>The support for physically-settled commodities trades includes,</paragraph>
+				<bullets>
+					<bullet>Natural Gas</bullet>
+					<bullet>Oil</bullet>
+					<bullet>Electricity</bullet>
+				</bullets>
+				<diagram imageSource="images/commodity-derivatives/CoverageMatrix.jpg" title="CoverageMatrix"/>
+			</section>
+			<section name="Product Representation">
+				<paragraph>The product representation of physically-settled trades is done within the commoditySwap product element by adding a family of physical legs.</paragraph>
+				<bullets>
+					<bullet>Fixed price transaction = xxxPhysicalLeg + fixedLeg</bullet>
+					<bullet>Floating price transaction = xxxPhysicalLeg + floatingLeg</bullet>
+				</bullets>
+				<paragraph>Note: xxx gets replaced by oil, gas, and electricity.</paragraph>
+				<paragraph>The following structures vary between all these commodities,</paragraph>
+				<bullets>
+					<bullet>Delivery periods</bullet>
+					<bullet>Product</bullet>
+					<bullet>Delivery</bullet>
+					<bullet>Quantities</bullet>
+				</bullets>
+				<section name="oilPhysicalLeg - deliveryPeriods">
+					<diagram imageSource="images/commodity-derivatives/oilPhysicalLeg-deliveryPeriods.jpg" title="oilPhysicalLeg-deliveryPeriods"/>
+				</section>
+				<section name="oilPhysicalLeg - product">
+					<diagram imageSource="images/commodity-derivatives/oilPhysicalLeg-product.jpg" title="oilPhysicalLeg-product"/>
+				</section>
+				<section name="oilPhysicalLeg - delivery">
+					<diagram imageSource="images/commodity-derivatives/oilPhysicalLeg-delivery.jpg" title="oilPhysicalLeg-delivery"/>
+				</section>
+				<section name="oilPhysicalLeg - deliveryQuantity">
+					<diagram imageSource="images/commodity-derivatives/oilPhysicalLeg-deliveryQuantity.jpg" title="oilPhysicalLeg-deliveryQuantity"/>
+				</section>
+			</section>
+		</section>
 	</section>
 	<section name="commodityOption">
 		<paragraph>The product support for commodity options in FpML is based on the creation of a new 'commodityOption' product. The product references the 'commodity' underlyer in order to support the underlying asset of the option.</paragraph>
@@ -84,5 +122,19 @@
 		<paragraph>The different options for specifying the strike price per unit will consist of a single strike price of a strike price schedule. Note that the intention is that a strike price per unit step should be specified for each Calculation Period in the trade, regardless of whether there is a change in value between two periods. This is so as to match the strike price schedule to the calculation periods as clearly as possible. The strike price per unit of the strike price per unit steps must be in chronological order (i.e the first step corresponds to the first Calculation Period, the last step to the last Calculation Period).</paragraph>
 		<paragraph>The 'premium' element defines the option premium payable by the buyer to the seller. Should the premium differ over the course of an Asian options life (e.g. because delivery is per calendar day which is reflected in the premium), a premium schedule should be specified. Note that the intention is that a premium step should be specified for each Calculation Period in the trade, regardless of whether there is a change in value between two periods. This is so as to match the premium schedule to the calculation periods as clearly as possible. The premium steps must be in chronological order (i.e the first step corresponds to the first Calculation Period, the last step to the last Calculation Period).</paragraph>
 		<paragraph>The 'commonPricing', 'marketDisruption', and 'rounding' elements are common across all commodity transactions. For a detailed description of them see the commoditySwap section.</paragraph>
+	</section>
+	<section name="commodityForward">
+		<paragraph>The commodityForward product element supports the representation of Bullion Forwards. Whilst some commodity forwards are booked as single period swaps, precious forwards are extremely basic trades and are confirmed under a different ISDA confirmation template</paragraph>
+		<paragraph>Even though the initial scope is limited to Bullion Forward, the intention of the working group is to allow support for other commodity classes should this be required.</paragraph>
+		<diagram imageSource="images/commodity-derivatives/commodityForward.jpg" title="commodityForward"/>
+		<section name="fixedLeg">
+			<paragraph>The fixed payment of the Commodity Forward product is represented using the fixedLeg element of type NonPeriodicFixedPriceLeg.</paragraph>
+			<diagram imageSource="images/commodity-derivatives/fixedLeg.jpg" title="fixedLeg"/>
+		</section>
+		<section name="bullionPhysicalLeg">
+			<paragraph>The intention of the new leg is to re-use as many existing commodity components as possible to achieve a flexible implementation of a forward that will be adaptable for use with further commodity classes.</paragraph>
+			<paragraph>Consequently, the BullionPhysicalLeg component will be a member of a choice group such that further commodity types can be added over time.</paragraph>
+			<diagram imageSource="images/commodity-derivatives/bullionPhysicalLeg.jpg" title="bullionPhysicalLeg"/>
+		</section>
 	</section>
 </section>

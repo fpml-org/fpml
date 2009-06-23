@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 
-== Copyright (c) 2002-2008. All rights reserved. 
+== Copyright (c) 2002-2009. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
-<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2008/FpML-4-5" xmlns:fpml="http://www.fpml.org/2008/FpML-4-5" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" targetNamespace="http://www.fpml.org/2008/FpML-4-5" version="$Revision$" attributeFormDefault="unqualified" elementFormDefault="qualified">
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2009/FpML-4-6" xmlns:fpml="http://www.fpml.org/2009/FpML-4-6" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" targetNamespace="http://www.fpml.org/2009/FpML-4-6" version="$Revision$" attributeFormDefault="unqualified" elementFormDefault="qualified">
 	<xsd:include schemaLocation="fpml-asset.xsd"/>
 	<xsd:complexType name="Asian">
 		<xsd:annotation>
@@ -34,8 +34,7 @@
 			<xsd:documentation xml:lang="en">Period over which an average value is taken.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="schedule" type="AveragingSchedule" minOccurs="0"
-				maxOccurs="unbounded">
+			<xsd:element name="schedule" type="AveragingSchedule" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A Equity Derivative schedule.</xsd:documentation>
 				</xsd:annotation>
@@ -45,7 +44,12 @@
 					<xsd:documentation xml:lang="en">Averaging DateTimes.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="marketDisruption" type="MarketDisruption">
+			<xsd:element name="averagingWeight" type="AverageWeightList" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Averaging weights applicable on each averaging date.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="marketDisruption" type="MarketDisruption" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The market disruption event as defined by ISDA 2002 Definitions.</xsd:documentation>
 				</xsd:annotation>
@@ -62,27 +66,51 @@
 					<xsd:documentation xml:lang="en">The averaging period defined by a start date and an end date.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:group>
-			<xsd:element name="frequency" type="xsd:positiveInteger">
+			<xsd:choice>
+				<xsd:sequence>
+					<xsd:element name="frequency" type="xsd:positiveInteger">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The schedule frequency.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="frequencyType" type="FrequencyType">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The schedule frequency type.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="weekNumber" type="xsd:positiveInteger" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The schedule week number.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="dayOfWeek" type="WeeklyRollConventionEnum" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Day of the Week.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:sequence>
+					<xsd:element name="averagingPeriodFrequency" type="CalculationPeriodFrequency">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The frequency at which averaging period occurs with the regular part of the valuation schedule and their roll date convention.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>   
+				</xsd:sequence>
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="AverageWeightList">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">List of weights applicable on each averaging date.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="weightPercentage" type="NonNegativeDecimal" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The schedule frequency.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="frequencyType" type="FrequencyType">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The schedule frequency type.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="weekNumber" type="xsd:positiveInteger" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The schedule week number.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="dayOfWeek" type="WeeklyRollConventionEnum" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Day of the Week.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Percentage of the weight which is applicable on each averaging date.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+		<xsd:attribute name="href" type="xsd:IDREF" use="required"/>
 	</xsd:complexType>
 	<xsd:complexType name="Barrier">
 		<xsd:annotation>
@@ -604,25 +632,37 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Trigger point at which feature is effective.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="level" type="xsd:decimal">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The trigger level.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="levelPercentage" type="xsd:decimal">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The trigger level percentage.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
+		<xsd:sequence>
 			<xsd:choice>
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Choice between either an explicit representation of Credit Events, or Credit Events defined elsewhere in the document.</xsd:documentation>
-				</xsd:annotation>
-				<xsd:element name="creditEvents" type="CreditEvents"/>
-				<xsd:element name="creditEventsReference" type="CreditEventsReference"/>
+				<xsd:element name="level" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The trigger level.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="levelPercentage" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The trigger level percentage.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:choice>
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Choice between either an explicit representation of Credit Events, or Credit Events defined elsewhere in the document.</xsd:documentation>
+					</xsd:annotation>
+					<xsd:element name="creditEvents" type="CreditEvents"/>
+					<xsd:element name="creditEventsReference" type="CreditEventsReference"/>
+				</xsd:choice>
 			</xsd:choice>
-		</xsd:choice>
+			<xsd:element name="triggerType" type="TriggerTypeEnum" minOccurs="0" maxOccurs="1">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Triggering condition.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="triggerTimeType" type="TriggerTimeTypeEnum" minOccurs="0" maxOccurs="1">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The valuation time type of knock condition.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="TriggerEvent">
 		<xsd:annotation>

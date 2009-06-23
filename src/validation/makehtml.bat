@@ -1,7 +1,7 @@
 @echo off
 rem Author: Christian Nentwich, Systemwire, for ISDA,
 rem Created: Oct., 2003.
-rem Copyright ISDA 2003
+rem Copyright ISDA 2009
 rem
 rem Translates an english language rule file from XML to HTML for
 rem publication.

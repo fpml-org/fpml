@@ -1,14 +1,14 @@
 xquery version "1.0" encoding "UTF-8";
-(: $Id: fpml-cd.xq 4763 2008-09-15 10:28:42Z matthew $ :)
+(: $Id: fpml-cd.xq 5863 2009-04-20 22:06:46Z matthew $ :)
 
-module namespace cd="http://www.fpml.org/2008/FpML-4-5/cd";
+module namespace cd="http://www.fpml.org/2009/FpML-4-6/cd";
 
-declare default element namespace "http://www.fpml.org/2008/FpML-4-5";
-import schema namespace fpml="http://www.fpml.org/2008/FpML-4-5" at "../../schema/fpml-main.xsd"; 
-import schema namespace val="http://www.fpml.org/2008/FpML-4-5/validation" at "Validation.xsd";
+declare default element namespace "http://www.fpml.org/2009/FpML-4-6";
+import schema namespace fpml="http://www.fpml.org/2009/FpML-4-6" at "../../schema/fpml-main.xsd"; 
+import schema namespace val="http://www.fpml.org/2009/FpML-4-6/validation" at "Validation.xsd";
 
-import module namespace res="http://www.fpml.org/2008/FpML-4-5/results" at "fpml-results.xq";
-import module namespace fun="http://www.fpml.org/2008/FpML-4-5/functions" at "fpml-functions.xq";
+import module namespace res="http://www.fpml.org/2009/FpML-4-6/results" at "fpml-results.xq";
+import module namespace fun="http://www.fpml.org/2009/FpML-4-6/functions" at "fpml-functions.xq";
 
 declare variable $cd:evaluation as document-node(element(val:documentEvaluation)) := validate strict{
 	document {
@@ -126,7 +126,7 @@ return res:pretty-result(xs:NMTOKEN("cd-24"), exists($creditDefaultSwap/protecti
 (for $creditDefaultSwap as element(*, CreditDefaultSwap) in //element(*, CreditDefaultSwap)[$fun:longFormPreCondition]
 return res:pretty-result(xs:NMTOKEN("cd-25"), if (exists($creditDefaultSwap/physicalSettlementTerms)) then (exists($creditDefaultSwap/physicalSettlementTerms/settlementCurrency) and exists($creditDefaultSwap/physicalSettlementTerms/physicalSettlementPeriod) and exists($creditDefaultSwap/physicalSettlementTerms/escrow) and exists($creditDefaultSwap/physicalSettlementTerms/deliverableObligations/accruedInterest)) else true(), $creditDefaultSwap, ()))
 ,
-(for $creditDefaultSwap as element(*, CreditDefaultSwap) in //element(*, CreditDefaultSwap)
+(for $creditDefaultSwap as element(*, CreditDefaultSwap) in //element(*, CreditDefaultSwap)[exists(feeLeg/singlePayment/adjustablePaymentDate)][exists(generalTerms/effectiveDate)]
 return res:pretty-result(xs:NMTOKEN("cd-26"), if (exists($creditDefaultSwap/feeLeg/singlePayment/adjustablePaymentDate)) then ($creditDefaultSwap/feeLeg/singlePayment/adjustablePaymentDate gt $creditDefaultSwap/generalTerms/effectiveDate/unadjustedDate) else true(), $creditDefaultSwap, ()))
 ,
 (for $creditDefaultSwap as element(*, CreditDefaultSwap) in //element(*, CreditDefaultSwap)

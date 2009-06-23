@@ -1,14 +1,14 @@
 xquery version "1.0" encoding "UTF-8";
 (: $Id: fpml-ref.xq 4818 2008-09-18 10:19:48Z matthew $ :)
 
-module namespace ref="http://www.fpml.org/2008/FpML-4-5/ref";
+module namespace ref="http://www.fpml.org/2009/FpML-4-6/ref";
 
-declare default element namespace "http://www.fpml.org/2008/FpML-4-5";
-import schema namespace fpml="http://www.fpml.org/2008/FpML-4-5" at "../../schema/fpml-main.xsd"; 
-import schema namespace val="http://www.fpml.org/2008/FpML-4-5/validation" at "Validation.xsd";
+declare default element namespace "http://www.fpml.org/2009/FpML-4-6";
+import schema namespace fpml="http://www.fpml.org/2009/FpML-4-6" at "../../schema/fpml-main.xsd"; 
+import schema namespace val="http://www.fpml.org/2009/FpML-4-6/validation" at "Validation.xsd";
 
-import module namespace res="http://www.fpml.org/2008/FpML-4-5/results" at "fpml-results.xq";
-import module namespace fun="http://www.fpml.org/2008/FpML-4-5/functions" at "fpml-functions.xq";
+import module namespace res="http://www.fpml.org/2009/FpML-4-6/results" at "fpml-results.xq";
+import module namespace fun="http://www.fpml.org/2009/FpML-4-6/functions" at "fpml-functions.xq";
 
 declare variable $ref:evaluation as document-node(element(val:documentEvaluation)) := validate strict{
 	document {
@@ -25,9 +25,6 @@ return res:pretty-result(xs:NMTOKEN("ref-3"), id($protectionTermsReference/@href
 ,
 for $settlementTermsReference as element(*, SettlementTermsReference) in //element(*, SettlementTermsReference)
 return res:pretty-result(xs:NMTOKEN("ref-4"), id($settlementTermsReference/@href) instance of element(*, SettlementTerms), $settlementTermsReference, ())	
-,
-for $interestCalculationReference as element(*, InterestCalculationReference) in //element(*, InterestCalculationReference)
-return res:pretty-result(xs:NMTOKEN("ref-6"), id($interestCalculationReference/@href) instance of element(*, InterestCalculation), $interestCalculationReference, ())	
 ,
 for $interestLegCalculationPeriodDatesReference as element(*, InterestLegCalculationPeriodDatesReference) in //element(*, InterestLegCalculationPeriodDatesReference)
 return res:pretty-result(xs:NMTOKEN("ref-7"), id($interestLegCalculationPeriodDatesReference/@href) instance of element(*, InterestLegCalculationPeriodDates), $interestLegCalculationPeriodDatesReference, ())	

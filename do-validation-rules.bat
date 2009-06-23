@@ -11,6 +11,7 @@ java -jar extern\saxon.jar -o html\validation-rules\rules-english-pr.html src\va
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-shared.html src\validation\rules-english-shared.xml src\validation\XSL\rule_grouped.xsl
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl
 java -jar extern\saxon.jar -o html\validation-rules\rules-english-loan.html src\validation\rules-english-loan.xml src\validation\XSL\rule_grouped.xsl
+java -jar extern\saxon.jar -o html\validation-rules\rules-english-msg.html src\validation\rules-english-msg.xml src\validation\XSL\rule_grouped.xsl
 java -jar extern\saxon.jar -o html\validation-rules\rules-functions.html src\validation\rules-functions.xml src\validation\XSL\rule_functions.xsl
 copy src\validation\rules.css html\validation-rules
 xcopy /i /q /y  src\validation\xquery html\validation-rules\xquery

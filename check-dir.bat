@@ -2,7 +2,7 @@
 rem Author:  Brian Lynn, Gem Soup LLC for ISDA
 rem Modified by Marc Gratacos, ISDA
 rem March. 2004
-rem copyright ISDA, 2004
+rem copyright ISDA, 2009
 rem
 rem parameter ... directory (asset class) to check
 rem eg.  check-dir eqd

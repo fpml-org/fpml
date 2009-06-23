@@ -162,8 +162,7 @@
 	</rule>
 	<rule id="eqd-12" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">Trade</context>
-		<englishDescription>
-			<el>equityOption/equityExercise/equityEuropeanExercise/expirationDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>tradeHeader/tradeDate</el></englishDescription>
+		<englishDescription>If <el>equityOption/equityExercise/equityEuropeanExercise</el> exists, then <el>equityOption/equityExercise/equityEuropeanExercise/expirationDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>tradeHeader/tradeDate</el></englishDescription>
 		<condition>exists(<el>equityOption/equityExercise/equityEuropeanExercise</el>)</condition>
 		<description>
 			<el>equityOption/equityExercise/equityEuropeanExercise/expirationDate/adjustableDate/unadjustedDate</el> ge <el>tradeHeader/tradeDate</el></description>
@@ -250,9 +249,12 @@
 	<rule id="eqd-17" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">EquityOption</context>
 		<context datatype="yes">EquityDerivativeShortFormBase</context>
-		<englishDescription>If the <el>numberOfOptions</el> is positive, then <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> multiplied by <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el> must be greater than or equal to the <el>numberOfOptions</el></englishDescription>
-		<condition><el>numberOfOptions</el> gt  <value>0</value></condition>
-		<description> <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> * <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el> ge <el>numberOfOptions</el></description>
+		<englishDescription>If <el>numberOfOptions</el> exists, and if <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, and if <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el>exists, then <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> multiplied by <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el> must be less than or equal to the <el>numberOfOptions</el></englishDescription>
+		<condition>exists(<el>numberOfOptions</el>)</condition>
+		<condition>exists(<el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el>)</condition>
+		<condition>exists(<el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el>)</condition>
+		<description> <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> * <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el> le <el>numberOfOptions</el></description>
+		<comment>Issue: The integralMultipleExercise is not applicable for the last exercise ( automatic or manual ).</comment>
 		<testcases>
 			<valid href="valid-eqd-17-01.xml"/>
 			<valid href="valid-eqd-17-02.xml"/>
@@ -263,11 +265,12 @@
 	<rule id="eqd-18" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">EquityOption</context>
 		<context datatype="yes">EquityDerivativeShortFormBase</context>
-		<englishDescription>If the <el>numberOfOptions</el> is positive, and if <el>equityExercise/equityBermudaExercise/equityMultipleExercise</el> exists, and if <el>numberOfOptions</el> exists, then <el>maximumNumberOfOptions</el> multiplied by <el>integralMultipleExercise</el> (in <el>equityExercise/equityBermudaExercise/equityMultipleExercise</el>) must be less than or equal to the  <el>numberOfOptions</el></englishDescription>
-		<condition>exists(<el>equityExercise/equityBermudaExercise/equityMultipleExercise</el>)</condition>
+		<englishDescription>If <el>numberOfOptions</el> exists, and if <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, and if  <el>equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise</el> exists, then <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> multiplied by <el>equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise</el> must be less than or equal to the <el>numberOfOptions</el></englishDescription>
 		<condition>exists(<el>numberOfOptions</el>)</condition>
-		<condition><el>numberOfOptions</el> gt  <value>0</value></condition>
-		<description><el>maximumNumberOfOptions</el> * <el>integralMultipleExercise</el> (in <el>equityExercise/equityBermudaExercise/equityMultipleExercise</el>) le <el>numberOfOptions</el></description>
+		<condition>exists(<el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el>)</condition>
+		<condition>exists(<el>equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise</el>)</condition>
+		<description><el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> * <el>equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise</el> le <el>numberOfOptions</el></description>
+		<comment>Issue: The integralMultipleExercise is not applicable for the last exercise ( automatic or manual ).</comment>
 		<testcases>
 			<valid href="valid-eqd-18-01.xml"/>
 			<valid href="valid-eqd-18-02.xml"/>
@@ -292,14 +295,13 @@
 	<rule id="eqd-20" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">EquityOption</context>
 		<context datatype="yes">EquityOptionTransactionSupplement</context>
-		<englishDescription>If <el>numberOfOptions</el> exists and is positive, and if <el>optionEntitlement</el> exists, and if <el>equityPremium/paymentAmount</el> exists, and if <el>equityPremium/pricePerOption</el> exists, and if <el>equityPremium/paymentAmount</el> and <el>equityPremium/pricePerOption</el> have the <function href="same-currency"/>, then <el>equityPremium/pricePerOption/amount</el> multiplied by <el>$equityOption/numberOfOptions</el> multiplied by <el>$equityOption/optionEntitlement</el> is equal to <el>$equityOption/equityPremium/paymentAmount/amount</el></englishDescription>
+		<englishDescription>If <el>numberOfOptions</el> exists, and if <el>optionEntitlement</el> exists, and if <el>equityPremium/paymentAmount</el> exists, and if <el>equityPremium/pricePerOption</el> exists, and if <el>equityPremium/paymentAmount</el> and <el>equityPremium/pricePerOption</el> have the <function href="same-currency"/>, then <el>equityPremium/pricePerOption/amount</el> multiplied by <el>numberOfOptions</el> multiplied by <el>optionEntitlement</el> is equal to <el>equityPremium/paymentAmount/amount</el></englishDescription>
 		<condition>exists(<el>numberOfOptions</el>)</condition>
-		<condition><el>numberOfOptions</el> gt  <value>0</value></condition>
 		<condition>exists(<el>optionEntitlement</el>)</condition>
 		<condition>exists(<el>equityPremium/paymentAmount</el>)</condition>
 		<condition>exists(<el>equityPremium/pricePerOption</el>)</condition>
 		<condition><function href="same-currency"/>((<el>equityPremium/paymentAmount</el>,<el>equityPremium/pricePerOption</el>))</condition>
-		<description> <el>equityPremium/pricePerOption/amount</el> * <el>$equityOption/numberOfOptions</el> * <el>$equityOption/optionEntitlement</el> eq <el>$equityOption/equityPremium/paymentAmount/amount</el></description>
+		<description> <el>equityPremium/pricePerOption/amount</el> * <el>numberOfOptions</el> * <el>optionEntitlement</el> eq <el>equityPremium/paymentAmount/amount</el></description>
 		<testcases>
 			<valid href="valid-eqd-20-01.xml"/>
 			<valid href="valid-eqd-20-02.xml"/>
@@ -333,8 +335,12 @@
 			<invalid href="invalid-eqd-22-01.xml"/>
 		</testcases>
 	</rule>
-	<rule id="eqd-23" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
-		<context datatype="yes">Trade</context>
+	<rule id="eqd-23" version-min="4.1" version-max="4.5" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Trade; Description: If <el>equityOption/equityEffectiveDate</el> exists, then <el>equityOption/equityEffectiveDate</el> must be after or equal to <el>tradeHeader/tradeDate</el>.</paragraph>
+			<paragraph>Rationale for removal: eqd-23 is redundant. The effect of eqd-23 is available by entailment of a more generic rule eqd-31.</paragraph>
+		</removed>
+		<!--context datatype="yes">Trade</context>
 		<englishDescription>If <el>equityOption/equityEffectiveDate</el> exists, then <el>equityOption/equityEffectiveDate</el> must be after or equal to <el>tradeHeader/tradeDate</el></englishDescription>
 		<condition>exists(<el>equityOption/equityEffectiveDate</el>)</condition>
 		<description> <el>equityOption/equityEffectiveDate</el> ge <el>tradeHeader/tradeDate</el></description>
@@ -342,7 +348,7 @@
 		<testcases>
 			<valid href="valid-eqd-23-01.xml"/>
 			<invalid href="invalid-eqd-23-01.xml"/>
-		</testcases>
+		</testcases-->
 	</rule>
 	<rule id="eqd-24" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">AveragingSchedule</context>
@@ -359,9 +365,8 @@
 	</rule>
 	<rule id="eqd-25" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">BrokerEquityOption</context>
-		<englishDescription>If <el>numberOfOptions</el> exists and is positive, and if <el>equityPremium/paymentAmount</el> exists, and if <el>equityPremium/pricePerOption</el> exists, and if <el>equityPremium/paymentAmount</el> and <el>equityPremium/pricePerOption</el> have the <function href="same-currency"/>, then <el>equityPremium/pricePerOption/amount</el> multiplied by <el>numberOfOptions</el> is equal to <el>equityPremium/paymentAmount/amount</el></englishDescription>
+		<englishDescription>If <el>numberOfOptions</el> exists, and if <el>equityPremium/paymentAmount</el> exists, and if <el>equityPremium/pricePerOption</el> exists, and if <el>equityPremium/paymentAmount</el> and <el>equityPremium/pricePerOption</el> have the <function href="same-currency"/>, then <el>equityPremium/pricePerOption/amount</el> multiplied by <el>numberOfOptions</el> is equal to <el>equityPremium/paymentAmount/amount</el></englishDescription>
 		<condition>exists(<el>numberOfOptions</el>)</condition>
-		<condition><el>numberOfOptions</el> gt  <value>0</value></condition>
 		<condition>exists(<el>equityPremium/paymentAmount</el>)</condition>
 		<condition>exists(<el>equityPremium/pricePerOption</el>)</condition>
 		<condition><function href="same-currency"/>((<el>equityPremium/paymentAmount</el>,<el>equityPremium/pricePerOption</el>))</condition>
@@ -377,13 +382,12 @@
 		<context datatype="yes">EquityDerivativeShortFormBase<xpath>element(*, EquityDerivativeShortFormBase)</xpath></context>
 		<englishDescription>
 			<paragraph>You cannot exercise more than the number of options you have.</paragraph>
-			<paragraph>If <el>numberOfOptions</el> exists and is positive, and if  <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, then <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> must be less than or equal to <el>numberOfOptions</el></paragraph>
+			<paragraph>If <el>numberOfOptions</el> exists, and if <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, and if <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el> does not exist, then <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> must be less than or equal to <el>numberOfOptions</el></paragraph>
 		</englishDescription>
 		<condition>exists(<el>numberOfOptions</el>)</condition>
-		<condition><el>numberOfOptions</el> gt  <value>0</value></condition>
 		<condition>exists(<el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el>)</condition>
+		<condition>not(exists(<el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el>))</condition>
 		<description><el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> le <el>numberOfOptions</el></description>
-		
 		<testcases>
 			<valid href="valid-eqd-26-01.xml"/>
 			<invalid href="invalid-eqd-26-01.xml"/>
@@ -394,10 +398,10 @@
 		<context datatype="yes">EquityDerivativeShortFormBase</context>
 		<englishDescription>
 			<paragraph>You cannot exercise more than the number of options you have.</paragraph>
-			<paragraph>If <el>numberOfOptions</el> exists and is positive, and if <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, then <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> must be less than or equal to <el>numberOfOptions</el></paragraph></englishDescription>
+			<paragraph>If <el>numberOfOptions</el> exists, and if <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, and if <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el> does not exist, then <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> must be less than or equal to <el>numberOfOptions</el></paragraph></englishDescription>
 		<condition>exists(<el>numberOfOptions</el>)</condition>
-		<condition><el>numberOfOptions</el> gt  <value>0</value></condition>
 		<condition>exists(<el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el>)</condition>
+		<condition>not(exists(<el>equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise</el>))</condition>
 		<description><el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> le <el>numberOfOptions</el></description>
 		<testcases>
 			<invalid href="invalid-eqd-26b-01.xml"/>
@@ -414,7 +418,7 @@
 	</rule>
 	<rule id="eqd-28" version-min="4.4" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">EquityMultipleExercise</context>
-		<englishDescription>When integral multiple exercise is present, the minimum number of options (<el>minimumNumberOfOptions</el>) exercised must be a positive integer multiple of integral multiple exercise (<el>integralMultipleExercise</el>)</englishDescription>
+		<englishDescription>When integral multiple exercise exists, the minimum number of options (<el>minimumNumberOfOptions</el>) exercised must be a positive integer multiple of integral multiple exercise (<el>integralMultipleExercise</el>)</englishDescription>
 		<condition>exists(<el>integralMultipleExercise</el>)</condition>
 		<description><el>minimumNumberOfOptions</el> mod <el>integralMultipleExercise</el> eq 0</description>
 		<testcases>
@@ -432,8 +436,12 @@
 			<invalid href="invalid-eqd-29-01.xml"/>
 		</testcases>
 	</rule>
-	<rule id="eqd-30" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
-		<context datatype="yes">Contract</context>
+	<rule id="eqd-30" version-min="4.1" version-max="4.5" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Contract; Description: If <el>equityOption/equityEffectiveDate</el> exists, then <el>equityOption/equityEffectiveDate</el> must be after or equal to <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: eqd-30 is redundant. The effect of eqd-30 is available by entailment of a more generic rule eqd-32.</paragraph>
+		</removed>
+		<!--context datatype="yes">Contract</context>
 		<englishDescription>If <el>equityOption/equityEffectiveDate</el> exists, then <el>equityOption/equityEffectiveDate</el> must be after or equal to <el>header/contractDate</el></englishDescription>
 		<condition>exists(<el>equityOption/equityEffectiveDate</el>)</condition>
 		<description> <el>equityOption/equityEffectiveDate</el> ge <el>header/contractDate</el></description>
@@ -441,13 +449,13 @@
 		<testcases>
 			<valid href="valid-eqd-30-01.xml"/>
 			<invalid href="invalid-eqd-30-01.xml"/>
-		</testcases>
+		</testcases-->
 	</rule>
 	<rule id="eqd-31" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">Trade</context>
 		<englishDescription>The starting date of an equity option must be after the trade date</englishDescription>
 		<condition>//element(*, EquityDerivativeBase)/equityEffectiveDate</condition>
-		<description> Every <el>$equityDerivativeBase</el> in <el>//element(*, EquityDerivativeBase)[exists(equityEffectiveDate)]</el> <el>$equityDerivativeBase</el> ge <el>tradeHeader/tradeDate</el></description>
+		<description> Every <el>$equityDerivativeBase</el> in <el>//element(*, EquityDerivativeBase)[exists(equityEffectiveDate)]</el> <el>$equityDerivativeBase/equityEffectiveDate</el> ge <el>tradeHeader/tradeDate</el></description>
 		<testcases>
 			<valid href="valid-eqd-31-01.xml"/>
 			<invalid href="invalid-eqd-31-01.xml"/>
@@ -457,7 +465,7 @@
 		<context datatype="yes">Contract</context>
 		<englishDescription>The starting date of an equity option must be after the contract date</englishDescription>
 		<condition>//element(*, EquityDerivativeBase)/equityEffectiveDate</condition>
-		<description> Every <el>$equityDerivativeBase</el> in <el>//element(*, EquityDerivativeBase)[exists(equityEffectiveDate)]</el> <el>$equityDerivativeBase</el> ge <el>header/contractDate</el></description>
+		<description> Every <el>$equityDerivativeBase</el> in <el>//element(*, EquityDerivativeBase)[exists(equityEffectiveDate)]</el> <el>$equityDerivativeBase/equityEffectiveDate</el> ge <el>header/contractDate</el></description>
 		<testcases>
 			<valid href="valid-eqd-32-01.xml"/>
 			<invalid href="invalid-eqd-32-01.xml"/>

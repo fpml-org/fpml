@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 
-== Copyright (c) 2002-2008. All rights reserved. 
+== Copyright (c) 2002-2009. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
-<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2008/FpML-4-5" xmlns:fpml="http://www.fpml.org/2008/FpML-4-5" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:fpml-annotation="http://www.fpml.org/annotation" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" targetNamespace="http://www.fpml.org/2008/FpML-4-5" version="$Revision$" attributeFormDefault="unqualified" elementFormDefault="qualified">
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/2009/FpML-4-6" xmlns:fpml="http://www.fpml.org/2009/FpML-4-6" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:fpml-annotation="http://www.fpml.org/annotation" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" targetNamespace="http://www.fpml.org/2009/FpML-4-6" version="$Revision$" attributeFormDefault="unqualified" elementFormDefault="qualified">
 	<xsd:include schemaLocation="fpml-enum.xsd"/>
 	<xsd:simpleType name="CorrelationValue">
 		<xsd:annotation>
@@ -410,6 +410,23 @@
 			<xsd:element name="thresholdRate" type="xsd:decimal">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A threshold rate. The threshold of 0.10% would be represented as 0.001</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="AverageDailyTradingVolumeLimit">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">To indicate the limitation percentage and limitation period.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="limitationPercentage" type="RestrictedPercentage" minOccurs="1">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the limitation percentage in Average Daily trading volume.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="limitationPeriod" type="xsd:nonNegativeInteger" minOccurs="1">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the limitation period for  Average Daily trading volume in number of days.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -856,7 +873,7 @@
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="determinationMethodScheme" type="xsd:anyURI"/>
+				<xsd:attribute name="determinationMethodScheme" type="xsd:anyURI" default="http://www.fpml.org/determination-method"/>
 				<xsd:attribute name="id" type="xsd:ID"/>
 			</xsd:extension>
 		</xsd:simpleContent>
@@ -1506,18 +1523,7 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining a time interval or offset, e.g. one day, three months. Used for specifying frequencies at which events occur, the tenor of a floating rate or an offset relative to another date.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="periodMultiplier" type="xsd:integer">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A time period multiplier, e.g. 1, 2 or 3 etc. A negative value can be used when specifying an offset relative to another date, e.g. -2 days. If the period value is T (Term) then periodMultiplier must contain the value 1.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="period" type="PeriodEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A time period, e.g. a day, week, month, year or term of the stream. If the periodMultiplier value is 0 (zero) then period must contain the value D (day).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
+		<xsd:group ref="Interval.model"/>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="Leg" abstract="true">
@@ -1644,7 +1650,19 @@
 					<xsd:documentation xml:lang="en">The date that an annex to the master confirmation was executed between the parties.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="masterConfirmationAnnexType" type="MasterConfirmationAnnexType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The type of master confirmation annex executed between the parties.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="MasterConfirmationAnnexType">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="masterConfirmationAnnexTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/master-confirmation-annex-type"/>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="MasterConfirmationType">
 		<xsd:simpleContent>
@@ -1809,6 +1827,19 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="OffsetBusinessCenterTime">
+		<xsd:annotation>
+			<xsd:documentation>Allows the specification of a time that may be on a day prior or subsequent to the day in question. This type is intended for use with a day of the week (i.e. where no actual date is specified) as part of, for example, a period that runs from 23:00-07:00 on a series of days and where holidays on the actual days would affect the entire time period.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="time" type="BusinessCenterTime"/>
+			<xsd:element name="offset" type="Offset" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>Indicates whether time applies to the actual day specified (in which case this element should be omitted) the day prior to that day (in which case periodMultiplier should be -1 and period should be Day) or the day subsequent to that day (in which case periodMultiplier should be 1 and period should be Day).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="PartialExercise">
 		<xsd:annotation>
@@ -2789,6 +2820,20 @@
 			<xsd:element name="indexTenor" type="Interval" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The ISDA Designated Maturity, i.e. the tenor of the floating rate.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="Interval.model">
+		<xsd:sequence>
+			<xsd:element name="periodMultiplier" type="xsd:integer">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A time period multiplier, e.g. 1, 2 or 3 etc. A negative value can be used when specifying an offset relative to another date, e.g. -2 days. If the period value is T (Term) then periodMultiplier must contain the value 1.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="period" type="PeriodEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A time period, e.g. a day, week, month, year or term of the stream. If the periodMultiplier value is 0 (zero) then period must contain the value D (day).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>

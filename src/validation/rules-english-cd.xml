@@ -21,7 +21,7 @@
 		<condition id="ISDA1999Credit">
 			<context datatype="yes">Trade</context>
 			<context datatype="yes">Contract</context>
-			At least one of <el>documentation/contractualDefinition</el> element and <el>documentation/masterConfirmation/masterConfirmationType</el> element exists and contains the string <value type="string">ISDA1999Credit</value>, otherwise false().
+			At least one of <el>documentation/contractualDefinition</el> element and <el>documentation/masterConfirmation/masterConfirmationType</el> element exists and contains the string <value type="string">ISDA1999Credit</value>.
 			<para>Formal description: some <el>$document</el> in (//element(*, <el>Trade</el>) | //element(*, <el>Contract</el>))/<el>documentation</el>/(<el>contractualDefinitions</el> | <el>masterConfirmation/masterConfirmationType</el>) satisfies contains(<el>$document</el>, <value type="string">ISDA1999Credit</value>)</para>
 		</condition>
 		<condition id="ISDA2003">
@@ -53,6 +53,7 @@
 			<el>minimumQuotationAmount</el> exists.</condition>
 	</globalConditions>
 	<rule id="cd-1" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment>This rule may be updated in the third working draft for version 4.6 to support Standard Single Name trades.</comment>
 		<context datatype="yes">Trade</context>
 		<englishDescription>
 			if <el>creditDefaultSwap/generalTerms/referenceInformation</el> exists, <el>tradeHeader/tradeDate</el> must be before <el>creditDefaultSwap/generalTerms/effectiveDate/unadjustedDate</el></englishDescription>
@@ -65,6 +66,7 @@
 		</testcases>
 	</rule>
 	<rule id="cd-1b" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<comment>This rule may be updated in the third working draft for version 4.6 to support Standard Single Name trades.</comment>
 		<context datatype="yes">Trade</context>
 		<englishDescription>If condition <el>CreditIndex</el> is true, and if <el>creditDefaultSwap/generalTerms/effectiveDate</el> exists, then <el>tradeHeader/tradeDate</el> must be after <el>creditDefaultSwap/generalTerms/effectiveDate/unadjustedDate</el></englishDescription>
 		<condition href="CreditIndex"/>
@@ -103,7 +105,7 @@
 		<context datatype="yes">Trade</context>
 		<englishDescription> <el>calculationAgent</el> may contain only <el>calculationAgentPartyReference</el> elements or <el>calculationAgentParty</el> with the value <value type="string">AsSpecifiedInMasterAgreement</value></englishDescription>
 		<condition>exists(<el>calculationAgent</el>)</condition>
-		<description> <el>child::calculationAgent</el> = (<el>calculationAgentPartyReference</el>, <el>calculationAgentParty</el> eq <value type="string">AsSpecifiedInMasterAgreement</value>)</description>
+		<description> every <el>$calculationAgent</el> in <el>calculationAgent</el> satisfies ((<el>$calculationAgent/calculationAgentParty</el> eq "AsSpecifiedInMasterAgreement") or <el>$calculationAgent/calculationAgentPartyReference</el>)</description>
 		<testcases>
 			<valid href="valid-cd-2-01.xml"/>
 			<valid href="valid-cd-2-02.xml"/>
@@ -114,7 +116,7 @@
 		<context datatype="yes">Contract</context>
 		<englishDescription> <el>calculationAgent</el> may contain only <el>calculationAgentPartyReference</el> elements or <el>calculationAgentParty</el> with the value <value type="string">AsSpecifiedInMasterAgreement</value></englishDescription>
 		<condition>exists(<el>calculationAgent</el>)</condition>
-		<description> <el>child::calculationAgent</el> = (<el>calculationAgentPartyReference</el>, <el>calculationAgentParty</el> eq <value type="string">AsSpecifiedInMasterAgreement</value>)</description>
+		<description> every <el>$calculationAgent</el> in <el>calculationAgent</el> satisfies ((<el>$calculationAgent/calculationAgentParty</el> eq "AsSpecifiedInMasterAgreement") or <el>$calculationAgent/calculationAgentPartyReference</el>)</description>
 		<testcases>
 			<valid href="valid-cd-2-01.xml"/>
 			<valid href="valid-cd-2-02.xml"/>
@@ -172,7 +174,7 @@
 		</testcases>
 	</rule>
 	<rule id="cd-6" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
-		<context datatypes="yes">GeneralTerms</context>
+		<context datatype="yes">GeneralTerms</context>
 		<englishDescription>The <el>@href</el> attribute of <el>buyerPartyReference</el> must not be equal to the <el>@href</el> attribute of <el>sellerPartyReference</el></englishDescription>
 		<description>
 			<el>buyerPartyReference/@href</el> ne <el>sellerPartyReference/@href</el></description>
@@ -204,9 +206,9 @@
 	</rule>
 	<rule id="cd-9" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">ReferenceInformation</context>
-		<englishDescription>If <el>referenceObligation/primaryObligorReference</el> exists, then the attribute <el>@href</el> of <el>referenceObligation/primaryObligorReference</el> must be equal to the <el>@id</el> attribute of <el>referenceEntity</el></englishDescription>
+		<englishDescription>If <el>referenceObligation/primaryObligorReference</el> exists, then the attribute <el>@href</el> of every <el>referenceObligation/primaryObligorReference</el> must be equal to the <el>@id</el> attribute of <el>referenceEntity</el></englishDescription>
 		<condition>exists(<el>referenceObligation/primaryObligorReference</el>)</condition>
-		<description> The attribute <el>@href</el> of <el>referenceObligation/primaryObligorReference</el> eq the <el>@id</el> attribute of <el>referenceEntity</el></description>
+		<description><el>id(referenceObligation/primaryObligorReference/@href)</el> is <el>referenceEntity</el></description>
 		<testcases>
 			<valid href="valid-cd-9-01.xml"/>
 			<invalid href="invalid-cd-9-01.xml"/>
@@ -214,9 +216,9 @@
 	</rule>
 	<rule id="cd-10" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">ReferenceInformation</context>
-		<englishDescription>If <el>referenceObligation/guarantorReference</el> exists, then the attribute <el>@href</el> of <el>referenceObligation/guarantorReference</el> must be equal to the <el>@id</el> attribute of <el>referenceEntity</el></englishDescription>
+		<englishDescription>If <el>referenceObligation/guarantorReference</el> exists, then the attribute <el>@href</el> of every <el>referenceObligation/guarantorReference</el> must be equal to the <el>@id</el> attribute of <el>referenceEntity</el></englishDescription>
 		<condition>exists(<el>referenceObligation/guarantorReference</el>)</condition>
-		<description> The attribute <el>@href</el> of <el>referenceObligation/guarantorReference</el> eq the <el>@id</el> attribute of <el>referenceEntity</el></description>
+		<description><el>id(referenceObligation/guarantorReference/@href)</el> is <el>referenceEntity</el></description>
 		<testcases>
 			<valid href="valid-cd-10-01.xml"/>
 			<invalid href="invalid-cd-10-01.xml"/>
@@ -338,10 +340,10 @@
 	</rule>
 	<rule id="cd-21" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">CreditDefaultSwap</context>
-		<englishDescription>If the condition <el>ShortForm</el> is true, and if the condition <el>SingleName</el> is true, then the following elements must not exist: <el>cashSettlementTerms</el>, <el>physicalSettlementTerms</el>, <el>feeLeg/periodicPayment/fixedAmountCalculation/calculationAmount</el>, <el>feeLeg/periodicPayment/fixedAmountCalculation/dayCountFraction</el>, <el>protectionTerms/obligations</el>, <el>generalTerms/referenceInformation/allGuarantees</el>, <el>generalTerms/referenceInformation/referencePrice</el>, <el>generalTerms/effectiveDate/dateAdjustments</el>, <el>generalTerms/effectiveDate/dateAdjustmentsReference</el>, <el>generalTerms/scheduledTerminationDate/adjustableDate/dateAdjustments</el>, <el>generalTerms/scheduledTerminationDate/adjustableDate/dateAdjustmentsReference</el>, <el>generalTerms/dateAdjustments</el>. </englishDescription>
+		<englishDescription>If the condition <el>ShortForm</el> is true, and if the condition <el>SingleName</el> is true, then the following elements must not exist: <el>cashSettlementTerms/settlementCurrency</el>, <el>cashSettlementTerms/valuationDate</el>, <el>cashSettlementTerms/valuationTime</el>, <el>cashSettlementTerms/quotationMethod</el>, <el>cashSettlementTerms/quotationAmount</el>, <el>cashSettlementTerms/minimumQuotationAmount</el>, <el>cashSettlementTerms/dealer</el>, <el>cashSettlementTerms/cashSettlementBusinessDays</el>, <el>cashSettlementTerms/accruedInterest</el>, <el>cashSettlementTerms/valuationMethod</el>, <el>physicalSettlementTerms</el>, <el>feeLeg/periodicPayment/fixedAmountCalculation/calculationAmount</el>, <el>feeLeg/periodicPayment/fixedAmountCalculation/dayCountFraction</el>, <el>protectionTerms/obligations</el>, <el>generalTerms/referenceInformation/allGuarantees</el>, <el>generalTerms/referenceInformation/referencePrice</el>, <el>generalTerms/effectiveDate/dateAdjustments</el>, <el>generalTerms/effectiveDate/dateAdjustmentsReference</el>, <el>generalTerms/scheduledTerminationDate/adjustableDate/dateAdjustments</el>, <el>generalTerms/scheduledTerminationDate/adjustableDate/dateAdjustmentsReference</el>, <el>generalTerms/dateAdjustments</el>. </englishDescription>
 		<condition href="ShortForm"/>
 		<condition href="SingleName"/>
-		<description>not(exists(<el>cashSettlementTerms</el>)) and not(exists(<el>physicalSettlementTerms</el>)) and not(exists(<el>feeLeg/periodicPayment/fixedAmountCalculation/calculationAmount</el>)) and not(exists(<el>feeLeg/periodicPayment/fixedAmountCalculation/dayCountFraction</el>)) and not(exists(<el>protectionTerms/obligations</el>)) and not(exists(<el>generalTerms/referenceInformation/allGuarantees</el>)) and not(exists(<el>generalTerms/referenceInformation/referencePrice</el>)) and not(exists(<el>generalTerms/effectiveDate/dateAdjustments</el>)) and not(exists(<el>generalTerms/effectiveDate/dateAdjustmentsReference</el>)) and not(exists(<el>generalTerms/scheduledTerminationDate/adjustableDate/dateAdjustments</el>)) and not(exists(<el>generalTerms/scheduledTerminationDate/adjustableDate/dateAdjustmentsReference</el>)) and not(exists(<el>generalTerms/dateAdjustments</el>))</description>
+		<description>not(exists(<el>cashSettlementTerms/settlementCurrency</el>)) and not(exists(<el>cashSettlementTerms/valuationDate</el>)) and not(exists(<el>cashSettlementTerms/valuationTime</el>)) and not(exists(<el>cashSettlementTerms/quotationMethod</el>)) and not(exists(<el>cashSettlementTerms/quotationAmount</el>)) and not(exists(<el>cashSettlementTerms/minimumQuotationAmount</el>)) and not(exists(<el>cashSettlementTerms/dealer</el>)) and not(exists(<el>cashSettlementTerms/cashSettlementBusinessDays</el>)) and not(exists(<el>cashSettlementTerms/accruedInterest</el>)) and not(exists(<el>cashSettlementTerms/valuationMethod</el>)) and not(exists(<el>physicalSettlementTerms</el>)) and not(exists(<el>feeLeg/periodicPayment/fixedAmountCalculation/calculationAmount</el>)) and not(exists(<el>feeLeg/periodicPayment/fixedAmountCalculation/dayCountFraction</el>)) and not(exists(<el>protectionTerms/obligations</el>)) and not(exists(<el>generalTerms/referenceInformation/allGuarantees</el>)) and not(exists(<el>generalTerms/referenceInformation/referencePrice</el>)) and not(exists(<el>generalTerms/effectiveDate/dateAdjustments</el>)) and not(exists(<el>generalTerms/effectiveDate/dateAdjustmentsReference</el>)) and not(exists(<el>generalTerms/scheduledTerminationDate/adjustableDate/dateAdjustments</el>)) and not(exists(<el>generalTerms/scheduledTerminationDate/adjustableDate/dateAdjustmentsReference</el>)) and not(exists(<el>generalTerms/dateAdjustments</el>))</description>
 		<testcases>
 			<valid href="valid-cd-21-01.xml"/>
 			<invalid href="invalid-cd-21-01.xml"/>
@@ -592,7 +594,12 @@
 			<invalid href="invalid-cd-42-01.xml"/>
 		</testcases>
 	</rule>
-	<rule id="cd-43" version-min="4.2" version-max="&fpml.version.number;" severity="Mandatory">
+	<rule id="cd-43" version-min="4.2" version-max="4.5" severity="Mandatory">
+		<removed>
+			<paragraph>If condition <el>SingleName</el> is true, and if <el>feeLeg/initialPayment</el> exists, then <el>feeLeg/initialPayment/payerPartyReference/@href</el> must be equal to <el>generalTerms/sellerPartyReference/@href</el> and <el>feeLeg/initialPayment/receiverPartyReference/@href</el> must be equal to <el>generalTerms/buyerPartyReference/@href</el>.</paragraph>
+			<paragraph>Rationale for removal:  To support Standard Single Name trades.</paragraph>
+		</removed>
+		<!--comment>This rule may be updated in the third working draft for version 4.6 to support Standard Single Name trades.</comment>
 		<context datatype="yes">CreditDefaultSwap</context>
 		<englishDescription>If condition <el>SingleName</el> is true, and if <el>feeLeg/initialPayment</el> exists, then <el>feeLeg/initialPayment/payerPartyReference/@href</el> must be equal to <el>generalTerms/sellerPartyReference/@href</el> and <el>feeLeg/initialPayment/receiverPartyReference/@href</el> must be equal to <el>generalTerms/buyerPartyReference/@href</el></englishDescription>
 		<condition href="SingleName"/>
@@ -601,7 +608,7 @@
 		<testcases>
 			<invalid href="invalid-cd-43-01.xml"/>
 			<invalid href="invalid-cd-43-02.xml"/>
-		</testcases>
+		</testcases-->
 	</rule>
 	<rule id="cd-44" version-min="4.2" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">ReferencePool</context>
