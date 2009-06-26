@@ -273,7 +273,7 @@
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="commodityCoalQualityAdjustmentsScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/commodity-coal-quality-adjustments"/>
+				<xsd:attribute name="commodityCoalProductTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/commodity-coal-quality-adjustments"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -505,7 +505,11 @@
 						<xsd:documentation xml:lang="en">For a DRY Voyage Charter or Time Charter Freight Swap, the price per relevant unit for pruposes of the calculation of a Fixed Amount for a given Calculation Period during the life of the trade. There must be Worldscale Rate Step specified for each Calculation Period, regardless of whether the Worldscale Rate Step changes or remains the same between periods.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="settlementPeriodsPriceSchedule" type="CommoditySettlementPeriodsPriceSchedule" maxOccurs="unbounded"/>
+				<xsd:element name="settlementPeriodsPriceSchedule" type="CommoditySettlementPeriodsPriceSchedule" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation>For an electricity transaction, the fixed price schedule for one or more groups of Settlement Periods on which fixed payments are based. if the schedule differs for different groups of Settlement Periods, this element should be repeated.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
 			</xsd:choice>
 			<xsd:group ref="CommodityCalculationPeriodsPointer.model"/>
 		</xsd:sequence>
@@ -621,15 +625,13 @@
 							<xsd:documentation xml:lang="en">If Market disruption Events are stated to be Applicable then the default Market Disruption Events of Section 7.4(d)(i) of the ISDA Commodity Definitions shall apply unless specific Market Disruption Events are stated hereunder, in which case these shall override the ISDA defaults. If Market Disruption Events are stated to be Not Applicable, Market Disruption Events are not applicable to the trade at all. It is also possible to reference the Market Disruption Events set out in the relevant Master Agreement governing the trade.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="additionalMarketDisruptionEvent" type="MarketDisruptionEvent"
-						minOccurs="0" maxOccurs="unbounded">
+					<xsd:element name="additionalMarketDisruptionEvent" type="MarketDisruptionEvent" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">To be used when marketDisruptionEvents is set to "Applicable" and additional market disruption events(s) apply to the default market disruption events of Section 7.4(d)(i) of the ISDA Commodity Definitions.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
-				<xsd:element name="marketDisruptionEvent" type="MarketDisruptionEvent"
-					maxOccurs="unbounded">
+				<xsd:element name="marketDisruptionEvent" type="MarketDisruptionEvent" maxOccurs="unbounded">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">Market disruption event(s) that apply. Note that these should only be specified if the default market disruption events of Section 7.4(d)(i) of the ISDA Commodity Definitions are to be overridden.</xsd:documentation>
 					</xsd:annotation>
@@ -644,8 +646,7 @@
 						<xsd:documentation xml:lang="en">To be used where disruption fallbacks are set out in the relevant Master Agreement governing the trade.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="disruptionFallback" type="SequencedDirsuptionFallback"
-					maxOccurs="unbounded"/>
+				<xsd:element name="disruptionFallback" type="SequencedDirsuptionFallback" maxOccurs="unbounded"/>
 			</xsd:choice>
 			<xsd:element name="fallbackReferencePrice" type="Underlyer" minOccurs="0">
 				<xsd:annotation>
@@ -716,11 +717,18 @@
 			<xsd:documentation xml:lang="en">The Notional Quantity per Calculation Period. There must be a Notional Quantity step specified for each Calculation Period, regardless of whether the Notional Quantity changes or remains the same between periods.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="notionalStep" type="CommodityNotionalQuantity" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The Notional Quantity per Calculation Period. There must be a Notional Quantity specified for each Calculation Period, regardless of whether the quantity changes or remains the same between periods.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
+			<xsd:choice>
+				<xsd:element name="notionalStep" type="CommodityNotionalQuantity" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The Notional Quantity per Calculation Period. There must be a Notional Quantity specified for each Calculation Period, regardless of whether the quantity changes or remains the same between periods.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="settlementPeriodsNotionalQuantitySchedule" type="CommoditySettlementPeriodsNotionalQuantitySchedule" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation>For an electricity transaction, the Notional Quantity schedule for a one or more groups of Settlement Periods to which the Notional Quantity is based. If the schedule differs for different groups of Settlement Periods, this element should be repeated.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 			<xsd:group ref="CommodityCalculationPeriodsPointer.model"/>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
@@ -730,8 +738,14 @@
 			<xsd:documentation xml:lang="en">Commodity Option.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="OptionBase">
+			<xsd:extension base="Product">
 				<xsd:sequence>
+					<xsd:group ref="BuyerSeller.model"/>
+					<xsd:element name="optionType" type="PutCallEnum">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The type of option transaction.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:element name="commodity" type="Commodity">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies the underlying component. At the time of the initial schema design, only underlyers of type Commodity are supported; the choice group in the future could offer the possibility of adding other types later.</xsd:documentation>
@@ -2223,7 +2237,7 @@
 				</xsd:element>
 				<xsd:element name="settlementPeriodsPrice" type="SettlementPeriodsFixedPrice" maxOccurs="unbounded">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">For an electricity transaction, the fixed price for a range of ranges of Settlement Periods on which fixed payments are based.</xsd:documentation>
+						<xsd:documentation xml:lang="en">For an electricity transaction, the fixed price for one or more groups of Settlement Periods on which fixed payments are based. If the fixed price differs for different groups of Settlement Periods, this element should be repeated.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
@@ -2270,16 +2284,23 @@
 		<xsd:choice>
 			<xsd:sequence>
 				<xsd:choice>
-					<xsd:element name="notionalQuantity" type="CommodityNotionalQuantity">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The Notional Quantity.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
 					<xsd:element name="notionalQuantitySchedule" type="CommodityNotionalQuantitySchedule">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Allows the documentation of a shaped notional trade where the notional changes over the life of the transaction.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+					<xsd:choice>
+						<xsd:element name="notionalQuantity" type="CommodityNotionalQuantity">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The Notional Quantity.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="settlementPeriodsNotionalQuantity" type="CommoditySettlementPeriodsNotionalQuantity" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation>For an electricity transaction, the Notional Quantity for a one or more groups of Settlement Periods to which the Notional Quantity is based. If the schedule differs for different groups of Settlement Periods, this element should be repeated.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
 				</xsd:choice>
 				<xsd:element name="totalNotionalQuantity" type="xsd:decimal" minOccurs="0">
 					<xsd:annotation>
@@ -2303,6 +2324,33 @@
 			<xsd:group ref="CommodityNonPeriodicPaymentDates.model"/>
 		</xsd:choice>
 	</xsd:group>
+	<xsd:complexType name="CommoditySettlementPeriodsNotionalQuantity">
+		<xsd:complexContent>
+			<xsd:extension base="CommodityNotionalQuantity">
+				<xsd:sequence>
+					<xsd:element name="settlementPeriodsReference" type="SettlementPeriodsReference" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The range(s) of Settlement Periods to which the Notional Quantity applies.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommoditySettlementPeriodsNotionalQuantitySchedule">
+		<xsd:sequence>
+			<xsd:element name="settlementPeriodsNotionalQuantityStep" type="CommodityNotionalQuantity" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>For an electricity transaction, the Notional Quantity for a given Calculation Period during the life of the trade which applies to the range(s) of Settlement Periods referenced by settlementPeriodsReference. There must be a settlementPeriodsNotionalQuantityStep specified for each Calculation Period, regardless of whether the NotionalQuantity changes or remains the same between periods.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementPeriodsReference" type="SettlementPeriodsReference" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The range(s) of Settlement Periods to which the Fixed Price steps apply.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:group name="CommodityStrikePrice.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The different options for specifying the Strike price per unit.</xsd:documentation>
