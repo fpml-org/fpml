@@ -637,24 +637,28 @@
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="InitialPayment">
-		<xsd:sequence>
-			<xsd:group ref="PayerReceiver.model"/>
-			<xsd:element name="adjustablePaymentDate" type="xsd:date" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A fixed payment date that shall be subject to adjustment in accordance with the applicable business day convention if it would otherwise fall on a day that is not a business day. The applicable business day convention and business day are those specified in the dateAdjustments element within the generalTerms component.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="adjustedPaymentDate" type="xsd:date" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The adjusted payment date. This date should already be adjusted for any applicable business day convention. This component is not intended for use in trade confirmation but may be specified to allow the fee structure to also serve as a cashflow type component.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="paymentAmount" type="Money">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A fixed payment amount.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
+		<xsd:complexContent>
+			<xsd:extension base="PaymentBase">
+				<xsd:sequence>
+					<xsd:group ref="PayerReceiver.model"/>
+					<xsd:element name="adjustablePaymentDate" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A fixed payment date that shall be subject to adjustment in accordance with the applicable business day convention if it would otherwise fall on a day that is not a business day. The applicable business day convention and business day are those specified in the dateAdjustments element within the generalTerms component.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="adjustedPaymentDate" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The adjusted payment date. This date should already be adjusted for any applicable business day convention. This component is not intended for use in trade confirmation but may be specified to allow the fee structure to also serve as a cashflow type component.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="paymentAmount" type="Money">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A fixed payment amount.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="InterestShortFall">
 		<xsd:sequence>
@@ -834,50 +838,54 @@
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="PeriodicPayment">
-		<xsd:sequence>
-			<xsd:element name="paymentFrequency" type="Interval" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The time interval between regular fixed rate payer payment dates.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="firstPeriodStartDate" type="xsd:date" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The start date of the initial calculation period if such date is not equal to the trade’s effective date. It must only be specified if it is not equal to the effective date. The applicable business day convention and business day are those specified in the dateAdjustments element within the generalTerms component (or in a transaction supplement FpML representation defined within the referenced general terms confirmation agreement).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="firstPaymentDate" type="xsd:date" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The first unadjusted fixed rate payer payment date. The applicable business day convention and business day are those specified in the dateAdjustments element within the generalTerms component (or in a transaction supplement FpML representation defined within the referenced general terms confirmation agreement). ISDA 2003 Term: Fixed Rate Payer Payment Date</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="lastRegularPaymentDate" type="xsd:date" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The last regular unadjusted fixed rate payer payment date. The applicable business day convention and business day are those specified in the dateAdjustments element within the generalTerms component (or in a transaction supplement FpML representation defined within the referenced general terms confirmation agreement). This element should only be included if there is a final payment stub, i.e. where the last regular unadjusted fixed rate payer payment date is not equal to the scheduled termination date. ISDA 2003 Term: Fixed Rate Payer Payment Date</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="rollConvention" type="RollConventionEnum" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Used in conjunction with the effectiveDate, scheduledTerminationDate, firstPaymentDate, lastRegularPaymentDate and paymentFrequency to determine the regular fixed rate payer payment dates.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:choice>
-				<xsd:element name="fixedAmount" type="Money">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">A fixed payment amount. ISDA 2003 Term: Fixed Amount</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="fixedAmountCalculation" type="FixedAmountCalculation">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">This element contains all the terms relevant to calculating a fixed amount where the fixed amount is calculated by reference to a per annum fixed rate. There is no corresponding ISDA 2003 Term. The equivalent is Sec 5.1 "Calculation of Fixed Amount" but this in itself is not a defined Term.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-			<xsd:element name="adjustedPaymentDates" type="AdjustedPaymentDates" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">An optional cashflow-like structure allowing the equivalent representation of the periodic fixed payments in terms of a series of adjusted payment dates and amounts. This is intended to support application integration within an organisation and is not intended for use in inter-firm communication or confirmations. ISDA 2003 Term: Fixed Rate Payer Payment Date</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
+		<xsd:complexContent>
+			<xsd:extension base="PaymentBase">
+				<xsd:sequence>
+					<xsd:element name="paymentFrequency" type="Interval" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The time interval between regular fixed rate payer payment dates.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="firstPeriodStartDate" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The start date of the initial calculation period if such date is not equal to the trade’s effective date. It must only be specified if it is not equal to the effective date. The applicable business day convention and business day are those specified in the dateAdjustments element within the generalTerms component (or in a transaction supplement FpML representation defined within the referenced general terms confirmation agreement).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="firstPaymentDate" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The first unadjusted fixed rate payer payment date. The applicable business day convention and business day are those specified in the dateAdjustments element within the generalTerms component (or in a transaction supplement FpML representation defined within the referenced general terms confirmation agreement). ISDA 2003 Term: Fixed Rate Payer Payment Date</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="lastRegularPaymentDate" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The last regular unadjusted fixed rate payer payment date. The applicable business day convention and business day are those specified in the dateAdjustments element within the generalTerms component (or in a transaction supplement FpML representation defined within the referenced general terms confirmation agreement). This element should only be included if there is a final payment stub, i.e. where the last regular unadjusted fixed rate payer payment date is not equal to the scheduled termination date. ISDA 2003 Term: Fixed Rate Payer Payment Date</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="rollConvention" type="RollConventionEnum" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Used in conjunction with the effectiveDate, scheduledTerminationDate, firstPaymentDate, lastRegularPaymentDate and paymentFrequency to determine the regular fixed rate payer payment dates.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:choice>
+						<xsd:element name="fixedAmount" type="Money">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">A fixed payment amount. ISDA 2003 Term: Fixed Amount</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="fixedAmountCalculation" type="FixedAmountCalculation">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">This element contains all the terms relevant to calculating a fixed amount where the fixed amount is calculated by reference to a per annum fixed rate. There is no corresponding ISDA 2003 Term. The equivalent is Sec 5.1 "Calculation of Fixed Amount" but this in itself is not a defined Term.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:element name="adjustedPaymentDates" type="AdjustedPaymentDates" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An optional cashflow-like structure allowing the equivalent representation of the periodic fixed payments in terms of a series of adjusted payment dates and amounts. This is intended to support application integration within an organisation and is not intended for use in inter-firm communication or confirmations. ISDA 2003 Term: Fixed Rate Payer Payment Date</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="PhysicalSettlementPeriod">
 		<xsd:choice>
@@ -1142,23 +1150,27 @@
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="SinglePayment">
-		<xsd:sequence>
-			<xsd:element name="adjustablePaymentDate" type="xsd:date">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A fixed amount payment date that shall be subject to adjustment in accordance with the applicable business day convention if it would otherwise fall on a day that is not a business day. The applicable business day convention and business day are those specified in the dateAdjustments element within the generalTerms component. ISDA 2003 Term: Fixed Rate Payer Payment Date</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="adjustedPaymentDate" type="xsd:date" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The adjusted payment date. This date should already be adjusted for any applicable business day convention. This component is not intended for use in trade confirmation but may be specified to allow the fee structure to also serve as a cashflow type component.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="fixedAmount" type="Money">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A fixed payment amount. ISDA 2003 Term: Fixed Amount</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
+		<xsd:complexContent>
+			<xsd:extension base="PaymentBase">
+				<xsd:sequence>
+					<xsd:element name="adjustablePaymentDate" type="xsd:date">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A fixed amount payment date that shall be subject to adjustment in accordance with the applicable business day convention if it would otherwise fall on a day that is not a business day. The applicable business day convention and business day are those specified in the dateAdjustments element within the generalTerms component. ISDA 2003 Term: Fixed Rate Payer Payment Date</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="adjustedPaymentDate" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The adjusted payment date. This date should already be adjusted for any applicable business day convention. This component is not intended for use in trade confirmation but may be specified to allow the fee structure to also serve as a cashflow type component.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="fixedAmount" type="Money">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A fixed payment amount. ISDA 2003 Term: Fixed Amount</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="SingleValuationDate">
 		<xsd:sequence>
