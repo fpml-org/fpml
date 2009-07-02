@@ -76,8 +76,7 @@
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required"
-					ecore:reference="AdjustableDates"/>
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="AdjustableDates"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -87,8 +86,7 @@
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required"
-					ecore:reference="CommodityCalculationPeriodsSchedule"/>
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CommodityCalculationPeriodsSchedule"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -557,8 +555,7 @@
 				</xsd:element>
 				<xsd:sequence>
 					<xsd:choice>
-						<xsd:element name="fxObservationDates" type="AdjustableDates"
-							maxOccurs="unbounded">
+						<xsd:element name="fxObservationDates" type="AdjustableDates" maxOccurs="unbounded">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">A list of the fx observation dates for a given Calculation Period.</xsd:documentation>
 							</xsd:annotation>
@@ -675,8 +672,7 @@
 			<xsd:documentation xml:lang="en">A type for defining the multiple exercise provisions of an American style commodity option.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="integralMultipleQuantity" type="CommodityNotionalQuantity"
-				minOccurs="0">
+			<xsd:element name="integralMultipleQuantity" type="CommodityNotionalQuantity" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The integral multiple quantity defines a lower limit of the Notional Quantity that can be exercised and also defines a unit multiple of the Notional Quantity that can be exercised, i.e. only integer multiples of this Notional Quantity can be exercised.</xsd:documentation>
 				</xsd:annotation>
@@ -790,7 +786,18 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the physical quantity of the commodity to be delivered.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:group ref="CommodityFixedPhysicalQuantity.model"/>
+		<xsd:complexContent>
+			<xsd:extension base="CommodityPhysicalQuantityBase">
+				<xsd:sequence>
+					<xsd:group ref="CommodityFixedPhysicalQuantity.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityPhysicalQuantityBase" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract base class for physical quantity types.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="CommodityPhysicalQuantitySchedule">
@@ -850,25 +857,27 @@
 		<xsd:sequence>
 			<xsd:group ref="CommodityCalculationPeriodsPointer.model"/>
 			<xsd:choice>
-				<xsd:choice>
-					<xsd:sequence>
-						<xsd:element name="lag" type="Lag" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The pricing period per calculation period if the pricing days do not wholly fall within the respective calculation period.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:group ref="PricingDays.model"/>
-						<xsd:element name="businessCalendar" type="CommodityBusinessCalendar" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Identifies a commodity business day calendar from which the pricing dates will be generated.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
+				<xsd:sequence>
+					<xsd:element name="lag" type="Lag" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The pricing period per calculation period if the pricing days do not wholly fall within the respective calculation period.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:choice>
-						<xsd:element name="settlementPeriods" type="SettlementPeriods" maxOccurs="unbounded"/>
-						<xsd:element name="settlementPeriodsReference" type="SettlementPeriodsReference" maxOccurs="unbounded"/>
+						<xsd:sequence>
+							<xsd:group ref="PricingDays.model"/>
+							<xsd:element name="businessCalendar" type="CommodityBusinessCalendar" minOccurs="0">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Identifies a commodity business day calendar from which the pricing dates will be generated.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+						<xsd:choice>
+							<xsd:element name="settlementPeriods" type="SettlementPeriods" maxOccurs="unbounded"/>
+							<xsd:element name="settlementPeriodsReference" type="SettlementPeriodsReference" maxOccurs="unbounded"/>
+						</xsd:choice>
 					</xsd:choice>
-				</xsd:choice>
+				</xsd:sequence>
 				<xsd:element name="pricingDates" type="AdjustableDates" maxOccurs="unbounded">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">A list of adjustable dates on which the trade would price. Each date will price for the Calculation Period within which it falls.</xsd:documentation>
@@ -1228,19 +1237,22 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The quantity of gas to be delivered.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="physicalQuantity" type="ElectricityPhysicalDeliveryQuantity" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The Quantity per Delivery Period.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="physicalQuantitySchedule" type="ElectricityPhysicalDeliveryQuantitySchedule" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Allows the documentation of a shaped quantity trade where the quantity changes over the life of the transaction. Note that if the range of Settlement Periods also varies over the life of the transaction this element should not be used. Instead, physicalQuantity should be repeated for each range of Settlement Periods that apply at any point during the trade.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:choice>
-		<xsd:attribute name="id" type="xsd:ID"/>
+		<xsd:complexContent>
+			<xsd:extension base="CommodityPhysicalQuantityBase">
+				<xsd:choice>
+					<xsd:element name="physicalQuantity" type="ElectricityPhysicalDeliveryQuantity" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The Quantity per Delivery Period.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="physicalQuantitySchedule" type="ElectricityPhysicalDeliveryQuantitySchedule" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Allows the documentation of a shaped quantity trade where the quantity changes over the life of the transaction. Note that if the range of Settlement Periods also varies over the life of the transaction this element should not be used. Instead, physicalQuantity should be repeated for each range of Settlement Periods that apply at any point during the trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="ElectricityProduct">
 		<xsd:annotation>
@@ -1480,34 +1492,37 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The quantity of gas to be delivered.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:choice>
-			<xsd:group ref="CommodityFixedPhysicalQuantity.model">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A quantity that is known at the time the transaction is executed.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:group>
-			<xsd:sequence>
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A quantity that can vary within set limits at the instruction of the specified party.</xsd:documentation>
-				</xsd:annotation>
-				<xsd:element name="minPhysicalQuantity" type="CommodityNotionalQuantity" maxOccurs="unbounded">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The minimum quantity to be delivered. If separate minimums need to be specified for different periods (e.g. a minimum per day and a minimum per month) this element should be repeated.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="maxPhysicalQuantity" type="CommodityNotionalQuantity" maxOccurs="unbounded">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The maximum quantity to be delivered. If separate minimums need to be specified for different periods (e.g. a minimum per day and a minimum per month) this element should be repeated.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="electingParty" type="PartyReference" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Indicates the party able to choose whether the gas is delivered for a particular period e.g. a swing or interruptible contract.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-		</xsd:choice>
-		<xsd:attribute name="id" type="xsd:ID"/>
+		<xsd:complexContent>
+			<xsd:extension base="CommodityPhysicalQuantityBase">
+				<xsd:choice>
+					<xsd:group ref="CommodityFixedPhysicalQuantity.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A quantity that is known at the time the transaction is executed.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:sequence>
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A quantity that can vary within set limits at the instruction of the specified party.</xsd:documentation>
+						</xsd:annotation>
+						<xsd:element name="minPhysicalQuantity" type="CommodityNotionalQuantity" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The minimum quantity to be delivered. If separate minimums need to be specified for different periods (e.g. a minimum per day and a minimum per month) this element should be repeated.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="maxPhysicalQuantity" type="CommodityNotionalQuantity" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The maximum quantity to be delivered. If separate minimums need to be specified for different periods (e.g. a minimum per day and a minimum per month) this element should be repeated.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="electingParty" type="PartyReference" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Indicates the party able to choose whether the gas is delivered for a particular period e.g. a swing or interruptible contract.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:choice>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="GasProduct">
 		<xsd:annotation>
@@ -1594,7 +1609,11 @@
 							<xsd:documentation xml:lang="en">Fixed price on which fixed payments are based.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:group ref="QuantityOrQuantityScheduleReference"/>
+					<xsd:element name="quantityReference" type="QuantityReference">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A pointer style reference to a quantity defined on another leg.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:group ref="CommodityPaymentDates.model"/>
 				</xsd:sequence>
 				<xsd:attribute name="id" type="xsd:ID"/>
@@ -1785,16 +1804,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="PricingDatesReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A pointer type reference to Pricing Dates defined elsewhere.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CommodityPricingDates"/>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="QuantityScheduleReference">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A pointer tyle reference to a Quantity schedule defined elsewhere.</xsd:documentation>
@@ -1811,7 +1820,7 @@
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CommodityNotionalQuantity"/>
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CommodityPhysicalQuantityBase"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -2304,7 +2313,11 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:sequence>
-			<xsd:group ref="QuantityOrQuantityScheduleReference"/>
+			<xsd:element name="quantityReference" type="QuantityReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A pointer style reference to a quantity defined on another leg.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:choice>
 	</xsd:group>
 	<xsd:group name="CommodityPaymentDates.model">
@@ -2470,22 +2483,5 @@
 				</xsd:sequence>
 			</xsd:choice>
 		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="QuantityOrQuantityScheduleReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A choice between referencing a quantity or a quantity schedule.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="quantityReference" type="QuantityReference">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A pointer style reference to a quantity defined on another leg.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="quantityScheduleReference" type="QuantityScheduleReference">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A pointer style reference to a quantity schedule defined on another leg.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:choice>
 	</xsd:group>
 </xsd:schema>
