@@ -4,7 +4,7 @@
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
-<xsd:schema targetNamespace="http://www.fpml.org/FpML-5/master" xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 2807 $" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
+<xsd:schema xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views" targetNamespace="http://www.fpml.org/FpML-5/master" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 2807 $" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
 	<xsd:include schemaLocation="fpml-enum.xsd"/>
 	<xsd:simpleType name="CorrelationValue">
 		<xsd:annotation>
@@ -32,16 +32,6 @@
 			<xsd:maxInclusive value="1"/>
 		</xsd:restriction>
 	</xsd:simpleType>
-	<xsd:complexType name="AccountReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to an account.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="Account"/>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:simpleType name="PositiveDecimal">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining a number specified as positive decimal greater than 0 exclusive.</xsd:documentation>
@@ -109,6 +99,16 @@
 				</xsd:attribute>
 			</xsd:extension>
 		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="AccountReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to an account.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="Account"/>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="Address">
 		<xsd:annotation>
@@ -472,12 +472,12 @@
 			<xsd:documentation xml:lang="en">To indicate the limitation percentage and limitation period.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="limitationPercentage" type="RestrictedPercentage" minOccurs="1">
+			<xsd:element name="limitationPercentage" type="RestrictedPercentage">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the limitation percentage in Average Daily trading volume.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="limitationPeriod" type="xsd:nonNegativeInteger" minOccurs="1">
+			<xsd:element name="limitationPeriod" type="xsd:nonNegativeInteger">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the limitation period for  Average Daily trading volume in number of days.</xsd:documentation>
 				</xsd:annotation>
@@ -1848,7 +1848,7 @@
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required"  ecore:reference="Notional"/>
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="Notional"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -1877,6 +1877,20 @@
 			<xsd:element name="offset" type="Offset" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation>Indicates whether time applies to the actual day specified (in which case this element should be omitted) the day prior to that day (in which case periodMultiplier should be -1 and period should be Day) or the day subsequent to that day (in which case periodMultiplier should be 1 and period should be Day).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="OnBehalfOf">
+		<xsd:sequence>
+			<xsd:element name="partyReference" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation>The party for which the message reciever should work.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="accountReference" type="AccountReference" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>Identifies the account(s) related to the party when they can be determined from the party alone, for example in a inter-book trade.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -1963,8 +1977,8 @@
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="PaymentBase">
- 				<xsd:sequence>
- 					<xsd:group ref="PayerReceiver.model">
+				<xsd:sequence>
+					<xsd:group ref="PayerReceiver.model">
 						<xsd:annotation>
 							<xsd:appinfo>
 								<view:override view="pretrade" minOccurs="0"/>
@@ -2958,6 +2972,32 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="OnBehalfOf.model">
+		<xsd:sequence>
+			<xsd:element name="onBehalfOf" type="OnBehalfOf">
+				<xsd:annotation>
+					<xsd:documentation>Indicates which party (and accounts) a trade is being processed for.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="PartiesAndAccounts.model">
+		<xsd:annotation>
+			<xsd:documentation>Supporting party and account definitions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="party" type="Party" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>One or more parties referenced from elsewhere in the document.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="account" type="Account" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>Optional account information used to precisely define the origination and destination of financial instruments.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
 	<!-- AP 20090121 removed no op view over ride which made elements optional, then always added them back -->
