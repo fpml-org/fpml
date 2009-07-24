@@ -207,7 +207,6 @@
 									<xsl:if test="not(child::xpath)">
 										<xsl:value-of select="."/>
 									</xsl:if>
-									<xsl:if test="@datatype='yes'"><xsl:text> (complex type)</xsl:text></xsl:if>
 									<br/>
 								</xsl:for-each>
 							<xsl:if test="$rule/condition">
