@@ -17,9 +17,9 @@
         </xsl:template>
         <xsl:template match="//*[name(.)='FpML']">
                 <!--FpML xmlns="http://www.fpml.org/2007/FpML-4-5" xmlns:fpml="http://www.fpml.org/2007/FpML-4-5" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-5" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-5 ../../../schema/fpml-main-4-5.xsd http://www.w3.org/2000/09/xmldsig# ../../../schema/xmldsig-core-schema.xsd" xsi:type="DataDocument"-->
-                <FpML version="4-6" xmlns="http://www.fpml.org/2009/FpML-4-6" xmlns:fpml="http://www.fpml.org/2009/FpML-4-6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+                <FpML version="4-7" xmlns="http://www.fpml.org/2009/FpML-4-7" xmlns:fpml="http://www.fpml.org/2009/FpML-4-7" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
                         <xsl:attribute name="xsi:type"><xsl:value-of  select="@xsi:type"/></xsl:attribute>
-                        <xsl:variable name="schemaloc" select="concat('http://www.fpml.org/2009/FpML-4-6 ', $prefix, '../fpml-main-4-6.xsd ', 'http://www.w3.org/2000/09/xmldsig# ', $prefix, '../xmldsig-core-schema.xsd')"/>                        
+                        <xsl:variable name="schemaloc" select="concat('http://www.fpml.org/2009/FpML-4-7 ', $prefix, '../fpml-main-4-7.xsd ', 'http://www.w3.org/2000/09/xmldsig# ', $prefix, '../xmldsig-core-schema.xsd')"/>                        
                         <xsl:attribute name="xsi:schemaLocation"><xsl:value-of  select="$schemaloc"/></xsl:attribute>
                         <xsl:apply-templates select="./*"></xsl:apply-templates>
                 </FpML>                        
