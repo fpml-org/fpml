@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--Script to change the namespace version of an FpML instance document, Not being used for any script yet-->
-<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fpml="http://www.fpml.org/2009/FpML-4-6" xmlns:fo="http://www.w3.org/1999/XSL/Format" exclude-result-prefixes="fo fpml">
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fpml="http://www.fpml.org/2009/FpML-4-7" xmlns:fo="http://www.w3.org/1999/XSL/Format" exclude-result-prefixes="fo fpml">
         <xsl:strip-space elements="*"/>
         <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"></xsl:output>
         <xsl:param name="bump.level" select="0"/>
@@ -25,7 +25,7 @@
                 </FpML>                        
         </xsl:template>
         <xsl:template match="*">
-                <xsl:element name="{name()}"  namespace="http://www.fpml.org/2009/FpML-4-6">
+                <xsl:element name="{name()}"  namespace="http://www.fpml.org/2009/FpML-4-7">
                         <xsl:copy-of select="@*"></xsl:copy-of>
                         <xsl:apply-templates/>
                 </xsl:element>
