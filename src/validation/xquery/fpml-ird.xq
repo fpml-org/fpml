@@ -1,14 +1,14 @@
 xquery version "1.0" encoding "UTF-8";
 (: $Id: fpml-ird.xq 4819 2008-09-18 16:16:29Z matthew $ :)
 
-module namespace ird="http://www.fpml.org/2009/FpML-4-6/ird";
+module namespace ird="http://www.fpml.org/2009/FpML-4-7/ird";
 
-declare default element namespace "http://www.fpml.org/2009/FpML-4-6";
-import schema namespace fpml="http://www.fpml.org/2009/FpML-4-6" at "fpml-infoset.xsd"; 
-import schema namespace val="http://www.fpml.org/2009/FpML-4-6/validation" at "Validation.xsd";
+declare default element namespace "http://www.fpml.org/2009/FpML-4-7";
+import schema namespace fpml="http://www.fpml.org/2009/FpML-4-7" at "fpml-infoset.xsd"; 
+import schema namespace val="http://www.fpml.org/2009/FpML-4-7/validation" at "Validation.xsd";
 
-import module namespace res="http://www.fpml.org/2009/FpML-4-6/results" at "fpml-results.xq";
-import module namespace fun="http://www.fpml.org/2009/FpML-4-6/functions" at "fpml-functions.xq";
+import module namespace res="http://www.fpml.org/2009/FpML-4-7/results" at "fpml-results.xq";
+import module namespace fun="http://www.fpml.org/2009/FpML-4-7/functions" at "fpml-functions.xq";
 
 declare variable $ird:evaluation as document-node(element(val:documentEvaluation)) := validate strict{
 	document {

@@ -1,13 +1,13 @@
 xquery version "1.0" encoding "UTF-8";
 (: $Id: fpml-functions.xq 4819 2008-09-18 16:16:29Z matthew $ :)
 
-module namespace fun="http://www.fpml.org/2009/FpML-4-6/functions";
+module namespace fun="http://www.fpml.org/2009/FpML-4-7/functions";
 
 declare construction preserve;
 declare copy-namespaces no-preserve, inherit;
 
-declare default element namespace "http://www.fpml.org/2009/FpML-4-6"; 
-import schema namespace fpml="http://www.fpml.org/2009/FpML-4-6" at "fpml-infoset.xsd"; 
+declare default element namespace "http://www.fpml.org/2009/FpML-4-7"; 
+import schema namespace fpml="http://www.fpml.org/2009/FpML-4-7" at "fpml-infoset.xsd"; 
 
 declare variable $fun:isParametric as xs:boolean := every $interestRateStream in //element(*, InterestRateStream) satisfies (not(exists($interestRateStream/..//cashflows)) or ($interestRateStream/cashflows/cashflowsMatchParameters eq true())); 
 
