@@ -620,7 +620,7 @@
 			<xsd:documentation xml:lang="en">A type defining the frequency at which calculation period end dates occur within the regular part of the calculation period schedule and thier roll date convention.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Interval">
+			<xsd:extension base="Frequency">
 				<xsd:sequence>
 					<xsd:element name="rollConvention" type="RollConventionEnum">
 						<xsd:annotation>
@@ -1235,7 +1235,7 @@
 					<xsd:documentation xml:lang="en">The ISDA Floating Rate Option, i.e. the floating rate index.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="indexTenor" type="Interval">
+			<xsd:element name="indexTenor" type="Period">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The ISDA Designated Maturity, i.e. the tenor of the floating rate.</xsd:documentation>
 				</xsd:annotation>
@@ -1288,6 +1288,23 @@
 				<xsd:documentation xml:lang="en">This attribute has been DEPRECATED. It will be removed in the next FpML major version. Pointer to a numeric value defined elsewhere in the document that is used by the formula component.</xsd:documentation>
 			</xsd:annotation>
 		</xsd:attribute>
+	</xsd:complexType>
+	<xsd:complexType name="Frequency">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a time frequency, e.g. one day, three months. Used for specifying payment or calculation frequencies at which the value T (Term) is applicable.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="periodMultiplier" type="xsd:integer">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A time period multiplier, e.g. 1, 2 or 3 etc. A negative value can be used when specifying an offset relative to another date, e.g. -2 days. If the period value is T (Term) then periodMultiplier must contain the value 1.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="period" type="PeriodExtendedEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A time period, e.g. a day, week, month, year or term of the stream. If the periodMultiplier value is 0 (zero) then period must contain the value D (day).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="FxCashSettlement">
 		<xsd:annotation>
@@ -1516,13 +1533,6 @@
 				<xsd:attribute name="interpolationMethodScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/interpolation-method"/>
 			</xsd:extension>
 		</xsd:simpleContent>
-	</xsd:complexType>
-	<xsd:complexType name="Interval">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a time interval or offset, e.g. one day, three months. Used for specifying frequencies at which events occur, the tenor of a floating rate or an offset relative to another date.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:group ref="Interval.model"/>
-		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="Leg" abstract="true">
 		<xsd:annotation>
@@ -1815,7 +1825,7 @@
 			<xsd:documentation xml:lang="en">A type defining an offset used in calculating a new date relative to a reference date. Currently, the only offsets defined are expected to be expressed as either calendar or business day offsets.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Interval">
+			<xsd:extension base="Period">
 				<xsd:sequence>
 					<xsd:element name="dayType" type="DayTypeEnum" minOccurs="0">
 						<xsd:annotation>
@@ -2026,6 +2036,23 @@
 				<xsd:attribute name="paymentTypeScheme" type="xsd:anyURI"/>
 			</xsd:extension>
 		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="Period">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type to define recurring periods or time offsets.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="periodMultiplier" type="xsd:integer">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A time period multiplier, e.g. 1, 2 or 3 etc. A negative value can be used when specifying an offset relative to another date, e.g. -2 days.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="period" type="PeriodEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A time period, e.g. a day, week, month or year of the stream. If the periodMultiplier value is 0 (zero) then period must contain the value D (day).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="PeriodicDates">
 		<xsd:sequence>
@@ -2376,7 +2403,7 @@
 			<xsd:documentation xml:lang="en">A type defining the reset frequency. In the case of a weekly reset, also specifies the day of the week that the reset occurs. If the reset frequency is greater than the calculation period frequency the this implies that more or more reset dates is established for each calculation period and some form of rate averaginhg is applicable. The specific averaging method of calculation is specified in FloatingRateCalculation.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Interval">
+			<xsd:extension base="Period">
 				<xsd:sequence>
 					<xsd:element name="weeklyRollConvention" type="WeeklyRollConventionEnum"
 						minOccurs="0">
@@ -2870,23 +2897,9 @@
 	<xsd:group name="FloatingRateIndex.model">
 		<xsd:sequence>
 			<xsd:element name="floatingRateIndex" type="FloatingRateIndex"/>
-			<xsd:element name="indexTenor" type="Interval" minOccurs="0">
+			<xsd:element name="indexTenor" type="Period" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The ISDA Designated Maturity, i.e. the tenor of the floating rate.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="Interval.model">
-		<xsd:sequence>
-			<xsd:element name="periodMultiplier" type="xsd:integer">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A time period multiplier, e.g. 1, 2 or 3 etc. A negative value can be used when specifying an offset relative to another date, e.g. -2 days. If the period value is T (Term) then periodMultiplier must contain the value 1.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="period" type="PeriodEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A time period, e.g. a day, week, month, year or term of the stream. If the periodMultiplier value is 0 (zero) then period must contain the value D (day).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
