@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?><!--
+	== Copyright (c) 2002-2009. All rights reserved.
+	== Financial Products Markup Language is subject to the FpML public license.
+	== A copy of this license is available at http://www.fpml.org/license/license.html
+-->
+<FpML xmlns="http://www.fpml.org/2009/FpML-4-7" xmlns:fpml="http://www.fpml.org/2009/FpML-4-7" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-7"  xsi:type="RequestTradeConfirmation" xsi:schemaLocation="http://www.fpml.org/2009/FpML-4-7 ../../schema/fpml-main.xsd http://www.w3.org/2000/09/xmldsig# ../../schema/xmldsig-core-schema.xsd">
+	<header>
+		<conversationId conversationIdScheme="http://www.example.com/conversationId">CS/2009/09/01/32-09</conversationId>
+		<messageId messageIdScheme="http://www.example.com/messageId">MS/2009/09/01/15-99</messageId>
+		<sentBy>PARTYABIC1</sentBy>
+		<sendTo>PARTYBBIC2</sendTo>
+		<creationTimestamp>2009-09-01T16:38:00Z</creationTimestamp>
+	</header>
+	<trade>
+		<tradeHeader>
+			<partyTradeIdentifier>
+				<partyReference href="partyA"/>
+				<tradeId tradeIdScheme="http://www.swapswire.com/spec/2001/trade-id-1-0">1558488</tradeId>
+			</partyTradeIdentifier>
+			<partyTradeIdentifier>
+				<partyReference href="partyB"/>
+				<tradeId tradeIdScheme="http://www.swapswire.com/spec/2001/trade-id-1-0">1558488</tradeId>
+			</partyTradeIdentifier>
+			<tradeDate>2009-09-09</tradeDate>
+		</tradeHeader>
+		<equitySwapTransactionSupplement>
+			<interestLeg>
+				<!---IY - new element <legIdentifier> is added-->
+				<legIdentifier>
+					<legId legIdScheme="http://www.partyA.com/leg-id">56789</legId>
+				</legIdentifier>
+				<payerPartyReference href="partyB"/>
+				<receiverPartyReference href="partyA"/>
+				<!--I.Y. - Notional moved here from after the rcalculationPeriodDates-->
+				<relativeNotionalAmount href="equityNotionalAmount"/>
+				<!--IY - renamed "interestLegCalculationPeriodDates" to "calculationPeriodDates" -->
+				<calculationPeriodDates id="interestCalcPeriodDates">
+					<effectiveDate id="interestEffectiveDate">
+						<adjustableDate>
+							<unadjustedDate>2009-09-11Z</unadjustedDate>
+							<dateAdjustments>
+								<businessDayConvention>FOLLOWING</businessDayConvention>
+								<businessCenters>
+									<businessCenter>EUTA</businessCenter>
+								</businessCenters>
+							</dateAdjustments>
+						</adjustableDate>
+					</effectiveDate>
+					<terminationDate id="interestTerminationDate">
+						<adjustableDate>
+							<unadjustedDate>2009-12-11Z</unadjustedDate>
+							<dateAdjustments>
+								<businessDayConvention>FOLLOWING</businessDayConvention>
+								<businessCenters>
+									<businessCenter>EUTA</businessCenter>
+								</businessCenters>
+							</dateAdjustments>
+						</adjustableDate>
+					</terminationDate>
+					<resetDates>
+						<calculationPeriodDatesReference href="interestCalcPeriodDates"/>
+						<resetFrequency>
+							<periodMultiplier>1</periodMultiplier>
+							<period>M</period>
+						</resetFrequency>
+						<fixingDates>
+							<relativeDate>
+								<periodMultiplier>-2</periodMultiplier>
+								<period>D</period>
+								<dayType>CurrencyBusiness</dayType>
+								<businessDayConvention>PRECEDING</businessDayConvention>
+								<businessCenters>
+									<businessCenter>EUTA</businessCenter>
+								</businessCenters>
+								<dateRelativeTo href="interestLegPaymentDates"/>
+							</relativeDate>
+						</fixingDates>
+					</resetDates>
+					<paymentDates id="interestLegPaymentDates">
+						<periodicDates>
+							<calculationStartDate>
+								<relativeDate>
+									<periodMultiplier>0</periodMultiplier>
+									<period>D</period>
+									<dayType>CurrencyBusiness</dayType>
+									<businessDayConvention>NotApplicable</businessDayConvention>
+									<dateRelativeTo href="interestEffectiveDate"/>
+								</relativeDate>
+							</calculationStartDate>
+							<calculationEndDate>
+								<relativeDate>
+									<periodMultiplier>0</periodMultiplier>
+									<period>D</period>
+									<dayType>CurrencyBusiness</dayType>
+									<businessDayConvention>NotApplicable</businessDayConvention>
+									<dateRelativeTo href="interestTerminationDate"/>
+								</relativeDate>
+							</calculationEndDate>
+							<calculationPeriodFrequency>
+								<periodMultiplier>1</periodMultiplier>
+								<period>M</period>
+								<rollConvention>9</rollConvention>
+							</calculationPeriodFrequency>
+							<calculationPeriodDatesAdjustments>
+								<businessDayConvention>FOLLOWING</businessDayConvention>
+								<businessCenters>
+									<businessCenter>EUTA</businessCenter>
+								</businessCenters>
+							</calculationPeriodDatesAdjustments>
+						</periodicDates>
+					</paymentDates>
+				</calculationPeriodDates>
+				<!--IY - "notional" was moved  before the calculationPeriodDates-->
+				<interestAmount>
+					<!--IY - to refernce the currancy, use "currencyReference" instead of just "currency" (renamed from "paymentCurrency )/-->
+					<currencyReference href="equityPaymentCurrency"/>
+					<referenceAmount>StandardISDA</referenceAmount>
+				</interestAmount>
+				<interestCalculation>
+					<floatingRateCalculation>
+						<floatingRateIndex>EUR-EURIBOR-Reuters</floatingRateIndex>
+						<indexTenor>
+							<periodMultiplier>1</periodMultiplier>
+							<period>M</period>
+						</indexTenor>
+						<spreadSchedule>
+							<initialValue>0</initialValue>
+						</spreadSchedule>
+					</floatingRateCalculation>
+					<dayCountFraction>ACT/360</dayCountFraction>
+					<interpolationMethod>LinearZeroYield</interpolationMethod>
+					<interpolationPeriod>InitialAndFinal</interpolationPeriod>
+				</interestCalculation>
+			</interestLeg>
+			<returnLeg>
+				<!---IY - new element <legIdentifier> is added-->
+				<legIdentifier>
+					<legId legIdScheme="http://www.partyA.com/leg-id">12345</legId>
+				</legIdentifier>
+				<payerPartyReference href="partyA"/>
+				<receiverPartyReference href="partyB"/>
+				<effectiveDate id="equityEffectiveDate">
+					<adjustableDate>
+						<unadjustedDate>2009-09-09Z</unadjustedDate>
+						<dateAdjustments>
+							<businessDayConvention>FOLLOWING</businessDayConvention>
+							<businessCenters>
+								<businessCenter>GER</businessCenter>
+							</businessCenters>
+						</dateAdjustments>
+					</adjustableDate>
+				</effectiveDate>
+				<terminationDate>
+					<adjustableDate>
+						<unadjustedDate>2009-12-09Z</unadjustedDate>
+						<dateAdjustments>
+							<businessDayConvention>FOLLOWING</businessDayConvention>
+							<businessCenters>
+								<businessCenter>GER</businessCenter>
+							</businessCenters>
+						</dateAdjustments>
+					</adjustableDate>
+				</terminationDate>
+				<!--I.Y. - Notional was moved here from after the rateOfReturn-->
+				<notionalAmount id="equityNotionalAmount">
+					<currency>EUR</currency>
+					<amount>1000000</amount>
+				</notionalAmount>
+				<underlyer>
+					<singleUnderlyer>
+						<equity>
+							<instrumentId instrumentIdScheme="http://www.fpml.org/spec/2003/instrument-id-Reuters-RIC-1-0">BMWG.DE</instrumentId>
+							<instrumentId instrumentIdScheme="http://www.fpml.org/spec/2002/instrument-id-ISIN-1-0">DE0005190003</instrumentId>
+							<description>BMW ORD</description>
+							<currency>EUR</currency>
+							<exchangeId exchangeIdScheme="http://www.fpml.org/spec/2002/exchange-id-REC-1-0">GER</exchangeId>
+						</equity>
+						<openUnits>100000</openUnits>
+						<dividendPayout>
+							<dividendPayoutRatio>1</dividendPayoutRatio>
+						</dividendPayout>
+					</singleUnderlyer>
+				</underlyer>
+				<!--IY - moved here. Replaces "cashSettlement=true" which was after "rateOfReturn" )-->
+				<settlement>
+					<type>Cash</type>
+				</settlement>
+				<rateOfReturn>
+					<initialPrice>
+						<netPrice>
+							<currency>EUR</currency>
+							<amount>10</amount>
+							<priceExpression>AbsoluteTerms</priceExpression>
+						</netPrice>
+					</initialPrice>
+					<notionalReset>true</notionalReset>
+					<valuationPriceInterim>
+						<determinationMethod>PriceAtValuationTime</determinationMethod>
+						<!--IY - Renamed from "valuationRules" to "valuation"-->
+						<valuation>
+							<valuationDates id="interimValuationDate">
+								<periodicDates>
+									<calculationStartDate>
+										<relativeDate>
+											<periodMultiplier>0</periodMultiplier>
+											<period>D</period>
+											<dayType>ExchangeBusiness</dayType>
+											<businessDayConvention>NotApplicable</businessDayConvention>
+											<dateRelativeTo href="equityEffectiveDate"/>
+										</relativeDate>
+									</calculationStartDate>
+									<calculationEndDate>
+										<relativeDate>
+											<periodMultiplier>0</periodMultiplier>
+											<period>D</period>
+											<dayType>ExchangeBusiness</dayType>
+											<businessDayConvention>NotApplicable</businessDayConvention>
+											<dateRelativeTo href="finalValuationDate"/>
+										</relativeDate>
+									</calculationEndDate>
+									<calculationPeriodFrequency>
+										<periodMultiplier>1</periodMultiplier>
+										<period>M</period>
+										<rollConvention>9</rollConvention>
+									</calculationPeriodFrequency>
+									<calculationPeriodDatesAdjustments>
+										<businessDayConvention>FOLLOWING</businessDayConvention>
+										<businessCenters>
+											<businessCenter>GER</businessCenter>
+										</businessCenters>
+									</calculationPeriodDatesAdjustments>
+								</periodicDates>
+							</valuationDates>
+							<valuationTimeType>AsSpecifiedInMasterConfirmation</valuationTimeType>
+						</valuation>
+					</valuationPriceInterim>
+					<valuationPriceFinal>
+						<determinationMethod>HedgeExecution</determinationMethod>
+						<!--IY - Renamed from "valuationRules" to "valuation"-->
+						<valuation>
+							<valuationDate id="finalValuationDate">
+								<adjustableDate>
+									<unadjustedDate>2009-12-09Z</unadjustedDate>
+									<dateAdjustments>
+										<businessDayConvention>FOLLOWING</businessDayConvention>
+										<businessCenters>
+											<businessCenter>GER</businessCenter>
+										</businessCenters>
+									</dateAdjustments>
+								</adjustableDate>
+							</valuationDate>
+							<valuationTimeType>AsSpecifiedInMasterConfirmation</valuationTimeType>
+						</valuation>
+					</valuationPriceFinal>
+					<paymentDates>
+						<paymentDatesInterim>
+							<relativeDates>
+								<periodMultiplier>2</periodMultiplier>
+								<period>D</period>
+								<dayType>CurrencyBusiness</dayType>
+								<businessDayConvention>FOLLOWING</businessDayConvention>
+								<businessCenters>
+									<businessCenter>EUTA</businessCenter>
+								</businessCenters>
+								<dateRelativeTo href="interimValuationDate"/>
+							</relativeDates>
+						</paymentDatesInterim>
+						<paymentDateFinal>
+							<relativeDate>
+								<periodMultiplier>2</periodMultiplier>
+								<period>D</period>
+								<dayType>CurrencyBusiness</dayType>
+								<businessDayConvention>FOLLOWING</businessDayConvention>
+								<businessCenters>
+									<businessCenter>EUTA</businessCenter>
+								</businessCenters>
+								<dateRelativeTo href="finalValuationDate"/>
+							</relativeDate>
+						</paymentDateFinal>
+					</paymentDates>
+				</rateOfReturn>
+				<!--I.Y. - "notional" was moved to after terminationDate-->
+				<amount>
+					<currency id="equityPaymentCurrency">EUR</currency>
+					<referenceAmount>StandardISDA</referenceAmount>
+					<!--IY - moved from here. before "rateOfReturn" )-->
+				</amount>
+				<return>
+					<returnType>Total</returnType>
+					<dividendConditions>
+						<dividendPaymentDate>
+							<dividendDateReference>CashSettlementPaymentDate</dividendDateReference>
+						</dividendPaymentDate>
+						<dividendPeriod>SecondPeriod</dividendPeriod>
+						<determinationMethod>SettlementCurrency</determinationMethod>
+						<declaredCashDividendPercentage>1</declaredCashDividendPercentage>
+						<declaredCashEquivalentDividendPercentage>1</declaredCashEquivalentDividendPercentage>
+						<nonCashDividendTreatment>PotentialAdjustmentEvent</nonCashDividendTreatment>
+						<dividendComposition>EquityAmountReceiverElection</dividendComposition>
+					</dividendConditions>
+				</return>
+				<notionalAdjustments>Standard</notionalAdjustments>
+			</returnLeg>
+			<optionalEarlyTermination>true</optionalEarlyTermination>
+			<breakFeeElection>FlatFee</breakFeeElection>
+			<breakFeeRate>0.1</breakFeeRate>
+		</equitySwapTransactionSupplement>
+		<hedgingParty href="partyB"/>
+		<documentation>
+			<masterConfirmation>
+				<masterConfirmationType>ISDA2007EquityEuropean</masterConfirmationType>
+				<masterConfirmationDate>2007-01-01Z</masterConfirmationDate>
+				<masterConfirmationAnnexDate>2007-01-01Z</masterConfirmationAnnexDate>
+				<masterConfirmationAnnexType>ISDA2007EquityFinanceSwapEuropean</masterConfirmationAnnexType>
+			</masterConfirmation>
+		</documentation>
+	</trade>
+	<party id="partyA">
+		<partyId>SWAP1234</partyId>
+		<partyName>AAA Bank This is a test for agent language</partyName>
+	</party>
+	<party id="partyB">
+		<partyId>MEGA1234</partyId>
+		<partyName>Mega Bank Ltd</partyName>
+	</party>
+</FpML>
