@@ -17,6 +17,9 @@
 	<xsl:variable name="prefix">
 		<xsl:if test="$bump.level &gt; 0">../</xsl:if>
 	</xsl:variable>
+	<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
+	<xsl:variable name="all.optional" select="$view != 'confirmation'"/>
+	<!-- BAL 2009-07-06 end addition -->
 	<xsl:variable name="FpML.namespaces.TF">
 		<namespace ver="4-2" view="confirmation">http://www.fpml.org/2005/FpML-4-2</namespace>
 		<namespace ver="4-3" view="confirmation">http://www.fpml.org/2007/FpML-4-3</namespace>
@@ -27,9 +30,7 @@
 	<xsl:variable name="FpML.namespaces" select="common:node-set($FpML.namespaces.TF)"/>
 	<xsl:variable name="FpML.ns" select="$FpML.namespaces/namespace[@ver=$version and @view=$view]/text()"/>
 	<xsl:param name="target.ns" select="$FpML.ns"/>
-	<!--
         <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"></xsl:output>
-	-->
 	<!-- root template - generate for the target namespace -->
         <xsl:template match="/">
 		<xsl:choose>
@@ -47,7 +48,7 @@
         </xsl:template>
 	<!-- conversion for schema files -->
 	<xsl:template match="xsd:schema" mode="add-version" >
-		<xsl:comment>View is <xsl:value-of select="$view"/></xsl:comment>
+		<xsl:message>View is <xsl:value-of select="$view"/></xsl:message>
 		<!-- overrides for this view -->
 		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@view=$view]"/>
 		<!-- is this skipped in this view? -->
@@ -102,6 +103,7 @@
 			<!-- recursively generate the rest of the schema -->
 			<xsl:apply-templates select="node()" mode="conv.schema"/>
 		</xsd:schema>
+		<xsl:message>done applying view <xsl:value-of select="$view"/></xsl:message>
 	</xsl:template>
 	<xsl:template name="get.view.prefix">
 		<xsl:choose>
@@ -188,6 +190,11 @@
 				</xsl:apply-templates>
 				<!-- copy override attributes, other than the view name -->
 				<xsl:apply-templates mode="copy.override.attrs" select="$overrides/@*[local-name(.)!='view']"/>
+				<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
+				<xsl:apply-templates mode="do.all.optional" select=".">
+					<xsl:with-param name="overrides" select="$overrides"/>
+				</xsl:apply-templates>
+				<!-- BAL 2009-07-06 end addition -->
 				<!-- recurse to do children  -->
 				<xsl:variable name="doc" select="$overrides/view:documentation"/>
 				<xsl:choose>
@@ -206,6 +213,27 @@
 			</xsl:element>
 		</xsl:if>
         </xsl:template>
+	<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
+	<!-- if necessary default minOccurs to 0 (in reporting views) -->
+	<xsl:template match="*[@minOccurs]" mode="do.all.optional"/>	<!-- skip where already processed -->
+	<xsl:template match="*[../xsd:schema]" mode="do.all.optional" priority="10"/>	<!-- skip where global component -->
+	<xsl:template match="xsd:schema/*" mode="do.all.optional" priority="11"/>	<!-- skip where global component -->
+	<xsl:template match="*" mode="do.all.optional" priority="-1"/>	<!-- skip where not appropriate (e.g. type defs) -->
+	<xsl:template match="xsd:choice[not(*[@minOccurs='0'])]" mode="do.all.optional" priority="15"/> <!-- skip choices where all entries are optional -->
+	<xsl:template match="xsd:sequence[not(*[@minOccurs='0'])]" mode="do.all.optional" priority="16"/> <!-- skip sequences where all entries are optional -->
+	<!-- <xsl:template match="xsd:element|xsd:group|xsd:sequence|xsd:choice" mode="do.all.optional"> -->
+	<xsl:template match="xsd:element" mode="do.all.optional">
+		<xsl:param name="overrides"/>
+		<xsl:variable name="override" select="$overrides[@minOccurs]"/>
+		<xsl:if test="$all.optional and not($override)">   <!-- if default to optional and not overridden, make optional -->
+			<!--
+			<xsl:message>defaulting to optional in <xsl:value-of select="local-name(.)"/></xsl:message>
+			-->
+			<xsl:attribute name="minOccurs">0</xsl:attribute>
+		</xsl:if>
+        </xsl:template>
+	<!-- BAL 2009-07-06 end addition -->
+
 	<!-- convert the attributes based on the overrides -->
 	<xsl:template match="@*" mode="conv.attrs">
 		<xsl:param name="overrides"/>
@@ -222,6 +250,11 @@
 					</xsl:attribute>
 				</xsl:if>
 			</xsl:when>
+			<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
+			<xsl:when test="$atname = 'minOccurs' and $all.optional">
+				<xsl:attribute name="minOccurs">0</xsl:attribute>
+			</xsl:when>
+			<!-- BAL 2009-07-06 end addition -->
 			<xsl:otherwise>
 				<!-- otherwise just copy it -->
 				<xsl:apply-templates mode="copy.attr" select="."/>
