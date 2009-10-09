@@ -276,7 +276,7 @@
 			</xsd:element>
 			<xsd:element name="tradeDate" type="IdentifiedDate">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Corresponds to the trade date.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Corresponds to the original trade date.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -583,6 +583,39 @@
 					<xsd:documentation xml:lang="en">Identifies that party that has ownership of this information.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+<!-- RPTWG 2009-09-04 begin-->
+			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade (e.g. originator, counterparty).</xsd:documentation>
+					<xsd:appinfo>
+						<view:exclusive view="reporting" />
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="description" type="xsd:string" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A human readable brief description of or comment about the trade</xsd:documentation>
+					<xsd:appinfo>
+						<view:exclusive view="reporting" />
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="unit" type="Unit" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies the unit/division/desk etc. that executed or supports this trade</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="isAccountingHedge" type="xsd:boolean" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies whether the trade used to hedge a risk for accounting purposes for the specified party. (TODO: do we need to distinguish between asset and liability hedges?)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="category" type="TradeCategory" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Used to categorize trades into user-defined categories, such as house trades vs. customer trades.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+<!-- RPTWG 2009-09-04 end -->
 			<xsd:element name="trader" type="Trader" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Identifies the person or persons who assumed the role of trader for this trade.</xsd:documentation>
@@ -608,6 +641,9 @@
 						<xsd:element name="paymentAmount" type="Money">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">A fixed payment amount.</xsd:documentation>
+								<xsd:appinfo>
+									<view:skip view="reporting"/>
+								</xsd:appinfo>
 							</xsd:annotation>
 						</xsd:element>
 						<xsd:sequence>
@@ -726,6 +762,17 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ReportingRole">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type containing a code representing the role of a party in a report, e.g. the originator, the recipient, the counterparty, etc.   This is used to clarify which participant's information is being reported.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="reportingRoleScheme" type="xsd:anyURI" use="optional"/>
+				<xsd:attribute name="id" type="xsd:ID"/>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="Strategy">
 		<xsd:annotation>
@@ -890,6 +937,13 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
+<!-- RPTWG 2009-09-04 begin-->
+			<xsd:element name="novationTradeDate" type="IdentifiedDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Corresponds to the trade date if the trade occurred as a result of a novation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+<!-- RPTWG 2009-09-04 end -->
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="TradeId">
@@ -919,6 +973,16 @@
 					<xsd:documentation xml:lang="en">A pointer style reference to a party identifier defined elsewhere in the document. The party referenced has allocated the trade identifier.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+<!-- RPTWG 2009-09-04 begin-->
+			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade (e.g. originator, counterparty, recipient).</xsd:documentation>
+					<xsd:appinfo>
+						<view:exclusive view="reporting" />
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+<!-- RPTWG 2009-09-04 end -->
 			<xsd:choice maxOccurs="unbounded">
 				<xsd:element name="tradeId" type="TradeId"/>
 				<xsd:element name="versionedTradeId" type="VersionedTradeId"/>
@@ -933,6 +997,28 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+<!-- RPTWG 2009-09-04 begin-->
+	<xsd:complexType name="Unit">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type used to record information about a unit, subdivision, desk, or other similar business entity.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="unitScheme" type="xsd:anyURI" use="optional"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="TradeCategory">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A scheme used to categorize positions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="tradeCateogryScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+<!-- RPTWG 2009-09-04 end -->
 	<xsd:complexType name="TradeSide">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The parties to the trade form into sides. Each side has defined roles in the lifecyle of the trade fulfilled by parties. Each party role is given in the likely order they would be filled during the lifecycle of a trade.</xsd:documentation>
@@ -1135,6 +1221,9 @@
 				<xsd:choice>
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">Choice between identification and representation of the new contract.</xsd:documentation>
+						<xsd:appinfo>
+							<view:skip view="reporting"/>
+						</xsd:appinfo>
 					</xsd:annotation>
 					<xsd:element name="newContractReference" type="ContractReference">
 						<xsd:annotation>

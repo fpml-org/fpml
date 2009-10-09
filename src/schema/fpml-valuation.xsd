@@ -71,6 +71,7 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:group ref="PositionIdAndVersion.model"/>
+			<xsd:group ref="PositionStatusInfo.model"/>
 			<xsd:element name="reportingRoles" type="ReportingRoles" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Information about the roles of the parties with respect to reporting the positions.</xsd:documentation>
@@ -182,7 +183,13 @@
 					<xsd:documentation xml:lang="en">A reference to the leg (or other product component) for which these dates occur.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:group ref="AssociatedValue.model" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:group ref="AssociatedValue.model" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="reporting" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:group>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="ScheduledDates">
@@ -317,7 +324,13 @@
 				<xsd:element name="unadjustedDate" type="xsd:date"/>
 				<xsd:element name="adjustedDate" type="xsd:date" minOccurs="0"/>
 			</xsd:sequence>
-			<xsd:element name="adjustedDate" type="xsd:date"/>
+			<xsd:element name="adjustedDate" type="xsd:date">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:skip view="reporting"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:choice>
 	</xsd:group>
 	<xsd:group name="AssetValuationOrReference.model">
@@ -354,4 +367,64 @@
 			</xsd:element>
 		</xsd:choice>
 	</xsd:group>
+	<xsd:group name="PositionStatusInfo.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Contains information about the status of the position</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="status" type="PositionStatusEnum" minOccurs="0"/>
+			<xsd:element name="creationDate" type="xsd:date" minOccurs="0"/>
+			<xsd:element name="originatingEvent" type="PositionOriginEnum" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:simpleType name="PositionStatusEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">The type of averaging used in an Asian option.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type used to report the status of a position.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="New">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The position is open and has been newly added since the last position report.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Existing">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The position is open and was present in the last position report.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Closed">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The position is no longer open, for example because it has matured, was assigned, or was terminated.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="PositionOriginEnum">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type used to report how a position originated.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Trade">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The position originated directly from a trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Allocation">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The position originated from an allocation of a block trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Novation">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The position originated from a novation or post-trade transfer.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Netting">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The position originated from netting or portfolio compression.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
 </xsd:schema>

@@ -204,11 +204,213 @@
 			<xsd:documentation xml:lang="en">Global element used to substitute for "portfolio".</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<xsd:complexType name="PositionActivityReport">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to send a report consisting of a series of updates to positions.</xsd:documentation>
+			<xsd:appinfo>
+				<view:messageRule correctable="false" cancellable="false"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="asOfDate" type="IdentifiedDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The date for which this document reports positions and valuations.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="dataSetName" type="xsd:string" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The name of the data set (portfolio, product type, etc.) that this report corresponds to. Used to help document the contents of the report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="quotationCharacteristics" type="QuotationCharacteristics" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The default quotation characteristics for this document (e.g. currency, location). Currency must be specified; other fields may be specified.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="fromDateTime" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The starting point for reporting activity in this report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="toDateTime" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The ending point for reporting activity in this report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+
+					<xsd:element name="positionUpdate" type="PositionUpdate" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The positions included in the position report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="party" type="Party" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The parties whose trades are included included in this position report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="PositionUpdate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that allows a position to be defined. It includes identification information (ID and version), trade information, etc.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="timestamp" type="xsd:dateTime">
+				<xsd:annotation>
+					<xsd:documentation>Records when the update occurred.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="type" type="UpdateTypeEnum">
+				<xsd:annotation>
+					<xsd:documentation>Records the type of update that occurred (created, modified, deleted).</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="reporting" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reason" type="PositionUpdateReason" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>Allows information about reason for the update to be record.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="position" type="Position">
+				<xsd:annotation>
+					<xsd:documentation>The affected position.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="reporting" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PositionUpdateReason">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A code that describes the reason that an update occurred.  For example, New Trade, Amendment, Termination, Exercise, Cancellation.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence >
+			<xsd:element name="code" type="PositionUpdateReasonCode" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>A code summarizing the reason for the update (e.g. new trade, amdendment, novation).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="comment" type="xsd:string" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>A freeform description of the reason for the update.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element ref="event" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation>A representation of the business event that triggered the position update.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PositionUpdateReasonCode">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A code that describes the reason that an update occurred.  For example, New Trade, Amendment, Termination, Exercise, Cancellation.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="positionUpdateReasonScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/position-update-reason"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:simpleType name="UpdateTypeEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">The type of update to a record in a report.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Created">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The item is newly created since the last instance of this report.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Modified">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The item has been updated since the last instance of this report.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Deleted">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The item has been removed since the last version of this report.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:complexType name="EventActivityReport">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to send a report consisting of a series of trading events that may affect positions.</xsd:documentation>
+			<xsd:appinfo>
+				<view:messageRule correctable="false" cancellable="false"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="asOfDate" type="IdentifiedDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The date for which this document reports positions and valuations.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="dataSetName" type="xsd:string" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The name of the data set (portfolio, product type, etc.) that this report corresponds to. Used to help document the contents of the report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="quotationCharacteristics" type="QuotationCharacteristics" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The default quotation characteristics for this document (e.g. currency, location). Currency must be specified; other fields may be specified.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="fromDateTime" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The starting point for reporting activity in this report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="toDateTime" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The ending point for reporting activity in this report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+
+					<xsd:choice maxOccurs="unbounded">
+						<xsd:element name="trade" type="Trade">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">A new trade.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element ref="event" >
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">A post-trade event, such as a novation, amendment, or termination.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						
+					</xsd:choice>
+					<xsd:element name="party" type="Party" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The parties whose trades are included included in this position report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:annotation>
 		<xsd:documentation xml:lang="en">Reporting messages.</xsd:documentation>
 	</xsd:annotation>
 	<xsd:element name="positionReport" type="PositionReport"/>
+	<xsd:element name="positionActivityReport" type="PositionActivityReport"/>
+	<xsd:element name="eventActivityReport" type="EventActivityReport"/>
 	<xsd:element name="requestPositionReport" type="RequestPositionReport"/>
 	<xsd:element name="requestValuationReport" type="RequestValuationReport"/>
 	<xsd:element name="valuationReport" type="ValuationReport"/>
+	
+	<xsd:annotation>
+		<xsd:documentation xml:lang="en">Post-trade events.</xsd:documentation>
+	</xsd:annotation>
+	<xsd:element name="amendment" type="Amendment" substitutionGroup="event"/>
 </xsd:schema>
