@@ -12,6 +12,37 @@
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-msg.xsd"/>
 	<xsd:include schemaLocation="fpml-valuation.xsd"/>
+
+  <xsd:complexType name="ReportContents">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type used to describe the scope/contents of a report.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="partyReference" type="PartyReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The party for which this report was generated.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="accountReference" type="AccountReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The account for which this report was generated.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="category" type="TradeCategory" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Used to categorize trades into user-defined categories, such as house trades vs. customer trades.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:group ref="Product.model"/>	
+      <xsd:element name="queryPortfolio" type="QueryPortfolio" minOccurs="0">
+	<xsd:annotation>
+		<xsd:documentation xml:lang="en">The desired query portfolio.</xsd:documentation>
+	</xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+
+
 	<xsd:complexType name="RequestPositionReport">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the content model for a message requesting a position report .</xsd:documentation>
@@ -20,7 +51,7 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="RequestMessage">
+			<xsd:extension base="CorrectableRequestMessage">
 				<xsd:sequence>
 					<xsd:element name="asOfDate" minOccurs="0">
 						<xsd:annotation>
@@ -35,11 +66,17 @@
 						</xsd:element>
 						<xsd:element name="requestedPositions" type="RequestedPositions">
 							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The name of the data set (portfolio, product type, etc.) that this request corresponds to. Describes the desired report.</xsd:documentation>
+								<xsd:documentation xml:lang="en">The specific positions that this request corresponds to. Describes the desired report.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
+						<xsd:element name="reportContents" type="ReportContents">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The specific characteristics that should be provided.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+
 					</xsd:choice>
-					<xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -86,6 +123,11 @@
 							<xsd:documentation xml:lang="en">The name of the data set (portfolio, product type, etc.) that this report corresponds to. Used to help document the contents of the report.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+					<xsd:element name="reportContents" type="ReportContents" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The specific characteristics that should be provided.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:element name="quotationCharacteristics" type="QuotationCharacteristics" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The default quotation characteristics for this document (e.g. currency, location). Currency must be specified; other fields may be specified.</xsd:documentation>
@@ -96,11 +138,7 @@
 							<xsd:documentation xml:lang="en">The positions included in the position report.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The parties whose trades are included included in this position report.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -126,9 +164,9 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="RequestMessage">
+			<xsd:extension base="CorrectableRequestMessage">
 				<xsd:sequence>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
 					<xsd:element ref="market" minOccurs="0"/>
 					<xsd:element name="portfolioValuationItem" type="PortfolioValuationItem" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
@@ -178,7 +216,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="NotificationMessage">
 				<xsd:sequence>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
 					<xsd:element ref="market" minOccurs="0"/>
 					<xsd:element name="portfolioValuationItem" type="PortfolioValuationItem" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
@@ -224,6 +262,11 @@
 							<xsd:documentation xml:lang="en">The name of the data set (portfolio, product type, etc.) that this report corresponds to. Used to help document the contents of the report.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+					<xsd:element name="reportContents" type="ReportContents" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The specific characteristics that should be provided.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:element name="quotationCharacteristics" type="QuotationCharacteristics" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The default quotation characteristics for this document (e.g. currency, location). Currency must be specified; other fields may be specified.</xsd:documentation>
@@ -245,11 +288,7 @@
 							<xsd:documentation xml:lang="en">The positions included in the position report.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The parties whose trades are included included in this position report.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -390,24 +429,101 @@
 						</xsd:element>
 						
 					</xsd:choice>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The parties whose trades are included included in this position report.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+
+  <xsd:complexType name="ResetReport">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to send a report listing an index that has been observed/set and the affected positions.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="NotificationMessage">
+        <xsd:sequence>
+          <xsd:element name="asOfDate" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The date for which this request desires positions and valuations.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="dataSetName" type="xsd:normalizedString" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The name of the data set (portfolio, product type, etc.) that this request corresponds to. Describes the desired report.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+	<xsd:element name="reportContents" type="ReportContents" minOccurs="0">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The specific characteristics that should be provided.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+          <xsd:element name="index" type="ForecastRateIndex" >
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The rate index that has set.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="indexSource" type="RateSourcePage" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The reference source such as Reuters or Bloomberg.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="rateObservation" type="RateObservation" >
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The value of the index on the reset/fixing date.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+
+          <xsd:element name="affectedPositions" type="AffectedPositions" >
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The positions affected by this fixing.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+
+	  <xsd:group ref="PartiesAndAccounts.model"/>
+	</xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+
+  <xsd:complexType name="AffectedPositions">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that allows a list of positions affected by some event to be represented.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="position" type="Position" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation>Positions affected by this event.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+
+
 	<xsd:annotation>
 		<xsd:documentation xml:lang="en">Reporting messages.</xsd:documentation>
 	</xsd:annotation>
-	<xsd:element name="positionReport" type="PositionReport"/>
-	<xsd:element name="positionActivityReport" type="PositionActivityReport"/>
-	<xsd:element name="eventActivityReport" type="EventActivityReport"/>
-	<xsd:element name="requestPositionReport" type="RequestPositionReport"/>
-	<xsd:element name="requestValuationReport" type="RequestValuationReport"/>
-	<xsd:element name="valuationReport" type="ValuationReport"/>
+  <xsd:element name="requestPositionReport" type="RequestPositionReport" />
+  <xsd:element name="positionReport" type="PositionReport" />
+  <xsd:element name="positionReportAcknowledgement" type="Acknowledgement" />
+  <xsd:element name="positionReportException" type="Exception" />
+
+  <xsd:element name="positionActivityReport" type="PositionActivityReport" />
+  <xsd:element name="positionActivityReportAcknowledgement" type="Acknowledgement" />
+  <xsd:element name="positionActivityReportException" type="Exception" />
+
+  <xsd:element name="eventActivityReport" type="EventActivityReport" />
+  <xsd:element name="eventActivityReportAcknowledgement" type="Acknowledgement" />
+  <xsd:element name="eventActivityReportException" type="Exception" />
+
+  <xsd:element name="requestValuationReport" type="RequestValuationReport" />
+  <xsd:element name="valuationReport" type="ValuationReport" />
+  <xsd:element name="valuationReportAcknowledgement" type="Acknowledgement" />
+  <xsd:element name="valuationReportException" type="Exception" />
+	
+  <!-- <xsd:element name="requestResetReport" type="RequestResetReport" /> -->
+  <xsd:element name="resetReport" type="ResetReport" />
+  <xsd:element name="resetReportAcknowledgement" type="Acknowledgement" />
+  <xsd:element name="resetReportException" type="Exception" />
 	
 	<xsd:annotation>
 		<xsd:documentation xml:lang="en">Post-trade events.</xsd:documentation>

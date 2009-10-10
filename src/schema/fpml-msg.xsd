@@ -1,42 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2007 rel. 3 (http://www.altova.com) by Andrew Jacobs (HandCoded Consulting Ltd.) -->
 <!-- 
 == Copyright (c) 2002-2009. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
-<xsd:schema targetNamespace="http://www.fpml.org/FpML-5/master" xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:dsig="http://www.w3.org/2000/09/xmldsig#" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:fpml-annotation="http://www.fpml.org/annotation" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 2350 $" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML"  xmlns:view="http://www.fpml.org/views">
-	<xsd:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="xmldsig-core-schema.xsd"/>
+<xsd:schema xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
+	xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views"
+	xmlns:dsig="http://www.w3.org/2000/09/xmldsig#"
+	targetNamespace="http://www.fpml.org/FpML-5/master" elementFormDefault="qualified"
+	attributeFormDefault="unqualified" version="$Revision: 2864 $" ecore:nsPrefix="fpml"
+	ecore:package="org.fpml" ecore:documentRoot="FpML">
+	<xsd:import namespace="http://www.w3.org/2000/09/xmldsig#"
+		schemaLocation="xmldsig-core-schema.xsd"/>
 	<xsd:include schemaLocation="fpml-doc.xsd"/>
+	<!--=== Circular Includes for MTF prototyping ===-->
+	<xsd:include schemaLocation="fpml-reconciliation.xsd"/>
 	<xsd:complexType name="AdditionalData">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Provides extra information not represented in the model that may be useful in processing the message i.e. diagnosing the reason for failure.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Provides extra information not represented in the model
+				that may be useful in processing the message i.e. diagnosing the reason for
+				failure.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="mimeType" type="MimeType">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Indicates the type of media used to provide the extra information. mimeType is used to determine the software product(s) that can read the content. MIME Types are described in RFC 2046.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Indicates the type of media used to provide the
+						extra information. mimeType is used to determine the software product(s)
+						that can read the content. MIME Types are described in RFC
+						2046.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:choice>
 				<xsd:element name="string" type="xsd:string">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Provides extra information as string. In case the extra information is in XML format, a CDATA section must be placed around the source message to prevent its interpretation as XML content.</xsd:documentation>
+						<xsd:documentation xml:lang="en">Provides extra information as string. In
+							case the extra information is in XML format, a CDATA section must be
+							placed around the source message to prevent its interpretation as XML
+							content.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="hexadecimalBinary" type="xsd:hexBinary">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in hexadecimal.</xsd:documentation>
+						<xsd:documentation xml:lang="en">Provides extra information as binary
+							contents coded in hexadecimal.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="base64Binary" type="xsd:base64Binary">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in base64.</xsd:documentation>
+						<xsd:documentation xml:lang="en">Provides extra information as binary
+							contents coded in base64.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
 		</xsd:sequence>
-	</xsd:complexType> 
-	<xsd:complexType name="ConversationId">
+	</xsd:complexType>
+	<!--<xsd:complexType name="ConversationId">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The unique identifier (name) for the conversation (session), this message is within. A conversation identifier is usually assigned by the initiator of a conversation. Conversations may only be initiated and terminated. Joining conversations has the effect of initiating new conversations. Conversations cannot be split; this instead has the effect of parallel activities on the same conversation or the initiation of a new conversation. Each message belongs to only one conversation. Conversation scopes are defined in the business process definition.</xsd:documentation>
 		</xsd:annotation>
@@ -45,10 +65,78 @@
 				<xsd:attribute name="conversationIdScheme" type="xsd:anyURI" use="required"/>
 			</xsd:extension>
 		</xsd:simpleContent>
+	</xsd:complexType>-->
+	<xsd:complexType name="CorrectableRequestMessage">
+		<xsd:annotation>
+			<xsd:documentation>A type defining the content model for a request message that can be
+				subsequently corrected or retracted.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="RequestMessage">
+				<xsd:sequence>
+					<xsd:element name="isCorrection" type="xsd:boolean">
+						<xsd:annotation>
+							<xsd:documentation>Indicates if this message corrects an earlier
+								request.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="Correlation.model"/>
+					<xsd:group ref="Sequence.model"/>
+					<xsd:group ref="OnBehalfOf.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CorrelationId">
+		<xsd:annotation>
+			<xsd:documentation>A type defining a correlation identifier and qualifying
+				scheme</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:normalizedString">
+				<xsd:attribute name="correlationScheme" type="xsd:anyURI" use="required"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="Exception">
+		<xsd:annotation>
+			<xsd:documentation>A type defining the basic content for a message sent to inform
+				another system that some exception has been detected.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Message">
+				<xsd:sequence>
+					<xsd:element name="header" type="ExceptionMessageHeader"/>
+					<xsd:group ref="Validation.model"/>
+					<xsd:group ref="Exception.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ExceptionMessageHeader">
+		<xsd:annotation>
+			<xsd:documentation>A type defining the content model for an exception message
+				header.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="MessageHeader">
+				<xsd:sequence>
+					<xsd:element name="inReplyTo" type="MessageId" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>A copy of the unique message identifier (within it
+								own coding scheme) to which this message is
+								responding.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="MessageHeader.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="Message" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the basic structure of all FpML messages which is refined by its derived types.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining the basic structure of all FpML
+				messages which is refined by its derived types.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Document"/>
@@ -56,7 +144,8 @@
 	</xsd:complexType>
 	<xsd:complexType name="MessageAddress">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used for identifying a message address.</xsd:documentation>
+			<xsd:documentation xml:lang="en">The data type used for identifying a message
+				address.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
@@ -66,24 +155,27 @@
 	</xsd:complexType>
 	<xsd:complexType name="MessageHeader" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the content model for a generic message header that is refined by its derived classes.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a generic message
+				header that is refined by its derived classes.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="conversationId" type="ConversationId" minOccurs="0">
+			<!--<xsd:element name="conversationId" type="ConversationId" minOccurs="0" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Messages participating in complex exchanges will be inter-related by means of the correlationId element.">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The unique identifier (name) for the conversation (session), this message is within. A conversation identifier is usually assigned by the initiator of a conversation. Conversations may only be initiated and terminated. Joining conversations has the effect of initiating new conversations. Conversations cannot be split; this instead has the effect of parallel activities on the same conversation or the initiation of a new conversation. Each message belongs to only one conversation. Conversation scopes are defined in the business process definition.</xsd:documentation>
 				</xsd:annotation>
-			</xsd:element>
+			</xsd:element>-->
 			<xsd:element name="messageId" type="MessageId">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A unique identifier (within its coding scheme) assigned to the message by its creating party.</xsd:documentation>
+					<xsd:documentation xml:lang="en">A unique identifier (within its coding scheme)
+						assigned to the message by its creating party.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="MessageId">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type use for message identifiers.</xsd:documentation>
+			<xsd:documentation xml:lang="en">The data type use for message
+				identifiers.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
@@ -91,24 +183,26 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-	<xsd:complexType name="MessageRejected">
+	<xsd:complexType name="NonCorrectableRequestMessage">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the content for a standard message sent when a recipient cannot interpret or process an earlier message.</xsd:documentation>
-			<xsd:appinfo>
-				<view:messageRule correctable="false" cancellable="false"/>
-			</xsd:appinfo>
+			<xsd:documentation>A type defining the content model for a request message that cannot
+				be subsequently corrected or retracted.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="NotificationMessage">
+			<xsd:extension base="RequestMessage">
 				<xsd:sequence>
-					<xsd:group ref="Exception.model"/>
+					<xsd:group ref="Correlation.model"/>
+					<xsd:group ref="Sequence.model"/>
+					<xsd:group ref="OnBehalfOf.model" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="NotificationMessage" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the basic content for a message sent to inform another system that some 'business event' has occured. Notifications are not expected to be replied to.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining the basic content for a message sent to
+				inform another system that some 'business event' has occured. Notifications are not
+				expected to be replied to.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Message">
@@ -121,14 +215,17 @@
 	</xsd:complexType>
 	<xsd:complexType name="NotificationMessageHeader">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that refines the generic message header to match the requirements of a NotificationMessage.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type that refines the generic message header to match
+				the requirements of a NotificationMessage.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="MessageHeader">
 				<xsd:sequence>
 					<xsd:element name="inReplyTo" type="MessageId" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A copy of the unique message identifier (within it own coding scheme) to which this message is responding.</xsd:documentation>
+							<xsd:documentation xml:lang="en">A copy of the unique message identifier
+								(within it own coding scheme) to which this message is
+								responding.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="MessageHeader.model"/>
@@ -138,25 +235,31 @@
 	</xsd:complexType>
 	<xsd:complexType name="PartyMessageInformation">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining additional information that may be recorded against a message.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining additional information that may be
+				recorded against a message.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="partyReference" type="PartyReference">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Identifies that party that has ownership of this information.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Identifies that party that has ownership of
+						this information.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="ProblemLocation">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Provides a lexical location (i.e. a line number and character for bad XML) or an XPath location (i.e. place to identify the bad location for valid XML).</xsd:documentation>
+			<xsd:documentation xml:lang="en">Provides a lexical location (i.e. a line number and
+				character for bad XML) or an XPath location (i.e. place to identify the bad location
+				for valid XML).</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="xsd:normalizedString">
 				<xsd:attribute name="locationType" type="xsd:token">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The value of the locationType attribute defines which type of location has been given. It may take the values 'lexical' or 'xpath'.</xsd:documentation>
+						<xsd:documentation xml:lang="en">The value of the locationType attribute
+							defines which type of location has been given. It may take the values
+							'lexical' or 'xpath'.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:attribute>
 			</xsd:extension>
@@ -164,49 +267,63 @@
 	</xsd:complexType>
 	<xsd:complexType name="Reason">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a content model for describing the nature and possible location of a error within a previous message.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining a content model for describing the
+				nature and possible location of a error within a previous
+				message.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="reasonCode" type="ReasonCode">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A machine interpretable error code.</xsd:documentation>
+					<xsd:documentation xml:lang="en">A machine interpretable error
+						code.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="location" type="ProblemLocation" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A value indicating the location of the problem within the subject message.</xsd:documentation>
+					<xsd:documentation xml:lang="en">A value indicating the location of the problem
+						within the subject message.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="description" type="xsd:string" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Plain English text describing the associated error condition</xsd:documentation>
+					<xsd:documentation xml:lang="en">Plain English text describing the associated
+						error condition</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="validationRuleId" type="Validation" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference identifying a rule within a validation scheme</xsd:documentation>
+					<xsd:documentation xml:lang="en">A reference identifying a rule within a
+						validation scheme</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="additionalData" type="AdditionalData" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="additionalData" type="AdditionalData" minOccurs="0"
+				maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Any string of additional data that may help the message processor, for example in a rejection message this might contain a code value or the text of any one of the messages (within a CDATA section).</xsd:documentation>
+					<xsd:documentation xml:lang="en">Any string of additional data that may help the
+						message processor, for example in a rejection message this might contain a
+						code value or the text of any one of the messages (within a CDATA
+						section).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="ReasonCode">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a list of machine interpretable error codes.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Defines a list of machine interpretable error
+				codes.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="reasonCodeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/reason-code"/>
+				<xsd:attribute name="reasonCodeScheme" type="xsd:anyURI"
+					default="http://www.fpml.org/coding-scheme/reason-code"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="RequestMessage" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the basic content of a message that requests the receiver to perform some business operation determined by the message type and its content.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining the basic content of a message that
+				requests the receiver to perform some business operation determined by the message
+				type and its content.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Message">
@@ -219,64 +336,47 @@
 	</xsd:complexType>
 	<xsd:complexType name="RequestMessageHeader">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type refining the generic message header content to make it specific to request messages.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type refining the generic message header content to
+				make it specific to request messages.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="MessageHeader">
 				<xsd:sequence>
 					<xsd:group ref="MessageHeader.model"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="RequestTradeStatus">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to query the status of one or many trades previously sent to another party.</xsd:documentation>
-			<xsd:appinfo>
-				<view:messageRule correctable="true" cancellable="true"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="RequestMessage">
-				<xsd:sequence>
-					<xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">An instance of a unique trade identifier.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							<xsd:documentation xml:lang="en">Parties can perform multiple roles in a trade lifecycle. For example, the principal parties obligated to make payments from time to time during the term of the trade, but may include other parties involved in, or incidental to, the trade, such as parties acting in the role of novation transferor/transferee, broker, calculation agent, etc. In FpML roles are defined in multiple places within a document.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="ResponseMessage" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type refining the generic message content model to make it specific to response messages.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type refining the generic message content model to
+				make it specific to response messages.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Message">
 				<xsd:sequence>
 					<xsd:element name="header" type="ResponseMessageHeader"/>
 					<xsd:group ref="Validation.model"/>
+					<xsd:group ref="Correlation.model"/>
+					<xsd:group ref="Sequence.model" minOccurs="0"/>
+					<xsd:group ref="OnBehalfOf.model" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="ResponseMessageHeader">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type refining the generic message header to make it specific to response messages.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type refining the generic message header to make it
+				specific to response messages.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="MessageHeader">
 				<xsd:sequence>
 					<xsd:element name="inReplyTo" type="MessageId">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A copy of the unique message identifier (within it own coding scheme) to which this message is responding.</xsd:documentation>
+							<xsd:documentation xml:lang="en">A copy of the unique message identifier
+								(within it own coding scheme) to which this message is
+								responding.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="MessageHeader.model"/>
@@ -284,211 +384,906 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="TradeNotFound">
+	<xsd:group name="Correlation.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the content model of a response message generated when an operation as requested on a trade unknown to the service.</xsd:documentation>
-			<xsd:appinfo>
-				<view:messageRule correctable="false" cancellable="false"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="ResponseMessage">
-				<xsd:sequence>
-					<xsd:choice>
-						<xsd:element name="tradeIdentifier" type="TradeIdentifier">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">An instance of a unique trade identifier.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:group ref="TradeOrTradeReference.model"/>
-					</xsd:choice>
-					<xsd:element name="party" type="Party">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							<xsd:documentation xml:lang="en">Parties can perform multiple roles in a trade lifecycle. For example, the principal parties obligated to make payments from time to time during the term of the trade, but may include other parties involved in, or incidental to, the trade, such as parties acting in the role of novation transferor/transferee, broker, calculation agent, etc. In FpML roles are defined in multiple places within a document.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="TradeStatus">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the content model for a message normally generated in response to a RequestTradeStatus request.</xsd:documentation>
-			<xsd:appinfo>
-				<view:messageRule correctable="false" cancellable="false"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="ResponseMessage">
-				<xsd:sequence>
-					<xsd:element name="tradeStatusItem" type="TradeStatusItem" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A collection of data values describing the state of the given trade.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							<xsd:documentation xml:lang="en">Parties can perform multiple roles in a trade lifecycle. For example, the principal parties obligated to make payments from time to time during the term of the trade, but may include other parties involved in, or incidental to, the trade, such as parties acting in the role of novation transferor/transferee, broker, calculation agent, etc. In FpML roles are defined in multiple places within a document.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="TradeStatusItem">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type used in trade status enquiry messages which relates a trade identifier to its current status value.</xsd:documentation>
+			<xsd:documentation>A model group defining the element used for process
+				correlation</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="tradeIdentifier" type="TradeIdentifier">
+			<xsd:element name="correlationId" type="CorrelationId">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">An instance of a unique trade identifier.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="tradeStatusValue" type="TradeStatusValue">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The trade status value.</xsd:documentation>
+					<xsd:documentation>A qualified identifier used to correlate between
+						messages</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="TradeStatusValue">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The type used to hold TradeStatusScheme values.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="tradeStatusScheme" type="xsd:anyURI"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
+	</xsd:group>
 	<xsd:group name="Exception.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A model group which has exception elements.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A model group which has exception
+				elements.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="reason" type="Reason" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">An instance of the Reason type used to record the nature of any errors associated with a message.</xsd:documentation>
+					<xsd:documentation xml:lang="en">An instance of the Reason type used to record
+						the nature of any errors associated with a message.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="additionalData" type="AdditionalData" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Any string of additional data that may help the message processor, for example in a rejection message this might contain a code value or the text of the original request (within a CDATA section).</xsd:documentation>
+					<xsd:documentation xml:lang="en">Any string of additional data that may help the
+						message processor, for example in a rejection message this might contain a
+						code value or the text of the original request (within a CDATA
+						section).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="Sequence.model">
+		<xsd:annotation>
+			<xsd:documentation>A model group defining the element used for message
+				sequencing</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="sequenceNumber" type="xsd:positiveInteger">
+				<xsd:annotation>
+					<xsd:documentation>A numeric value that can be used to order messages with the
+						same correlation identifier from the same sender. </xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="MessageHeader.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the structure that contains routing and identification information, which allows processing and transfer of the message. It contains only messaging information that is applicable to all messages. If the information is not message related or is not applicable to all messages then it is not defined in the message header.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Defines the structure that contains routing and
+				identification information, which allows processing and transfer of the message. It
+				contains only messaging information that is applicable to all messages. If the
+				information is not message related or is not applicable to all messages then it is
+				not defined in the message header.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="sentBy" type="MessageAddress">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The unique identifier (within its coding scheme) for the originator of a message instance.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The unique identifier (within its coding
+						scheme) for the originator of a message instance.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="sendTo" type="MessageAddress" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A unique identifier (within its coding scheme) indicating an intended recipent of a message.</xsd:documentation>
+					<xsd:documentation xml:lang="en">A unique identifier (within its coding scheme)
+						indicating an intended recipent of a message.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="copyTo" type="MessageAddress" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A unique identifier (within the specified coding scheme) giving the details of some party to whom a copy of this message will be sent for reference.</xsd:documentation>
+					<xsd:documentation xml:lang="en">A unique identifier (within the specified
+						coding scheme) giving the details of some party to whom a copy of this
+						message will be sent for reference.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="creationTimestamp" type="xsd:dateTime">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The date and time (on the source system) when this message instance was created.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The date and time (on the source system) when
+						this message instance was created.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="expiryTimestamp" type="xsd:dateTime" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The date and time (on the source system) when this message instance will be considered expired.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The date and time (on the source system) when
+						this message instance will be considered expired.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="partyMessageInformation" type="PartyMessageInformation" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="partyMessageInformation" type="PartyMessageInformation" minOccurs="0"
+				maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Additional message information that may be provided by each involved party.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Additional message information that may be
+						provided by each involved party.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element ref="dsig:Signature" minOccurs="0" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:group>
-	<xsd:complexType name="TradeErrorResponse" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An abstract trade error response message containing a singe trade or trade reference.</xsd:documentation>
-		</xsd:annotation>
+	<xsd:complexType name="RequestQuote">
 		<xsd:complexContent>
-			<xsd:extension base="ResponseMessage">
+			<xsd:extension base="CorrectableRequestMessage">
 				<xsd:sequence>
-					<xsd:group ref="TradeOrTradeReference.model"/>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							<xsd:documentation xml:lang="en">Parties can perform multiple roles in a trade lifecycle. For example, the principal parties obligated to make payments from time to time during the term of the trade, but may include other parties involved in, or incidental to, the trade, such as parties acting in the role of novation transferor/transferee, broker, calculation agent, etc. In FpML roles are defined in multiple places within a document.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:group ref="Events.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="TradeAlreadyCancelled">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An error response message indicating that a trade has already been cancelled.</xsd:documentation>
-			<xsd:appinfo>
-				<view:messageRule correctable="false" cancellable="false"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="TradeErrorResponse"/>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="TradeAlreadySubmitted">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the content model for a message sent by a confirmation provider when it believes that one party has repeated a request to confirm a trade.</xsd:documentation>
-			<xsd:appinfo>
-				<view:messageRule correctable="false" cancellable="false"/>
-			</xsd:appinfo>
-		</xsd:annotation>
+	<xsd:complexType name="Quote">
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
-					<xsd:element name="tradeIdentifier" type="TradeIdentifier">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">An instance of a unique trade identifier.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="party" type="Party">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							<xsd:documentation xml:lang="en">Parties can perform multiple roles in a trade lifecycle. For example, the principal parties obligated to make payments from time to time during the term of the trade, but may include other parties involved in, or incidental to, the trade, such as parties acting in the role of novation transferor/transferee, broker, calculation agent, etc. In FpML roles are defined in multiple places within a document.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:group ref="Events.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="TradeAlreadyTerminated">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An error response message indicating that a trade has already been terminated.</xsd:documentation>
-			<xsd:appinfo>
-				<view:messageRule correctable="false" cancellable="false"/>
-			</xsd:appinfo>
-		</xsd:annotation>
+	<xsd:complexType name="PlaceOrder">
 		<xsd:complexContent>
-			<xsd:extension base="TradeErrorResponse"/>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:element name="messageRejected" type="MessageRejected"/>
-	<xsd:element name="requestTradeStatus" type="RequestTradeStatus"/>
-	<xsd:element name="tradeNotFound" type="TradeNotFound"/>
-	<xsd:element name="tradeStatus" type="TradeStatus"/>
-	<xsd:element name="tradeAlreadyCancelled" type="TradeAlreadyCancelled"/>
-	<xsd:element name="tradeAlreadySubmitted" type="TradeAlreadySubmitted"/>
-	<xsd:element name="tradeAlreadyTerminated" type="TradeAlreadyTerminated"/>
+	<xsd:complexType name="Acknowledgement">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ExecutionNotification">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ExecutionAdvice">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model"/>
+					<xsd:element name="paymentDetails" type="PaymentDetails" minOccurs="0"
+						maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Details of the payments, like amount
+								breakdowns, settlement information.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ExecutionAdviceRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:element name="paymentDetails" type="PaymentDetails" minOccurs="0"
+						maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Details of the payments, like amount
+								breakdowns, settlement information.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ExecutionRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ClearingConfirmed">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ClearingRefused">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ConfirmationAgreed">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ConfirmationDisputed">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ConfirmationRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ConfirmationStatus">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:element name="status" type="StatusValue">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines the confirmation status of a
+								trade or post-trade event.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ConsentGranted">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ConsentRefused">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ChangeEvent" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation>Abstract base type for non-negotiated trade change
+				descriptions</xsd:documentation>
+		</xsd:annotation>
+	</xsd:complexType>
+	<xsd:complexType name="IndexChange">
+		<xsd:annotation>
+			<xsd:documentation>A structure describing the effect of a change to an
+				index.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ChangeEvent">
+				<xsd:sequence>
+					<xsd:element name="indexFactor" type="xsd:decimal"/>
+					<xsd:element name="factoredCalculationAmount" type="Money"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="OnBehalfOf">
+		<xsd:sequence>
+			<xsd:element name="partyReference" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation>The party for which the message reciever should
+						work.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="accountReference" type="AccountReference" minOccurs="0"
+				maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>Identifies the account(s) related to the party when they can
+						be determined from the party alone, for example in a inter-book
+						trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RequestClearing">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="RequestClearingRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="RequestConfirmation">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="RequestConsent">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="RequestConsentRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="StatusValue">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The type used to hold Status Scheme
+				values.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="statusScheme" type="xsd:anyURI"
+					default="http://www.fpml.org/coding-scheme/status"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="TradeAmendmentContent">
+		<xsd:annotation>
+			<xsd:documentation>A structure describing a negotiated amendment.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="trade" type="Trade">
+				<xsd:annotation>
+					<xsd:documentation>A fulll description of the amended trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="AgreementAndEffectiveDates.model"/>
+			<xsd:group ref="TradeAlterationPayment.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="TradeChangeAdvice">
+		<xsd:annotation>
+			<xsd:documentation>Defines the structure for a message indicating that a trade is being
+				changed due to a non-negotiated event.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="change" type="TradeChangeContent">
+						<xsd:annotation>
+							<xsd:documentation>Describes the details of the
+								change.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="TradeChangeAdviceRetracted">
+		<xsd:annotation>
+			<xsd:documentation>Defines the structure for a message retracting a prior change
+				advice.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier"
+						maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation>The qualified identifiers of the subject
+								trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="change" type="TradeChangeContent" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>Describes the details of the change being
+								retracted,</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="TradeChangeBase">
+		<xsd:annotation>
+			<xsd:documentation>A structure describing a trade change.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
+			<xsd:group ref="AgreementAndEffectiveDates.model"/>
+			<xsd:group ref="TradeAlterationPayment.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="TradeChangeContent">
+		<xsd:annotation>
+			<xsd:documentation>A structure describing a non-negotiated trade resulting from a market
+				event.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice minOccurs="0">
+				<xsd:element name="oldTradeIdentifier" type="PartyTradeIdentifier">
+					<xsd:annotation>
+						<xsd:documentation>The original qualified trade
+							identifier.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="oldTrade" type="Trade">
+					<xsd:annotation>
+						<xsd:documentation>The original trade details.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="trade" type="Trade">
+				<xsd:annotation>
+					<xsd:documentation>A full description of the amended trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="effectiveDate" type="xsd:date">
+				<xsd:annotation>
+					<xsd:documentation>The date on which the change become
+						effective</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element ref="changeEvent">
+				<xsd:annotation>
+					<xsd:documentation>Substitution point for types of change</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="payment" type="Payment" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>Describes a payment made in settlement of the
+						change.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="TradeNotionalChange">
+		<xsd:annotation>
+			<xsd:documentation>A structure describing a change to the trade
+				notional.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="TradeChangeBase">
+				<xsd:choice>
+					<xsd:sequence>
+						<xsd:element name="changeInNotionalAmount" type="Money">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies the fixed amount by which
+									the Notional Amount changes</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="outstandingNotionalAmount" type="Money">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies the Notional amount after
+									the Change</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+					<xsd:sequence>
+						<xsd:element name="changeInNumberOfOptions" type="xsd:decimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies the fixed amount by which
+									the Number of Options changes</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="outstandingNumberOfOptions" type="xsd:decimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies the Number of Options
+									after the Change.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+					<xsd:sequence>
+						<xsd:element name="changeInNumberOfUnits" type="xsd:decimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies the fixed amount by which
+									the Number of Units changes</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="outstandingNumberOfUnits" type="xsd:decimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies the Number of
+									Units</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:choice>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="TradeNovationContent">
+		<xsd:annotation>
+			<xsd:documentation>A structure describing a novation.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:choice>
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Choice between identification and
+							representation of the new contract.</xsd:documentation>
+						<xsd:appinfo>
+							<view:skip view="reporting"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+					<xsd:element name="newTradeIdentifier" type="PartyTradeIdentifier"
+						maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Indicates a reference to the new trade
+								between the transferee and the remaining party.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="newTrade" type="Trade">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Indicates the new trade between the
+								transferee and the remaining party.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:choice>
+				<xsd:sequence>
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Choice between identification and
+							representation of the old contract.</xsd:documentation>
+					</xsd:annotation>
+					<xsd:choice>
+						<xsd:element name="oldTradeIdentifier" type="PartyTradeIdentifier"
+							maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Indicates a reference to the
+									original trade between the transferor and the remaining
+									party.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="oldTrade" type="Trade">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Indicates the original trade
+									between the transferor and the remaining
+									party.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:choice minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Choice between identification and
+								representation of the new contract.</xsd:documentation>
+						</xsd:annotation>
+						<xsd:element name="newTradeIdentifier" type="PartyTradeIdentifier"
+							maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation>Indicates a reference to the new trade between
+									the transferee and the remaining party.</xsd:documentation>
+								<xsd:appinfo>
+									<view:override view="reporting" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="newTrade" type="Trade">
+							<xsd:annotation>
+								<xsd:documentation>Indicates the original trade between the
+									transferor and the remaining party.</xsd:documentation>
+								<xsd:appinfo>
+									<view:override view="reporting" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+				</xsd:sequence>
+			</xsd:choice>
+			<xsd:element name="transferor" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A pointer style reference to a party identifier
+						defined elsewhere in the document. In a three-way novation the party
+						referenced is the Transferor (outgoing party) in the novation. The
+						Transferor means a party which transfers by novation to a Transferee all of
+						its rights, liabilities, duties and obligations with respect to a Remaining
+						Party. In a four-way novation the party referenced is Transferor 1 which
+						transfers by novation to Transferee 1 all of its rights, liabilities, duties
+						and obligations with respect to Transferor 2. ISDA 2004 Novation Term:
+						Transferor (three-way novation) or Transferor 1 (four-way
+						novation).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="transferee" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A pointer style reference to a party identifier
+						defined elsewhere in the document. In a three-way novation the party
+						referenced is the Transferee (incoming party) in the novation. Transferee
+						means a party which accepts by way of novation all rights, liabilities,
+						duties and obligations of a Transferor with respect to a Remaining Party. In
+						a four-way novation the party referenced is Transferee 1 which accepts by
+						way of novation the rights, liabilities, duties and obligations of
+						Transferor 1. ISDA 2004 Novation Term: Transferee (three-way novation) or
+						Transferee 1 (four-way novation).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="remainingParty" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A pointer style reference to a party identifier
+						defined elsewhere in the document. In a three-way novation the party
+						referenced is the Remaining Party in the novation. Remaining Party means a
+						party which consents to a Transferor's transfer by novation and the
+						acceptance thereof by the Transferee of all of the Transferor's rights,
+						liabilities, duties and obligations with respect to such Remaining Party
+						under and with respect of the Novated Amount of a transaction. In a four-way
+						novation the party referenced is Transferor 2 per the ISDA definition and
+						acts in the role of a Transferor. Transferor 2 transfers by novation to
+						Transferee 2 all of its rights, liabilities, duties and obligations with
+						respect to Transferor 1. ISDA 2004 Novation Term: Remaining Party (three-way
+						novation) or Transferor 2 (four-way novation).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="otherRemainingParty" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A pointer style reference to a party identifier
+						defined elsewhere in the document. This element is not applicable in a
+						three-way novation and should be omitted. In a four-way novation the party
+						referenced is Transferee 2. Transferee 2 means a party which accepts by way
+						of novation the rights, liabilities, duties and obligations of Transferor 2.
+						ISDA 2004 Novation Term: Transferee 2 (four-way
+						novation).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="novationDate" type="xsd:date">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the date that one party's legal
+						obligations with regard to a trade are transferred to another party. It
+						corresponds to the Novation Date section of the 2004 ISDA Novation
+						Definitions, section 1.16.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="novationTradeDate" type="xsd:date" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the date the parties agree to assign
+						or novate a Contract. If this element is not specified, the
+						novationContractDate will be deemed to be the novationDate. It corresponds
+						to the Novation Trade Date section of the 2004 ISDA Novation Definitions,
+						section 1.17.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:choice>
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Choice for expressing the novated amount as
+						either a money amount, number of options, or number of units, according the
+						the financial product which is being novated.</xsd:documentation>
+				</xsd:annotation>
+				<xsd:element name="novatedAmount" type="Money">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The amount which represents the portion of
+							the Old Contract being novated.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="novatedNumberOfOptions" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The number of options which represent the
+							portion of the Old Contract being novated.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="novatedNumberOfUnits" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The number of options which represent the
+							portion of the Old Contract being novated.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="fullFirstCalculationPeriod" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This element corresponds to the applicability
+						of the Full First Calculation Period as defined in the 2004 ISDA Novation
+						Definitions, section 1.20.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="firstPeriodStartDate" type="FirstPeriodStartDate" minOccurs="0"
+				maxOccurs="2">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Element that is used to be able to make sense
+						of the “new transaction” without requiring reference back to the “old
+						transaction”. In the case of interest rate products there are potentially 2
+						“first period start dates” to reference – one with respect to each party to
+						the new transaction. For Credit Default Swaps there is just the one with
+						respect to the party that is the fixed rate payer.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="nonReliance" type="Empty" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This element corresponds to the non-Reliance
+						section in the 2004 ISDA Novation Definitions, section 2.1 (c) (i). The
+						element appears in the instance document when non-Reliance is
+						applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="creditDerivativesNotices" type="CreditDerivativesNotices"
+				minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This element should be specified if one or more
+						of either a Credit Event Notice, Notice of Publicly Available Information,
+						Notice of Physical Settlement or Notice of Intended Physical Settlement, as
+						applicable, has been delivered by or to the Transferor or the Remaining
+						Party. The type of notice or notices that have been delivered should be
+						indicated by setting the relevant boolean element value(s) to true. The
+						absence of the element means that no Credit Event Notice, Notice of Publicly
+						Available Information, Notice of Physical Settlement or Notice of Intended
+						Physical Settlement, as applicable, has been delivered by or to the
+						Transferor or the Remaining Party.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="contractualDefinitions" type="ContractualDefinitions" minOccurs="0"
+				maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The definitions (such as those published by
+						ISDA) that will define the terms of the novation
+						transaction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="contractualTermsSupplement" type="ContractualTermsSupplement"
+				minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A contractual supplement (such as those
+						published by ISDA) that will apply to the trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="payment" type="Payment" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>Describes a payment made in settlement of the
+						novation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:group name="AgreementAndEffectiveDates.model">
+		<xsd:annotation>
+			<xsd:documentation>A model group defining agreement and effective
+				dates.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="agreementDate" type="xsd:date">
+				<xsd:annotation>
+					<xsd:documentation>The date on which the change was agreed.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="effectiveDate" type="xsd:date">
+				<xsd:annotation>
+					<xsd:documentation>The date on which the change become
+						effective.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="OnBehalfOf.model">
+		<xsd:sequence>
+			<xsd:element name="onBehalfOf" type="OnBehalfOf">
+				<xsd:annotation>
+					<xsd:documentation>Indicates which party (and accounts) a trade is being
+						processed for.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="TradeAlterationPayment.model">
+		<xsd:annotation>
+			<xsd:documentation>A model group defining a payment structure.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="payment" type="Payment" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>Describes a payment made in settlement of the
+						change.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="Events.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Choice between a trade and a post-trade
+				event.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="trade" type="Trade"/>
+			<xsd:element name="amendment" type="TradeAmendmentContent"/>
+			<xsd:element name="increase" type="TradeNotionalChange"/>
+			<xsd:element name="termination" type="TradeNotionalChange"/>
+			<xsd:element name="novation" type="TradeNovationContent"/>
+			<xsd:element ref="additionalEvent"/>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:element name="additionalEvent" abstract="true"/>
+	<xsd:element name="changeEvent" abstract="true" default="ChangeEvent">
+		<xsd:annotation>
+			<xsd:documentation>Abstract substitutable place holder for specific change
+				details.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="indexChange" type="IndexChange" substitutionGroup="changeEvent">
+		<xsd:annotation>
+			<xsd:documentation>Describes a change due to an index component being
+				adjusted.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+
+	<!-- RFQ -->
+	<xsd:element name="requestQuote" type="RequestQuote"/>
+	<xsd:element name="quotation" type="Quote"/>
+	<xsd:element name="quotationException" type="Exception"/>
+	<!-- Order -->
+	<xsd:element name="placeOrder" type="PlaceOrder"/>
+	<xsd:element name="orderAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="orderException" type="Exception"/>
+	<!-- Execution -->
+	<xsd:element name="executionNotification" type="ExecutionNotification"/>
+	<xsd:element name="executionRetracted" type="ExecutionRetracted"/>
+	<xsd:element name="executionAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="executionException" type="Exception"/>
+	<!-- Execution Advice -->
+	<xsd:element name="executionAdvice" type="ExecutionAdvice"/>
+	<xsd:element name="executionAdviceRetracted" type="ExecutionAdviceRetracted"/>
+	<xsd:element name="executionAdviceAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="executionAdviceException" type="Exception"/>
+	<!-- Trade Change -->
+	<xsd:element name="tradeChangeAdvice" type="TradeChangeAdvice"/>
+	<xsd:element name="tradeChangeAdviceRetracted" type="TradeChangeAdviceRetracted"/>
+	<xsd:element name="tradeChangeAdviceAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="tradeChangeAdviceException" type="Exception"/>
+	<!-- Consent Negotiation -->
+	<xsd:element name="requestConsent" type="RequestConsent"/>
+	<xsd:element name="requestConsentRetracted" type="RequestConsentRetracted"/>
+	<xsd:element name="consentAcnowledgement" type="Acknowledgement"/>
+	<xsd:element name="consentException" type="Exception"/>
+	<xsd:element name="consentGranted" type="ConsentGranted"/>
+	<xsd:element name="consentRefused" type="ConsentRefused"/>
+	<!-- Confirmation -->
+	<xsd:element name="requestConfirmation" type="RequestConfirmation"/>
+	<xsd:element name="confirmationRetracted" type="ConfirmationRetracted"/>
+	<xsd:element name="confirmationAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="confirmationException" type="Exception"/>
+	<xsd:element name="confirmationStatus" type="ConfirmationStatus"/>
+	<xsd:element name="confirmationAgreed" type="ConfirmationAgreed"/>
+	<xsd:element name="confirmationDisputed" type="ConfirmationDisputed"/>
+	<!-- Clearing -->
+	<xsd:element name="requestClearing" type="RequestClearing"/>
+	<xsd:element name="requestClearingRetracted" type="RequestClearingRetracted"/>
+	<xsd:element name="requestClearingAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="requestClearingException" type="Exception"/>
+	<xsd:element name="clearingRefused" type="ClearingRefused"/>
+	<xsd:element name="clearingConfirmed" type="ClearingConfirmed"/>
+	
+	<xsd:element name="messageRejected" type="Exception">
+		<xsd:annotation>
+			<xsd:documentation>The root element used for rejected message
+				exceptions</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+
+
 </xsd:schema>
