@@ -42,7 +42,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
-					<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0"/>
+					<xsd:element name="blockTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0"/>
 					<xsd:element name="allocations" type="Allocations" minOccurs="0"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
@@ -53,7 +53,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
-					<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0"/>
+					<xsd:element name="blockTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0"/>
 					<xsd:element name="allocations" type="Allocations" minOccurs="0"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 					<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded"/>
@@ -573,10 +573,16 @@
 				<xsd:sequence>
 					<xsd:element name="status" type="StatusValue">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Defines the confirmation status of a trade or post-trade event.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Defines the confirmation status of a trade or post-trade event (e.g. Matched, Mismatched, Unmatched, Alleged).</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:choice>
+						<xsd:sequence>
+							<xsd:element name="assertedEvent" type="EventsChoice"/>
+							<xsd:element name="proposedMatch" type="EventProposedMatch" minOccurs="0"></xsd:element>
+						</xsd:sequence>
+						<xsd:element name="allegedEvent" type="EventsChoice"/>
+					</xsd:choice>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -607,6 +613,26 @@
 		<xsd:annotation>
 			<xsd:documentation>Abstract base type for non-negotiated trade change descriptions</xsd:documentation>
 		</xsd:annotation>
+	</xsd:complexType>
+	<xsd:complexType name="EventProposedMatch">
+		<xsd:sequence>
+			<xsd:group ref="Events.model"/>
+			<xsd:element name="matchId" type="MatchId" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A unique identifier assigned by the matching service to each set of matched positions.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="difference" type="Difference" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A type used to record the details of a difference between two sides of a business event.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="EventsChoice">
+		<xsd:sequence>
+			<xsd:group ref="Events.model"/>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="IndexChange">
 		<xsd:annotation>
@@ -649,7 +675,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessage">
 				<xsd:sequence>
-					<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier"/>
+					<xsd:element name="blockTradeIdentifier" type="PartyTradeIdentifier"/>
 					<xsd:element name="allocations" type="Allocations"/>
 					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
@@ -660,7 +686,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="NonCorrectableRequestMessage">
 				<xsd:sequence>
-					<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0"/>
+					<xsd:element name="blockTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0"/>
 					<xsd:element name="allocations" type="Allocations" minOccurs="0"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>

@@ -41,22 +41,6 @@
 			<xsd:element name="allocation" type="Allocation" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="AllocationTradeIdentifier">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">This type is used to identify that a trade id is referring to a bock trade.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="PartyTradeIdentifier">
-				<xsd:sequence>
-					<xsd:element name="blockTradeId" type="PartyTradeIdentifier" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The trade id of the block trade. This is used by each one of the allocated trades to reference the block trade.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="Approval">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A specific approval state in the workflow.</xsd:documentation>
@@ -94,33 +78,12 @@
 					<xsd:documentation xml:lang="en">The identifier for the trade compared against.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="differences" type="TradeDifference" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="differences" type="Difference" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">An optional set of detailed difference records.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="BlockTradeIdentifier">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">This type is used to identify that a trade id is referring to a bock trade.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="PartyTradeIdentifier">
-				<xsd:sequence>
-					<xsd:element name="allocationTradeId" type="PartyTradeIdentifier" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The trade id of the allocated trade. This is used by the block trade to reference the allocated trade.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="blockTradeId" type="PartyTradeIdentifier" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The trade id of the parent trade for N-level allocations. This element is only used to model N-level allocations in which the trade acts as block and allocated trade at the same time.This basically means the ability to allocate a block trade to multiple allocation trades, and then allocate these in turn to other allocation trades (and so on if desired).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="Collateral">
 		<xsd:annotation>
@@ -227,6 +190,63 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="Difference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type used to record the details of a difference between two business objects/</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="differenceType" type="DifferenceTypeEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The type of difference that exists.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="differenceSeverity" type="DifferenceSeverityEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An indication of the severity of the difference.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="element" type="xsd:string">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The name of the element affected.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="basePath" type="xsd:string" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">XPath to the element in the base object.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="baseValue" type="xsd:string" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The value of the element in the base object.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="otherPath" type="xsd:string" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">XPath to the element in the other object.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="otherValue" type="xsd:string" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Value of the element in the other trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="missingElement" type="xsd:string" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Element(s) that are missing in the other trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="extraElement" type="xsd:string" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Element(s) that are extraneous in the other object.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="message" type="xsd:string">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A human readable description of the problem.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="Document" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The abstract base type from which all FpML compliant messages and documents must be derived.</xsd:documentation>
@@ -309,6 +329,16 @@
 					<xsd:element name="linkId" type="LinkId" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A link identifier allowing the trade to be associated with other related trades, e.g. the linkId may contain a tradeId for an associated trade or several related trades may be given the same linkId. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="allocationTradeId" type="PartyTradeIdentifier" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The trade id of the allocated trade. This is used by the block trade to reference the allocated trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="blockTradeId" type="PartyTradeIdentifier" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The trade id of the block trade. This is used by each one of the allocated trades to reference the block trade. This element can also represent the trade id of the parent trade for N-level allocations. In the case, this element is only used to model N-level allocations in which the trade acts as block and allocated trade at the same time. This basically means the ability to allocate a block trade to multiple allocation trades, and then allocate these in turn to other allocation trades (and so on if desired).</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -609,63 +639,6 @@
 			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
-	</xsd:complexType>
-	<xsd:complexType name="TradeDifference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type used to record the details of a difference between two business objects/</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="differenceType" type="DifferenceTypeEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The type of difference that exists.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="differenceSeverity" type="DifferenceSeverityEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">An indication of the severity of the difference.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="element" type="xsd:string">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The name of the element affected.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="basePath" type="xsd:string" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">XPath to the element in the base object.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="baseValue" type="xsd:string" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The value of the element in the base object.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="otherPath" type="xsd:string" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">XPath to the element in the other object.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="otherValue" type="xsd:string" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Value of the element in the other trade.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="missingElement" type="xsd:string" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Element(s) that are missing in the other trade.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="extraElement" type="xsd:string" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Element(s) that are extraneous in the other object.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="message" type="xsd:string">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A human readable description of the problem.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="TradeHeader">
 		<xsd:annotation>
