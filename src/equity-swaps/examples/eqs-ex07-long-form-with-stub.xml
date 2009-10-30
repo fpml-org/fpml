@@ -3,14 +3,25 @@
   == Financial Products Markup Language is subject to the FpML public license.
   == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
+<!--5.0:Message type is a Root of the message-->
+<!--5.0 Messaging: changed <tradeConfirmed > -><confirmationAgreed>-->
 <FpML xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-4" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-4 ../fpml-main-4-4.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd" xsi:type="TradeConfirmed">
 	<header>
-		<conversationId conversationIdScheme="http://www.example.com/conversationId">CS/2006/07/02/32-09</conversationId>
-		<messageId messageIdScheme="http://www.example.com/messageId">MS/2006/04/07/15-99</messageId>
+		<!--FpML 5.0: Removed "conversationId", replaced by "conversationId"-->
+		<!--conversationId conversationIdScheme="http://www.example.com/conversationId">CS/2006/07/02/32-09</conversationId-->
+		<messageId messageIdScheme="http://www.example.com/messageId">MS/2006/07/07/15-99</messageId>
+		<!--inReplyTo changed from being optional to required-->
+		<inReplyTo messageIdScheme="http://www.example.com/messageId">MS/2006/07/03/15-91</inReplyTo>
 		<sentBy>PARTYABICXXX</sentBy>
 		<sendTo>PARTYBBICXXX</sendTo>
 		<creationTimestamp>2006-07-02T16:38:00+05:00</creationTimestamp>
 	</header>
+	<!--5.0 Messaging: added
+		<correlationId>
+		<sequenceNumber>
+	-->
+	<correlationId correlationScheme="http://www.example.com/correlationId">CS/2006/07/02/32-09</correlationId>
+	<sequenceNumber>6</sequenceNumber>
 	<trade>
 		<tradeHeader>
 			<partyTradeIdentifier>
@@ -26,6 +37,7 @@
 		<returnSwap>
 			<productType>CompositeBasketSwap</productType>
 			<returnLeg>
+				<!---IY - new element <legIdentifier> is added-->
 				<legIdentifier>
 					<legId legIdScheme="http://www.partyA.com/leg-id">12345</legId>
 				</legIdentifier>
@@ -51,6 +63,7 @@
 						</dateAdjustments>
 					</adjustableDate>
 				</terminationDate>
+				<!--I.Y. - Notional moved here from after the calculationPeriodDates-->
 				<notionalAmount id="EquityNotionalAmount">
 					<currency>EUR</currency>
 					<amount>10500000.00</amount>
@@ -133,9 +146,11 @@
 						</basketConstituent>
 					</basket>
 				</underlyer>
+				<!--FpML 5.0: moved here. Replaces "cashSettlement=true" which was after "rateOfReturn" )-->
 				<settlement>
 					<type>Cash</type>
 				</settlement>
+				<!--FpML 5.0: fxFeature moved here. -->
 				<fxFeature>
 					<referenceCurrency id="ReferenceCurrency">EUR</referenceCurrency>
 					<composite>
@@ -157,15 +172,17 @@
 								</relativeDateSequence>
 							</valuationDate>
 							<valuationTimeType>Close</valuationTimeType>
+							<!--FpML 5.0: Removed one ("hourMinuteTime") level. Changed elemnt type from "xsd time" to to "xsd datetime "  and forces to include not just time but also a date  (e.g.<valuationTime>2000-10-26T17:32:00</valuationTime>), along side with required element "valuationDate". "valuationTime" needs to be reviewed. -->
 							<!-- <valuationTime>
-                <hourMinuteTime>17:32:00</hourMinuteTime>
-                <businessCenter>EUTA</businessCenter>
-              </valuationTime>-->
+               						 <hourMinuteTime>17:32:00</hourMinuteTime>
+                						<businessCenter>EUTA</businessCenter>
+              							</valuationTime>-->
 						</valuation>
 					</initialPrice>
 					<notionalReset>true</notionalReset>
 					<valuationPriceInterim>
 						<determinationMethod>ValuationTime</determinationMethod>
+						<!--IY - Renamed from "valuationRules" to "valuation"-->
 						<valuation>
 							<valuationDates id="InterimValuationDates">
 								<adjustableDates>
@@ -203,6 +220,7 @@
 					</valuationPriceInterim>
 					<valuationPriceFinal>
 						<determinationMethod>HedgeUnwind</determinationMethod>
+						<!--IY - Renamed from "valuationRules" to "valuation"-->
 						<valuation>
 							<valuationDate id="FinalValuationDate">
 								<adjustableDate>
@@ -239,10 +257,13 @@
 							</relativeDate>
 						</paymentDateFinal>
 					</paymentDates>
+					<!--fxFeature was moved from here to before rateOfReturn. -->
 				</rateOfReturn>
+				<!--I.Y. - "notional" was moved to after terminationDate-->
 				<amount>
 					<currencyReference href="ReferenceCurrency"/>
 					<referenceAmount>ISDA Standard</referenceAmount>
+					<!--IY - settlement type moved from here. before "rateOfReturn" )-->
 				</amount>
 				<return>
 					<returnType>Total</returnType>
@@ -250,12 +271,14 @@
 				<notionalAdjustments>Execution</notionalAdjustments>
 			</returnLeg>
 			<interestLeg>
+				<!---IY - new element <legIdentifier> is added-->
 				<legIdentifier>
 					<legId legIdScheme="http://www.partyA.com/leg-id">56789</legId>
 				</legIdentifier>
 				<payerPartyReference href="party2"/>
 				<receiverPartyReference href="party1"/>
 				<relativeNotionalAmount href="EquityNotionalAmount"/>
+				<!--IY - renamed "interestLegCalculationPeriodDates" to "calculationPeriodDates" -->
 				<calculationPeriodDates id="InterestLegPeriodDates">
 					<effectiveDate>
 						<relativeDate>
@@ -275,10 +298,12 @@
 							<dateRelativeTo href="FinalEquityPaymentDate"/>
 						</relativeDate>
 					</terminationDate>
+					<!--IY - renamed "interestLegResetDates" to "resetDates" -->
 					<resetDates>
 						<calculationPeriodDatesReference href="InterestLegPeriodDates"/>
 						<resetRelativeTo>CalculationPeriodStartDate</resetRelativeTo>
 					</resetDates>
+					<!--IY - renamed "interestLegPaymentDates" to "paymentDates" -->
 					<paymentDates>
 						<relativeDates>
 							<periodMultiplier>0</periodMultiplier>
@@ -289,7 +314,9 @@
 						</relativeDates>
 					</paymentDates>
 				</calculationPeriodDates>
+				<!--IY - "notional" relativeNotionalAmount was moved  before the calculationPeriodDates-->
 				<interestAmount>
+					<!--IY - renamed "paymentCurrency" to "currencyReference". Note: to refernce the currancy, use "currencyReference" instead of just "currency"-->
 					<currencyReference href="ReferenceCurrency"/>
 					<referenceAmount>Standard ISDA</referenceAmount>
 				</interestAmount>

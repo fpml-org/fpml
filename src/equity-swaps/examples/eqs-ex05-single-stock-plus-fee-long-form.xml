@@ -5,33 +5,43 @@
 -->
 <FpML xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-4" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-4 ../fpml-main-4-4.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd" xsi:type="RequestTradeConfirmation">
 	<header>
-		<conversationId conversationIdScheme="http://www.example.com/conversationId">CS/2006/07/02/32-09</conversationId>
+		<!--FpML 5.0: Removed "conversationId", replaced by "conversationId"-->
+		<!--conversationId conversationIdScheme="http://www.example.com/conversationId">CS/2006/07/02/32-09</conversationId-->
 		<messageId messageIdScheme="http://www.example.com/messageId">MS/2006/04/07/15-99</messageId>
 		<sentBy>PARTYABICXXX</sentBy>
 		<sendTo>PARTYBBICXXX</sendTo>
 		<creationTimestamp>2006-07-02T16:38:00Z</creationTimestamp>
 	</header>
+	<!--5.0 Messaging: added
+		<isCorrection>
+		<correlationId>
+		<sequenceNumber>
+	-->
+	<isCorrection>false</isCorrection>
+	<correlationId correlationScheme="http://www.example.com/correlationId">CS/2006/07/02/32-09</correlationId>
+	<sequenceNumber>1</sequenceNumber>
 	<trade>
 		<!--This is a single stock swap, that illustrates the case of an upfront fee as well a brokerage fee to be paid to a third party The initial price is not known on trade affirmation.-->
 		<tradeHeader>
 			<partyTradeIdentifier>
-				<partyReference href="party1" />
+				<partyReference href="party1"/>
 				<tradeId tradeIdScheme="http://www.partyA.com/eqs-trade-id">1934</tradeId>
 			</partyTradeIdentifier>
 			<partyTradeIdentifier>
-				<partyReference href="party2" />
+				<partyReference href="party2"/>
 				<tradeId tradeIdScheme="http://www.partyB.com/eqs-trade-id">5978</tradeId>
 			</partyTradeIdentifier>
 			<tradeDate id="TradeDate">2002-09-10Z</tradeDate>
 		</tradeHeader>
 		<returnSwap>
 			<productType>SingleStockSwap</productType>
+			<!---FpML5.0: - new element <legIdentifier> is added-->
 			<returnLeg>
 				<legIdentifier>
 					<legId legIdScheme="http://www.partyA.com/leg-id">12345</legId>
 				</legIdentifier>
-				<payerPartyReference href="party1" />
-				<receiverPartyReference href="party2" />
+				<payerPartyReference href="party1"/>
+				<receiverPartyReference href="party2"/>
 				<effectiveDate id="EffectiveDate">
 					<adjustableDate>
 						<unadjustedDate>2002-09-12Z</unadjustedDate>
@@ -45,9 +55,10 @@
 						<periodMultiplier>0</periodMultiplier>
 						<period>D</period>
 						<businessDayConvention>NotApplicable</businessDayConvention>
-						<dateRelativeTo href="FinalEquityPaymentDate" />
+						<dateRelativeTo href="FinalEquityPaymentDate"/>
 					</relativeDate>
 				</terminationDate>
+				<!--I.Y. - Notional determinationMethod moved here from after the rcalculationPeriodDates-->
 				<determinationMethod determinationMethodScheme="http://www.abc.com/determination-method" id="EquityNotionalAmount">Number of Shares * Initial Price</determinationMethod>
 				<underlyer>
 					<singleUnderlyer>
@@ -78,10 +89,11 @@
 							<commissionAmount>30</commissionAmount>
 						</commission>
 						<determinationMethod determinationMethodScheme="http://www.abc.com/determination-method">Average price per share obtained by Party B on Trade Date by selling 18,388,000 shares in the market, net of commissions</determinationMethod>
+						<!--FpML5.0: - Renamed from "valuationRules" to "valuation"-->			
 						<valuation>
 							<valuationDate id="InitialValuationDate">
 								<relativeDateSequence>
-									<dateRelativeTo href="TradeDate" />
+									<dateRelativeTo href="TradeDate"/>
 									<dateOffset>
 										<periodMultiplier>0</periodMultiplier>
 										<period>D</period>
@@ -89,6 +101,7 @@
 									</dateOffset>
 								</relativeDateSequence>
 							</valuationDate>
+							<!--5.0 - Added new element (as the field became field) valuationTimeType-->
 							<valuationTimeType>Close</valuationTimeType>
 						</valuation>
 					</initialPrice>
@@ -99,16 +112,18 @@
 							<commissionAmount>30</commissionAmount>
 						</commission>
 						<determinationMethod determinationMethodScheme="http://www.abc.com/determination-method">At the discretion of Party A, either (i) the amount received by Party A in selling 10,000,000 shares in the market (net of taxes and commissions), or (ii) the amount paid by Party B in buying 10,000,000 shares in the market (net of taxes and commissions)</determinationMethod>
-						<valuation>
+							<!--FpML5.0: - Renamed from "valuationRules" to "valuation"-->						
+							<valuation>
 							<valuationDate id="FinalValuationDate">
 								<adjustableDate>
 									<unadjustedDate>2004-03-12Z</unadjustedDate>
 									<dateAdjustments>
 										<businessDayConvention>FOLLOWING</businessDayConvention>
-										<businessCentersReference href="PrimaryBusinessCenter" />
+										<businessCentersReference href="PrimaryBusinessCenter"/>
 									</dateAdjustments>
 								</adjustableDate>
 							</valuationDate>
+							<!--5.0 - Added new (made required field)  valuationTimeType-->
 							<valuationTimeType>Close</valuationTimeType>
 						</valuation>
 					</valuationPriceFinal>
@@ -123,14 +138,17 @@
 									<businessCenter>USNY</businessCenter>
 									<businessCenter>TWTA</businessCenter>
 								</businessCenters>
-								<dateRelativeTo href="FinalValuationDate" />
+								<dateRelativeTo href="FinalValuationDate"/>
 							</relativeDate>
 						</paymentDateFinal>
 					</paymentDates>
 				</rateOfReturn>
+				<!--FpML 5.0: - "notional" determination method was moved to after terminationDate-->
 				<amount>
-					<currencyReference href="ReferenceCurrency" />
+					<!--FpML 5.0: - "renamed to "currencyReference"-->
+					<currencyReference href="ReferenceCurrency"/>
 					<referenceAmount>ISDA Standard</referenceAmount>
+					<!--FpML5.0: - settlement type moved from here. before "rateOfReturn" )-->
 				</amount>
 				<return>
 					<returnType>Total</returnType>
@@ -140,28 +158,31 @@
 						<dividendPaymentDate>
 							<dividendDateReference>ExDate</dividendDateReference>
 						</dividendPaymentDate>
-						<dividendPeriodEffectiveDate href="TradeDate" />
-						<dividendPeriodEndDate href="FinalValuationDate" />
+						<dividendPeriodEffectiveDate href="TradeDate"/>
+						<dividendPeriodEndDate href="FinalValuationDate"/>
 						<excessDividendAmount>PaidAmount</excessDividendAmount>
-						<currencyReference href="ReferenceCurrency" />
+						<!--Renamed "paymentCurrency" to "currencyReference"-->
+						<currencyReference href="ReferenceCurrency"/>
 					</dividendConditions>
 				</return>
 				<notionalAdjustments>Standard</notionalAdjustments>
 			</returnLeg>
 			<interestLeg>
+				<!---FpML5.0: - new element <legIdentifier> is added-->
 				<legIdentifier>
 					<legId legIdScheme="http://www.partyA.com/leg-id">12345</legId>
 				</legIdentifier>
-				<payerPartyReference href="party2" />
-				<receiverPartyReference href="party1" />
+				<payerPartyReference href="party2"/>
+				<receiverPartyReference href="party1"/>
 				<relativeDeterminationMethod href="EquityNotionalAmount"/>
+				<!--FpML5.0: - renamed "interestLegCalculationPeriodDates" to "calculationPeriodDates" -->
 				<calculationPeriodDates id="InterestLegPeriodDates">
 					<effectiveDate>
 						<relativeDate>
 							<periodMultiplier>0</periodMultiplier>
 							<period>D</period>
 							<businessDayConvention>NotApplicable</businessDayConvention>
-							<dateRelativeTo href="EffectiveDate" />
+							<dateRelativeTo href="EffectiveDate"/>
 						</relativeDate>
 					</effectiveDate>
 					<terminationDate>
@@ -169,26 +190,28 @@
 							<periodMultiplier>0</periodMultiplier>
 							<period>D</period>
 							<businessDayConvention>NotApplicable</businessDayConvention>
-							<dateRelativeTo href="FinalEquityPaymentDate" />
+							<dateRelativeTo href="FinalEquityPaymentDate"/>
 						</relativeDate>
 					</terminationDate>
+					<!--FpML5.0: - renamed "interestLegResetDates" to "resetDates" -->
 					<resetDates>
-						<calculationPeriodDatesReference href="InterestLegPeriodDates" />
+						<calculationPeriodDatesReference href="InterestLegPeriodDates"/>
 						<resetRelativeTo>CalculationPeriodStartDate</resetRelativeTo>
 					</resetDates>
+					<!--FpML5.0: - renamed "interestLegPaymentDates" to "paymentDates" -->
 					<paymentDates>
 						<relativeDates>
 							<periodMultiplier>2</periodMultiplier>
 							<period>D</period>
 							<dayType>CurrencyBusiness</dayType>
 							<businessDayConvention>FOLLOWING</businessDayConvention>
-							<businessCentersReference href="PrimaryBusinessCenter" />
-							<dateRelativeTo href="FinalValuationDate" />
+							<businessCentersReference href="PrimaryBusinessCenter"/>
+							<dateRelativeTo href="FinalValuationDate"/>
 						</relativeDates>
 					</paymentDates>
 				</calculationPeriodDates>
 				<interestAmount>
-					<currencyReference href="ReferenceCurrency" />
+					<currencyReference href="ReferenceCurrency"/>
 					<referenceAmount>Standard ISDA</referenceAmount>
 				</interestAmount>
 				<interestCalculation>
@@ -203,16 +226,18 @@
 				</interestCalculation>
 			</interestLeg>
 			<additionalPayment>
-				<payerPartyReference href="party1" />
-				<receiverPartyReference href="party2" />
+				<payerPartyReference href="party1"/>
+				<receiverPartyReference href="party2"/>
+				<!--FpML 5.0: additional payment date was moved before the "formula". Renamed from "additionalPaymentDate" to "paymentDate"-->
 				<paymentDate>
 					<relativeDate>
 						<periodMultiplier>0</periodMultiplier>
 						<period>D</period>
 						<businessDayConvention>NotApplicable</businessDayConvention>
-						<dateRelativeTo href="EffectiveDate" />
+						<dateRelativeTo href="EffectiveDate"/>
 					</relativeDate>
 				</paymentDate>
+				<!--FpML 5.0: Removed one ("additionalPaymentAmount") level -->
 				<formula>
 					<formulaDescription>18388000 * Reference Price * [6.5% (the upfront Fee) + 0.63% (taxes)]</formulaDescription>
 					<math>
@@ -232,12 +257,12 @@
 						<componentDescription>Volume-weighted average price per share of underlying security on Trade Date</componentDescription>
 					</formulaComponent>
 				</formula>
-				<!--  <paymentType>Upfront fee</paymentType>-->
+				<!-- FpML 5.0:  Removed element <paymentType>Upfront fee</paymentType>-->
 			</additionalPayment>
 			<earlyTermination>
-				<partyReference href="party2" />
+				<partyReference href="party2"/>
 				<startingDate>
-					<dateRelativeTo href="TradeDate" />
+					<dateRelativeTo href="TradeDate"/>
 				</startingDate>
 			</earlyTermination>
 			<!-- AP 2004.05.06 -->
@@ -262,7 +287,7 @@
 					<lossOfStockBorrow>true</lossOfStockBorrow>
 					<increasedCostOfStockBorrow>false</increasedCostOfStockBorrow>
 					<increasedCostOfHedging>false</increasedCostOfHedging>
-					<determiningPartyReference href="party1" />
+					<determiningPartyReference href="party1"/>
 				</additionalDisruptionEvents>
 				<representations>
 					<nonReliance>true</nonReliance>
@@ -273,8 +298,8 @@
 			</extraordinaryEvents>
 		</returnSwap>
 		<otherPartyPayment>
-			<payerPartyReference href="party1" />
-			<receiverPartyReference href="party3" />
+			<payerPartyReference href="party1"/>
+			<receiverPartyReference href="party3"/>
 			<paymentAmount>
 				<currency>USD</currency>
 				<amount>1000</amount>
@@ -288,7 +313,7 @@
 			<paymentType>BrokerageFee</paymentType>
 		</otherPartyPayment>
 		<calculationAgent>
-			<calculationAgentPartyReference href="party1" />
+			<calculationAgentPartyReference href="party1"/>
 		</calculationAgent>
 		<documentation>
 			<masterAgreement>
