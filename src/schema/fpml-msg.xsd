@@ -42,7 +42,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
-					<xsd:element name="blockTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0"/>
+					<xsd:element name="blockTradeIdentifier" type="TradeIdentifier" minOccurs="0"/>
 					<xsd:element name="allocations" type="Allocations" minOccurs="0"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
@@ -53,7 +53,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
-					<xsd:element name="blockTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0"/>
+					<xsd:element name="blockTradeIdentifier" type="TradeIdentifier" minOccurs="0"/>
 					<xsd:element name="allocations" type="Allocations" minOccurs="0"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 					<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded"/>
@@ -61,16 +61,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<!--<xsd:complexType name="ConversationId">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The unique identifier (name) for the conversation (session), this message is within. A conversation identifier is usually assigned by the initiator of a conversation. Conversations may only be initiated and terminated. Joining conversations has the effect of initiating new conversations. Conversations cannot be split; this instead has the effect of parallel activities on the same conversation or the initiation of a new conversation. Each message belongs to only one conversation. Conversation scopes are defined in the business process definition.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="conversationIdScheme" type="xsd:anyURI" use="required"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>-->
 	<xsd:complexType name="CorrectableRequestMessage">
 		<xsd:annotation>
 			<xsd:documentation>A type defining the content model for a request message that can be subsequently corrected or retracted.</xsd:documentation>
@@ -438,6 +428,16 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="RequestQuoteRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="Quote">
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
@@ -579,7 +579,7 @@
 					<xsd:choice>
 						<xsd:sequence>
 							<xsd:element name="assertedEvent" type="EventsChoice"/>
-							<xsd:element name="proposedMatch" type="EventProposedMatch" minOccurs="0"></xsd:element>
+							<xsd:element name="proposedMatch" type="EventProposedMatch" minOccurs="0" maxOccurs="unbounded"/>
 						</xsd:sequence>
 						<xsd:element name="allegedEvent" type="EventsChoice"/>
 					</xsd:choice>
@@ -625,6 +625,11 @@
 			<xsd:element name="difference" type="Difference" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A type used to record the details of a difference between two sides of a business event.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="matchScore" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Numeric score to represent the quality of the match.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -675,7 +680,12 @@
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessage">
 				<xsd:sequence>
-					<xsd:element name="blockTradeIdentifier" type="PartyTradeIdentifier"/>
+					<xsd:element name="relatedParty" type="RelatedParty" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identifies a related party performing a role within the transaction.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="blockTradeIdentifier" type="TradeIdentifier"/>
 					<xsd:element name="allocations" type="Allocations"/>
 					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
@@ -686,7 +696,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="NonCorrectableRequestMessage">
 				<xsd:sequence>
-					<xsd:element name="blockTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0"/>
+					<xsd:element name="blockTradeIdentifier" type="TradeIdentifier" minOccurs="0"/>
 					<xsd:element name="allocations" type="Allocations" minOccurs="0"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
@@ -1132,8 +1142,8 @@
 
 	<!-- RFQ -->
 	<xsd:element name="requestQuote" type="RequestQuote"/>
-	<!--	<xsd:element name="requestQuoteRetracted" type="RequestQuoteRetracted"/>
-	<xsd:element name="quoteAcknoledgement" type="Acknowledgement"/>-->
+	<xsd:element name="requestQuoteRetracted" type="RequestQuoteRetracted"/>
+	<xsd:element name="quoteAcknoledgement" type="Acknowledgement"/>
 	<xsd:element name="quoteException" type="Exception"/>
 	<xsd:element name="quote" type="Quote"/>
 	<!-- Order -->
