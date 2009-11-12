@@ -8,112 +8,160 @@
 			<bullet>Where possible, share definitions across products and asset classes.</bullet>
 			<bullet>Minimize evolution in instance documents from version to version.</bullet>
 		</bullets>
-		<paragraph>Although these basic principles have consistently been observed, over the life of the specification there has been some evolution in the details, and as a result there have been some changes in the appearance of FpML. A number of these changes have been introduced to take advantage of the power created by XML schema. The original version of the FpML Architecture is located at <link url="http://www.fpml.org/spec/2001/rec-fpml-arch-1-0-2001-03-16/" external="true">FpML Architecture 1.0</link>. The latest version of the FpML architecture principles is described in detail in the <link url="http://www.fpml.org/spec/fpml-arch-3-0-wd-2/" external="true"> FpML Architecture 3.0</link>. That document discusses how to create and extend FpML definitions.</paragraph>
+		<paragraph>Although these basic principles have consistently been observed, over the life of the specification there has been some evolution in the details, and as a result there have been some changes in the appearance of FpML. A number of these changes have been introduced to take advantage of the power created by XML schema. The original version of the FpML Architecture is located at <link url="http://www.fpml.org/spec/2001/rec-fpml-1-0-2001-05-14/">FpML Architecture 1.0</link>. The latest version of the FpML architecture principles is described in detail in the <link url="http://www.fpml.org/spec/2006/wd-fpml-arch-2-1-2006-09-12/"> FpML Architecture 2.1</link>. That document discusses how to create and extend FpML definitions.</paragraph>
 		<paragraph>The remainder of this section is intended to describe how the architecture principles were applied in developing FpML, and how to use the resulting spec. Please see the end of this section for a fuller explanation of the motivation for the FpML design approach.</paragraph>
+	</section>
+	<section name="Overview of FpML views ">
+		<paragraph>With FpML 5.0, FpML has been divided into several very closely related schemas to better support different types of business processes.  Each of these schemas, called a "view", has a distinct namespace and element and type definitions.  However, each view is built from the same source schema, and so shares a number of features, such as element names.</paragraph>
+		<paragraph>The following features are the SAME across all views:</paragraph>
+		<bullets>
+			<bullet>Element names</bullet>
+			<bullet>Type names</bullet>
+			<bullet>Product names</bullet>
+			<bullet>Available product features, and the representation of those features</bullet>
+			<bullet>The FpML version</bullet>
+		</bullets>
+		<paragraph>The following features are DIFFERENT in different views:</paragraph>
+		<bullets>
+			<bullet>The intended usage of the standard, i.e. the types of business processes that it will be used for</bullet>
+			<bullet>The list of available business processes and messages</bullet>
+			<bullet>The "cardinality" of elements within a product or message (i.e. whether they are mandatory or optional)</bullet>
+			<bullet>The exact list of supported products (may differ from view to view)</bullet>
+			<bullet>The namespace</bullet>
+			<bullet>The list of non-product features that are supported</bullet>
+		</bullets>
+		<paragraph>In FpML 5.0, the list of supported views includes:</paragraph>
+		<bullets>
+			<bullet><b>Pre-trade</b>:  This view is intended to be used for structuring products, advertising trading opportunities, negotiating terms of trades, and executing trades. This view has a very loose product representation, which allows anywhere from a very limited product description to a very detailed one.</bullet>
+			<bullet><b>Reporting</b>:  This view is intended to be used for reporting trading and business activities and positions (including as part of STP flows), as well as processes such as reconciliation. This view has a moderately loose product representation; it requires key economic information such as the notional, key dates, and parties, but leaves other information optional.</bullet>
+			<bullet><b>Confirmation</b>:  This view is intended to be used for confirming the precise details of contracts and post-trade business events. This view is intended to have similar charactistics to the FpML versions 1-4 product representation, i.e. a very detailed product representation capturing the details needed for a transaction confirmation.</bullet>
+		</bullets>
+		<paragraph>The <b>rationale</b> for the concept of "views" is to provide a consistent representation of key information across many types of business process, while allowing the set of mandatory and optional data to vary between processes.  For example, when requesting a quote for an interest rate swap, a requestor will not know the fixed rate, and may not know or wish to provide information such as:  the specific legal entity that will be trading, the specific notional that will be traded, the business day adjustments that will be used, etc.  However, all of these pieces of information are crucial for confirming that swap once it is traded.  So for confirmation view we want these pieces of information to be mandatory, while they are optional for pre-trade view.</paragraph>
+		<paragraph>A present, the concept of views is implemented as follows:</paragraph>
+		<bullets>
+			<bullet>A single "master" schema is maintained for all views</bullet>
+			<bullet>This master schema includes a number of annotations using a simple syntax for overriding specific items (typically cardinalities) for a specific view.</bullet>
+			<bullet>The published schema for each view is generated using an XSLT processing script from the master schema.</bullet>
+			<bullet>ISDA publishes a separate schema and set of examples for each view.</bullet>
+		</bullets>
+		<paragraph>The following example FpML shows the difference between product representation between the different views.</paragraph>
+		<paragraph>In the pre-trade view, a firm requesting a price on an interest rate swap may provide only a single stream, the floating stream, and may not specify the parties, the exact dates (only the term), the notional etc.  Thus, the FpML for a swap price request for a 5-year USD-LIBOR-3M swap may look something as follows:</paragraph>
+					<programlisting><![CDATA[
+<swap>
+	<swapStream>
+		<calculationPeriodDates>
+			<relativeTerminationDate>
+				<periodMultiplier>5</periodMultiplier>
+				<period>Y</period>
+			</relativeTerminationDate>
+		</calculationPeriodDates>
+		<calculationPeriodAmount>
+			<calculation>
+				<notionalSchedule>
+					<notionalStepSchedule>
+						<currency>USD</currency>
+					</notionalStepSchedule>
+				</notionalSchedule>
+				<floatingRateCalculation>
+					<floatingRateIndex>USD-LIBOR-BBA</floatingRateIndex>
+					<indexTenor>
+						<periodMultiplier>3</periodMultiplier>
+						<period>M</period>
+					</indexTenor>
+				</floatingRateCalculation>
+			</calculation>
+		</calculationPeriodAmount>
+	</swapStream>
+</swap>
+                                        ]]></programlisting>
+
+	<paragraph>In the reporting view, a firm reporting on a swap would include, in addition to the above, the following elements:</paragraph>
+		<bullets>
+			<bullet>Streams for both the fixed and floating sides.</bullet>
+			<bullet>The absolute effective and termination dates.</bullet>
+			<bullet>The payer and receiver party references for both sides.</bullet>
+			<bullet>Calculation frequencies for both sides.</bullet>
+			<bullet>The notional that was traded.</bullet>
+			<bullet>The day count fraction on each stream.</bullet>
+		</bullets>
+	<paragraph>In confirmation view, a firm confirming a swap would include, in addition to the above, the following elements:</paragraph>
+		<bullets>
+			<bullet>Date adjustments.</bullet>
+			<bullet>Payment date definitions.</bullet>
+			<bullet>Reset date definitions on the floating side.</bullet>
+		</bullets>
 	</section>
 	<section name="Overview of the organization of the schema ">
 		<paragraph>FpML is divided into several schema files, which organize the definitions into smaller and more maintainable building blocks. These building blocks include:</paragraph>
 		<bullets>
-			<bullet>Core Definitions:
-				<bullets>			
-					<bullet><b>fpml-main-&fpml.version.file.number;.xsd</b> - Root definitions.</bullet>
-					<bullet><b>fpml-doc-&fpml.version.file.number;.xsd</b> - Trade and contract definitions and definitions relating to validation.</bullet>
-					<bullet><b>fpml-shared-&fpml.version.file.number;.xsd</b> - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.</bullet>
-					<bullet><b>fpml-enum-&fpml.version.file.number;.xsd</b> - Shared enumeration definitions. These definitions list the values that enumerated types may take.</bullet>
-					<bullet><b>fpml-asset-&fpml.version.file.number;.xsd</b> - Underlyer definitions plus some types used by them (e.g. ones relating to commissions or dividend payouts).</bullet>
-				</bullets>
-			</bullet>
-			<bullet>Products:
-				<bullets>
-					<bullet>IRD
-						<bullets>
-							<bullet><b>fpml-ird-&fpml.version.file.number;.xsd</b> - Interest rate derivative product definitions.</bullet>	
-						</bullets>
-					</bullet>
-				</bullets>
-				<bullets>
-					<bullet>FX
-						<bullets>
-							<bullet><b>fpml-fx-&fpml.version.file.number;.xsd</b> - Foreign exchange product definitions.</bullet>
-						</bullets>
-					</bullet>
-				</bullets>
-				<bullets>
-					<bullet>CD
-						<bullets>
-							<bullet><b>fpml-cd-&fpml.version.file.number;.xsd</b> - Credit derivative product definitions.</bullet>	
-						</bullets>
-					</bullet>
-				</bullets>
-				<bullets>
-					<bullet>EQD
-						<bullets>
-							<bullet><b>fpml-correlation-swap-&fpml.version.file.number;.xsd</b> - Correlation Swap and Correlation Swap Option Product Definitions.</bullet>
-							<bullet><b>fpml-dividend-swap-&fpml.version.file.number;.xsd</b> - Dividend Swap and Dividend Swap Option Product Definitions.</bullet>
-							<bullet><b>fpml-eqd-&fpml.version.file.number;.xsd</b> - Equity Option and Equity Forward Product Definitions.</bullet>
-							<bullet><b>fpml-eq-shared-&fpml.version.file.number;.xsd</b> - Definitions shared by types with Equity Underlyers.</bullet>
-							<bullet><b>fpml-return-swaps-&fpml.version.file.number;.xsd</b> - Return Swaps Product Definitions.</bullet>
-							<bullet><b>fpml-variance-swaps-&fpml.version.file.number;.xsd</b> - Variance Swap and Variance Swap Option Product Definitions.</bullet>
-						</bullets>
-					</bullet>
-				</bullets>
-				<bullets>
-					<bullet>Bond Options
-						<bullets>
-							<bullet><b>fpml-bond-option-&fpml.version.file.number;.xsd</b> - Bond and Convertible Bond Options Product Definitions.</bullet>
-						</bullets>
-					</bullet>
-				</bullets>
-				<bullets>
-					<bullet>Option shared
-						<bullets>
-							<bullet><b>fpml-option-shared-&fpml.version.file.number;.xsd</b> - Shared option definitions used for defining the common features of options.</bullet>
-						</bullets>
-					</bullet>
-				</bullets>
-				<bullets>
-					<bullet>Loan
-						<bullets>
-							<bullet><b>fpml-loan-&fpml.version.file.number;.xsd</b> - Loan product definitions and notices.</bullet>
-						</bullets>
-					</bullet>
-				</bullets>
-				<bullets>
-					<bullet>Commodity
-						<bullets>
-							<bullet><b>fpml-com-&fpml.version.file.number;.xsd</b> - Commodity Derivative Poduct Definitions.</bullet>
-						</bullets>
-					</bullet>
-				</bullets>
-				<!--<bullet><b>fpml-repo-&fpml.version.file.number;.xsd</b> - Repo Poduct Definitions.</bullet>-->
-			</bullet>
-			<bullet>Pricing and Risking:
-				<bullets>
-					<!--<bullet><b>fpml-valuation-base-&fpml.version.file.number;.xsd</b> – Definitions used throughout the pricing and risk schema, such as quotations characteristics, measure types, etc.</bullet>-->
-					<bullet><b>fpml-valuation-&fpml.version.file.number;.xsd</b> – Valuation result sets and related definitions.</bullet>
-					<bullet><b>fpml-reporting-&fpml.version.file.number;.xsd</b> – Messages used for requesting and providing valuation reporting results.</bullet>
-					<bullet><b>fpml-mktenv-&fpml.version.file.number;.xsd</b> – Definitions of market environment data structures such as yield curves, volatility matrices, and the like. </bullet>
-					<bullet><b>fpml-riskdef-&fpml.version.file.number;.xsd</b> – Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.</bullet>
-				</bullets>
-			</bullet>
-			<bullet>Messaging Framework:
-				<bullets>
-					<bullet><b>fpml-msg-&fpml.version.file.number;.xsd</b> - Definitions related to messaging and workflow. </bullet>
-					<bullet><b>fpml-allocation-&fpml.version.file.number;.xsd</b> - Allocation Components</bullet>
-					<bullet><b>fpml-confirmation-&fpml.version.file.number;.xsd</b> - Confirmation components</bullet>
-					<bullet><b>fpml-contract-notification-&fpml.version.file.number;.xsd</b> - Contract notification components</bullet>
-					<bullet><b>fpml-credit-event-notification-&fpml.version.file.number;.xsd</b> - Credit event notification components</bullet>
-					<bullet><b>fpml-matching-status-&fpml.version.file.number;.xsd</b> - Matching Status Components</bullet>
-					<bullet><b>fpml-pretrade-&fpml.version.file.number;.xsd</b> - Pre-trade messaging components</bullet>
-					<bullet><b>fpml-tradeexec-&fpml.version.file.number;.xsd</b> - Trade execution messaging components</bullet>
-					<bullet><b>fpml-trade-notification-&fpml.version.file.number;.xsd</b> - Trade notification Components</bullet>
-					<bullet><b>fpml-posttrade-confirmation-&fpml.version.file.number;.xsd</b> - Post-trade confirmation messaging components</bullet>
-					<bullet><b>fpml-posttrade-execution-&fpml.version.file.number;.xsd</b> - Post-trade execution messaging components</bullet>
-					<bullet><b>fpml-posttrade-negotiation-&fpml.version.file.number;.xsd</b> - Post-trade negotiation messaging components</bullet>
-					<bullet><b>fpml-posttrade-&fpml.version.file.number;.xsd</b> - Post-trade messaging components</bullet>
-					<bullet><b>fpml-reconciliation-&fpml.version.file.number;.xsd</b> - Cash flow matching and Portfolio Reconciliation messaging components</bullet>
-				</bullets>
-			</bullet>
+			<bullet>
+				<b>fpml-main-&fpml.version.file.number;.xsd</b> - Root definitions.</bullet>
+			<bullet>
+				<b>fpml-doc-&fpml.version.file.number;.xsd</b> - Trade and contract definitions and definitions relating to validation.</bullet>
+			<bullet>
+				<b>fpml-shared-&fpml.version.file.number;.xsd</b> - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.</bullet>
+			<bullet>
+				<b>fpml-enum-&fpml.version.file.number;.xsd</b> - Shared enumeration definitions. These definitions list the values that enumerated types may take.</bullet>
+			<bullet>
+				<b>fpml-asset-&fpml.version.file.number;.xsd</b> - Underlyer definitions plus some types used by them (e.g. ones relating to commissions or dividend payouts).</bullet>
+			<bullet>
+				<b>fpml-msg-&fpml.version.file.number;.xsd</b> - Definitions related to messaging and workflow. </bullet>
+			<bullet>
+				<b>fpml-ird-&fpml.version.file.number;.xsd</b> - Interest rate derivative product definitions.</bullet>
+			<bullet>
+				<b>fpml-fx-&fpml.version.file.number;.xsd</b> - Foreign exchange product definitions.</bullet>
+			<bullet>
+				<b>fpml-cd-&fpml.version.file.number;.xsd</b> - Credit derivative product definitions.</bullet>
+			<!--<bullet>
+				<b>fpml-cm-&fpml.version.file.number;.xsd</b> - Commodity Derivative Poduct Definitions.</bullet>-->
+			<bullet>
+				<b>fpml-eqd-&fpml.version.file.number;.xsd</b> - Equity Option and Equity Forward Product Definitions.</bullet>
+			<!--<bullet>
+				<b>fpml-repo-&fpml.version.file.number;.xsd</b> - Repo Poduct Definitions.</bullet>-->
+			<bullet>
+				<b>fpml-return-swaps-&fpml.version.file.number;.xsd</b> - Return Swaps Product Definitions.</bullet>
+			<bullet>
+				<b>fpml-eq-shared-&fpml.version.file.number;.xsd</b> - Definitions shared by types with Equity Underlyers.</bullet>
+			<bullet>
+				<b>fpml-bond-option-&fpml.version.file.number;.xsd</b> - Bond and Convertible Bond Options Product Definitions.</bullet>
+			<bullet>
+				<b>fpml-option-shared-&fpml.version.file.number;.xsd</b> - Shared option definitions used for defining the common features of options.</bullet>
+			<!--<bullet>
+				<b>fpml-valuation-base-&fpml.version.file.number;.xsd</b> – Definitions used throughout the pricing and risk schema, such as quotations characteristics, measure types, etc.</bullet>-->
+			<bullet>
+				<b>fpml-valuation-&fpml.version.file.number;.xsd</b> – Valuation result sets and related definitions.</bullet>
+			<bullet>
+				<b>fpml-reporting-&fpml.version.file.number;.xsd</b> – Messages used for requesting and providing valuation reporting results.</bullet>
+			<bullet>
+				<b>fpml-mktenv-&fpml.version.file.number;.xsd</b> – Definitions of market environment data structures such as yield curves, volatility matrices, and the like. </bullet>
+			<bullet>
+				<b>fpml-riskdef-&fpml.version.file.number;.xsd</b> – Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.</bullet>
+			<bullet>
+				<b>fpml-allocation-&fpml.version.file.number;.xsd</b> - Allocation Components</bullet>
+			<bullet>
+				<b>fpml-confirmation-&fpml.version.file.number;.xsd</b> - Confirmation components</bullet>
+			<bullet>
+				<b>fpml-contract-notification-&fpml.version.file.number;.xsd</b> - Contract notification components</bullet>
+			<bullet>
+				<b>fpml-credit-event-notification-&fpml.version.file.number;.xsd</b> - Credit event notification components</bullet>
+			<bullet>
+				<b>fpml-matching-status-&fpml.version.file.number;.xsd</b> - Matching Status Components</bullet>
+			<bullet>
+				<b>fpml-pretrade-&fpml.version.file.number;.xsd</b> - Pre-trade messaging components</bullet>
+			<bullet>
+				<b>fpml-tradeexec-&fpml.version.file.number;.xsd</b> - Trade execution messaging components</bullet>
+			<bullet>
+				<b>fpml-trade-notification-&fpml.version.file.number;.xsd</b> - Trade notification Components</bullet>
+			<bullet>
+				<b>fpml-posttrade-confirmation-&fpml.version.file.number;.xsd</b> - Post-trade confirmation messaging components</bullet>
+			<bullet>
+				<b>fpml-posttrade-execution-&fpml.version.file.number;.xsd</b> - Post-trade execution messaging components</bullet>
+			<bullet>
+				<b>fpml-posttrade-negotiation-&fpml.version.file.number;.xsd</b> - Post-trade negotiation messaging components</bullet>
+			<bullet>
+				<b>fpml-posttrade-&fpml.version.file.number;.xsd</b> - Post-trade messaging components</bullet>
+			<bullet>
+				<b>fpml-reconciliation-&fpml.version.file.number;.xsd</b> - Cash flow matching and Portfolio Reconciliation messaging components</bullet>
 		</bullets>
 		<paragraph>This <link url="images/main/schema_dependencies.gif">graph</link> shows the relationship between the different subschema files.</paragraph>
 		<paragraph>This organization may be refined in the future. In particular, it is likely that fpml-shared will be split into smaller pieces.</paragraph>
@@ -139,15 +187,35 @@
 	</section>
 	<section name="The FpML root element">
 		<paragraph>
-			<diagram imageSource="images/main/FpMLBasic.jpg"/>
+			<diagram imageSource="images/main/dataDocument.png"/>
 		</paragraph>
-		<paragraph>The FpML element forms the root for an FpML instance document. The structure of the FpML document depends on the "xsi:type" attribute. The simplest FpML document is a "DataDocument" (xsi:type='DataDocument'). This is similar to an FpML 3.0 document, and is described in the next section.</paragraph>
-		<paragraph>The FpML root element contains attributes that specify the FpML version ('4-3' for FpML 4.3), the schema name and location, the name space, and related properties, as well as the xsi:type. See the Architecture 2.1 specification for more details on this.</paragraph>
+		<paragraph>In FpML 5.0, there is a different root element for each different message or document type.  For example, a message to request that a novation be confirmed begins "&lt;requestNovationConfirmation&gt; ...", while a Data Document begins "&lt;dataDocument&gt; ...".  Each different root element defines a structure that corresponds to the business requirements of that message or document.</paragraph>
+		<paragraph>The following short example illustrates this, using a "Request Quote" message from the pre-trade view:</paragraph>
+<programlisting><![CDATA[
+<requestQuote 
+	fpmlVersion="5-0" 
+	xmlns="http://www.fpml.org/FpML-5-0/pretrade" 
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+	xsi:schemaLocation="http://www.fpml.org/FpML-5-0/pretrade ../fpml-main-5-0.xsd">
+  <header>
+    <messageId messageIdScheme="http://www.fpml.org/msg-id">123</messageId>
+    <sentBy>DEF</sentBy>
+    <sendTo>ABC</sendTo>
+    <creationTimestamp>2007-04-02T15:38:00-00:00</creationTimestamp>
+  </header>
+  <creditDefaultSwap>
+    <!-- details omitted -->
+  </creditDefaultSwap>
+</requestQuote>
+			]]></programlisting>
+
+		<paragraph>The simplest FpML document is a "DataDocument" (root='dataDocument'). This is similar to an FpML 3.0 document, and is described in the next section.</paragraph>
+		<paragraph>The FpML root element contains attributes that specify the FpML version (fpmlVersion='5-0' for FpML 5.0), the schema name and location, the namespace, and related properties.  The "version" attribute from previous FpML versions has been renamed to "fpmlVersion" to provide an unambiguous indicator of the beginning of the FpML document that is not reliant on namespaces.  Each different view has a different namespace. See the Architecture 2.1 specification for more details on this.</paragraph>
 	</section>
 	<section name="Annotations">
-		<paragraph>Since version 4.3, the FpML Schema includes a set of eCore annotations. This annotations improve the existing model by providing additional information that W3C Schema is not able to represent.</paragraph>
+		<paragraph>Since version 4.3, the FpML Schema has included a set of eCore annotations. These annotations improve the existing model by providing additional information that W3C Schema is not able to represent.</paragraph>
 		<section name="eCore">
-			<paragraph>eCore is part of the <link url="http://www.eclipse.org/emf/" external="true">Eclipse Modelling Framework</link>. This is the modelling technology based on Eclipse based on a subset of UML.</paragraph>
+			<paragraph>eCore is part of the <link url="http://www.eclipse.org/emf/">Eclipse Modelling Framework</link>. This is the modelling technology Eclipse based on a subset of UML.</paragraph>
 			<paragraph>eCore annotations add back the model information missing from XML Schema, specifically:</paragraph>
 			<bullets>
 				<bullet>The type of IDREFs</bullet>
@@ -186,7 +254,7 @@
 		<paragraph>There are a set of elements in FpML that are used across the different message types. These include elements such as trades, portfolios, events and parties.</paragraph>
 		<section name="The DataDocument type">
 			<paragraph>As mentioned above, the structure of the FpML document depends on the "type" attribute. The simplest FpML document is a "DataDocument", which is similar to an FpML 3.0 document. The DataDocument is used to represent static data. A DataDocument looks like this:</paragraph>
-			<diagram imageSource="images/main/DataDocument.jpg"/>
+			<diagram imageSource="images/main/dataDocument.png"/>
 			<paragraph>It contains:</paragraph>
 			<bullets>
 				<bullet>Optional validation rules identification</bullet>
@@ -198,7 +266,7 @@
 			<paragraph>Since the introduction of event in FpML 4.1, the content of "DataDocument" was constraint using "xsd:choice" to reduce the number of permutations between the different elements.</paragraph>
 		</section>
 		<section name="The Trade Component">
-			<paragraph>The trade is the top-level component within the root element FpML. A trade is an agreement between two parties to enter into a financial contract and the trade component in FpML contains the information necessary to execute and confirm that trade. </paragraph>
+			<paragraph>The trade is typically a top-level component within an FpML root element. A trade is an agreement between two parties to enter into a financial contract and the trade component in FpML contains the information necessary to execute and confirm that trade. </paragraph>
 			<diagram imageSource="images/main/Trade.jpg"/>
 			<section name="tradeHeader">
 				<paragraph>The information within tradeHeader is common across all types of trade regardless of product. In &fpml.version.string; this element contains the trade date and party trade identifiers, as well as party-specific trade information.</paragraph>
@@ -209,9 +277,9 @@
 <partyTradeIdentifier>
 	<partyReference href="INVM1"/>
   	<versionedTradeId>
-		<tradeId tradeIdScheme="http://www.investmentmgm.com/coding-scheme/trade-id">CDI290204</tradeId>
+		<tradetId contractIdScheme="http://www.investmentmgm.com/coding-scheme/trade-id">CDI290204</tradetId>
         		<version>1</version>
-    	</versionedTradeId>
+    	</versionedTradetId>
     	<versionedTradeId>
         		<tradeId tradeIdScheme=”valuation-system/trade-id”>VS3456332</tradeId>
         		<version>1</version>
@@ -426,13 +494,13 @@ credit-matrix-transaction-type-1-0">NorthAmericanCorporate</matrixTerm>
 			<section name="Examples">
 				<bullets>
 					<bullet>
-						<link url="xml/messaging/party-roles/msg-ex16-fx-single-leg-roles-accounts.xml">FX Single Leg with multiple roles and accounts (xml file)</link>
+						<link url="../xml/messaging/party-roles/msg-ex16-fx-single-leg-roles-accounts.xml">FX Single Leg with multiple roles and accounts (xml file)</link>
 					</bullet>
 					<bullet>
-						<link url="xml/messaging/party-roles/msg-ex17-two-sided-swap-roles-accounts.xml">Two sided swap with multiple roles and accounts (xml file)</link>
+						<link url="../xml/messaging/party-roles/msg-ex17-two-sided-swap-roles-accounts.xml">Two sided swap with multiple roles and accounts (xml file)</link>
 					</bullet>
 					<bullet>
-						<link url="xml/messaging/party-roles/msg-ex18-cds-2003-short-us-corp-broker-role.xml">Credit Default Swap Short Form US Corporate with broker role (xml file)</link>
+						<link url="../xml/messaging/party-roles/msg-ex18-cds-2003-short-us-corp-broker-role.xml">Credit Default Swap Short Form US Corporate with broker role (xml file)</link>
 					</bullet>
 				</bullets>
 			</section>
@@ -450,15 +518,9 @@ credit-matrix-transaction-type-1-0">NorthAmericanCorporate</matrixTerm>
 				<bullet>Equity options</bullet>
 				<bullet>Equity swaps</bullet>
 				<bullet>Equity forwards</bullet>
-				<!--<bullet>Cmmodity swaps</bullet-->
-				<bullet>Correlation swap</bullet>
-				<bullet>Correlation swap option</bullet>
 				<bullet>Credit default swaps</bullet>
-				<bullet>Dividend swap</bullet>
-				<bullet>Dividend swap option</bullet>
-				<!--bullet>Repos and Sell-Buy Backs</bullet>-->
-				<bullet>Variance swap</bullet>
-				<bullet>Variance swap option</bullet>
+				<!--<bullet>Cmmodity swaps</bullet>
+				<bullet>Repos and Sell-Buy Backs</bullet>-->
 			</bullets>
 		</section>
 		<section name="The Strategy Component">
