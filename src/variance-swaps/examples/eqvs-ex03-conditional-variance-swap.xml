@@ -3,20 +3,30 @@
    == Copyright (c) 2002-2008. All rights reserved. 
    == Financial Products Markup Language is subject to the FpML public license. 
    == A copy of this license is available at http://www.fpml.org/license/license.html-->
+<!--5.0:Message type is a Root of the message-->
+<!--5.0 Messaging: changed <requestTradeConfirmation> -><requestConfirmation>-->
 <FpML xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-4" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-4 ../fpml-main-4-4.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd" xsi:type="RequestTradeConfirmation">
 	<header>
 		<messageId messageIdScheme="http://www.partyA.com/coding-scheme/message-id">234234923420</messageId>
 		<sentBy messageAddressScheme="http://www.partyA.com/coding-scheme/party-id">23902</sentBy>
 		<creationTimestamp>2000-08-01T08:57:00Z</creationTimestamp>
 	</header>
+	<!--5.0 Messaging: added
+		<isCorrection>
+		<correlationId>
+		<sequenceNumber>
+	-->
+	<isCorrection>false</isCorrection>
+	<correlationId correlationScheme="http://www.example.com/conversationId">PA/2000/08/01/234234923420</correlationId>
+	<sequenceNumber>1</sequenceNumber>
 	<trade>
 		<tradeHeader>
 			<partyTradeIdentifier>
-				<partyReference href="party1" />
+				<partyReference href="party1"/>
 				<tradeId tradeIdScheme="http://www.partyA.com/coding-scheme/trade-id">6234</tradeId>
 			</partyTradeIdentifier>
 			<partyTradeIdentifier>
-				<partyReference href="party2" />
+				<partyReference href="party2"/>
 				<tradeId tradeIdScheme="http://www.partyB.com/coding-scheme/trade-id">6569</tradeId>
 			</partyTradeIdentifier>
 			<tradeDate id="d989">2007-01-05Z</tradeDate>
@@ -24,11 +34,13 @@
 		<!-- use distinct product type rather than deprecated variance leg within return swap -->
 		<varianceSwap>
 			<varianceLeg>
+				<!--FpML 5.0 - Made legIdentifier structure with an attribute "legIdScheme" (no default scheme) required-->
 				<legIdentifier>
 					<legId legIdScheme="http://www.abc.com/leg-id">22323322</legId>
 				</legIdentifier>
-				<payerPartyReference href="party1" />
-				<receiverPartyReference href="party2" />
+				<payerPartyReference href="party1"/>
+				<receiverPartyReference href="party2"/>
+				<!--FpML 5.0 - varianceLeg's notional is moved here from amount structure. Removed two levels ("amount/variance/") of elements.  Renamed from "varianceAmount" to "NotionalAmount"-->
 				<notionalAmount>
 					<currency>USD</currency>
 					<amount>1388.889</amount>
@@ -42,6 +54,7 @@
 						</equity>
 					</singleUnderlyer>
 				</underlyer>
+				<!--FpML 5.0 "settlementType" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementType" to "type".  Changed the order of appearance - element "type" placed last in the "settlement" structure. Required field-->
 				<settlement>
 					<type>Cash</type>
 				</settlement>
@@ -54,6 +67,7 @@
 							</dateAdjustments>
 						</adjustableDate>
 					</valuationDate>
+					<!--FpML 5.0: Added valuationTimeType - because "valuationTimeType" is a required field now.-->
 					<valuationTimeType>Close</valuationTimeType>
 					<optionsPriceValuation>true</optionsPriceValuation>
 				</valuation>
@@ -62,6 +76,7 @@
 					<additionalDividends>false</additionalDividends>
 					<variance>
 						<closingLevel>true</closingLevel>
+						<!--FpML 5.0: Moved "varianceAmount" up, before the underlyer-->
 						<varianceStrikePrice>18.135</varianceStrikePrice>
 						<boundedVariance>
 							<realisedVarianceMethod>Previous</realisedVarianceMethod>
@@ -89,6 +104,7 @@
 					</variance>
 				</amount>
 			</varianceLeg>
+			<!--FpML 5.0: Added "extraordinaryEvents" here because the "extraordinaryEvents" (at least "additionalDisruptionEvents" or "failureToDeliver") are required now in the long form. Allows elements "additionalDisruptionEvents" to be empty. extraordinaryEvents structure is moved from before the leg to the place after the leg. -->
 			<extraordinaryEvents>
 				<!-- consequence of merger events: -->
 				<mergerEvents>
@@ -121,7 +137,7 @@
 					<lossOfStockBorrow>true</lossOfStockBorrow>
 					<increasedCostOfStockBorrow>false</increasedCostOfStockBorrow>
 					<increasedCostOfHedging>false</increasedCostOfHedging>
-					<determiningPartyReference href="party1" />
+					<determiningPartyReference href="party1"/>
 				</additionalDisruptionEvents>
 				<!-- additional representations, agreements, acknowledgements -->
 				<representations>

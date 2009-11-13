@@ -1,4 +1,6 @@
 
+<!--5.0:Message type is a Root of the message-->
+<!--5.0 Messaging: changed <requestTradeConfirmation> -><requestConfirmation>-->
 <FpML xmlns="http://www.fpml.org/2009/FpML-4-6" xmlns:fpml="http://www.fpml.org/2009/FpML-4-6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-6" xsi:type="requestTradeConfirmation" xsi:schemaLocation="http://www.fpml.org/2009/FpML-4-6 ../../schema/fpml-main.xsd http://www.w3.org/2000/09/xmldsig# ../../schema/xmldsig-core-schema.xsd">	
 	<header>
 		<messageId messageIdScheme="http://www.fpml.org/msg-id">123</messageId>
@@ -6,6 +8,14 @@
 		<sendTo>BIC16C</sendTo>
 		<creationTimestamp>2009-01-27T15:38:00-00:00</creationTimestamp>
 	</header>
+	<!--5.0 Messaging: added
+		<isCorrection>
+		<correlationId>
+		<sequenceNumber>
+	-->
+	<isCorrection>false</isCorrection>
+	<correlationId correlationScheme="http://www.example.com/conversationId">CW/2009/01/27/123</correlationId>
+	<sequenceNumber>1</sequenceNumber>
 	<trade>
 		<tradeHeader>
 			<partyTradeIdentifier>
@@ -25,6 +35,7 @@
 			<premium>
 				<payerPartyReference href="partyA"/>
 				<receiverPartyReference href="partyB"/>
+				<!--FpML 5.0: Moved "paymentDate" here, ahead of the "paymentAmount"-->
 				<paymentDate>
 					<adjustableDate>
 						<unadjustedDate>2009-01-29</unadjustedDate>
@@ -37,7 +48,9 @@
 					<currency>GBP</currency>
 					<amount>1500000</amount>
 				</paymentAmount>
+				<!--FpML 5.0: Moved "paymentDate" up, ahead of the "paymentAmount"-->
 			</premium>
+			<!--FpML 5.0: Removed one level ("equityExercise"). Renamed "equityEuropeanExercise" to "europeanExercise"-->
 			<europeanExercise>
 				<expirationDate>
 					<adjustableDate>
@@ -47,27 +60,29 @@
 						</dateAdjustments>
 					</adjustableDate>
 				</expirationDate>
+				<!--FpML 5.0: Renamed "equityExpirationTimeType" to "expirationTimeType"-->
 				<expirationTimeType>OSP</expirationTimeType>
-				<!--IY-04-01-2009 added "latestExerciseTimeType" required field -->
+				<!--FpML 5.0 Added required element "latestExerciseTimeType" In 4.7, the element is optional for American and Bermuda exercises, and not available for European exercise. -->
 				<latestExerciseTimeType>OSP</latestExerciseTimeType>
 				<automaticExercise>true</automaticExercise>
 			</europeanExercise>
 			<valuation id="valuationDate">
-				<!--IY-04-01-2009 Added "valuationTimeType" required element-->
+				<!--FpML 5.0: Made "valuationTimeType" required field.-->
 				<valuationTimeType>OSP</valuationTimeType>
 				<futuresPriceValuation>true</futuresPriceValuation>
 			</valuation>
 			<settlement>
 				<currency>GBP</currency>
-				<type>Cash</type>				
+				<type>Cash</type>
 			</settlement>
 			<varianceSwapTransactionSupplement>
-				<varianceLeg>
+				<varianceLeg id="varianceLeg">
 					<legIdentifier>
 						<legId legIdScheme="http://www.partyA.com/leg-id">124565</legId>
 					</legIdentifier>
 					<payerPartyReference href="partyA"/>
 					<receiverPartyReference href="partyB"/>
+					<!--FpML 5.0 - varianceLeg's notional is moved here from amount structure. Removed two levels ("amount/variance/") of elements.  Renamed from "varianceAmount" to "NotionalAmount"-->
 					<notionalAmount>
 						<currency>GBP</currency>
 						<amount>33333.33</amount>
@@ -83,6 +98,7 @@
 						</singleUnderlyer>
 					</underlyer>
 					<settlement>
+						<!--FpML 5.0 "settlementDate" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementDate" to "date".  Changed the order of appearance - element "date" placed first in the "settlement" structure.-->
 						<date>
 							<relativeDate>
 								<periodMultiplier>2</periodMultiplier>
@@ -93,6 +109,7 @@
 							</relativeDate>
 						</date>
 						<currency>GBP</currency>
+						<!--FpML 5.0 "settlementType" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementType" to "type".  Changed the order of appearance - element "type" placed last in the "settlement" structure.-->
 						<type>Cash</type>
 					</settlement>
 					<valuation>
@@ -104,7 +121,7 @@
 								</dateAdjustments>
 							</adjustableDate>
 						</valuationDate>
-						<!--IY-04-01-2009 Added "valuationTimeType" required field-->
+						<!--FpML 5.0: Added valuationTimeType - because "valuationTimeType" is a required field now.-->
 						<valuationTimeType>OSP</valuationTimeType>
 						<futuresPriceValuation>true</futuresPriceValuation>
 					</valuation>

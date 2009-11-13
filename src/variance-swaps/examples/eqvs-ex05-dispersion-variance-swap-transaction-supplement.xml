@@ -4,18 +4,30 @@
   == Financial Products Markup Language is subject to the FpML public license.
   == A copy of this license is available at http://www.fpml.org/license/license.html
   -->
+<!--5.0:Message type is a Root of the message-->
+<!--5.0 Messaging: changed <requestTradeConfirmation> -><requestConfirmation>-->
 <FpML xmlns="http://www.fpml.org/2007/FpML-4-4" xmlns:fpml="http://www.fpml.org/2007/FpML-4-4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-4" xsi:schemaLocation="http://www.fpml.org/2007/FpML-4-4 ../../schema/fpml-main.xsd http://www.w3.org/2000/09/xmldsig# ../../schema/xmldsig-core-schema.xsd" xsi:type="RequestTradeConfirmation">	
 	<header>
-		<conversationId conversationIdScheme="http://www.abc.com/coding-scheme/conversation-id">234239</conversationId>
+		<!--FpML 5.0: Removed "conversationId". Element "correlationId" will be used to correlate the messages.-->
+		<!--conversationId conversationIdScheme="http://www.abc.com/coding-scheme/conversation-id">234239</conversationId-->
 		<messageId messageIdScheme="http://www.abc.com/coding-scheme/message-id">283920</messageId>
 		<sentBy messageAddressScheme="http://www.abc.com/coding-scheme/party-id">ABC290</sentBy>
-      		<creationTimestamp>2000-08-01T08:57:00Z</creationTimestamp>
-   	</header>
+		<creationTimestamp>2000-08-01T08:57:00Z</creationTimestamp>
+	</header>
+	<!--5.0 Messaging: added
+		<isCorrection>
+		<correlationId>
+		<sequenceNumber>
+	-->
+	<isCorrection>false</isCorrection>
+	<correlationId correlationScheme="http://www.example.com/conversationId">234239</correlationId>
+	<sequenceNumber>1</sequenceNumber>
 	<trade>
 		<tradeHeader>
 			<partyTradeIdentifier>
-				<partyReference href="party1" />
-				<tradeId tradeIdScheme="http://www.xyz.com/coding-scheme/trade-id">280234089</tradeId>
+				<partyReference href="party1"/>
+				<tradeId tradeIdScheme="http://www.xyz.com/coding-scheme/trade-id"
+					>280234089</tradeId>
 			</partyTradeIdentifier>
 			<tradeDate id="td">2000-06-28Z</tradeDate>
 		</tradeHeader>
@@ -27,8 +39,8 @@
 					<legId legIdScheme="http://www.xyz.com/coding-scheme/leg-id">92002</legId>
 					<version>1</version>
 				</legIdentifier>
-				<payerPartyReference href="party1" />
-				<receiverPartyReference href="party2" />
+				<payerPartyReference href="party1"/>
+				<receiverPartyReference href="party2"/>
 				<!-- effective date: observation start date -->
 				<effectiveDate>
 					<relativeDate>
@@ -38,9 +50,10 @@
 						<businessCenters>
 							<businessCenter>GBLO</businessCenter>
 						</businessCenters>
-						<dateRelativeTo href="osd" />
+						<dateRelativeTo href="osd"/>
 					</relativeDate>
 				</effectiveDate>
+				<!--FpML 5.0 - varianceLeg's notional is moved here from amount structure. Removed two levels ("amount/variance/") of elements.  Renamed from "varianceAmount" to "NotionalAmount"-->
 				<notionalAmount>
 					<currency>EUR</currency>
 					<amount>1000000</amount>
@@ -52,6 +65,7 @@
 						</index>
 					</singleUnderlyer>
 				</underlyer>
+				<!--FpML 5.0 "settlementType" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementType" to "type".  Changed the order of appearance - element "type" placed last in the "settlement" structure. The filed is added here because the element "settlementType" is a required field now. -->
 				<settlement>
 					<type>Cash</type>
 				</settlement>
@@ -75,7 +89,7 @@
 				</valuation>
 				<amount>
 					<!-- observation start date: as specified in the relevant transaction supplement, or the trade date -->
-					<observationStartDate  id="osd">
+					<observationStartDate id="osd">
 						<relativeDate>
 							<periodMultiplier>0</periodMultiplier>
 							<period>D</period>
@@ -83,12 +97,13 @@
 							<businessCenters>
 								<businessCenter>EUTA</businessCenter>
 							</businessCenters>
-							<dateRelativeTo href="td" />
+							<dateRelativeTo href="td"/>
 						</relativeDate>
 					</observationStartDate>
 					<!-- observation end date: we have so far used expectedN ( expected number of trading days ) -->
 					<variance>
 						<initialLevel>0.80</initialLevel>
+						<!--FpML 5.0: "varianceAmount" is moved before the "underlyer"-->
 						<!-- variance strike price: -->
 						<varianceStrikePrice>0.30</varianceStrikePrice>
 						<!-- variance cap amount: optional at this point -->
@@ -101,8 +116,9 @@
 					<legId legIdScheme="http://www.xyz.com/coding-scheme/leg-id">3939202</legId>
 					<version>1</version>
 				</legIdentifier>
-				<payerPartyReference href="party1" />
-				<receiverPartyReference href="party2" />
+				<payerPartyReference href="party1"/>
+				<receiverPartyReference href="party2"/>
+				<!--FpML 5.0 - varianceLeg's notional is moved here from amount structure. Removed two levels ("amount/variance/") of elements.  Renamed from "varianceAmount" to "NotionalAmount"-->
 				<notionalAmount>
 					<currency>EUR</currency>
 					<amount>1000000</amount>
@@ -117,9 +133,11 @@
 						</equity>
 					</singleUnderlyer>
 				</underlyer>
+				<!--FpML 5.0 "settlementType" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementType" to "type".  Changed the order of appearance - element "type" placed last in the "settlement" structure. The filed is added here because the element "settlementType" is a required field now. -->
 				<settlement>
 					<type>Cash</type>
 				</settlement>
+				<!--FpML 5.0: Added valuationTimeType - because "valuationTimeType" is a required field now, but the valuation should be as per IVS -->
 				<valuation>
 					<valuationTimeType>Close</valuationTimeType>
 				</valuation>
@@ -127,6 +145,7 @@
 					<allDividends>true</allDividends>
 					<variance>
 						<initialLevel>0.80</initialLevel>
+						<!--FpML 5.0: "varianceAmount" is moved before the "underlyer"-->
 						<!-- variance strike price: -->
 						<varianceStrikePrice>0.35</varianceStrikePrice>
 						<!-- variance cap amount: optional at this point -->
@@ -139,8 +158,9 @@
 					<legId legIdScheme="http://www.xyz.com/coding-scheme/leg-id">92902092</legId>
 					<version>1</version>
 				</legIdentifier>
-				<payerPartyReference href="party1" />
-				<receiverPartyReference href="party2" />
+				<payerPartyReference href="party1"/>
+				<receiverPartyReference href="party2"/>
+				<!--FpML 5.0 - varianceLeg's notional is moved here from amount structure. Removed two levels ("amount/variance/") of elements.  Renamed from "varianceAmount" to "NotionalAmount"-->
 				<notionalAmount>
 					<currency>EUR</currency>
 					<amount>1000000</amount>
@@ -155,9 +175,11 @@
 						</equity>
 					</singleUnderlyer>
 				</underlyer>
+				<!--FpML 5.0 "settlementType" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementType" to "type".  Changed the order of appearance - element "type" placed last in the "settlement" structure. The filed is added here because the element "settlementType" is a required field now. -->
 				<settlement>
 					<type>Cash</type>
 				</settlement>
+				<!--FpML 5.0: Added valuationTimeType - because "valuationTimeType" is a required field now, but the valuation should be as per IVS -->
 				<!-- valuation as per IVS -->
 				<valuation>
 					<valuationTimeType>Close</valuationTimeType>
@@ -166,6 +188,7 @@
 					<allDividends>true</allDividends>
 					<variance>
 						<initialLevel>0.80</initialLevel>
+						<!--FpML 5.0: "varianceAmount" is moved before the "underlyer"-->
 						<!-- variance strike price: -->
 						<varianceStrikePrice>0.40</varianceStrikePrice>
 						<!-- variance cap amount: optional at this point -->
@@ -175,8 +198,8 @@
 		</varianceSwapTransactionSupplement>
 		<documentation>
 			<masterAgreement>
-            				<masterAgreementType>ISDA</masterAgreementType>
-            				<masterAgreementVersion>2002</masterAgreementVersion>
+				<masterAgreementType>ISDA</masterAgreementType>
+				<masterAgreementVersion>2002</masterAgreementVersion>
 			</masterAgreement>
 		</documentation>
 		<governingLaw>GBEN</governingLaw>
