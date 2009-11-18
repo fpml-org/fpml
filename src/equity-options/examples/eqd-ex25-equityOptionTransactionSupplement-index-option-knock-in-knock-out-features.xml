@@ -3,6 +3,8 @@
 	== Financial Products Markup Language is subject to the FpML public license.
 	== A copy of this license is available at http://www.fpml.org/license/license.html
 -->
+<!--5.0:Message type is a Root of the message-->
+<!--5.0 Messaging: changed <requestTradeConfirmation> -><requestConfirmation>-->
 <FpML xmlns="http://www.fpml.org/2009/FpML-4-6" xmlns:fpml="http://www.fpml.org/2009/FpML-4-6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-6" xsi:type="RequestTradeConfirmation" xsi:schemaLocation="http://www.fpml.org/2009/FpML-4-6 ../../schema/fpml-main.xsd http://www.w3.org/2000/09/xmldsig# ../../schema/xmldsig-core-schema.xsd">
 	<header>
 		<messageId messageIdScheme="perFpMLReqmt">123456-002700000000001</messageId>
@@ -10,6 +12,14 @@
 		<sendTo>DTCC00006440</sendTo>
 		<creationTimestamp>2002-09-24T18:08:40.335-05:00</creationTimestamp>
 	</header>
+	<!--5.0 Messaging: added
+		<isCorrection>
+		<correlationId>
+		<sequenceNumber>
+	-->
+	<isCorrection>false</isCorrection>
+	<correlationId correlationIdScheme="http://www.example.com/conversationId">CW/2009/01/27/123</correlationId>
+	<sequenceNumber>1</sequenceNumber>
 	<trade>
 		<tradeHeader>
 			<partyTradeIdentifier>
@@ -21,6 +31,7 @@
 		<equityOptionTransactionSupplement id="equityOption">
 			<buyerPartyReference href="Party1"/>
 			<sellerPartyReference href="Party2"/>
+			<!--FpML 5.0: Element "optionType" is moved down  from after buyer/seller party references to before strike price-->
 			<underlyer>
 				<singleUnderlyer>
 					<index>
@@ -31,11 +42,14 @@
 					</index>
 				</singleUnderlyer>
 			</underlyer>
+			<!--FpML 5.0: Element "notional" is renamed to "notionalAmount"-->
 			<notionalAmount>
 				<currency>USD</currency>
 				<amount>1234</amount>
 			</notionalAmount>
+			<!--FpML 5.0: Element "numberOfOptions" is moved up from before premium to after notional amount-->
 			<numberOfOptions>5250</numberOfOptions>
+			<!--FpML 5.0: Element "feature" is moved up from after equity exercise to after numberOfOptions-->
 			<feature>
 				<knock>
 					<knockIn>
@@ -45,9 +59,9 @@
 							<triggerTimeType>Anytime</triggerTimeType>
 						</trigger>
 					</knockIn>
-
 				</knock>
 			</feature>
+			<!--FpML 5.0: Moved up from within equity exercise to a separate "valuation" structure. Removed one level ("equityExercise"). Rebaned from  "equityValuation" to "valuation"-->
 			<valuation id="Valuation">
 				<valuationDates>
 					<adjustableDates id="averagingDates">
@@ -71,11 +85,12 @@
 						</dateAdjustments>
 					</adjustableDates>
 				</valuationDates>
-				<!--IY-09-16-2009 Added - since it is now required-->
+				<!--FpML 5.0: Added valuationTimeType because it is now required-->
 				<valuationTimeType>Close</valuationTimeType>
 				<futuresPriceValuation>true</futuresPriceValuation>
 			</valuation>
 			<settlement>
+				<!--FpML 5.0 Moved from up "equityExercise" structure . the element settlement date" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementDate" to "date".  -->
 				<date>
 					<relativeDate>
 						<periodMultiplier>2</periodMultiplier>
@@ -85,13 +100,17 @@
 						<dateRelativeTo href="Valuation"/>
 					</relativeDate>
 				</date>
+				<!--FpML 5.0 Moved from up "equityExercise" structure . the element settlement currency" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementCurrency" to "currency".  -->
 				<currency currencyScheme="http://www.fpml.org/ext/iso4217">CHF</currency>
+				<!--FpML 5.0 Moved from up "equityExercise" structure . the element settlement type" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementType" to "type".  -->
 				<type>Cash</type>
 			</settlement>
+			<!--FpML 5.0: Element "optionType" is moved down here from after buyer/seller party references to before strike price-->
 			<optionType>Call</optionType>
 			<strike>
 				<strikePrice>1088</strikePrice>
 			</strike>
+			<!--FpML 5.0: Removed one level ("equityExercise"). Renamed from  "equityAmericanExercise" to "americanExercise"-->
 			<americanExercise>
 				<expirationDate>
 					<adjustableDate>
@@ -99,30 +118,35 @@
 						<dateAdjustments>
 							<businessDayConvention>NONE</businessDayConvention>
 						</dateAdjustments>
-						
 					</adjustableDate>
 				</expirationDate>
+				<!--FpML 5.0: Moved ahead of "latestExerciseTimeType". Renamed from "equityExpirationTimeType" to "expirationTimeType"-->
 				<expirationTimeType>Close</expirationTimeType>
 				<latestExerciseTimeType>Close</latestExerciseTimeType>
+				<!--FpML 5.0 automaticExercise-->
 				<automaticExercise>true</automaticExercise>
+				<!--FpML 5.0: element "commencementDate" moved down from being the first element of the structure to after the "multipleExercise" structure-->
 				<commencementDate>
 					<adjustableDate>
 						<unadjustedDate>2002-10-31</unadjustedDate>
 						<dateAdjustments>
 							<businessDayConvention>NONE</businessDayConvention>
 						</dateAdjustments>
-						
 					</adjustableDate>
 				</commencementDate>
+				<!--FpML 5.0: Renamed "equityMultipleExercise" to "multipleExercise"-->
 				<multipleExercise>
+					<!--FpML 5.0: Renamed "integralMultipleExercise" to "integralMultipleAmount"-->
 					<integralMultipleAmount>1</integralMultipleAmount>
 					<minimumNumberOfOptions>1</minimumNumberOfOptions>
 					<maximumNumberOfOptions>5250</maximumNumberOfOptions>
 				</multipleExercise>
 			</americanExercise>
+			<!--FpML 5.0: Renamed "equityPremium" to "premium"-->
 			<premium>
 				<payerPartyReference href="Party1"/>
 				<receiverPartyReference href="Party2"/>
+				<!--FpML 5.0: Added one level ("adjustableDate") that holds "unadjustedDate" and "dateAdjustments" -->
 				<paymentDate>
 					<adjustableDate>
 						<unadjustedDate>2002-11-01</unadjustedDate>
@@ -131,6 +155,7 @@
 						</dateAdjustments>
 					</adjustableDate>
 				</paymentDate>
+				<!--FpML 5.0: Renamed "pricePerOption" to "paymentAmount"-->
 				<paymentAmount>
 					<currency>USD</currency>
 					<amount>23</amount>

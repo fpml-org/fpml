@@ -3,12 +3,22 @@
 	== Financial Products Markup Language is subject to the FpML public license.
 	== A copy of this license is available at http://www.fpml.org/license/license.html
 -->
+<!--5.0:Message type is a Root of the message-->
+<!--5.0 Messaging: changed <requestTradeConfirmation> -><requestConfirmation>-->
 <FpML xmlns="http://www.fpml.org/2009/FpML-4-6" xmlns:fpml="http://www.fpml.org/2009/FpML-4-6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4-6" xsi:type="RequestTradeConfirmation" xsi:schemaLocation="http://www.fpml.org/2009/FpML-4-6 ../../schema/fpml-main.xsd http://www.w3.org/2000/09/xmldsig# ../../schema/xmldsig-core-schema.xsd">
 	<header>
 		<messageId messageIdScheme="http://www.jpmorgan.com/coding-scheme/message-id">2342340029</messageId>
 		<sentBy messageAddressScheme="http://www.MsgParty.com/partyId">JPMC0902</sentBy>
 		<creationTimestamp>2000-08-01T08:57:00Z</creationTimestamp>
 	</header>
+	<!--5.0 Messaging: added
+		<isCorrection>
+		<correlationId>
+		<sequenceNumber>
+	-->
+	<isCorrection>false</isCorrection>
+	<correlationId correlationIdScheme="http://www.example.com/conversationId">CW/2009/01/27/123</correlationId>
+	<sequenceNumber>1</sequenceNumber>
 	<trade>
 		<tradeHeader>
 			<partyTradeIdentifier>
@@ -20,6 +30,7 @@
 		<equityOption>
 			<buyerPartyReference href="party2"/>
 			<sellerPartyReference href="party1"/>
+			<!--FpML 5.0: Element "optionType" is moved down  from after buyer/seller party references to before strike price-->
 			<!-- AP -  illustrate mixed basket underlyer -->
 			<underlyer>
 				<basket>
@@ -37,7 +48,7 @@
 					<basketConstituent>
 						<commodity>
 							<instrumentId instrumentIdScheme="http://www.lme.co.uk/coding-scheme/instrument-id">COPPER-LME CASH</instrumentId>
-							<specifiedPrice>Settlement</specifiedPrice> 
+							<specifiedPrice>Settlement</specifiedPrice>
 							<deliveryDates>FirstNearby</deliveryDates>
 						</commodity>
 						<constituentWeight>
@@ -48,7 +59,7 @@
 					<basketConstituent>
 						<commodity>
 							<instrumentId instrumentIdScheme="http://www.lme.co.uk/coding-scheme/instrument-id">ZINC-LME CASH</instrumentId>
-							<specifiedPrice>Settlement</specifiedPrice> 
+							<specifiedPrice>Settlement</specifiedPrice>
 							<deliveryDates>FirstNearby</deliveryDates>
 						</commodity>
 						<constituentWeight>
@@ -59,7 +70,7 @@
 					<basketConstituent>
 						<commodity>
 							<instrumentId instrumentIdScheme="http://www.lme.co.uk/coding-scheme/instrument-id">NICKEL-LME CASH</instrumentId>
-							<specifiedPrice>Settlement</specifiedPrice> 
+							<specifiedPrice>Settlement</specifiedPrice>
 							<deliveryDates>FirstNearby</deliveryDates>
 						</commodity>
 						<constituentWeight>
@@ -68,7 +79,7 @@
 					</basketConstituent>
 				</basket>
 			</underlyer>
-			<!--I.Y.- 09-16-2009 Added since this field id required now. A.P. needs to evaluate this-->
+			<!--FpML 5.0: Added "notionalAmount" here because the element "notionalAmount" is a required field. In 4.x it was an optional element and was absent in most of the cases from the instance documents. Element "notional" is renamed to "notionalAmount". -->
 			<notionalAmount>
 				<currency>EUR</currency>
 				<amount>405000</amount>
@@ -78,10 +89,13 @@
 				<valuationTimeType>Close</valuationTimeType>
 			</valuation>
 			<settlement>
+				<!--FpML 5.0 Moved from up "equityExercise" structure . the element settlement currency" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementCurrency" to "currency".  -->
 				<currency>EUR</currency>
+				<!--FpML 5.0: FpML 5.0: Moved from up "equityExercise" structure . the element settlement "priceSource" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementPriceSource" to "priceSource".   -->
 				<priceSource>OfficialClose</priceSource>
-				<!--IY-09-16-2009 - added /election/electingPartyReference. Election is no longer a "type"-->
+				<!--FpML 5.0: added /election/electingPartyReference. Election is no longer a "type". Moved from up "equityExercise" structure . the element settlement "type" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementType" to "type. "Election" value of the settlementType is moved into separate "election" structure (election "date" and  "electingPartyReference") which forms a choice with settlement type-->
 				<election>
+					<!--FpML 5.0 Moved from up "equityExercise" structure.  The element settlement method "electionDate" is grouped under (two levels of elements added) "settlement/election/" structure.  Renamed from "settlementMethodElectionDate" to "electionDate".  -->
 					<electionDate>
 						<adjustableDate>
 							<unadjustedDate>2004-09-27Z</unadjustedDate>
@@ -90,13 +104,16 @@
 							</dateAdjustments>
 						</adjustableDate>
 					</electionDate>
+					<!--FpML 5.0 Moved from up "equityExercise" structure.  The element "electingPartyReference" is grouped under (two levels of elements added) "settlement/election/" structure. -->
 					<electingPartyReference href="party1"/>
 				</election>
 			</settlement>
+			<!--FpML 5.0: Element "optionType" is moved down here from after buyer/seller party references to before strike price-->
 			<optionType>Call</optionType>
 			<strike>
 				<strikePrice>32.00</strikePrice>
 			</strike>
+			<!--FpML 5.0: Removed one level ("equityExercise"). Renamed from  "equityAmericanExercise" to "americanExercise"-->
 			<americanExercise>
 				<expirationDate>
 					<adjustableDate>
@@ -106,12 +123,14 @@
 						</dateAdjustments>
 					</adjustableDate>
 				</expirationDate>
+				<!--FpML 5.0: Moved ahead of "latestExerciseTimeType". Renamed from "equityExpirationTimeType" to "expirationTimeType"-->
 				<expirationTimeType>Close</expirationTimeType>
-				<!--IY-09-16-2009 - commented out "latestExerciseTime" - it has been refactored out. It needs to be here if latestExerciseTimeType="SpecificTime"-->
+				<!--FpML 5.0: - commented out "latestExerciseTime" - it has been refactored out. It needs to be here if latestExerciseTimeType="SpecificTime"-->
 				<!--latestExerciseTime>
-					<hourMinuteTime>17:15:00</hourMinuteTime>
-					<businessCenter>GBLO</businessCenter>
-				</latestExerciseTime-->
+                                        <hourMinuteTime>17:15:00</hourMinuteTime>
+                                        <businessCenter>GBLO</businessCenter>
+                                        </latestExerciseTime-->
+				<!--FpML 5.0 Created a required choice between  "latestExerciseTimeType" and "latestExerciseTime". Added required element "latestExerciseTimeType" In 4.7, the element "latestExerciseTimeType" and "latestExerciseTime" are optional for American and Bermuda exercises, and NOT available for European exercise.-->
 				<latestExerciseTimeType>SpecificTime</latestExerciseTimeType>
 				<automaticExercise>true</automaticExercise>
 				<commencementDate>
@@ -122,15 +141,19 @@
 						</dateAdjustments>
 					</adjustableDate>
 				</commencementDate>
+				<!--FpML 5.0: Renamed "equityMultipleExercise" to "multipleExercise"-->
 				<multipleExercise>
+					<!--FpML 5.0: Renamed "integralMultipleExercise" to "integralMultipleAmount"-->
 					<integralMultipleAmount>1</integralMultipleAmount>
 					<minimumNumberOfOptions>1</minimumNumberOfOptions>
 					<maximumNumberOfOptions>150000</maximumNumberOfOptions>
 				</multipleExercise>
 			</americanExercise>
+			<!--FpML 5.0: Renamed "equityPremium" to "premium"-->
 			<premium>
 				<payerPartyReference href="party2"/>
 				<receiverPartyReference href="party1"/>
+				<!--FpML 5.0: Added one level ("adjustableDate") that holds "unadjustedDate" and "dateAdjustments" -->
 				<paymentDate>
 					<adjustableDate>
 						<unadjustedDate>2001-07-17Z</unadjustedDate>
@@ -139,6 +162,7 @@
 						</dateAdjustments>
 					</adjustableDate>
 				</paymentDate>
+				<!--FpML 5.0: Renamed "pricePerOption" to "paymentAmount"-->
 				<paymentAmount>
 					<currency>EUR</currency>
 					<amount>405000</amount>
@@ -149,10 +173,12 @@
 				</pricePerOption>
 			</premium>
 			<optionEntitlement>1.00</optionEntitlement>
+			<!--FpML 5.0: "dividendConditions" structure is required in the long form-->
 			<dividendConditions>
 				<currency>EUR</currency>
 			</dividendConditions>
 			<methodOfAdjustment>CalculationAgent</methodOfAdjustment>
+			<!--FpML 5.0: "extraordinaryEvents" structure is moved at the end.-->
 			<extraordinaryEvents>
 				<mergerEvents>
 					<shareForShare>ModifiedCalculationAgent</shareForShare>
@@ -195,9 +221,9 @@
 			</masterAgreement>
 			<!-- populate credit support document with correct value -->
 			<!--creditSupportAgreement>
-				<type>TODO</type>
-				<date>TODO</date>
-			</creditSupportAgreement-->
+                                <type>TODO</type>
+                                <date>TODO</date>
+                        </creditSupportAgreement-->
 		</documentation>
 		<governingLaw>GBEN</governingLaw>
 	</trade>
