@@ -151,23 +151,7 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type for defining a date that shall be subject to adjustment if it would otherwise fall on a day that is not a business day in the specified business centers, together with the convention for adjusting the date.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="unadjustedDate" type="IdentifiedDate">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A date subject to adjustment.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="dateAdjustments" type="BusinessDayAdjustments">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The business day convention and financial business centers used for adjusting the date if it would otherwise fall on a day that is not a business date in the specified business centers.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="adjustedDate" type="IdentifiedDate" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The date once the adjustment has been performed. (Note that this date may change if the business center holidays change).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
+		<xsd:group ref="AdjustableDate.model"/>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="AdjustableDate2">
@@ -225,6 +209,20 @@
 			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID" use="optional"/>
+	</xsd:complexType>
+	<xsd:complexType name="AdjustableOrAdjustedDate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type for defining a date that shall be subject to adjustment if it would otherwise fall on a day that is not a business day in the specified business centers, together with the convention for adjusting the date.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:group ref="AdjustableDate.model"/>
+			<xsd:element name="adjustedDate" type="IdentifiedDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The date once the adjustment has been performed. (Note that this date may change if the business center holidays change).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="AdjustableDatesOrRelativeDateOffset">
 		<xsd:annotation>
@@ -2086,7 +2084,7 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="paymentDate" type="AdjustableDate" minOccurs="0">
+					<xsd:element name="paymentDate" type="AdjustableOrAdjustedDate" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The payment date. This date is subject to adjustment in accordance with any applicable business day convention.</xsd:documentation>
 						</xsd:annotation>
@@ -3077,6 +3075,25 @@
 			<xsd:documentation xml:lang="en">An abstract element used as a place holder for the substituting product elements.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<xsd:group name="AdjustableDate.model">
+		<xsd:sequence>
+			<xsd:element name="unadjustedDate" type="IdentifiedDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A date subject to adjustment.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="dateAdjustments" type="BusinessDayAdjustments">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The business day convention and financial business centers used for adjusting the date if it would otherwise fall on a day that is not a business date in the specified business centers.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="adjustedDate" type="IdentifiedDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The date once the adjustment has been performed. (Note that this date may change if the business center holidays change).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:group name="BusinessCentersOrReference.model">
 		<xsd:choice>
 			<xsd:element name="businessCentersReference" type="BusinessCentersReference">
