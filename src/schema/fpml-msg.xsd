@@ -81,6 +81,8 @@
 				<xsd:sequence>
 					<xsd:element name="header" type="ExceptionMessageHeader"/>
 					<xsd:group ref="Validation.model"/>
+					<xsd:group ref="Correlation.model" minOccurs="0"/>
+					<xsd:group ref="Sequence.model" minOccurs="0"/>
 					<xsd:group ref="Exception.model"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -428,4 +430,75 @@
 			<xsd:documentation>The root element used for rejected message exceptions</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+<!-- trade status -->
+	<xsd:complexType name="RequestTradeStatus">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to query the status of one or many trades previously sent to another party.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="RequestMessage">
+				<xsd:sequence>
+					<xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An instance of a unique trade identifier.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="party" type="Party" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Parties can perform multiple roles in a trade lifecycle. For example, the principal parties obligated to make payments from time to time during the term of the trade, but may include other parties involved in, or incidental to, the trade, such as parties acting in the role of novation transferor/transferee, broker, calculation agent, etc. In FpML roles are defined in multiple places within a document.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="TradeStatus">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a message normally generated in response to a RequestTradeStatus request.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:element name="tradeStatusItem" type="TradeStatusItem" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A collection of data values describing the state of the given trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="TradeStatusItem">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type used in trade status enquiry messages which relates a trade identifier to its current status value.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="tradeIdentifier" type="TradeIdentifier">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An instance of a unique trade identifier.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="tradeStatusValue" type="TradeStatusValue">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The trade status value.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="TradeStatusValue">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The type used to hold TradeStatusScheme values.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="tradeStatusScheme" type="xsd:anyURI"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+
+	<xsd:element name="requestTradeStatus" type="RequestTradeStatus"/>
+	<xsd:element name="tradeStatus" type="TradeStatus"/>
+	<xsd:element name="tradeStatusException" type="Exception"/>
 </xsd:schema>
