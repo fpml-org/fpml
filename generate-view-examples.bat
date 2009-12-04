@@ -1,6 +1,6 @@
 @echo off
 rem Author:  Brian Lynn, GEM, for ISDA
-rem Jan 2006
+rem Jan 2006, updated 2009
 rem copyright ISDA, 2009
 rem
 rem Generate all example files with updated version numbers
@@ -18,6 +18,14 @@ call env.bat
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
 if "%VIEW%" == "" set VIEW=confirmation
 
+set SRC=src\%VIEW%-view-examples
+
+
+FOR /d %%I IN (%SRC%\*) DO call generate-examples %%~nI %VERSION% %VIEW%
+
+goto end
+
+:old
 call generate-examples extensions %VERSION% %VIEW%
 call generate-examples bond-options %VERSION% %VIEW%
 call generate-examples commodity-derivatives %VERSION% %VIEW%
@@ -37,3 +45,5 @@ call generate-examples total-return-swaps %VERSION% %VIEW%
 call generate-examples validation %VERSION% %VIEW%
 call generate-examples variance-swaps %VERSION% %VIEW%
 call generate-examples valuation %VERSION% %VIEW%
+
+:end
