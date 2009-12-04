@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!--Script to add the version information to the schema and to example files -->
-<xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:common="http://exslt.org/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:view="http://www.fpml.org/views" xmlns:abc="http://www.abc.com/master" exclude-result-prefixes="common xsd xsi view">
+<xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:common="http://exslt.org/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:view="http://www.fpml.org/views" xmlns:abc="http://www.abc.com/master" xmlns:master="http://www.fpml.org/FpML-5/master" exclude-result-prefixes="common xsd xsi view">
 
 
 	<!--
@@ -13,16 +13,28 @@
 		<xsl:comment>View is <xsl:value-of select="$view"/></xsl:comment>
 		<xsl:comment>Version is <xsl:value-of select="$version"/></xsl:comment>
 		<xsl:comment>NS is <xsl:value-of select="$FpML.ns"/></xsl:comment>
+		<xsl:apply-templates select="." mode="go"/>
+	</xsl:template>
+
+	<xsl:template match="comment()" mode="go" priority="-2">
+		<xsl:copy-of select="."/>
+	</xsl:template>
+
+	<xsl:template match="node()" mode="go" priority="-3">
 		<xsl:apply-templates mode="go"/>
 	</xsl:template>
 
-	<xsl:template match="node()" mode="go">
-		<xsl:apply-templates mode="go"/>
+	<xsl:template match="master:*" priority="-1" mode="go">
+		<xsl:element name="{local-name(.)}" namespace="{$FpML.ns}">
+			<xsl:copy-of select="@fpmlVersion"/>
+			<xsl:apply-templates mode="schema-loc" select="."/>
+			<xsl:apply-templates mode="apply-view"/>
+		</xsl:element>
 	</xsl:template>
 
 	<xsl:template match="*:FpML|*:dataDocument" mode="go">
-		<xsl:call-template name="intro.comment"/>
 		<!--
+		<xsl:call-template name="intro.comment"/>
 		<xsl:variable name="ns-node">
 			<xsl:element name="ns-element" namespace="{$FpML.ns}"/>
 		</xsl:variable>
@@ -41,7 +53,10 @@
 			<xsl:if test="not($rootName='dataDocument') and not(*:header) and $view != 'reporting'">
 				<xsl:call-template name="msg.header"/>
 			</xsl:if>
+			<!--
 			<xsl:apply-templates mode="apply-view"/>
+			-->
+			<xsl:copy-of select="*"/>
 		</xsl:element>
 	</xsl:template>
 
@@ -57,6 +72,7 @@
 			<xsl:element name="creationTimestamp" namespace="{$FpML.ns}">2007-04-02T15:38:00-00:00</xsl:element>
 		</xsl:element>
 	</xsl:template>
+
 	<xsl:template match="abc:*" mode="apply-view" priority="5">
 		<xsl:element name="abc:{local-name(.)}" namespace="{$ABC.ns}">
 			<xsl:copy-of select="@*"/>
@@ -79,7 +95,7 @@
 			<xsl:text>.xsd</xsl:text>
 		</xsl:attribute>
 	</xsl:template>
-	<xsl:template match="*:FpML" mode="schema-loc">
+	<xsl:template match="*:FpML|master:*" mode="schema-loc">
 		<xsl:attribute name="xsi:schemaLocation">
 			<xsl:value-of select="$FpML.ns"/>
 			<xsl:text> </xsl:text>
@@ -90,6 +106,7 @@
 		</xsl:attribute>
 	</xsl:template>
 
+	<!--
 	<xsl:template name="intro.comment">
 		<xsl:choose>
 			<xsl:when test="$view='pretrade'">
@@ -103,6 +120,7 @@
 			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>
+	-->
 
 	<xsl:template match="*" mode="root.elem.name" priority="-1">
 		<xsl:value-of select="local-name(.)"/>
@@ -205,9 +223,11 @@
 		<xsl:apply-templates mode="do-apply" select="."/>
 	</xsl:template>
 
+	<!--
 	<xsl:template match="*[@href and contains(local-name(), 'Party')]" mode="do-apply" priority="-1">
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
 	</xsl:template>
+	-->
 
 	<xsl:template match="node()" mode="do-apply" priority="-5">
 		<xsl:copy-of select="."/>
