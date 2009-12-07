@@ -53,10 +53,10 @@
 			<xsl:if test="not($rootName='dataDocument') and not(*:header) and $view != 'reporting'">
 				<xsl:call-template name="msg.header"/>
 			</xsl:if>
-			<!--
 			<xsl:apply-templates mode="apply-view"/>
-			-->
+			<!--
 			<xsl:copy-of select="*"/>
+			-->
 		</xsl:element>
 	</xsl:template>
 
@@ -79,6 +79,7 @@
 			<xsl:apply-templates mode="apply-view"/>
 		</xsl:element>
 	</xsl:template>
+
 	<xsl:template match="*[contains(@xsi:schemaLocation, 'abc.com')]" mode="schema-loc">
 		<xsl:attribute name="xsi:schemaLocation">
 			<xsl:value-of select="$ABC.ns"/>
@@ -95,6 +96,7 @@
 			<xsl:text>.xsd</xsl:text>
 		</xsl:attribute>
 	</xsl:template>
+
 	<xsl:template match="*:FpML|master:*" mode="schema-loc">
 		<xsl:attribute name="xsi:schemaLocation">
 			<xsl:value-of select="$FpML.ns"/>
