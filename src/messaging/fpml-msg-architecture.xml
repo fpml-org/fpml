@@ -195,7 +195,224 @@
 			<paragraph>If you need more information regarding sequence or other UML diagrams, you can easily find UML diagram tools and tutorials by searching on the Internet.</paragraph>
 		</section>
 	</section>
-	<section name="The Message Framework">
+	<section name="Messaging Framework (5.0) [converted from 'FpML 5 Messaging Framework - 11132009.doc', pages 1-10]">
+		<section name="Introduction">
+			<paragraph>FpML 5 introduces a new messaging framework to address limitations in the version 4 framework.</paragraph>
+			<paragraph>This new framework does the following:</paragraph>
+			<bullets>
+				<bullet><paragraph>it consistently implements a set of general principles to make it easier to use the messages to implement real business processes</paragraph></bullet>
+				<bullet><paragraph>it adjusts the representation of parties, accounts, and roles to clarify the purpose of messages and the roles of the parties within a message.</paragraph></bullet>
+			</bullets>
+			<paragraph>The following section describes the new messaging framework.</paragraph>
+		</section>
+		<section name="General Principles">
+			<paragraph>Following are some general principles the new framework follows:</paragraph>
+			<section name="Observable Completion">
+				<bullets>
+					<bullet><paragraph>Principle:  All requests should result in an "observable completion", that is a clear (observable by the requester) response.</paragraph></bullet>
+					<bullet><paragraph>Implementation:  For each request or notification message there should be at least one defined acknowledgement message.  In the case where the response to the request might be delayed pending additional information, the recipient of the request should acknowledge the request.  [Should we set a guideline here?  E.g. acknowledge if resulting action is likely not to occur within 10 seconds?]</paragraph></bullet>
+				</bullets>
+			</section>
+			<section name="Consistent Message Correlation">
+				<bullets>
+					<bullet><paragraph>Principle: There should be a single, well-defined way to link successive messages (such as corrections or retractions of requests or notifications).  This should not rely on message or transport level information, but rather use business-level information.</paragraph></bullet>
+					<bullet><paragraph>Implementation:  Add an explicit correlation identifier, defined as business object identifier, and a sequence number to link successive messages.</paragraph></bullet>
+				</bullets>
+			</section>
+			<section name="Consistent Error Reporting">
+				<bullets>
+					<bullet><paragraph>Principle: There should be a standard way of reporting error or exception status for each type of request.</paragraph></bullet>
+					<bullet><paragraph>Implementation: Ensure that there is an exception message for each message workflow.</paragraph></bullet>
+				</bullets>
+			</section>
+			<section name="Consistent correction and retraction mechanism">
+				<bullets>
+					<bullet><paragraph>Principle:  There should be a consistent way to correct messages containing an error, and to retract (withdraw, cancel) messages when the information is no longer valid or the action is no longer required.</paragraph></bullet>
+					<bullet><paragraph>Implementation:  Correctable messages will contain an "isCorrection" indicator to indicate whether the message corrects a previous message.  Retractable messages should have a corresponding message ending with "Retracted".</paragraph></bullet>
+				</bullets>
+			</section>
+			<section name="Consistent Processes Across Trades and Post-trade Events">
+				<bullets>
+					<bullet><paragraph>Principle: Business processes should work consistently across trading events and post-trade events where possible, so the same messages should be available for each type of event.</paragraph></bullet>
+					<bullet><paragraph>Implementation:  Most messages will be designed to be able to handle multiple types of events, such as new trades and post-trade events.  This allows consistent coverage of a number of post-trade events with a number of business processes.</paragraph></bullet>
+				</bullets>
+			</section>
+		</section>
+		<section name="General Pattern of Messages">
+			<paragraph>Messages are divided into a series of business processes.  For example, consent negotiation (getting permission to do something) is a business process.  For each business process, in general the following messages will be available:</paragraph>
+			<bullets>
+				<bullet><paragraph>process request or notification message – to initiate the process.  (In some cases the process may be initiated by a notification message rather than a request message).</paragraph></bullet>
+				<bullet><paragraph>process acknowledgment message – to acknowledge that the request or notification was received.</paragraph></bullet>
+				<bullet><paragraph>process exception message – to report that a request or notification cannot be processed.</paragraph></bullet>
+				<bullet><paragraph>process request/notification retracted message – to withdraw the original request or notification.</paragraph></bullet>
+				<bullet><paragraph>possibly, process-specific response messages</paragraph></bullet>
+			</bullets>
+			<paragraph>In some cases, some of these messages may be intentionally omitted, but in these cases the rationale for omitting the messages will be provided.   For example, acknowledgement messages may be omitted where it is expected that all responses will be immediate, and retraction messages may be omitted if there is no need to allow requests to be withdrawn, because the original request would be fulfilled before the retraction could be sent <b>(should then an exaction or status message be used in cases when it is too late to retract explain this?)</b>.</paragraph>
+			<paragraph>For the consent negotiation process, for example, the messages include:</paragraph>
+			<bullets>
+				<bullet><paragraph>requestConsent – initiating request</paragraph></bullet>
+				<bullet><paragraph>consentAcknowledgement - acknowledgement</paragraph></bullet>
+				<bullet><paragraph>consentException - exception</paragraph></bullet>
+				<bullet><paragraph>requestConsentRetracted – retraction of the request</paragraph></bullet>
+				<bullet><paragraph>consentGranted - response</paragraph></bullet>
+				<bullet><paragraph>consentRefused – response</paragraph></bullet>
+			</bullets>
+		</section>
+		<section name="Naming Conventions">
+			<paragraph>Do we need a separate section for this, or is the above enough?</paragraph>
+			<paragraph>If we need this, here is a suggestion:</paragraph>
+			<bullets>
+				<bullet><paragraph>requestXxx</paragraph></bullet>
+				<bullet><paragraph>xxxAcknowledgement</paragraph></bullet>
+				<bullet><paragraph>xxxException</paragraph></bullet>
+				<bullet><paragraph>requestXxxRetracted</paragraph></bullet>
+				<bullet><paragraph>xxx[Status] or xxx[Response]</paragraph></bullet>
+			</bullets>
+		</section>
+		<section name="Issues in FpML 4 Messaging Framework">
+			<paragraph>Following are some of the issues in the FpML messaging framework that the version 5 framework seeks to correct:</paragraph>
+			<bullets>
+				<bullet><paragraph>Incomplete message set – in many cases not all messages required to implement a business process are defined in the FpML 4 message set.  In particular, many requests lack acknowledgements, exception responses, correction capabilities, and in some cases normal responses.  Many generic business processes (such as confirmation) have different levels of completeness depending on the specific event that is being covered.</paragraph></bullet>
+					<bullet><paragraph>Inconsistent message correlation – different implementations use different features of the FpML 4 framework to link successive messages together, making them incompatible.</paragraph></bullet>
+				<bullet><paragraph>Unclear processes – it is not always clear how the v4 messages are to be combined together to fully implement a business process.  For example, which message should be used to acknowledge or respond to a request isn’t always defined.  While this could in theory be addressed through documentation, because the message set is incomplete, this is difficult to do.</paragraph></bullet>
+			</bullets>
+		</section>
+		<section name="Acknowledgements">
+			<paragraph>Providing each request with a more immediate and guaranteed response allows a more synchronous style of design, such as this:</paragraph>
+			<paragraph>
+				<diagram imageSource="images/messaging/acknowledgements.png"/>
+			</paragraph>
+			<paragraph>Here the requestor waits for the response before terminating its execution. This would allows easier specification of timeouts related to request processing although as we shall see later has implications for gathering the results of long running processes, such as matching.</paragraph>
+		</section>
+		<section name="Message correlation">
+			<paragraph>The initiator of a business process should allocate a unique correlation identifier for each process instance it begins and any subsequent message related to the same process should contain the same identifier. A qualified scheme based value ensures that participants cannot accidentally re-use an identifier previous generated by another firm.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/messaging/CorrelationId.png"/>
+			</paragraph>
+			<paragraph>For example, a when used within a trade execution advice it might appear as follows:</paragraph>
+			<programlisting><![CDATA[ 
+                                                ...
+<tradeExecutionAdvice>
+  <messageHeader>
+    
+  </messageHeader>
+ .<isCorrection>false</isCorrection>
+  <correlationId correlationIdScheme="http…">BQ/1234 </correlationnId>
+  <sequenceId sequenceIdScheme="http…">657</sequenceId>
+  <onBehalfOf>
+    <partReference href="PARTYA"/>
+  </onBehalfOf>
+  <execution>
+    <trade>
+      … Lots more here
+    </trade>
+  </execution>
+  <party id="PARTYA">…</party>
+  <party id="PARTYB">…</party>
+</tradeExecutionAdvice>
+                                      
+                                                ...    
+                                                ]]></programlisting>
+			<paragraph>Any response or follow up to this message should contain the same 'correlationId' definition. This regime allows us to make some other messaging clarifications, namely:
+			</paragraph>
+			<bullets>
+				<bullet><paragraph>Every message will have a unique message identifier.</paragraph></bullet>
+				<bullet><paragraph>The ‘inReplyTo’ element of a response message (or exception) correlates with the ‘messageId’ of the associated request.</paragraph></bullet>
+				<bullet><paragraph>The conversationId become as candidate for removal.</paragraph></bullet>
+				<bullet><paragraph>Retransmission of a message for technical reasons (e.g. the last transmission of the request was not acknowledged or rejected) does not change the message identifier.</paragraph></bullet>
+				<bullet><paragraph>Replication of a message for business reasons (e.g. sending data that has been previously acknowledged) generates a new message identifier.</paragraph></bullet>
+				<bullet><paragraph>The response to a retransmitted request message should be identical to the original request. (1)</paragraph></bullet>
+				<bullet><paragraph>At the start of a long running process the initiating participant must create a unique one-time identifier for each process instance and distribute it to the other messaging party.</paragraph></bullet>
+				<bullet><paragraph>Every subsequent message sent by the requestor must contain the process identifier.</paragraph></bullet>
+				<bullet><paragraph>Messages may contain reference to other business process instances providing their role is clear and unambiguous (e.g. an order MAY reference a previous quotation).</paragraph></bullet>
+			</bullets>
+			<paragraph><b>(1)</b> This allows the transport to respond to retransmissions by sending a copy of the earlier cached response, no business process is necessary. This is a standard technique in ONC RPC and WebServices.</paragraph>
+		</section>	
+		<section name="Message sequencing">
+			<paragraph>In a long running operation it is important to process all of the messages in the correct order. Each message’s ‘messageId’ is element is guaranteed to contain a unique value but the order of messages cannot be inferred by comparing two such identifiers.</paragraph>
+			<paragraph>The characteristics required by FpML’s transport characteristics states that two messages sent simultaneously, or within a short time of each other, may arrive in any order. Since message order cannot be determined from the message identifiers some other information needs to be added to them message to provide this.</paragraph>
+			<paragraph>In the SWIFT CUG implementation of the contract notification messages the trade version is used to derive the ordering. Whilst this is a workable solution for the CUG it does not solve the problem generally and some messages must artificially increase the contract version number to maintain order even though no change has actually occurred to the underlying contract.</paragraph>
+			<paragraph>The simplest solution is to define a type for sequence numbers and use it within messages to provide an orderable value.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/messaging/CorrelationId.png"/>
+			</paragraph>
+			<paragraph>It is important to note that although sequence numbers should be consistently increasing in value they do not have to form a gapless sequence. (2)</paragraph>
+			<paragraph>When combined with the unordered delivery transport characteristics a message processing application can be presented with a series of messages in a jumbled order.</paragraph>
+			<bullets>
+				<bullet><paragraph>An optimistic message processor should attempt to process the messages in the order they are delivered and unwind actions (or raise exceptions) when conflict is detected.</paragraph></bullet>
+				<bullet><paragraph>A pessimistic message processor should record the messages but delay their processing for a short period. This provides a time window during which any earlier messages received out of order can be re-sequenced before processing begins.</paragraph></bullet>
+			</bullets>
+			<paragraph>It is also important to note that sequence numbers must be qualified with respect to the message sender and the responding part may need to produce messages containing them. For example in the matching processes the messages containing the result should reference the same ‘correlationId’ used in the original request but should use a ‘sequenceNo’ provided by the matcher rather than the requester.</paragraph>
+			<paragraph>For example the series of messages for a trade confirmation (including a correction) followed by the resulting match might be identified as follows:</paragraph>
+			<paragraph>
+				<diagram imageSource="images/messaging/CorrelationId_table.png"/>
+			</paragraph>
+			<paragraph><b>(2)</b> There may be messages within the same business process sent to other participants or internal changes to the business object that affect the sequence number.</paragraph>
+		</section>	
+		<section name="Multi-Event Workflows">
+			<paragraph>In FpML 5 most workflows are designed to work consistently for a number of events, including new trades and post-trade events such as novations, amendments, and terminations.  In addition, the process model is designed to be extensible by allowing implementations to substitute in their own events into the FpML messaging framework.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/messaging/requestConsent.png"/>
+			</paragraph>
+		</section>	
+		<section name="Other topics">
+			<section name="onBehalfOf">
+				<paragraph>The FpML neutral view principle when combined with some of the notifications for post-trade processes and a common third party such as a custodian results in situations where the third party can not easily tell which side of the trade he is supposed to be processing.</paragraph>
+				<paragraph>For example, parties A and B negotiate a trade and then send a contract execution notification to their common custodian C. The custodian may be able to figure out which side of the trade to process by means of the message sender’s identity but as a single sender identity might be used by several legally separate trading divisions within the same company group determining the correct party might require extensive organisational reference data. This approach would also fail for internal book-to-book deals where both sides would originate from the same sender.</paragraph>
+				<paragraph>What is needed is an explicit indication of the party for whom the trade should be processed included in every message. In the case of book-to-book trades this information should use account references to further qualify the party. For example:</paragraph>
+				<programlisting><![CDATA[ 
+<someRequest>
+  <header>
+    … Basic message details
+  </header>
+  …
+  <onBehalfOf>
+    <partyReference href="JPM"/>
+    <accountReference href="PORTFOLIO1"/>
+  </onBehalfOf>
+  … Request specification here
+</someRequest>
+]]></programlisting>
+				<paragraph>
+					<diagram imageSource="images/messaging/OnBehalfOf.png"/>
+				</paragraph>
+			</section>
+			<section name="party roles">
+				<paragraph>
+					<diagram imageSource="images/messaging/PartyTradeInformation.png"/>
+				</paragraph>
+				<programlisting><![CDATA[ 
+<someRequest>
+
+[should also add an example snippet]
+
+</someRequest>
+]]></programlisting>
+			</section>
+			<section name="separation of party and account">
+				<paragraph>Currently accounts are specified within a party definition and the relationship between the two objects depends on the elements present. To simplify the structure and make the relationships clearer the account structure should be moved outside of Party and given a mandatory reference to its beneficiary and an optional reference to its servicer (this is the reverse of the current situation).</paragraph>
+				<paragraph>
+					<diagram imageSource="images/messaging/50_PartyAccount_model.png"/>
+				</paragraph>
+			</section>
+		</section>	
+<!-- section template			
+		<section name="xxxxxxxxxxxx">
+			<paragraph>xxxxxxxxxxxx</paragraph>
+			<paragraph>xxxxxxxxxxxx</paragraph>
+			<bullets>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+			</bullets>
+			<paragraph>xxxxxxxxxxxx</paragraph>
+			<paragraph>xxxxxxxxxxxx</paragraph>
+		</section>	-->
+	</section>
+	<section name="The Message Framework (4.0) [to be merged with previous section]">
 		<paragraph>Versions of FpML prior to 4.0 have allowed the construction of documents which contain only product definitions. The original proposal for FpML 4.0 was to force a transition directly to messages by making some message elements mandatory in every document. However after further consideration it was decided to restructure the framework to allow both styles of definition giving FpML backwards compatibility with existing solutions and the scope to expand into new B2B (or A2A) messaging applications.</paragraph>
 		<section name="The Base Document">
 			<paragraph>The XML schema for FpML defines the type of the root FpML element to be 'Document', an abstract type with an empty content model save only for the standard FpML version.</paragraph>
@@ -821,16 +1038,15 @@ minOccurs="0" maxOccurs="unbounded"/>
 		</section>
 	</section>
 	<section name="Reporting Business Processes" view="reporting">
+	<!-- this section "Reporting Business Processes" was converted from 'FpML Reporting Documentation Nov 12 2009.doc') -->
 	<section name="Overview"  view="reporting">
 		<section name="Purpose" view="reporting">
 			<paragraph>The FpML reporting capability is designed to allow institutions to report details about derivative portfolios with a variety of levels of granularity, in a format consistent with the normal messaging and confirmation specification.</paragraph>
 			<paragraph>The reporting capability is intended to support a number of use cases, including but not limited to:</paragraph>
 			<bullets>
-				<bullet>
-					<paragraph>Regulatory reporting</paragraph>
-					<paragraph>Reporting between counterparties for reconciliation purposes</paragraph>
-					<paragraph>Reporting from service providers to clients on portfolios maintained by the service.</paragraph>
-				</bullet>
+				<bullet><paragraph>Regulatory reporting</paragraph></bullet>
+				<bullet><paragraph>Reporting between counterparties for reconciliation purposes</paragraph></bullet>
+				<bullet><paragraph>Reporting from service providers to clients on portfolios maintained by the service.</paragraph></bullet>
 			</bullets>
 		</section>
 		<section name="Reporting View">
@@ -844,30 +1060,25 @@ minOccurs="0" maxOccurs="unbounded"/>
 		<section name="NonSchemaProduct">
 			<paragraph>To support reporting on derivative products for which no full FpML representation is available, there is a special product called the "nonSchemaProduct".  This product allows a small number of identifying characteristics to be represented.  These identifying characteristics cover key risk attributes of the product, such as:</paragraph>
 			<bullets>
-				<bullet>
-					<paragraph>key dates (like effective, termination, and expirations dates)</paragraph>
-					<paragraph>underlying assets</paragraph>
-					<paragraph>strikes or fixed rates</paragraph>
-					<paragraph>notionals</paragraph>
-				</bullet>
+				<bullet><paragraph>key dates (like effective, termination, and expirations dates)</paragraph></bullet>
+				<bullet><paragraph>underlying assets</paragraph></bullet>
+				<bullet><paragraph>strikes or fixed rates</paragraph></bullet>
+				<bullet><paragraph>notionals</paragraph></bullet>
 			</bullets>
 			<paragraph>Characteristics that do not have significant impact on the overall market or credit risk of a product are not included and will not be added in the future.  These characteristics include:</paragraph>
 			<bullets>
-				<bullet>
-					<paragraph>date adjustment rules, conventions, business centers, and lags or offsets</paragraph>
-					<paragraph>fields related to detailed calculation procedures, such as precision, negative rate treatment, etc...</paragraph>
-					<paragraph>fields related to option exercise procedures, such as business center time.</paragraph>
-					<paragraph>fields related to handing of unusual situations, such as extraordinary events.</paragraph>
-					<paragraph>in general, any fields that do not contribute to describing the risk characteristics of the trade</paragraph>
-				</bullet>
+				<bullet><paragraph>date adjustment rules, conventions, business centers, and lags or offsets</paragraph></bullet>
+				<bullet><paragraph>fields related to detailed calculation procedures, such as precision, negative rate treatment, etc...</paragraph></bullet>
+				<bullet><paragraph>fields related to option exercise procedures, such as business center time.</paragraph></bullet>
+				<bullet><paragraph>fields related to handing of unusual situations, such as extraordinary events.</paragraph></bullet>
+				<bullet><paragraph>in general, any fields that do not contribute to describing the risk characteristics of the trade</paragraph></bullet>
+
 			</bullets>
 			<paragraph>Following are guidelines for use of the non-schema product:</paragraph>
 			<bullets>
-				<bullet>
-					<paragraph>nonSchemaProduct should be used only when the product is not adequately covered by the existing FpML product structures.  </paragraph>
-					<paragraph>If a non-schema product is used, the asset class and product type should be filled in with descriptions of the product, either using FpML-supplied or implementation-specific codes.</paragraph>
-					<paragraph>When a full FpML product description becomes available for a non-schema product, new implementations should use that in preference to the non-schema product, and existing implementations should attempt to phase out uses of the non-schema product over time as they are maintained.</paragraph>
-				</bullet>
+				<bullet><paragraph>nonSchemaProduct should be used only when the product is not adequately covered by the existing FpML product structures.  </paragraph></bullet>
+				<bullet><paragraph>If a non-schema product is used, the asset class and product type should be filled in with descriptions of the product, either using FpML-supplied or implementation-specific codes.</paragraph></bullet>
+				<bullet><paragraph>When a full FpML product description becomes available for a non-schema product, new implementations should use that in preference to the non-schema product, and existing implementations should attempt to phase out uses of the non-schema product over time as they are maintained.</paragraph></bullet>
 			</bullets>
 		</section>
 	</section>
@@ -877,9 +1088,8 @@ minOccurs="0" maxOccurs="unbounded"/>
 			<section name="Position Report" view="reporting">
 				<paragraph>The position report is intended to allow a firm to report the current status of a portfolio of positions.  It includes:</paragraph>
 				<bullets>
-					<bullet>
-						<paragraph>header information to describe the contents of the report</paragraph>
-						<paragraph>a series of position elements.  Each position element includes:</paragraph>
+					<bullet><paragraph>header information to describe the contents of the report</paragraph></bullet>
+					<bullet><paragraph>a series of position elements.  Each position element includes:</paragraph>
 						<paragraph>-	Identifying information</paragraph>
 						<paragraph>-	Optional status information, allowing the reporting firm to explain how the position was created and modified</paragraph>
 						<paragraph>-	details of the trade underlying the position</paragraph>
@@ -904,12 +1114,10 @@ minOccurs="0" maxOccurs="unbounded"/>
 			<paragraph>The reset report, added in FpML 5.0, allows a firm to report on the fixing of a floating rate index, and to indicate the positions that are affected by the fixing.</paragraph>
 			<paragraph>It contains:</paragraph>
 			<bullets>
-				<bullet>
-					<paragraph>header information describing the applicability of the report</paragraph>
-					<paragraph>information about the index being set</paragraph>
-					<paragraph>information about the rate observation</paragraph>
-					<paragraph>a list of positions affect by the fixing.</paragraph>
-				</bullet>
+				<bullet><paragraph>header information describing the applicability of the report</paragraph></bullet>
+				<bullet><paragraph>information about the index being set</paragraph></bullet>
+				<bullet><paragraph>information about the rate observation</paragraph></bullet>
+				<bullet><paragraph>a list of positions affect by the fixing.</paragraph></bullet>
 			</bullets>
 			<diagram imageSource="images/messaging/ResetReport.gif"/>
 		</section>
@@ -990,7 +1198,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 						</paragraph>
 						<paragraph>The standard suggests that the following workflow sequence will be applied for reconciling cashflows related to OTC derivatives contracts in the case where a central matching service will be involved:</paragraph>
 						<bullets>
-							<bullet>Either Matching Requester sends a TradeCashflowsAsserted including the set of net payments (each one uniquely identified) that need to be reconciled to the Matching Service as of a specific date trade. Initially, non-previously submitted sets of payments are at the Pending state. The message can be rejected if it doesn’t correlate, which would imply sending a MessageRejected and the submitted set would go to a rejected state.</bullet>
+							<bullet>Either Matching Requester sends a TradeCashflowsAsserted including the set of net payments (each one uniquely identified) that need to be reconciled to the Matching Service as of a specific date trade. Initially, non-previously submitted sets of payments are at the Pending state. The message can be rejected if it doesn't correlate, which would imply sending a MessageRejected and the submitted set would go to a rejected state.</bullet>
 							<paragraph/>
 							<bullet>
 								<paragraph>Once the matching process is performed the matching service sends a CashflowsMatchResults message. This message includes a list of all matched, mismatched (with proposed matches), and unmatched set of payments. Alleged and unmatched net payments are the same state but from different sides. So the status of the cashflow changes from Pending to Unmatched, Mismatched, or Matched depending on the matching results.</paragraph>
@@ -1358,21 +1566,6 @@ minOccurs="0" maxOccurs="unbounded"/>
 		<section name="Valuation Reporting" view="reporting">
 			<paragraph>More information about valuation can be found in the "Pricing and Risk Architecture" section.</paragraph>
 		</section>
-<!--		<section name="xxxxxxxxxxxxxxxx">
-			<paragraph>xxxxxxxxxxxx</paragraph>
-			<paragraph>xxxxxxxxxxxx</paragraph>
-			<bullets>
-				<bullet>
-					<paragraph>xxxxxxxxxxxxxxx</paragraph>
-					<paragraph>xxxxxxxxxxxxxxx</paragraph>
-					<paragraph>xxxxxxxxxxxxxxx</paragraph>
-					<paragraph>xxxxxxxxxxxxxxx</paragraph>
-				</bullet>
-			</bullets>
-			<paragraph>xxxxxxxxxxxx</paragraph>
-			<paragraph>xxxxxxxxxxxx</paragraph>
-		</section>
--->		
 		</section>
 	</section>
 	<section name="The Post-Trade Business Processes" view="reporting confirmation">
