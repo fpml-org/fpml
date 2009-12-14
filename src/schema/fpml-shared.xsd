@@ -220,7 +220,7 @@
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The date once the adjustment has been performed. (Note that this date may change if the business center holidays change).</xsd:documentation>
 					<xsd:appinfo>
-						<view:override view="reporting" minOccurs="1"/>
+						<view:skip view="reporting" />
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
@@ -2062,6 +2062,20 @@
 					<xsd:documentation xml:lang="en">The name of the party. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="partyInformation" type="PartyInformation" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Descriptive/categorization information for a party.</xsd:documentation>
+					<view:skip view="reporting" />
+					<view:skip view="confirmation" />
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="relatedParty" type="RelatedParty" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies a related party performing a role within the transaction.</xsd:documentation>
+					<view:skip view="reporting" />
+					<view:skip view="confirmation" />
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID" use="required">
 			<xsd:annotation>
@@ -2088,6 +2102,70 @@
 				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="Party"/>
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="PartyInformation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Information about a party for reporting purposes.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="sector" type="IndustrySector" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The party's industry sector.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="creditRating" type="CreditRating" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The party's credit rating.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="country" type="CountryCode" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The country where the party is domiciled.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RelatedParty">
+		<xsd:sequence>
+			<xsd:group ref="PartyAndAccountReferences.model"/>
+			<xsd:element name="role" type="PartyRole"/>
+			<xsd:element name="documentation" type="Documentation" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines the definitions that govern the document and should include the year and type of definitions referenced, along with any relevant documentation (such as master agreement) and the date it was signed.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+	
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PartyRole">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A party role type. This can be extended to provide custom roles.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="partyRoleScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/party-role"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="IndustrySector">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A party's industry sector.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="industrySectorScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/sic-code"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="CreditRating">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A party's credit rating.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="creditRatingScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/credit-rating"/>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="Payment">
 		<xsd:annotation>
@@ -3117,9 +3195,6 @@
 			<xsd:element name="unadjustedDate" type="IdentifiedDate">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A date subject to adjustment.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="reporting" minOccurs="1"/>
-					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="dateAdjustments" type="BusinessDayAdjustments">
