@@ -29,23 +29,83 @@
 			</bullets>
 			<paragraph>Disagreement over the first three of these features will mean that FpML users will potentially have to implement, maintain and support different software systems for each FpML aware service or application that they use. Supporting multiple communications transports is typically not that difficult although it does incur additional operations costs.</paragraph>
 		</section>
+	</section>
+	<section name="The Messaging Framework">
+		<section name="Introduction">
+			<paragraph>FpML 5 introduces a new messaging framework to address limitations in the version 4 framework.</paragraph>
+			<paragraph>This new framework does the following:</paragraph>
+			<bullets>
+				<bullet><paragraph>it consistently implements a set of general principles to make it easier to use the messages to implement real business processes</paragraph></bullet>
+				<bullet><paragraph>it adjusts the representation of parties, accounts, and roles to clarify the purpose of messages and the roles of the parties within a message.</paragraph></bullet>
+			</bullets>
+			<paragraph>The following section describes the new messaging framework.</paragraph>
+		</section>
+		<section name="Issues in FpML 4 Messaging Framework">
+			<paragraph>Following are some of the issues in the FpML messaging framework that the version 5 framework seeks to correct:</paragraph>
+			<bullets>
+				<bullet><paragraph>Incomplete message set – in many cases not all messages required to implement a business process are defined in the FpML 4 message set.  In particular, many requests lack acknowledgements, exception responses, correction capabilities, and in some cases normal responses.  Many generic business processes (such as confirmation) have different levels of completeness depending on the specific event that is being covered.</paragraph></bullet>
+				<bullet><paragraph>Inconsistent message correlation – different implementations use different features of the FpML 4 framework to link successive messages together, making them incompatible.</paragraph></bullet>
+				<bullet><paragraph>Unclear processes – it is not always clear how the v4 messages are to be combined together to fully implement a business process.  For example, which message should be used to acknowledge or respond to a request isn’t always defined.  While this could in theory be addressed through documentation, because the message set is incomplete, this is difficult to do.</paragraph></bullet>
+			</bullets>
+		</section>
+		
 		<section name="Design Assumptions">
 			<paragraph>In order to create the messages and business processes described in this document some design assumptions had to be made, principally:</paragraph>
-			<bullets>
-				<bullet>
+			<section name="Highly Assured Transport">
+				<bullets>
+					<bullet>
 					<paragraph>Throughout this document we have assumed that message exchanges will be carried by a passing of messages over a highly assured transport, such is provided by a messaging queuing system. This form of transport is commonly used today in the finance industry (e.g. AMQP, Apache QPid, FIX engines, MQSeries, MSMQ, RabbitMQ, SwiftNet Interact 'Store and Forward', etc.).</paragraph>
 					<paragraph>One important consequence of this decision is that error cases related to non-delivery do not have to be considered (e.g. once accepted a guaranteed messaging queuing system WILL ALWAYS deliver a message) although the 'freshness' of the message may need to be considered (e.g. has the message been stuck in a queue waiting to be delivered for a long period of time). Similarly message queuing system can normally eliminate duplicate messages so these are not considered either.</paragraph>
-				</bullet>
-				<bullet>
+					</bullet>
+				</bullets>
+			</section>
+			<section name="No Preservation of Message Sequence">
+				<bullets>
+					<bullet>
 					<paragraph>There is no requirement for message sequence to be preserved over the message transport. Message sequence must not be expected to be repeatable nor predictable.</paragraph>
 					<paragraph>In practise enterprise message buses cannot be expected to halt the enterprise to preserve sequence. Hence this is not a requirement of FpML.</paragraph>
-				</bullet>
-				<bullet>
+					</bullet>
+				</bullets>
+			</section>
+			<section name="Long-Running Processes">
+				<bullets>
+					<bullet>
 					<paragraph>Some of the business processes are 'long-running' in that once initiated they may remain active for a considerable time before completing (e.g. a request to confirm a trade may take many hours as it is dependent on the time of arrival of the matching trade). During this time the process may generate periodic notifications to the originator of the request and/or other parties. Such notifications will appear in the message stream set to a participant intermixed between other response messages.</paragraph>
 					<paragraph>An implication of such 'long-running' transactions is that the 'service provider' will contain a complex 'state'. The service should make suitable provisions to persistently record its state so that in the event of a software or hardware failure it can recover transparently without its clients having to resend any information.</paragraph>
-				</bullet>
-				<bullet>All business process definitions must have an observable completion. The set of messages defining a business process needs to be complete. In addition, timeouts must be defined if necessary.</bullet>
-			</bullets>
+					</bullet>
+				</bullets>
+			</section>
+			<section name="Observable Completion">
+				<bullets>
+					<bullet><paragraph>Principle:  All requests should result in an "observable completion", that is a clear (observable by the requester) response.</paragraph></bullet>
+					<bullet><paragraph>Implementation:  For each request or notification message there should be at least one defined acknowledgement message.  In the case where the response to the request might be delayed pending additional information, the recipient of the request should acknowledge the request.  [Should we set a guideline here?  E.g. acknowledge if resulting action is likely not to occur within 10 seconds?]</paragraph></bullet>
+					</bullets>
+				</section>
+				<section name="Consistent Message Correlation">
+					<bullets>
+						<bullet><paragraph>Principle: There should be a single, well-defined way to link successive messages (such as corrections or retractions of requests or notifications).  This should not rely on message or transport level information, but rather use business-level information.</paragraph></bullet>
+						<bullet><paragraph>Implementation:  Add an explicit correlation identifier, defined as business object identifier, and a sequence number to link successive messages.</paragraph></bullet>
+					</bullets>
+				</section>
+				<section name="Consistent Error Reporting">
+					<bullets>
+						<bullet><paragraph>Principle: There should be a standard way of reporting error or exception status for each type of request.</paragraph></bullet>
+						<bullet><paragraph>Implementation: Ensure that there is an exception message for each message workflow.</paragraph></bullet>
+					</bullets>
+				</section>
+				<section name="Consistent correction and retraction mechanism">
+					<bullets>
+						<bullet><paragraph>Principle:  There should be a consistent way to correct messages containing an error, and to retract (withdraw, cancel) messages when the information is no longer valid or the action is no longer required.</paragraph></bullet>
+						<bullet><paragraph>Implementation:  Correctable messages will contain an "isCorrection" indicator to indicate whether the message corrects a previous message.  Retractable messages should have a corresponding message ending with "Retracted".</paragraph></bullet>
+					</bullets>
+				</section>
+				<section name="Consistent Processes Across Trades and Post-trade Events">
+					<bullets>
+						<bullet><paragraph>Principle: Business processes should work consistently across trading events and post-trade events where possible, so the same messages should be available for each type of event.</paragraph></bullet>
+						<bullet><paragraph>Implementation:  Most messages will be designed to be able to handle multiple types of events, such as new trades and post-trade events.  This allows consistent coverage of a number of post-trade events with a number of business processes.</paragraph></bullet>
+					</bullets>
+				</section>
+
 			<paragraph>Implementers attempting to construct software based on these protocols using a non queuing transport (e.g. WebServices, DCOM, CORBA) will need to implement a reliable message layer to encapsulate the current message sequences (e.g. a get/put message interface using sequence numbers to detect lost or duplicated messages and positive/negative acknowledgments). The W3C site contains links to proposals for such extensions for use with WebServices.</paragraph>
 			<section name="Transport Characteristics">
 				<section name="Purpose">
@@ -97,20 +157,6 @@
 				</section>
 			</section>
 		</section>
-		<section name="Styles of Messaging">
-			<paragraph>In general computer systems commonly use two styles of messaging to exchange information between each other, namely:</paragraph>
-			<bullets>
-				<bullet>
-					<paragraph>Request/Response</paragraph>
-					<paragraph>A style of exchange in which one system sends a message to the other to asking it to perform some function, the result of which is encapsulated in an appropriate response and returned.</paragraph>
-				</bullet>
-				<bullet>
-					<paragraph>Notification</paragraph>
-					<paragraph>A style of exchange in which a system sends a message describing a business event that has occurred and may be of interest to others.</paragraph>
-				</bullet>
-			</bullets>
-			<paragraph>The receipt of either kind of message may cause additional messages to be generated and sent as part of the processing to obtain information from other systems or to inform them of the business event underway.</paragraph>
-		</section>
 		<section name="Transport Independence">
 			<paragraph>In general, four layers of specification are contained in a XML Standard. A multi-layer approach allows implementers to choose the most appropriate technology for a given situation. It allows development and modifications within one layer without affecting or requiring changes to the others..</paragraph>
 			<paragraph>From the top down, the four layers are:</paragraph>
@@ -132,10 +178,6 @@
 				<paragraph>The FpML Message Architecture defines a message structure that is independent of the underlying transport protocol, such as SMTP, File Transfer Protocol (FTP), Standardized Messaging Middleware, HTTP, etc.</paragraph>
 			</section>
 		</section>
-		<section name="Control Over Content">
-			<paragraph>The design of a grammar must strike a balance between the degree of flexibility it allows and the complexity of its validation. An overly lax grammar allows the construction of documents that, whilst syntactically correct, may have no valid business interpretation. On the other hand a very rigid grammar may require many more grammatical productions in order to enumerate only the valid combinations.</paragraph>
-			<paragraph>In general it makes sense for a grammar to be strict when it can be achieved easily and without too much additional definition, and lax where flexibility is required (e.g. for proprietary extensions, etc.). In the case of the message framework the grammar provides a mechanism for ensuring that messages have the correct content that applies to them.</paragraph>
-		</section>
 		<section name="Identification of Purpose">
 			<paragraph>The receiver of a message needs to be able to determine the function that the message is invoking. In XML there are three different techniques that can be used for indicating the purpose of a message.</paragraph>
 			<paragraph>The FpML 5.0 message framework is based on element naming (option 2 - By Element Name). Below is a short explanation of the three techniques:</paragraph>
@@ -156,19 +198,17 @@
 			<section name="By Element Name (used by FpML 5.x)">
 				<paragraph>The receiver can look at the name associated with an element within the message (either the root or one of the first level children) to determine the function requested.</paragraph>
 				<programlisting><![CDATA[<?xml version="1.0"?>
-
-					<tradeConfirmationRequest fpmlVersion="5-0" xmlns="http://www.fpml.org/2007/FpML-5-0/confirmation">
+<requestConfirmation fpmlVersion="5-0" xmlns="http://www.fpml.org/FpML-5/confirmation">
   <header>
     ... Message header
   </header>
     ... Business data
-</tradeConfirmationRequest>]]></programlisting>
+</requestConfirmation>]]></programlisting>
 				<paragraph>In this model the root element is a global element of a type derived from the base FpML Document type, typically a message type.</paragraph>
 			</section>
-			<section name="By Element Type (used by FpML 4.x">
+			<section name="By Element Type (used by FpML 4.x)">
 				<paragraph>The receiver can look at the type associated with an element within the message (e.g. the root or a child).</paragraph>
 				<programlisting><![CDATA[<?xml version="1.0"?>
-
 <FpML version="4-0" xmlns="http://www.fpml.org/2002/FpML-4-0"
       xsi:type="TradeConfirmationRequest">
   <header>
@@ -178,64 +218,6 @@
 </FpML>]]></programlisting>
 				<paragraph>An XML schema based instance may use type substitution to replace the content model of any element with another providing that the replacement is derived from the original. Given a framework that provides the appropriate extension points any number of new types can be derived within the name or different namespaces as necessary.</paragraph>
 				<paragraph>In addition through inheritance the message types can be associated with an appropriate message header content model.</paragraph>
-			</section>
-		</section>
-		<section name="Representing Internal Trades">
-			<paragraph>The focus of FpML to date has been on the focus description of trades for B2B purposes. At the same time many of the existing implementations have been for internal trade exchanges between systems.</paragraph>
-			<paragraph>Extending FpML to handle internal trade information entails adding additional elements to the current schema to hold the values needed to categorize a trade for internal purposes. There are several ways this information could be added to the schema (e.g. optional elements, alternative inheritance structures, inheritance by restriction) each with its own properties in terms of ease of validation or affects on document style. The FpML Architecture specification contains examples of how bespoke extensions can be made to the schema.</paragraph>
-		</section>
-		<section name="Sequence Diagram">
-			<paragraph>A UML diagram that defines information flows. It focuses on the temporal order of the messages. Business Analysts can find sequence diagrams useful to communicate how the business currently works by showing how various business objects interact.</paragraph>
-			<diagram imageSource="images/messaging/BilateralAlreadySubmitted.gif"/>
-			<paragraph>At the top of each diagram we see the names of actors or business objects involved in the process we want to describe. In the diagram above, Confirmation Requester and Confirmation Provider are examples of actors involved in the confirmation process.</paragraph>
-			<paragraph>The rectangles represent the systems involved in the process, e.g. Trading System, Confirmation System, and Matching System. However, in some other versions of sequence diagrams, the rectangles represent the actors or business objects.</paragraph>
-			<paragraph>Usually the actor or business object on the left side starts the interaction. Descending from each object is a line known as the “lifeline”. These lines define the time axis of the diagram. By convention, time proceeds in a downward direction. This practice is used in the FpML documentation.</paragraph>
-			<paragraph>The arrows between the lifelines represent messages being sent between the actors. For example, in the diagram above, RequestTradeConfirmation and TradeAlreadySubmitted are examples of messages being sent between the Confirmation Requester and the Confirmation Provider.</paragraph>
-			<paragraph>The white narrow rectangles that the arrows terminate on are called “activations”. For example, the rectangles between the RequestTradeConfirmation and TradeAlreadySubmitted messages in the diagram above are activations. They show the duration of the execution of a method or action in response to a message.</paragraph>
-			<paragraph>If you need more information regarding sequence or other UML diagrams, you can easily find UML diagram tools and tutorials by searching on the Internet.</paragraph>
-		</section>
-	</section>
-	<section name="Messaging Framework (5.0) [converted from 'FpML 5 Messaging Framework - 11132009.doc', pages 1-10]">
-		<section name="Introduction">
-			<paragraph>FpML 5 introduces a new messaging framework to address limitations in the version 4 framework.</paragraph>
-			<paragraph>This new framework does the following:</paragraph>
-			<bullets>
-				<bullet><paragraph>it consistently implements a set of general principles to make it easier to use the messages to implement real business processes</paragraph></bullet>
-				<bullet><paragraph>it adjusts the representation of parties, accounts, and roles to clarify the purpose of messages and the roles of the parties within a message.</paragraph></bullet>
-			</bullets>
-			<paragraph>The following section describes the new messaging framework.</paragraph>
-		</section>
-		<section name="General Principles">
-			<paragraph>Following are some general principles the new framework follows:</paragraph>
-			<section name="Observable Completion">
-				<bullets>
-					<bullet><paragraph>Principle:  All requests should result in an "observable completion", that is a clear (observable by the requester) response.</paragraph></bullet>
-					<bullet><paragraph>Implementation:  For each request or notification message there should be at least one defined acknowledgement message.  In the case where the response to the request might be delayed pending additional information, the recipient of the request should acknowledge the request.  [Should we set a guideline here?  E.g. acknowledge if resulting action is likely not to occur within 10 seconds?]</paragraph></bullet>
-				</bullets>
-			</section>
-			<section name="Consistent Message Correlation">
-				<bullets>
-					<bullet><paragraph>Principle: There should be a single, well-defined way to link successive messages (such as corrections or retractions of requests or notifications).  This should not rely on message or transport level information, but rather use business-level information.</paragraph></bullet>
-					<bullet><paragraph>Implementation:  Add an explicit correlation identifier, defined as business object identifier, and a sequence number to link successive messages.</paragraph></bullet>
-				</bullets>
-			</section>
-			<section name="Consistent Error Reporting">
-				<bullets>
-					<bullet><paragraph>Principle: There should be a standard way of reporting error or exception status for each type of request.</paragraph></bullet>
-					<bullet><paragraph>Implementation: Ensure that there is an exception message for each message workflow.</paragraph></bullet>
-				</bullets>
-			</section>
-			<section name="Consistent correction and retraction mechanism">
-				<bullets>
-					<bullet><paragraph>Principle:  There should be a consistent way to correct messages containing an error, and to retract (withdraw, cancel) messages when the information is no longer valid or the action is no longer required.</paragraph></bullet>
-					<bullet><paragraph>Implementation:  Correctable messages will contain an "isCorrection" indicator to indicate whether the message corrects a previous message.  Retractable messages should have a corresponding message ending with "Retracted".</paragraph></bullet>
-				</bullets>
-			</section>
-			<section name="Consistent Processes Across Trades and Post-trade Events">
-				<bullets>
-					<bullet><paragraph>Principle: Business processes should work consistently across trading events and post-trade events where possible, so the same messages should be available for each type of event.</paragraph></bullet>
-					<bullet><paragraph>Implementation:  Most messages will be designed to be able to handle multiple types of events, such as new trades and post-trade events.  This allows consistent coverage of a number of post-trade events with a number of business processes.</paragraph></bullet>
-				</bullets>
 			</section>
 		</section>
 		<section name="General Pattern of Messages">
@@ -259,22 +241,13 @@
 			</bullets>
 		</section>
 		<section name="Naming Conventions">
-			<paragraph>Do we need a separate section for this, or is the above enough?</paragraph>
-			<paragraph>If we need this, here is a suggestion:</paragraph>
+			<paragraph>Messages follow this naming convention:</paragraph>
 			<bullets>
 				<bullet><paragraph>requestXxx</paragraph></bullet>
 				<bullet><paragraph>xxxAcknowledgement</paragraph></bullet>
 				<bullet><paragraph>xxxException</paragraph></bullet>
 				<bullet><paragraph>requestXxxRetracted</paragraph></bullet>
 				<bullet><paragraph>xxx[Status] or xxx[Response]</paragraph></bullet>
-			</bullets>
-		</section>
-		<section name="Issues in FpML 4 Messaging Framework">
-			<paragraph>Following are some of the issues in the FpML messaging framework that the version 5 framework seeks to correct:</paragraph>
-			<bullets>
-				<bullet><paragraph>Incomplete message set – in many cases not all messages required to implement a business process are defined in the FpML 4 message set.  In particular, many requests lack acknowledgements, exception responses, correction capabilities, and in some cases normal responses.  Many generic business processes (such as confirmation) have different levels of completeness depending on the specific event that is being covered.</paragraph></bullet>
-					<bullet><paragraph>Inconsistent message correlation – different implementations use different features of the FpML 4 framework to link successive messages together, making them incompatible.</paragraph></bullet>
-				<bullet><paragraph>Unclear processes – it is not always clear how the v4 messages are to be combined together to fully implement a business process.  For example, which message should be used to acknowledge or respond to a request isn’t always defined.  While this could in theory be addressed through documentation, because the message set is incomplete, this is difficult to do.</paragraph></bullet>
 			</bullets>
 		</section>
 		<section name="Acknowledgements">
@@ -411,220 +384,6 @@
 			<paragraph>xxxxxxxxxxxx</paragraph>
 			<paragraph>xxxxxxxxxxxx</paragraph>
 		</section>	-->
-	</section>
-	<section name="The Message Framework (4.0) [to be merged with previous section]">
-		<paragraph>Versions of FpML prior to 4.0 have allowed the construction of documents which contain only product definitions. The original proposal for FpML 4.0 was to force a transition directly to messages by making some message elements mandatory in every document. However after further consideration it was decided to restructure the framework to allow both styles of definition giving FpML backwards compatibility with existing solutions and the scope to expand into new B2B (or A2A) messaging applications.</paragraph>
-		<section name="The Base Document">
-			<paragraph>The XML schema for FpML defines the type of the root FpML element to be 'Document', an abstract type with an empty content model save only for the standard FpML version.</paragraph>
-			<diagram imageSource="images/messaging/Document.png"/>
-			<paragraph>The Document type serves as the base type in an inheritance scheme that provides the content model definitions for actual message types.</paragraph>
-			<section name="Data Documents">
-				<paragraph>The DataDocument type provides the same content model as the pre XML schema version of FpML allowing the construction of documents that contain only product definitions.</paragraph>
-				<diagram imageSource="images/messaging/dataDocument.png"/>
-				<paragraph>To make an FpML 3.0 DTD based document compatible with the FpML 4.0 schema as a DataDocument a number of changes are required to the instance document, namely:</paragraph>
-				<bullets>
-					<bullet>The &lt;!DOCTYPE&gt; reference must be removed from the document.</bullet>
-					<bullet>Where the &lt;FpML&gt; element defines a non-standard or institution specific default scheme attribute value it must be propagated the scheme attribute on all the appropriate elements.</bullet>
-					<bullet>A reference to the FpML schema as the default namespace must be added.</bullet>
-					<bullet>A reference to the W3C XML schema instance schema must be added and assigned to a namespace (e.g. 'xs' or 'xsi').</bullet>
-					<bullet>A reference to the W3C XML Digital Signature schema must be added and assigned to a namespace (e.g. 'dsig').</bullet>
-					<bullet>The type of the &lt;FpML&gt; element must be set to 'DataDocument'.</bullet>
-					<bullet>A schemaLocation attribute may be added to the &lt;FpML&gt; element to hint at the location of the schema for XML tools that do not perform full 'entity resolving'.</bullet>
-				</bullets>
-			</section>
-		</section>
-		<section name="The Base Message">
-			<paragraph>The core definitions within the schema establish a set of abstract base classes, 'Message' , 'MessageHeader' and a model group called 'MessageHeader.model' from which all the other definitions are composed.</paragraph>
-			<diagram imageSource="images/messaging/Message.png"/>
-			<paragraph>A specific type of message is the Notification Message; this demonstrates how the Message Header is included in the message:</paragraph>
-			<diagram imageSource="images/messaging/NotificationMessage.png"/>
-			<paragraph>The message header used xsd:restriction in previous versions in order to restrict the content model for requests, responses, and notifications. But tools issues with xsd:restriction made the Architecture Working Group to change the architecture of the message header using model groups and xsd:extension instead of xsd:restriction.</paragraph>
-			<paragraph>The following XML schema fragment shows how these types and group are defined.</paragraph>
-			<programlisting><![CDATA[
- <xsd:complexType name="Message" abstract="true">
-	<xsd:complexContent>
-		<xsd:extension base="Document"/>
-	</xsd:complexContent>
-</xsd:complexType>
-
-  <xsd:complexType name="MessageHeader" abstract="true">	
-	<xsd:sequence>
-		<xsd:element name="conversationId" type="ConversationId" minOccurs="0"/>		
-		<xsd:element name="messageId" type="MessageId"/>	
-	</xsd:sequence>
-</xsd:complexType>
-<xsd:group name="MessageHeader.model">
-	<xsd:sequence>
-		<xsd:element name="sentBy" type="MessageAddress"/>
-		<xsd:element name="sendTo" type="MessageAddress" minOccurs="0" 
-maxOccurs="unbounded"/>
-		<xsd:element name="copyTo" type="MessageAddress" minOccurs="0" 
-maxOccurs="unbounded"/>
-		<xsd:element name="creationTimestamp" type="xsd:dateTime"/>
-		<xsd:element name="expiryTimestamp" type="xsd:dateTime" minOccurs="0"/>
-		<xsd:element name="partyMessageInformation" type="PartyMessageInformation" 
-minOccurs="0" maxOccurs="unbounded"/>
-		<xsd:element ref="dsig:Signature" minOccurs="0" maxOccurs="unbounded"/>
-	</xsd:sequence>
-</xsd:group>
-]]></programlisting>
-			<paragraph>The content of Requests, Responses, and Notifications Message Headers differ in the inReplyTo element so it is not included in the model group. Each specific type would control the existance and cardinality of the inReplyTo element. The role of each element is given below.</paragraph>
-			<bullets>
-				<bullet>conversationId allows a message sender to create a common context for a number of separate message exchanges.</bullet>
-				<bullet>messageId contains the senders unique identifier for a message.</bullet>
-				<bullet>inReplyTo contains the unique identifier for the request message that is being responded to.</bullet>
-				<bullet>sentBy identifies the system or party sending a message.</bullet>
-				<bullet>sendTo identifies the systems or parties who will receive a message and should act upon it.</bullet>
-				<bullet>copyTo identities other systems or parties who will receive a message but who do not have to act upon it.</bullet>
-				<bullet>creationTimestamp describes the time when the sender created the message.</bullet>
-				<bullet>expiryTimestamp defines a time after which the sender will consider the message expired.</bullet>
-				<bullet>dsig:Signature allows the inclusion of W3C digital signatures within the message.</bullet>
-			</bullets>
-			<paragraph>The validation element in the Message type contains the URI for a set of additional validation rules to be applied to the document during processing.</paragraph>
-		</section>
-		<section name="Requests, Responses and Notifications">
-			<paragraph>The following image shows the construction of just one message style type, as with in the exception of the type of the header element, they are all the same.</paragraph>
-			<diagram imageSource="images/messaging/RequestMessage.png" title="RequestMessage"/>
-			<programlisting><![CDATA[
-<xsd:complexType name="RequestMessage" abstract="true">
-	<xsd:complexContent>
-		<xsd:extension base="Message">
-			<xsd:sequence>
-				<xsd:element name="header" type="RequestMessageHeader"/>
-				<xsd:group ref="Validation.model"/>
-			</xsd:sequence>
-		</xsd:extension>
-	</xsd:complexContent>
-</xsd:complexType>
-
-<xsd:complexType name="RequestMessageHeader">
-	<xsd:complexContent>
-		<xsd:extension base="MessageHeader">
-			<xsd:sequence>
-				<xsd:group ref="MessageHeader.model"/>
-			</xsd:sequence>
-		</xsd:extension>
-	</xsd:complexContent>
-</xsd:complexType>
-
-<xsd:complexType name="ResponseMessage" abstract="true">
-	<xsd:complexContent>
-		<xsd:extension base="Message">
-			<xsd:sequence>
-				<xsd:element name="header" type="ResponseMessageHeader"/>
-				<xsd:group ref="Validation.model"/>
-			</xsd:sequence>
-		</xsd:extension>
-	</xsd:complexContent>
-</xsd:complexType>
-
-<xsd:complexType name="ResponseMessageHeader">
-	<xsd:complexContent>
-		<xsd:extension base="MessageHeader">
-			<xsd:sequence>
-				<xsd:element name="inReplyTo" type="MessageId"/>
-				<xsd:group ref="MessageHeader.model"/>
-			</xsd:sequence>
-		</xsd:extension>
-	</xsd:complexContent>
-</xsd:complexType>
-
-<xsd:complexType name="NotificationMessage" abstract="true">
-	<xsd:complexContent>
-		<xsd:extension base="Message">
-			<xsd:sequence>
-				<xsd:element name="header" type="NotificationMessageHeader"/>
-				<xsd:group ref="Validation.model"/>
-			</xsd:sequence>
-		</xsd:extension>
-	</xsd:complexContent>
-</xsd:complexType>
-
-<xsd:complexType name="NotificationMessageHeader">
-	<xsd:complexContent>
-		<xsd:extension base="MessageHeader">
-			<xsd:sequence>
-				<xsd:element name="inReplyTo" type="MessageId" minOccurs="0"/>
-				<xsd:group ref="MessageHeader.model"/>
-			</xsd:sequence>
-		</xsd:extension>
-	</xsd:complexContent>
-</xsd:complexType>]]></programlisting>
-		</section>
-		<section name="Error Handling">
-			<paragraph>If a message cannot be processed for some technical reason such as: it has become corrupted, is not XML or is not a valid FpML message, then the receiver returns a 'MessageRejected' message to the sender. Usually the message will require manual intervention to diagnose and solve any problems. Such rejections will not be show on any of the diagrams in this paper.</paragraph>
-			<diagram imageSource="images/messaging/MessageRejection.gif"/>
-			<paragraph>If the message cannot be processed because the request is invalid, given the state of the data to which it applies, then an appropriate business level notification is returned to the sender (e.g. 'TradeNotFound', 'TradeAlreadyMatched', etc.) which in turn could be used to invoke either an automatic recovery or a manual intervention.</paragraph>
-			<paragraph>The design of the rejection message allows for the inclusion of multiple computer readable error descriptions. Each error is described by a collection of elements with the following interpretation:</paragraph>
-			<bullets>
-				<bullet>
-					<paragraph>The reasonCode element contains a numeric code (taken from a standard list) which outlines the kind of error detected.</paragraph>
-				</bullet>
-				<bullet>
-					<paragraph>The location element contains either a line and column number (separated by a comma) or an XPath expression. The value of the locationType attribute defines which type of location has been given. It may take the values 'lexical' or 'xpath'.</paragraph>
-				</bullet>
-				<bullet>
-					<paragraph>The description element contains human readable text detailing the error.</paragraph>
-				</bullet>
-				<bullet>
-					<paragraph>If the error is the result of a violation of a validation rule then the element validationRuleId contains the rule's identifier (e.g. 'ird-1'). </paragraph>
-				</bullet>
-				<bullet>
-					<paragraph>The additionalData element may contain extra information useful in diagnosing the reason for failure.</paragraph>
-				</bullet>
-			</bullets>
-			<paragraph>Another additionalData element is associated with the MessageRejected message after the error list to allow the source for the failed XML document to be returned. A CDATA section must be placed around the source message to prevent its interpretation as XML content. The following diagram shows the design for the complete message.</paragraph>
-			<diagram imageSource="images/messaging/messageRejected.png"/>
-			<paragraph>In order to encapsulate one XML message within another the addition data section would have to use an XML CDATA encoding to prevent the parser from attempting to process the contents.</paragraph>
-			<paragraph>Message rejections may use any of the following list of error codes to indicate the reason for failure. Institutions may define their own additional error codes in the numeric range provided for user errors.</paragraph>
-			<paragraph>Level 100: Message transport and delivery problems</paragraph>
-			<bullets>
-				<bullet>100: Default transport error code</bullet>
-				<bullet>101: Transport unavailable</bullet>
-				<bullet>102: Unknown recipient/destination</bullet>
-				<bullet>103: Delivered to wrong recipient</bullet>
-				<bullet>104: Timeout - message delivered past expiration</bullet>
-				<bullet>105: This type of message not accepted on this transport</bullet>
-				<bullet>106: Message generation problem (e.g. data conversion)</bullet>
-				<bullet>110: Message corrupted (e.g. CRC failure)</bullet>
-				<bullet>111: Message text doesn't match digital signature hash</bullet>
-			</bullets>
-			<paragraph>Level 200: Message Integrity and Processing problems </paragraph>
-			<bullets>
-				<bullet>200: Default message processing error code</bullet>
-				<bullet>201: Lexical problem - not well-formed XML</bullet>
-				<bullet>202: Unsupported character set</bullet>
-				<bullet>203: Empty or missing content</bullet>
-				<bullet>204: Content too large</bullet>
-				<bullet>210: System unavailable</bullet>
-				<bullet>211: Message component text doesn't match digital signature hash</bullet>
-			</bullets>
-			<paragraph>Level 300: Message Validation Problems </paragraph>
-			<bullets>
-				<bullet>300: Default validation error code</bullet>
-				<bullet>301: Unknown or unsupported DTD/Schema</bullet>
-				<bullet>302: Unsupported FpML version</bullet>
-				<bullet>303: Invalid FpML message - message doesn't validate w.r.t. specified DTD/schema</bullet>
-				<bullet>304: Validation failure - unsupported message type</bullet>
-				<bullet>305: Validation failure - mandatory FpML rule (a rule we say must always be followed)</bullet>
-				<bullet>306: Validation failure - master agreement rule (a rule 2 parties agree to follow)</bullet>
-				<bullet>307: Validation failure - business policy (a rule that only the recipient has)</bullet>
-				<bullet>308: Validation failure - unsupported product/asset</bullet>
-				<bullet>310: Signature required - message content must be signed</bullet>
-				<bullet>311: Signature not accepted - problem with message signer (cert revoked, unacceptable principal, etc.)</bullet>
-			</bullets>
-			<paragraph>Level 400: Business Process/Workflow Problems </paragraph>
-			<bullets>
-				<bullet>400: Default business process error code</bullet>
-				<bullet>401: Don't know - unrecognized trade</bullet>
-				<bullet>402: Suitability - trade can't be done for client or dealer suitability reasons</bullet>
-				<bullet>403: Credit - trade can't be done for credit reasons</bullet>
-				<bullet>404: Not interested - recipient chooses not to respond</bullet>
-				<bullet>410: Message arrived too late - e.g. trade no longer exists </bullet>
-				<bullet>411: Message expired - message arrived on time, but a response was not generated in time</bullet>
-			</bullets>
-			<paragraph>Level 500: User Defined</paragraph>
-		</section>
 	</section>
 	<section name="The Pre-Trade Business Processes" view="pretrade">
 		<paragraph>FpML releases to date have concentrated on defining only product structure. These products are the key part of many messages but in order to have a meaningful 'conversation' additional information is required to express the action that the message sender believes the message receiver should perform upon receipt of the message. Usually a key data structure like a product and/or party is the main component of the data that accompanies the request but for some actions additional parameters may need to be included.</paragraph>
@@ -1072,7 +831,6 @@ minOccurs="0" maxOccurs="unbounded"/>
 				<bullet><paragraph>fields related to option exercise procedures, such as business center time.</paragraph></bullet>
 				<bullet><paragraph>fields related to handing of unusual situations, such as extraordinary events.</paragraph></bullet>
 				<bullet><paragraph>in general, any fields that do not contribute to describing the risk characteristics of the trade</paragraph></bullet>
-
 			</bullets>
 			<paragraph>Following are guidelines for use of the non-schema product:</paragraph>
 			<bullets>
@@ -1568,7 +1326,7 @@ minOccurs="0" maxOccurs="unbounded"/>
 		</section>
 		</section>
 	</section>
-	<section name="The Post-Trade Business Processes" view="reporting confirmation">
+	<section name="The Post-Trade Business Processes" view="confirmation">
 		<section name="Allocations" view="reporting">
 			<paragraph>Allocations are the division of a single market trade across two or more investors/funds.</paragraph>
 			<section name="Linking Mechanism">
@@ -2009,448 +1767,6 @@ minOccurs="0" maxOccurs="unbounded"/>
 					<diagram imageSource="images/messaging/amendmentConfirmed.png" title="AmendmentConfirmed"/>
 				</paragraph>
 				<paragraph>RequestAmendmentConfirmation is used for requesting that the contained amendment be put forward for matching and confirmation.The AmendmentConfirmed (notification) message is generated when an Amendment is determined to be confirmed.</paragraph>
-			</section>
-		</section>
-		<section name="Cashflow Matching" view="reporting">
-			<paragraph>The FpML standard for cashflow matching is aimed at providing a messaging standard to support the ISDA guideline developed by the ISDA Operations Committee.</paragraph>
-			<paragraph/>
-			<section name="Model Overview">
-				<paragraph>Its purpose is to provide a general framework that the industry service providers as well as the various financial actors in the marketplace should use to support their cashflow reconciliations on OTC derivatives. Because of the wide range of expected usage scenarios as well as products involved, this standard has been developed as a flexible paradigm: the schema is largely made of optional nodes and elements, while this guideline document opens the possibility of using only part of the framework.</paragraph>
-				<paragraph/>
-				<paragraph>The scope of this standard is to support the following spectrum of use cases:</paragraph>
-				<bullets>
-					<bullet>The complete range of OTC products that are supported by the FpML standard;</bullet>
-					<bullet>The matching of cashflows by industry service providers that provide a multilateral relationship with an implied level of sophistication in terms of underlying state transition structure, as well as, on the other end of the spectrum, simple bilateral reconciliation of cashflows among specific actors;</bullet>
-					<bullet>Intra-day matching, where sets of cash flows are sent incrementally and resulting messages with the matching statuses are received immediately, as well as end-of-day (or, more generally, and-of-period) matching processes.</bullet>
-				</bullets>
-				<paragraph/>
-				<paragraph>The standard for cashflow matching does not cover at this point the process of cashflow netting among counterparties. The underlying implication of the standard is each party will present to the matching process netted payment when applicable within a trade. Payment netting across trades is however outside of the scope of this standard at the present time.</paragraph>
-				<paragraph/>
-				<paragraph>This section is organized as follows:</paragraph>
-				<bullets>
-					<bullet>Design principles</bullet>
-					<bullet>Messaging and schema structure</bullet>
-					<bullet>Usage guidelines</bullet>
-				</bullets>
-				<paragraph/>
-			</section>
-			<section name="Design Principles">
-				<paragraph>This standard for cashflow matching has been specified by the FpML Business Process Group in the course of 2005 and early 2006, as a follow-up from the earlier high-level guidelines developed by the ISDA Operations Working Group. </paragraph>
-				<paragraph>The following design principles have guided this standard:</paragraph>
-				<paragraph/>
-				<bullets>
-					<bullet>
-						<paragraph>
-							<b>Synergies with the other components of the FpML standard:</b>
-						</paragraph>
-						<paragraph>The cashflow matching standard is positioned as an additional component of the FpML standard. As such, it leverages the building blocks that are part of this standard and is compatible with those other components. As a result, it is expected that the actors of the marketplace will leverage their existing FpML product implementations to support their cashflow matching reconciliation.</paragraph>
-					</bullet>
-					<paragraph/>
-					<bullet>
-						<paragraph>
-							<b>Product support:</b>
-						</paragraph>
-						<paragraph>The FpML representation of cash flow matching is designed to support all OTC derivatives products. The representation is flexible and generic in order to accommodate the different product features. Also, the aim being to reconcile cashflows as opposed to trade characteristics, the trade features that are part of this standard have been strictly limited to (i) those that are deemed appropriate for identifying the supporting trade, and (ii) the calculation details that support the exposed cashflows.</paragraph>
-					</bullet>
-					<paragraph/>
-					<bullet>
-						<paragraph>
-							<b>Supported cashflows:</b>
-						</paragraph>
-						<paragraph>The current version of the standard is focused on reconciling known cashflows (as opposed to partial calculation and/or observation elements that will get refined over time until the cashflow is finally known) within the context of a trade. As a result, cashflows that would result from cross-trade netting are not supported by this standard. It is expected that if two parties would have a netting agreement across contracts for the purpose of decreasing their settlement exposure, they would use this standard for reconciling their individual cashflow components while agreeing through a different framework regarding the actual settlement amount.</paragraph>
-					</bullet>
-					<paragraph/>
-					<bullet>
-						<paragraph>
-							<b>Matching window:</b>
-						</paragraph>
-						<paragraph>The high-level guideline developed by the ISDA Operations Working Group recommends that “The window for inclusion into the matching process is to be based upon the next known cashflow date, subject to certain rules”. The recommended FpML standard is that, <b>in addition to systematically reconciling the next known cashflow within a given trade</b> (whether it is 1 week or 1 year out),<b>the parties should also reconcile any known cashflow within a window of 20 business days</b>. Such calendar month is indeed considered as the operational window where the parties should systematically match any known cashflow, including those that come is rapid upcoming succession.</paragraph>
-					</bullet>
-					<paragraph/>
-					<bullet>
-						<paragraph>
-							<b>Cashflow granularity:</b>
-						</paragraph>
-						<paragraph>The high-level guideline developed by the ISDA Operations Working Group recommends that “Each cashflow leg forming part of a trade should be matched independently.” The FpML Business Process Working Group expressed the concern that this might cause issues in the case of less vanilla OTC derivatives, as it would imply that the various parties have a similar modeling approach for the trade. As a result, the FpML standard recommends the <b>matching, within each trade, of the cashflow that the counterparty intends to settle, with the gross cashflow component(s) being provided as an underlying calculation detail</b>. Considering the industry practice of reducing settlement risk by netting cashflows whenever practically possible, this means that in most of the cases netted cashflows per payment date and currency should be reconciled (netted float vs. fix in the case of interest rate swaps, netted price, interest and dividend components in the case the reset
-							or unwind of a total return swap, etc.). In the fewer cases where two counterparties would, for example, intend to settle separately their fixed and float legs, they would expose these two cashflows independently.</paragraph>
-					</bullet>
-					<paragraph/>
-					<bullet>
-						<paragraph>
-							<b>Identification of trades:</b>
-						</paragraph>
-						<paragraph>For addressing the case of trades that have not been negotiated through electronic platforms and for which the counterparty's trade ID has not been captured, the FpML standard provides the ability to identify this trade through a meaningful set of standard economic details: dates, notional and underlying asset. This set of attributes has been limited in order to avoid the bias of focusing the reconciliation on trade attributes instead of cashflows elements.</paragraph>
-					</bullet>
-					<paragraph/>
-					<bullet>
-						<paragraph>
-							<b>Sequence of messages:</b>
-						</paragraph>
-						<paragraph>The standard suggests that the following workflow sequence will be applied for reconciling cashflows related to OTC derivatives contracts in the case where a central matching service will be involved:</paragraph>
-						<bullets>
-							<bullet>Either Matching Requester sends a TradeCashflowsAsserted including the set of net payments (each one uniquely identified) that need to be reconciled to the Matching Service as of a specific date trade. Initially, non-previously submitted sets of payments are at the Pending state. The message can be rejected if it doesn’t correlate, which would imply sending a MessageRejected and the submitted set would go to a rejected state.</bullet>
-							<paragraph/>
-							<bullet>
-								<paragraph>Once the matching process is performed the matching service sends a CashflowsMatchResults message. This message includes a list of all matched, mismatched (with proposed matches), and unmatched set of payments. Alleged and unmatched net payments are the same state but from different sides. So the status of the cashflow changes from Pending to Unmatched, Mismatched, or Matched depending on the matching results.</paragraph>
-							</bullet>
-							<paragraph>
-								<diagram imageSource="images/messaging/CashflowBilateralMatch.jpg"/>
-							</paragraph>
-							<bullet>The set of payments can be cancelled (removed) from the process using a CancelTradeCashflows message.</bullet>
-							<paragraph/>
-							<bullet>A broken matched is a transition from matched but it’s not a state in the workflow. The broken matched status has been suggested as part of the ISDA high-level standard for Cash flow Matching, Netting, and Settlement. However, from a modeling perspective, this is considered a transition between two different states.</bullet>
-							<paragraph/>
-							<bullet>If a payment is unmatched or mismatched while it reaches the stated payment date, it moves to Expired state.</bullet>
-						</bullets>
-						<paragraph>See Annex B for state diagram of the process.</paragraph>
-					</bullet>
-				</bullets>
-				<paragraph/>
-			</section>
-			<section name="Messaging and Schema Structure">
-				<section name="TradeCashflowsAsserted">
-					<paragraph>As stated above, the payment is exposed to the matching process using the TradeCashflowsAsserted message:</paragraph>
-					<paragraph>The TradeCashflowsAsserted message contains the following structures:</paragraph>
-					<bullets>
-						<bullet>
-							<b>asOfDate</b>: The date and time at which the set of net cashflows was defined. </bullet>
-						<bullet>
-							<b>tradeCashflowsId</b>: Unique identifier assigned by either party or matching service, as agreed, to a set of net cashflows. </bullet>
-						<bullet>
-							<b>tradeIdentifyingItems</b>: Structure that holds reference to the trade through the tradeId and optionally some trade-specific elements for identifying the trade in the case of trades that have not been negotiated through electronic platforms and for which the counterparty's trade ID has not been captured. The underlyingAsset element is a head of a substitution group. This means that this element is replaced by one of the possible underlying components defined in the fpml-asset subschema. These components include: equity, index, bond, convertible bond, fx rate, and other underlyers. </bullet>
-					</bullets>
-					<paragraph>
-						<diagram imageSource="images/messaging/TradeIdentifyingItems.png"/>
-					</paragraph>
-					<bullets>
-						<bullet><b>adjustedPaymentDate</b>: The adjusted date in which the net payments are being paid/received. </bullet>
-						<bullet><b>payment</b>: Defines a net payment in a given currency and optionally contains the gross cash flow information and its related calculation details that sustains this payment.</bullet>
-					</bullets>
-					<paragraph>
-						<diagram imageSource="images/messaging/CashflowMatching.png"/>
-					</paragraph>
-					<bullets>
-						<bullet><b>matchId</b>: A unique identifier assigned by either party, or matching service, as agreed, to each set of matched cashflows.</bullet>
-					</bullets>
-					<paragraph>
-						<diagram imageSource="images/messaging/tradeCashflowsAsserted.png"/>
-					</paragraph>
-				</section>
-				<section name="TradeCashflowsMatchResult">
-					<paragraph>The result of the reconciliation process is reported using the TradeCashflowsMatchResult message:</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/tradeCashflowsMatchResult.png"/>
-					</paragraph>
-					<paragraph>The message includes a status element. The values are defined using a coding scheme. The values include:</paragraph>
-					<bullets>
-						<bullet><b>Matched</b>: both sides have the same cash flow (or set of cash flows) information within matching policies. </bullet>
-						<bullet><b>Mismatched</b>: both sides have the same cash flow (or set of cash flows), but there are differences greater than the acceptable tolerance in the matching policies. </bullet>
-						<bullet><b>Unmatched</b>: no corresponding cash flow (or set of cash flows) was found in "the other party’s" submitted sets. </bullet>
-						<bullet><b>Alleged</b>: no corresponding cash flow (or set of cash flows) was found in "your" submitted sets.</bullet>
-					</bullets>
-				</section>
-				<section name="CancelTradeCashflows">
-					<paragraph>The set of net payments can be cancelled using CancelTradeCashflows message:</paragraph>
-					<diagram imageSource="images/messaging/cancelTradeCashflows.png"/>
-				</section>
-				<section name="Reference Data">
-					<paragraph>In order to standardize the values of some of the elements defined by the cash flow matching subschema, a set of schemes is provided. The schemes provided include:</paragraph>
-					<paragraph/>
-					<bullets>
-						<bullet>Product type scheme (product-type-1-0.xml)</bullet>
-						<bullet>Cash flow type scheme (cashflow-type-1-0.xml</bullet>
-						<bullet>Updated asset measure scheme (asset-measure-4-0.xml)</bullet>
-						<bullet>Cash flow status scheme (trade-cashflows-status-1-0.xml)</bullet>
-					</bullets>
-					<paragraph>The scheme mechanism provides implementers the ability to define their own schemes in a more generic or more aggregated level.</paragraph>
-				</section>
-			</section>
-			<section name="Usage Guidelines">
-				<paragraph>The FpML schema that supports the cashflow matching standard has a quite loose grammar control: a large number of elements are made optional, while there a significant reliance on values that are specified through schemes that are external to the scheme (as opposed to stricter enumerations).</paragraph>
-				<paragraph>As stated in the introduction to this document, this is because this standard is aimed at supported a wide range of use cases.</paragraph>
-				<paragraph>As a result, a set of usage guidelines are being provided thereafter, which adoption is left to the discretion of the respective implementers. Also, a set of examples in the form of xml files have been developed, which illustrate those usage guidelines.</paragraph>
-				<paragraph> The examples can be found at <link url="http://www.fpml.org/spec/2006/wd-fpml-4-2-2006-02-14/fpml-4-2-examples-frame.html">http://www.fpml.org/spec/2006/wd-fpml-4-2-2006-02-14/fpml-4-2-examples-frame.html</link>
-				</paragraph>
-				<section name="Trade Identification">
-					<paragraph>The FpML guideline recommendation for cashflow matching is to identify the trade using either the common trade identifier (in the case where it has been negotiated through an electronic platform), or the trade identifiers assigned by each of the respective parties (in the case where a post-trade matching process exists, either bilaterally or through an industry service provider).</paragraph>
-					<paragraph>Recognizing that a common trade identification is, most often, not available (at least in the early stages of the contract’s lifecycle), the FpML standard supports the identification of the trades through a set of trade attributes:</paragraph>
-					<bullets>
-						<bullet>
-							<b>Trade date, effective date and termination date</b>. The recommended usage is to specify those two latter dates as unadjusted, without date adjustment. The objective is indeed to use those attributes as a trade identification mechanism, not to reconcile the date adjustment convention for the given contract. In the case where a trade would have several effective dates and/or termination dates, the recommended usage guideline is to identify it with the earliest effective date and the latest termination date. </bullet>
-						<bullet>
-							<b>ProductType</b>. A simple typology of OTC products has been developed to support the cashflow matching process, which is contained in the product-type-simple-1-0.xml scheme. This typology can be used by the implementers as a reference for product categorization. As a coding scheme it can be customized easily to meet the needs of the application. </bullet>
-						<bullet>
-							<b>Underlyer</b>. The substitution group that is part of the schema provides the ability to represent the whole array of underlying assets currently specified through FpML. The examples that have been developed illustrate the suggested usage. In the case of assets that have multiple industry references, such as listed securities (with ISIN, CUSIP, RIC, etc.) or reference entities (with the formal name or the RED identifier), the expectation is that while FpML provides an appropriate framework, each implementer will specify an appropriate convention. </bullet>
-						<bullet>
-							<b>Notional</b>. The FpML usage guideline is to specify the notional (or notionals, in the case of a cross-currency swap) in effect on the last day of the last calculation period. </bullet>
-					</bullets>
-					<paragraph>Below is a snippet of one of a credit default swap example that highlights this approach for identifying the trade when no common identifier is available and the party do not have (yet) the trade identifier of its counterpart:</paragraph>
-					<programlisting><![CDATA[ 
-...
-<tradeIdentifyingItems>
-	<partyTradeIdentifier>
-		<partyReference href="abc"/>
-		<tradeId tradeIdScheme="http://www.abc.com/tradeId">SDB0494701620</tradeId>
-	</partyTradeIdentifier>
-	<tradeDetails>
-		<tradeDate>2005-02-28</tradeDate>
-		<effectiveDate>
-			<unadjustedDate>2005-03-01</unadjustedDate>
-		</effectiveDate>
-		<terminationDate>
-			<unadjustedDate>2009-12-20</unadjustedDate>
-		</terminationDate>
-		<productType productTypeSimpleScheme=
-"http://www.fpml.org/coding-scheme/product-type-simple-1-0">CreditDefaultSwap</productType>
-		<underlyer id="_018A99">
-			<referenceEntity>
-				<entityId entityIdScheme=
-"http://www.fpml.org/spec/2003/entity-id-RED-1-0">018A99</entityId>
-		</referenceEntity>
-		</underlyer>
-		<underlyer id="FIXED">
-			<fixedRate>
-				<initialValue>0.04</initialValue>
-			</fixedRate>
-		</underlyer>
-		<notional>
-			<currency>USD</currency>
-			<amount>2000000.00</amount>
-		</notional>
-	</tradeDetails>
-</tradeIdentifyingItems>
-
-...      
-                                                ]]></programlisting>
-					<paragraph>In this other snippet, the respective trade identifiers are know, and the party that asserts the cashflow does not then see the need to express the trade details (this latter point being however not necessarily an optimal approach, considering that the statement of the economic identifiers of the trade could be a good way to ensure that the trade identification has not been mi-stated):</paragraph>
-					<programlisting><![CDATA[ 
-...
- <tradeIdentifyingItems>
-	<partyTradeIdentifier>
-		<partyReference href="abc"/>
-		<tradeId tradeIdScheme="http://www.abc.com/tradeId">trade1abcxxx</tradeId>
-	</partyTradeIdentifier>
-	<partyTradeIdentifier>
-		<partyReference href="def"/>
-		<tradeId tradeIdScheme="http://www.def.com/tradeId">123cds</tradeId>
-	</partyTradeIdentifier>
-</tradeIdentifyingItems>
-
-...
-                                           
-                                                ]]></programlisting>
-				</section>
-				<section name="Payment">
-					<paragraph>As presented in the Design Principles section of this document, the recommended usage of this messaging protocol is, within the perimeter of a trade, to match the cashflow that the counterparties intend to settle.</paragraph>
-					<paragraph>Practically speaking, this means that when several cashflows will have the same payment date and currency, those will be presented as netted to the matching process.</paragraph>
-					<paragraph/>
-					<paragraph>This snippet below presents the simple way of expressing a payment as part of the schema:</paragraph>
-					<programlisting><![CDATA[
-...
-<payment>
-	<identifier paymentIdScheme="http://www.abc.com/paymentId">8410363</identifier>
-	<payerPartyReference href="def"/>
-	<receiverPartyReference href="abc"/>
-	<paymentAmount>
-		<currency>USD</currency>
-		<amount>20444.44</amount>
-	</paymentAmount>
-</payment>
-...
-                                                
-                                                ]]></programlisting>
-				</section>
-				<section name="Calculation Details">
-					<paragraph>The FpML standard for cashflow matching offers the ability to provide underneath calculation details that explain how the payment has been computed. Those details are optional, in order to provide the ability for the implementers to have matching processes with a scope limited to the sole payment, with no underlying information.</paragraph>
-					<paragraph>Considering the underlying recommendation that cashflows should be matched as they will settle and, as a result, that most of those would be netted, the calculationDetails container is based upon the specification of each of the gross cashflow components that make up this exposed payment. In the case where no netting would have occurred (e.g. a credit default swap coupon), the amount stated in the paymentAmount node would be equal to the one stated in the grossCashflow node.</paragraph>
-					<paragraph>The various examples that have been developed propose a usage guideline in the case where the party would provide a complete set of underlying information to explain how the payment has been computed. From an implementation perspective, such approach would however not necessarily imply that each of those data elements should be reconciled: a conceivable approach could be to just reconcile the payment and gross cashflow(s) elements, with the observation and calculation details being provided to enable a fast research path to the cause of the break.</paragraph>
-				</section>
-			</section>
-			<section name="Annex A: Class Diagram">
-				<paragraph>
-					<diagram imageSource="images/messaging/AnnexA.jpg"/>
-				</paragraph>
-			</section>
-			<section name="Annex B: State Machine Diagram">
-				<paragraph>
-					<diagram imageSource="images/messaging/AnnexB.jpg"/>
-				</paragraph>
-			</section>
-		</section>
-		<section name="Portfolio Reconciliation" view="reporting">
-			<section name="Introduction">
-				<paragraph>This section describes the specification to support trade reconciliation as described in the recent ISDA Operations Committee paper <link url="http://www.isda.org/c_and_a/pdf/portrec021406.pdf">Recommended Practices for Portfolio Reconciliation</link>. It details the reconciliation scenarios that it has been designed to support and required assumptions and goes on to define the ‘protocol’ that allows their execution through the exchange of electronic messages between participating parties.</paragraph>
-				<paragraph>The main drivers for these enhancements are the best practices stated by the ISDA Operations Committee and the work developed by the Data Standards Working Group (DSWG), a group of US hedge funds that developed a position reporting format based on FpML. The FpML portfolio reconciliation integrates this position representation into its framework.</paragraph>
-			</section>
-			<section name="Model Overview">
-				<paragraph>The objective of portfolio reconciliation is to ensure that two organisations have consistent record for a given portfolio by comparing descriptions of the portfolio content provided by each participant.</paragraph>
-				<paragraph>The result of the reconciliation process is a report describing where the two content descriptions are in agreement and just as importantly where they disagree (e.g. additional/missing transactions, different values, etc.).</paragraph>
-				<paragraph>The reconciliation process itself can be performed in several different ways. The following sections describe the key areas of variation.</paragraph>
-				<section name="Bilateral vs. Trilateral">
-					<paragraph>Reconciliation can be performed directly with the other participant or via an intermediary who performs the service on behalf of both parties. If it is performed bilaterally then either one or both the parties may take in responsibility for performing the necessary comparisons.</paragraph>
-				</section>
-				<section name="Batch (a.k.a Snapshot) vs. Incremental">
-					<paragraph>Reconciliation MAY be performed when complete portfolio descriptions have been received from both parties or as an on going process whenever either party changes their portfolio description.</paragraph>
-					<paragraph>A portfolio description could be sent as a single message to the service (e.g. containing a complete snapshot of a small portfolio), or as a series of messages describing incremental changes to the position components (e.g. as additions, modifications, cancellations to a large portfolio).</paragraph>
-					<paragraph>It may also be useful to be able to construct portfolios by referencing components of previous submitted portfolios rather than having to re-upload them (especially if there are a large number of components which have not changed). The reference could be made specific through the use of version identifiers.</paragraph>
-				</section>
-				<section name="Fixed time vs. Real-time">
-					<paragraph>Reconciliation may be performed as soon as information is provided or at a fixed time, for example relative to a specific geographic ‘end of day’ or ‘market close’ time.</paragraph>
-					<paragraph>Portfolio information is never provided simultaneously by both parties so any change to a portfolio in a real-time based service will generate an initial unmatched state with respect to one party and alleged with respect to the other until the matching component is received from the other party (when it can be resolved to matched or mismatched).</paragraph>
-				</section>
-				<section name="Level of detail">
-					<paragraph>Reconciliation MUST compare the parametric descriptions of each portfolio constituent but MAY also compare additional information such as any provided valuations.</paragraph>
-				</section>
-				<section name="Product Scope">
-					<paragraph>Trades describing positions created by negotiated OTC transactions. The unique nature of these contracts means that they cannot be aggregated. The products supported include complete range of OTC products that are supported by FpML. Currently the coverage is limited to OTC products. It doesn’t include multiply traded contracts.</paragraph>
-					<paragraph>The potential extended coverage could include:</paragraph>
-					<bullets>
-						<bullet>Positions in multiply traded contracts such as equity, bonds, futures, exchange traded options and warrants. Such positions are normally expressed and an opening and closing amount of some contract and MAY be supported by a list of the transactions that affected the position. A proposal for representing trades of securitised products is available on the FpML website on the proposals section <link url="http://www.fpml.org/proposals">www.fpml.org/proposals (Non derivative products)</link> and this framework can be extended to support these products.</bullet>
-						<bullet>Cash positions resulting from foreign exchange transactions, coupons and dividends. As with securitised positions theses should be expressed as an opening and closing amount for each currency and MAY be supported by a list of affecting transactions. Whilst currencies have been modelled in FpML since version 1.0 they are not treated the same ways as OTC and non-derivative products so they require separate handling.</bullet>
-					</bullets>
-				</section>
-			</section>
-			<section name="Design Principles">
-				<paragraph>Although reconciliation occurs between pairs of parties, for the purposes of defining the communications protocol we need only consider the data exchanges that occur between a single requesting party and the provider of the reconciliation service.</paragraph>
-				<paragraph>In terms of design inputs, the position representation for portfolio reconciliation is based on the model developed by the Data Standards Working Group (DSWG), which defined a position report message to support daily reporting. The Business Process Working Group decided that it was important to integrate the DSWG representation (already part of FpML in the PositionReport message) into the Portfolio Reconciliation framework.</paragraph>
-				<section name="Product Representation">
-					<paragraph>The FpML portfolio reconciliation messages use the existing FpML OTC product representations. The rationale for this is that existing complex data models used for confirmations purposes should cover the data requirements for portfolio reconciliation. However, the FpML Business Process Working Group recognizes that there are some data elements that are required for confirmation and other post-trade processes that shouldn’t be required for reconciliation activities. Future schemas may have a more flexible product representation to be used exclusively for reconciliation purposes.</paragraph>
-				</section>
-				<section name="Design approach">
-					<paragraph>When a group of parties are reconciling with each other through the same service they should all have the same view, although they may define a different number of portfolios to the service. For example if we had four parties A, B, C and D using the same service where A had traded with B, C and D, C had traded with A and D whilst B had only traded with A, then A would need to submit three portfolios (A-B, A-C, A-D), B would submit one (B-A), C would submit two (C-A, C-D) and D would submit two (D-A, D-C).</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/portfolio_abcd.jpg"/>
-					</paragraph>
-					<paragraph>To initiate reconciliation the requestor should send one (“snapshot approach”) or more (“incremental approach”) ‘PositionsAsserted’ messages to the reconciliation service provider to construct the portfolio contents.</paragraph>
-					<paragraph>Each definition request WILL contain details of:</paragraph>
-					<bullets>
-						<bullet>The identity of the requesting party</bullet>
-						<bullet>The identity of the matching party (optional). </bullet>
-						<bullet>A portfolio identifier (possibly defined by the service provider). Having an identifier allows more that one portfolio to exist for each party pairing. For example you could define portfolios to maintain DAILY, WEEK-TO-DATE and MONTH-TO-DATE positions with a particular counterparty simultaneously.</bullet>
-						<bullet>A portfolio as-of date (the date for which the portfolio definition applies).</bullet>
-						<bullet>A flag indicating whether it is a new portfolio or an update to an existing one.</bullet>
-						<bullet>A number of portfolio component definitions with optional version information.</bullet>
-					</bullets>
-					<paragraph>In the “incremental approach” the reconciliation service WILL use the two identities, portfolio identifier and as-of date to group together components that arrive in multiple definition messages to create a complete portfolio definition. Request message contents SHOULD be processed sequentially and individually. It is possible for some component definitions to be rejected while others are accepted and applied to the portfolio.</paragraph>
-					<paragraph>Optionally, the service provider can send a response message called ‘PositionsAcknowledged” with immediate feedback how each of the provided component definitions was processed (e.g. accepted/rejected). It does not contain any reconciliation comparison results.</paragraph>
-					<paragraph>At some time following the submission of the portfolio of positions, the reconciliation server will process its set of the portfolio collections and produce a notification report of matches and differences. This notification report is called ‘PositionsMatchResults’.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/portfolio_sequence1.jpg"/>
-					</paragraph>
-					<paragraph>In a real-time environment this notification may be generated every time one of underlying portfolio sets is modified and requestors MUST be capable of processing multiple notification messages relating to the same portfolio. They MUST also be capable of processing a reconciliation notification (containing alleged position components) for a portfolio they have not yet defined. This implies that the portfolio identifier can be determined in advance and is not a user definable data item.</paragraph>
-				</section>
-			</section>
-			<section name="Messaging and Schema Structure">
-				<paragraph>This section describes the new types need within the FpML schema to support the outlined design.</paragraph>
-				<section name="PositionsAsserted">
-					<paragraph>The ‘PositionsAsserted’ message type is used to either start the construction of a new portfolio or modify the contents of an existing one.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/positionsAsserted.png"/>
-					</paragraph>
-					<paragraph>The message includes:</paragraph>
-					<bullets>
-						<bullet>A portfolio identification section, identifying the portfolio name, the defining and matching parties, the as-of date, and the new portfolio definition flag as described above.</bullet>
-						<bullet>An indicator called ‘submissionsComplete’ that specifies whether this message completes the updating of the portfolio for the as-of date.</bullet>
-						<bullet>A set of instructions for specifying the positions contained in the portfolio. There is a choice between completely restating the portfolio’s positions (by specifying “replaceAllPositions” and listing the up-to-date positions), and incrementally updating the portfolio by updating or removing positions.</bullet>
-						<bullet>The parties referenced by the above.</bullet>
-					</bullets>
-					<paragraph>To specify a position, whether it is a new or updated position, the ‘definePosition’ element is used. It has the structure shown in the following diagram and it is based on the Position representation developed by the FpML Pricing and Risk Working Group. This guarantees a consistent position model, which is used for both: position reporting as well as portfolio reconciliation. This structure allows for positions in unique OTC derivative contracts, and through extensions could potentially allow for listed securities (identified by an instrument code value and qualifying URL) and cash as well. It can be appear multiple times within a request.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/DefinePosition.png"/>
-					</paragraph>
-					<paragraph>This structure is an extension of the Pricing and Risk Position type and includes:</paragraph>
-					<bullets>
-						<bullet>Identification information (a position ID and version), which allows the position to be referenced across messages. The positionId may be based on one of the trade IDs in an included trade, or it may be something different. The version is a positive, increasing number. Higher version numbers imply “newer” positions, i.e. ones that replace previously supplied information. There is no requirement that the version number be small or that version numbers be sequential, so a timestamp-based integer could potentially be used as a version identifier. The positionId and version are assumed to have been created by the sender of the message (i.e. the definingParty), rather than by any of the parties to the trade.</bullet>
-						<bullet>Complete trade details, or an element identifying the version of the position that included the full trade definition, or trade reference (mainly used for reporting purposes).</bullet>
-						<bullet>An optional reference to a base party, from whose point of view valuations are computed. This allows the reconciliation service to determine the sign with which valuations should be compared.</bullet>
-						<bullet>A “force match” element, which is an optional reference to a position specified by the matchingParty that is known to correspond to this position.</bullet>
-					</bullets>
-					<paragraph>If a position is no longer needed (e.g. a change to a trade’s details means that it falls outside the scope of the reconciliation) it may be removed by sending a ‘removePosition’ element, which simply contains a “PositionReference” type. This is a reference to a previously identified position. Its structure is as follows:</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/PositionReference.png"/>
-					</paragraph>
-					<paragraph>The PositionReference contains a position ID, which is version-independent, and an optional version. If the version is specified, the reference is to a particular version of the position; if not, the reference is to any version (which typically means the latest version).</paragraph>
-					<paragraph>In the case of a “removePosition” element, the “version” is not needed to specify the position, and if supplied should be treated as informational.</paragraph>
-					<paragraph>Positions that net to a zero closing amount within the scope of the reconciliation SHOULD be expressed using ‘definePosition’ and NOT removed. Example: If I opened with 50 shares in IBM stock that were sold during the period being reconciled then I should have a position with zero closing units to represent this. If I do no further trading in IBM stock then there does not need to be a position for IBM stock in future reconciliation portfolios until some is reacquired.</paragraph>
-					<paragraph>If a reconciliation provider cannot process a PositionsAsserted, for example because the message cannot be parsed, is schema-invalid, or contains illegal header information (defining or matching parties, as-of date, or portfolio name), it should return an FpML “MessageRejected” message, specifying the reason the message was rejected.</paragraph>
-				</section>
-				<section name="PositionsAcknowledged">
-					<paragraph>When a reconciliation provider has processed a ‘PositionsAsserted’ it MAY return a ‘PositionsAcknowledged’ to the requestor. The decision on whether use this message will depend on the implementation. As the request may have contained many position adjustments the response must be capable of providing status information of each adjustment.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/positionsAcknowledged.png"/>
-					</paragraph>
-					<paragraph>For each ‘definePosition’ element in the request the response SHOULD contain either a ‘definedPosition’ or ‘unprocessedPosition’ element. Similarly a ‘removePosition’ element in the request SHOULD have either a corresponding ‘removedPosition’ or ‘unprocessedPosition’ element.</paragraph>
-					<paragraph>The ‘definedPosition’ element describes a position adjustment that succeeded. It contains a PositionReference to the position that was created. Similarly, a “removedPosition” element contains a PositionReference to the position that was removed.</paragraph>
-					<paragraph>If an entire position change cannot be processed then in addition to the position identification information, the reason that the position change could not be processed should be provided.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/UnprocessedPosition.png"/>
-					</paragraph>
-				</section>
-				<section name="PositionsMatchResults">
-					<paragraph>The result of a reconciliation operation is one (“snapshot approach”) or more (“incremental approach”) ‘PositionsMatchResults’ messages sent by the provider. A single notification message may contain the results of comparing multiple positions and hence must support the match, mismatched, unmatched and alleged position results. However, the data reported for each one of these status is quite similar, i.e. an implementation may choose to report differences between positions even thought they are matched objects.</paragraph>
-					<paragraph>
-						<diagram imageSource="images/messaging/positionsMatchResults.png"/>
-					</paragraph>
-					<paragraph>The message includes a status element. The values are defined using a coding scheme. The values include:</paragraph>
-					<bullets>
-						<bullet>Matched: both sides have the same position information within matching policies. </bullet>
-						<bullet>Mismatched: both sides have the same position, but there are differences greater than the acceptable tolerance in the matching policies. </bullet>
-						<bullet>Unmatched: no corresponding position was found in "the other party’s" submitted set. </bullet>
-						<bullet>Alleged: no corresponding position was found in "your" submitted set.</bullet>
-					</bullets>
-				</section>
-			</section>
-			<section name="Usage Guidelines">
-				<paragraph>The FpML support for portfolio reconciliation aims to support a wide range of scenarios. As a result, a set of usage guidelines are being provided thereafter, which adoption is left to the discretion of the respective implementers. Also, a set of examples in the form of xml files have been developed, which illustrate those usage guidelines.</paragraph>
-				<section name="Trilateral vs. Bilateral">
-					<paragraph>In the implementation of this set of messages using a central matching service (trilateral), there are a set of guidelines to consider:</paragraph>
-					<bullets>
-						<bullet>The matchingParty element contained inside portfolioDefinition should be omitted since it would provide irrelevant information.</bullet>
-						<bullet>A matchId value should be provided by the central matching service once two positions are matched.</bullet>
-					</bullets>
-					<paragraph>In the bilateral case:</paragraph>
-					<bullets>
-						<bullet>The matchingParty element should be provided.</bullet>
-						<bullet>The parties should agree upfront whether to use the matchId element and who will provide the value. </bullet>
-					</bullets>
-				</section>
-				<section name="Incremental vs. Snapshot">
-					<paragraph>There are a set of guidelines to consider depending on the scenario that is going to be implemented:</paragraph>
-					<bullets>
-						<bullet>If the position submissions are sent incrementally, the matching results should be sent incrementally as well.</bullet>
-						<bullet>If the position submissions are sent as snapshot (using a single message for the whole portfolio), the results should be sent as snapshot as well.</bullet>
-					</bullets>
-				</section>
-				<section name="Reference Data">
-					<paragraph>In order to standardize the values of some of the elements defined by the portfolio reconciliation subschema, a set of schemes is provided. The schemes provided include:</paragraph>
-					<bullets>
-						<bullet>Position match status scheme (position-match-status.xml)</bullet>
-					</bullets>
-				</section>
-				<section name="Position Differences">
-					<paragraph>In order to provide the ability to report position differences, the portfolio reconciliation PositionMatchResults message reuses the existing TradeDifference structure. Example:</paragraph>
-					<programlisting><![CDATA[
-<difference>
-	<differenceType>Value</differenceType> 
-	<differenceSeverity>Error</differenceSeverity> 
-	<element>adjustedTerminationDate</element> 
-	<basePath>constituent/trade/fra/ajustedTerminationDate</basePath> 
-	<baseValue>1992-01-17</baseValue>
-	<otherPath>constituent/trade/fra/ajustedTerminationDate</otherPath> 
-	<otherValue>1993-01-17</otherValue> 
-	<message>Value [1993-01-17] in HEDGUS33 is [1992-01-17] in ABCDUS33.</message> 
-</difference>
-						]]></programlisting>
-					<paragraph>There is flexibility for implementers to provide the basePath/otherPath information. FpML recommends having different “entry points” for reporting the XPath expression depending on where the difference is located. These entry points would begin with the following elements:</paragraph>
-					<bullets>
-						<bullet>constituent (as shown in the snippet above)</bullet>
-						<bullet>valuation</bullet>
-						<bullet>scheduledDate</bullet>
-					</bullets>
-				</section>
-			</section>
-			<section name="Examples">
-				<paragraph>A set of scenarios and examples have been developed. These scenarios and examples are available at the examples section (SCHEMAS and EXAMPLES) - Business Process Examples - Portfolio Reconciliation.</paragraph>
 			</section>
 		</section>
 		<section name="Contract Notifications" view="reporting">
