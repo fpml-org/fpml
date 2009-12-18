@@ -1885,6 +1885,201 @@
 				</section>
 			</section>
 		</section>
+		<!-- Lyteck wrote: The following content was copied from "FpML 5 Messaging Framework -11132009.doc (pages 10-25)" -->
+		<section name="FpML 5 Business Processes (FpML 5 Messaging Framework -11132009.doc p.10-25)">
+			<paragraph>Before looking at the current message processes and their associated messages it is worth looking at the overall sequence of business processes for trades.</paragraph>
+			<paragraph>The first thing to note is that there are two sets of processes; the first set manages the transaction itself during its ‘cradle to grave’ life cycle while the second are repeatable management tasks that may occur several times over the life time of the transaction.</paragraph>
+			<section name="Transaction life cycle">
+				<paragraph>Looking at the states in the life cycle part of the process model there the first thing to note is that there are multiple routes to the creation of trade.</paragraph>
+				<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+				<paragraph>The original model for FpML (and not actually supported in the specification) is the traditional model of direct inter-dealer negotiation (e.g. by phone, over SwapsWire, etc.) followed by an affirmation of the resulting transaction.</paragraph>
+				<paragraph>Alternatively trades could be created using a more market based approach in which quotes and orders are communicated through an exchange in which more than one market maker may be offering prices for the same quote or order. The terminology of quote, indications of interest, orders and execution is more closely coupled with this market approach.</paragraph>
+				<paragraph>In the direct negotiation approach the identities of the participants of fully disclosed and this allows pre-agreed exploitation of other party’s credit rating to obtain better prices (within agreed limits). In the market approach pre-order interactions may be anonymous to guarantee best prices are obtained for all market participants.</paragraph>
+				<paragraph>Messages related to trade negotiation and affirmation need to be capable of recording that these additional parties are being used but in later trade processing stages such ‘give-up’ trades are decomposed in a set of related back-to-back trades.</paragraph>
+				<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+			</section>
+			<section name="Generic (Multi-Event) Processes">
+				<section name="Quotation">
+					<section name="Request Quote">
+						<paragraph>The 4.x design of the RFQ processes was intended to cover both bilateral and exchange based quotation. The design splits the responsibility for providing quotes (the ‘Market Maker’) from that of distributing them (the ‘Quotation System’). This is an over complication as FpML cannot and should not define how the quotes derived. The new “RequestQuote” type only describes the communication between the requestor and provider. </paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+						<paragraph>The process of creating a quotation may take time depending on the method (single calculator, exchange model, etc.) The quotation acknowledgement response should establish a unique quotation identifier. </paragraph>
+					</section>
+					<section name="Request Quote Correction">
+						<paragraph>Request quote message can be corrected by requester, sending a corrected request for quote message with "isCorrection" element set to "true", and a unique quotation identifier and a sequence number to link a prior message.</paragraph>
+					</section>
+					<section name="Quotation Update ">
+						<paragraph>(Andrew’s paper suggests that an established unique quotation identifier is used to correlate a subsequent quotation notification with the request, but the quotation response message is not correctable. How then the corrections/updates work?)</paragraph>
+						<paragraph>The current model allows quote provider to update his quote, for example if there is a large market movement. The update should be correlated to the original quote by means original quotation reference</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Request Quote Retraction">
+						<paragraph>The request for quote can be retracted by the requester at anytime.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>	
+				</section>
+				<section name="Ordering">
+					<section name="Order Placement">
+						<paragraph>In the 4.x models, order placement is called 'AcceptQuote' and assumes that order placement is always preceded by a quotation process. In 5.0 model, "PlaceOrder" makes it possible to initiate an order directly without a prior quote and an optional quote reference should be provided to correlate the processes if required.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Order Placement Update">
+						<paragraph>The Place Order type allows an order requester to correct or update already placed order. The update should be correlated to the original quote by means original quotation reference (a unique quotation identifier and a sequence number to link a prior message) with "isCorrection" element set to "true".</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Order Placement Retraction">
+						<paragraph>The placed order can be retracted using Place Order Retracted type and correlated it to the order that is getting retracted.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+				</section>
+				<section name="Execution Notification">
+					<section name="Trade Execution Notification">
+						<paragraph>An execution should correlate with the order from which it is derived.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Execution Notification Correction">
+						<paragraph>The execution notification may contain mistakes. The ExecutionNotification type allows corrections (provided it is still possible to do so), by sending a corrected execution notification correlated to a prior notification with "isCorrection" element set to "true".</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Trade Execution Retraction">
+						<paragraph>The execution can be retracted (provided it is still possible to do so) by correlating execution retracted message to the execution notification.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+				</section>
+				<section name="Execution Advice">
+					<paragraph>The successful execution of a trade may need to be distributed to other parties involved in the trade processing and settlement. The trade execution notification message should not be reused for that. </paragraph>
+					<bullets>
+						<bullet><paragraph>It contains reference to orders which are not meaningful post execution. </paragraph></bullet>
+						<bullet><paragraph>It allows a party acts in multiple roles to clearly differentiate between the processes.</paragraph></bullet>
+					</bullets>
+					<paragraph>Instead trade execution advice message should be sent.</paragraph>
+					<section name="Trade Execution Advice ">
+						<paragraph>Sending the execution advice message should create a unique notification identifier for future correlation.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Trade Execution Advice Correction">
+						<paragraph>The trade execution advice may contain mistakes which can be corrected (provided it is still possible to do so) by sending the correct trade execution advice message correlated to a prior execution advice message with "isCorrection" element set to "true".</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Execution Advice Retraction">
+						<paragraph>The execution may have been sent in error so it can be retracted by sending execution advice retracted message.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+				</section>
+				<section name="Trade Change Advice">
+					<paragraph>The trade change advice message describes an external event that is NOT negotiated between the contract parties but affects the economic terms of the contract (e.g. a credit event on a CDS Index constituent entity) and needs to be distributed to other parties involved. </paragraph>
+					<section name="Trade Change Advice">
+						<paragraph>A trade change advice message provides the recipient with the terms for economic changes in the indicated contract resulting from a market event (e.g. index factor information when credit events occur on index constituents).</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Trade Change Advice Correction">
+						<paragraph>The trade change advice may contain mistakes which can be corrected by sending the correct trade change advice message correlated to a prior trade change advice message with "isCorrection" element set to "true". </paragraph>
+						<paragraph>The trade change advice message should not be used to correct a prior trade execution advice message. </paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Trade Change Advice Retraction">
+						<paragraph>Trade change advice retracted message defines the structure for a message retracting a prior change advice.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+				</section>
+				<section name="Consent Negotiation">
+					<section name="Trade Novation">
+						<paragraph>The 4.x model for trade novation was based on having all the participants communicate directly with each other. This is overly complex and should be changed in favor of a centralized service provider model.</paragraph>
+						<paragraph>The first stage in a novation is consent gathering. The idea is to get all the participants to agree that a novation can be performed prior to actually attempting it. This was to address an issue raised by an ISDA Ops committee.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+						<paragraph>From the point of view of the transferor the consent process executes as follows:</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+						<paragraph>The transferor sends the request to the novation coordinator who sends it on to the other participants.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+						<paragraph>When responses have been received from the other participants the collective decision can be reported to the transferor.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+						<paragraph>The process for the transferee and remaining parties is similar. First they must decide whether to accept the novation or not.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+						<paragraph>As the decision process may take time the initial request should be followed by a subsequent round of response messaging.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+						<paragraph>There are no cancellation messages associated with the consent gathering process, but the process is benign and creates no financial commitments. </paragraph>
+						<paragraph>To keep all participants synchronized, request consent messages can be corrected by requester, sending a corrected request consent message with "isCorrection" indicator set to "true", and a unique correlation identifier and a sequence number to link a prior message. </paragraph>
+						<paragraph>If the consent is no longer required, the requester can retract a request consent message. </paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+				</section>
+				<section name="Confirmation">
+				</section>
+				<section name="Clearing">
+				</section>
+				<section name="Allocation">
+				</section>
+				<section name="Reconciliation">
+					<section name="Purpose">
+						<paragraph>The consent negotiation workflow is used when one party needs to seek consent from a second party to process (e.g. execute) an event.  For example, during the novation process, ISDA guidelines require that the transferor obtain consent from the remaining party prior to assigning the trade to the transferee.  This process may also be used for other applications where one party needs to obtain consent from a second, for example consent to give up a trade, to accept a cleared trade, etc.</paragraph>
+					</section>
+					<section name="Messages">
+						<paragraph>Messages in this workflow include:</paragraph>
+						<bullets>
+							<bullet><paragraph>requestConsent – seek the recipient’s consent to perform the specified event</paragraph></bullet>
+							<bullet><paragraph>requestConsentRetracted – withdraw the request</paragraph></bullet>
+							<bullet><paragraph>consentAcknowledgement – indicate that the request has been received</paragraph></bullet>
+							<bullet><paragraph>consentException – report that there is a problem with the request, such as the underlying trade is unknown by the recipient.</paragraph></bullet>
+							<bullet><paragraph>consentGranted – indicates that the recipient of the request approves the request</paragraph></bullet>
+							<bullet><paragraph>consentRefused – indicates that the recipient of the request denies the request.</paragraph></bullet>
+						</bullets>
+					</section>
+					<section name="Workflow">
+						<paragraph>The following diagrams indicate how the messages are used:</paragraph>
+					</section>
+					<section name="Failure case">
+						<paragraph>The request cannot be acted on because there is problem with the request, e.g. the trade is unknown.  If the recipient cannot immediately determine whether the request can be processed, it should return an acknowledgement of the request, followed possibly by an exception when it is known whether the request can be processed.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Success case">
+						<paragraph>The request is accepted by the recipient.  The final acknowledgement is optional.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Rejection case">
+						<paragraph>The request can be processed, for example the underlying trade is known, but the recipient refuses to grant the request.  The final acknowledgement is optional.</paragraph>
+						<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+					</section>
+					<section name="Message structures">
+						<section name="requestConsent">
+							<diagram imageSource="images/messaging/requestConsent.png"/>
+						</section>
+						<section name="xxxxxxxxxxxxxxxxxxxxxx">
+							<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+						</section>
+					</section>
+				</section>
+			</section>
+			<section name="Trade Status Reporting [an orphan for the moment]">
+				<section name="Reporting">
+					<section name="Position Reporting">
+					</section>
+					<section name="Activity Reporting">
+					</section>
+					<section name="Reset Reporting">
+					</section>
+					<section name="Cashflow Reporting">
+					</section>
+					<section name="Portfolio Reconciliation">
+					</section>
+				</section>
+			</section>
+		</section>
+		<!--<section name="xxxxxxxxxxxx">
+			<paragraph>xxxxxxxxxxxx</paragraph>
+			<paragraph>xxxxxxxxxxxx</paragraph>
+			<bullets>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+				<bullet><paragraph>xxxxxxxxxxxxxxx</paragraph></bullet>
+			</bullets>
+			<diagram imageSource="images/messaging/xxxxxxxxxxxxxxxxxxxxxx.png"/>
+			<paragraph>xxxxxxxxxxxx</paragraph>
+			<paragraph>xxxxxxxxxxxx</paragraph>
+		</section>-->
 	</section>
 	<section name="B2B General Processes">
 		<section name="Trade Status Enquiry">
