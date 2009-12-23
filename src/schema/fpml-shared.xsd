@@ -1051,6 +1051,45 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="PartyRelationshipDocumentation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A description of the legal agreement(s) and definitions that document a party's relationships with other parties </xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice minOccurs="0">
+				<xsd:element name="masterAgreement" type="MasterAgreement" >
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A agreement executed between two parties that includes or references the related party.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" >
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An agreement executed between two parties intended to govern collateral arrangement for OTC derivatives transactions between those parties, and that references the related party.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="agreement" type="GenericAgreement" >
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An agrement that references the related party.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="partyBReference" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The party with whom the original party has executed the agreement (if it is not directly with the related party).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="contractualDefinitions" type="ContractualDefinitions" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The definitions such as those published by ISDA that will define the terms of the trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="contractualTermsSupplement" type="ContractualTermsSupplement" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A contractual supplement (such as those published by ISDA) that will apply to the trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="Empty">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A special type meant to be used for elements with no content and no attributes.</xsd:documentation>
@@ -1803,6 +1842,52 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="GenericAgreement">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An entity for defining a generic agreement executed between two parties for any purpose.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="type" type="AgreementType">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The type of agreement executed between the parties.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="version" type="AgreementVersion" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The version of the agreement.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="date" type="xsd:date" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The date on which the agreement was signed.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="amendmentDate" type="xsd:date" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A date on which the agreement was amended.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="governingLaw" type="GoverningLaw" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identification of the law governing the agreement.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="AgreementType">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="agreementTypeScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="AgreementVersion">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="agreementVersionScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="Math" mixed="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining a mathematical expression.</xsd:documentation>
@@ -2116,12 +2201,12 @@
 			<xsd:documentation xml:lang="en">Information about a party for reporting purposes.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="sector" type="IndustrySector" minOccurs="0">
+			<xsd:element name="classification" type="IndustryClassification" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The party's industry sector.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The party's industry sector classification.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="creditRating" type="CreditRating" minOccurs="0">
+			<xsd:element name="creditRating" type="CreditRating" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The party's credit rating.</xsd:documentation>
 				</xsd:annotation>
@@ -2131,18 +2216,33 @@
 					<xsd:documentation xml:lang="en">The country where the party is domiciled.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="jurisdiction" type="GoverningLaw" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The legal jurisdiction of the entity's registration.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="RelatedParty">
 		<xsd:sequence>
 			<xsd:group ref="PartyAndAccountReferences.model"/>
 			<xsd:element name="role" type="PartyRole"/>
-			<xsd:element name="documentation" type="Documentation" minOccurs="0">
+	
+			<xsd:element name="effectiveDate" type="xsd:date" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines the definitions that govern the document and should include the year and type of definitions referenced, along with any relevant documentation (such as master agreement) and the date it was signed.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The date on which the relationship begins or began.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-
+			<xsd:element name="terminationDate" type="xsd:date" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The date on which the relationship ends or ended.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="documentation" type="PartyRelationshipDocumentation" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Describes the agreements that define the party relationship.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="PartyRole">
@@ -2155,13 +2255,13 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-	<xsd:complexType name="IndustrySector">
+	<xsd:complexType name="IndustryClassification">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A party's industry sector.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A party's industry sector classification.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="industrySectorScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/sic-code"/>
+				<xsd:attribute name="classificationScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/sic-code"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
