@@ -703,6 +703,125 @@
 				<paragraph>The trade element is used to represent the details of the amended trade. (Note that the use of tradeIdentifier is insufficient for providing the amended trade details and is not allowed.) The agreementDate is the date on which the parties enter into the amendment transaction. The effectiveDate is the date on which the amendment becomes effective.</paragraph>
 				<paragraph>A payment for the right of amendment may occur.</paragraph>
 			</section>
+			<section name="Allocation">
+				<paragraph>Allocations are the division of a single market trade across two or more investors/funds.</paragraph>
+				<section name="Linking Mechanism">
+					<paragraph>This section describes the way of representing allocations in FpML. This is done using the existing FpML trade structure in order to represent both, the block and the allocated trades.</paragraph>
+					<section name="Design Assumptions">
+						<bullets>
+							<bullet>To identify block and allocated trades inside the current FpML trade structure.</bullet>
+							<bullet>The allocated trades may be not known upfront so the solution covers two situations: <bullets>
+								<bullet>The system knows upfront the block and the allocated trades.</bullet>
+								<bullet>The system knows the block trade but not the allocated trades.</bullet>
+							</bullets>
+							</bullet>
+							<bullet>To allow for 2-way linkage, this means to: <bullets>
+								<bullet>Indicate the block trade and the id for the subsequent allocated trades.</bullet>
+								<bullet>Indicate in an allocated trade the id for the original block trade.</bullet>
+							</bullets>
+							</bullet>
+							<bullet>The tradeId element for any kind of trades (normal, block, allocated) should be kept at the same location as currently stands in the FpML trade structure. </bullet>
+						</bullets>
+					</section>
+					<section name="Implementation">
+						<paragraph>The implementation uses the PartyTradeIdentifier type. Depending whether the trade is a block or an allocated trade, the allocationTradeId and the blockTradeId elements would be filled out.</paragraph>
+						<paragraph>
+							<diagram imageSource="images/messaging/PartyTradeIdentifier.png" title="PartyTradeIdentifier"/>
+						</paragraph>
+					</section>
+					<section name="Examples">
+						<paragraph>This is an analysis of the different situations:</paragraph>
+						<section name="Normal Trade">
+							<programlisting><![CDATA[ 
+                                                        ...
+<tradeHeader>
+        <partyTradeIdentifier>
+                <partyReference href=”BGI”/>
+                <tradeId tradeIdScheme=”http://abc.com”>ABC100</tradeId>
+        </partyTradeIdentifier>
+</tradeHeader>                                                        
+                                                        ...    
+                                                        ]]></programlisting>
+						</section>
+						<section name="Normal trade that is subsequently split/allocated into two trades">
+							<paragraph>It is allocated into two trades ABC101 and ABC102. The block trade includes links (allocationTradeId) to the allocated trades.</paragraph>
+							<programlisting><![CDATA[ 
+                                                        ...
+<tradeHeader>
+        <partyTradeIdentifier>
+                <partyReference href=”BGI”/>
+                <tradeId tradeIdScheme=”http://abc.com”>ABC100</tradeId>
+                <allocationTradeId>  
+                        <partyReference href=”Fund1”/>
+                        <tradeId tradeIdScheme=”http://abc.com”>ABC101</tradeId>
+                </allocationTradeId>
+                <allocationTradeId>  
+                        <partyReference href=”Fund2”/>
+                        <tradeId tradeIdScheme=”http://abc.com”>ABC102</tradeId>
+                </allocationTradeId>
+        </partyTradeIdentifier>
+</tradeHeader>                                                        
+                                                        ...    
+                                                        ]]></programlisting>
+						</section>
+						<section name="Each of the resulting allocated trades">
+							<paragraph>Each of the resulting allocated trades is a separate FpML trade element. Each one of the trades is identified as allocated trade with the xsi:type="AllocationTradeIdentifier".</paragraph>
+							<paragraph>Allocated trade ABC101:</paragraph>
+							<programlisting><![CDATA[ 
+                                                        ...
+<tradeHeader>
+        <partyTradeIdentifier>
+                <partyReference href=”Fund1”/>
+                <tradeId tradeIdScheme=”http://abc.com”>ABC101</tradeId>
+                <blockTradeId>  
+                        <partyReference href=”BGI”/>
+                        <tradeId tradeIdScheme=”http://abc.com”>ABC100</tradeId>
+                </blockTradeId>
+        </partyTradeIdentifier>
+</tradeHeader>
+                                                        ...    
+                                                        ]]></programlisting>
+							<paragraph>Allocated trade ABC102:</paragraph>
+							<programlisting><![CDATA[ 
+                                                        ...
+<tradeHeader>
+        <partyTradeIdentifier>
+                <partyReference href=”Fund2”/>
+                <tradeId tradeIdScheme=”http://abc.com”>ABC102</tradeId>
+                <blockTradeId>  
+                        <partyReference href=”BGI”/>
+                        <tradeId tradeIdScheme=”http://abc.com”>ABC100</tradeId>
+                </blockTradeId>
+        </partyTradeIdentifier>
+</tradeHeader>                                                        
+                                                        ...    
+                                                        ]]></programlisting>
+						</section>
+					</section>
+					<section name="N-Level Allocations">
+						<paragraph>The PartyTradeIdentifier type supports the representation of N-level allocations in FpML. This basically means the ability to allocate a block trade to multiple allocation trades, and then allocate these in turn to other allocation trades (and so on if desired).</paragraph>
+						<paragraph>The support of N-Level Allocations is done including the allocationTradeId element and the blockTradeId element at the same time.</paragraph>
+						
+					</section>
+				</section>
+				<section name="Short Form Representation of Allocations">
+					<paragraph>This section describes a representation of allocation trades with the following features:</paragraph>
+					<bullets>
+						<bullet>Supports a "short-form" allocation representation, in which the key block economics are stated once, and the allocation data is contained in a terse matrix.</bullet>
+						<bullet>Supports credit and collateral requirements, and approval management (per subaccount).</bullet>
+						<bullet>Supports fees that must be allocated ("block" fees) and fees that should not be allocated ("third party" fees).</bullet>
+					</bullets>
+					<paragraph>There are two basic design principles:</paragraph>
+					<bullets>
+						<bullet>The first principle is that models should always provide the option to correlate by identifier or by the entire trade but never a partial trade that requires matching.</bullet>
+						<bullet>The second principle is that the "short-form" representation of allocations should be possible in post-trade messages.</bullet>
+					</bullets>
+					<paragraph>The agreement of the Messaging Working Group was to place this "short-form" representation within the trade structure in order to use this form of representation across the different post-trade messages.</paragraph>
+					<paragraph>
+						<diagram imageSource="images/messaging/trade-allocations.jpg" title="trade-allocations"/>
+					</paragraph>
+				</section>
+			</section>
 		</section>
 	</section>
 	<!--<section name="xxxxxxxxxxxx">
