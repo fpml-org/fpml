@@ -1073,11 +1073,13 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
+<!--
 			<xsd:element name="partyBReference" type="PartyReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The party with whom the original party has executed the agreement (if it is not directly with the related party).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+-->
 			<xsd:element name="contractualDefinitions" type="ContractualDefinitions" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The definitions such as those published by ISDA that will define the terms of the trade.</xsd:documentation>
@@ -2229,7 +2231,7 @@
 					<xsd:documentation xml:lang="en">The country where the party is domiciled.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="jurisdiction" type="GoverningLaw" minOccurs="0">
+			<xsd:element name="jurisdiction" type="GoverningLaw" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The legal jurisdiction of the entity's registration.</xsd:documentation>
 				</xsd:annotation>
@@ -2239,7 +2241,16 @@
 	<xsd:complexType name="RelatedParty">
 		<xsd:sequence>
 			<xsd:group ref="PartyAndAccountReferences.model"/>
-			<xsd:element name="role" type="PartyRole"/>
+			<xsd:element name="role" type="PartyRole">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The category of the relationship.  The related party performs the role specified in this field for the base party.  For example, if the role is "Guarantor", the related party acts as a guarantor for the base party.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="type" type="PartyRoleType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Additional definition refining the type of relationship.  For example, if the "role" is Guarantor, this element may be used to specify whether all positions are guaranteed, or only a subset of them.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 	
 			<xsd:element name="effectiveDate" type="xsd:date" minOccurs="0">
 				<xsd:annotation>
@@ -2260,11 +2271,21 @@
 	</xsd:complexType>
 	<xsd:complexType name="PartyRole">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A party role type, describing a role played by a party in one or more transactions. Examples include roles such as guarantor, custodian, confirmation service provider, etc. This can be extended to provide custom roles.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type describing a role played by a party in one or more transactions. Examples include roles such as guarantor, custodian, confirmation service provider, etc. This can be extended to provide custom roles.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
 				<xsd:attribute name="partyRoleScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/party-role"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="PartyRoleType">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type refining the role a role played by a party in one or more transactions. Examples include "AllPositions" and "SomePositions" for Guarantor. This can be extended to provide custom types.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="partyRoleTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/party-role-type"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
