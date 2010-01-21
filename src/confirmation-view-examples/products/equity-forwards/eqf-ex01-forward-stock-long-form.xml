@@ -30,6 +30,8 @@
 			<productType>forwardStock</productType>
 			<buyerPartyReference href="party2"/>
 			<sellerPartyReference href="party1"/>
+			<!--FpML 5-0 issue - Below value is incorrect - optionType = Forward was deprecated in 4.x and the field is required. optionType cannot be optional as it reused by other Eqd Options. Temp Created union of PutCallEnum and Forward value-->
+			<optionType>Forward</optionType>
 			<underlyer>
 				<singleUnderlyer>
 					<equity>
@@ -44,30 +46,45 @@
 					</dividendPayout>
 				</singleUnderlyer>
 			</underlyer>
-			<!--FpML 5.0: Element "notional" is renamed to "notionalAmount". The element "notionalAmount" was added here since it is a required field now. In 4.x it was an optional element and was absent in most of the cases from the instance documents.  -->
-			<notionalAmount>
-				<currency>EUR</currency>
-				<amount>1000000</amount>
-			</notionalAmount>
-			<!--FpML 5.0: Element "numberOfOptions" is moved up from before premium to after notional amount-->
-			<numberOfOptions>31000</numberOfOptions>
-			<!--FpML 5.0: Element "feature" is added here-->
-			<!--FpML 5.0: Moved up from within equity exercise to a separate "valuation" structure. Removed one level ("equityExercise"). Renamed from  "equityValuation" to "valuation"-->
-			<valuation>
-				<valuationDate id="FinalValuationDate">
-					<adjustableDate>
+			<equityExercise>
+				<equityEuropeanExercise>
+					<expirationDate>
+						<adjustableDate>
+							<unadjustedDate>2004-07-13Z</unadjustedDate>
+							<dateAdjustments>
+								<businessDayConvention>NONE</businessDayConvention>
+							</dateAdjustments>
+						</adjustableDate>
+					</expirationDate>
+					<equityExpirationTimeType>OSP</equityExpirationTimeType>
+				</equityEuropeanExercise>
+				<prePayment>
+					<payerPartyReference href="party2"/>
+					<receiverPartyReference href="party1"/>
+					<prePayment>true</prePayment>
+					<prePaymentAmount>
+						<currency>EUR</currency>
+						<amount>40500</amount>
+					</prePaymentAmount>
+					<prePaymentDate>
 						<unadjustedDate>2004-07-13Z</unadjustedDate>
 						<dateAdjustments>
-							<businessDayConvention>NotApplicable</businessDayConvention>
+							<businessDayConvention>NONE</businessDayConvention>
 						</dateAdjustments>
-					</adjustableDate>
-				</valuationDate>
-				<!--FpML 5.0: Element "valuationTimeType" is a required field now.-->
-				<valuationTimeType>Close</valuationTimeType>
-			</valuation>
-			<settlement>
-				<!--FpML 5.0 Moved from up "equityExercise" structure. the element settlement date" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementDate" to "date".  -->
-				<date>
+					</prePaymentDate>
+				</prePayment>
+				<equityValuation>
+					<valuationDate id="FinalValuationDate">
+						<adjustableDate>
+							<unadjustedDate>2004-07-13Z</unadjustedDate>
+							<dateAdjustments>
+								<businessDayConvention>NotApplicable</businessDayConvention>
+							</dateAdjustments>
+						</adjustableDate>
+					</valuationDate>
+					<valuationTimeType>Close</valuationTimeType>
+				</equityValuation>
+				<settlementDate>
 					<relativeDate>
 						<periodMultiplier>2</periodMultiplier>
 						<period>D</period>
@@ -75,58 +92,11 @@
 						<businessDayConvention>NotApplicable</businessDayConvention>
 						<dateRelativeTo href="FinalValuationDate"/>
 					</relativeDate>
-				</date>
-				<!--FpML 5.0 Moved from up "equityExercise" structure. the element settlement currency" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementCurrency" to "currency".  -->
-				<currency>EUR</currency>
-				<!--FpML 5.0: FpML 5.0: Moved from up "equityExercise" structure . the element settlement "priceSource" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementPriceSource" to "priceSource".   -->
-				<priceSource>OfficialClose</priceSource>
-				<!--FpML 5.0: Moved from up "equityExercise" structure. the element settlement "type" is grouped under (one level of element added) "settlement" structure.  Renamed from "settlementType" to "type.  ("Election" value of the settlementType is moved into separate "election" structure (election "date" and  "electingPartyReference") which forms a choice with settlement type)-->
-				<type>Physical</type>
-			</settlement>
-			<!--FpML 5.0: element "forwardPrice" is moved here from after being the last in the "equityForward" structure-->
-			<forwardPrice>
-				<currency>EUR</currency>
-				<amount>10.20</amount>
-			</forwardPrice>
-			<!--FpML 5.0: Removed one level ("equityExercise"). Renamed "equityEuropeanExercise" to "europeanExercise"-->
-			<europeanExercise>
-				<expirationDate>
-					<adjustableDate>
-						<unadjustedDate>2004-07-13Z</unadjustedDate>
-						<dateAdjustments>
-							<businessDayConvention>NONE</businessDayConvention>
-						</dateAdjustments>
-					</adjustableDate>
-				</expirationDate>
-				<!--FpML 5.0: Created a required choice between "expirationTimeType" and "expirationTime". Moved ahead of "latestExerciseTimeType".  Renamed from "equityExpirationTimeType" to "expirationTimeType".    -->
-				<expirationTimeType>OSP</expirationTimeType>
-				<!--FpML 5.0 Created a required choice between  "latestExerciseTimeType" and "latestExerciseTime". Added required choice of "latestExerciseTimeType" and latestExerciseTime for European Exercise. 
-					- In 4.7, the element "latestExerciseTimeType" and "latestExerciseTime" are in sequence and optional for American and Bermuda exercises which allowed to specify "hourMinuteTime" (17:15:00) and "businessCenter" (GBLO)  if "latestExerciseTimeType" is a "SpecificTime".  
-					- In 4.7, elements "latestExerciseTimeType" and "latestExerciseTime" are NOT available for European exercise. 
-					- "latestExerciseTime" type changed from "fpml:BusinessCenter" (17:15:00; GBLO) type to "xsd:dateTime" type which would required to enter a date. -->
-				<latestExerciseTime>2004-07-13T15:00:00Z</latestExerciseTime>
-			</europeanExercise>
-			<!--FpML 5.0: "prePayment" is moved out from equity exercise structure and placed after.-->
-			<prePayment>
-				<payerPartyReference href="party2"/>
-				<receiverPartyReference href="party1"/>
-				<!--FpML 5.0: Boolean element "prePayment" is removed-->
-				<!--FpML 5.0: "prePaymentDate" is moved out from equity exercise structure. Renamed from "prePaymentDate" to "paymentDate"-->
-				<paymentDate>
-					<!--FpML 5.0: Added one ("adjustableDate") level.-->
-					<adjustableDate>
-						<unadjustedDate>2004-07-13Z</unadjustedDate>
-						<dateAdjustments>
-							<businessDayConvention>NONE</businessDayConvention>
-						</dateAdjustments>
-					</adjustableDate>
-				</paymentDate>
-				<!--FpML 5.0: "prePaymentAmount" is moved out from equity exercise structure. Moved after the pre paymentDate. Renamed from "prePaymentAmount" to "paymentAmount"-->
-				<paymentAmount>
-					<currency>EUR</currency>
-					<amount>40500</amount>
-				</paymentAmount>
-			</prePayment>
+				</settlementDate>
+				<settlementCurrency>EUR</settlementCurrency>
+				<settlementPriceSource>OfficialClose</settlementPriceSource>
+				<settlementType>Physical</settlementType>
+			</equityExercise>
 			<dividendConditions>
 				<dividendReinvestment>false</dividendReinvestment>
 				<dividendEntitlement>ExDate</dividendEntitlement>
@@ -137,7 +107,6 @@
 				<dividendPeriodEndDate href="FinalValuationDate"/>
 				<extraOrdinaryDividends href="party1"/>
 				<excessDividendAmount>RecordAmount</excessDividendAmount>
-				<!--FpML 5.0: Removed one ("paymentCurrency") level.-->
 				<determinationMethod>DividendCurrency</determinationMethod>
 			</dividendConditions>
 			<methodOfAdjustment>CalculationAgent</methodOfAdjustment>
@@ -171,8 +140,7 @@
 				</representations>
 				<nationalisationOrInsolvency>CancellationAndPayment</nationalisationOrInsolvency>
 			</extraordinaryEvents>
-			<!--FpML 5.0: Renamed from "equityFeatures" to "features". The new "features" structure was redefined to include all option features (fxFeature, strategyFeature, asian, barrier, knock, passthrough). -->
-			<feature>
+			<equityFeatures>
 				<asian>
 					<averagingInOut>Out</averagingInOut>
 					<averagingPeriodOut>
@@ -189,7 +157,11 @@
 						<marketDisruption>ModifiedPostponement</marketDisruption>
 					</averagingPeriodOut>
 				</asian>
-			</feature>
+			</equityFeatures>
+			<forwardPrice>
+				<currency>EUR</currency>
+				<amount>10.20</amount>
+			</forwardPrice>
 		</equityForward>
 		<calculationAgent>
 			<calculationAgentPartyReference href="party1"/>

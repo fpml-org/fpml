@@ -38,10 +38,6 @@
 		<equitySwapTransactionSupplement>
 			<productType>SingleStockExecutionSwap</productType>
 			<returnLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id">12345</legId>
-				</legIdentifier>
 				<payerPartyReference href="party1"/>
 				<receiverPartyReference href="party2"/>
 				<effectiveDate id="EffectiveDate">
@@ -61,11 +57,6 @@
 						<dateRelativeTo href="FinalEquityPaymentDate"/>
 					</relativeDate>
 				</terminationDate>
-				<!--I.Y. - Notional moved here from after the rateOfReturn-->
-				<notionalAmount id="EquityNotionalAmount">
-					<currency>EUR</currency>
-					<amount>28469376</amount>
-				</notionalAmount>
 				<underlyer>
 					<singleUnderlyer>
 						<equity>
@@ -80,10 +71,6 @@
 						</dividendPayout>
 					</singleUnderlyer>
 				</underlyer>
-				<!--IY - moved here. Replaces "cashSettlement=true" which was after "rateOfReturn" )-->
-				<settlement>
-					<type>Cash</type>
-				</settlement>
 				<rateOfReturn>
 					<initialPrice>
 						<netPrice>
@@ -95,8 +82,7 @@
 					<notionalReset>true</notionalReset>
 					<valuationPriceInterim>
 						<determinationMethod>ValuationTime</determinationMethod>
-						<!--IY - Renamed from "valuationRules" to "valuation"-->
-						<valuation>
+						<valuationRules>
 							<valuationDates id="InterimValuationDate">
 								<adjustableDates>
 									<unadjustedDate>2007-10-12Z</unadjustedDate>
@@ -116,12 +102,11 @@
 								</adjustableDates>
 							</valuationDates>
 							<valuationTimeType>Close</valuationTimeType>
-						</valuation>
+						</valuationRules>
 					</valuationPriceInterim>
 					<valuationPriceFinal>
 						<determinationMethod>HedgeUnwind</determinationMethod>
-						<!--IY - Renamed from "valuationRules" to "valuation"-->
-						<valuation>
+						<valuationRules>
 							<valuationDate id="FinalValuationDate">
 								<adjustableDate>
 									<unadjustedDate>2008-09-24Z</unadjustedDate>
@@ -130,9 +115,7 @@
 									</dateAdjustments>
 								</adjustableDate>
 							</valuationDate>
-							<!--IY - Added new required field in 5-0-->
-							<valuationTimeType>Close</valuationTimeType>
-						</valuation>
+						</valuationRules>
 					</valuationPriceFinal>
 					<paymentDates id="EquityPaymentDate">
 						<paymentDatesInterim id="InterimEquityPaymentDate">
@@ -159,20 +142,25 @@
 						</paymentDateFinal>
 					</paymentDates>
 				</rateOfReturn>
-				<!--I.Y. - "notional" was moved to after terminationDate-->
+				<notional>
+					<notionalAmount id="EquityNotionalAmount">
+						<currency>EUR</currency>
+						<amount>28469376</amount>
+					</notionalAmount>
+				</notional>
 				<amount>
 					<currency id="EquityPaymentCurrency">EUR</currency>
 					<referenceAmount>ISDA Standard</referenceAmount>
-					<!--IY "cashSettlement" element  was removed from here (replaced with "settlement/type" -Cash which is before "rateOfReturn" )-->
+					<cashSettlement>true</cashSettlement>
 				</amount>
 				<return>
 					<returnType>Total</returnType>
 					<!-- EUR Index Swap
-                                                         •       (Dividend Payment Date(s))
-                                                         •       (Declared Cash Dividend Percentage)
-                                                         •       (Declared Cash Equivalent Dividend Percentage)
-                                                                 •       (Dividend Period)
-                                                         -->
+						•	(Dividend Payment Date(s))
+						•	(Declared Cash Dividend Percentage)
+						•	(Declared Cash Equivalent Dividend Percentage)
+						•	(Dividend Period)
+					-->
 					<dividendConditions>
 						<dividendPaymentDate>
 							<dividendDateReference>EquityPaymentDate</dividendDateReference>
@@ -183,18 +171,13 @@
 				</return>
 				<!--The notionalAdjustments element indicates that this is an execution-style swap -->
 				<notionalAdjustments>Execution</notionalAdjustments>
+				<!--EUR Index Swap - Specifies the type of index swap applicable. -->
+				<!--typeOfIndexSwap>Accrual</typeOfIndexSwap-->
 			</returnLeg>
 			<interestLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id">56789</legId>
-				</legIdentifier>
 				<payerPartyReference href="party2"/>
 				<receiverPartyReference href="party1"/>
-				<!--<relativeNotionalAmount> was moved here -->
-				<relativeNotionalAmount href="EquityNotionalAmount"/>
-				<!--IY - renamed "interestLegCalculationPeriodDates" to "calculationPeriodDates" -->
-				<calculationPeriodDates id="InterestLegPeriodDates">
+				<interestLegCalculationPeriodDates id="InterestLegPeriodDates">
 					<effectiveDate>
 						<relativeDate>
 							<periodMultiplier>3</periodMultiplier>
@@ -212,22 +195,23 @@
 							<dateRelativeTo href="FinalEquityPaymentDate"/>
 						</relativeDate>
 					</terminationDate>
-					<resetDates>
+					<interestLegResetDates>
 						<calculationPeriodDatesReference href="InterestLegPeriodDates"/>
 						<resetRelativeTo>CalculationPeriodStartDate</resetRelativeTo>
-					</resetDates>
-					<paymentDates>
+					</interestLegResetDates>
+					<interestLegPaymentDates>
 						<relativeDates>
 							<periodMultiplier>0</periodMultiplier>
 							<period>D</period>
 							<businessDayConvention>NotApplicable</businessDayConvention>
 							<dateRelativeTo href="EquityPaymentDate"/>
 						</relativeDates>
-					</paymentDates>
-				</calculationPeriodDates>
-				<!--IY - "notional" was moved  before the calculationPeriodDates-->
+					</interestLegPaymentDates>
+				</interestLegCalculationPeriodDates>
+				<notional>
+					<relativeNotionalAmount href="EquityNotionalAmount"/>
+				</notional>
 				<interestAmount>
-					<!--IY - to refernce the currancy, use "currencyReference" instead of just "currency" (renamed from "paymentCurrency )/-->
 					<currencyReference href="EquityPaymentCurrency"/>
 					<referenceAmount>Standard ISDA</referenceAmount>
 				</interestAmount>

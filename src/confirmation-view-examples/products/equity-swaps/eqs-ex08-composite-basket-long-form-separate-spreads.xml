@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!--
-  == Copyright (c) 2002-2008. All rights reserved.
-  == Financial Products Markup Language is subject to the FpML public license.
-  == A copy of this license is available at http://www.fpml.org/license/license.html
+	== Copyright (c) 2002-2009. All rights reserved.
+	== Financial Products Markup Language is subject to the FpML public license.
+	== A copy of this license is available at http://www.fpml.org/license/license.html
 -->
 <!--5.0:Message type is a Root of the message-->
 <!--5.0 Messaging: changed <requestTradeConfirmation> -><requestConfirmation>-->
@@ -38,10 +38,6 @@
 		<returnSwap>
 			<productType>CompositeBasketSwap</productType>
 			<returnLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id">12345</legId>
-				</legIdentifier>
 				<payerPartyReference href="party1"/>
 				<receiverPartyReference href="party2"/>
 				<effectiveDate id="EffectiveDate">
@@ -61,11 +57,6 @@
 						<dateRelativeTo href="FinalEquityPaymentDate"/>
 					</relativeDate>
 				</terminationDate>
-				<!--I.Y. - Notional moved here from after the rcalculationPeriodDates-->
-				<notionalAmount id="EquityNotionalAmount">
-					<currency>EUR</currency>
-					<amount>19785157.16</amount>
-				</notionalAmount>
 				<underlyer>
 					<basket>
 						<openUnits>1</openUnits>
@@ -161,17 +152,6 @@
 						</basketConstituent>
 					</basket>
 				</underlyer>
-				<!--IY - moved here. Replaces "cashSettlement=true" which was after "rateOfReturn" )-->
-				<settlement>
-					<type>Cash</type>
-				</settlement>
-				<!--IY - fxFeature moved here. -->
-				<fxFeature>
-					<referenceCurrency id="ReferenceCurrency">EUR</referenceCurrency>
-					<composite>
-						<determinationMethod>CalculationAgent</determinationMethod>
-					</composite>
-				</fxFeature>
 				<rateOfReturn>
 					<initialPrice>
 						<netPrice>
@@ -183,8 +163,7 @@
 					<notionalReset>true</notionalReset>
 					<valuationPriceInterim>
 						<determinationMethod>ValuationTime</determinationMethod>
-						<!--IY - Renamed from "valuationRules" to "valuation"-->
-						<valuation>
+						<valuationRules>
 							<valuationDates id="InterimValuationDate">
 								<adjustableDates>
 									<unadjustedDate>2002-10-17Z</unadjustedDate>
@@ -194,12 +173,11 @@
 								</adjustableDates>
 							</valuationDates>
 							<valuationTimeType>Close</valuationTimeType>
-						</valuation>
+						</valuationRules>
 					</valuationPriceInterim>
 					<valuationPriceFinal>
 						<determinationMethod>HedgeUnwind</determinationMethod>
-						<!--IY - Renamed from "valuationRules" to "valuation"-->
-						<valuation>
+						<valuationRules>
 							<valuationDate id="FinalValuationDate">
 								<adjustableDate>
 									<unadjustedDate>2004-01-17Z</unadjustedDate>
@@ -208,8 +186,7 @@
 									</dateAdjustments>
 								</adjustableDate>
 							</valuationDate>
-							<valuationTimeType>Close</valuationTimeType>
-						</valuation>
+						</valuationRules>
 					</valuationPriceFinal>
 					<paymentDates id="EquityPaymentDate">
 						<paymentDatesInterim id="InterimEquityPaymentDate">
@@ -236,11 +213,16 @@
 						</paymentDateFinal>
 					</paymentDates>
 				</rateOfReturn>
-				<!--I.Y. - "notional" was moved to after terminationDate-->
+				<notional>
+					<notionalAmount id="EquityNotionalAmount">
+						<currency>EUR</currency>
+						<amount>19785157.16</amount>
+					</notionalAmount>
+				</notional>
 				<amount>
 					<currencyReference href="ReferenceCurrency"/>
 					<referenceAmount>ISDA Standard</referenceAmount>
-					<!--IY - settlement type moved from here. before "rateOfReturn" )-->
+					<cashSettlement>true</cashSettlement>
 				</amount>
 				<return>
 					<returnType>Total</returnType>
@@ -257,18 +239,17 @@
 					</dividendConditions>
 				</return>
 				<notionalAdjustments>Execution</notionalAdjustments>
-				<!--fxFeature was moved from here to before rateOfReturn. -->
+				<fxFeature>
+					<referenceCurrency id="ReferenceCurrency">EUR</referenceCurrency>
+					<composite>
+						<determinationMethod>CalculationAgent</determinationMethod>
+					</composite>
+				</fxFeature>
 			</returnLeg>
 			<interestLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id">56789</legId>
-				</legIdentifier>
 				<payerPartyReference href="party2"/>
 				<receiverPartyReference href="party1"/>
-				<relativeNotionalAmount href="EquityNotionalAmount"/>
-				<!--IY - renamed "interestLegCalculationPeriodDates" to "calculationPeriodDates" -->
-				<calculationPeriodDates id="InterestLegPeriodDates">
+				<interestLegCalculationPeriodDates id="InterestLegPeriodDates">
 					<effectiveDate>
 						<relativeDate>
 							<periodMultiplier>3</periodMultiplier>
@@ -286,24 +267,23 @@
 							<dateRelativeTo href="FinalEquityPaymentDate"/>
 						</relativeDate>
 					</terminationDate>
-					<!--IY - renamed "interestLegResetDates" to "resetDates" -->
-					<resetDates>
+					<interestLegResetDates>
 						<calculationPeriodDatesReference href="InterestLegPeriodDates"/>
 						<resetRelativeTo>CalculationPeriodStartDate</resetRelativeTo>
-					</resetDates>
-					<!--IY - renamed "interestLegPaymentDates" to "paymentDates" -->
-					<paymentDates>
+					</interestLegResetDates>
+					<interestLegPaymentDates>
 						<relativeDates>
 							<periodMultiplier>0</periodMultiplier>
 							<period>D</period>
 							<businessDayConvention>NotApplicable</businessDayConvention>
 							<dateRelativeTo href="EquityPaymentDate"/>
 						</relativeDates>
-					</paymentDates>
-				</calculationPeriodDates>
-				<!--IY - "notional" relativeNotionalAmount was moved  before the calculationPeriodDates-->
+					</interestLegPaymentDates>
+				</interestLegCalculationPeriodDates>
+				<notional>
+					<relativeNotionalAmount href="EquityNotionalAmount"/>
+				</notional>
 				<interestAmount>
-					<!--IY - renamed "paymentCurrency" to "currencyReference". Note: to refernce the currancy, use "currencyReference" instead of just "currency"-->
 					<currencyReference href="ReferenceCurrency"/>
 					<referenceAmount>Standard ISDA</referenceAmount>
 				</interestAmount>

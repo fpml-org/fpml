@@ -35,17 +35,10 @@
 			<tradeDate>2009-09-01Z</tradeDate>
 		</tradeHeader>
 		<equitySwapTransactionSupplement>
-			<interestLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id-1-0">56789</legId>
-				</legIdentifier>
+			<interestLeg id="interestLeg">
 				<payerPartyReference href="party2"/>
 				<receiverPartyReference href="party1"/>
-				<!--I.Y. - Notional moved here from after the rcalculationPeriodDates-->
-				<relativeNotionalAmount href="equityNotionalAmount"/>
-				<!--IY - renamed "interestLegCalculationPeriodDates" to "calculationPeriodDates" -->
-				<calculationPeriodDates id="interestCalcPeriodDates">
+				<interestLegCalculationPeriodDates id="interestCalcPeriodDates">
 					<effectiveDate id="interestEffectiveDate">
 						<adjustableDate>
 							<unadjustedDate>2009-09-03Z</unadjustedDate>
@@ -68,7 +61,7 @@
 							</dateAdjustments>
 						</adjustableDate>
 					</terminationDate>
-					<resetDates>
+					<interestLegResetDates>
 						<calculationPeriodDatesReference href="interestCalcPeriodDates"/>
 						<resetFrequency>
 							<periodMultiplier>1</periodMultiplier>
@@ -86,8 +79,8 @@
 								<dateRelativeTo href="interestLegPaymentDates"/>
 							</relativeDate>
 						</fixingDates>
-					</resetDates>
-					<paymentDates id="interestLegPaymentDates">
+					</interestLegResetDates>
+					<interestLegPaymentDates id="interestLegPaymentDates">
 						<periodicDates>
 							<calculationStartDate>
 								<relativeDate>
@@ -117,11 +110,12 @@
 								</businessCenters>
 							</calculationPeriodDatesAdjustments>
 						</periodicDates>
-					</paymentDates>
-				</calculationPeriodDates>
-				<!--IY - "notional" was moved  before the calculationPeriodDates-->
+					</interestLegPaymentDates>
+				</interestLegCalculationPeriodDates>
+				<notional>
+					<relativeNotionalAmount href="equityNotionalAmount"/>
+				</notional>
 				<interestAmount>
-					<!--IY - to refernce the currancy, use "currencyReference" instead of just "currency" (renamed from "paymentCurrency )/-->
 					<currencyReference href="equityPaymentCurrency"/>
 					<referenceAmount>StandardISDA</referenceAmount>
 				</interestAmount>
@@ -140,11 +134,7 @@
 					<interpolationMethod>LinearZeroYield</interpolationMethod>
 				</interestCalculation>
 			</interestLeg>
-			<returnLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id-1-0">12345</legId>
-				</legIdentifier>
+			<returnLeg id="returnLeg">
 				<payerPartyReference href="party1"/>
 				<receiverPartyReference href="party2"/>
 				<effectiveDate id="equityEffectiveDate">
@@ -169,11 +159,6 @@
 						</dateAdjustments>
 					</adjustableDate>
 				</terminationDate>
-				<!--I.Y. - Notional was moved here from after the rateOfReturn-->
-				<notionalAmount id="equityNotionalAmount">
-					<currency>USD</currency>
-					<amount>300000</amount>
-				</notionalAmount>
 				<underlyer>
 					<singleUnderlyer>
 						<equity>
@@ -189,26 +174,6 @@
 						</dividendPayout>
 					</singleUnderlyer>
 				</underlyer>
-				<!--IY - moved here. Replaces "cashSettlement=true" which was after "rateOfReturn" )-->
-				<settlement>
-					<type>Cash</type>
-				</settlement>
-				<!--I.Y. - fxFeature was moved here from after the "notionalAdjustments"-->
-				<fxFeature>
-					<referenceCurrency>KRW</referenceCurrency>
-					<crossCurrency>
-						<fxSpotRateSource>
-							<primaryRateSource>
-								<rateSource>Reuters</rateSource>
-								<rateSourcePage rateSourcePageScheme="http://www.example.com/rate-source-page-1-0">KRW=</rateSourcePage>
-							</primaryRateSource>
-							<fixingTime>
-								<hourMinuteTime>14:45:00</hourMinuteTime>
-								<businessCenter>KRSE</businessCenter>
-							</fixingTime>
-						</fxSpotRateSource>
-					</crossCurrency>
-				</fxFeature>
 				<rateOfReturn>
 					<initialPrice>
 						<netPrice>
@@ -217,12 +182,9 @@
 							<priceExpression>AbsoluteTerms</priceExpression>
 						</netPrice>
 					</initialPrice>
-					<!--IY - Added a new required field     <notionalReset>-->
-					<notionalReset>true</notionalReset>
 					<valuationPriceInterim>
 						<determinationMethod>AsSpecifiedInMasterConfirmation</determinationMethod>
-						<!--IY - Renamed from "valuationRules" to "valuation"-->
-						<valuation>
+						<valuationRules>
 							<valuationDates id="interimValuationDate">
 								<periodicDates>
 									<calculationStartDate>
@@ -255,12 +217,11 @@
 								</periodicDates>
 							</valuationDates>
 							<valuationTimeType>AsSpecifiedInMasterConfirmation</valuationTimeType>
-						</valuation>
+						</valuationRules>
 					</valuationPriceInterim>
 					<valuationPriceFinal>
 						<determinationMethod>HedgeExecution</determinationMethod>
-						<!--IY - Renamed from "valuationRules" to "valuation"-->
-						<valuation>
+						<valuationRules>
 							<valuationDate id="finalValuationDate">
 								<adjustableDate>
 									<unadjustedDate>2010-03-02Z</unadjustedDate>
@@ -273,7 +234,7 @@
 								</adjustableDate>
 							</valuationDate>
 							<valuationTimeType>AsSpecifiedInMasterConfirmation</valuationTimeType>
-						</valuation>
+						</valuationRules>
 					</valuationPriceFinal>
 					<paymentDates>
 						<paymentDatesInterim>
@@ -302,10 +263,16 @@
 						</paymentDateFinal>
 					</paymentDates>
 				</rateOfReturn>
-				<!--I.Y. - "notional" was moved to after terminationDate-->
+				<notional id="equityNotionalAmount">
+					<notionalAmount>
+						<currency>USD</currency>
+						<amount>300000</amount>
+					</notionalAmount>
+				</notional>
 				<amount>
 					<currency id="equityPaymentCurrency">USD</currency>
 					<referenceAmount>StandardISDA</referenceAmount>
+					<cashSettlement>true</cashSettlement>
 				</amount>
 				<return>
 					<returnType>Total</returnType>
@@ -322,7 +289,21 @@
 					</dividendConditions>
 				</return>
 				<notionalAdjustments>Standard</notionalAdjustments>
-				<!--I.Y. - fxFeature was moved from here after the "settlement"-->
+				<fxFeature>
+					<referenceCurrency>KRW</referenceCurrency>
+					<crossCurrency>
+						<fxSpotRateSource>
+							<primaryRateSource>
+								<rateSource>Reuters</rateSource>
+								<rateSourcePage rateSourcePageScheme="http://www.example.com/rate-source-page-1-0">KRW=</rateSourcePage>
+							</primaryRateSource>
+							<fixingTime>
+								<hourMinuteTime>14:45:00</hourMinuteTime>
+								<businessCenter>KRSE</businessCenter>
+							</fixingTime>
+						</fxSpotRateSource>
+					</crossCurrency>
+				</fxFeature>
 			</returnLeg>
 			<optionalEarlyTermination>true</optionalEarlyTermination>
 			<breakFeeElection>FundingFee</breakFeeElection>

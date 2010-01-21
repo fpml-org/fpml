@@ -42,21 +42,10 @@
 			<tradeDate>2009-09-09Z</tradeDate>
 		</tradeHeader>
 		<equitySwapTransactionSupplement>
-			<!--IY - replaced leg's attribute "legIdentifier" with "id"-->
-			<interestLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id">56789</legId>
-				</legIdentifier>
+			<interestLeg id="interestLeg">
 				<payerPartyReference href="party2"/>
 				<receiverPartyReference href="party1"/>
-				<!--I.Y. - Notional moved here from after the rcalculationPeriodDates
-                                        		<notional>
-                                        		<amountRelativeTo href="equityNotionalAmount"/>
-                                       		 </notional>-->
-				<relativeNotionalAmount href="equityNotionalAmount"/>
-				<!--IY - renamed "interestLegCalculationPeriodDates" to "calculationPeriodDates" -->
-				<calculationPeriodDates id="interestCalcPeriodDates">
+				<interestLegCalculationPeriodDates id="interestCalcPeriodDates">
 					<effectiveDate id="interestEffectiveDate">
 						<adjustableDate>
 							<unadjustedDate>2009-10-13Z</unadjustedDate>
@@ -79,8 +68,7 @@
 							</dateAdjustments>
 						</adjustableDate>
 					</terminationDate>
-					<!--IY - renamed "interestLegResetDates" to "resetDates" -->
-					<resetDates>
+					<interestLegResetDates>
 						<calculationPeriodDatesReference href="interestCalcPeriodDates"/>
 						<resetFrequency>
 							<periodMultiplier>1</periodMultiplier>
@@ -98,9 +86,8 @@
 								<dateRelativeTo href="interestLegPaymentDates"/>
 							</relativeDate>
 						</fixingDates>
-					</resetDates>
-					<!--IY - renamed "interestLegPaymentDates" to "paymentDates" -->
-					<paymentDates id="interestLegPaymentDates">
+					</interestLegResetDates>
+					<interestLegPaymentDates id="interestLegPaymentDates">
 						<periodicDates>
 							<calculationStartDate>
 								<relativeDate>
@@ -130,11 +117,12 @@
 								</businessCenters>
 							</calculationPeriodDatesAdjustments>
 						</periodicDates>
-					</paymentDates>
-				</calculationPeriodDates>
-				<!--IY - interestLeg's notional is moved from here before calculationPeriodDates. -->
+					</interestLegPaymentDates>
+				</interestLegCalculationPeriodDates>
+				<notional>
+					<relativeNotionalAmount href="equityNotionalAmount"/>
+				</notional>
 				<interestAmount>
-					<!--IY - renamed "paymentCurrency" to "currencyReference". Note: to refernce the currancy, use "currencyReference" instead of just "currency"-->
 					<currencyReference href="equityPaymentCurrency"/>
 					<referenceAmount>StandardISDA</referenceAmount>
 				</interestAmount>
@@ -154,12 +142,7 @@
 					<interpolationPeriod>InitialAndFinal</interpolationPeriod>
 				</interestCalculation>
 			</interestLeg>
-			<!--IY - replaced leg's attribute "legIdentifier" with "id"-->
-			<returnLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id">12345</legId>
-				</legIdentifier>
+			<returnLeg id="returnLeg">
 				<payerPartyReference href="party1"/>
 				<receiverPartyReference href="party2"/>
 				<effectiveDate id="equityEffectiveDate">
@@ -184,12 +167,17 @@
 						</dateAdjustments>
 					</adjustableDate>
 				</terminationDate>
-				<!--FpML 5.0: "strikeDate" moved down after "notionalAdjustments"-->
-				<!--I.Y. - returnLeg's notional is moved here from after "rateOfReturn" . Removed one ("notional") level -->
-				<notionalAmount id="equityNotionalAmount">
-					<currency>EUR</currency>
-					<amount>1000000</amount>
-				</notionalAmount>
+				<strikeDate>
+					<adjustableDate>
+						<unadjustedDate>2009-10-09Z</unadjustedDate>
+						<dateAdjustments>
+							<businessDayConvention>FOLLOWING</businessDayConvention>
+							<businessCenters>
+								<businessCenter businessCenterScheme="http://www.example.com/exchange-holiday-calendars">GER</businessCenter>
+							</businessCenters>
+						</dateAdjustments>
+					</adjustableDate>
+				</strikeDate>
 				<underlyer>
 					<singleUnderlyer>
 						<equity>
@@ -205,10 +193,6 @@
 						</dividendPayout>
 					</singleUnderlyer>
 				</underlyer>
-				<!--IY - settlement type is moved here from after "rateOfReturn".  Renamed from "cashSettlement=true" to settlement/type. Changed type from Boolean to Enum. -->
-				<settlement>
-					<type>Cash</type>
-				</settlement>
 				<rateOfReturn>
 					<initialPrice>
 						<determinationMethod>AgreedInitialPrice</determinationMethod>
@@ -221,8 +205,7 @@
 					<notionalReset>true</notionalReset>
 					<valuationPriceInterim>
 						<determinationMethod>ValuationTime</determinationMethod>
-						<!-- renamed "valuationRules" to "valuation"-->
-						<valuation>
+						<valuationRules>
 							<valuationDates id="interimValuationDate">
 								<periodicDates>
 									<calculationStartDate>
@@ -255,12 +238,11 @@
 								</periodicDates>
 							</valuationDates>
 							<valuationTimeType>AsSpecifiedInMasterConfirmation</valuationTimeType>
-						</valuation>
+						</valuationRules>
 					</valuationPriceInterim>
 					<valuationPriceFinal>
 						<determinationMethod>HedgeExecution</determinationMethod>
-						<!-- renamed "valuationRules" to "valuation"-->
-						<valuation>
+						<valuationRules>
 							<valuationDate id="finalValuationDate">
 								<adjustableDate>
 									<unadjustedDate>2009-12-09Z</unadjustedDate>
@@ -273,7 +255,7 @@
 								</adjustableDate>
 							</valuationDate>
 							<valuationTimeType>AsSpecifiedInMasterConfirmation</valuationTimeType>
-						</valuation>
+						</valuationRules>
 					</valuationPriceFinal>
 					<paymentDates>
 						<paymentDatesInterim>
@@ -302,12 +284,16 @@
 						</paymentDateFinal>
 					</paymentDates>
 				</rateOfReturn>
-				<!--- returnLeg's notional was moved from here after "terminationDate"-->
+				<notional id="equityNotionalAmount">
+					<notionalAmount>
+						<currency>EUR</currency>
+						<amount>1000000</amount>
+					</notionalAmount>
+				</notional>
 				<amount>
-					<!-- Removed One ("paymentCurrency") level . Added attribute "id" to "currency" element  -->
 					<currency id="equityPaymentCurrency">EUR</currency>
 					<referenceAmount>StandardISDA</referenceAmount>
-					<!--  settlement type was moved from here after "rateOfReturn".  -->
+					<cashSettlement>true</cashSettlement>
 				</amount>
 				<return>
 					<returnType>Total</returnType>
@@ -324,18 +310,6 @@
 					</dividendConditions>
 				</return>
 				<notionalAdjustments>Standard</notionalAdjustments>
-				<!--FpML: strikeDate was moved here from being after "terminationDate" -->
-				<strikeDate>
-					<adjustableDate>
-						<unadjustedDate>2009-10-09Z</unadjustedDate>
-						<dateAdjustments>
-							<businessDayConvention>FOLLOWING</businessDayConvention>
-							<businessCenters>
-								<businessCenter businessCenterScheme="http://www.example.com/exchange-holiday-calendars">GER</businessCenter>
-							</businessCenters>
-						</dateAdjustments>
-					</adjustableDate>
-				</strikeDate>
 			</returnLeg>
 			<optionalEarlyTermination>true</optionalEarlyTermination>
 			<breakFeeElection>FlatFee</breakFeeElection>

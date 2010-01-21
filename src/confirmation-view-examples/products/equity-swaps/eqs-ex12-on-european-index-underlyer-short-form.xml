@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?><!--
-	== Copyright (c) 2002-2008. All rights reserved.
+	== Copyright (c) 2002-2009. All rights reserved.
 	== Financial Products Markup Language is subject to the FpML public license.
 	== A copy of this license is available at http://www.fpml.org/license/license.html
 -->
@@ -18,16 +18,11 @@
 			<tradeDate>2009-01-19</tradeDate>
 		</tradeHeader>
 		<equitySwapTransactionSupplement>
-			<interestLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id">56789</legId>
-				</legIdentifier>
+			<!--FpML 5-0: Changed from <interestLeg legIdentifier="interestLeg">-->
+			<interestLeg id="interestLeg">
 				<payerPartyReference href="partyA"/>
 				<receiverPartyReference href="partyB"/>
-				<!--I.Y. - Notional moved here from after the rcalculationPeriodDates-->
-				<relativeNotionalAmount href="equityNotionalAmount"/>
-				<calculationPeriodDates id="interestCalcPeriodDates">
+				<interestLegCalculationPeriodDates id="interestCalcPeriodDates">
 					<effectiveDate id="interestEffectiveDate">
 						<adjustableDate>
 							<unadjustedDate>2009-01-21</unadjustedDate>
@@ -50,7 +45,7 @@
 							</dateAdjustments>
 						</adjustableDate>
 					</terminationDate>
-					<resetDates>
+					<interestLegResetDates>
 						<calculationPeriodDatesReference href="interestCalcPeriodDates"/>
 						<resetFrequency>
 							<periodMultiplier>1</periodMultiplier>
@@ -68,8 +63,8 @@
 								<dateRelativeTo href="interestLegPaymentDates"/>
 							</relativeDate>
 						</fixingDates>
-					</resetDates>
-					<paymentDates id="interestLegPaymentDates">
+					</interestLegResetDates>
+					<interestLegPaymentDates id="interestLegPaymentDates">
 						<periodicDates>
 							<calculationStartDate>
 								<relativeDate>
@@ -99,13 +94,16 @@
 								</businessCenters>
 							</calculationPeriodDatesAdjustments>
 						</periodicDates>
-					</paymentDates>
-				</calculationPeriodDates>
-				<!--IY - "notional" was moved  before the calculationPeriodDates-->
+					</interestLegPaymentDates>
+				</interestLegCalculationPeriodDates>
+				<notional>
+					<!--FpML 5-0: Renamed from <amountRelativeTo href="equityNotionalAmount"/>-->
+					<relativeNotionalAmount href="equityNotionalAmount"/>
+				</notional>
 				<interestAmount>
-					<!--IY - to refernce the currancy, use "currencyReference" instead of just "currency" (renamed from "paymentCurrency )/-->
+					<!--FpML 5-0: Renamed from <paymentCurrency href="equityPaymentCurrency"/>-->
 					<currencyReference href="equityPaymentCurrency"/>
-					<referenceAmount>Standard ISDA</referenceAmount>
+					<referenceAmount>StandardISDA</referenceAmount>
 				</interestAmount>
 				<interestCalculation>
 					<floatingRateCalculation>
@@ -122,11 +120,8 @@
 					<interpolationMethod>LinearZeroYield</interpolationMethod>
 				</interestCalculation>
 			</interestLeg>
-			<returnLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id">12345</legId>
-				</legIdentifier>
+			<!--FpML 5-0: Renamed from <returnLeg legIdentifier="returnLeg">-->
+			<returnLeg id="returnLeg">
 				<payerPartyReference href="partyB"/>
 				<receiverPartyReference href="partyA"/>
 				<effectiveDate id="equityEffectiveDate">
@@ -151,11 +146,6 @@
 						</dateAdjustments>
 					</adjustableDate>
 				</terminationDate>
-				<!--I.Y. - Notional moved here from after the rateOfReturn-->
-				<notionalAmount id="equityNotionalAmount">
-					<currency>EUR</currency>
-					<amount>10000000</amount>
-				</notionalAmount>
 				<underlyer>
 					<singleUnderlyer>
 						<index>
@@ -169,10 +159,6 @@
 						</dividendPayout>
 					</singleUnderlyer>
 				</underlyer>
-				<!--IY - moved here. Replaces "cashSettlement=true" which was after "rateOfReturn" )-->
-				<settlement>
-					<type>Cash</type>
-				</settlement>
 				<rateOfReturn>
 					<initialPrice>
 						<netPrice>
@@ -184,8 +170,7 @@
 					<notionalReset>true</notionalReset>
 					<valuationPriceInterim>
 						<determinationMethod>ValuationTime</determinationMethod>
-						<!--IY - Renamed from "valuationRules" to "valuation"-->
-						<valuation>
+						<valuationRules>
 							<valuationDates id="interimValuationDate">
 								<periodicDates>
 									<calculationStartDate>
@@ -218,12 +203,11 @@
 								</periodicDates>
 							</valuationDates>
 							<valuationTimeType>AsSpecifiedInMasterConfirmation</valuationTimeType>
-						</valuation>
+						</valuationRules>
 					</valuationPriceInterim>
 					<valuationPriceFinal>
 						<determinationMethod>HedgeExecution</determinationMethod>
-						<!--IY - Renamed from "valuationRules" to "valuation"-->
-						<valuation>
+						<valuationRules>
 							<valuationDate id="finalValuationDate">
 								<adjustableDate>
 									<unadjustedDate>2009-03-19</unadjustedDate>
@@ -237,7 +221,7 @@
 							</valuationDate>
 							<valuationTimeType>AsSpecifiedInMasterConfirmation</valuationTimeType>
 							<futuresPriceValuation>false</futuresPriceValuation>
-						</valuation>
+						</valuationRules>
 					</valuationPriceFinal>
 					<paymentDates>
 						<paymentDatesInterim>
@@ -266,11 +250,16 @@
 						</paymentDateFinal>
 					</paymentDates>
 				</rateOfReturn>
-				<!--I.Y. - "notional" was moved to after terminationDate-->
+				<notional id="equityNotionalAmount">
+					<notionalAmount>
+						<currency>EUR</currency>
+						<amount>10000000</amount>
+					</notionalAmount>
+				</notional>
 				<amount>
 					<currency id="equityPaymentCurrency">EUR</currency>
-					<referenceAmount>ISDA Standard</referenceAmount>
-					<!--IY "cashSettlement" element  was removed from here (replaced with "settlement/type" -Cash which is before "rateOfReturn" )-->
+					<referenceAmount>StandardISDA</referenceAmount>
+					<cashSettlement>true</cashSettlement>
 				</amount>
 				<return>
 					<returnType>Total</returnType>
@@ -284,6 +273,7 @@
 					</dividendConditions>
 				</return>
 				<notionalAdjustments>Standard</notionalAdjustments>
+				<!--typeOfIndexSwap>Accrual</typeOfIndexSwap-->
 			</returnLeg>
 			<optionalEarlyTermination>true</optionalEarlyTermination>
 			<breakFundingRecovery>true</breakFundingRecovery>

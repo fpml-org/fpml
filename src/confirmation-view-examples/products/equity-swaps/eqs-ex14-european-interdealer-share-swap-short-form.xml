@@ -35,17 +35,10 @@
 			<tradeDate>2009-09-09</tradeDate>
 		</tradeHeader>
 		<equitySwapTransactionSupplement>
-			<interestLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id-1-0">56789</legId>
-				</legIdentifier>
+			<interestLeg id="interestLeg">
 				<payerPartyReference href="partyB"/>
 				<receiverPartyReference href="partyA"/>
-				<!--I.Y. - Notional moved here from after the rcalculationPeriodDates-->
-				<relativeNotionalAmount href="equityNotionalAmount"/>
-				<!--IY - renamed "interestLegCalculationPeriodDates" to "calculationPeriodDates" -->
-				<calculationPeriodDates id="interestCalcPeriodDates">
+				<interestLegCalculationPeriodDates id="interestCalcPeriodDates">
 					<effectiveDate id="interestEffectiveDate">
 						<adjustableDate>
 							<unadjustedDate>2009-09-11Z</unadjustedDate>
@@ -68,8 +61,7 @@
 							</dateAdjustments>
 						</adjustableDate>
 					</terminationDate>
-					<!--IY - renamed "interestLegResetDates" to "resetDates" -->
-					<resetDates>
+					<interestLegResetDates>
 						<calculationPeriodDatesReference href="interestCalcPeriodDates"/>
 						<resetFrequency>
 							<periodMultiplier>1</periodMultiplier>
@@ -87,15 +79,13 @@
 								<dateRelativeTo href="interestLegPaymentDates"/>
 							</relativeDate>
 						</fixingDates>
-					</resetDates>
-					<!--IY - renamed "interestLegPaymentDates" to "paymentDates" -->
-					<paymentDates id="interestLegPaymentDates">
+					</interestLegResetDates>
+					<interestLegPaymentDates id="interestLegPaymentDates">
 						<periodicDates>
 							<calculationStartDate>
 								<relativeDate>
 									<periodMultiplier>0</periodMultiplier>
 									<period>D</period>
-									<dayType>CurrencyBusiness</dayType>
 									<businessDayConvention>NotApplicable</businessDayConvention>
 									<dateRelativeTo href="interestEffectiveDate"/>
 								</relativeDate>
@@ -104,7 +94,6 @@
 								<relativeDate>
 									<periodMultiplier>0</periodMultiplier>
 									<period>D</period>
-									<dayType>CurrencyBusiness</dayType>
 									<businessDayConvention>NotApplicable</businessDayConvention>
 									<dateRelativeTo href="interestTerminationDate"/>
 								</relativeDate>
@@ -121,11 +110,12 @@
 								</businessCenters>
 							</calculationPeriodDatesAdjustments>
 						</periodicDates>
-					</paymentDates>
-				</calculationPeriodDates>
-				<!--IY - "notional" was moved  before the calculationPeriodDates-->
+					</interestLegPaymentDates>
+				</interestLegCalculationPeriodDates>
+				<notional>
+					<relativeNotionalAmount href="equityNotionalAmount"/>
+				</notional>
 				<interestAmount>
-					<!--IY - renamed "paymentCurrency" to "currencyReference". Note: to refernce the currancy, use "currencyReference" instead of just "currency"-->
 					<currencyReference href="equityPaymentCurrency"/>
 					<referenceAmount>StandardISDA</referenceAmount>
 				</interestAmount>
@@ -145,11 +135,7 @@
 					<interpolationPeriod>InitialAndFinal</interpolationPeriod>
 				</interestCalculation>
 			</interestLeg>
-			<returnLeg>
-				<!---IY - new element <legIdentifier> is added-->
-				<legIdentifier>
-					<legId legIdScheme="http://www.partyA.com/leg-id-1-0">12345</legId>
-				</legIdentifier>
+			<returnLeg id="returnLeg">
 				<payerPartyReference href="partyA"/>
 				<receiverPartyReference href="partyB"/>
 				<effectiveDate id="equityEffectiveDate">
@@ -174,18 +160,14 @@
 						</dateAdjustments>
 					</adjustableDate>
 				</terminationDate>
-				<!--I.Y. - Notional was moved here from after the rateOfReturn-->
-				<notionalAmount id="equityNotionalAmount">
-					<currency>EUR</currency>
-					<amount>1000000</amount>
-				</notionalAmount>
 				<underlyer>
 					<singleUnderlyer>
 						<equity>
 							<instrumentId instrumentIdScheme="http://www.example.com/instrument-id-Reuters-RIC-1-0">BMWG.DE</instrumentId>
 							<instrumentId instrumentIdScheme="http://www.example.com/instrument-id-ISIN-1-0">DE0005190003</instrumentId>
 							<description>BMW ORD</description>
-							<currency>EUR</currency>
+							<!--IY - expected to add id attribute-->
+							<currency id="equityIssuerPaymentCurrency">EUR</currency>
 							<exchangeId exchangeIdScheme="http://www.example.com/exchange-id-REC-1-0">GER</exchangeId>
 						</equity>
 						<openUnits>100000</openUnits>
@@ -194,10 +176,6 @@
 						</dividendPayout>
 					</singleUnderlyer>
 				</underlyer>
-				<!--IY - moved here. Replaces "cashSettlement=true" which was after "rateOfReturn" )-->
-				<settlement>
-					<type>Cash</type>
-				</settlement>
 				<rateOfReturn>
 					<initialPrice>
 						<netPrice>
@@ -208,16 +186,14 @@
 					</initialPrice>
 					<notionalReset>true</notionalReset>
 					<valuationPriceInterim>
-						<determinationMethod>PriceAtValuationTime</determinationMethod>
-						<!--IY - Renamed from "valuationRules" to "valuation"-->
-						<valuation>
+						<determinationMethod>ValuationTime</determinationMethod>
+						<valuationRules>
 							<valuationDates id="interimValuationDate">
 								<periodicDates>
 									<calculationStartDate>
 										<relativeDate>
 											<periodMultiplier>0</periodMultiplier>
 											<period>D</period>
-											<dayType>ExchangeBusiness</dayType>
 											<businessDayConvention>NotApplicable</businessDayConvention>
 											<dateRelativeTo href="equityEffectiveDate"/>
 										</relativeDate>
@@ -226,7 +202,6 @@
 										<relativeDate>
 											<periodMultiplier>0</periodMultiplier>
 											<period>D</period>
-											<dayType>ExchangeBusiness</dayType>
 											<businessDayConvention>NotApplicable</businessDayConvention>
 											<dateRelativeTo href="finalValuationDate"/>
 										</relativeDate>
@@ -245,12 +220,11 @@
 								</periodicDates>
 							</valuationDates>
 							<valuationTimeType>AsSpecifiedInMasterConfirmation</valuationTimeType>
-						</valuation>
+						</valuationRules>
 					</valuationPriceInterim>
 					<valuationPriceFinal>
 						<determinationMethod>HedgeExecution</determinationMethod>
-						<!--IY - Renamed from "valuationRules" to "valuation"-->
-						<valuation>
+						<valuationRules>
 							<valuationDate id="finalValuationDate">
 								<adjustableDate>
 									<unadjustedDate>2009-12-09Z</unadjustedDate>
@@ -263,7 +237,7 @@
 								</adjustableDate>
 							</valuationDate>
 							<valuationTimeType>AsSpecifiedInMasterConfirmation</valuationTimeType>
-						</valuation>
+						</valuationRules>
 					</valuationPriceFinal>
 					<paymentDates>
 						<paymentDatesInterim>
@@ -292,11 +266,16 @@
 						</paymentDateFinal>
 					</paymentDates>
 				</rateOfReturn>
-				<!--I.Y. - "notional" was moved to after terminationDate-->
+				<notional id="equityNotionalAmount">
+					<notionalAmount>
+						<currency>EUR</currency>
+						<amount>1000000</amount>
+					</notionalAmount>
+				</notional>
 				<amount>
 					<currency id="equityPaymentCurrency">EUR</currency>
 					<referenceAmount>StandardISDA</referenceAmount>
-					<!--IY - moved from here. before "rateOfReturn" )-->
+					<cashSettlement>true</cashSettlement>
 				</amount>
 				<return>
 					<returnType>Total</returnType>
@@ -305,7 +284,7 @@
 							<dividendDateReference>CashSettlementPaymentDate</dividendDateReference>
 						</dividendPaymentDate>
 						<dividendPeriod>SecondPeriod</dividendPeriod>
-						<determinationMethod>SettlementCurrency</determinationMethod>
+						<currencyReference href="equityIssuerPaymentCurrency"/>
 						<declaredCashDividendPercentage>1</declaredCashDividendPercentage>
 						<declaredCashEquivalentDividendPercentage>1</declaredCashEquivalentDividendPercentage>
 						<nonCashDividendTreatment>PotentialAdjustmentEvent</nonCashDividendTreatment>
