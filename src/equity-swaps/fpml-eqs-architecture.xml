@@ -4,14 +4,14 @@
 		<paragraph>FpML Return Swaps Product Architecture amends the previous Equity Swaps Product Architecture since it describes a more generic representation of return type swaps, not only equities. The generic representation includes the product coverage introduced in previous versions of FpML to support full conformance with ISDA 2002 Equity Derivative Definitions, intial and final stubs, and Equity Swap Transaction Supplement. In addition, it supports the representation of Total Return Swaps.</paragraph>
 		<paragraph>This document provides an in-depth review of the technical architecture of the FpML Return Swap subschema. The scope as well as the current limitations of this schema, which will be addressed through a next release, are described in the first section of this document.</paragraph>
 	</section>
-	<!--section name="Deprecation of the equitySwap element">
+	<!--<section name="Deprecation of the equitySwap element">
 		<paragraph>
 			<diagram imageSource="images/equity-swaps/figure1_equitySwap.jpg" title="equitySwap"/>
 		</paragraph>
 		<paragraph>The use of the term 'equity' reflected the historical origin of the products defined in fpml-eqs (equity swap) subschema. They came out of the equity market as products and the contribution out of an equity team.</paragraph>
-		<paragraph>However, one of the most frequent uses of the 'equitySwap' element was for representing multiple types of Total Return Swaps, which could not be described as equities. The EquitySwap product type coped admirably with these but was misnamed. This was very confusing for implementers so the FpML Standards Committee decided that the EquitySwap types should be renamed ReturnSwap and that the equitySwap element is now <b>removed</b> and substituted by a new returnSwap element.</paragraph>
+		<paragraph>However, one of the most frequent uses of the 'equitySwap' element was for representing multiple types of Total Return Swaps, which could not be described as equities. The EquitySwap product type coped admirably with these but was misnamed. This was very confusing for implementers so the FpML Standards Committee decided that the EquitySwap types should be renamed ReturnSwap and that the equitySwap element should be <b>deprecated</b> and substituted by a new returnSwap element.</paragraph>
 		<paragraph>The equitySwap element will be removed in FpML version 5.0. It will still be represented in the 4.x versions for backward compatibility reasons.</paragraph>
-	</section-->
+	</section>-->
 	<!-- the content of the scope section is gotten from the eqs-scope.xml file--> &eqs.scope; <section name="The structure of the generic Return Swap">
 		<paragraph> The FpML representation of the returnSwap relies on the structures that are presented in the figure below:</paragraph>
 		<paragraph>
@@ -24,13 +24,13 @@
 				<bullet>The interestLeg component defines the interest leg of the swap. The possibility is provided for having swaps that do not have an interest leg (case of an outperformance swap where 2 equity underlyers are swapped, or a fully-funded swap where there is no financing component);</bullet>
 			</bullets>
 			</bullet>
-			<bullet>Note: The equityLeg that has been deprecated in FpML 4.2 Second Working Draft and is <b>removed</b> from in this version and replaced with the returnLeg.</bullet>
+			<bullet>Note: The equityLeg was <b>deprecated</b> in FpML 4.2 Second Working Draft and it has been removed in version 5.0.</bullet>
 			<bullet>The principalExchangeFeatures is an optional component that describes the case where principal cashflows are exchanged between the parties to the trade;</bullet>
 			<bullet>Similarly to the interest rate swap (but with a different structure, that serves the specific features of the return swaps), the additionalPayment component supports the other types of payments involving the parties to the trade, such as fees;</bullet>
 			<bullet>Finally, the earlyTermination component specifies, for one or for both the parties to the trade, the date from which it can be early terminated.</bullet>
 		</bullets>
 	</section>
-	<!--section name="The Return Swap Framework">
+	<!--<section name="The Return Swap Framework">
 		<paragraph>The Return Swap Framework is based on the Equity Swap proposal from Goldman Sachs, which has been a major contribution to FpML, and proved its value over time, acting both as a basis for extension, and an inspiration for other work.</paragraph>
 		<paragraph>The scope of the Return Swap is the exchange of price and/or cash flow return on and asset against a payment stream. The key points from a modelling perspective are that:</paragraph>
 		<bullets>
@@ -38,14 +38,14 @@
 			<bullet>Are exchanging directional streams, which are not netted</bullet>
 			<bullet>Only have content in the which is required to model a Return Swap</bullet>
 		</bullets>
-		<paragraph>Due to the utility of the Return Swap model, we have used it to model Variance Swap, and propose to use it to model Correlation Swap, by creating leg types within the Return Swap model which:</paragraph>
+		<paragraph>Due to the utility of the Return Swap model, we have used it to model Variance Swap, by creating leg types within the Return Swap model which:</paragraph>
 		<bullets>
 			<bullet>Do not identify the nature of the Product at the top level, which remains Return Swap, rather the 'Product per Risk Factor'</bullet>
 			<bullet>Use single netted legs</bullet>
 			<bullet>Have content in the Return Swap model which is not applicable, meaning that we have a great deal of content which is schema legal, but has no business sense, and so requires the creation and application of business rules for correct processing</bullet>
 		</bullets>
-		<paragraph>For all these reasons, the working group is moving to a 'Product per Risk Factor' approach.  A new varianceSwap product has been created. Future products will follow the same direction.</paragraph>
-	</section-->
+		<paragraph>For all these reasons, the working group is moving to a 'Product per Risk Factor' approach. The varianceLeg has been deprecated in version 4.3 and a new varianceSwap product has been created. Future products will follow the same direction.</paragraph>
+	</section>-->
 	<section name="Equity Swap Transaction Supplement">
 		<paragraph>
 			<diagram imageSource="images/equity-swaps/equitySwapTransactionSupplement.jpg" title="equitySwapTransactionSupplement"/>
@@ -63,6 +63,7 @@
 		<bullets>
 			<bullet>The identification of the payer and receiver party for this leg;</bullet>
 			<bullet>The determination of the effective date and the termination date;</bullet>
+			<bullet>The determination of the strike date for forward starting swaps;</bullet>
 			<bullet>The description of the underlying asset(s);</bullet>
 			<bullet>The Rate of Return terms;</bullet>
 			<bullet>The specification of the notional;</bullet>
@@ -496,16 +497,16 @@
   </valuationDate>
 </valuationPriceFinal>
                         ]]></programlisting>
-			<paragraph> The last structure that participates in the definition of the equity swap valuation is the schedule of equity payment dates. These dates are specified through the paymentDates component. The structure of this component is threefold:</paragraph>
+			<paragraph> The last structure that participates in the definition of the equity swap valuation is the schedule of equity payment dates. These dates are specified through the equityPaymentDates component. The structure of this component is threefold:</paragraph>
 			<bullets>
-				<bullet>An Identifier is associated to the paymentDates root component, in order to allow to specify a generic reference to these payment dates. This unique reference to the payment dates is used through the dividend component, when it is specified that the dividend will be paid on the next equity payment date (see below the section related to the return component of the equity leg);</bullet>
-				<bullet>The paymentDatesInterim component specifies the interim payment dates of the swap. It is optional to address the case of bullet swaps that do not have interim equity resets;</bullet>
-				<bullet>The paymentDateFinal component specifies the final payment date. </bullet>
+				<bullet>An Identifier is associated to the equityPaymentDates root component, in order to allow to specify a generic reference to these payment dates. This unique reference to the payment dates is used through the dividend component, when it is specified that the dividend will be paid on the next equity payment date (see below the section related to the return component of the equity leg);</bullet>
+				<bullet>The equityPaymentDatesInterim component specifies the interim payment dates of the swap. It is optional to address the case of bullet swaps that do not have interim equity resets;</bullet>
+				<bullet>The equityPaymentDateFinal component specifies the final payment date. </bullet>
 			</bullets>
 			<paragraph>
 				<diagram imageSource="images/equity-swaps/figure21_paymentDates.jpg" title="paymentDates"/>
 			</paragraph>
-			<paragraph>Figure 21: The paymentDate component, that specifies the schedule of payment dates.</paragraph>
+			<paragraph>Figure 21: The paymentDate (old equityPaymentDate) component, that specifies the schedule of payment dates.</paragraph>
 			<paragraph>The structure of the paymentDatesInterim (old equityPaymentDatesInterim) and the paymentDateFinal (equityPaymentDateFinal) is very similar. The only difference is that several dates can be specified in the first case, and only one date in the latter.</paragraph>
 			<paragraph>As a result, both the interim and the final payment dates can be defined either as a schedule of dates or in reference to a date defined somewhere else in the document. This latter approach is used most often, with the payment dates being specified as one settlement cycle after the valuation date to which they relate. This is illustrated through this final example relating to the valuation component, which provides a complete view of how the valuation dates are defined as an actual schedule of dates to which the payment dates refer.</paragraph>
 			<paragraph> Example 10 - Equity swap which payment dates are defined in relation to the schedule of valuation dates:</paragraph>
@@ -604,26 +605,32 @@
 				<bullet>The identifier attribute associated with the notional amount element is used so that the notional amount of the interest leg can refer to it (example 12 below).</bullet>
 			</bullets>
 			<programlisting><![CDATA[
-<notionalAmount id="EquityNotionalAmount">
+<notional>
+  <notionalAmount id="EquityNotionalAmount">
     <currency>USD</currency>
     <amount>28469376</amount>
- </notionalAmount>
-                      ]]></programlisting>
+  </notionalAmount>
+</notional>
+                        ]]></programlisting>
 			<paragraph> Example 12 - The reference to a notional amount defined somewhere else in the document:</paragraph>
 			<bullets>
 				<bullet>This approach is typically used for specifying the notional amount of the interest leg of the swap;</bullet>
 				<bullet>The relationship with the notional amount specified in the equity leg is established via the href, which refers to the value specified through the identifier associated with the explicit notional amount.</bullet>
 			</bullets>
 			<programlisting><![CDATA[
-<relativeNotionalAmount href="EquityNotionalAmount"/>
+<notional>
+  <relativeNotionalAmount href="EquityNotionalAmount"/>
+</notional>
                         ]]></programlisting>
 			<paragraph> Example 13 - The use of the determinationMethod for specifying the notional amount:</paragraph>
 			<bullets>
 				<bullet>The initial price of the equity underlyer is not known on trade inception: it will be determined at a later point;</bullet>
 				<bullet>As a consequence, only the method through which the notional is calculated is specified as part of the swap.</bullet>
-			</bullets><!--determinationMethod id="EquityNotionalAmount">Number of Shares * Initial Price</determinationMethod-->
+			</bullets>
 			<programlisting><![CDATA[
-<determinationMethod id="EquityNotionalAmount" determinationMethodScheme="http://www.fpml.org/determination-method">Closing Price</determinationMethod>
+<notional>
+  <determinationMethod id="EquityNotionalAmount">Number of Shares * Initial Price</determinationMethod>
+</notional>
                         ]]></programlisting>
 			<paragraph> Example 13b - The reference to a determination method defined somewhere else in the document:</paragraph>
 			<bullets>
@@ -631,7 +638,9 @@
 				<bullet>The relationship with the notional determination method specified in the equity leg is established via the href, which refers to the value specified through the identifier associated with the explicit notional determination method.</bullet>
 			</bullets>
 			<programlisting><![CDATA[
-<relativeDeterminationMethod href="EquityNotionalAmount"/>
+<notional>
+  <relativeDeterminationMethod href="EquityNotionalAmount"/>
+</notional>
                         ]]></programlisting>
 		</section>
 		<section name="The amount">
@@ -645,7 +654,7 @@
 			</paragraph>
 			<paragraph>Figure 23: The amount (old equityAmount) component.</paragraph>
 			<paragraph> This amount component is based on the LegAmount type that is also used for defining the interestAmount. It extends this type by adding a boolean cashSettlement element that specifies whether the swap will cash or physically settle.</paragraph>
-			<paragraph>The paymentCurrency is the first component of this structure. It specifies the payment currency of the return leg of the swap through three possible methods:</paragraph>
+			<paragraph>The paymentCurrency is the first component of this structure. It specifies the payment currency of the equity leg of the swap through three possible methods:</paragraph>
 			<bullets>
 				<bullet>As an actual ISO currency code;</bullet>
 				<bullet>As a determination method description, applicable in the case of some exotic swap where the payment currency of the trade will be a function of certain parameters;</bullet>
@@ -693,10 +702,18 @@
 			<bullets>
 				<bullet> The dividendReinvestment, as a Boolean data element that determines whether the dividend will be reinvested into the equity notional;</bullet>
 				<bullet> The dividendEntitlement, to indicate when the counterparty is entitled to the dividend;</bullet>
+				<bullet> The dividendAmount, to refer to one on the 3 Amounts: RecordAmount, ExAmount, PaidAmount;</bullet>
 				<bullet> The dividendPaymentDate, to specify when the dividend will be paid. This date can be specified either through a set of pre-defined values that are associated with the dividendDateReference element that is part of this component, or as a specific date. These pre-defined values can refer either to dividend dates (ExDate, DividendPaymentDate, RecordDate) or to dates that relate to the swap contract (TerminationDate, EquityPaymentDate, FollowingPaymentDate);</bullet>
 				<bullet> The dividendPeriodEffectiveDate and the dividendPeriodEndDate, to indicate when the swap is considered as active from the perspective of dividend processing and when such period ends;</bullet>
+				<bullet> The extraOrdinaryDividends, to reference the party which determines if dividends are extraordinary in relation to normal levels;</bullet>
+				<bullet> The excessDividendAmount, to determine Gross Cash Dividend per Share;</bullet>
+				<bullet> The ReturnSwapCurrency.model, a choice between currency, determinationMethod and currencyReferenceto, to define return swap amount currency definition methods;</bullet>
 				<bullet> The dividendFxTriggerDate, to specify the date on which the FX rate will be considered in the case of a Composite FX swap;</bullet>
 				<bullet> The interestAccruals, to define how interests will be accrued on the dividend when this latter is paid some period of time after the dividend payment date.</bullet>
+				<bullet> The numberOfIndexUnits", to define the Number Of Index Units applicable to a Dividend;</bullet>
+				<bullet> The DeclaredCashAndCashEquivalentDividendPercentage.model, to declared Cash Dividend Percentage, or Cash Equivalent Dividend Percentage;</bullet>
+				<bullet> The nonCashDividendTreatment, to define treatment of Non-Cash Dividends;</bullet>
+				<bullet> The dividendComposition, to defines how the composition of Dividends is to be determined;</bullet>
 			</bullets>
 		</section>
 		<section name="The notional adjustment">
@@ -761,19 +778,23 @@
 </fxFeature>
                         ]]></programlisting>
 		</section>
+		<!--section  name="the feature">
+			<paragraph>Four types of option features are catered for: asians, barriers, knocks, and pass through payments. All of these are path-dependent options. Asian features are described below. Barriers may be caps or floors; knocks may be knock-ins or knock-outs - these share a common architecture that is described below.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/equity-swaps/figure27_feature" title="feature" width="600"/>
+				</paragraph>
+		</section-->
 	</section>
 	<section name="The interest leg">
-		<paragraph>The interest leg of the return swap leverages for the most part the schema developed for the interest rate swaps.</paragraph>
-		<paragraph>However, instead of simply reusing the entire swapStream, the interest rate leg of the return swap reuses certain of the components that are part of this swapStream.</paragraph>
+		<paragraph>The interest leg of the equity swap leverages for the most part the schema developed for the interest rate swaps.</paragraph>
+		<paragraph>However, instead of simply reusing the entire swapStream, the interest rate leg of the equity swap schema reuses certain of the components that are part of this swapStream.</paragraph>
 		<paragraph>This design approach is motivated by the differences in market practices that exist between the equity and fixed income products. The industry practice for the equity swaps consists in defining a schedule of actual dates for the equity valuation, while most of the other swap dates are defined in reference to this schedule. The practice in place in the interest rate area consists, on the other hand, in defining a rule-based schedule. As a result, the swapStream features are largely focused on defining such periodicity rules along with the appropriate calendar exceptions, and do not provide the possibility for defining a complete schedule of actual dates (if we except through the firstPeriodStartDate, the firstRegularPeriodStartDate and the lastRegularPeriodEndDate) and references to these.</paragraph>
-		<paragraph>Instead of leveraging the whole swapStream component, the interest leg of the return swap leverages then components at a more granular level, such as the resetFrequency component, the interestCalculation component and the calculationPeriodDatesReference element.</paragraph>
-		<paragraph> As a result, the interest leg of the retrun swap has six categories of components, which are presented in the figure 28 below and respectively specify the following features of the interest leg:</paragraph>
+		<paragraph>Instead of leveraging the whole swapStream component, the interest leg of the equity swap leverages then components at a more granular level, such as the resetFrequency component, the interestCalculation component and the calculationPeriodDatesReference element.</paragraph>
+		<paragraph> As a result, the interest leg of the equity swap has six categories of components, which are presented in the figure 28 below and respectively specify the following features of the interest leg:</paragraph>
 		<bullets>
 			<bullet>The payer and the receiver party;</bullet>
-			<bullet>The effective date;</bullet>
-			<bullet>The termination date;</bullet>
-			<bullet>The notional amount;</bullet>
 			<bullet>The calculation dates;</bullet>
+			<bullet>The notional amount;</bullet>
 			<bullet>The interest amount;</bullet>
 			<bullet>The interest calculation;</bullet>
 			<bullet>The initial and final stubs.</bullet>
@@ -781,15 +802,15 @@
 		<paragraph>
 			<diagram imageSource="images/equity-swaps/figure28_InterestLeg.jpg" title="InterestLeg"/>
 		</paragraph>
-		<paragraph>Figure 28: The interest leg of the return swap.</paragraph>
+		<paragraph>Figure 28: The interest leg of the equity swap.</paragraph>
 		<section name="The payer and receiver party">
-			<paragraph>The identification of the payer and receiver party of the interest leg is done similarly to the return leg of the swap, through the payerPartyReference and receiverPartyReference data elements.</paragraph>
+			<paragraph>The identification of the payer and receiver party of the equity leg is done similarly than for the equity leg of the swap, through the payerPartyReference and receiverPartyReference data elements.</paragraph>
 		</section>
 		<section name="The calculation dates">
 			<paragraph>The interestLegCalculationPeriodDates component defines the various dates associated with the interest leg of the swap:</paragraph>
 			<bullets>
-				<bullet>The effective date, through the effectiveDate component, also used for the return leg of the swap;</bullet>
-				<bullet>The termination date, through the terminationDate component that is also similar to the retrun leg;</bullet>
+				<bullet>The effective date, through the effectiveDate component, also used for the equity leg of the swap;</bullet>
+				<bullet>The termination date, through the terminationDate component that is also similar to the equity leg;</bullet>
 				<bullet>The reset dates, via the interestLegResetDates component;</bullet>
 				<bullet>The payment dates, through the interestLegPaymentDates component.</bullet>
 			</bullets>
@@ -847,7 +868,7 @@
                         ]]></programlisting>
 		</section>
 		<section name="The notional amount">
-			<paragraph>The notional amount is defined through the same structure than for the retrun leg of the swap: the notional component. As mentioned earlier, and illustrated through the example 12, this component is most often used for referencing the notional amount that is defined as part of the retrun leg.</paragraph>
+			<paragraph>The notional amount is defined through the same structure than for the equity leg of the swap: the notional component. As mentioned earlier, and illustrated through the example 12, this component is most often used for referencing the notional amount that is defined as part of the equity leg.</paragraph>
 		</section>
 		<section name="The interest amount">
 			<paragraph>The interest amount is defined in the same way than the equity amount: using the LegAmount complex type. Used through the interest leg, it specifies the following elements:</paragraph>
@@ -857,7 +878,7 @@
 			</bullets>
 			<paragraph> Example 18 - The interest amount of an equity swap:</paragraph>
 			<bullets>
-				<bullet>This example illustrates a swap that has FX terms which are referenced through the fxTerms component that is part of the return leg. An identifier is associated with the reference currency that is defined as part of that component, and the href that is part of the paymentCurrency element refers to this identifier;</bullet>
+				<bullet>This example illustrates a swap that has FX terms which are referenced through the fxTerms component that is part of the equity leg. An identifier is associated with the reference currency that is defined as part of that component, and the href that is part of the paymentCurrency element refers to this identifier;</bullet>
 				<bullet>The interest amount is specified by reference to the ISDA Equity Derivatives Definitions.</bullet>
 			</bullets>
 			<programlisting><![CDATA[
@@ -906,7 +927,7 @@
 		</paragraph>
 	</section>
 	<section name="The principal exchange">
-		<paragraph>Some types of equity swaps do not have an interest leg. Their economic structure relies instead in the exchange of the principal of the swap between the parties. These are the fully funded and zero-strike swaps. The purpose of the PrincipalExchangeFeatures component is to specify this feature that is associated with those swaps. (It should however be noted that the schema also accommodates some more exotic cases that would combine an interest leg which notional would be smaller than the notional of the return leg, and that would also have a principal exchange.)</paragraph>
+		<paragraph>Some types of equity swaps do not have an interest leg. Their economic structure relies instead in the exchange of the principal of the swap between the parties. These are the fully funded and zero-strike swaps. The purpose of the PrincipalExchangeFeatures component is to specify this feature that is associated with those swaps. (It should however be noted that the schema also accommodates some more exotic cases that would combine an interest leg which notional would be smaller than the notional of the equity leg, and that would also have a principal exchange.)</paragraph>
 		<paragraph>
 			<diagram imageSource="images/equity-swaps/figure31_PrincipalExchangeFeatures.jpg" title="PrincipalExchangeFeatures" width="600"/>
 		</paragraph>
@@ -952,7 +973,7 @@
                 ]]></programlisting>
 	</section>
 	<section name="The additional payments when involving the principal parties to the trade">
-		<paragraph>Similarly to the principal exchange, the ReturnSwapAdditionalPayment complex type extends the design developed for the interest rate swaps by providing the ability to define dates in relation to other dates, as well as to specify the calculation logic that supports certain types of fees.</paragraph>
+		<paragraph>Similarly to the principal exchange, the EquitySwapAdditionalPayment complex type extends the design developed for the interest rate swaps by providing the ability to define dates in relation to other dates, as well as to specify the calculation logic that supports certain types of fees.</paragraph>
 		<paragraph>
 			<diagram imageSource="images/equity-swaps/figure32_additionalPayment.jpg" title="additionalPayment" width="600"/>
 		</paragraph>
@@ -1007,9 +1028,9 @@
                 ]]></programlisting>
 	</section>
 	<section name="The optional early termination">
-		<paragraph>The purpose of the ReturnSwapEarlyTermination component is to specify the date from which each of the parties to the trade may have the right to terminate it early. The figure 30 below presents the structure of this component:</paragraph>
+		<paragraph>The purpose of the ReturnSwapEarlyTermination component is to specify the date from which each of the parties to the trade may have the right to terminate it early. The figure 33 below presents the structure of this component:</paragraph>
 		<paragraph>
-			<diagram imageSource="images/equity-swaps/figure33_ReturnSwapEarlyTermination.jpg" title="ReturnSwapEarlyTermination" width="600"/>
+			<diagram imageSource="images/equity-swaps/figure33_EquitySwapEarlyTermination.jpg" title="ReturnSwapEarlyTermination" width="600"/>
 		</paragraph>
 		<paragraph>Figure 33: The earlyTermination component.</paragraph>
 		<paragraph>Similarly to the other date-related components that are part of the return swap, the date can be specified using either the adjustableDate component or the relativeDate component. Considering that the standard market practice is to provide the ability for both the parties to the trade to early terminate it starting on Trade Date, the relativeDate element should be used most often. This is illustrated in the example below.</paragraph>
