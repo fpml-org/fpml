@@ -21,6 +21,9 @@ The schema files are labelled fpml-XXX-5-0.xsd, as follows:
     * fpml-com-5-0.xsd - Commodity product definitions.
     * fpml-eqd-5-0.xsd - Equity Option and Equity Forward Product Definitions.
     * fpml-return-swaps-5-0.xsd - Return Swaps Product Definitions.
+    * fpml-correlation-swap-5-0.xsd - Correlation Swap Product Definitions.
+    * fpml-dividend-swaps-5-0.xsd - Dividend Swap Product Definitions.
+    * fpml-variance-swap-5-0.xsd - Variance Swap Product Definitions.
     * fpml-eq-shared-5-0.xsd - Definitions shared by types with Equity Underlyers.
     * fpml-bond-option-5-0.xsd - Bond and Convertible Bond Options Product Definitions.
     * fpml-option-shared-5-0.xsd - Shared option definitions used for defining the common features of options.
@@ -28,50 +31,60 @@ The schema files are labelled fpml-XXX-5-0.xsd, as follows:
     * fpml-reporting-5-0.xsd – Messages used for requesting and providing valuation reporting results.
     * fpml-mktenv-5-0.xsd – Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
     * fpml-riskdef-5-0.xsd – Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
-    * fpml-allocation-5-0.xsd - Allocation Components
-    * fpml-confirmation-5-0.xsd - Confirmation components
-    * fpml-contract-notification-5-0.xsd - Contract notification components
+    //* fpml-allocation-5-0.xsd - Allocation Components
+    * fpml-confirmation-processes-5-0.xsd - Confirmation components
     * fpml-credit-event-notification-5-0.xsd - Credit event notification components
-    * fpml-matching-status-5-0.xsd - Matching Status Components
-    * fpml-pretrade-5-0.xsd - Pre-trade messaging components
-    * fpml-tradeexec-5-0.xsd - Trade execution messaging components
+    //* fpml-matching-status-5-0.xsd - Matching Status Components
+    * fpml-pretrade-processes-5-0.xsd - Pre-trade messaging components
+    //* fpml-tradeexec-5-0.xsd - Trade execution messaging components
     * fpml-trade-notification-5-0.xsd - Trade notification Components
-    * fpml-posttrade-confirmation-5-0.xsd - Post-trade confirmation messaging components
-    * fpml-posttrade-execution-5-0.xsd - Post-trade execution messaging components
-    * fpml-posttrade-negotiation-5-0.xsd - Post-trade negotiation messaging components
-    * fpml-posttrade-5-0.xsd - Post-trade messaging components
+    * fpml-business-events-5-0.xsd - Business events and Non-negotiated trade change events components
+    //* fpml-posttrade-confirmation-5-0.xsd - Post-trade confirmation messaging components
+    //* fpml-posttrade-execution-5-0.xsd - Post-trade execution messaging components
+    //* fpml-posttrade-negotiation-5-0.xsd - Post-trade negotiation messaging components
+    //* fpml-posttrade-5-0.xsd - Post-trade messaging components
     * fpml-reconciliation-5-0.xsd - Cash flow matching and Portfolio Reconciliation messaging components
+    * fpml-shared-5-0.xsd - Shared option definitions used for defining the common features of options.
 
 
 
 Plus, the xml directory contains subdirectories for each subset of the 
 FpML standard, namely:
 
-commodity-derivatives
-credit-derivatives
-correlation-swaps
-equity-options
-equit-forwards
-bond-options
-equity-swaps
-variance-swaps
-fx-derivatives
-interest-rate-derivatives
-inflation-swaps
-dividend-swaps
-loan
-msg - messaging; which includes examples for:
- allocations
- amendments
- cash flow matching
- confirmations
- increases
- novations
- party-roles
- terminations
- portfolio reconciliation
- contract notifications
-valuation
+confirmation/business-processes/
+ * allocation
+ * clearing
+ * confirmation
+ * consent
+ * execution-advice
+ * execution-notification
+ * trade-change-advice
+
+confirmation/products/
+ * bond-options
+ * commodity-derivatives
+ * credit-derivatives
+ * correlation-swaps
+ * dividend-swaps
+ * equit-forwards
+ * equity-options
+ * equity-swaps
+ * inflation-swaps
+ * interest-rate-derivatives
+ * total-return-swaps
+ * variance-swaps
+
+
+reporting/
+ * cash flow matching
+ * credit-event-notice
+ * entity-reporting
+ * portfolio-reconciliation
+ * position-and-activity-reporting
+ * reset-reporting
+ * valuation
+ * 
+
 
 
 Each subdirectory contains a number of example files.  These files are named as follows:
