@@ -248,49 +248,14 @@
 		
 
 	<xsl:template name="rules">
-
-		<h4>Unique contexts:</h4>
-
 		<ul>
-
-			<xsl:for-each select="rule[generate-id(.) = generate-id(key('contexts', context)[1])]">
-
-				<li>
-
-					<span class="element"><xsl:value-of select="context"/></span>
-
-					<xsl:if test="context/@datatype='yes'">
-
-						<xsl:text> (complex type)</xsl:text>
-
-					</xsl:if>
-
-					<xsl:text>: </xsl:text>
-
-					<xsl:for-each select="../rule[context=current()/context]">
-
-						<a href="#{@id}"><xsl:value-of select="@id"/></a><xsl:text> </xsl:text>
-
-					</xsl:for-each>
-
-				</li>
-
-			</xsl:for-each>
-
 			<li>
-
 				<a href="#{generate-id(.)}depr">Deprecated rules</a>
-
 			</li>
-
 			<li>
-				
 				<a href="#{generate-id(.)}rmvd">Removed rules</a>
-				
 			</li>
-
 		</ul>
-
 		
 		<xsl:for-each select="rule[not(deprecated) and not(removed)]">
 
