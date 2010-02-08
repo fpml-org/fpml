@@ -6,6 +6,7 @@
 -->
 <xsd:schema targetNamespace="http://www.fpml.org/FpML-5/master" xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 2807 $" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
 	<xsd:include schemaLocation="fpml-enum.xsd"/>
+	<xsd:include schemaLocation="fpml-credit-event-notification.xsd"/> <!-- circular include, needs to be fixed -->
 	<xsd:simpleType name="CorrelationValue">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining a number specified as a decimal between -1 and 1 inclusive.</xsd:documentation>
@@ -1056,13 +1057,13 @@
 			<xsd:documentation xml:lang="en">A description of the legal agreement(s) and definitions that document a party's relationships with other parties </xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:choice minOccurs="0">
-				<xsd:element name="masterAgreement" type="MasterAgreement" >
+			<xsd:choice minOccurs="1" maxOccurs="unbounded">
+				<xsd:element name="masterAgreement" type="MasterAgreement" minOccurs="0">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">A agreement executed between two parties that includes or references the related party.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" >
+				<xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" minOccurs="0">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">An agreement executed between two parties intended to govern collateral arrangement for OTC derivatives transactions between those parties, and that references the related party.</xsd:documentation>
 					</xsd:annotation>
@@ -1073,23 +1074,6 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
-<!--
-			<xsd:element name="partyBReference" type="PartyReference" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The party with whom the original party has executed the agreement (if it is not directly with the related party).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
--->
-			<xsd:element name="contractualDefinitions" type="ContractualDefinitions" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The definitions such as those published by ISDA that will define the terms of the trade.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="contractualTermsSupplement" type="ContractualTermsSupplement" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A contractual supplement (such as those published by ISDA) that will apply to the trade.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="Empty">
@@ -2147,12 +2131,16 @@
 					<xsd:documentation xml:lang="en">The name of the party. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="partyInformation" type="PartyInformation" minOccurs="0">
+			<xsd:group ref="PartyInformation.model" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Descriptive/categorization information for a party.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="pretrade" minOccurs="0"/>
+						<view:override view="confirmation" minOccurs="0"/>
+					</xsd:appinfo>
 				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="relatedParty" type="RelatedParty" minOccurs="0" maxOccurs="unbounded">
+			</xsd:group>
+			<xsd:element name="relatedParty" type="PartyRelationship" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Identifies a related party performing a role within the transaction.</xsd:documentation>
 				</xsd:annotation>
@@ -2184,23 +2172,11 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="PartyInformation">
+	<xsd:group name="PartyInformation.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Information about a party for reporting purposes.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-<!--
-			<xsd:element name="category" type="PartyCategory" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The party's general category describing its function in the derivatives market place.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="role" type="PartyRole" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specific roles that the party can play in derivatives trading and processing.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
--->
 			<xsd:element name="classification" type="IndustryClassification" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The party's industry sector classification.</xsd:documentation>
@@ -2221,9 +2197,36 @@
 					<xsd:documentation xml:lang="en">The legal jurisdiction of the entity's registration.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="creditStatus" type="CreditStatus" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The legal jurisdiction of the entity's registration.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:complexType name="CreditStatus">
+		<xsd:annotation>
+			<xsd:documentation>Information relating to a party's credit situation</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="creditEventSummary" type="CreditEventSummary" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A summary of credit event that has affected the party.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="RelatedParty">
+	<xsd:complexType name="CreditEventSummary">
+		<xsd:annotation>
+			<xsd:documentation>A summary of a credit event experienced by a party.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element ref="creditEvent"/> 
+			<xsd:element name="creditEventDate" type="xsd:date"/>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="PartyRelationship">
 		<xsd:sequence>
 			<xsd:group ref="PartyAndAccountReferences.model"/>
 			<xsd:element name="role" type="PartyRole">
@@ -2252,6 +2255,22 @@
 					<xsd:documentation xml:lang="en">Describes the agreements that define the party relationship.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RelatedParty">
+		<xsd:sequence>
+			<xsd:group ref="PartyAndAccountReferences.model"/>
+			<xsd:element name="role" type="PartyRole">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The category of the relationship.  The related party performs the role specified in this field for the base party.  For example, if the role is "Guarantor", the related party acts as a guarantor for the base party.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="type" type="PartyRoleType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Additional definition refining the type of relationship.  For example, if the "role" is Guarantor, this element may be used to specify whether all positions are guaranteed, or only a subset of them.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+	
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="PartyRole">
