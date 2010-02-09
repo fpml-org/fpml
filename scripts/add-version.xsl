@@ -251,7 +251,7 @@
 				</xsl:if>
 			</xsl:when>
 			<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
-			<xsl:when test="$atname = 'minOccurs' and $all.optional">
+			<xsl:when test="$atname = 'minOccurs' and $all.optional and not($override)">
 				<xsl:attribute name="minOccurs">0</xsl:attribute>
 			</xsl:when>
 			<!-- BAL 2009-07-06 end addition -->
