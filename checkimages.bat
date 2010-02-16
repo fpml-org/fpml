@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, Gem Soup LLC for ISDA
 rem May. 2003
-rem copyright ISDA, 2009
+rem copyright ISDA, 2010
 rem
 
 echo "Generate image checking batch file"

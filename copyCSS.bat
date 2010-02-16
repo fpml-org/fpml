@@ -1,6 +1,6 @@
 @echo off
 rem Created: November 2007.
-rem Copyright 2007
+rem copyright ISDA, 2010
 call env
 
 rem copy CSS

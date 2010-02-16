@@ -1,3 +1,4 @@
+rem copyright ISDA, 2010
 @echo off
 rem
 echo Do HTML for Scheme descriptions

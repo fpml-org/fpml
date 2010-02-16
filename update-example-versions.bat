@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, GEM, for ISDA
 rem Jan 2006
-rem copyright ISDA, 2009
+rem copyright ISDA, 2010
 rem
 rem Generate a version of the schema files with no version in the file name.
 rem

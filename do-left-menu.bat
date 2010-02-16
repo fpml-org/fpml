@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Marc Gratacos (ISDA)
 rem February. 2004
-rem copyright ISDA, 2007
+rem copyright ISDA, 2010
 rem
 echo Copy Javascript Files
 echo ================

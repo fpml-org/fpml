@@ -1,3 +1,4 @@
+rem copyright ISDA, 2010
 @echo OFF
 echo Fetch SVG files from Turbo XML's directory
 echo ==========================================

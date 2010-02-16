@@ -1,3 +1,4 @@
+rem copyright ISDA, 2010
 @echo off
 REM script supplied by oXygen and slightly modified for FpML needs (September 2007)
 

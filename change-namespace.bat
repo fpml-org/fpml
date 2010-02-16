@@ -1,6 +1,7 @@
 @echo off
 rem Author: Lyteck Lynhiavu, ISDA. 2007
 rem
+rem copyright ISDA, 2010
 rem Change namespace of FpML examples 
 rem
 rem Prerequisite: This assumes each example folder already contains a \new subfolder where the updated examples will be generated

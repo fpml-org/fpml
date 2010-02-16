@@ -1,7 +1,7 @@
 @echo off
 rem Author: Brian Lynn, Gem Soup LLC, for ISDA, 
 rem Created:  May., 2003.
-rem Copyright 2009, ISDA
+rem Copyright 2010, ISDA
 rem
 rem Clean up generated stuff
 echo Clean Generated directories
