@@ -11,8 +11,8 @@
 		<paragraph>Although these basic principles have consistently been observed, over the life of the specification there has been some evolution in the details, and as a result there have been some changes in the appearance of FpML. A number of these changes have been introduced to take advantage of the power created by XML schema. The original version of the FpML Architecture is located at <link url="http://www.fpml.org/spec/2001/rec-fpml-1-0-2001-05-14/">FpML Architecture 1.0</link>. The latest version of the FpML architecture principles is described in detail in the <link url="http://www.fpml.org/spec/2006/wd-fpml-arch-2-1-2006-09-12/"> FpML Architecture 2.1</link>. That document discusses how to create and extend FpML definitions.</paragraph>
 		<paragraph>The remainder of this section is intended to describe how the architecture principles were applied in developing FpML, and how to use the resulting spec. Please see the end of this section for a fuller explanation of the motivation for the FpML design approach.</paragraph>
 	</section>
-	<section name="Overview of FpML views ">
-		<paragraph>With FpML 5.0, FpML has been divided into several very closely related schemas to better support different types of business processes.  Each of these schemas, called a "view", has a distinct namespace and element and type definitions.  However, each view is built from the same source schema, and so shares a number of features, such as element names.</paragraph>
+	<section name="Overview of FpML views">
+		<paragraph>With FpML &fpml.version.file.number;, FpML has been divided into several very closely related schemas to better support different types of business processes.  Each of these schemas, called a "view", has a distinct namespace and element and type definitions.  However, each view is built from the same source schema, and so shares a number of features, such as element names.</paragraph>
 		<paragraph>The following features are the SAME across all views:</paragraph>
 		<bullets>
 			<bullet>Element names</bullet>
@@ -30,13 +30,15 @@
 			<bullet>The namespace</bullet>
 			<bullet>The list of non-product features that are supported</bullet>
 		</bullets>
-		<paragraph>In FpML 5.0, the list of supported views includes:</paragraph>
+		<paragraph>In FpML &fpml.version.file.number;, the list of supported views includes:</paragraph>
 		<bullets>
 			<!--bullet><b>Pre-trade</b>:  This view is intended to be used for structuring products, advertising trading opportunities, negotiating terms of trades, and executing trades. This view has a very loose product representation, which allows anywhere from a very limited product description to a very detailed one.</bullet-->
 			<bullet><b>Reporting</b>:  This view is intended to be used for reporting trading and business activities and positions (including as part of STP flows), as well as processes such as reconciliation. This view has a moderately loose product representation; it requires key economic information such as the notional, key dates, and parties, but leaves other information optional.</bullet>
 			<bullet><b>Confirmation</b>:  This view is intended to be used for confirming the precise details of contracts and post-trade business events. This view is intended to have similar charactistics to the FpML versions 1-4 product representation, i.e. a very detailed product representation capturing the details needed for a transaction confirmation.</bullet>
 		</bullets>
-		<paragraph>The <b>rationale</b> for the concept of "views" is to provide a consistent representation of key information across many types of business process, while allowing the set of mandatory and optional data to vary between processes.  For example, when requesting a quote for an interest rate swap, a requestor will not know the fixed rate, and may not know or wish to provide information such as:  the specific legal entity that will be trading, the specific notional that will be traded, the business day adjustments that will be used, etc.  However, all of these pieces of information are crucial for confirming that swap once it is traded.  So for confirmation view we want these pieces of information to be mandatory, while they are optional for pre-trade view.</paragraph>
+		<!--Use this example when pre-trade is added
+		<paragraph>The <b>rationale</b> for the concept of "views" is to provide a consistent representation of key information across many types of business process, while allowing the set of mandatory and optional data to vary between processes.  For example, when requesting a quote for an interest rate swap, a requestor will not know the fixed rate, and may not know or wish to provide information such as:  the specific legal entity that will be trading, the specific notional that will be traded, the business day adjustments that will be used, etc.  However, all of these pieces of information are crucial for confirming that swap once it is traded.  So for confirmation view we want these pieces of information to be mandatory, while they are optional for pre-trade view.</paragraph>		-->
+		<paragraph>The <b>rationale</b> for the concept of "views" is to provide a consistent representation of key information across many types of business process, while allowing the set of mandatory and optional data to vary between processes.  For example, when a firm reporting on an interest rate swap it may not provide information such as: payment date and reset date definitions on the floating side, or the business day adjustments that were used, etc.  However, all of these pieces of information are crucial for confirming that swap once it is traded.  So for confirmation view we want these pieces of information to be mandatory, while they are optional for pre-trade view.</paragraph>
 		<paragraph>A present, the concept of views is implemented as follows:</paragraph>
 		<bullets>
 			<bullet>A single "master" schema is maintained for all views</bullet>
@@ -44,39 +46,40 @@
 			<bullet>The published schema for each view is generated using an XSLT processing script from the master schema.</bullet>
 			<bullet>ISDA publishes a separate schema and set of examples for each view.</bullet>
 		</bullets>
+		<!--Use this example when pre-trade is added
 		<paragraph>The following example FpML shows the difference between product representation between the different views.</paragraph>
 		<paragraph>In the pre-trade view, a firm requesting a price on an interest rate swap may provide only a single stream, the floating stream, and may not specify the parties, the exact dates (only the term), the notional etc.  Thus, the FpML for a swap price request for a 5-year USD-LIBOR-3M swap may look something as follows:</paragraph>
-					<programlisting><![CDATA[
-<swap>
-	<swapStream>
-		<calculationPeriodDates>
-			<relativeTerminationDate>
-				<periodMultiplier>5</periodMultiplier>
-				<period>Y</period>
-			</relativeTerminationDate>
-		</calculationPeriodDates>
-		<calculationPeriodAmount>
-			<calculation>
-				<notionalSchedule>
-					<notionalStepSchedule>
-						<currency>USD</currency>
-					</notionalStepSchedule>
-				</notionalSchedule>
-				<floatingRateCalculation>
-					<floatingRateIndex>USD-LIBOR-BBA</floatingRateIndex>
-					<indexTenor>
-						<periodMultiplier>3</periodMultiplier>
-						<period>M</period>
-					</indexTenor>
-				</floatingRateCalculation>
-			</calculation>
-		</calculationPeriodAmount>
-	</swapStream>
-</swap>
-                                        ]]></programlisting>
-
-	<paragraph>In the reporting view, a firm reporting on a swap would include, in addition to the above, the following elements:</paragraph>
+		<programlisting><![CDATA[
+		<swap>
+			<swapStream>
+				<calculationPeriodDates>
+					<relativeTerminationDate>
+						<periodMultiplier>5</periodMultiplier>
+						<period>Y</period>
+					</relativeTerminationDate>
+				</calculationPeriodDates>
+				<calculationPeriodAmount>
+					<calculation>
+						<notionalSchedule>
+							<notionalStepSchedule>
+								<currency>USD</currency>
+							</notionalStepSchedule>
+						</notionalSchedule>
+						<floatingRateCalculation>
+							<floatingRateIndex>USD-LIBOR-BBA</floatingRateIndex>
+							<indexTenor>
+								<periodMultiplier>3</periodMultiplier>
+								<period>M</period>
+							</indexTenor>
+						</floatingRateCalculation>
+					</calculation>
+				</calculationPeriodAmount>
+			</swapStream>
+		</swap>
+                              ]]></programlisting>-->
+		<paragraph>In the reporting view, a firm reporting on an interest rate swap may provide the following elements:</paragraph>
 		<bullets>
+			<bullet>Streams for both the fixed and floating sides.</bullet>
 			<bullet>Streams for both the fixed and floating sides.</bullet>
 			<bullet>The absolute effective and termination dates.</bullet>
 			<bullet>The payer and receiver party references for both sides.</bullet>
@@ -84,23 +87,109 @@
 			<bullet>The notional that was traded.</bullet>
 			<bullet>The day count fraction on each stream.</bullet>
 		</bullets>
-	<paragraph>In confirmation view, a firm confirming a swap would include, in addition to the above, the following elements:</paragraph>
+		only a single stream, the floating stream, and may not specify the parties, the exact dates (only the term), the notional etc.  
+			Thus, the FpML for a swap price request for a 5-year USD-LIBOR-3M swap may look something as follows:</paragraph>
+		<paragraph>Thus, the FpML for reporting on a 5-year USD-LIBOR-3M swap may look something as follows:</paragraph>
+		<programlisting><![CDATA[
+		<swap>
+			<productType>InterestRateSwap</productType>
+				<assetClass>InterestRates</assetClass>
+					<swapStream>
+						<payerPartyReference href="hedge_global"/>
+						<calculationPeriodDates id="floatingCalcPeriodDates">
+							<effectiveDate>
+								<adjustedDate>2009-08-04Z</adjustedDate>
+							</effectiveDate>
+							<terminationDate>
+								<adjustedDate>2021-03-01Z</adjustedDate>
+							</terminationDate>
+						</calculationPeriodDates>
+						<calculationPeriodAmount>
+							<calculation>
+								<notionalSchedule>
+									<notionalStepSchedule>
+										<initialValue>623161.01</initialValue>
+										<step>
+											<stepDate>2009-09-01</stepDate>
+											<stepValue>617840.01</stepValue>
+										</step>
+										<!-- .... intermediate values removed -->
+										<step>
+											<stepDate>2021-01-01</stepDate>
+											<stepValue>9792.01</stepValue>
+										</step>
+										<step>
+											<stepDate>2021-02-01</stepDate>
+											<stepValue>5486.01</stepValue>
+										</step>
+										<currency>USD</currency>
+									</notionalStepSchedule>
+								</notionalSchedule>
+								<floatingRateCalculation>
+									<floatingRateIndex>USD-LIBOR-BBA</floatingRateIndex>
+									<indexTenor>
+										<periodMultiplier>1</periodMultiplier>
+										<period>M</period>
+									</indexTenor>
+									<spreadSchedule>
+										<initialValue>3.40</initialValue>
+									</spreadSchedule>
+								</floatingRateCalculation>
+								<dayCountFraction>ACT/360</dayCountFraction>
+							</calculation>
+						</calculationPeriodAmount>
+					</swapStream>
+					<swapStream>
+						<receiverPartyReference href="hedge_global"/>
+						<calculationPeriodAmount>
+						<calculation>
+						<notionalSchedule>
+							<notionalStepSchedule>
+								<initialValue>623161.01</initialValue>
+								<step>
+									<stepDate>2009-09-01</stepDate>
+									<stepValue>617840.01</stepValue>
+								</step>
+								<!-- .... intermediate values removed -->
+								<step>
+									<stepDate>2021-01-01</stepDate>
+									<stepValue>9792.01</stepValue>
+								</step>
+								<step>
+									<stepDate>2021-02-01</stepDate>
+									<stepValue>5486.01</stepValue>
+								</step>
+								<currency>USD</currency>
+							</notionalStepSchedule>
+						</notionalSchedule>
+						<fixedRateSchedule>
+							<initialValue>0.0711</initialValue>
+						</fixedRateSchedule>
+						<dayCountFraction>ACT/360</dayCountFraction>
+					</calculation>
+				</calculationPeriodAmount>
+			</swapStream>
+		</swap>
+                              ]]></programlisting>
+               	<paragraph>In confirmation view, a firm confirming a swap would include, in addition to the above, the following elements:</paragraph>
 		<bullets>
 			<bullet>Date adjustments.</bullet>
 			<bullet>Payment date definitions.</bullet>
 			<bullet>Reset date definitions on the floating side.</bullet>
 		</bullets>
 	</section>
-	<section name="Overview of the organization of the schema">
-		<paragraph>FpML is divided into several schema files, which organize the definitions into smaller and more maintainable building blocks. These building blocks include:</paragraph>
+	<section name="Overview of the organization of the master schema">
+		<paragraph>FpML is divided into several sub-schema files, which organize the definitions into smaller and more maintainable building blocks. These building blocks include:</paragraph>
 		<bullets>
-			<bullet>Core Definitions:
-				<bullets>			
-					<bullet><b>fpml-main-&fpml.version.file.number;.xsd</b> - Root definitions.</bullet>
-					<bullet><b>fpml-doc-&fpml.version.file.number;.xsd</b> - Trade definitions and definitions relating to validation.</bullet>
-					<bullet><b>fpml-shared-&fpml.version.file.number;.xsd</b> - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.</bullet>
-					<bullet><b>fpml-enum-&fpml.version.file.number;.xsd</b> - Shared enumeration definitions. These definitions list the values that enumerated types may take.</bullet>
-					<bullet><b>fpml-asset-&fpml.version.file.number;.xsd</b> - Underlyer definitions plus some types used by them (e.g. ones relating to commissions or dividend payouts).</bullet>
+			<bullet>Core Definitions:<bullets>
+					<bullet>All Views<bullets>
+							<bullet><b>fpml-main-&fpml.version.file.number;.xsd</b> - Root definitions.</bullet>
+							<bullet><b>fpml-doc-&fpml.version.file.number;.xsd</b> - Trade definitions and definitions relating to validation.</bullet>
+							<bullet><b>fpml-shared-&fpml.version.file.number;.xsd</b> - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.</bullet>
+							<bullet><b>fpml-enum-&fpml.version.file.number;.xsd</b> - Shared enumeration definitions. These definitions list the values that enumerated types may take.</bullet>
+							<bullet><b>fpml-asset-&fpml.version.file.number;.xsd</b> - Underlyer definitions plus some types used by them (e.g. ones relating to commissions or dividend payouts).</bullet>
+						</bullets>
+					<bullet>
 				</bullets>
 			</bullet>
 			<bullet>Products:<bullets>
@@ -196,7 +285,7 @@
 	<section name="Overview of Document Types">
 		<paragraph>An FpML document can be either of two categories:</paragraph>
 		<bullets>
-			<bullet>A <code>DataDocument</code> is a document that contains only data, such as trades, parties, and portfolios. This structure is very similar to an FpML 3.0 document. The DataDocument type is provided for maximum compatibility with 3.0, and for those who do not wish to use FpML messaging features.</bullet>
+			<bullet>A <code>DataDocument</code> is a document that contains only data, such as trades, parties, and portfolios. This structure is very similar to an FpML version 3 and 4 document. The DataDocument type is provided for those who do not wish to use FpML messaging features.</bullet>
 			<bullet>A <code>Message</code> is a document that contains a message header and data elements specific to that message. In fact, an FpML message will always be of a more specific type derived from Message, such as "RequestTradeStatus". To learn more about FpML messaging, please see the Business Process section of this specification.</bullet>
 		</bullets>
 	</section>
