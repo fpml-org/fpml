@@ -1,4 +1,4 @@
-FpML 5.0 Working Draft - Readme file
+FpML 5.0 - Readme file
 ===========================================
 
 There are two sets of documentation for each view published in FpML:
