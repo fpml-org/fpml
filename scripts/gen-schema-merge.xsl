@@ -13,13 +13,13 @@
 
 	<xsl:template match="data">
 		<xsd:schema  
-			xmlns="http://www.fpml.org/2010/FpML-4-8" 
+			xmlns="http://www.fpml.org/2010/FpML-4-9" 
 			xmlns:dsig="http://www.w3.org/2000/09/xmldsig#" 
-			xmlns:fpml="http://www.fpml.org/2010/FpML-4-8" 
+			xmlns:fpml="http://www.fpml.org/2010/FpML-4-9" 
 			xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" 
 			ecore:nsPrefix="fpml" ecore:package="org.fpml" 
 			ecore:documentRoot="FpML" 
-			targetNamespace="http://www.fpml.org/2010/FpML-4-8" 
+			targetNamespace="http://www.fpml.org/2010/FpML-4-9" 
 			attributeFormDefault="unqualified"
 			elementFormDefault="qualified"
 			xmlns:fpml-annotation="http://www.fpml.org/annotation">

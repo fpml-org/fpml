@@ -26,6 +26,7 @@
 		<namespace ver="4-6" view="confirmation">http://www.fpml.org/2009/FpML-4-6</namespace>
 		<namespace ver="4-7" view="confirmation">http://www.fpml.org/2009/FpML-4-7</namespace>
 		<namespace ver="4-8" view="confirmation">http://www.fpml.org/2010/FpML-4-8</namespace>
+		<namespace ver="4-9" view="confirmation">http://www.fpml.org/2010/FpML-4-9</namespace>
 		<namespace ver="5-0" view="confirmation">http://www.fpml.org/FpML-5-0/confirmation</namespace>
 		<namespace ver="5-0" view="reporting">http://www.fpml.org/FpML-5-0/reporting</namespace>
 	</xsl:variable>
