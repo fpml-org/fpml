@@ -12,7 +12,7 @@ REM in order to keep all scripts/configuration files together, you need to set a
 REM for example, if your batch files are located in C:\local\subversion\trunk, then SET BATCH_PATH=../../../../Local/subversion/trunk/
 
 REM SET BATCH_PATH=../../../../Lyteck/FpML/specification/trunk
-SET BATCH_PATH=../../../../Irina-Local/Subversion/trunk
+SET BATCH_PATH=../../../../Irina-Local/Subversion/branches/FpML-4-8/
 REM SET BATCH_PATH=../../../../DCauthen/FpML Specifications/trunk
 
 

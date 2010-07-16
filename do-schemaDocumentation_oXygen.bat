@@ -12,7 +12,7 @@ REM in order to keep all scripts/configuration files together, you need to set a
 REM for example, if your batch files are located in C:\local\subversion\trunk, then SET BATCH_PATH=../../../../Local/subversion/trunk/
 
 rem SET BATCH_PATH=../../../../Lyteck/FpML/specification/trunk
-SET BATCH_PATH=../../../../Irina-Local/Subversion/trunk
+SET BATCH_PATH=../../../../Irina-Local/Subversion/branches/FpML-4-8/
 //SET BATCH_PATH=../../../../DCauthen/FpML Specifications/trunk
 
 call schemaDocumentation.bat -xsdPath=xml\fpml-main-%TARGET_VER%.xsd -imageFolder=schemaDiagrams -mainOutputDir=html\schemaRef -htmlFileName=fpml-main-%TARGET_VER%.xsd.html -diagramExtension=.png -useHashCodes=false -generateChunks=true -hideComments=true -hideAnnotations=false -searchIncludedSchemas=true -linksFile=%BATCH_PATH%/schemaDocumentation_links_FpML.xml
