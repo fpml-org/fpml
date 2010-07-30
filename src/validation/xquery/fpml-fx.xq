@@ -1,14 +1,14 @@
 xquery version "1.0" encoding "UTF-8";
 (: $Id: fpml-fx.xq 4917 2008-10-01 17:25:36Z matthew $ :)
 
-module namespace fx="http://www.fpml.org/2010/FpML-4-8/fx";
+module namespace fx="http://www.fpml.org/2010/FpML-4-9/fx";
 
-declare default element namespace "http://www.fpml.org/2010/FpML-4-8";
-import schema namespace fpml="http://www.fpml.org/2010/FpML-4-8" at "../../schema/fpml-main.xsd"; 
-import schema namespace val="http://www.fpml.org/2010/FpML-4-8/validation" at "Validation.xsd";
+declare default element namespace "http://www.fpml.org/2010/FpML-4-9";
+import schema namespace fpml="http://www.fpml.org/2010/FpML-4-9" at "../../schema/fpml-main.xsd"; 
+import schema namespace val="http://www.fpml.org/2010/FpML-4-9/validation" at "Validation.xsd";
 
-import module namespace res="http://www.fpml.org/2010/FpML-4-8/results" at "fpml-results.xq";
-import module namespace fun="http://www.fpml.org/2010/FpML-4-8/functions" at "fpml-functions.xq";
+import module namespace res="http://www.fpml.org/2010/FpML-4-9/results" at "fpml-results.xq";
+import module namespace fun="http://www.fpml.org/2010/FpML-4-9/functions" at "fpml-functions.xq";
 
 declare variable $fx:evaluation as document-node(element(val:documentEvaluation)) := validate strict{
 	document {

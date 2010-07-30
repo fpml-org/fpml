@@ -1,12 +1,12 @@
 xquery version "1.0" encoding "UTF-8";
-module namespace shd="http://www.fpml.org/2010/FpML-4-8/shared";
+module namespace shd="http://www.fpml.org/2010/FpML-4-9/shared";
 
-declare default element namespace "http://www.fpml.org/2010/FpML-4-8";
-import schema namespace fpml="http://www.fpml.org/2010/FpML-4-8" at "../../schema/fpml-main.xsd"; 
-import schema namespace val="http://www.fpml.org/2010/FpML-4-8/validation" at "Validation.xsd";
+declare default element namespace "http://www.fpml.org/2010/FpML-4-9";
+import schema namespace fpml="http://www.fpml.org/2010/FpML-4-9" at "../../schema/fpml-main.xsd"; 
+import schema namespace val="http://www.fpml.org/2010/FpML-4-9/validation" at "Validation.xsd";
 
-import module namespace res="http://www.fpml.org/2010/FpML-4-8/results" at "fpml-results.xq";
-import module namespace fun="http://www.fpml.org/2010/FpML-4-8/functions" at "fpml-functions.xq";
+import module namespace res="http://www.fpml.org/2010/FpML-4-9/results" at "fpml-results.xq";
+import module namespace fun="http://www.fpml.org/2010/FpML-4-9/functions" at "fpml-functions.xq";
 
 declare variable $shd:evaluation as document-node(element(val:documentEvaluation)) := validate strict{
 	document {
