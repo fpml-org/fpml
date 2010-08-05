@@ -1,4 +1,4 @@
-FpML 5.0 - Readme file
+FpML 5.1 - Readme file
 ===========================================
 
 There are two sets of documentation for each view published in FpML:
@@ -19,6 +19,7 @@ The schema files are labelled fpml-XXX-5-0.xsd, as follows:
 	* fpml-cd-5-0.xsd - Credit derivative product definitions.
 	* fpml-com-5-0.xsd - Commodity product definitions.
    	* fpml-confirmation-processes-5-0.xsd - Confirmation process messages.
+  	* fpml-collateral-processes-5-0.xsd - Collateral process messages.
   	* fpml-correlation-swap-5-0.xsd - Correlation Swap Product Definitions.
 	* fpml-dividend-swaps-5-0.xsd - Dividend Swap Product Definitions.
 	* fpml-doc-5-0.xsd - Trade and contract definitions and definitions relating to validation.

@@ -1,4 +1,4 @@
-FpML 4.3 coding Schemes - Readme file
+FpML 5.1 coding Schemes - Readme file
 =====================================
 
 A number of data elements defined in FpML are restricted to holding one of a limited set of possible values, e.g. currency, business centers, etc. Such restricted sets of values are frequently referred to as domains.
@@ -26,6 +26,10 @@ FpML Schemes (represented in XML)
  cashflow-type
  cdx-index-annex-source
  clearance-system
+ collateral-dispute-resolution-method
+ collateral-margin-call-response-reason-code
+ collateral-response-reason-code
+ collateral-retraction-reason-code
  compounding-frequency
  contractual-definitions
  contractual-supplement
