@@ -1079,180 +1079,230 @@
 				<diagram imageSource="images/messaging/ResetReport.gif"/>
 			</section>
 			<section name="Cashflow Matching">
-				<paragraph>The FpML standard for cashflow matching is aimed at providing a messaging standard to support the ISDA guideline developed by the ISDA Operations Committee.</paragraph>
+			<paragraph>The FpML standard for cashflow matching is aimed at providing a messaging standard to support the ISDA guideline developed by the ISDA Operations Committee.</paragraph>
+			<paragraph/>
+			<section name="Model Overview">
+				<paragraph>Its purpose is to provide a general framework that the industry service providers as well as the various financial actors in the marketplace should use to support their cashflow reconciliations on OTC derivatives. Because of the wide range of expected usage scenarios as well as products involved, this standard has been developed as a flexible paradigm: the schema is largely made of optional nodes and elements, while this guideline document opens the possibility of using only part of the framework.</paragraph>
 				<paragraph/>
-				<section name="Model Overview">
-					<paragraph>Its purpose is to provide a general framework that the industry service providers as well as the various financial actors in the marketplace should use to support their cashflow reconciliations on OTC derivatives. Because of the wide range of expected usage scenarios as well as products involved, this standard has been developed as a flexible paradigm: the schema is largely made of optional nodes and elements, while this guideline document opens the possibility of using only part of the framework.</paragraph>
+				<paragraph>The scope of this standard is to support the following spectrum of use cases:</paragraph>
+				<bullets>
+					<bullet>The complete range of OTC products that are supported by the FpML standard;</bullet>
+					<bullet>The matching of cashflows by industry service providers that provide a multilateral relationship with an implied level of sophistication in terms of underlying state transition structure, as well as, on the other end of the spectrum, simple bilateral reconciliation of cashflows among specific actors;</bullet>
+					<bullet>Intra-day matching, where sets of cash flows are sent incrementally and resulting messages with the matching statuses are received immediately, as well as end-of-day (or, more generally, and-of-period) matching processes.</bullet>
+				</bullets>
+				<paragraph/>
+				<paragraph>The standard for cashflow matching supports both cashflow netting for a single and across multiple trades.</paragraph>
+				<paragraph/>
+				<paragraph>This section is organized as follows:</paragraph>
+				<bullets>
+					<bullet>Design principles</bullet>
+					<bullet>Messaging and schema structure</bullet>
+					<bullet>Usage guidelines</bullet>
+				</bullets>
+				<paragraph/>
+			</section>
+			<section name="Design Principles">
+				<paragraph>The standard for cashflow matching within a single trade was specified by the FpML Business Process Group in the course of 2005 and early 2006, as a follow-up from the earlier high-level guidelines developed by the ISDA Operations Working Group. In 2010, support for cashlow matching across multiple trades was added by the FpML Business Process Working Group.</paragraph>
+				<paragraph>The following design principles have guided this standard:</paragraph>
+				<paragraph/>
+				<bullets>
+					<bullet>
+						<paragraph>
+							<b>Synergies with the other components of the FpML standard:</b>
+						</paragraph>
+						<paragraph>The cashflow matching standard is positioned as an additional component of the FpML standard. As such, it leverages the building blocks that are part of this standard and is compatible with those other components. As a result, it is expected that the actors of the marketplace will leverage their existing FpML product implementations to support their cashflow matching reconciliation.</paragraph>
+					</bullet>
 					<paragraph/>
-					<paragraph>The scope of this standard is to support the following spectrum of use cases:</paragraph>
-					<bullets>
-						<bullet>The complete range of OTC products that are supported by the FpML standard;</bullet>
-						<bullet>The matching of cashflows by industry service providers that provide a multilateral relationship with an implied level of sophistication in terms of underlying state transition structure, as well as, on the other end of the spectrum, simple bilateral reconciliation of cashflows among specific actors;</bullet>
-						<bullet>Intra-day matching, where sets of cash flows are sent incrementally and resulting messages with the matching statuses are received immediately, as well as end-of-day (or, more generally, and-of-period) matching processes.</bullet>
-					</bullets>
+					<bullet>
+						<paragraph>
+							<b>Product support:</b>
+						</paragraph>
+						<paragraph>The FpML representation of cash flow matching is designed to support all OTC derivatives products. The representation is flexible and generic in order to accommodate the different product features. Also, the aim being to reconcile cashflows as opposed to trade characteristics, the trade features that are part of this standard have been strictly limited to (i) those that are deemed appropriate for identifying the supporting trade, and (ii) the calculation details that support the exposed cashflows.</paragraph>
+					</bullet>
 					<paragraph/>
-					<paragraph>The standard for cashflow matching does not cover at this point the process of cashflow netting among counterparties. The underlying implication of the standard is each party will present to the matching process netted payment when applicable within a trade. Payment netting across trades is however outside of the scope of this standard at the present time.</paragraph>
+					<bullet>
+						<paragraph>
+							<b>Supported cashflows:</b>
+						</paragraph>
+						<paragraph>The current version of the standard is focused on reconciling known cashflows (as opposed to partial calculation and/or observation elements that will get refined over time until the cashflow is finally known) within the context of a trade or across trades. It is expected that if two parties would have a netting agreement across contracts for the purpose of decreasing their settlement exposure, they would use this standard for reconciling their individual cashflow components while agreeing through a different framework regarding the actual settlement amount.</paragraph>
+					</bullet>
 					<paragraph/>
-					<paragraph>This section is organized as follows:</paragraph>
-					<bullets>
-						<bullet>Design principles</bullet>
-						<bullet>Messaging and schema structure</bullet>
-						<bullet>Usage guidelines</bullet>
-					</bullets>
+					<bullet>
+						<paragraph>
+							<b>Matching window:</b>
+						</paragraph>
+						<paragraph>For cashflows within a single trade, the high-level guideline developed by the ISDA Operations Working Group recommends that “The window for inclusion into the matching process is to be based upon the next known cashflow date, subject to certain rules”. The recommended FpML standard is that, <b>in addition to systematically reconciling the next known cashflow within a given trade</b> (whether it is 1 week or 1 year out),<b>the parties should also reconcile any known cashflow within a window of 20 business days</b>. Such calendar month is indeed considered as the operational window where the parties should systematically match any known cashflow, including those that come is rapid upcoming succession.</paragraph>
+					</bullet>
 					<paragraph/>
-				</section>
-				<section name="Design Principles">
-					<paragraph>This standard for cashflow matching has been specified by the FpML Business Process Group in the course of 2005 and early 2006, as a follow-up from the earlier high-level guidelines developed by the ISDA Operations Working Group. </paragraph>
-					<paragraph>The following design principles have guided this standard:</paragraph>
+					<bullet>
+						<paragraph>
+							<b>Cashflow granularity:</b>
+						</paragraph>
+						<paragraph>The high-level guideline developed by the ISDA Operations Working Group recommends that “Each cashflow leg forming part of a trade should be matched independently.” The FpML Business Process Working Group expressed the concern that this might cause issues in the case of less vanilla OTC derivatives, as it would imply that the various parties have a similar modeling approach for the trade. As a result, the FpML standard recommends the <b>matching, within each trade, of the cashflow that the counterparty intends to settle, with the gross cashflow component(s) being provided as an underlying calculation detail</b>. Considering the industry practice of reducing settlement risk by netting cashflows whenever practically possible, this means that in most of the cases netted cashflows per payment date and currency should be reconciled (netted float vs. fix in the case of interest rate swaps, netted price, interest and dividend components in the case the reset
+							or unwind of a total return swap, etc.). In the fewer cases where two counterparties would, for example, intend to settle separately their fixed and float legs, they would expose these two cashflows independently.</paragraph>
+					</bullet>
 					<paragraph/>
-					<bullets>
-						<bullet>
-							<paragraph>
-								<b>Synergies with the other components of the FpML standard:</b>
-							</paragraph>
-							<paragraph>The cashflow matching standard is positioned as an additional component of the FpML standard. As such, it leverages the building blocks that are part of this standard and is compatible with those other components. As a result, it is expected that the actors of the marketplace will leverage their existing FpML product implementations to support their cashflow matching reconciliation.</paragraph>
-						</bullet>
-						<paragraph/>
-						<bullet>
-							<paragraph>
-								<b>Product support:</b>
-							</paragraph>
-							<paragraph>The FpML representation of cash flow matching is designed to support all OTC derivatives products. The representation is flexible and generic in order to accommodate the different product features. Also, the aim being to reconcile cashflows as opposed to trade characteristics, the trade features that are part of this standard have been strictly limited to (i) those that are deemed appropriate for identifying the supporting trade, and (ii) the calculation details that support the exposed cashflows.</paragraph>
-						</bullet>
-						<paragraph/>
-						<bullet>
-							<paragraph>
-								<b>Supported cashflows:</b>
-							</paragraph>
-							<paragraph>The current version of the standard is focused on reconciling known cashflows (as opposed to partial calculation and/or observation elements that will get refined over time until the cashflow is finally known) within the context of a trade. As a result, cashflows that would result from cross-trade netting are not supported by this standard. It is expected that if two parties would have a netting agreement across contracts for the purpose of decreasing their settlement exposure, they would use this standard for reconciling their individual cashflow components while agreeing through a different framework regarding the actual settlement amount.</paragraph>
-						</bullet>
-						<paragraph/>
-						<bullet>
-							<paragraph>
-								<b>Matching window:</b>
-							</paragraph>
-							<paragraph>The high-level guideline developed by the ISDA Operations Working Group recommends that “The window for inclusion into the matching process is to be based upon the next known cashflow date, subject to certain rules”. The recommended FpML standard is that, <b>in addition to systematically reconciling the next known cashflow within a given trade</b> (whether it is 1 week or 1 year out),<b>the parties should also reconcile any known cashflow within a window of 20 business days</b>. Such calendar month is indeed considered as the operational window where the parties should systematically match any known cashflow, including those that come is rapid upcoming succession.</paragraph>
-						</bullet>
-						<paragraph/>
-						<bullet>
-							<paragraph>
-								<b>Cashflow granularity:</b>
-							</paragraph>
-							<paragraph>The high-level guideline developed by the ISDA Operations Working Group recommends that “Each cashflow leg forming part of a trade should be matched independently.” The FpML Business Process Working Group expressed the concern that this might cause issues in the case of less vanilla OTC derivatives, as it would imply that the various parties have a similar modeling approach for the trade. As a result, the FpML standard recommends the <b>matching, within each trade, of the cashflow that the counterparty intends to settle, with the gross cashflow component(s) being provided as an underlying calculation detail</b>. Considering the industry practice of reducing settlement risk by netting cashflows whenever practically possible, this means that in most of the cases netted cashflows per payment date and currency should be reconciled (netted float vs. fix in the case of interest rate swaps, netted price, interest and dividend components in the case the
-								reset or unwind of a total return swap, etc.). In the fewer cases where two counterparties would, for example, intend to settle separately their fixed and float legs, they would expose these two cashflows independently.</paragraph>
-						</bullet>
-						<paragraph/>
-						<bullet>
-							<paragraph>
-								<b>Identification of trades:</b>
-							</paragraph>
-							<paragraph>For addressing the case of trades that have not been negotiated through electronic platforms and for which the counterparty's trade ID has not been captured, the FpML standard provides the ability to identify this trade through a meaningful set of standard economic details: dates, notional and underlying asset. This set of attributes has been limited in order to avoid the bias of focusing the reconciliation on trade attributes instead of cashflows elements.</paragraph>
-						</bullet>
-						<paragraph/>
-						<bullet>
-							<paragraph>
-								<b>Sequence of messages:</b>
-							</paragraph>
-							<paragraph>The standard suggests that the following workflow sequence will be applied for reconciling cashflows related to OTC derivatives contracts in the case where a central matching service will be involved:</paragraph>
-							<bullets>
-								<bullet>Either Matching Requester sends a TradeCashflowsAsserted including the set of net payments (each one uniquely identified) that need to be reconciled to the Matching Service as of a specific date trade. Initially, non-previously submitted sets of payments are at the Pending state. The message can be rejected if it doesn't correlate, which would imply sending a MessageRejected and the submitted set would go to a rejected state.</bullet>
-								<paragraph/>
-								<bullet>
-									<paragraph>Once the matching process is performed the matching service sends a CashflowsMatchResults message. This message includes a list of all matched, mismatched (with proposed matches), and unmatched set of payments. Alleged and unmatched net payments are the same state but from different sides. So the status of the cashflow changes from Pending to Unmatched, Mismatched, or Matched depending on the matching results.</paragraph>
-								</bullet>
-								<paragraph>
-									<diagram imageSource="images/messaging/CashflowBilateralMatch.jpg"/>
-								</paragraph>
-								<bullet>The set of payments can be cancelled (removed) from the process using a CancelTradeCashflows message.</bullet>
-								<paragraph/>
-								<bullet>A broken matched is a transition from matched but it’s not a state in the workflow. The broken matched status has been suggested as part of the ISDA high-level standard for Cash flow Matching, Netting, and Settlement. However, from a modeling perspective, this is considered a transition between two different states.</bullet>
-								<paragraph/>
-								<bullet>If a payment is unmatched or mismatched while it reaches the stated payment date, it moves to Expired state.</bullet>
-							</bullets>
-							<paragraph>See Annex B for state diagram of the process.</paragraph>
-						</bullet>
-					</bullets>
-					<paragraph/>
-				</section>
-				<section name="Messaging and Schema Structure">
-					<section name="TradeCashflowsAsserted">
-						<paragraph>As stated above, the payment is exposed to the matching process using the TradeCashflowsAsserted message:</paragraph>
-						<paragraph>The TradeCashflowsAsserted message contains the following structures:</paragraph>
+					<bullet>
+						<paragraph>
+							<b>Identification of trades:</b>
+						</paragraph>
+						<paragraph>For addressing the case of trades that have not been negotiated through electronic platforms and for which the counterparty's trade ID has not been captured, the FpML standard provides the ability to identify this trade through a meaningful set of standard economic details: dates, notional and underlying asset. This set of attributes has been limited in order to avoid the bias of focusing the reconciliation on trade attributes instead of cashflows elements.</paragraph>
+					</bullet>
+				</bullets>
+			</section>
+			<section name="Cashflows within a trade">
+				<bullets>
+					<bullet>
+						<paragraph>
+							<b>Sequence of messages:</b>
+						</paragraph>
+						<paragraph>The standard suggests that the following workflow sequence will be applied for reconciling cashflows related to OTC derivatives contracts in the case where a central matching service will be involved:</paragraph>
 						<bullets>
+							<bullet>Either Matching Requester sends a TradeCashflowsAsserted including the set of net payments (each one uniquely identified) that need to be reconciled to the Matching Service as of a specific date. Initially, non-previously submitted sets of payments are at the Pending state. The message can be rejected if it doesn’t correlate, which would imply sending a MessageRejected and the submitted set would go to a rejected state.</bullet>
+							<paragraph/>
 							<bullet>
-								<b>asOfDate</b>: The date and time at which the set of net cashflows was defined. </bullet>
-							<bullet>
-								<b>tradeCashflowsId</b>: Unique identifier assigned by either party or matching service, as agreed, to a set of net cashflows. </bullet>
-							<bullet>
-								<b>tradeIdentifyingItems</b>: Structure that holds reference to the trade through the tradeId and optionally some trade-specific elements for identifying the trade in the case of trades that have not been negotiated through electronic platforms and for which the counterparty's trade ID has not been captured. The underlyingAsset element is a head of a substitution group. This means that this element is replaced by one of the possible underlying components defined in the fpml-asset subschema. These components include: equity, index, bond, convertible bond, fx rate, and other underlyers. </bullet>
+								<paragraph>Once the matching process is performed the matching service sends a CashflowsMatchResults message. This message includes a list of all matched, mismatched (with proposed matches), and unmatched set of payments. Alleged and unmatched net payments are the same state but from different sides. So the status of the cashflow changes from Pending to Unmatched, Mismatched, or Matched depending on the matching results.</paragraph>
+							</bullet>
+							<paragraph>
+								<diagram imageSource="images/messaging/CashflowBilateralMatch.jpg"/>
+							</paragraph>
+							<bullet>The set of payments can be cancelled (removed) from the process using a CancelTradeCashflows message.</bullet>
+							<paragraph/>
+							<bullet>A broken matched is a transition from matched but it’s not a state in the workflow. The broken matched status has been suggested as part of the ISDA high-level standard for Cash flow Matching, Netting, and Settlement. However, from a modeling perspective, this is considered a transition between two different states.</bullet>
+							<paragraph/>
+							<bullet>If a payment is unmatched or mismatched while it reaches the stated payment date, it moves to Expired state.</bullet>
 						</bullets>
-						<paragraph>
-							<diagram imageSource="images/messaging/TradeIdentifyingItems.png"/>
-						</paragraph>
-						<bullets>
-							<bullet><b>adjustedPaymentDate</b>: The adjusted date in which the net payments are being paid/received. </bullet>
-							<bullet><b>payment</b>: Defines a net payment in a given currency and optionally contains the gross cash flow information and its related calculation details that sustains this payment.</bullet>
-						</bullets>
-						<paragraph>
-							<diagram imageSource="images/messaging/CashflowMatching.png"/>
-						</paragraph>
-						<bullets>
-							<bullet><b>matchId</b>: A unique identifier assigned by either party, or matching service, as agreed, to each set of matched cashflows.</bullet>
-						</bullets>
-						<paragraph>
-							<diagram imageSource="images/messaging/tradeCashflowsAsserted.png"/>
-						</paragraph>
-					</section>
-					<section name="TradeCashflowsMatchResult">
-						<paragraph>The result of the reconciliation process is reported using the TradeCashflowsMatchResult message:</paragraph>
-						<paragraph>
-							<diagram imageSource="images/messaging/tradeCashflowsMatchResult.png"/>
-						</paragraph>
-						<paragraph>The message includes a status element. The values are defined using a coding scheme. The values include:</paragraph>
-						<bullets>
-							<bullet><b>Matched</b>: both sides have the same cash flow (or set of cash flows) information within matching policies. </bullet>
-							<bullet><b>Mismatched</b>: both sides have the same cash flow (or set of cash flows), but there are differences greater than the acceptable tolerance in the matching policies. </bullet>
-							<bullet><b>Unmatched</b>: no corresponding cash flow (or set of cash flows) was found in "the other party’s" submitted sets. </bullet>
-							<bullet><b>Alleged</b>: no corresponding cash flow (or set of cash flows) was found in "your" submitted sets.</bullet>
-						</bullets>
-					</section>
-					<section name="CancelTradeCashflows">
-						<paragraph>The set of net payments can be cancelled using CancelTradeCashflows message:</paragraph>
-						<diagram imageSource="images/messaging/cancelTradeCashflows.png"/>
-					</section>
-					<section name="Reference Data">
-						<paragraph>In order to standardize the values of some of the elements defined by the cash flow matching subschema, a set of schemes is provided. The schemes provided include:</paragraph>
-						<paragraph/>
-						<bullets>
-							<bullet>Product type scheme (product-type-1-0.xml)</bullet>
-							<bullet>Cash flow type scheme (cashflow-type-1-0.xml</bullet>
-							<bullet>Updated asset measure scheme (asset-measure-4-0.xml)</bullet>
-							<bullet>Cash flow status scheme (trade-cashflows-status-1-0.xml)</bullet>
-						</bullets>
-						<paragraph>The scheme mechanism provides implementers the ability to define their own schemes in a more generic or more aggregated level.</paragraph>
-					</section>
-				</section>
-				<section name="Usage Guidelines">
-					<paragraph>The FpML schema that supports the cashflow matching standard has a quite loose grammar control: a large number of elements are made optional, while there a significant reliance on values that are specified through schemes that are external to the scheme (as opposed to stricter enumerations).</paragraph>
-					<paragraph>As stated in the introduction to this document, this is because this standard is aimed at supported a wide range of use cases.</paragraph>
-					<paragraph>As a result, a set of usage guidelines are being provided thereafter, which adoption is left to the discretion of the respective implementers. Also, a set of examples in the form of xml files have been developed, which illustrate those usage guidelines.</paragraph>
-					<paragraph> The examples can be found at <link url="http://www.fpml.org/spec/2006/wd-fpml-4-2-2006-02-14/fpml-4-2-examples-frame.html">http://www.fpml.org/spec/2006/wd-fpml-4-2-2006-02-14/fpml-4-2-examples-frame.html</link>
+					</bullet>
+				</bullets>
+				<section name="TradeCashflowsAsserted">
+					<paragraph>As stated above, the payment is exposed to the matching process using the TradeCashflowsAsserted message:</paragraph>
+					<paragraph>The TradeCashflowsAsserted message contains the following structures:</paragraph>
+					<bullets>
+						<bullet>
+							<b>asOfDate</b>: The date and time at which the set of net cashflows was defined. </bullet>
+						<bullet>
+							<b>tradeCashflowsId</b>: Unique identifier assigned by either party or matching service, as agreed, to a set of net cashflows. </bullet>
+						<bullet>
+							<b>tradeIdentifyingItems</b>: Structure that holds reference to the trade through the tradeId and optionally some trade-specific elements for identifying the trade in the case of trades that have not been negotiated through electronic platforms and for which the counterparty's trade ID has not been captured. The underlyingAsset element is a head of a substitution group. This means that this element is replaced by one of the possible underlying components defined in the fpml-asset subschema. These components include: equity, index, bond, convertible bond, fx rate, and other underlyers. </bullet>
+					</bullets>
+					<paragraph>
+						<diagram imageSource="images/messaging/TradeIdentifyingItems.png"/>
 					</paragraph>
-					<section name="Trade Identification">
-						<paragraph>The FpML guideline recommendation for cashflow matching is to identify the trade using either the common trade identifier (in the case where it has been negotiated through an electronic platform), or the trade identifiers assigned by each of the respective parties (in the case where a post-trade matching process exists, either bilaterally or through an industry service provider).</paragraph>
-						<paragraph>Recognizing that a common trade identification is, most often, not available (at least in the early stages of the contract’s lifecycle), the FpML standard supports the identification of the trades through a set of trade attributes:</paragraph>
+					<bullets>
+						<bullet><b>adjustedPaymentDate</b>: The adjusted date in which the net payments are being paid/received. </bullet>
+						<bullet><b>payment</b>: Defines a net payment in a given currency and optionally contains the gross cash flow information and its related calculation details that sustains this payment.</bullet>
+					</bullets>
+					<paragraph>
+						<diagram imageSource="images/messaging/PaymentMatching.png"/>
+					</paragraph>
+					<bullets>
+						<bullet><b>matchId</b>: A unique identifier assigned by either party, or matching service, as agreed, to each set of matched cashflows.</bullet>
+					</bullets>
+					<paragraph>
+						<diagram imageSource="images/messaging/tradeCashflowsAsserted.png"/>
+					</paragraph>
+				</section>
+				<section name="TradeCashflowsMatchResult">
+					<paragraph>The result of the reconciliation process is reported using the TradeCashflowsMatchResult message:</paragraph>
+					<paragraph>
+						<diagram imageSource="images/messaging/tradeCashflowsMatchResult.png"/>
+					</paragraph>
+					<paragraph>The message includes a status element. The values are defined using a coding scheme. The values include:</paragraph>
+					<bullets>
+						<bullet><b>Matched</b>: both sides have the same cash flow (or set of cash flows) information within matching policies. </bullet>
+						<bullet><b>Mismatched</b>: both sides have the same cash flow (or set of cash flows), but there are differences greater than the acceptable tolerance in the matching policies. </bullet>
+						<bullet><b>Unmatched</b>: no corresponding cash flow (or set of cash flows) was found in "the other party’s" submitted sets. </bullet>
+						<bullet><b>Alleged</b>: no corresponding cash flow (or set of cash flows) was found in "your" submitted sets.</bullet>
+					</bullets>
+				</section>
+				<section name="CancelTradeCashflows">
+					<paragraph>The set of net payments can be cancelled using CancelTradeCashflows message:</paragraph>
+					<diagram imageSource="images/messaging/CancelTradeCashflows.png"/>
+				</section>
+			</section>
+			<section name="Cashflows across multiple trades">
+				<bullets>
+					<bullet>
+						<paragraph>
+							<b>Sequence of messages:</b>
+						</paragraph>
+						<paragraph>The standard suggests that the following workflow sequence will be applied for reconciling cashflows related to multiple OTC derivatives contracts:</paragraph>
 						<bullets>
-							<bullet>
-								<b>Trade date, effective date and termination date</b>. The recommended usage is to specify those two latter dates as unadjusted, without date adjustment. The objective is indeed to use those attributes as a trade identification mechanism, not to reconcile the date adjustment convention for the given contract. In the case where a trade would have several effective dates and/or termination dates, the recommended usage guideline is to identify it with the earliest effective date and the latest termination date. </bullet>
-							<bullet>
-								<b>ProductType</b>. A simple typology of OTC products has been developed to support the cashflow matching process, which is contained in the product-type-simple-1-0.xml scheme. This typology can be used by the implementers as a reference for product categorization. As a coding scheme it can be customized easily to meet the needs of the application. </bullet>
-							<bullet>
-								<b>Underlyer</b>. The substitution group that is part of the schema provides the ability to represent the whole array of underlying assets currently specified through FpML. The examples that have been developed illustrate the suggested usage. In the case of assets that have multiple industry references, such as listed securities (with ISIN, CUSIP, RIC, etc.) or reference entities (with the formal name or the RED identifier), the expectation is that while FpML provides an appropriate framework, each implementer will specify an appropriate convention. </bullet>
-							<bullet>
-								<b>Notional</b>. The FpML usage guideline is to specify the notional (or notionals, in the case of a cross-currency swap) in effect on the last day of the last calculation period. </bullet>
+							<bullet>The Matching Requester sends a nettedTradeCashflowsAsserted including the set of net payments (each one uniquely identified) that need to be reconciled to the Matching Service as of a specific date. Initially, non-previously submitted sets of payments are at the Pending state. The message can be rejected if it doesn’t correlate, which would imply sending a nettedTradeCashflowsException message and the submitted set would go to an exception state.</bullet>
+							<bullet>Once the matching process is performed the matching service sends a nettedTradeCashflowsMatchResults message. This message includes a list of all matched, mismatched (with proposed matches), and unmatched set of payments. Alleged and unmatched net payments are the same state but from different sides. So the status of the cashflow changes from Pending to Unmatched, Mismatched, or Matched depending on the matching results.</bullet>
+							<bullet>The set of payments can be cancelled (removed) from the process using a nettedTradeCashflowsRetracted message.</bullet>
 						</bullets>
-						<paragraph>Below is a snippet of one of a credit default swap example that highlights this approach for identifying the trade when no common identifier is available and the party do not have (yet) the trade identifier of its counterpart:</paragraph>
-						<programlisting><![CDATA[ 
+						<paragraph>
+							<diagram imageSource="images/messaging/NettedTradeCashflowsAsserted.png"/>
+						</paragraph>
+						<paragraph>
+							<diagram imageSource="images/messaging/NettedTradeCashflowsMatchResults.png"/>
+						</paragraph>
+						<paragraph>
+							<diagram imageSource="images/messaging/NettedTradeCashflowsRetracted.png"/>
+						</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>
+							<b>Referencing the trade within the gross cashflow:</b>
+						</paragraph>
+						<paragraph>The ability to establish the relationship between the cashflow and the trade is implemented referencing the partyTradeIdentifier through the partyTradeIdentifierReference within the GrossCashflow component:</paragraph>
+						<paragraph>
+							<diagram imageSource="images/messaging/GrossCashflow.png"/>
+						</paragraph>
+					<programlisting>	<![CDATA[ 
+<nettedTradeCashflowsAsserted>
+...
+	<tradeIdentifyingItems>
+      		<partyTradeIdentifier id="trade2">
+			...
+	</tradeIdentifyingItems>
+	...
+	<grossCashflow>
+            ...
+            <partyTradeIdentifierReference href="trade2"/> 
+            ...
+    </grossCashflow>
+...
+</nettedTradeCashflowsAsserted>
+
+
+  ]]></programlisting>
+
+					</bullet>
+				</bullets>
+			</section>
+			<section name="Reference Data">
+				<paragraph>In order to standardize the values of some of the elements defined by the cash flow matching subschema, a set of schemes is provided. The schemes provided include:</paragraph>
+				<paragraph/>
+				<bullets>
+					<bullet>Product type scheme</bullet>
+					<bullet>Cash flow type scheme</bullet>
+					<bullet>Updated asset measure scheme</bullet>
+					<bullet>Cash flow status scheme</bullet>
+				</bullets>
+				<paragraph>The scheme mechanism provides implementers the ability to define their own schemes in a more generic or more aggregated level.</paragraph>
+			</section>
+
+			<section name="Usage Guidelines">
+				<paragraph>The FpML schema that supports the cashflow matching standard has a quite loose grammar control: a large number of elements are made optional, while there a significant reliance on values that are specified through schemes that are external to the scheme (as opposed to stricter enumerations).</paragraph>
+				<paragraph>As stated in the introduction to this document, this is because this standard is aimed at supported a wide range of use cases.</paragraph>
+				<paragraph>As a result, a set of usage guidelines are being provided thereafter, which adoption is left to the discretion of the respective implementers. Also, a set of examples in the form of xml files have been developed, which illustrate those usage guidelines.</paragraph>
+				<section name="Trade Identification">
+					<paragraph>The FpML guideline recommendation for cashflow matching is to identify the trade using either the common trade identifier (in the case where it has been negotiated through an electronic platform), or the trade identifiers assigned by each of the respective parties (in the case where a post-trade matching process exists, either bilaterally or through an industry service provider).</paragraph>
+					<paragraph>Recognizing that a common trade identification is, most often, not available (at least in the early stages of the contract’s lifecycle), the FpML standard supports the identification of the trades through a set of trade attributes:</paragraph>
+					<bullets>
+						<bullet>
+							<b>Trade date, effective date and termination date</b>. The recommended usage is to specify those two latter dates as unadjusted, without date adjustment. The objective is indeed to use those attributes as a trade identification mechanism, not to reconcile the date adjustment convention for the given contract. In the case where a trade would have several effective dates and/or termination dates, the recommended usage guideline is to identify it with the earliest effective date and the latest termination date. </bullet>
+						<bullet>
+							<b>ProductType</b>. A simple typology of OTC products has been developed to support the cashflow matching process, which is contained in the product-type-simple-1-0.xml scheme. This typology can be used by the implementers as a reference for product categorization. As a coding scheme it can be customized easily to meet the needs of the application. </bullet>
+						<bullet>
+							<b>Underlyer</b>. The substitution group that is part of the schema provides the ability to represent the whole array of underlying assets currently specified through FpML. The examples that have been developed illustrate the suggested usage. In the case of assets that have multiple industry references, such as listed securities (with ISIN, CUSIP, RIC, etc.) or reference entities (with the formal name or the RED identifier), the expectation is that while FpML provides an appropriate framework, each implementer will specify an appropriate convention. </bullet>
+						<bullet>
+							<b>Notional</b>. The FpML usage guideline is to specify the notional (or notionals, in the case of a cross-currency swap) in effect on the last day of the last calculation period. </bullet>
+					</bullets>
+					<paragraph>Below is a snippet of one of a credit default swap example that highlights this approach for identifying the trade when no common identifier is available and the party do not have (yet) the trade identifier of its counterpart:</paragraph>
+					<programlisting><![CDATA[ 
 ...
 <tradeIdentifyingItems>
 	<partyTradeIdentifier>
@@ -1289,8 +1339,8 @@
 
 ...      
                                                 ]]></programlisting>
-						<paragraph>In this other snippet, the respective trade identifiers are know, and the party that asserts the cashflow does not then see the need to express the trade details (this latter point being however not necessarily an optimal approach, considering that the statement of the economic identifiers of the trade could be a good way to ensure that the trade identification has not been mi-stated):</paragraph>
-						<programlisting><![CDATA[ 
+					<paragraph>In this other snippet, the respective trade identifiers are know, and the party that asserts the cashflow does not then see the need to express the trade details (this latter point being however not necessarily an optimal approach, considering that the statement of the economic identifiers of the trade could be a good way to ensure that the trade identification has not been mi-stated):</paragraph>
+					<programlisting><![CDATA[ 
 ...
  <tradeIdentifyingItems>
 	<partyTradeIdentifier>
@@ -1306,13 +1356,13 @@
 ...
                                            
                                                 ]]></programlisting>
-					</section>
-					<section name="Payment">
-						<paragraph>As presented in the Design Principles section of this document, the recommended usage of this messaging protocol is, within the perimeter of a trade, to match the cashflow that the counterparties intend to settle.</paragraph>
-						<paragraph>Practically speaking, this means that when several cashflows will have the same payment date and currency, those will be presented as netted to the matching process.</paragraph>
-						<paragraph/>
-						<paragraph>This snippet below presents the simple way of expressing a payment as part of the schema:</paragraph>
-						<programlisting><![CDATA[
+				</section>
+				<section name="Payment">
+					<paragraph>As presented in the Design Principles section of this document, the recommended usage of this messaging protocol is, within the perimeter of a trade, to match the cashflow that the counterparties intend to settle.</paragraph>
+					<paragraph>Practically speaking, this means that when several cashflows will have the same payment date and currency, those will be presented as netted to the matching process.</paragraph>
+					<paragraph/>
+					<paragraph>This snippet below presents the simple way of expressing a payment as part of the schema:</paragraph>
+					<programlisting><![CDATA[
 ...
 <payment>
 	<identifier paymentIdScheme="http://www.abc.com/paymentId">8410363</identifier>
@@ -1326,24 +1376,14 @@
 ...
                                                 
                                                 ]]></programlisting>
-					</section>
-					<section name="Calculation Details">
-						<paragraph>The FpML standard for cashflow matching offers the ability to provide underneath calculation details that explain how the payment has been computed. Those details are optional, in order to provide the ability for the implementers to have matching processes with a scope limited to the sole payment, with no underlying information.</paragraph>
-						<paragraph>Considering the underlying recommendation that cashflows should be matched as they will settle and, as a result, that most of those would be netted, the calculationDetails container is based upon the specification of each of the gross cashflow components that make up this exposed payment. In the case where no netting would have occurred (e.g. a credit default swap coupon), the amount stated in the paymentAmount node would be equal to the one stated in the grossCashflow node.</paragraph>
-						<paragraph>The various examples that have been developed propose a usage guideline in the case where the party would provide a complete set of underlying information to explain how the payment has been computed. From an implementation perspective, such approach would however not necessarily imply that each of those data elements should be reconciled: a conceivable approach could be to just reconcile the payment and gross cashflow(s) elements, with the observation and calculation details being provided to enable a fast research path to the cause of the break.</paragraph>
-					</section>
 				</section>
-				<section name="Annex A: Class Diagram">
-					<paragraph>
-						<diagram imageSource="images/messaging/AnnexA.jpg"/>
-					</paragraph>
-				</section>
-				<section name="Annex B: State Machine Diagram">
-					<paragraph>
-						<diagram imageSource="images/messaging/AnnexB.jpg"/>
-					</paragraph>
+				<section name="Calculation Details">
+					<paragraph>The FpML standard for cashflow matching offers the ability to provide underneath calculation details that explain how the payment has been computed. Those details are optional, in order to provide the ability for the implementers to have matching processes with a scope limited to the sole payment, with no underlying information.</paragraph>
+					<paragraph>Considering the underlying recommendation that cashflows should be matched as they will settle and, as a result, that most of those would be netted, the calculationDetails container is based upon the specification of each of the gross cashflow components that make up this exposed payment. In the case where no netting would have occurred (e.g. a credit default swap coupon), the amount stated in the paymentAmount node would be equal to the one stated in the grossCashflow node.</paragraph>
+					<paragraph>The various examples that have been developed propose a usage guideline in the case where the party would provide a complete set of underlying information to explain how the payment has been computed. From an implementation perspective, such approach would however not necessarily imply that each of those data elements should be reconciled: a conceivable approach could be to just reconcile the payment and gross cashflow(s) elements, with the observation and calculation details being provided to enable a fast research path to the cause of the break.</paragraph>
 				</section>
 			</section>
+		</section>
 			<section name="Portfolio Reconciliation">
 				<section name="Introduction">
 					<paragraph>This section describes the specification to support trade reconciliation as described in the recent ISDA Operations Committee paper <link url="http://www.isda.org/c_and_a/pdf/portrec021406.pdf">Recommended Practices for Portfolio Reconciliation</link>. It details the reconciliation scenarios that it has been designed to support and required assumptions and goes on to define the ‘protocol’ that allows their execution through the exchange of electronic messages between participating parties.</paragraph>
