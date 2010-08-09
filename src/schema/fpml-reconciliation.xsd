@@ -16,12 +16,25 @@
 			<xsd:group ref="DefinitionAndCashflows.model"/>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="AllegedNettedCashflow">
+		<xsd:sequence>
+			<xsd:group ref="DefinitionAndNettedCashflows.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="AssertedCashflow">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type that defines a cashflow (or set of cashflows for cross-currency swap) asserted by one of the parties.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:group ref="DefinitionAndCashflows.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="AssertedNettedCashflow">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that defines a cashflow (or set of cashflows for cross-currency swap) asserted by one of the parties.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="DefinitionAndNettedCashflows.model"/>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="AssertedPosition">
@@ -264,6 +277,109 @@
 					<xsd:element name="newPortfolioDefinition" type="xsd:boolean">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Indicates whether it's a definition of a new portfolio (true) or an update to an existing one (false).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="NettedTradeCashflowsAsserted">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Message for assertion of payments to be reconciled. Notification message that submits cashflows that need to be reconciled per payment date.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="TradeCashflowsDefinition.model" />
+					<xsd:group ref="NettedTradeCashflows.model" />
+					<xsd:element name="matchId" type="MatchId" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A unique identifier assigned by either party, or matching service, as agreed, to each set of matched cashflows.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="party" type="Party" minOccurs="2" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">One party element for each of the principal parties and any other party that is referenced.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="NettedTradeCashflowsMatchResult">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Message for sending match results. Response message that returns the status of the set of cashflows for multiple trades that have been reconciled.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:element name="status" type="TradeCashflowsStatus">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Reconciliation status of the set of cashflows.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:choice>
+						<xsd:sequence>
+							<xsd:element name="assertedCashflow" type="AssertedNettedCashflow">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Cashflow (or set of cashflows for cross-currency swap) asserted by one of the parties.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="proposedMatch" type="NettedTradeCashflowsProposedMatch" minOccurs="0" maxOccurs="unbounded">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">"Other side's" cashflow that meets the minimimum matching criteria and is proposed as match to the cashflow that is being asserted.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+						<xsd:element name="allegedCashflow" type="AllegedNettedCashflow">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Cashflow (or set of cashflows for cross-currency swap) asserted by the "other side's" party.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:element name="party" type="Party" minOccurs="2" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">One party element for each of the principal parties and any other party that is referenced.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="NettedTradeCashflowsProposedMatch">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">"Other side's" cashflow that meets the minimimum matching criteria and is proposed as match to the cash flow that is being asserted.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="IdAndNettedTradeCashflows.model"/>
+			<xsd:element name="matchId" type="MatchId">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A unique identifier assigned by the matching service to each set of matched cashflows.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="difference" type="TradeDifference" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A type used to record the details of a difference between two sides of a payment.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="NettedTradeCashflowsRetracted">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Message for cancellation of payments to be reconciled. A message sent to indicate that previously asserted TradeCashFlows are no longer in effect. For example, this may be caused by a trade's being terminated or assigned after a TradeCashflowsAsserted message has been sent but before the payment date.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="IdAndNettedTradeCashflows.model"/>
+					<xsd:element name="matchId" type="MatchId" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A unique identifier assigned by matching service to each set of matched cashflows.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="party" type="Party" minOccurs="2" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">One party element for each of the principal parties and any other party that is referenced.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -595,6 +711,16 @@
 			<xsd:group ref="ProposedMatch.model"/>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="TradeCashflowsStatus">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An coding scheme used to describe the matching status of a TradeCashFlows element.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="tradeCashflowsStatusScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/trade-cashflows-status"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="TradeDetails">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Summary trade economic details used to help identify a trade where no shared trade ID is available.</xsd:documentation>
@@ -724,6 +850,22 @@
 			<xsd:group ref="TradeCashflows.model" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:group>
+	<xsd:group name="DefinitionAndNettedCashflows.model">
+		<xsd:sequence>
+			<xsd:group ref="TradeCashflowsDefinition.model"/>
+			<xsd:group ref="NettedTradeCashflows.model" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="IdAndNettedTradeCashflows.model">
+		<xsd:sequence>
+			<xsd:element name="tradeCashflowsId" type="TradeCashflowsId">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Unique identifier assigned by either party to a set of cashflows.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="NettedTradeCashflows.model" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:group name="IdAndTradeCashflows.model">
 		<xsd:sequence>
 			<xsd:element name="tradeCashflowsId" type="TradeCashflowsId">
@@ -732,6 +874,28 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:group ref="TradeCashflows.model" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="NettedTradeCashflows.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A group describing the cashflows owing on a particular adjustedPaymentDate for set of trades.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="tradeIdentifyingItems" type="TradeIdentifyingItems" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A collection of structures holding a reference or references to each trade through the tradeId, and optionally some trade-specific elements for identifying the trade in the case of trades that have not been negotiated through electronic platforms, and for which the counterparty's trade ID has not been captured.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="adjustedPaymentDate" type="xsd:date">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The adjusted date in which the payments are being paid/received.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="payment" type="PaymentMatching" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the payment that is exposed to the matching process. Usually there will be a single payment but for cross-currency swaps a different payment per currency shall be provided.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="PositionWithoutId.model">
@@ -808,6 +972,12 @@
 	<xsd:element name="cancelTradeCashflows" type="CancelTradeCashflows"/>
 	<xsd:element name="tradeCashflowsAsserted" type="TradeCashflowsAsserted"/>
 	<xsd:element name="tradeCashflowsMatchResult" type="TradeCashflowsMatchResult"/>
+	
+	<xsd:element name="nettedTradeCashflowsAsserted" type="NettedTradeCashflowsAsserted"/>
+	<xsd:element name="nettedTradeCashflowsRetracted" type="NettedTradeCashflowsRetracted"/>
+	<xsd:element name="nettedTradeCashflowsAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="nettedTradeCashflowsException" type="Exception"/>
+	<xsd:element name="nettedTradeCashflowsMatchResult" type="NettedTradeCashflowsMatchResult"/>
 	
 	<xsd:element name="positionsAcknowledged" type="PositionsAcknowledged"/>
 	<xsd:element name="positionsAsserted" type="PositionsAsserted"/>
