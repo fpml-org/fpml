@@ -14,8 +14,10 @@ set XMLVIEWDIR=%XMLDIR%\%VIEW%
 REM -linksFile switch expects links.xml file under C:\Program Files\Oxygen XML Editor 8.2\frameworks\xs3p
 REM in order to keep all scripts/configuration files together, you need to set a relative path to the location of the batch files directory on your LOCAL PC. Do not include drive C:\
 REM for example, if your batch files are located in C:\local\subversion\trunk, then SET BATCH_PATH=../../../../Local/subversion/trunk/
-REM SET BATCH_PATH=../../../../Lyteck/FpML/specification/trunk
-SET BATCH_PATH=../../../../Irina-Local/Subversion/branches/FpML-5-0
+rem SET BATCH_PATH=../../../../Lyteck/FpML/specification/branches/FpML-5-1
+rem SET BATCH_PATH=../../../../DCauthen/Specifications/branches/FpML-5-1
+SET BATCH_PATH=../../../../Irina-Local/Subversion/branches/FpML-5-1
+
 SET OPTIONS= -oxygendir=C:\Program Files\Oxygen XML Editor 8.2
 SET OPTIONS=%OPTIONS% -mainOutputDir=%TARGET%
 SET OPTIONS=%OPTIONS% -imageFolder=schemaDiagrams
@@ -32,6 +34,7 @@ call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-asset-%TARGET_
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-bond-option-%TARGET_VER%.xsd -htmlFileName=fpml-bond-option-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-business-events-%TARGET_VER%.xsd -htmlFileName=fpml-business-events-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-cd-%TARGET_VER%.xsd -htmlFileName=fpml-cd-%TARGET_VER%.xsd.html
+call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-collateral-processes-%TARGET_VER%.xsd -htmlFileName=fpml-collateral-processes-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-com-%TARGET_VER%.xsd -htmlFileName=fpml-com-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-confirmation-processes-%TARGET_VER%.xsd -htmlFileName=fpml-confirmation-processes-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-correlation-swaps-%TARGET_VER%.xsd -htmlFileName=fpml-correlation-swaps-%TARGET_VER%.xsd.html
