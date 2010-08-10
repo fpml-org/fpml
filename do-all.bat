@@ -23,9 +23,9 @@ if exist tmp rd /s /q tmp
 md tmp
 
 call do-all master
-call do-all pretrade
 call do-all reporting
 call do-all confirmation
+rem call do-all pretrade
 
 goto end
 
