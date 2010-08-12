@@ -10,9 +10,9 @@ if "%VIEW%" == "" set VIEW=ALL
 
 if  not "%VIEW%" == "ALL" goto master_xref
 call do-xref master
-call do-xref pretrade
 call do-xref reporting
 call do-xref confirmation
+rem call do-xref pretrade
 
 goto end
 
