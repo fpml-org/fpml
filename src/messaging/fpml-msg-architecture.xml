@@ -1030,24 +1030,71 @@
 		</section>
 		<section name="Description of the Processes">
 			<section name="Position and Activity Reporting">
-				<paragraph>The position report was introduced in FpML 4.x in the Pricing and Risk area. It allows a firm to report on the open positions contained in a portfolio. For version 5.0 the position report has been expanded, and two new activity reports have been added.</paragraph>
+				<paragraph>The position report was introduced in FpML 4.x in the Pricing and Risk area. It allows a firm to report on the open positions contained in a portfolio. For version 5.x the position report has been expanded, and two new activity reports have been added. In addition, the position report (positionReport) was enhanced to report payments at the position level in order to support the clearing and settlement of OTC derivatives.</paragraph>
 				<section name="Position Report">
-					<paragraph>The position report is intended to allow a firm to report the current status of a portfolio of positions. It includes:</paragraph>
+					<paragraph>The position report is intended to allow a firm to report the current status of a portfolio of positions. </paragraph>
+					<diagram imageSource="images/messaging/PositionReport.jpg"/>
+					<paragraph>The position report includes:</paragraph>
 					<bullets>
 						<bullet>
-							<paragraph>header information to describe the contents of the report</paragraph>
+							<paragraph>header information to describe the contents of the report (asOfDate, dataSetName, reportContents, quotationCharacteristics, submissionsComplete)</paragraph>
 						</bullet>
 						<bullet>
 							<paragraph>a series of position elements. Each position element includes:</paragraph>
-							<paragraph>- Identifying information</paragraph>
-							<paragraph>- Optional status information, allowing the reporting firm to explain how the position was created and modified</paragraph>
+							<paragraph>- identifying information</paragraph>
+							<paragraph>- optional status information, allowing the reporting firm to explain how the position was created and modified</paragraph>
 							<paragraph>- details of the trade underlying the position</paragraph>
 							<paragraph>- servicing events, both planned and historical, together with related values</paragraph>
-							<paragraph>- valuation elements reporting calculated or observed values such as NPVs, rates, or spreads.</paragraph>
+							<paragraph>- valuation elements reporting calculated or observed values such as NPVs, rates, or spreads. (More information about the valuation elements can be found in "Pricing and Risk Architecture" section.)</paragraph>
+							<paragraph>- optional payments (repeatable payment element), allow cash flows to be reported for the majority of asset types as well as allow payments to be reported at the position level in the same way that valuations are reported.</paragraph>
 						</bullet>
 					</bullets>
-					<diagram imageSource="images/messaging/PositionReport.gif"/>
-					<paragraph>More information about the valuation elements can be found in "Pricing and Risk Architecture" section.</paragraph>
+					<paragraph>The FpML standard for cashflow matching offers the ability to provide optional calculation details (calculationDetails) within the payment structure that explain how the payment has been computed. A typical approach would be to reconcile the payment(s) and grossCashflow(s) elements. </paragraph>
+					<paragraph>Additional observation and calculation details can be provided to enable a fast research path to the cause of the break. calculationElements and/or observationElements structures can be used to capture partial calculations and observation details.</paragraph>
+					<paragraph>(More information about the calculation details can be found in section 3.4.2.3 "Calculation Details". Additionally, the “Design principles” subsection provides insights on supported cashflows in FpML)</paragraph>
+					<paragraph>Example of new payment structure at the position level, including adjustedPaymentDate and calculationDetails:</paragraph>
+					<programlisting><![CDATA[ 
+                                ...
+                                <payment>
+                                                <identifier>123</identifier>
+                                                <payerPartyReference href="party1"/>
+                                                <receiverPartyReference href="party2"/>
+                                                <paymentAmount>
+                                                                <currency>EUR</currency>
+                                                                <amount>123</amount>
+                                                </paymentAmount>
+                                                <adjustedPaymentDate>2004-06-04</adjustedPaymentDate>
+                                                <calculationDetails>
+                                                                <grossCashflow>
+                                                                                <cashflowId cashflowIdScheme="http://www.abc.com/cashflowId">_2005US2</cashflowId>
+                                                                                <payerPartyReference href="party2"/>
+                                                                                <receiverPartyReference href="party1"/>
+                                                                                <cashflowAmount>
+                                                                                                <currency>USD</currency>
+                                                                                                <amount>20444.44</amount>
+                                                                                </cashflowAmount>
+                                                                                <cashflowType>Coupon</cashflowType>
+                                                                </grossCashflow>
+                                                                <calculationElements>
+                                                                                <calculationPeriod>
+                                                                                                <adjustedStartDate>2004-03-20Z</adjustedStartDate>
+                                                                                                <adjustedEndDate>2004-06-20Z</adjustedEndDate>
+                                                                                                <numberOfDays>92</numberOfDays>
+                                                                                                <dayCountFraction>ACT/360</dayCountFraction>
+                                                                                                <dayCountYearFraction>0.2555</dayCountYearFraction>
+                                                                                </calculationPeriod>
+                                                                </calculationElements>
+                                                </calculationDetails>
+                                </payment>
+                                ...    
+                                                        ]]></programlisting>
+					
+					<paragraph>The position element is based on ReportedPosition type which adds the optional payment(s).</paragraph>
+					<diagram imageSource="images/messaging/ReportedPosition.png"/>
+					<paragraph>The payment structure in FpML was modified to accommodate for an optional adjusted payment date and calculation details used in the position report. The payment within the position report is based on a new type PositionPayment which uses a new model group PaymentDetails.model that covers payment details.</paragraph>
+					<diagram imageSource="images/messaging/PositionPayment.png"/>
+					<paragraph>The existing PaymentMatching type was restructured to use the new PaymentDetails model group.</paragraph>
+					<diagram imageSource="images/messaging/TradeCashflowsAsserted.png"/>
 				</section>
 				<section name="Position Activity Report" view="reporting">
 					<paragraph>The position activity report is a variation of the Position Report that is specifically targeted to reporting changes in position, for example changes between two points in time.</paragraph>
