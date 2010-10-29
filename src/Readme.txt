@@ -90,6 +90,7 @@ confirmation/products/
  * equit-forwards
  * equity-options
  * equity-swaps
+ * fx-derivatives
  * inflation-swaps
  * interest-rate-derivatives
  * total-return-swaps
