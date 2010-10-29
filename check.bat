@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, GEM LLC for ISDA
 rem March. 2003
-rem copyright ISDA, 2003-2009
+rem copyright ISDA, 2003-2010
 rem
 rem Usage:
 rem   check [ALL|SCHEMA|CODES]
