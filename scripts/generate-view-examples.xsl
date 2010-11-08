@@ -106,10 +106,8 @@
 			<xsl:value-of select="$version"/>
 			<xsl:text>.xsd</xsl:text>
 			<xsl:text> http://www.w3.org/2000/09/xmldsig# </xsl:text>
-			<!--
 			<xsl:value-of select="$prefix"/>
 			<xsl:text>../</xsl:text>
-			-->
 			<xsl:text>xmldsig-core-schema.xsd</xsl:text>
 		</xsl:attribute>
 	</xsl:template>
