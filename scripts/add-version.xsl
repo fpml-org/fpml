@@ -28,6 +28,7 @@
 		<namespace ver="5-0" view="reporting">http://www.fpml.org/FpML-5/reporting</namespace>
 		<namespace ver="5-1" view="confirmation">http://www.fpml.org/FpML-5/confirmation</namespace>
 		<namespace ver="5-1" view="reporting">http://www.fpml.org/FpML-5/reporting</namespace>
+		<namespace ver="5-1" view="pretrade">http://www.fpml.org/FpML-5/pretrade</namespace>
 	</xsl:variable>
 	<xsl:variable name="FpML.namespaces" select="common:node-set($FpML.namespaces.TF)"/>
 	<xsl:variable name="FpML.ns" select="$FpML.namespaces/namespace[@ver=$version and @view=$view]/text()"/>

@@ -18,6 +18,9 @@
 		<namespace ver="5-0" view="pretrade">http://www.abc.com/extension-1-0/pretrade</namespace>
 		<namespace ver="5-0" view="confirmation">http://www.abc.com/extension-1-0/confirmation</namespace>
 		<namespace ver="5-0" view="reporting">http://www.abc.com/extension-1-0/reporting</namespace>
+		<namespace ver="5-1" view="pretrade">http://www.abc.com/extension-1-1/pretrade</namespace>
+		<namespace ver="5-1" view="confirmation">http://www.abc.com/extension-1-1/confirmation</namespace>
+		<namespace ver="5-1" view="reporting">http://www.abc.com/extension-1-1/reporting</namespace>
 	</xsl:variable>
 	<xsl:variable name="ABC.namespaces" select="common:node-set($ABC.namespaces.TF)"/>
 	<xsl:variable name="ABC.ns" select="$ABC.namespaces/namespace[@ver=$version and @view=$view]/text()"/>

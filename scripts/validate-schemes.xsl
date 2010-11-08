@@ -98,6 +98,8 @@
 					and not($scheme = 'validationScheme')
 					and not($scheme = 'countryScheme')
 					and not($scheme = 'additionalDataScheme')
+					and not($scheme = 'correlationIdScheme')
+					and not($scheme = 'messageAddressScheme')
 					" >
 					<xsl:value-of select="$filename"/>: ***<xsl:value-of select="$scheme"/>
 					<xsl:text> not found
