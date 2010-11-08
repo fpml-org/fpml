@@ -12,13 +12,16 @@
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-business-events.xsd"/>
 	<xsd:include schemaLocation="fpml-reconciliation.xsd"/>
+	<!-- **********************-->
+	<!-- Margin Call Process -->
+	<!-- **********************-->
 	<!-- MC1 Margin Call Message Definition -->
 	<xsd:complexType name="RequestMargin">
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessage">
 				<xsd:sequence>
-					<xsd:element name="marginCallIssuer" type="PartyReference"/>
-					<xsd:element name="marginCallReceiver" type="PartyReference"/>
+					<xsd:element name="marginCallIssuerPartyReference" type="PartyReference"/>
+					<xsd:element name="marginCallReceiverPartyReference" type="PartyReference"/>
 					<xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" minOccurs="1"/>
 					<xsd:element name="valuationDate" type="xsd:date"/>
 					<xsd:element name="baseCurrency" type="Currency"/>
@@ -37,7 +40,8 @@
 		<xsd:complexContent>
 			<xsd:extension base="NonCorrectableRequestMessage">
 				<xsd:sequence minOccurs="0">
-					<xsd:group ref="PayerReceiver.model"/>
+					<xsd:element name="marginCallIssuerPartyReference" type="PartyReference"/>
+					<xsd:element name="marginCallReceiverPartyReference" type="PartyReference"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 					<xsd:element name="collateralRetractionReason" type="CollateralRetractionReason" minOccurs="0" maxOccurs="unbounded"/>
 				</xsd:sequence>
@@ -49,8 +53,8 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
-					<xsd:element name="marginCallIssuer" type="PartyReference"/>
-					<xsd:element name="marginCallReceiver" type="PartyReference"/>
+					<xsd:element name="marginCallIssuerPartyReference" type="PartyReference"/>
+					<xsd:element name="marginCallReceiverPartyReference" type="PartyReference"/>
 					<xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" minOccurs="0"/>
 					<xsd:element name="valuationDate" type="xsd:date"  minOccurs="0"/>
 					<xsd:element name="baseCurrency" type="Currency" minOccurs="0"/>
@@ -67,7 +71,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
-					<xsd:element name="marginCallIssuer" type="PartyReference">
+					<xsd:element name="marginCallIssuerPartyReference" type="PartyReference">
 						<xsd:annotation>
 							<xsd:documentation>The party that issues the margin call.</xsd:documentation>
 							<xsd:appinfo>
@@ -75,7 +79,7 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>					
-					<xsd:element name="marginCallReceiver" type="PartyReference">
+					<xsd:element name="marginCallReceiverPartyReference" type="PartyReference">
 						<xsd:annotation>
 							<xsd:documentation>The party that receives the margin call.</xsd:documentation>
 							<xsd:appinfo>
@@ -103,7 +107,8 @@
 		<xsd:complexContent>
 			<xsd:extension base="NonCorrectableRequestMessage">
 				<xsd:sequence minOccurs="0">
-					<xsd:group ref="PayerReceiver.model"/>
+					<xsd:element name="marginCallIssuerPartyReference" type="PartyReference"/>
+					<xsd:element name="marginCallReceiverPartyReference" type="PartyReference"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 					<xsd:element name="collateralRetractionReason" type="CollateralRetractionReason" minOccurs="0" maxOccurs="unbounded"/>
 				</xsd:sequence>
@@ -115,7 +120,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
-					<xsd:element name="marginCallIssuer" type="PartyReference">
+					<xsd:element name="marginCallIssuerPartyReference" type="PartyReference">
 						<xsd:annotation>
 							<xsd:documentation>The party that issues the margin call.</xsd:documentation>
 							<xsd:appinfo>
@@ -123,7 +128,7 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="marginCallReceiver" type="PartyReference">
+					<xsd:element name="marginCallReceiverPartyReference" type="PartyReference">
 						<xsd:annotation>
 							<xsd:documentation>The party that receives the margin call.</xsd:documentation>
 							<xsd:appinfo>
@@ -150,7 +155,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="NotificationMessage">
 				<xsd:sequence>
-					<xsd:element name="marginCallIssuer" type="PartyReference">
+					<xsd:element name="marginCallIssuerPartyReference" type="PartyReference">
 						<xsd:annotation>
 							<xsd:documentation>The party that issues the margin call.</xsd:documentation>
 							<xsd:appinfo>
@@ -158,7 +163,7 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="marginCallReceiver" type="PartyReference">
+					<xsd:element name="marginCallReceiverPartyReference" type="PartyReference">
 						<xsd:annotation>
 							<xsd:documentation>The party that receives the margin call.</xsd:documentation>
 							<xsd:appinfo>
@@ -186,14 +191,436 @@
 		<xsd:complexContent>
 			<xsd:extension base="NonCorrectableRequestMessage">
 				<xsd:sequence minOccurs="0">
-					<xsd:group ref="PayerReceiver.model"/>
+					<xsd:element name="marginCallIssuerPartyReference" type="PartyReference"/>
+					<xsd:element name="marginCallReceiverPartyReference" type="PartyReference"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 					<xsd:element name="collateralRetractionReason" type="CollateralRetractionReason" minOccurs="0" maxOccurs="unbounded"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<!-- Type Definitions -->
+	<!-- ***********************-->
+	<!-- Substitution Process -->
+	<!-- ***********************-->
+	<!-- CS1 Request Substitution Message Definition -->
+	<xsd:complexType name="RequestSubstitution">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="substitutionIssuerPartyReference" type="PartyReference"/>
+					<xsd:element name="substitutionReceiverPartyReference" type="PartyReference"/>
+					<xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" minOccurs="1"/>
+					<xsd:group ref="SubstitutionDetails.model"/>
+					<xsd:element name="assets" type="Assets" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- Rescind Request Substitution Message Definition -->
+	<xsd:complexType name="RequestSubstitutionRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence minOccurs="0">
+					<xsd:element name="substitutionIssuerPartyReference" type="PartyReference"/>
+					<xsd:element name="substitutionReceiverPartyReference" type="PartyReference"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+					<xsd:element name="collateralRetractionReason" type="CollateralRetractionReason" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- CS2 Agree Collateral Substitution / CS5 Reject Collateral Substitution Message Definition -->
+	<xsd:complexType name="SubstitutionStatus">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:element name="substitutionIssuerPartyReference" type="PartyReference"/>
+					<xsd:element name="substitutionReceiverPartyReference" type="PartyReference"/>
+					<xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" minOccurs="1"/>
+					<xsd:group ref="SubstitutionResponse.model"/>
+					<xsd:element name="assets" type="Assets" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- Rescind Response to Request Substitution Message Definition -->
+	<xsd:complexType name="SubstitutionStatusRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence minOccurs="0">
+					<xsd:element name="substitutionIssuerPartyReference" type="PartyReference"/>
+					<xsd:element name="substitutionReceiverPartyReference" type="PartyReference"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+					<xsd:element name="collateralRetractionReason" type="CollateralRetractionReason" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- CS3 Confirm Substitution Message Definition / CS4 Confirm Collateral Returned Message Definition -->
+	<xsd:complexType name="SubstituteReturnConfirmationStatus">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:element name="substitutionIssuerPartyReference" type="PartyReference"/>
+					<xsd:element name="substitutionReceiverPartyReference" type="PartyReference"/>
+					<xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" minOccurs="1"/>
+					<xsd:group ref="SubstitutionConfirmationDetails.model"/>
+					<xsd:element name="assets" type="Assets" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- ******************-->
+	<!-- Interest Process -->
+	<!-- ******************-->
+	<!-- IN1 Interest Notification Message Definition -->
+	<xsd:complexType name="RequestInterest">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="issuerPartyReference" type="PartyReference"/>
+					<xsd:element name="receiverPartyReference" type="PartyReference"/>
+					<xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" minOccurs="1"/>
+					<xsd:element name="interestRequirement" type="InterestRequirement"/>
+					<xsd:element name="comment" type="xsd:string" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- Rescind Interest Notification Message Definition -->
+	<xsd:complexType name="RequestInterestRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence minOccurs="0">
+					<xsd:element name="issuerPartyReference" type="PartyReference"/>
+					<xsd:element name="receiverPartyReference" type="PartyReference"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+					<xsd:element name="collateralRetractionReason" type="CollateralRetractionReason" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- IN2 Matched Acceptance / IN3 Reject Value Date / IN5 Dispute Interest Messages Definition -->
+	<xsd:complexType name="InterestStatus">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:element name="issuerPartyReference" type="PartyReference"/>
+					<xsd:element name="receiverPartyReference" type="PartyReference"/>
+					<xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" minOccurs="1"/>
+					<xsd:group ref="InterestResponseDetails.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- Rescind Response to Interest Notification Message Definition -->
+	<xsd:complexType name="InterestStatusRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence minOccurs="0">
+					<xsd:element name="issuerPartyReference" type="PartyReference"/>
+					<xsd:element name="receiverPartyReference" type="PartyReference"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+					<xsd:element name="collateralRetractionReason" type="CollateralRetractionReason" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- IN1 Interest Notification Message Definition -->
+	<xsd:complexType name="InterestStatement">
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="issuerPartyReference" type="PartyReference"/>
+					<xsd:element name="receiverPartyReference" type="PartyReference"/>
+					<xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" minOccurs="1"/>
+					<xsd:element name="interestRequirement" type="InterestStatementRequirement"/><!-- the content model is essentially the same as for the interest notification (IN1) except that NO treatment is needed for the Interest Statement -->
+					<xsd:element name="comment" type="xsd:string" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	
+	<!-- ************** TEMPORARY AREA for INTEREST Type Definitions - WORK-IN-PROGRESS 8/25/2010 - 10/27/2010 *************** START -->
+	<xsd:complexType name="InterestPeriod">
+		<xsd:sequence>
+			<xsd:group ref="Period.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="InterestRequirement">
+		<xsd:sequence>
+		<xsd:element name="interestPeriod" type="InterestPeriod"/>
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="variationMargin" type="InterestDirection"/>
+				<xsd:element name="segregatedIndependentAmount" type="InterestDirection" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:element name="segregatedIndependentAmount" type="InterestDirection"/>
+		</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="InterestStatementRequirement"><!-- the content model is essentially the same as for the interestRequirement (used by IN1) except that NO treatment is needed for the Interest Statement -->
+		<xsd:sequence>
+			<xsd:element name="interestPeriod" type="InterestPeriod"/>
+			<xsd:choice>
+				<xsd:sequence>
+					<xsd:element name="variationMargin" type="InterestStatementDirection"/>
+					<xsd:element name="segregatedIndependentAmount" type="InterestStatementDirection" minOccurs="0"/>
+				</xsd:sequence>
+				<xsd:element name="segregatedIndependentAmount" type="InterestStatementDirection"/>
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="InterestDirection">
+		<xsd:choice>
+			<xsd:element name="singleDirection" type="SingleDirectionInterestRequirement"/>
+			<xsd:element name="bothDirections" type="BothDirectionsInterestRequirement"/>
+		</xsd:choice>
+	</xsd:complexType>
+	<xsd:complexType name="InterestStatementDirection">
+		<xsd:choice>
+			<xsd:element name="singleDirection" type="SingleDirectionInterestStatementRequirement"/>
+			<xsd:element name="bothDirections" type="BothDirectionsInterestStatementRequirement"/>
+		</xsd:choice>
+	</xsd:complexType>
+	<xsd:complexType name="SingleDirectionInterestRequirement">
+		<xsd:sequence>
+			<xsd:element name="singleTreatment" type="SingleTreatment"/>
+			<xsd:element name="interestAccrued" type="InterestAccrued" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="BothDirectionsInterestRequirement">
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:element name="netTreatment" type="NetTreatment"/>
+				<xsd:element name="grossTreatment" type="GrossTreatment"/>
+			</xsd:choice>
+			<xsd:element name="interestAccrued" type="InterestAccrued" minOccurs="2" maxOccurs="2"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="SingleDirectionInterestStatementRequirement">
+		<xsd:sequence>
+			<!-- no treatment for the interest statement -->
+			<xsd:element name="interestAccrued" type="InterestAccrued" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="BothDirectionsInterestStatementRequirement">
+		<xsd:sequence>
+			<!-- no treatment for the interest statement -->
+			<xsd:element name="interestAccrued" type="InterestAccrued" minOccurs="2" maxOccurs="2"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="SingleTreatment">
+		<xsd:sequence>
+			<xsd:element name="paymentDetails" type="InterestPaymentDetails"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="NetTreatment">
+		<xsd:sequence>
+			<xsd:element name="paymentDetails" type="InterestPaymentDetails"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="GrossTreatment">
+		<xsd:sequence>
+			<xsd:element name="paymentDetails" type="InterestPaymentDetails" minOccurs="2" maxOccurs="2"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="InterestPaymentDetails">
+		<xsd:complexContent>
+			<xsd:extension base="NonNegativePayment">
+				<xsd:sequence>
+					<xsd:element name="method" type="InterestMethodEnum"/>
+				</xsd:sequence>				
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="InterestAccrued">
+		<xsd:sequence>
+			<xsd:element name="deliveringPartyReference" type="PartyReference"/>
+			<xsd:element name="receivingPartyReference" type="PartyReference"/>
+			<xsd:element name="interest" type="Money"/>
+			<xsd:sequence minOccurs="0">
+				<xsd:element name="withholdingTax" type="Money"/>
+				<xsd:element name="withholdingTaxTerms" type="WithholdingTaxTerms"/>
+			</xsd:sequence>
+			<xsd:element name="interestCalculationTerms" type="InterestCalculationTerms"/>
+			<xsd:element name="interestCalculationDetails" type="InterestCalculationDetails" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="InterestCalculationTerms">
+		<xsd:sequence>
+			<xsd:element name="calculationType" type="InterestCalculationTypeEnum" minOccurs="0"/>
+			<xsd:element name="index" type="FloatingRateIndex" minOccurs="0"/><!-- reusing FpML Floating Rate Index Scheme floating-rate-index-2-2.xml-->
+			<xsd:element name="spread" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="dayCountFraction" type="DayCountFraction" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="WithholdingTaxTerms">
+		<xsd:sequence>
+			<xsd:element name="jurisdiction" type="CountryCode"/><!-- referencing Country Code Scheme -->
+			<xsd:element name="rate" type="PositiveDecimal"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="InterestCalculationDetails">
+		<xsd:sequence>
+			<xsd:element name="dailyInterestCalculation" type="dailyInterestCalculation" minOccurs="1" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="dailyInterestCalculation">
+		<xsd:sequence>
+			<xsd:element name="calculationDate" type="xsd:date"/>
+			<xsd:sequence minOccurs="0">
+				<xsd:sequence minOccurs="0">
+					<xsd:sequence>
+						<xsd:element name="openingPrincipalAmount" type="NonNegativeDecimal"/>
+						<xsd:element name="principalMovement" type="PrincipalMovement" minOccurs="0"/>									
+					</xsd:sequence>
+				</xsd:sequence>
+				<xsd:element name="effectivePrincipalAmount" type="NonNegativeDecimal"/>
+			</xsd:sequence>
+			<xsd:sequence minOccurs="0">
+				<xsd:sequence minOccurs="0">
+					<xsd:element name="observedRate" type="PositiveDecimal"/>
+					<xsd:element name="spread" type="xsd:decimal" minOccurs="0"/>					
+				</xsd:sequence>
+				<xsd:element name="effectiveRate" type="PositiveDecimal"/>
+			</xsd:sequence>
+			<xsd:element name="accruedInterestAmount" type="NonNegativeDecimal"/>
+			<xsd:element name="cumulativeInterestAmount" type="NonNegativeDecimal" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PrincipalMovement">
+		<xsd:sequence>
+			<xsd:group ref="PaymentDetails.model" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:simpleType name="InterestCalculationTypeEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">The type of calculation.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Simple"/>
+			<xsd:enumeration value="Compounding"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="InterestMethodEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">The type of method.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="PhysicalSettlement"/>
+			<xsd:enumeration value="RollIn"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:group name="InterestResponseDetails.model">
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="variationMargin" type="InterestResponse"/>
+				<xsd:element name="segregatedIndependentAmount" type="InterestResponse" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:element name="segregatedIndependentAmount" type="InterestResponse"/>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:complexType name="InterestResponse">
+		<xsd:sequence>
+			<xsd:element name="interestApproved" type="xsd:boolean"/>
+			<xsd:element name="interestResponseReason" type="InterestResponseReason" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="InterestResponseReason">
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="reasonCode" type="InterestResponseReasonCode"/>				
+				<xsd:element name="description" type="xsd:string" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:element name="description" type="xsd:string" minOccurs="1"/>
+		</xsd:choice>		
+	</xsd:complexType>
+	<xsd:complexType name="InterestResponseReasonCode">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="reasonCodeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/interest-response-reason-code"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<!-- ************** TEMPORARY AREA for INTEREST Type Definitions - WORK-IN-PROGRESS 8/25/2010 *************** END -->
+	
+	<!-- ************** TEMPORARY AREA for SUBSTITUTION Type Definitions - WORK-IN-PROGRESS 8/18/2010 *************** START -->
+	<xsd:group name="SubstitutionDetails.model">
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="variationMargin" type="SubstituteCollateral"/>
+				<xsd:element name="segregatedIndependentAmount" type="SubstituteCollateral" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:element name="segregatedIndependentAmount" type="SubstituteCollateral"/>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:complexType name="SubstituteCollateral">
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:sequence>
+					<xsd:element name="return" type="ProposedCollateralDeliveryReturn"/>				
+					<xsd:element name="deliver" type="ProposedCollateralDeliveryReturn" minOccurs="0"/>
+				</xsd:sequence>
+				<xsd:element name="deliver" type="ProposedCollateralDeliveryReturn" minOccurs="1"/>
+			</xsd:choice>
+			<xsd:element name="substitutionAmount" type="xsd:decimal" minOccurs="1"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:group name="SubstitutionConfirmationDetails.model">
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="variationMargin" type="SubstitutionConfirmation"/>
+				<xsd:element name="segregatedIndependentAmount" type="SubstitutionConfirmation" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:element name="segregatedIndependentAmount" type="SubstitutionConfirmation"/>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:group name="SubstitutionResponse.model">
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="variationMargin" type="SubstitutionResponse"/>
+				<xsd:element name="segregatedIndependentAmount" type="SubstitutionResponse" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:element name="segregatedIndependentAmount" type="SubstitutionResponse"/>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:complexType name="SubstitutionResponse">
+		<xsd:sequence>
+			<xsd:element name="substitutionApproved" type="xsd:boolean"/>
+			<xsd:element name="substitutionResponseReason" type="SubstitutionResponseReason" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="SubstitutionConfirmation">
+		<xsd:sequence>
+			<xsd:element name="released" type="xsd:boolean"/>
+			<xsd:element name="description" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="SubstitutionResponseReason">
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="reasonCode" type="SubstitutionResponseReasonCode"/>				
+				<xsd:element name="description" type="xsd:string" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:element name="description" type="xsd:string" minOccurs="1"/>
+		</xsd:choice>		
+	</xsd:complexType>
+	<xsd:complexType name="SubstitutionResponseReasonCode">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="reasonCodeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/substitution-response-reason-code"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<!-- ************** TEMPORARY AREA for SUBSTITUTION Type Definitions - WORK-IN-PROGRESS 8/18/2010 *************** END -->
+	<!-- GENERAL Type Definitions -->
 	<xsd:complexType name="AggregatedIndependentAmount">
 		<xsd:choice maxOccurs="unbounded">
 			<xsd:element name="trade" type="IndependentAmountType"/>
@@ -853,22 +1280,32 @@
 	<xsd:annotation>
 		<xsd:documentation xml:lang="en">Collateral Messages</xsd:documentation>
 	</xsd:annotation>
+	<!--  Margin Call Process -->
 	<xsd:element name="requestMargin" type="RequestMargin"/>					<!-- MC1 -->
-	<xsd:element name="requestMarginRetracted" type="RequestMarginRetracted"/>			<!-- MC2 -->
+	<xsd:element name="requestMarginRetracted" type="RequestMarginRetracted"/>		<!-- MC2 -->
 	<xsd:element name="marginAcknowledgement" type="Acknowledgement"/>
 	<xsd:element name="marginException" type="Exception"/>
-	<!--  -->
-	<xsd:element name="marginCallStatus" type="MarginCallStatus"/>					<!-- MC3b/5/6 -->
+	<xsd:element name="marginCallStatus" type="MarginCallStatus"/>				<!-- MC3b/5/6 -->
 	<xsd:element name="marginCallStatusRetracted" type="MarginCallStatusRetracted"/>		<!-- MC4 -->
-	<!--  -->
 	<xsd:element name="requestCollateralAcceptance" type="RequestCollateralAcceptance"/>	<!-- MC3c -->
 	<xsd:element name="collateralAcceptanceAcknowledgement" type="Acknowledgement"/>		
 	<xsd:element name="collateralAcceptanceException" type="Exception"/>
-	<!--  -->
-	<xsd:element name="collateralProposalStatus" type="CollateralProposalStatus"/>			<!-- MC7/MC8 -->
-	<!--  -->
+	<xsd:element name="collateralProposalStatus" type="CollateralProposalStatus"/>		<!-- MC7/MC8 -->
 	<xsd:element name="disputeNotification" type="DisputeNotification"/>				<!-- MC11 -->
 	<xsd:element name="disputeRetracted" type="DisputeRetracted"/>
 	<xsd:element name="disputeAcknowledgement" type="Acknowledgement"/>
 	<xsd:element name="disputeException" type="Exception"/>	
+	<!--  Substitution Process -->
+	<xsd:element name="requestSubstitution" type="RequestSubstitution"/>				<!-- CS1 -->
+	<xsd:element name="requestSubstitutionRetracted" type="RequestSubstitutionRetracted"/>
+	<xsd:element name="substitutionStatus" type="SubstitutionStatus"/>				<!-- CS2/CS5 -->
+	<xsd:element name="substitutionStatusRetracted" type="SubstitutionStatusRetracted"/>
+	<xsd:element name="substituteConfirmationStatus" type="SubstituteReturnConfirmationStatus"/><!-- CS3 -->
+	<xsd:element name="returnConfirmationStatus" type="SubstituteReturnConfirmationStatus"/>	<!-- CS4 -->
+	<!--  Interest Process -->
+	<xsd:element name="requestInterest" type="RequestInterest"/>					<!-- IN1 -->
+	<xsd:element name="requestInterestRetracted" type="RequestInterestRetracted"/>
+	<xsd:element name="interestStatus" type="InterestStatus"/>					<!-- IN2 -->
+	<xsd:element name="interestStatusRetracted" type="InterestStatusRetracted"/>
+	<xsd:element name="interestStatement" type="InterestStatement"/>
 </xsd:schema>
