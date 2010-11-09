@@ -1,21 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <section name="COLLATERAL MANAGEMENT ARCHITECTURE">
 	<!-- the content of the scope section is gotten from the col-scope.xml file-->&col.scope; 
-	<section name="Introduction" view="confirmation">
+	<section name="Availaible in Reporting View" view="confirmation">
 		<paragraph>Collateral Management support is only available in the reporting view. See the Reporting view for Collateral documentation, schema, and examples.</paragraph>
 	</section>
 	<section name="Introduction" view="reporting">
-		<paragraph>This document is the FpML Collateral Working Group recommended extension of the FpML standard to support the definition of standard messages for the Collateral Management business process. This work builds on the requirements defined by the ISDA Collateral Committee in the November 12, 2009 publication <link url="http://www.isda.org/c_and_a/pdf/Electronic-Messaging.pdf">Standards for the Electronic Exchange of OTC Derivative Margin Calls</link>. This document described the business processes to support:</paragraph>
-		<bullets>
-			<bullet>Margin Call</bullet>
-			<bullet>Interest Payment</bullet>
-			<bullet>Substitution</bullet>
-		</bullets>
+		<paragraph>This documentation is the FpML Collateral Working Group recommended extension of the FpML standard to support the definition of standard messages for the Collateral Management business process. This work builds on the requirements defined by the ISDA Collateral Committee in the November 12, 2009 publication <link url="http://www.isda.org/c_and_a/pdf/Electronic-Messaging.pdf">Standards for the Electronic Exchange of OTC Derivative Margin Calls</link>. The following sections describe the margin call, substitution and interest processes.</paragraph>
+	</section>
+	<section name="Collateral Concepts" view="reporting">
+		<paragraph>The following concepts were applied in the interpretation of the ISDA Collateral Working Group requirements to FpML standard syntax.</paragraph>
+		<section name="Use Messaging as an Enabling Technology">
+			<paragraph>The FpML messages have been designed to provide enough information to allow Collateral Management Systems to automatically process calls based on bilateral rule definition.</paragraph>
+		</section>
+		<section name="Support Real World Customer and Collateral System Needs">
+			<paragraph>The FpML messages embrace the differences between organizations, business lines, service delivery and collateral systems (in house built and 3rd party vendor). The message definition supports the diversity of the collateral industry allowing organizations to communicate both standard and non-standard calls such as Segregated Independent Amounts and Gross Margin Calculations. </paragraph>
+		</section>
+		<section name="Unambiguous Messages">
+			<paragraph>FpML avoids the use of -/+ amounts, all amounts have corresponding indicators of directions i.e. exposed party, due to, held by and supports message neutrality – i.e. values not expressed in caller terms to allow for machine to machine communication.</paragraph>
+		</section>
+		<section name="Variation Margin and Segregated Independent Amount">
+			<paragraph>The FpML proposal provides the ability to identify separate margin requirements that relate to segregated independent amount and/or variation in the same margin call messages. The use of Segregated Independent Amount results from the practice that became more prevalent post Lehman Brothers and as described in the ISDA White Paper on Independent Amount (<link url="http://www.isda.org/c_and_a/collateral.html">ISDA Collateral Committee web page</link>, <link url="http://www.isda.org/c_and_a/pdf/Independent-Amount-WhitePaper-Final.pdf ">Independent-Amount-WhitePaper-Final.pdf </link>). </paragraph>
+			<paragraph>This mechanism was set up so that organizations could avoid having to set up two agreements and send two separate messages when calling for, and processing, both Variation and Segregated Independent Amount margin requirements. The way that the messages are defined however does not preclude organizations from still representing the margin requirements as separate and reflects the fact that some organizations will define agreements as separately. </paragraph>
+			<paragraph>The ability to process both requirements in a single message is not restricted to just the requestMargin message but applies to all messages. Therefore an organization can respond to a margin call for Variation Margin and Segregated Independent Amount in a single message indicating they can fully agree to the segregated requirement but only partially agree to the Variation requirement.</paragraph>
+		</section>
+		<section name="Margin Call Status">
+			<paragraph>The FpML proposal requires only a single message to respond to a margin call request. This response known as the marginStatus message allows the responder to state the undisputed amount they can agree to in respect to the margin requirements received in the requestMargin message. The result of this approach will require the consumer of the marginStatus message to calculate whether or not the responder had fully agreed, partially disputed or fully disputed. This would be done by comparing the undisputed amount to the original call amount. </paragraph>
+			<paragraph>This approach was taken to avoid the potential ambiguity of the original ISDA Working Group requirement which could have resulted from a partial agreement message being sent where the agreed amount was then stated as 0 or the same amount as the original call amount. The use of an explicit undisputed amount makes it clearer as to the responders’ intention. It was noted that the consumer of a message that simply stated fully disputed would still have needed to interpret this to be an agreed amount of zero and used this in calculating disputed amounts for example. </paragraph>
+			<paragraph>The message reflects more a machine to machine interaction than a human to human interaction where you would naturally say I agree to your call or I dispute your call or I partially agree to x amount.</paragraph>
+		</section>
+		<section name="Support Full Disclosure for Effective Risk Mitigation">
+			<paragraph>Both the requestMargin and marginCallStatus messages employ a common model to represent the details of the margin calculation from either the issuer of the requestMargin message or the responder to the requestMargin message in the marginCallStatus message. </paragraph>
+			<bullets>
+				<bullet>The issuer is able to provide details of exposure, independent amount, collateral and margin terms related to how they calculated the call make.</bullet>
+				<bullet>The responder to the requestMargin message can provide as much detail as they are willing to disclose about how they decided upon the undisputed amount with which they respond to the request. </bullet>
+			</bullets>
+			<paragraph>This ability to disclose more information beyond the requirements in the ISDA Working Group requirements is designed to give as much information as possible to the consumer of the marginCallStatus message to be able to understand the response and to avoid potential manual processes that could occur from a reduced message content transmission. </paragraph>
+			<paragraph>For example, the FpML proposal would reduce the need for an email or telephone exchange if the responder replied to the issuer of the call with an undisputed amount that was less than the original call amount and where the details of the threshold were provided and this was the cause of the partial dispute. In the ISDA Working Group requirements the Threshold and other Margin Terms such as MTA or Rounding were not required. </paragraph>
+			<paragraph>The advantage of this approach is that it enables a machine to machine comparison of the two sets of margin details to see differences in the results of the two calculations making exception detection simpler and allowing for enhanced STP options strategically.</paragraph>
+		</section>
+		<section name="Separation of Collateral Proposal from Margin Call Response">
+			<paragraph>The FpML proposal separates out the response to the requestMargin message to details of what the responder is willing to agree to (marginCallStatus) and the details of what collateral they can provide to meet agreed amount (requestCollateralAcceptance). </paragraph>
+			<paragraph>This approach was taken to support the scenario where the responder wants to notify the issuer of the requestMargin message that they partially dispute the margin call but do not yet know what collateral is available to meet the undisputed amount. So that the dispute process can start as soon as possible the marginCallStatus message can be sent and the subsequent requestCollateralAcceptance will be sent once the collateral has been identified. </paragraph>
+			<paragraph>This breaks down the response process in to two pieces and provides message flow flexibility because the same requestCollateralAcceptance can be used for resubmission of a proposal following the rejection or counterproposal of the margin call issuing party.</paragraph>
+		</section>
+		<section name="Counter Proposal">
+			<paragraph>The FpML proposal assumes that only the party that received the requestMargin message can send a collateral proposal by using the requestCollateralAcceptance message. It is also assumed that only the issuing party can respond to the requestCollateralAcceptance using the collateralAcceptanceStatus message. This keeps the relationship between the proposer and responder the same throughout the margin call process. This reduces the number of message types required to support the collateral proposal process to two. </paragraph>
+			<paragraph>The FpML proposal allows for the receiver of the requestCollateralAcceptance message to respond as to whether they accept or reject the proposal. They can also respond, in the case of a rejection with details of the collateral they would like to receive that is different than that being proposed.</paragraph>
+			<paragraph>The party that sent the requestCollateralAcceptance can then review the expected collateral request from the issuer of the call and choose to send a revised requestCollateralAcceptance message representing the counter proposal details.</paragraph>
+		</section>
+		<section name="Expected Collateral">
+			<paragraph>Expected Collateral is supported in both the requestMargin and collateralAcceptanceStatus messages. They allow the message user to request collateral they would prefer to receive back in the case of returns, allowing for the explicit definition to the instrument identifier level. For deliver expected collateral requests only general collateral types and comments are supported because the user of the message does not know the exact holdings of the other party to be able to explicitly request a specific ISIN or Cusip be delivered.</paragraph>
+		</section>
+		<section name="Dispute Messages">
+			<paragraph>The FpML proposal does not include support at this stage for the MC12 Request Portfolio and MC13 Acknowledgement Portfolio Sent messages because the group identified that this requirement is evolving as a result of the work of the ISDA Working Group on the Dispute Resolution Protocol (see the <link url="http://www.isda.org/c_and_a/collateral.html">ISDA Collateral Committee web page</link>) and would be best supported by a set of additional message sequences that reflects the evolving needs of dispute resolution including the use of bilateral and unilateral reconciliation services, the identification of multiple reasons for a dispute beyond the mark to market amounts and the relative maturity of different reconciliation and resolution approaches for each of those reasons. I.e. exposure vs. collateral reconciliation approaches.</paragraph>
+		</section>
+		<section name="Retraction, Acknowledgement and Exception Messages">
+			<paragraph>The FpML proposal allows for retraction of all messages i.e. requestMargin, marginCallStatus, requestCollateralAcceptance, collateralAcceptanceStatus, disputeNotification. There are is also an acknowledgement message to allow the receiving party to acknowledge receipt of the message. The exception messages are used to notify the sending party of issues processing the message on the receiving side.</paragraph>
+		</section>
 	</section>
 	<section name="Margin Call Process" view="reporting">
 		<paragraph>The Margin Call process defined in the ISDA Collateral Committee document covers the following message flow:</paragraph>
 		<paragraph>
-			<diagram imageSource="images/collateral/electronic-messaging-pdf_MarginCallProcess.jpg" width="800"/>
+			<diagram imageSource="images/collateral/electronic-messaging-pdf_MarginCallProcess.jpg" width="900"/>
 		</paragraph>
 		<section name="Mapping Table of ISDA Collateral Committee Messages to FpML Collateral Working Group Messages">
 			<paragraph>The ISDA Collateral Committee Electronic Messaging Working Group defined 15 messages that represented the collateral Margin Call process. The following table shows the mapping of these 15 messages to their FpML equivalent.</paragraph>
@@ -25,63 +71,63 @@
 					<td>FpML</td>
 				</tr>
 				<tr>
-					<td>MC1 Issuance of Margin Call</td>
+					<td>MC1 - Issuance of Margin Call</td>
 					<td>requestMargin</td>
 				</tr>
 				<tr>
-					<td>MC2 Rescind Issued Call</td>
+					<td>MC2 - Rescind Issued Call</td>
 					<td>requestMarginRetracted</td>
 				</tr>
 				<tr>
-					<td>MC3a Accept Call &amp; Propose Collateral</td>
+					<td>MC3a - Accept Call &amp; Propose Collateral</td>
 					<td>marginCallStatus<br/>, requestCollateralAcceptance</td>
 				</tr>
 				<tr>
-					<td>MC3b Accept Call</td>
+					<td>MC3b - Accept Call</td>
 					<td>marginCallStatus</td>
 				</tr>
 				<tr>
-					<td>MC3c Propose Collateral</td>
+					<td>MC3c - Propose Collateral</td>
 					<td>requestCollateralAcceptance</td>
 				</tr>
 				<tr>
-					<td>MC4 Rescind Call Response</td>
+					<td>MC4 - Rescind Call Response</td>
 					<td>marginCallStatusRetracted</td>
 				</tr>
 				<tr>
-					<td>MC5 Full Dispute</td>
+					<td>MC5 - Full Dispute</td>
 					<td>marginCallStatus</td>
 				</tr>
 				<tr>
-					<td>MC6 Partial Dispute</td>
+					<td>MC6 - Partial Dispute</td>
 					<td>marginCallStatus<br/>, requestCollateralAcceptance</td>
 				</tr>
 				<tr>
-					<td>MC7 Accept Notification of Collateral</td>
+					<td>MC7 - Accept Notification of Collateral</td>
 					<td>collateralAcceptanceStatus</td>
 				</tr>
 				<tr>
-					<td>MC8 Reject Notification of Collateral &amp; Counter Propose</td>
+					<td>MC8 - Reject Notification of Collateral &amp; Counter Propose</td>
 					<td>collateralAcceptanceStatus</td>
 				</tr>
 				<tr>
-					<td>MC9 Accept Counter Proposal</td>
+					<td>MC9 - Accept Counter Proposal</td>
 					<td>collateralAcceptanceStatus</td>
 				</tr>
 				<tr>
-					<td>MC10 Reject &amp; Counter Propose</td>
+					<td>MC10 - Reject &amp; Counter Propose</td>
 					<td>collateralAcceptanceStatus</td>
 				</tr>
 				<tr>
-					<td>MC11 Acknowledge Dispute Notification</td>
+					<td>MC11 - Acknowledge Dispute Notification</td>
 					<td>disputeNotification</td>
 				</tr>
 				<tr>
-					<td>MC12 Request Portfolio</td>
+					<td>MC12 - Request Portfolio</td>
 					<td>Out of Scope</td>
 				</tr>
 				<tr>
-					<td>MC13 Acknowledgement Portfolio Sent</td>
+					<td>MC13 - Acknowledgement Portfolio Sent</td>
 					<td>Out of Scope</td>
 				</tr>
 				<tr>
@@ -96,59 +142,8 @@
 				<diagram imageSource="images/collateral/FpML_collateral_MessageFlow_MarginCall.jpg" width="800"/>
 			</paragraph>
 		</section>
-		<section name="Collateral Concepts">
-			<paragraph>The following concepts were applied in the interpretation of the ISDA Collateral Working Group requirements to FpML standard syntax.</paragraph>
-			<section name="Use Messaging as an Enabling Technology">
-				<paragraph>The FpML messages have been designed to provide enough information to allow Collateral Management Systems to automatically process calls based on bilateral rule definition.</paragraph>
-			</section>
-			<section name="Support Real World Customer and Collateral System Needs">
-				<paragraph>The FpML messages embrace the differences between organizations, business lines, service delivery and collateral systems (in house built and 3rd party vendor). The message definition supports the diversity of the collateral industry allowing organizations to communicate both standard and non-standard calls such as Segregated Independent Amounts and Gross Margin Calculations. </paragraph>
-			</section>
-			<section name="Unambiguous Messages">
-				<paragraph>FpML avoids the use of -/+ amounts, all amounts have corresponding indicators of directions i.e. exposed party, due to, held by and supports message neutrality – i.e. values not expressed in caller terms to allow for machine to machine communication.</paragraph>
-			</section>
-			<section name="Variation Margin and Segregated Independent Amount">
-				<paragraph>The FpML proposal provides the ability to identify separate margin requirements that relate to segregated independent amount and/or variation in the same margin call messages. The use of Segregated Independent Amount results from the practice that became more prevalent post Lehman Brothers and as described in the ISDA White Paper on Independent Amount (<link url="http://www.isda.org/c_and_a/collateral.html">ISDA Collateral Committee web page</link>, <link url="http://www.isda.org/c_and_a/pdf/Independent-Amount-WhitePaper-Final.pdf ">Independent-Amount-WhitePaper-Final.pdf </link>). </paragraph>
-				<paragraph>This mechanism was set up so that organizations could avoid having to set up two agreements and send two separate messages when calling for, and processing, both Variation and Segregated Independent Amount margin requirements. The way that the messages are defined however does not preclude organizations from still representing the margin requirements as separate and reflects the fact that some organizations will define agreements as separately. </paragraph>
-				<paragraph>The ability to process both requirements in a single message is not restricted to just the requestMargin message but applies to all messages. Therefore an organization can respond to a margin call for Variation Margin and Segregated Independent Amount in a single message indicating they can fully agree to the segregated requirement but only partially agree to the Variation requirement.</paragraph>
-			</section>
-			<section name="Margin Call Status">
-				<paragraph>The FpML proposal requires only a single message to respond to a margin call request. This response known as the marginStatus message allows the responder to state the undisputed amount they can agree to in respect to the margin requirements received in the requestMargin message. The result of this approach will require the consumer of the marginStatus message to calculate whether or not the responder had fully agreed, partially disputed or fully disputed. This would be done by comparing the undisputed amount to the original call amount. </paragraph>
-				<paragraph>This approach was taken to avoid the potential ambiguity of the original ISDA Working Group requirement which could have resulted from a partial agreement message being sent where the agreed amount was then stated as 0 or the same amount as the original call amount. The use of an explicit undisputed amount makes it clearer as to the responders’ intention. It was noted that the consumer of a message that simply stated fully disputed would still have needed to interpret this to be an agreed amount of zero and used this in calculating disputed amounts for example. </paragraph>
-				<paragraph>The message reflects more a machine to machine interaction than a human to human interaction where you would naturally say I agree to your call or I dispute your call or I partially agree to x amount.</paragraph>
-			</section>
-			<section name="Support Full Disclosure for Effective Risk Mitigation">
-				<paragraph>Both the requestMargin and marginCallStatus messages employ a common model to represent the details of the margin calculation from either the issuer of the requestMargin message or the responder to the requestMargin message in the marginCallStatus message. </paragraph>
-				<bullets>
-					<bullet>The issuer is able to provide details of exposure, independent amount, collateral and margin terms related to how they calculated the call make.</bullet>
-					<bullet>The responder to the requestMargin message can provide as much detail as they are willing to disclose about how they decided upon the undisputed amount with which they respond to the request. </bullet>
-				</bullets>
-				<paragraph>This ability to disclose more information beyond the requirements in the ISDA Working Group requirements is designed to give as much information as possible to the consumer of the marginCallStatus message to be able to understand the response and to avoid potential manual processes that could occur from a reduced message content transmission. </paragraph>
-				<paragraph>For example, the FpML proposal would reduce the need for an email or telephone exchange if the responder replied to the issuer of the call with an undisputed amount that was less than the original call amount and where the details of the threshold were provided and this was the cause of the partial dispute. In the ISDA Working Group requirements the Threshold and other Margin Terms such as MTA or Rounding were not required. </paragraph>
-				<paragraph>The advantage of this approach is that it enables a machine to machine comparison of the two sets of margin details to see differences in the results of the two calculations making exception detection simpler and allowing for enhanced STP options strategically.</paragraph>
-			</section>
-			<section name="Separation of Collateral Proposal from Margin Call Response">
-				<paragraph>The FpML proposal separates out the response to the requestMargin message to details of what the responder is willing to agree to (marginCallStatus) and the details of what collateral they can provide to meet agreed amount (requestCollateralAcceptance). </paragraph>
-				<paragraph>This approach was taken to support the scenario where the responder wants to notify the issuer of the requestMargin message that they partially dispute the margin call but do not yet know what collateral is available to meet the undisputed amount. So that the dispute process can start as soon as possible the marginCallStatus message can be sent and the subsequent requestCollateralAcceptance will be sent once the collateral has been identified. </paragraph>
-				<paragraph>This breaks down the response process in to two pieces and provides message flow flexibility because the same requestCollateralAcceptance can be used for resubmission of a proposal following the rejection or counterproposal of the margin call issuing party.</paragraph>
-			</section>
-			<section name="Counter Proposal">
-				<paragraph>The FpML proposal assumes that only the party that received the requestMargin message can send a collateral proposal by using the requestCollateralAcceptance message. It is also assumed that only the issuing party can respond to the requestCollateralAcceptance using the collateralAcceptanceStatus message. This keeps the relationship between the proposer and responder the same throughout the margin call process. This reduces the number of message types required to support the collateral proposal process to two. </paragraph>
-				<paragraph>The FpML proposal allows for the receiver of the requestCollateralAcceptance message to respond as to whether they accept or reject the proposal. They can also respond, in the case of a rejection with details of the collateral they would like to receive that is different than that being proposed.</paragraph>
-				<paragraph>The party that sent the requestCollateralAcceptance can then review the expected collateral request from the issuer of the call and choose to send a revised requestCollateralAcceptance message representing the counter proposal details.</paragraph>
-			</section>
-			<section name="Expected Collateral">
-				<paragraph>Expected Collateral is supported in both the requestMargin and collateralAcceptanceStatus messages. They allow the message user to request collateral they would prefer to receive back in the case of returns, allowing for the explicit definition to the instrument identifier level. For deliver expected collateral requests only general collateral types and comments are supported because the user of the message does not know the exact holdings of the other party to be able to explicitly request a specific ISIN or Cusip be delivered.</paragraph>
-			</section>
-			<section name="Dispute Messages">
-				<paragraph>The FpML proposal does not include support at this stage for the MC12 Request Portfolio and MC13 Acknowledgement Portfolio Sent messages because the group identified that this requirement is evolving as a result of the work of the ISDA Working Group on the Dispute Resolution Protocol (see the <link url="http://www.isda.org/c_and_a/collateral.html">ISDA Collateral Committee web page</link>) and would be best supported by a set of additional message sequences that reflects the evolving needs of dispute resolution including the use of bilateral and unilateral reconciliation services, the identification of multiple reasons for a dispute beyond the mark to market amounts and the relative maturity of different reconciliation and resolution approaches for each of those reasons. I.e. exposure vs. collateral reconciliation approaches.</paragraph>
-			</section>
-			<section name="Retraction, Acknowledgement and Exception Messages">
-				<paragraph>The FpML proposal allows for retraction of all messages i.e. requestMargin, marginCallStatus, requestCollateralAcceptance, collateralAcceptanceStatus, disputeNotification. There are is also an acknowledgement message to allow the receiving party to acknowledge receipt of the message. The exception messages are used to notify the sending party of issues processing the message on the receiving side.</paragraph>
-			</section>
-		</section>
-		<section name="Collateral Messages">
-			<paragraph>The following sections describe the different messages that make up the FpML Collateral Processes proposal.</paragraph>
+		<section name="FpML Margin Call Messages">
+			<paragraph>This section describes the different FpML messages that support the margin call process.</paragraph>
 			<section name="Margin Call Request (MC1) - requestMargin">
 				<paragraph>The margin call request message, requestMargin, communicates the details of a margin calculation to the receiving party. This message supports the communication of both Variation Margin and Independent Amount requirements. </paragraph>
 				<paragraph>
@@ -447,7 +442,7 @@
 	<section name="Collateral Substitution Process" view="reporting">
 		<paragraph>The Substitution process defined in the ISDA Collateral Committee document covers the following message flow:</paragraph>
 		<paragraph>
-			<diagram imageSource="images/collateral/electronic-messaging-pdf_SubstitutionProcess.jpg" width="800"/>
+			<diagram imageSource="images/collateral/electronic-messaging-pdf_SubstitutionProcess.jpg" width="900"/>
 		</paragraph>
 		<section name="Mapping Table of ISDA Collateral Committee Messages to FpML Collateral Working Group Messages">
 			<paragraph>The ISDA Collateral Committee Electronic Messaging Working Group defined 6 messages that represented the substitution process. The following table shows the mapping of these 6 messages to their FpML equivalent.</paragraph>
@@ -457,83 +452,263 @@
 					<td>FpML</td>
 				</tr>
 				<tr>
-					<td>MC1 Issuance of Margin Call</td>
-					<td>requestMargin</td>
+					<td>CS1 – Request Substitution</td>
+					<td>requestSubstitution</td>
 				</tr>
 				<tr>
-					<td>MC2 Rescind Issued Call</td>
-					<td>requestMarginRetracted</td>
+					<td>CS2 – Agree Collateral Substitution</td>
+					<td>substitutionStatus</td>
 				</tr>
 				<tr>
-					<td>MC3a Accept Call &amp; Propose Collateral</td>
-					<td>marginCallStatus<br/>, requestCollateralAcceptance</td>
+					<td>CS5 – Reject Collateral Substitution</td>
+					<td>substitutionStatus</td>
 				</tr>
 				<tr>
-					<td>MC3b Accept Call</td>
-					<td>marginCallStatus</td>
+					<td>CS3 – Confirm Substitution </td>
+					<td>substituteConfirmationStatus</td>
+				</tr>
+				<tr>
+					<td>CS4 – Confirm Collateral Returned</td>
+					<td>returnConfirmationStatus</td>
+				</tr>
+				<tr>
+					<td>CS6 – Propose new line of Collateral</td>
+					<td>requestSubstitution</td>
 				</tr>
 				<tr>
 					<td>No Equivalent</td>
-					<td>requestCollateralAcceptanceRetracted<br/>, collateralAcceptanceStatusRetracted<br/>, disputeNotificationRetracted</td>
+					<td>requestSubstitutionRetracted<br/>, substitutionStatusRetracted</td>
 				</tr>
 			</table>
 		</section>
 		<section name="Proposed FpML Workflow">
 			<paragraph>The following sequence diagram shows the proposed flow of FpML messages for the collateral substitution process.</paragraph>
 			<paragraph>
-				<diagram imageSource="images/collateral/electronic-messaging-pdf_SubstitutionProcess.jpg" width="800"/>
+				<diagram imageSource="images/collateral/FpML_collateral_MessageFlow_Substitution.jpg" width="800"/>
 			</paragraph>
+		</section>
+		<section name="FpML Collateral Substitution Messages">
+			<paragraph>The following sections describe the different FpML messages that support the substitution process.</paragraph>
+			<section name="Request Substitution (CS1) - requestSubstitution">
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>
+					<diagram imageSource="images/collateral/xxxxxxxxxxxxxxxxxxxxxxxxxxxxx" width="800"/>
+				</paragraph>
+				<paragraph>The main components of this message are as follows:</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party issuing the xxxxxxxxxxxxxxxxxxxx</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party receiving the xxxxxxxxxxxxxxxxxxxx</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+				<bullets>
+					<bullet><b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b>
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+			</section>
+			<section name="Collateral Substitution Response: Agree (CS2) / Reject (CS5) - substitutionStatus">
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>
+					<diagram imageSource="images/collateral/xxxxxxxxxxxxxxxxxxxxxxxxxxxxx" width="800"/>
+				</paragraph>
+				<paragraph>The main components of this message are as follows:</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party issuing the xxxxxxxxxxxxxxxxxxxx</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party receiving the xxxxxxxxxxxxxxxxxxxx</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+				<bullets>
+					<bullet><b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b>
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+			</section>
+			<section name="Confirm Substitution (CS3) - substituteConfirmationStatus">
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>
+					<diagram imageSource="images/collateral/xxxxxxxxxxxxxxxxxxxxxxxxxxxxx" width="800"/>
+				</paragraph>
+				<paragraph>The main components of this message are as follows:</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party issuing the xxxxxxxxxxxxxxxxxxxx</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party receiving the xxxxxxxxxxxxxxxxxxxx</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+				<bullets>
+					<bullet><b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b>
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+			</section>
+			<section name="Confirm Collateral Return (CS4) (returnConfirmationStatus">
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+			</section>
 		</section>
 	</section>
 	<section name="Interest Payment Process" view="reporting">
 		<paragraph>The Interest process defined in the ISDA Collateral Committee document covers the following message flows</paragraph>
-		<paragraph>Interest Message Exchange - utilizing matching service</paragraph>
+		<paragraph><b>Interest Message Exchange - utilizing matching service</b></paragraph>
 		<paragraph>
-			<diagram imageSource="images/collateral/electronic-messaging-pdf_InterestProcess-matching-service.jpg" width="800"/>
+			<diagram imageSource="images/collateral/electronic-messaging-pdf_InterestProcess-matching-service.jpg" width="900"/>
 		</paragraph>
-		<paragraph>Bilateral Interest Message Exchange - not utilizing matching service</paragraph>
+		<paragraph><b>Bilateral Interest Message Exchange - not utilizing matching service</b></paragraph>
 		<paragraph>
-			<diagram imageSource="images/collateral/electronic-messaging-pdf_InterestProcess-bilateral.jpg" width="800"/>
+			<diagram imageSource="images/collateral/electronic-messaging-pdf_InterestProcess-bilateral.jpg" width="900"/>
 		</paragraph>
 		<section name="Mapping Table of ISDA Collateral Committee Messages to FpML Collateral Working Group Messages">
-			<paragraph>The ISDA Collateral Committee Electronic Messaging Working Group defined 6 messages that represented the substitution process. The following table shows the mapping of these 6 messages to their FpML equivalent.</paragraph>
+			<paragraph>The ISDA Collateral Committee Electronic Messaging Working Group defined 5 messages that represented the interest payment process. The following table shows the mapping of these 5 messages to their FpML equivalent.</paragraph>
 			<table border="0" cellspacing="5" cellpadding="5" width="70%">
 				<tr>
 					<td>ISDA Collateral Committee</td>
 					<td>FpML</td>
 				</tr>
 				<tr>
-					<td>MC1 Issuance of Margin Call</td>
-					<td>requestMargin</td>
+					<td>IN1 – Send Interest Notification</td>
+					<td>requestInterest</td>
 				</tr>
 				<tr>
-					<td>MC2 Rescind Issued Call</td>
-					<td>requestMarginRetracted</td>
+					<td>IN2 – Accept Interest Notification</td>
+					<td>interestStatus</td>
 				</tr>
 				<tr>
-					<td>MC3a Accept Call &amp; Propose Collateral</td>
-					<td>marginCallStatus<br/>, requestCollateralAcceptance</td>
+					<td>IN3 – Reject Value Date</td>
+					<td>interestStatus</td>
 				</tr>
 				<tr>
-					<td>MC3b Accept Call</td>
-					<td>marginCallStatus</td>
+					<td>IN5 – Dispute Interest</td>
+					<td>interestStatus</td>
+				</tr>
+				<tr>
+					<td>IN4 – Amend Value Date Convention</td>
+					<td>requestInterest</td>
 				</tr>
 				<tr>
 					<td>No Equivalent</td>
-					<td>requestCollateralAcceptanceRetracted<br/>, collateralAcceptanceStatusRetracted<br/>, disputeNotificationRetracted</td>
+					<td>requestInterestRetracted<br/>, interestStatusRetracted<br/>, interestStatement</td>
 				</tr>
 			</table>
 		</section>
 		<section name="Proposed FpML Workflow">
 			<paragraph>The following sequence diagram shows the proposed flow of FpML messages for the collateral substitution process.</paragraph>
-			<paragraph>xxxxxxxxxxxxxxx</paragraph>
+			<paragraph><b>Interest Message Exchange using a Matching Service</b></paragraph>
 			<paragraph>
 				<diagram imageSource="images/collateral/FpML_collateral_MessageFlow_Interest-matching-service.jpg" width="800"/>
 			</paragraph>
-			<paragraph>xxxxxxxxxxxxxxx</paragraph>
+			<paragraph><b>Bilateral Interest Message Exchange</b></paragraph>
 			<paragraph>
 				<diagram imageSource="images/collateral/FpML_collateral_MessageFlow_Interest-bilateral.jpg" width="800"/>
 			</paragraph>
+			<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+		</section>
+		<section name="FpML Interest Messages">
+			<paragraph>The following sections describe the different FpML messages that support the interest process.</paragraph>
+			<section name="Send Interest Notification (IN1) - requestInterest">
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+			</section>
+			<section name="Response to Interest Notification (IN2/IN3/IN5) - interestStatus">
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+			</section>
+			<section name="Amend Value Date Convention (IN4) - requestInterest">
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+			</section>
+			<section name="Interest Statement - interestStatement">
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>
+					<diagram imageSource="images/collateral/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" width="800"/>
+				</paragraph>
+				<paragraph>The main components of this message are as follows:</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party issuing the xxxxxxxxxxxxxxxxxxxx</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party receiving the xxxxxxxxxxxxxxxxxxxx</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+				<bullets>
+					<bullet><b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b>
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+			</section>
+			<section name="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>
+					<diagram imageSource="images/collateral/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" width="800"/>
+				</paragraph>
+				<paragraph>The main components of this message are as follows:</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party issuing the xxxxxxxxxxxxxxxxxxxx</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party receiving the xxxxxxxxxxxxxxxxxxxx</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+				<bullets>
+					<bullet><b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b>
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+				<bullet><b>MarginCallResponseReason</b> - This element allows you to provide additional details about your response.  This takes the form of a description and a reason code.  The description can be used to give information that may help the receiver understand your response and could hold information about your calculation that is not obvious from your calculation details i.e. stating that you considered the call date to be a non valuation day.  The reason code covers many dispute reason types so that you can specify explicit details that would complement the information that could be garnered from full disclosure of the margin details. The list of reason codes are as follows:
+					<bullets>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+					</bullets>
+				</bullet>
+			</section>
 		</section>
 	</section>
 </section>
