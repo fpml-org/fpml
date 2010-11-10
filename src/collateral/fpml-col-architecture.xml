@@ -153,8 +153,8 @@
 				<bullets>
 					<bullet><b>Parties</b> 
 						<bullets>
-							<bullet><b>marginCallIssuer</b> - The party issuing the margin call</bullet>
-							<bullet><b>marginCallReceiver</b> - The party receiving the margin call</bullet>
+							<bullet><b>marginCallIssuerPartyReference</b> - The party issuing the margin call</bullet>
+							<bullet><b>marginCallReceiverPartyReference</b> - The party receiving the margin call</bullet>
 						</bullets>
 					</bullet>
 				</bullets>
@@ -490,89 +490,107 @@
 		<section name="FpML Collateral Substitution Messages">
 			<paragraph>The following sections describe the different FpML messages that support the substitution process.</paragraph>
 			<section name="Request Substitution (CS1) - requestSubstitution">
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>The request substitution message requestSubstitution communicates the details of a collateral exchange to the receiving party. This message supports substitutions of collateral related to Variation Margin and Segregated Independent Amount requirements.</paragraph>
+				<paragraph>Typically, it is the party that owns the collateral held by the other party that proposes a request for substitution.</paragraph>
 				<paragraph>
-					<diagram imageSource="images/collateral/xxxxxxxxxxxxxxxxxxxxxxxxxxxxx" width="800"/>
+					<diagram imageSource="images/collateral/request-substitution.jpg" width="800"/>
 				</paragraph>
 				<paragraph>The main components of this message are as follows:</paragraph>
 				<bullets>
 					<bullet><b>Parties</b> 
 						<bullets>
-							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party issuing the xxxxxxxxxxxxxxxxxxxx</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party receiving the xxxxxxxxxxxxxxxxxxxx</bullet>
+							<bullet><b>substitutionIssuerPartyReference</b> - The party requesting the collateral substitution</bullet>
+							<bullet><b>substitutionReceiverPartyReference</b> - The party receiving the collateral substitution</bullet>
 						</bullets>
 					</bullet>
+					<bullet><b>Credit Support Agreement</b> - The agreement executed between the parties and intended to govern the collateral arrangement for all OTC derivatives transactions between those parties.</bullet>
+					<bullet><b>Collateal Return (return)</b> - Used by the substitution issuer to request a return of collateral.
+						<bullets>
+							<bullet><b>deliveringPartyReference / receivingPartyReference</b> - specify the direction of the collateral movement</bullet>
+							<bullet>For each movement direction type the ProposedCollateralDeliveryReturn type (which was defined for the collateral proposal message) is reused to describe the movements being proposed this type includes details of the delivering and receiving parties and the types of collateral being proposed. Multiple movements can be defined for each movement direction type. There are three collateral type options: cash, security, letterOfCredit (see collateral proposal (MC3c) section for details)</bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>Collateral Delivery (deliver)</b> - the substitution issuer proposes to deliver cash or specific securities of equivalent value to the returned collateral (return).</bullet>
 				</bullets>
 				<bullets>
-					<bullet><b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b>
-						<bullets>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-						</bullets>
-					</bullet>
+					<bullet><b>assets</b> - defines the set of FpML underlying assets that are to be substituted/exchanged (see section “Assets”)</bullet>
+					<bullet><b>substitutionAmount</b> - specifies the amount of collateral to be substituted.</bullet>
+					<bullet><b>party</b> - defines the parties</bullet>
 				</bullets>
+				<paragraph>
+					<diagram imageSource="images/collateral/substitute-collateral.jpg" width="800"/>
+				</paragraph>
 			</section>
 			<section name="Collateral Substitution Response: Agree (CS2) / Reject (CS5) - substitutionStatus">
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>The substitutionStatus message is used by the party that receives a requestSubstitution message to provide a response on whether or not they accept the proposed collateral exchange.</paragraph>
+				<paragraph>the original CS2 and CS5 messages can be modeled using this same FpML message.</paragraph>
 				<paragraph>
-					<diagram imageSource="images/collateral/xxxxxxxxxxxxxxxxxxxxxxxxxxxxx" width="800"/>
+					<diagram imageSource="images/collateral/substitution-status.jpg" width="800"/>
 				</paragraph>
-				<paragraph>The main components of this message are as follows:</paragraph>
+				<paragraph>The main components of this message are as follows: (Structures that have been covered earlier -such as header, correlationId, creditSupportAgreement, parties- have been omitted.)</paragraph>
 				<bullets>
 					<bullet><b>Parties</b> 
 						<bullets>
-							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party issuing the xxxxxxxxxxxxxxxxxxxx</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party receiving the xxxxxxxxxxxxxxxxxxxx</bullet>
+							<bullet><b>substitutionIssuerPartyReference</b> - The party requesting the collateral substitution</bullet>
+							<bullet><b>substitutionReceiverPartyReference</b> - The party receiving the collateral substitution</bullet>
 						</bullets>
 					</bullet>
+					<bullet>The party can approve or reject the substitution request for Variation Margin and Segregated Independent Amount separately.</bullet>
+
 				</bullets>
-				<bullets>
-					<bullet><b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b>
-						<bullets>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-						</bullets>
-					</bullet>
-				</bullets>
+				<bullet><b>substitutionResponseReason</b> - This element allows you to provide additional details about your response. This takes the form of a free-form description and a reason code. The list of reason codes are as follows:
+					<bullets>
+						<bullet>InsufficientCollateral</bullet>
+						<bullet>InvalidIdentifier</bullet>
+					</bullets>
+					<paragraph>Note: the reason code will be populated in case of a rejection. The reason codes are defined in FpML coding list collateral-substitution-response-reason-code</paragraph>
+				</bullet>
+				<paragraph><b>Examples</b></paragraph>
+				<programlisting><![CDATA[		
+<variationMargin>
+	<substitutionApproved>true</substitutionApproved>
+</variationMargin>
+
+<segregatedIndependentAmount>
+	<substitutionApproved>false</substitutionApproved>
+	<substitutionResponseReason>
+		<reasonCode>InsufficientCollateral</reasonCode> 
+		<description>The combined market value of the proposed securities …</description>
+	</substitutionResponseReason>
+</segregatedIndependentAmount>
+	]]></programlisting>
 			</section>
 			<section name="Confirm Substitution (CS3) - substituteConfirmationStatus">
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>The substituteConfirmationStatus (of type SubstituteReturnConfirmationStatus) is used by the party that receives a substitution response (substitutionStatus) to notify of the successful transfer of the substitute collateral.</paragraph>
 				<paragraph>
-					<diagram imageSource="images/collateral/xxxxxxxxxxxxxxxxxxxxxxxxxxxxx" width="800"/>
+					<diagram imageSource="images/collateral/SubstituteReturnConfirmationStatus.jpg" width="800"/>
 				</paragraph>
-				<paragraph>The main components of this message are as follows:</paragraph>
+				<paragraph>The main components of this message are as follows:(Structures that have been covered earlier -such as header, correlationId, creditSupportAgreement, parties- have been omitted.)</paragraph>
 				<bullets>
-					<bullet><b>Parties</b> 
-						<bullets>
-							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party issuing the xxxxxxxxxxxxxxxxxxxx</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party receiving the xxxxxxxxxxxxxxxxxxxx</bullet>
-						</bullets>
-					</bullet>
+					<bullet><b>released</b> - Boolean that specifies whether or not the substitution issuer has transferred the proposed collateral</bullet>
+					<bullet><b>description</b> - free form description</bullet>
 				</bullets>
-				<bullets>
-					<bullet><b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b>
-						<bullets>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-						</bullets>
-					</bullet>
-				</bullets>
+				<paragraph><b>Examples</b></paragraph>
+				<programlisting><![CDATA[		
+	<variationMargin>
+		<released>true</released>
+	</variationMargin>
+
+	<segregatedIndependentAmount>
+		<released>true</released>
+		<description>Cash has been released please confirm and release your side of the sub</description>
+	</segregatedIndependentAmount>
+	]]></programlisting>
 			</section>
-			<section name="Confirm Collateral Return (CS4) (returnConfirmationStatus">
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+			<section name="Confirm Collateral Return (CS4) - returnConfirmationStatus">
+				<paragraph>The returnConfirmationStatus is used by the substitution receiver to notify the party that issued the substitution request that the collateral has been released. This message uses the same syntax as the CS3 message (both messages share type SubstituteReturnConfirmationStatus). The same released Boolean is used to specify the return status.</paragraph>
+				<paragraph><b>Example</b></paragraph>
+				<programlisting><![CDATA[		
+<segregatedIndependentAmount>
+	<released>true</released>
+	<description>Collateral has been returned.</description>
+</segregatedIndependentAmount>
+	]]></programlisting>
 			</section>
 		</section>
 	</section>
@@ -629,48 +647,111 @@
 			<paragraph>
 				<diagram imageSource="images/collateral/FpML_collateral_MessageFlow_Interest-bilateral.jpg" width="800"/>
 			</paragraph>
-			<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+			<paragraph><b>Matching Service vs Bilateral Exchange</b></paragraph>
+			<paragraph>Adapting the collateral messages to use a matching Service is done easily in FpML through additional header information available in all FpML messages. The copyTo field can be used.</paragraph>
+			<paragraph>The header for the IN1 message sent by one party to the matching service may look like:</paragraph>
+			<programlisting><![CDATA[		
+<header>
+	<messageId messageIdScheme="http://www.xyzbank.com/message-Id">666777900</messageId>
+	<sentBy>XYZBICXXX</sentBy>
+	<sendTo>MATCHINGSERVICE01</sendTo><!-- COPY SENT TO MATCHING SERVICE  -->
+	<copyTo>ABCBICXXX</copyTo>
+	<creationTimestamp>2010-08-25T12:00:00Z</creationTimestamp>
+</header>
+	]]></programlisting>
+			<paragraph>The matching service is defined as another party at the end of the message.</paragraph>
+			<programlisting><![CDATA[		
+<party id="party3">				<!-- MATCHING SERVICE identification -->
+	<partyId>MATCHINGSERVICE01</partyId>
+	<partyName>Matching Corp</partyName>
+</party>
+
+	]]></programlisting>
+			<paragraph>The header for the IN2 message sent by the matching service to one party would look like:</paragraph>
+			<programlisting><![CDATA[		
+<header>
+	<messageId messageIdScheme="http://www.xyzbank.com/message-Id">888888888888</messageId>
+	<inReplyTo messageIdScheme="http://www.abcbank.com/message-Id">666777900</inReplyTo>
+	<sentBy>MATCHINGSERVICE01</sentBy><!--  message is sent by a matching service party -->
+	<sendTo>XYZBICXXX</sendTo>
+	<copyTo>ABCBICXXX</copyTo>
+	<creationTimestamp>2010-09-25T15:00:00Z</creationTimestamp>
+</header>
+	]]></programlisting>			
+			<paragraph>The ISDA Collateral Working Group requirements only discussed the scenario of utilizing a matching service for the Interest Process. The FpML messaging framework inherently extends the functionality to all collateral processes (i.e., interest, substitution and margin call).</paragraph>
 		</section>
 		<section name="FpML Interest Messages">
 			<paragraph>The following sections describe the different FpML messages that support the interest process.</paragraph>
 			<section name="Send Interest Notification (IN1) - requestInterest">
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>The Interest Notification requestInterest communicates interest owed to the receiving party on collateral held by the issuing party. This message supports the communication of both Variation Margin and Independent Amount requirements. There are two scenarios:</paragraph>
+				<bullets>
+					<bullet>During the interest period collateral was held by only one of the parties.  Therefore only one party will need to make an interest payment. In FpML the <b>singleDirection</b> block is used to define the interest details.  This is the typical scenario.</bullet>
+					<bullet>During the interest period, collateral was held at some point by both parties.  In this situation both parties owe interest to the other party.  In FpML the <b>bothDirections</b> structure is used to the define interest details for each direction. The FpML messages support the definition of whether to treat these obligations on a netted vs gross basis.  </bullet>
+				</bullets>
+				<paragraph>
+					<diagram imageSource="images/collateral/request-interest.jpg" width="800"/>
+				</paragraph>
+				<paragraph>The main components of this message are as follows: (Structures that have been covered earlier -such as header, correlationId, creditSupportAgreement, parties- have been omitted.)</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>IssuerPartyReference</b> - The party issuing the IN1 interest notification</bullet>
+							<bullet><b>ReceiverPartyReference</b> - The party receiving the interest notification</bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>Interest Requirements</b> - 
+						<bullets>
+							<bullet><b>InterestPeriod </b> - The party issuing the xxxxxxxxxxxxxxxxxxxx</bullet>							
+						</bullets>
+					</bullet>
+
+					
+				</bullets>
+				
 			</section>
-			<section name="Response to Interest Notification (IN2/IN3/IN5) - interestStatus">
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+			<section name="Response to Interest Notification / Accept (IN2) - Reject Value Date (IN3) - Dispute Interest (IN5) - interestStatus">
+				<paragraph>The interestStatus is used by the party that receives a requestInterest message to provide a response on whether or not they accept the proposed interest.</paragraph>
+				<paragraph>the original IN2, IN3 and IN5 messages can be modeled using the same FpML message.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/collateral/interest-status.png" width="750"/>
+				</paragraph>
+				<paragraph>The main components of this message are as follows. (Structures that have been covered earlier -such as header, correlationId, creditSupportAgreement- have been omitted.)</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>IssuerPartyReference</b> - The party issuing the IN1 interest notification</bullet>
+							<bullet><b>ReceiverPartyReference</b> - The party receiving the interest notification</bullet>
+						</bullets>
+					</bullet>
+					<bullet>The party can approve or reject the substitution request for Variation Margin and Segregated Independent Amount separately.</bullet>
+					<paragraph><b>interestApproved</b> This is a Boolean response True or False as to whether the responder accepts the specific movements associated with a specific margin type proposal. Please note therefore that in the same message you can reject a Variation Margin interest proposal and accept a Segregated Independent Amount proposal and vice versa.</paragraph>			
+				</bullets>
+				<bullet><b>interestResponseReason</b> - This element allows you to provide additional details about your response. This takes the form of a free-form description and a reason code. The list of reason codes are as follows:
+					<bullets>
+						<bullet>InterestNotificationAccepted</bullet>
+						<bullet>DisputedInterest</bullet>
+						<bullet>RejectedValueDate</bullet>
+						<bullet>RejectedTreatmentType</bullet>
+					</bullets>
+					<paragraph>Note: the reason code will be populated in case of a rejection. The reason codes are defined in FpML coding list collateral-interest-response-reason-code</paragraph>
+				</bullet>
+				<paragraph><b>Example</b></paragraph>
+				<programlisting><![CDATA[		
+<interestApproved>false</interestApproved>	<!-- IN5: Dispute Interest -->
+<interestResponseReason>
+	<reasonCode>DisputedInterest</reasonCode>	<!-- coding scheme -->
+	<description>The interest amount is about half that expected</description>
+</interestResponseReason>
+	]]></programlisting>				
 			</section>
 			<section name="Amend Value Date Convention (IN4) - requestInterest">
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>The Amend Value Date Convention (IN4) message is in effect a new Send Interest Notification (IN1) message. Rather than defining a new, unnecessary message in FpML to model IN4, implementers can simply reissue an IN1 message with amended details.</paragraph>
 			</section>
 			<section name="Interest Statement - interestStatement">
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
-				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
-				<paragraph>
-					<diagram imageSource="images/collateral/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" width="800"/>
-				</paragraph>
-				<paragraph>The main components of this message are as follows:</paragraph>
-				<bullets>
-					<bullet><b>Parties</b> 
-						<bullets>
-							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party issuing the xxxxxxxxxxxxxxxxxxxx</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party receiving the xxxxxxxxxxxxxxxxxxxx</bullet>
-						</bullets>
-					</bullet>
-				</bullets>
-				<bullets>
-					<bullet><b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b>
-						<bullets>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
-						</bullets>
-					</bullet>
-				</bullets>
+				<paragraph>The interest statement is a new message that is not part of the original ISDA business requirements. It is a report detailing interest calculations which can be generated upon request, regardless of interest movements, i.e., independently of an interest notification (IN1).</paragraph>
+				<paragraph>The interest statement is very similar in structure to the requestInterest (IN1) message except that no treatment is included. The daily calculation details are captured in the interestCalculationDetails structure. A dailyInterestCalculation is used for each day of the calculation period.</paragraph>
 			</section>
-			<section name="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+<!--			<section name="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
 				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
 				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
 				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
@@ -697,7 +778,7 @@
 						</bullets>
 					</bullet>
 				</bullets>
-				<bullet><b>MarginCallResponseReason</b> - This element allows you to provide additional details about your response.  This takes the form of a description and a reason code.  The description can be used to give information that may help the receiver understand your response and could hold information about your calculation that is not obvious from your calculation details i.e. stating that you considered the call date to be a non valuation day.  The reason code covers many dispute reason types so that you can specify explicit details that would complement the information that could be garnered from full disclosure of the margin details. The list of reason codes are as follows:
+				<bullet><b>MarginCallResponseReason</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 					<bullets>
 						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
 						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
@@ -708,7 +789,7 @@
 						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
 					</bullets>
 				</bullet>
-			</section>
+			</section>-->
 		</section>
 	</section>
 </section>
