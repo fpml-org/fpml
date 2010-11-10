@@ -62,6 +62,8 @@
 					and not($scheme = 'tradeIdScheme')
 					and not($scheme = 'contractIdScheme')
 					and not($scheme = 'positionIdScheme')
+					and not($scheme = 'linkIdScheme')
+					and not($scheme = 'legIdScheme')
 					and not($scheme = 'accountIdScheme')
 					and not($scheme = 'resourceIdScheme')
 					and not($scheme = 'languageScheme')
@@ -79,7 +81,10 @@
 					and not($scheme = 'lienScheme')
 					and not($scheme = 'loanTrancheScheme')
 					and not($scheme = 'instrumentIdScheme')
+					and not($scheme = 'futureIdScheme')
 					and not($scheme = 'partyIdScheme')
+					and not($scheme = 'creditRatingScheme')
+					and not($scheme = 'industryClassificationScheme')
 					and not($scheme = 'exchangeIdScheme')
 					and not($scheme = 'floatingRateIndexScheme')
 					and not($scheme = 'messageIdScheme')
@@ -100,9 +105,14 @@
 					and not($scheme = 'additionalDataScheme')
 					and not($scheme = 'correlationIdScheme')
 					and not($scheme = 'messageAddressScheme')
+					and not($scheme = 'creditSupportAgreementIdScheme')
 					" >
 					<xsl:value-of select="$filename"/>: ***<xsl:value-of select="$scheme"/>
-					<xsl:text> not found
+					<xsl:text> not found; value = </xsl:text>
+					<xsl:value-of select="$val"/>
+					<xsl:text>, uri = </xsl:text>
+					<xsl:value-of select="$uri"/>
+					<xsl:text>
 </xsl:text>
 			</xsl:if>
 		</xsl:when>
