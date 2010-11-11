@@ -26,6 +26,35 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<!--5-1 FX Refactoring: Replaced sideRates with more flexible crossRate component inside ExchangeRat complex type to accommodate the currency exchange rates used to cross between the traded currencies -->
+	<xsd:complexType name="CrossRate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that is used for including the currency exchange rates used to cross between the traded currencies for non-base currency FX contracts.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="QuotedCurrencyPair">
+				<xsd:sequence>
+					<xsd:element name="rate" type="PositiveDecimal">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The exchange rate used to cross between the traded currencies.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:sequence minOccurs="0">
+						<xsd:element name="spotRate" type="PositiveDecimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">An optional element used for FX forwards and certain types of FX OTC options. For deals consumated in the FX Forwards Market, this represents the current market rate for a particular currency pair.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="forwardPoints" type="xsd:decimal" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">An optional element used for deals consumated in the FX Forwards market. Forward points represent the interest rate differential between the two currencies traded and are quoted as a preminum or a discount. Forward points are added to, or subtracted from, the spot rate to create the rate of the forward trade.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="DualCurrencyFeature">
 		<xsd:annotation>
 			<xsd:documentation>Describes the parameters for a dual currency deposit.</xsd:documentation>
@@ -96,9 +125,10 @@
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:sequence>
-			<xsd:element name="sideRates" type="SideRates" minOccurs="0">
+			<!--5-1 FX Refactoring: Replaced sideRates with more flexible crossRate component to accommodate the currency exchange rates used to cross between the traded currencies -->
+			<xsd:element name="crossRate" type="CrossRate" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">An optional element that allow for definition of rates against base currency for non-base currency FX contracts.</xsd:documentation>
+					<xsd:documentation xml:lang="en">An optional element that allow for definition of the currency exchange rates used to cross between the traded currencies for non-base currency FX contracts.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -786,64 +816,7 @@
 		</xsd:sequence>
 	</xsd:complexType>
 	<!--5-1 FX Refactoring: Removed 'QuotedAs' complex type. Rationale: it does not add any value -->
-	<xsd:complexType name="SideRate">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that is used for describing a particular rate against base currency. Exists within SideRates.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="currency" type="Currency">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The currency in which an amount is denominated.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="sideRateBasis" type="SideRateBasisEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The method by which the exchange rate against base currency is quoted.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<!--5-1 FX Refactoring: Changed 'rate' element's type to PositiveDecimal -->
-			<xsd:element name="rate" type="PositiveDecimal">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The rate of exchange between the two currencies of the leg of a deal. Must be specified with a quote basis.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:sequence minOccurs="0">
-				<!--5-1 FX Refactoring: Changed 'spotRate' element's type to PositiveDecimal -->
-				<xsd:element name="spotRate" type="PositiveDecimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">An optional element used for FX forwards and certain types of FX OTC options. For deals consumated in the FX Forwards Market, this represents the current market rate for a particular currency pair. For barrier and digital/binary options, it can be useful to include the spot rate at the time the option was executed to make it easier to know whether the option needs to move "up" or "down" to be triggered.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="forwardPoints" type="xsd:decimal" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">An optional element used for deals consumated in the FX Forwards market. Forward points represent the interest rate differential between the two currencies traded and are quoted as a preminum or a discount. Forward points are added to, or subtracted from, the spot rate to create the rate of the forward trade.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="SideRates">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that is used for including rates against base currency for non-base currency FX contracts.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="baseCurrency" type="Currency">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The currency that is used as the basis for the side rates when calculating a cross rate.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="currency1SideRate" type="SideRate" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The exchange rate for the first currency of the trade against base currency.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="currency2SideRate" type="SideRate" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The exchange rate for the second currency of the trade against base currency.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
+	<!--5-1 FX Refactoring: Removed SideRate and SideRates and added crossRate component for ExchangeRate structure to accomodate the currency exchange rates used to cross between the traded currencies -->
 	<!--5-1 FX Refactoring: Added new complex type TenorPeriod to be used for reporting-->
 	<xsd:complexType name="TenorPeriod">
 		<xsd:annotation>
