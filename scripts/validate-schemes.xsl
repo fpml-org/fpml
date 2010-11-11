@@ -36,6 +36,14 @@
 <xsl:template mode="validate-schemes" match="*[contains(local-name(@*),'Scheme')]">
 	<xsl:variable name="scheme" select="local-name(@*[contains(local-name(.),'Scheme')])"/>
 	<xsl:variable name="uri" select="@*[local-name(.)=$scheme]"/>
+	<xsl:variable name="schemeName">
+		<xsl:choose>
+			<xsl:when test="$scheme = 'quantityUnitScheme'">priceQuoteUnitsScheme</xsl:when>
+			<xsl:when test="$scheme = 'quantityFrequencyScheme'">commodityQuantityFrequencyScheme</xsl:when>
+			<xsl:otherwise><xsl:value-of select="$scheme"/></xsl:otherwise>
+		</xsl:choose>
+	</xsl:variable>
+
 	<xsl:variable name="val" select="normalize-space(.)"/>
 
 <!--
@@ -53,7 +61,7 @@
 -->
 
 	<xsl:variable name="scheme.contents" 
-		select="$schemedata/scheme[@name=$scheme and contains($uri, @canUri)]/schemeValues"/>
+		select="$schemedata/scheme[@name=$schemeName and contains($uri, @canUri)]/schemeValues"/>
 	<xsl:choose>
 		<xsl:when test="not($scheme.contents)">
 			<!-- the following schemes aren't defaulted so can't be checked -->
@@ -107,7 +115,7 @@
 					and not($scheme = 'messageAddressScheme')
 					and not($scheme = 'creditSupportAgreementIdScheme')
 					" >
-					<xsl:value-of select="$filename"/>: ***<xsl:value-of select="$scheme"/>
+					<xsl:value-of select="$filename"/>: ***<xsl:value-of select="$schemeName"/>
 					<xsl:text> not found; value = </xsl:text>
 					<xsl:value-of select="$val"/>
 					<xsl:text>, uri = </xsl:text>
@@ -123,7 +131,7 @@
 -->
 			</xsl:when>
 			<xsl:otherwise>
-				<xsl:value-of select="$filename"/>: ***Didn't find <xsl:value-of select="$val"/> in <xsl:value-of select="$scheme"/><xsl:text>
+				<xsl:value-of select="$filename"/>: ***Didn't find <xsl:value-of select="$val"/> in <xsl:value-of select="$schemeName"/><xsl:text>
 </xsl:text>
 			</xsl:otherwise>
 			</xsl:choose>
