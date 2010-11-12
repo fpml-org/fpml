@@ -22,7 +22,7 @@ if exist tmp del /s /q tmp\*.*
 if exist tmp rd /s /q tmp
 md tmp
 
-call do-all master
+rem call do-all master
 call do-all reporting
 call do-all confirmation
 rem call do-all pretrade
