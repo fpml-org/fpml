@@ -1,0 +1,41 @@
+rem @echo off
+rem Author:  Brian Lynn, GEM, for ISDA
+rem Jan 2007
+rem copyright ISDA, 2010
+rem
+rem Generate a version of a schema file with a version in the file name,
+rem from one with none.
+rem
+rem usage:
+rem add-schema-version [sourcedir] [destdir] [filename] [ver]
+
+
+set SRC=%1
+set DESTDIR=%2
+set FN=%3
+set VER=%4
+if "%VER%" == "" set VER=%TARGET_VER%
+
+set DESTFN=%FN%-%VER%
+
+if "%FN%" == "xmldsig-core-schema" goto copyfile
+
+echo Add ver %SRC%\%FN% to %DESTDIR%\%DESTFN%
+
+call env
+
+rem %XALAN% -IN %SRC%/%FN%.xsd -XSL %SCRIPTDIR%\add-version.xsl -OUT %DESTDIR%\%DESTFN%.xsd -PARAM version %VER%
+rem \j2sdk1.4.2_02\bin\java -jar extern\saxon.jar -o %DESTDIR%\%DESTFN%.xsd %SRC%\%FN%.xsd %SCRIPTDIR%\add-version.xsl version=%VER%
+
+rem must use saxon to copy namespaces
+
+%SAXON% -o %DESTDIR%\%DESTFN%.xsd %SRC%\%FN%.xsd %SCRIPTDIR%\add-version.xsl version=%VER%
+
+goto end
+:copyfile
+echo Copy %SRC%\%FN%.xsd to %DESTDIR%\%FN%.xsd
+copy /y %SRC%\%FN%.xsd %DESTDIR%\%FN%.xsd 
+
+:end
+
+
