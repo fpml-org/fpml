@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="LOAN PRODUCT ARCHITECTURE">
+	<!-- the content of the scope section is gotten from the eqvs-scope.xml file--> &loan.scope; 
+	<section name="Overall Architecture">
+		<section name="Syndicated Loan Product Overview">
+			<section name="Business Description">
+				<paragraph>A "<b>Credit Agreement</b>" is a legal document which outlines the various financing options available to the "<b>Borrower(s)</b>" (referred to with the credit agreement). The financing terms are structured within the document using a set of well-defined products. Within the loan industry a single credit agreement is referred to as a "<b>Deal</b>".</paragraph>
+				<paragraph>Within a deal there are one or more "<b>Facilities</b>"; in effect, each facility is a distinct credit line with its own notional limit. Within the secondary loan markets these facilities are often referred to as "<b>Tranches</b>". In the FpML language, the business group preferred usage of the term, facility.</paragraph>
+				<paragraph>Each facility can be “<b>Utilized</b>” up its notional limit. Utilization occurs with one or more "<b>Loan Contracts</b>". A loan contract is a single instance of an actual borrowing made and is the source for generating the interest-based cash flows. The sum of the current outstanding loan contracts is what was previously referred to as the "<b>Utilization Level of the Facility</b>". The balance of the loan contracts could be either static, amortizing/increasing over time or fluctuating on an intra-day basis (depends on the type of facility and the type of loan contract).</paragraph>
+				<paragraph>Every credit agreement is managed by an "<b>Agent Bank</b>". The agent bank is responsible for ensuring correctness of all cash flow to and from the borrower. Syndicated loans of this type are usually shared between groups of "<b>Lenders</b>". The agent bank is also responsible for all lender cash flow.</paragraph>
+			</section>
+			<section name="Business Flow">
+				<paragraph>The diagram below represents the high-level flow within the syndicated loan product. The notices are used for communication of various business events by the agent bank to the lender community.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/NoticeGeneration.jpg" title="NoticeGeneration"/>
+				</paragraph>
+				<paragraph>Figure 1: Loan flow showing notice generation</paragraph>
+			</section>			
+			<section name="Business Requirements">
+				<paragraph>Refer to the Requirements Document for detailed information: <link url="http://www.fpml.org/wgroup/loanwg/LSTA_AgentComm_Requirements.pdf ">LSTA Agent Bank Communications Requirements Document (PDF)</link></paragraph>
+			</section>
+		</section>
+		<section name="Architecture">
+			<paragraph>The diagram below represents the high-level flow within the syndicated loan product. The notices are used for communication of various business events by the agent bank to the lender community.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/loan/ObjectHierarchy.jpg"/>
+			</paragraph>
+			<paragraph>Figure 2: Syndicated loan object hierarchy</paragraph>
+			<paragraph>The Loan Contract Summary and Facility Commitment Position objects do not inherit from any existing FpML structure, since they do not fit into existing definitions of any of the base objects.</paragraph>
+		<section name="Deal Summary">
+			<paragraph>The Deal Summary is a high-level representation of the credit agreement.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/loan/DealSummary.jpg" title="DealSummary"/>
+			</paragraph>
+			<paragraph>Figure 3: Deal Summary (short-form)</paragraph>
+		</section>
+		<section name="Facility Summary">
+			<paragraph>The Facility Summary is a high-level representation of a single facility within a Deal (credit agreement).</paragraph>
+			<paragraph>
+				<diagram imageSource="images/loan/FacilitySummary.jpg" title="FacilitySummary"/>
+			</paragraph>
+			<paragraph>Figure 4: Facility Summary (short-form)</paragraph>
+		</section>
+		<section name="Loan Contract Summary / Loan Contract">
+			<paragraph>The Loan Contract has been defined in both short and long form. Not all aspects have been captured in each phase but this definition will expand as the standard progresses.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/loan/LoanContractSummary.jpg" title="LoanContractSummary"/>
+			</paragraph>
+			<paragraph>Figure 5: Loan Contract Summary (short-form)</paragraph>
+			<paragraph>Explanations:</paragraph>
+			<bullets>
+				<bullet>Although there can be multiple borrower against the loan contract, only the main borrower is shown for the purposes of loan contract identification.</bullet>
+				<bullet>It is important to note that only the original amount of the loan contract is represented. This is the only value that remains constant and can be used for identification purposes.</bullet>
+			</bullets>
+			<paragraph>This object reflects the full details of the loan contract, as currently defined. Embedded within the loan contract is the current interest rate period (see Figure 7: Interest Rate Period).</paragraph>
+			<paragraph>
+				<diagram imageSource="images/loan/LoanContract.jpg" title="LoanContract"/>
+			</paragraph>
+			<paragraph>Figure 6: Loan Contract (long-form)</paragraph>
+			<paragraph>Explanations:</paragraph>
+			<bullets>
+				<bullet>The loan contract must exist within a given facility/deal.</bullet>
+			</bullets>
+			<paragraph>The loan contract contains a "currentInterestRatePeriod". This describes the underlying base and margin rates currently applied to the loan contract. This is core to the definition of the loan contract.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/loan/CurrentInterestRatePeriod.jpg" title="currentInterestRatePeriod"/>
+			</paragraph>
+			<paragraph>Figure 7: Interest Rate Period</paragraph>
+		</section>
+		<section name="Letter of Credit">
+			<paragraph>This object reflects the full details of the Letter of Credit contract.</paragraph>
+			<paragraph>A core structure, describing a Letter of Credit.  L/C is an agreement by issuing bank to a beneficiary (usually someone who does business with the borrower) to provide funding to beneficiary in the event when the borrower fails to make a payment to the beneficiary, in their normal course of business.</paragraph>
+			<paragraph>In the event that the borrower fails to make a payment to the beneficiary, the beneficiary can immediately request funds from the issuing bank, and the issuing bank must then be reimbursed by either the borrower or the lenders. If the lenders fund, then the LC is effectively transformed into a loan contract.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/loan/LetterOfCredit.jpg" title="LetterOfCredit"/>
+			</paragraph>
+			<paragraph>Figure 8: Letter of Credit</paragraph>
+			<section name="Letter of Credit Summary">
+				<paragraph>A basic set of fields to identify an LC. Please note that the partyReference within the contract identifier should refer to the Issuing Bank.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/LcIdentifier.jpg" title="LcSummary"/>
+				</paragraph>
+				<paragraph>Figure 9: Letter of Credit Summary</paragraph>
+			</section>
+		</section>
+		<section name="Facility Commitment and Loan Contract Position">
+			<paragraph>These objects are used to define the lender position at a given point in time.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/loan/FacilityCommitmentPosition.jpg" title="FacilityCommitmentPosition"/>
+			</paragraph>
+			<paragraph>Figure 10: Facility Commitment, Loan Contract Position and Letter Of Credit Position</paragraph>
+		</section>
+		<section name="Facility Notice Type">
+			<paragraph>This is an abstract object type that defines all fields which are common to facility-level notifications.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/loan/FacilityNotice.jpg" title="FacilityNotice"/>
+			</paragraph>
+			<paragraph>Figure 11: Facility notice type base object</paragraph>
+			<section name="Repayment Notice">
+				<paragraph>This template can be used for scheduled, unscheduled (mandatory and voluntary) notices.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/RepaymentNotice.jpg" title="RepaymentNotice"/>
+				</paragraph>
+				<paragraph>Figure 12: Repayment Notice</paragraph>
+			</section>
+			<section name="On-Going Fee Notice">
+				<paragraph>
+					<diagram imageSource="images/loan/OnGoingFeeNotice.jpg" title="OnGoingFeeNotice"/>
+				</paragraph>
+				<paragraph>Figure 13: On-Going Fee Notice</paragraph>
+				<paragraph>The on-going fee notification is dependent on the underlying value of the fee margin as well as the position held by the lender throughout the fee period. The business required us to provide this information within the Fee Accrual Schedule object, as shown below.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/FeeAccrualSchedule.jpg" title="FeeAccrualSchedule"/>
+				</paragraph>
+				<paragraph>Figure 14: Fee Accrual Schedule</paragraph>
+			</section>
+			<section name="One-Off Fee Notice">
+				<paragraph>This notice represents the scenario where one-off payments are made by the borrower. These payments may be associated with a facility or a specific loan contract or L/C level – the fee type will determine the level.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/OneOffFeeNotice.jpg" title="OneOffFeeNotice"/>
+				</paragraph>
+				<paragraph>Figure 15: One-off Fee Notice</paragraph>
+				<paragraph>The optional loan contract summary provides a possible link for this cash flow to a specific loan contract..</paragraph>
+			</section>
+			<section name="Rollover Notice">
+				<paragraph>This notice represents the scenario where agent bank is communicating the event of rollover to the lenders. Loans are usually based on an underlying rate (typically LIBOR). These quoted rates are usually of shorter tenor than the facility within which a particular loan is contained (e.g. 3 month LIBOR). These shorter tenor loans must undergo a rate reset process, which allows the lender to re-establish the underlying rate associated with the loan. This process is termed a ‘rollover’ within the syndicated loan market. During a rollover, it is possible that the borrower may:</paragraph>
+				<bullets>
+					<bullet>Repay principal.</bullet>
+					<bullet>Pay interest.</bullet>
+					<bullet>Combine or split multiple outstanding loans into a different borrowing configuration.</bullet>
+				</bullets>
+				<paragraph>
+					<diagram imageSource="images/loan/RolloverNotice.jpg" title="RolloverNotice"/>
+				</paragraph>
+				<paragraph>Figure 16: Rollover Notice</paragraph>
+			</section>
+			<section name="Pricing Change Notice">
+				<paragraph>
+					<diagram imageSource="images/loan/PricingChangeNotice.jpg" title="PricingChangeNotice"/>
+				</paragraph>
+				<paragraph>Figure 17: Pricing Change Notice</paragraph>
+			</section>
+			<section name="L/C Issuance Notice">
+				<paragraph>This notice represents the scenario where the agent bank is communicating the fact of issuing L/C by the issuing bank to the lenders.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/LcIssuanceNotice.jpg" title="LcIssuanceNotice"/>
+				</paragraph>
+				<paragraph>Figure 18: L/C Issuance Notice</paragraph>
+			</section>
+			<section name="L/C Balance Notice">
+				<paragraph>This notice represents the scenario where the issuing bank communicates the updated L/C balance to the beneficiary. Throughout the life of a letter of credit, it is possible for the borrower to either increase or decrease the notional value of the L/C. These balance changes are subject to the rules stated on the credit agreement. Two main scenarios exist:</paragraph>
+				<bullets>
+					<bullet>The balance of the L/C can shift on request from the borrower due to a change in the financing requirement between the borrower and the beneficiary of the L/C.</bullet>
+					<bullet>The L/C balance of the L/C can shift based on the fact that there has been a failure to pay on the part of the borrower to the beneficiary.</bullet>
+				</bullets>
+				<paragraph>
+					<diagram imageSource="images/loan/LcBalanceNotice.jpg" title="LcBalanceNotice"/>
+				</paragraph>
+				<paragraph>Figure 19: L/C Balance Notice</paragraph>
+			</section>
+			<section name="L/C Amendment Notice">
+				<paragraph>Letter of Credit amendment notice.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/LcAmendmentNotice.jpg" title="LcAmendmentNotice"/>
+				</paragraph>
+				<paragraph>Figure 20: L/C Amendment Notice</paragraph>
+			</section>
+			<section name="L/C Termination Notice">
+				<paragraph>Letter of Credit termination notice. L/C(s) can either expire or be cancelled; both of these scenarios would be captured by this notice.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/LcTerminationNotice.jpg" title="LcTerminationNotice"/>
+				</paragraph>
+				<paragraph>Figure 21: L/C Termination Notice</paragraph>
+			</section>
+		</section>
+		<section name="Loan Contract Notice Type">
+			<paragraph>These notices are actions which take place against a specific loan contract. The loan contract notice generic type contains either the loan contract summary or full definition of the loan contract.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/loan/LoanContractNotice.jpg" title="LoanContractNotice"/>
+			</paragraph>
+			<paragraph>Figure 22: Loan Contract Notice Type</paragraph>
+			<section name="Drawdown / Rate Set Notice">
+				<paragraph>This is a notification which alerts the lender community of an upcoming loan contract. The notice covers only a (vanilla) funded loan.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/DrawdownNotice.jpg" title="DrawdownNotice"/>
+				</paragraph>
+				<paragraph>Figure 23: Drawdown / Rate Set Notice</paragraph>
+			</section>
+			<section name="Interest Payment Notice">
+				<paragraph>These notices reflect the amount of interest due to a specific lender.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/InterestPaymentNotice.jpg" title="InterestPaymentNotice"/>
+				</paragraph>
+				<paragraph>Figure 24: Interest Payment Notice</paragraph>
+				<paragraph>It is important to highlight the Interest Accrual Schedule associated with each interest payment.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/InterestAccrualSchedule.jpg" title="InterestAccrualSchedule"/>
+				</paragraph>
+				<paragraph>Figure 25: Interest Accrual Schedule</paragraph>
+			</section>
+		</section>
+		<!--section name="Lender Position History Report">
+			<paragraph>A message that can be used to reconcile facility commitment and utilization level amounts between any two counterparties.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/loan/LenderPositionHistoryReport.jpg" title="LenderPositionHistoryReport"/>
+			</paragraph>
+			<paragraph>Figure 25: Lender Position History Report</paragraph>
+			<section name="Lender Position Change">
+				<paragraph>A specific change in the position of lenders facility/loan levels based on a business event occurrence.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/loan/LenderPositionChange.jpg" title="LenderPositionChange"/>
+				</paragraph>
+				<paragraph>Figure 26: Lender Position Change</paragraph>
+			</section>
+		</section-->
+		</section>
+	</section>
+</section>
