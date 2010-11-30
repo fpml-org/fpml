@@ -22,9 +22,11 @@ if exist tmp del /s /q tmp\*.*
 if exist tmp rd /s /q tmp
 md tmp
 
-rem call do-all master
 call do-all reporting
 call do-all confirmation
+rem **** The generation of Master or Pre-trade schemas have been disabled as they are not currently being distributed. 
+rem **** You can re-enable the following commands if  you need to generate your own extensions based on these views.
+rem call do-all master
 rem call do-all pretrade
 
 goto end
