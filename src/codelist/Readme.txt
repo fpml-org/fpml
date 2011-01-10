@@ -22,10 +22,30 @@ FpML Schemes (represented in XML)
 ================================
  asset-measure
  broker-confirmation-type
+ bullion-delivery-location
  business-center
  cashflow-type
  cdx-index-annex-source
  clearance-system
+ clearing-status
+ collateral-dispute-resolution-method
+ collateral-interest-response-reason
+ collateral-margin-call-response-reason
+ collateral-response-reason
+ collateral-retraction-reason
+ collateral-substitution-response-reason
+ commodity-business-calendar
+ commodity-coal-quality-adjustments
+ commodity-coal-product-source
+ commodity-coal-product-type
+ commodity-coal-transportation-equipment
+ commodity-expire-relative-to-event
+ commodity-frequency-type
+ commodity-fx-type
+ commodity-market-disruption
+ commodity-market-disruption-fallback
+ commodity-quantity-frequency
+ commodity-reference-price
  compounding-frequency
  contractual-definitions
  contractual-supplement
@@ -33,25 +53,36 @@ FpML Schemes (represented in XML)
  credit-matrix-transaction-type
  credit-seniority
  credit-seniority-trading
+ credit-support-agreement-type
  cut-name
  day-count-fraction
  derivative-calculation-method
+ designated-priority
+ determination-method
  entity-type
- facility-type
+ event-status
  floating-rate-index
  governing-law
+ index-annex-source
  inflation-index-description
  inflation-index-source
  inflation-main-publication
  information-provider
  interpolation-method
  local-jurisdiction
+ loan-type
  market-disruption
  master-agreement-type
+ master-agreement-version
+ master-confirmation-annex-type
  master-confirmation-type
+ matrix-term
  matrix-type
  mortgage-sector
+ originating-event
  perturbation-type
+ position-change-type
+ position-status
  price-quote-units
  pricing-input-type
  product-type-simple
@@ -60,24 +91,37 @@ FpML Schemes (represented in XML)
  reason-code
  restructuring
  scheduled-date-type
+ settled-entity-matrix-source
  set-of-schemes
  settlement-method
  settlement-price-source
  settlement-rate-option
+ settlement-method
+ settlement-price-default-election
+ settlement-price-source
+ settlement-rate-option
  spread-schedule-type
  trade-cashflows-status
+ party-role
+ position-update-reason
+ reporting-currency-type
+ reporting-role
 
 
 External Schemes (represented in Specification, not in XML)
 ===========================================================
+ creditRatingScheme - Contains a code representing the credit rating agencies
+ industryClassificationScheme - Contains a code representing the party's industry sector classification
+
  countryScheme - provides codes for country
  currencyScheme - provides codes for currency
  entityIdScheme - qualifier for using entity identifiers
  entityNameScheme - specifies entity names used
- floatingRateIndexScheme - allows floating rate index code definitions
  exchangeIdScheme - specifies a set of exchange identifiers
+ floatingRateIndexScheme - allows floating rate index code definitions
  instrumentIdScheme - specifies a set of instrument identifiers
  partyIdScheme - provides codes for identification of parties
+ routingIdCodeScheme - The specification of the routing id code, which can be used to determine the coding convention for the settlement
 
 
 
