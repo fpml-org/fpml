@@ -25,6 +25,7 @@ The schema files are labelled fpml-XXX-5-1.xsd, as follows:
 	* fpml-enum-5-1.xsd - Shared enumeration definitions. These definitions list the values that enumerated types may take.
   	* fpml-eqd-5-1.xsd - Equity Option and Equity Forward Product Definitions.
   	* fpml-eq-shared-5-1.xsd - Definitions shared by types with Equity Underlyers.
+	* fpml-fx-5-1.xsd - Foreign Exchange Product Definitions.
 	* fpml-ird-5-1.xsd - Interest rate derivative product definitions.
 	* fpml-main-5-1.xsd - Root definitions.
    	* fpml-msg-5-1.xsd - High level definitions related to messaging.
@@ -48,12 +49,12 @@ The schema files are labelled fpml-XXX-5-1.xsd, as follows:
 	* fpml-com-5-1.xsd - Commodity product definitions.
     	* fpml-correlation-swap-5-1.xsd - Correlation Swap Product Definitions.
 	* fpml-credit-event-notification-5-1.xsd - Credit event notification components.
-	* fpml-correlation-swap-5-1.xsd - Correlation Swap Product Definitions.
 	* fpml-dividend-swaps-5-1.xsd - Dividend Swap Product Definitions.
 	* fpml-doc-5-1.xsd - Trade and contract definitions and definitions relating to validation.
 	* fpml-enum-5-1.xsd - Shared enumeration definitions. These definitions list the values that enumerated types may take.
   	* fpml-eqd-5-1.xsd - Equity Option and Equity Forward Product Definitions.
   	* fpml-eq-shared-5-1.xsd - Definitions shared by types with Equity Underlyers.
+	* fpml-fx-5-1.xsd - Foreign Exchange Product Definitions.	
 	* fpml-generic-5-1.xsd - Generic definitions for reporting.
  	* fpml-ird-5-1.xsd - Interest rate derivative product definitions.
 	* fpml-main-5-1.xsd - Root definitions.
@@ -79,6 +80,7 @@ confirmation/business-processes/
  * consent
  * execution-advice
  * execution-notification
+ * option-expiration-notification
  * trade-change-advice
 
 confirmation/products/
@@ -96,11 +98,15 @@ confirmation/products/
  * total-return-swaps
  * variance-swaps
 
+confirmation/validation/
+ * invalid-testcases
+
 reporting/
  * cash flow matching
  * collateral
  * credit-event-notice
  * entity-reporting
+ * party-reporting
  * portfolio-reconciliation
  * position-and-activity-reporting
  * reset-reporting
