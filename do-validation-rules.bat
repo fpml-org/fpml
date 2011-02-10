@@ -17,6 +17,7 @@ java -jar extern\saxon.jar -o %TARGDIR%\rules-english-shared.html src\validation
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-loan.html src\validation\rules-english-loan.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-msg.html src\validation\rules-english-msg.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-col.html src\validation\rules-english-col.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 java -jar extern\saxon.jar -o %TARGDIR%\rules-functions.html src\validation\rules-functions.xml src\validation\XSL\rule_functions.xsl
 copy src\validation\rules.css %TARGDIR%
 rem xcopy /i /q /y  src\validation\xquery %TARGDIR%\xquery
