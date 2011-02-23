@@ -79,7 +79,6 @@ FpML Schemes (represented in XML)
  matrix-term
  matrix-type
  mortgage-sector
- originating-event
  perturbation-type
  position-change-type
  position-status
