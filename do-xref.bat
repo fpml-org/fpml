@@ -1,4 +1,4 @@
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 REM do-schema-xml.bat
 REM Generate the XML documentation for the schema files (to be converted to PDF)
 echo Do XML version of Schema reference

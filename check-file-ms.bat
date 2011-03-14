@@ -1,7 +1,7 @@
 @echo off
 rem Author: Brian Lynn, Gem Soup LLC, for ISDA, 
 rem Created:  Aug., 2003.
-rem Copyright 2010
+rem copyright ISDA, 2011
 rem
 rem validate using msxsl
 rem

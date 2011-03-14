@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, GEM LLC for ISDA
 rem Jan. 2007
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 rem
 
 set FN=%1

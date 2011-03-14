@@ -2,7 +2,7 @@
 rem Author:  Steven Lord?
 rem Modified by:  Brian Lynn, Gem Soup LLC for ISDA
 rem Jan.-March 2003
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 rem
 rem Run FOP
 echo Running Fop 

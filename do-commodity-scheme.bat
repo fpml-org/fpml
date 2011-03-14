@@ -1,5 +1,5 @@
 REM do-scheme-xml.bat
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 REM Generate the XML files for the schemes
 echo Do XML files for the FpML Schemes
 echo ==================================

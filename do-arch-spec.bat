@@ -1,7 +1,7 @@
 @echo off
 rem Author: Marc Gratacos, ISDA, 
 rem Created:  May, 2005
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 rem
 rem Generate HTML version of FpML Architecture Specification 
 rem

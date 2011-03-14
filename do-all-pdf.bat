@@ -1,7 +1,7 @@
 @echo off
 rem Author: Brian Lynn, Gem Soup LLC, for ISDA, 
 rem Created:  Jan., 2003.
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 rem
 rem Generate PDF version of FpML spec 
 rem

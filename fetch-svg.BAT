@@ -1,4 +1,4 @@
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 @echo OFF
 echo Fetch SVG files from Turbo XML's directory
 echo ==========================================

@@ -2,7 +2,7 @@
 rem do-schema-html.bat
 rem Originally Written by Andrew Jacobs, IBM, for ISDA, January 2003
 rem Modified by Brian Lynn, Gem Soup LLC, for ISDA, May 2003
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 
 echo Do HTML for schema reference
 echo ============================

@@ -1,6 +1,6 @@
 REM do-schema-xml.bat
 REM Generate the XML documentation for the schema files (to be converted to PDF)
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 echo Do XML version of Schema reference
 echo ==================================
 REM set up environment variables

@@ -1,6 +1,6 @@
 @echo off
 rem
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 rem Changes namespace and the xsi:schemaLocation paths of FpML examples, inside xml/*
 rem
 rem called from change-examples-namespace.bat

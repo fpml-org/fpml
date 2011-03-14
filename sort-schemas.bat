@@ -1,4 +1,4 @@
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 REM sort-schemas.bat
 REM Sort all content of Schemas
 echo Sort Schemas

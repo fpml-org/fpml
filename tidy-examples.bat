@@ -1,4 +1,4 @@
-rem copyright ISDA, 2010
+rem copyright ISDA, 2011
 @echo off
 set CURDIR="%~dp0"
 
