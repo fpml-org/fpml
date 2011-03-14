@@ -28,7 +28,7 @@ FpML Schemes (represented in XML)
  cdx-index-annex-source
  clearance-system
  clearing-status
- collateral-dispute-resolution-method
+ collateral-dispute-resolution-reason
  collateral-interest-response-reason
  collateral-margin-call-response-reason
  collateral-response-reason
