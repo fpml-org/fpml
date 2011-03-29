@@ -29,6 +29,10 @@
 		<namespace ver="5-1" view="confirmation">http://www.fpml.org/FpML-5/confirmation</namespace>
 		<namespace ver="5-1" view="reporting">http://www.fpml.org/FpML-5/reporting</namespace>
 		<namespace ver="5-1" view="pretrade">http://www.fpml.org/FpML-5/pretrade</namespace>
+		<namespace ver="5-2" view="confirmation">http://www.fpml.org/FpML-5/confirmation</namespace>
+		<namespace ver="5-2" view="reporting">http://www.fpml.org/FpML-5/reporting</namespace>
+		<namespace ver="5-2" view="transparency">http://www.fpml.org/FpML-5/transparency</namespace>
+		<namespace ver="5-2" view="recordkeeping">http://www.fpml.org/FpML-5/recordkeeping</namespace>
 	</xsl:variable>
 	<xsl:variable name="FpML.namespaces" select="common:node-set($FpML.namespaces.TF)"/>
 	<xsl:variable name="FpML.ns" select="$FpML.namespaces/namespace[@ver=$version and @view=$view]/text()"/>
@@ -113,6 +117,7 @@
 			<xsl:when test="$view='confirmation'">conf</xsl:when>
 			<xsl:when test="$view='pretrade'">pre</xsl:when>
 			<xsl:when test="$view='reporting'">rpt</xsl:when>
+			<xsl:when test="$view='transparency'">trnsp</xsl:when>
 		</xsl:choose>
 	</xsl:template>
 	<!-- extension point-->
@@ -178,44 +183,63 @@
 		<xsl:variable name="exclusives" select="xsd:annotation/xsd:appinfo/view:exclusive"/>
 		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
 		<xsl:variable name="skip" select="xsd:annotation/xsd:appinfo/view:skip[@view=$view]"/>
+		<xsl:variable name="retain" select="xsd:annotation/xsd:appinfo/view:retain[@view=$view]"/>
+			<!-- BAL added 2011-03 for flat reporting support -->
 
 		<!--
 		<xsl:if test="$overrides">
 			<xsl:comment>Has overrides</xsl:comment>
 		</xsl:if>
 		-->
-		<xsl:if test="not($excluded) and not($skip)"> <!-- if not skipped -->
-			<!-- generate an element in the right namespace with the appropriate attributes -->
-			<xsl:element name="xsd:{local-name(.)}" namespace="{namespace-uri(.)}">
-				<!-- convert the attributes based on the overrides -->
-				<xsl:apply-templates mode="conv.attrs" select="@*">
-					<xsl:with-param name="overrides" select="$overrides"/>
-				</xsl:apply-templates>
-				<!-- copy override attributes, other than the view name -->
-				<xsl:apply-templates mode="copy.override.attrs" select="$overrides/@*[local-name(.)!='view']"/>
-				<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
-				<xsl:apply-templates mode="do.all.optional" select=".">
-					<xsl:with-param name="overrides" select="$overrides"/>
-				</xsl:apply-templates>
-				<!-- BAL 2009-07-06 end addition -->
-				<!-- recurse to do children  -->
-				<xsl:variable name="doc" select="$overrides/view:documentation"/>
-				<xsl:choose>
-					<xsl:when test="$doc">
-						<xsd:annotation>
-							<xsd:documentation>
-								<xsl:value-of select="$doc/text()"/>
-							</xsd:documentation>
-						</xsd:annotation>
-						<xsl:apply-templates mode="conv.schema" select="*[not(local-name(.)='annotation')]|comment()|text()"/>
-					</xsl:when>
-					<xsl:otherwise>
-						<xsl:apply-templates mode="conv.schema" select="*|comment()|text()"/>
-					</xsl:otherwise>
-				</xsl:choose>
-			</xsl:element>
-		</xsl:if>
+		<xsl:choose>
+			<xsl:when test="$retain">	<!-- if "retain" option is selected ... -->
+				<xsl:message>Found retain for <xsl:value-of select="local-name(.)"/>:<xsl:value-of select="@name"/></xsl:message>
+				<xsl:apply-templates select="." mode="migrate"/>
+			</xsl:when>
+			<xsl:when test="not($excluded) and not($skip) and not ($retain)"> <!-- if not skipped or retained -->
+				<!-- generate an element in the right namespace with the appropriate attributes -->
+				<xsl:element name="xsd:{local-name(.)}" namespace="{namespace-uri(.)}">
+					<!-- convert the attributes based on the overrides -->
+					<xsl:apply-templates mode="conv.attrs" select="@*">
+						<xsl:with-param name="overrides" select="$overrides"/>
+					</xsl:apply-templates>
+					<!-- copy override attributes, other than the view name -->
+					<xsl:apply-templates mode="copy.override.attrs" select="$overrides/@*[local-name(.)!='view']"/>
+					<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
+					<xsl:apply-templates mode="do.all.optional" select=".">
+						<xsl:with-param name="overrides" select="$overrides"/>
+					</xsl:apply-templates>
+					<!-- BAL 2009-07-06 end addition -->
+					<!-- recurse to do children  -->
+					<xsl:variable name="doc" select="$overrides/view:documentation"/>
+					<xsl:choose>
+						<xsl:when test="$doc">
+							<xsd:annotation>
+								<xsd:documentation>
+									<xsl:value-of select="$doc/text()"/>
+								</xsd:documentation>
+							</xsd:annotation>
+							<xsl:apply-templates mode="conv.schema" select="*[not(local-name(.)='annotation')]|comment()|text()"/>
+						</xsl:when>
+						<xsl:otherwise>
+							<xsl:apply-templates mode="conv.schema" select="*|comment()|text()"/>
+						</xsl:otherwise>
+					</xsl:choose>
+				</xsl:element>
+			</xsl:when>
+		</xsl:choose>
         </xsl:template>
+
+	<!-- migrate namespace without doing anything else -->
+	<xsl:template match="*" mode="migrate" priority="-1">
+		<xsl:element name="xsd:{local-name(.)}" namespace="{namespace-uri(.)}">
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="migrate" select="*"/>
+		</xsl:element>
+	</xsl:template>
+
+	<xsl:template match="xsd:appinfo" mode="migrate" />
+
 	<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
 	<!-- if necessary default minOccurs to 0 (in reporting views) -->
 	<xsl:template match="*[@minOccurs]" mode="do.all.optional"/>	<!-- skip where already processed -->
