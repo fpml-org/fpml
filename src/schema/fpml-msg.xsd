@@ -22,6 +22,9 @@
 			<xsd:element name="mimeType" type="MimeType">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Indicates the type of media used to provide the extra information. mimeType is used to determine the software product(s) that can read the content. MIME Types are described in RFC 2046.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="0"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:choice>
@@ -39,6 +42,16 @@
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in base64.</xsd:documentation>
 					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="originalMessage">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in base64.</xsd:documentation>
+					</xsd:annotation>
+					<xsd:complexType>
+						<xsd:sequence>
+							<xsd:any processContents ="skip"/>
+						</xsd:sequence>
+					</xsd:complexType>
 				</xsd:element>
 			</xsd:choice>
 		</xsd:sequence>
@@ -148,7 +161,13 @@
 			<xsd:extension base="Message">
 				<xsd:sequence>
 					<xsd:element name="header" type="ExceptionMessageHeader"/>
-					<xsd:group ref="Validation.model"/>
+					<xsd:group ref="Validation.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" />
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
 					<xsd:group ref="Correlation.model" minOccurs="0"/>
 					<xsd:group ref="Sequence.model" minOccurs="0"/>
 					<xsd:group ref="Exception.model"/>
@@ -235,7 +254,13 @@
 			<xsd:extension base="Message">
 				<xsd:sequence>
 					<xsd:element name="header" type="NotificationMessageHeader"/>
-					<xsd:group ref="Validation.model"/>
+					<xsd:group ref="Validation.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" />
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
 					<xsd:group ref="Correlation.model" minOccurs="0"/>
 					<xsd:group ref="Sequence.model" minOccurs="0"/>
 					<xsd:group ref="OnBehalfOf.model" minOccurs="0"/>
@@ -259,20 +284,6 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="OnBehalfOf">
-		<xsd:sequence>
-			<xsd:element name="partyReference" type="PartyReference">
-				<xsd:annotation>
-					<xsd:documentation>The party for which the message reciever should work.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="accountReference" type="AccountReference" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation>Identifies the account(s) related to the party when they can be determined from the party alone, for example in a inter-book trade.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="PartyMessageInformation">
 		<xsd:annotation>
@@ -363,7 +374,13 @@
 			<xsd:extension base="Message">
 				<xsd:sequence>
 					<xsd:element name="header" type="RequestMessageHeader"/>
-					<xsd:group ref="Validation.model"/>
+					<xsd:group ref="Validation.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" />
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -388,7 +405,13 @@
 			<xsd:extension base="Message">
 				<xsd:sequence>
 					<xsd:element name="header" type="ResponseMessageHeader"/>
-					<xsd:group ref="Validation.model"/>
+					<xsd:group ref="Validation.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" />
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
 					<xsd:group ref="Correlation.model"/>
 					<xsd:group ref="Sequence.model" minOccurs="0"/>
 					<xsd:group ref="OnBehalfOf.model" minOccurs="0"/>
@@ -421,7 +444,13 @@
 			<xsd:element name="correlationId" type="CorrelationId">
 				<xsd:annotation>
 					<xsd:documentation>A qualified identifier used to correlate between messages</xsd:documentation>
-				</xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" maxOccurs="2"/>
+						<view:override view="recordkeeping" maxOccurs="2"/>
+						<view:override view="confirmation" maxOccurs="2"/>
+						<view:override view="reporting" maxOccurs="2"/>
+					</xsd:appinfo>
+</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
@@ -480,15 +509,7 @@
 			<xsd:element ref="dsig:Signature" minOccurs="0" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:group>
-	<xsd:group name="OnBehalfOf.model">
-		<xsd:sequence>
-			<xsd:element name="onBehalfOf" type="OnBehalfOf">
-				<xsd:annotation>
-					<xsd:documentation>Indicates which party (and accounts) a trade is being processed for.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
+<!-- moved OnBehalfOf to shared BAL 2011-03 for SDR reporting to allow data docs to use it --> 
 	<xsd:group name="Sequence.model">
 		<xsd:annotation>
 			<xsd:documentation>A model group defining the element used for message sequencing</xsd:documentation>
