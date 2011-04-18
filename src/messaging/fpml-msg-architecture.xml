@@ -607,6 +607,9 @@
 				</section>
 			</section>
 			<section name="Consent Negotiation Flow" view="confirmation">
+				<section name="Purpose">
+					<paragraph>The "Consent" process is used when one party needs to obtain consent from another party before peforming some action, such as novating or clearing a trade.  The Consent process can be used for any such process, although most of the documentation will discuss consent required for specific processes such as novating a trade.</paragraph>
+				</section>
 				<section name="Trade Novation">
 					<paragraph>The 4.x model for trade novation was based on having all the participants communicate directly with each other. This is overly complex and should be changed in favor of a centralized service provider model.</paragraph>
 					<paragraph>The first stage in a novation is consent gathering. The idea is to get all the participants to agree that a novation can be performed prior to actually attempting it. This was to address an issue raised by an ISDA Ops committee.</paragraph>
@@ -629,6 +632,19 @@
 					<paragraph>If the consent is no longer required, the requester can retract a request consent message. </paragraph>
 					<diagram imageSource="images/messaging/TradeNovation_Transferor_RequestConsentRetracted.png"/>
 					<diagram imageSource="images/messaging/TradeNovation_NovationService_RequestConsentRetracted.png"/>
+				</section>
+				<section name="Clearing">
+					<paragraph>When a trade is submitted for clearing, it may be that the clearing service must obtain consent from a clearing firm prior to clearing the trade.  In this case, the consent messages may be used to request this consent.</paragraph>
+					<diagram imageSource="images/messaging/Clearing_with_consent_request.png"/>
+					<paragraph>For clearing consent, the overall flow is typically as follows:</paragraph>
+					<bullets>
+						<bullet>SEF (or other source of trades) submits trade to clearing platform using the "requestClearing" message.</bullet>
+						<bullet>Clearing platform checks policies for clearing the trade to determine if the trade can be cleared without seeking consent from the clearing member firm.  (This may depend, for example, on the size or type of the trade, and/or limits and utilization.)</bullet>
+						<bullet>If necessary, clearing platform requests consent of one or both clearing firms involved in the trade using the "requestConsent" message.</bullet>
+						<bullet>Clearing member firm grants consent using the "consentGranted" message, or refuses consent using the "consentRefused" message.  The "consentRefused" message may include a reason that the consent was refused.</bullet>
+						<bullet>If consent was granted, the clearing platform clears the trade and returns the result with the "clearingConfirmed" message.</bullet>
+						<bullet>If consent was refused, the clearing platform returns the result to the submitter with the "clearingRefused" message.</bullet>
+					</bullets>
 				</section>
 			</section>
 			<section name="Confirmation" view="confirmation"> 
