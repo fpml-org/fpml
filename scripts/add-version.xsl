@@ -18,7 +18,7 @@
 		<xsl:if test="$bump.level &gt; 0">../</xsl:if>
 	</xsl:variable>
 	<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
-	<xsl:variable name="all.optional" select="$view != 'confirmation'"/>
+	<xsl:variable name="all.optional" select="$view = 'reporting' or $view = 'transparency' "/>
 	<!-- BAL 2009-07-06 end addition -->
 	<xsl:variable name="FpML.namespaces.TF">
 		<namespace ver="4-2" view="confirmation">http://www.fpml.org/2005/FpML-4-2</namespace>
