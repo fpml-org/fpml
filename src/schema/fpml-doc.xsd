@@ -358,6 +358,9 @@
 	<xsd:complexType name="PartyTradeInformation">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining additional information that may be recorded against a trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:override view="transparency" name="TradeInformation" />
+			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:group ref="PartyAndAccountReferences.model">
@@ -371,10 +374,6 @@
 			<xsd:element name="relatedParty" type="RelatedParty" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Identifies a related party performing a role within the transaction.</xsd:documentation>
-					<xsd:appinfo>
-						<view:skip view="transparency"/>
-						<view:override view="recordkeeping" minOccurs="1"/> <!-- need to specify clearing org -->
-					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<!-- RPTWG 2009-09-04 begin-->
@@ -382,7 +381,7 @@
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade (e.g. originator, counterparty).</xsd:documentation>
 					<xsd:appinfo>
-						<view:exclusive view="reporting" />
+						<view:skip view="transparency" />
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
@@ -429,7 +428,7 @@
 			</xsd:element>
 			<xsd:element name="executionDateTime" type="ExecutionDateTime" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Trade execution date time provided by the owner of the party trade information.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Trade execution date time provided by a central execution facility.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="transparency" minOccurs="1"/>
 						<view:override view="recordkeeping" minOccurs="1"/>
@@ -439,11 +438,16 @@
 <!-- added BAL 2011-02-20 to address CFTC reporting requirements -->
 			<xsd:element name="cleared" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether the trade will be cleared via a derivative clearing organization</xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies whether the trade is anticipated to be cleared via a derivative clearing organization</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="transparency" minOccurs="1"/>
 						<view:override view="recordkeeping" minOccurs="1"/>
 					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="endUserException" type="xsd:boolean" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies whether the trade is not obligated to be cleared via a derivative clearing organization because the "End User Exception" was invoked.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="nonStandardTerms" type="xsd:boolean" minOccurs="0" >
@@ -454,19 +458,16 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="blockTrade" type="xsd:boolean" minOccurs="0" >
+			<xsd:element name="largeNotionalTrade" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether the trade is considered a large notional trade or a block trade for reporting purposes</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-					</xsd:appinfo>
+					<xsd:documentation xml:lang="en">Specifies whether the sender of this trade considers it to be a large notional trade or block trade for reporting purposes</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="executionVenue" type="ExecutionVenue" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Used to describe where the trade was executed.</xsd:documentation>
 					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="1"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
@@ -474,6 +475,7 @@
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Used to identify whether this trades involves swaps dealers, major swaps participants, or other types of organizations.</xsd:documentation>
 					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
 						<view:override view="recordkeeping" minOccurs="1"/>
 					</xsd:appinfo>
 				</xsd:annotation>
@@ -868,8 +870,10 @@
  				<xsd:annotation>
  					<xsd:documentation xml:lang="en">Additional trade information that may be provided by each involved party.</xsd:documentation>
 					<xsd:appinfo>
-						<view:override view="transparency" name="tradeInformation"/>
 						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="transparency" maxOccurs="1"/>
+						<view:override view="transparency" name="tradeInformation"/>
+						<view:override view="transparency" type="TradeInformation"/>
 					</xsd:appinfo>
  				</xsd:annotation>
  			</xsd:element>
