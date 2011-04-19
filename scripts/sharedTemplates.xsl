@@ -16,9 +16,11 @@
 		</ul>
 	</xsl:template>
 	<xsl:template match="bullet">
+		<xsl:if test="not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))">
 		<li>
 			<xsl:apply-templates/>
 		</li>
+		</xsl:if>
 	</xsl:template>
 	<xsl:template match="link">
 		<xsl:if test="@url and @uri">
@@ -165,9 +167,11 @@
 		</h2>
 	</xsl:template>
 	<xsl:template match="paragraph">
-		<p>
-			<xsl:apply-templates select="node()"/>
-		</p>
+		<xsl:if test="not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))">
+			<p>
+				<xsl:apply-templates select="node()"/>
+			</p>
+		</xsl:if>
 	</xsl:template>
 	<xsl:template match="table">
 		<table>
@@ -215,6 +219,10 @@
 			</xsl:if>
 		</h4>
 	</xsl:template>
+
+	<xsl:template match="*" mode="main" priority="-1">
+	</xsl:template>
+
 	<xsl:template match="section" mode="main">
 		<xsl:param name="level"/>
 		<xsl:param name="sectionName"/>
@@ -248,8 +256,9 @@
 					</xsl:call-template>
 				</xsl:otherwise>
 			</xsl:choose>
-			<xsl:apply-templates/>
-			<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
+			<!-- <xsl:apply-templates/> -->
+			<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]|*[not(local-name(.)='section')]">
+				<xsl:apply-templates select="."/> 
 				<xsl:apply-templates select="." mode="main">
 					<xsl:with-param name="level" select="number($level)+1"/>
 					<xsl:with-param name="pos" select="position()"/>
@@ -259,6 +268,7 @@
 		</div>
 		</xsl:if>
 	</xsl:template>
+
 	<xsl:template name="heading1">
 		<xsl:param name="name"/>
 		<xsl:param name="sectionName"/>
