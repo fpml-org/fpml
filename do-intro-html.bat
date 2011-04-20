@@ -14,6 +14,9 @@ REM %TARGET_VER% - is the current version of the FpML schema (for example %TARGE
 rem Generate HTML version of schemes files
 set TARGET=%HTMLDIR%\%VIEW%
 set FILE=%TARGET%\fpml-%TARGET_VER%-schemes.html
+echo +++++++++++++++++++++++++++
+echo TARGET is %TARGET%
+echo +++++++++++++++++++++++++++
 if exist %FILE% del %FILE%
 echo Generate scheme definitions
 echo ---------------------------

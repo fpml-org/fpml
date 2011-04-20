@@ -24,6 +24,8 @@ md tmp
 
 call do-all reporting
 call do-all confirmation
+call do-all transparency
+call do-all recordkeeping
 rem **** The generation of Master or Pre-trade schemas have been disabled as they are not currently being distributed. 
 rem **** You can re-enable the following commands if  you need to generate your own extensions based on these views.
 rem call do-all master

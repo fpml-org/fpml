@@ -1,5 +1,5 @@
 @echo off
-rem Author:  Brian Lynn, Gem Soup LLC for ISDA
+rem Author:  Brian Lynn, Global Electronic Markets LLC for ISDA
 rem March. 2003
 rem copyright ISDA, 2009
 rem
@@ -10,9 +10,16 @@ if "%VIEW%" == "" set VIEW=master
 call env
 set TARGET=%HTMLDIR%\%VIEW%\images
 
+echo +++++++++++++++++++++++++++
+echo TARGET is %TARGET%
+echo +++++++++++++++++++++++++++
+
+echo create/clear directory
 rem clear out the directory
 if exist %TARGET% rd /s /q %TARGET%
 md %TARGET%
+
+echo copy files
 
 rem copy files from source to images directory
 
