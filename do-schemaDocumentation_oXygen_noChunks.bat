@@ -39,6 +39,8 @@ call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-cd-%TARGET_VER
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-collateral-processes-%TARGET_VER%.xsd -htmlFileName=fpml-collateral-processes-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-com-%TARGET_VER%.xsd -htmlFileName=fpml-com-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-confirmation-processes-%TARGET_VER%.xsd -htmlFileName=fpml-confirmation-processes-%TARGET_VER%.xsd.html
+call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-transparency-processes-%TARGET_VER%.xsd -htmlFileName=fpml-transparency-processes-%TARGET_VER%.xsd.html
+call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-recordkeeping-processes-%TARGET_VER%.xsd -htmlFileName=fpml-recordkeeping-processes-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-correlation-swaps-%TARGET_VER%.xsd -htmlFileName=fpml-correlation-swaps-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-credit-event-notification-%TARGET_VER%.xsd -htmlFileName=fpml-credit-event-notification-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-dividend-swaps-%TARGET_VER%.xsd -htmlFileName=fpml-dividend-swaps-%TARGET_VER%.xsd.html
@@ -48,6 +50,7 @@ call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-eq-shared-%TAR
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-eqd-%TARGET_VER%.xsd -htmlFileName=fpml-eqd-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-fx-%TARGET_VER%.xsd -htmlFileName=fpml-fx-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-generic-%TARGET_VER%.xsd -htmlFileName=fpml-generic-%TARGET_VER%.xsd.html
+call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-standard-%TARGET_VER%.xsd -htmlFileName=fpml-standard-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-ird-%TARGET_VER%.xsd -htmlFileName=fpml-ird-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-loan-%TARGET_VER%.xsd -htmlFileName=fpml-loan-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-mktenv-%TARGET_VER%.xsd -htmlFileName=fpml-mktenv-%TARGET_VER%.xsd.html

@@ -23,9 +23,11 @@ if not exist tmp md tmp
 
 rem check each directory
 if "%VIEW%" == "ALL" call check-dir xml %CHECK%
-if NOT "%VIEW%" == "ALL" call check-dir xml\%VIEW% %CHECK%
+if NOT "%VIEW%" == "ALL" call check-dir xml\%VIEW% %CHECK% %VIEW%
 
 call combine_errors confirmation
 call combine_errors reporting
 call combine_errors pretrade
+call combine_errors transparency
+call combine_errors recordkeeping
 
