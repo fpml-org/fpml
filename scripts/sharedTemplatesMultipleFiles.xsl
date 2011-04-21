@@ -11,14 +11,18 @@
 	<xsl:variable name="startLevel" select="'1'"/>
 	<xsl:variable name="space" select="' '"/>
 	<xsl:template match="bullets">
+		<xsl:if test="not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))">
 		<ul class="bulleted">
 			<xsl:apply-templates/>
 		</ul>
+		</xsl:if>
 	</xsl:template>
 	<xsl:template match="bullet">
+		<xsl:if test="not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))">
 		<li>
 			<xsl:apply-templates/>
 		</li>
+		</xsl:if>
 	</xsl:template>
 	<xsl:template match="link">
 		<xsl:if test="@url and @uri">
@@ -163,9 +167,11 @@
 		</h2>
 	</xsl:template>
 	<xsl:template match="paragraph">
+		<xsl:if test="not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))">
 		<p>
 			<xsl:apply-templates select="node()"/>
 		</p>
+		</xsl:if>
 	</xsl:template>
 	<xsl:template match="table">
 		<table>
@@ -251,13 +257,16 @@
 					</xsl:call-template>
 				</xsl:otherwise>
 			</xsl:choose>
-			<xsl:apply-templates/>
-			<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
+			<!-- <xsl:apply-templates/> -->
+			<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]|*[not(local-name(.)='section')]">
+				<xsl:apply-templates select="."/> 
+				<xsl:variable name="subpos" select="position() - count(preceding-sibling::*[(local-name(.) != 'section') and (not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view)))])"/>
+
 				<xsl:apply-templates select="." mode="main">
 					<xsl:with-param name="level" select="number($level)+1"/>
-					<xsl:with-param name="pos" select="position()"/>
+					<xsl:with-param name="pos" select="$subpos"/>
 					<xsl:with-param name="sectionNumber" select="$sectionNumber"/>
-					<xsl:with-param name="sectionName" select="concat($sectionNumber,'.',substring-after(concat($sectionName,'.',position()),'.'))"/>
+					<xsl:with-param name="sectionName" select="concat($sectionName,'.',$subpos)"/>
 				</xsl:apply-templates>
 			</xsl:for-each>
 		</div>
@@ -332,6 +341,9 @@
 	</xsl:template>
 	<xsl:template match="diagram">
 		<xsl:choose>
+			<xsl:when test="not(not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view)))))">
+				<!-- skip if out of scope for this view -->
+			</xsl:when>
 			<xsl:when test="contains(@imageSource,'.svg')">
 				<object type="image/svg+xml" data="{@imageSource}">
 					<xsl:copy-of select="@width|@height"/>
@@ -353,7 +365,7 @@
 	<xsl:template match="section" mode="toc">
 		<xsl:param name="level"/>
 		<xsl:param name="sectionName"/>
-		<xsl:if test="not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))">
+		<xsl:if test="not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))">
 		<xsl:choose>
 			<xsl:when test="$level=1">
 				<xsl:call-template name="tocHeading1">
