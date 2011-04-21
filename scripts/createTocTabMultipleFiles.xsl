@@ -23,7 +23,8 @@
 				select="title"/><xsl:text>", "fpml-</xsl:text><xsl:value-of select="$version"/><xsl:text>-intro-1.html");</xsl:text>
 			<xsl:message>multi files, view is <xsl:value-of select="$view"/></xsl:message>
 			<xsl:message>num of !master= <xsl:value-of select="count(section[@view='!master'])"/></xsl:message>
-			<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
+			<xsl:for-each select="section[not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))]">
+				<xsl:message>Working on section <xsl:value-of select="@name"/>, specified view(s) = <xsl:value-of select="@view"/></xsl:message>
 				<xsl:apply-templates select="." mode="frame">
 					<xsl:with-param name="level" select="$startLevel"/>
 					<xsl:with-param name="sectionName" select="position()"/>
@@ -34,7 +35,14 @@
         <xsl:template match="section" mode="frame">
                 <xsl:param name="level"/>
                 <xsl:param name="sectionName"/>
+		<!--
+		<xsl:message><xsl:value-of select="substring('    ', 1, $level)"/>... section <xsl:value-of select="@name"/>, specified view(s) = <xsl:value-of select="@view"/></xsl:message>
+		-->
                 <xsl:choose>
+			<xsl:when test="(@view) and (not(contains(@view,$view) or $view='master')) or (contains(@view, concat('!',$view)))">
+				<xsl:message>Skip section <xsl:value-of select="@name"/>, specified view(s) = <xsl:value-of select="@view"/></xsl:message>
+				<!-- skip if out of scope for this view -->
+			</xsl:when>
                         <xsl:when test="$level=1">
                                 <xsl:call-template name="tocFrameHeading1">
                                         <xsl:with-param name="name" select="@name"/>
@@ -60,7 +68,7 @@
                                 </xsl:call-template>
                         </xsl:otherwise>
                 </xsl:choose>
-                <xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
+                <xsl:for-each select="section[not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))]">
                         <xsl:apply-templates select="." mode="frame">
                                 <xsl:with-param name="level" select="number($level)+1"/>
                                 <xsl:with-param name="sectionName" select="concat($sectionName,'.',position())"/>

@@ -21,8 +21,11 @@
                         match="documentBase"><![CDATA[var tocTab = new Array();var ir=0;tocTab[ir++] = new Array ("Top", "]]><xsl:value-of
                         select="title"/><![CDATA[", "]]><xsl:value-of
                         select="$targetFile"/><![CDATA[");]]>
+			<xsl:message>***********************************</xsl:message>
 			<xsl:message>view is <xsl:value-of select="$view"/></xsl:message>
-			<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
+			<xsl:message>***********************************</xsl:message>
+			<xsl:for-each select="section[not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))]">
+				<xsl:message>Working on section <xsl:value-of select="@name"/>, specified view(s) = <xsl:value-of select="@view"/></xsl:message>
 				<xsl:apply-templates select="." mode="frame">
 					<xsl:with-param name="level" select="$startLevel"/>
 					<xsl:with-param name="sectionName" select="position()"/>
@@ -33,7 +36,14 @@
         <xsl:template match="section" mode="frame">
                 <xsl:param name="level"/>
                 <xsl:param name="sectionName"/>
+		<!--
+		<xsl:message><xsl:value-of select="substring('    ', 1, $level)"/>... section <xsl:value-of select="@name"/>, specified view(s) = <xsl:value-of select="@view"/></xsl:message>
+		-->
                 <xsl:choose>
+			<xsl:when test="not(not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view)))))">
+				<xsl:message>Skip section <xsl:value-of select="@name"/>, specified view(s) = <xsl:value-of select="@view"/></xsl:message>
+				<!-- skip if out of scope for this view -->
+			</xsl:when>
                         <xsl:when test="$level=1">
                                 <xsl:call-template name="tocFrameHeading1">
                                         <xsl:with-param name="name" select="@name"/>

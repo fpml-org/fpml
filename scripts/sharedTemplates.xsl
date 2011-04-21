@@ -391,7 +391,7 @@
 				</xsl:call-template>
 			</xsl:otherwise>
 		</xsl:choose>
-		<xsl:for-each select="section[not(@view) or ($view='master' and @view!='!master') or (@view='!master' and $view!='master') or ($view != 'master' and contains(@view,$view))]">
+		<xsl:for-each select="section[not(@view) or ((contains(@view,$view) or $view='master') and not(contains(@view, concat('!',$view))))]">
 			<xsl:apply-templates select="." mode="toc">
 				<xsl:with-param name="level" select="number($level)+1"/>
 				<xsl:with-param name="sectionName" select="concat($sectionName,'.',position())"/>
