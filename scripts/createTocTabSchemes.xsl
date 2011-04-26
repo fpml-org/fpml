@@ -16,6 +16,7 @@
             <xsl:variable name="schemeTitle"> FpML Schemes</xsl:variable>
        <xsl:param name="targetFile" select="'default value'"/>
 	<xsl:param name="view" select="'master'"/>
+	<xsl:variable name="notview" select="concat('!', $view)"/>
         
         <!-- #### Define FpML and External Schemes #### -->
         <xsl:variable name="schemeDefinitions">FpML SCHEME DEFINITIONS</xsl:variable>  
@@ -82,7 +83,7 @@
         <xsl:template match="section" mode="frame">
                 <xsl:param name="level"/>
                 <xsl:param name="sectionName"/>
-		<xsl:if test="not(@view) or $view = 'master' or contains(@view,$view)">
+		<xsl:if test="not(@view) or ($view='master') or (not(contains(@view, $notview)) and (contains(@view, '!') or contains(@view, $view)))">
                 <xsl:choose>
                         <xsl:when test="$level=1">
                                 <xsl:call-template name="tocFrameHeading1">
