@@ -31,7 +31,7 @@ echo Generate tocTab4 javascript file
 echo --------------------------------
 set FILE=%TARGET%\tocTab4.js
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\createTocTabSchemes.xsl targetFile="fpml-%TARGET_VER%-schemes.html"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\createTocTabSchemes.xsl targetFile="fpml-%TARGET_VER%-schemes.html" view="%VIEW%"
 
 echo =======================================
 
