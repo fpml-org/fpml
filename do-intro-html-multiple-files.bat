@@ -1,6 +1,6 @@
 @echo off
 rem Author: Brian Lynn, GEM LLC, for ISDA, 
-rem Created:  Jan., 2003.
+rem Created:  Jan., 2003; revised April 2011
 rem Copyright 2009
 rem
 rem Generate HTML version of FpML spec 
@@ -23,94 +23,14 @@ rem Generate HTML version of intro files
 echo -----------------------------------------
 echo Generate intro sections in different files
 echo -----------------------------------------
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-1.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-1.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="1" view="%VIEW%"
+echo clean up old intros
+del %TARGET%\fpml-%TARGET_VER%-intro-?.html
+del %TARGET%\fpml-%TARGET_VER%-intro-??.html
 
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-2.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-2.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="2" view="%VIEW%"
+echo generate new intros
+%SAXON% -o dummy.xml %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\documentBaseSplitFiles.xsl date="%DATE%" time="%TIME%" view="%VIEW%" version="%TARGET_VER%" targetDir="%TARGET%"
+echo done generating new intros
 
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-3.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-3.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="3" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-4.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-4.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="4" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-5.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-5.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="5" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-6.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-6.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="6" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-7.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-7.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="7" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-8.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-8.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="8" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-9.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-9.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="9" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-10.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-10.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="10" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-11.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-11.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="11" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-12.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-12.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="12" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-13.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-13.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="13" view="%VIEW%"
-
-rem schema reference
-rem note the parameter
-set STRIPVER=0
-if /i "%VIEW%" == "MASTER" set STRIPVER=1
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-14.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-14.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="14" stripver="%STRIPVER%" version="%TARGET_VER%" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-15.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-15.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="15"  view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-16.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-16.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="16" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-17.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-17.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="17" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-18.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-18.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="18" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-19.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-19.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="19" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-20.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-20.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="20" view="%VIEW%"
-
-set FILE=%TARGET%\fpml-%TARGET_VER%-intro-21.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main-21.xml %SCRIPTDIR%\documentBaseMultipleFiles.xsl date="%DATE%" time="%TIME%" sectionNumber="21" view="%VIEW%"
 
 if /i "%VIEW%" == "master" goto errata
 rem Generate HTML version of examples file

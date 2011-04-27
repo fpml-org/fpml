@@ -229,14 +229,17 @@
 	<xsl:template match="section" mode="main">
 		<xsl:param name="level"/>
 		<xsl:param name="sectionName"/>
+		<xsl:param name="sectionNumber"/>
 		<xsl:param name="pos" select="1"/>
 		<xsl:if test="not(@view) or ($view='master') or (not(contains(@view, $notview)) and (contains(@view, '!') or contains(@view, $view)))">
 		<div>
 			<xsl:choose>
 				<xsl:when test="$level=1">
+					<xsl:message>Working on <xsl:value-of select="@name"/>, sect = <xsl:value-of select="$sectionName"/></xsl:message>
 					<xsl:call-template name="heading1">
 						<xsl:with-param name="name" select="@name"/>
 						<xsl:with-param name="sectionName" select="$sectionName"/>
+						<xsl:with-param name="sectionNumber" select="$sectionNumber"/>
 					</xsl:call-template>
 				</xsl:when>
 				<xsl:when test="$level=2">
@@ -244,18 +247,21 @@
 						<xsl:with-param name="name" select="@name"/>
 						<xsl:with-param name="sectionName" select="$sectionName"/>
 						<xsl:with-param name="pos" select="$pos"/>
+						<xsl:with-param name="sectionNumber" select="$sectionNumber"/>
 					</xsl:call-template>
 				</xsl:when>
 				<xsl:when test="$level=3">
 					<xsl:call-template name="heading3">
 						<xsl:with-param name="name" select="@name"/>
 						<xsl:with-param name="sectionName" select="$sectionName"/>
+						<xsl:with-param name="sectionNumber" select="$sectionNumber"/>
 					</xsl:call-template>
 				</xsl:when>
 				<xsl:otherwise>
 					<xsl:call-template name="heading4">
 						<xsl:with-param name="name" select="@name"/>
 						<xsl:with-param name="sectionName" select="$sectionName"/>
+						<xsl:with-param name="sectionNumber" select="$sectionNumber"/>
 					</xsl:call-template>
 				</xsl:otherwise>
 			</xsl:choose>
@@ -263,10 +269,14 @@
 			<xsl:for-each select="section[not(@view) or ($view='master') or (not(contains(@view, $notview)) and (contains(@view, '!') or contains(@view, $view)))]|*[not(local-name(.)='section')]">
 				<xsl:apply-templates select="."/> 
 				<xsl:variable name="subpos" select="position() - count(preceding-sibling::*[(local-name(.) != 'section') and (not(@view) or ($view='master') or (not(contains(@view, $notview)) and (contains(@view, '!') or contains(@view, $view))))])"/>
+				<!--
+				<xsl:message>Working on section <xsl:value-of select="@name"/>, specified view(s) = <xsl:value-of select="@view"/>, pos=<xsl:value-of select="position()"/>, subpos = <xsl:value-of select="$subpos"/></xsl:message>
+				-->
 
 				<xsl:apply-templates select="." mode="main">
 					<xsl:with-param name="level" select="number($level)+1"/>
 					<xsl:with-param name="pos" select="$subpos"/>
+					<xsl:with-param name="sectionNumber" select="$sectionNumber"/>
 					<xsl:with-param name="sectionName" select="concat($sectionName,'.',$subpos)"/>
 				</xsl:apply-templates>
 			</xsl:for-each>

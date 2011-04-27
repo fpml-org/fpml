@@ -25,6 +25,7 @@ echo -----------------------
 set FILE=%TARGET%\fpml-%TARGET_VER%-schemes-frame.html
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js" view="%VIEW%"
+dir %FILE%
 
 rem Generate tocTab4 javascript file
 echo -------------------------------
@@ -41,8 +42,16 @@ echo -----------------------
 echo Generate HTML Intro frame
 echo -----------------------
 set FILE=%TARGET%\fpml-%TARGET_VER%-intro-frame.html
+echo file is %FILE%
+echo sourcedir is %SOURCEDIR%
+echo scriptdir is %SCRIPTDIR%
+echo view is %VIEW%
+echo -----------------------
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab1.js" view="%VIEW%"
+echo listing is: 
+dir %FILE%
+echo -------------------------------
 
 rem Generate tocTab1 javascript file
 echo -------------------------------

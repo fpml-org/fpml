@@ -19,6 +19,7 @@
 <!-- To create the frame template -->
 <xsl:output method="html" indent="yes"/>
 <xsl:template match="documentBase">
+	<xsl:message>Create frame, view=<xsl:value-of select="$view"/>, tocTabFile=<xsl:value-of select="$tocTabFile"/></xsl:message>
 	<html>
 		<head>
 			<title>
@@ -38,6 +39,7 @@
 			<frame src="blank.htm" name="content"/>
 		</frameset>
 	</html>
+	<xsl:message>Done creating frame</xsl:message>
 </xsl:template>
 
 </xsl:stylesheet>

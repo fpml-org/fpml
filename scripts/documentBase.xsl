@@ -32,7 +32,7 @@
                                                 </xsl:apply-templates>
                                         </xsl:for-each>
                                 </p>
-                                <xsl:for-each select="section">
+				<xsl:for-each select="section[not(@view) or ($view='master') or (not(contains(@view, $notview)) and (contains(@view, '!') or contains(@view, $view)))]">
                                         <xsl:apply-templates select="." mode="main">
                                                 <xsl:with-param name="level" select="$startLevel"/>
                                                 <xsl:with-param name="sectionName" select="position()"/>
