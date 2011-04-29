@@ -406,6 +406,48 @@
 			</paragraph>
 			<paragraph><b>(2)</b> There may be messages within the same business process sent to other participants or internal changes to the business object that affect the sequence number.</paragraph>
 		</section>
+		<section name="Multiple Correlation IDs">
+			<paragraph>Starting from FpML 5.2, a second correlation ID may be added.  This is intended to allow the recipient of the original request to reply back with its own correlation ID for the same request object.  This could then be used in subsequent messages in place of or in addition to the original correlation ID (they are synonyms).  The two correlation IDs may be distinguished based on the value of the correlation ID scheme attribute.  This may be useful for services that are not able to use a submitter's correlation ID, but can assign their own correlation ID and use it in subsequent requests.  (It is an FpML recommended practice that services support correlation IDs submitted by requesters, but not all services based on legacy infrastructure are able to support this.)  The following diagram shows this correlation ID. </paragraph>
+			<paragraph>
+				<diagram imageSource="images/messaging/Message_Correlation_2.png"/>
+			</paragraph>
+			<paragraph>The following diagram shows how this would be used.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/messaging/Multiple_Correlation_ID_flow.png"/>
+			</paragraph>
+			<paragraph>For example, the initial request could look like this:</paragraph>
+			<programlisting><![CDATA[ 
+<nonpublicExecutionReport xmlns="http://www.fpml.org/FpML-5/recordkeeping">
+  <header>
+    <messageId messageIdScheme="http://www.bankx.com/msg_id">SEF001</messageId>
+    <sentBy>SEFCORP</sentBy>
+    <sendTo>SDR01</sendTo>
+    <creationTimestamp>2011-02-04T16:42:16Z</creationTimestamp>
+  </header>
+  <isCorrection>false</isCorrection>
+  <correlationId correlationIdScheme="http://fpml.org/submitter_evt_id">SEF123-01</correlationId>
+  <sequenceNumber>1</sequenceNumber>
+  <onBehalfOf>
+    <partyReference href="party1" />
+  </onBehalfOf>
+	 ...    
+                                                ]]></programlisting>
+			<paragraph>Then the acknowledgement could look like this:</paragraph>
+			<programlisting><![CDATA[ 
+<nonpublicExecutionReportAcknowledgement xmlns="http://www.fpml.org/FpML-5/recordkeeping">
+  <header>
+    <messageId messageIdScheme="http://www.sdr.com/msg_id">SDR001</messageId>
+    <inReplyTo messageIdScheme="http://www.sdr.com/msg_id">SEF001</inReplyTo>
+    <sentBy>SDR01</sentBy>
+    <sendTo>SEFCORP</sendTo>
+    <creationTimestamp>2011-02-04T16:42:25Z</creationTimestamp>
+  </header>
+  <correlationId correlationIdScheme="http://fpml.org/submitter_evt_id">SEF123-01</correlationId>
+  <correlationId correlationIdScheme="http://fpml.org/sdr_event_id">456-01</correlationId>
+	 ...    
+                                                ]]></programlisting>
+			<paragraph>There should be only a single sequence number, as both correlation IDs are referring to the same object, and the sequence number is provided purely to allow the sender to establish sequence for successive messages on the same object.</paragraph>
+		</section>
 		<section name="Multi-Event Workflows">
 			<paragraph>In FpML 5 most workflows are designed to work consistently for a number of events, including new trades and post-trade events such as novations, amendments, and terminations. In addition, the process model is designed to be extensible by allowing implementations to substitute in their own events into the FpML messaging framework.</paragraph>
 			<paragraph>
