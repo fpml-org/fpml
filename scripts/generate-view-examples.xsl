@@ -327,9 +327,11 @@
 	</xsl:template>
 
 	<!-- matching *:return causes an Xpath syntax error, so we hack it -->
+	<!--
 	<xsl:template match="*[local-name(.)='return']" mode="apply-view">
 		<xsl:apply-templates mode="skip-in-pretrade" select="."/>
 	</xsl:template>
+	-->
 	
 
 	<!-- version 4.0 -> 5.0 migration-->
