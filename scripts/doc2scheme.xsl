@@ -3,7 +3,8 @@
 	<xsl:param name="pwd"/>
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"/>
 	<xsl:template match="schemeDefinitions">
-		<xsl:document href="{$pwd}\set-of-schemes-1-0.xml">
+		<xsl:variable name="catalog.version" select="version/@catalogVersion"/>
+		<xsl:document href="{$pwd}\set-of-schemes-{$catalog.version}.xml">
 			<gcl:CodeListSet xmlns:gcl="http://xml.genericode.org/2004/ns/CodeList/0.2/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xml.genericode.org/2004/ns/CodeList/0.2/ CodeList.xsd">
 				<Annotation>
 					<Description>
@@ -33,9 +34,47 @@
 				</Identification>
 				<xsl:apply-templates select="scheme" mode="bigFile"/>
 				<xsl:apply-templates select="scheme"/>
+				<xsl:apply-templates select="scheme" mode="validateUri"/>
 			</gcl:CodeListSet>
 		</xsl:document>
 	</xsl:template>
+
+	<!-- uri validation -->
+	<xsl:template match="scheme[@name='entityIdScheme']" mode="validateUri" priority="10"/> <!-- skip this due to historical issues -->
+	<xsl:template match="scheme[@name='entityNameScheme']" mode="validateUri" priority="10"/> <!-- skip this due to historical issues -->
+	<xsl:template match="scheme[@name='exchangeIdScheme']" mode="validateUri" priority="10"/> <!-- skip this due to historical issues -->
+	<xsl:template match="scheme[@name='instrumentIdScheme']" mode="validateUri" priority="10"/> <!-- skip this due to historical issues -->
+
+	<xsl:template match="scheme[@external='yes']" mode="validateUri">
+		<xsl:variable name="uri" select="substring-after(@uri, 'http://www.fpml.org/ext/')"/>
+		<xsl:variable name="canUri" select="substring-after(@canUri, 'http://www.fpml.org/coding-scheme/external/')"/>
+		<xsl:variable name="futureUri" select="substring-after(@futureuri, 'http://www.fpml.org/coding-scheme/external/')"/>
+		<xsl:if test="not(starts-with($uri , $canUri))">
+			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
+			<xsl:message>Invalid uri/canonical URI combination for <xsl:value-of select="@name"/></xsl:message>
+			<xsl:message>URI is  <xsl:value-of select="@uri"/></xsl:message>
+			<xsl:message>Canonical URI is  <xsl:value-of select="@canUri"/></xsl:message>
+			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
+		</xsl:if>
+		<xsl:if test="not(starts-with($futureUri,$canUri))">
+			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
+			<xsl:message>Invalid canoncial uri/future URI combination for <xsl:value-of select="@name"/></xsl:message>
+			<xsl:message>Canonical URI is  <xsl:value-of select="@canUri"/></xsl:message>
+			<xsl:message>Future URI is  <xsl:value-of select="@futureuri"/></xsl:message>
+			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
+		</xsl:if>
+	</xsl:template>
+	<xsl:template match="scheme" mode="validateUri">
+		<xsl:if test="not(starts-with(@uri,@canUri))">
+			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
+			<xsl:message>Invalid uri/canonical URI combination for <xsl:value-of select="@name"/></xsl:message>
+			<xsl:message>URI is  <xsl:value-of select="@uri"/></xsl:message>
+			<xsl:message>Canonical URI is  <xsl:value-of select="@canUri"/></xsl:message>
+			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
+		</xsl:if>
+	</xsl:template>
+
+	<!-- file generation -->
 	<xsl:template match="scheme" mode="bigFile">
 		<xsl:choose>
 			<xsl:when test="schemeValues">
@@ -46,6 +85,9 @@
 							<xsl:apply-templates select="schemeDescription"/>
 						</Description>
 					</Annotation>
+					<CanonicalUri>
+						<xsl:value-of select="@canUri"/>
+					</CanonicalUri>
 					<CanonicalVersionUri>
 						<xsl:value-of select="@uri"/>
 					</CanonicalVersionUri>
