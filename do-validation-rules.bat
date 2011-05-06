@@ -3,6 +3,11 @@ set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
 rem Creates the individual validation rule HTML files and directory
 
+if "%VIEW%" == "master" goto run
+if "%VIEW%" == "confirmation" goto run
+goto end
+
+:run
 set TARGDIR=html\%VIEW%\validation-rules
 if not exist %TARGDIR% md %TARGDIR%
 
@@ -21,3 +26,5 @@ java -jar extern\saxon.jar -o %TARGDIR%\rules-english-col.html src\validation\ru
 java -jar extern\saxon.jar -o %TARGDIR%\rules-functions.html src\validation\rules-functions.xml src\validation\XSL\rule_functions.xsl
 copy src\validation\rules.css %TARGDIR%
 rem xcopy /i /q /y  src\validation\xquery %TARGDIR%\xquery
+
+:end
