@@ -4,6 +4,7 @@
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"/>
 	<xsl:template match="schemeDefinitions">
 		<xsl:variable name="catalog.version" select="version/@catalogVersion"/>
+		<xsl:variable name="catalog.date" select="version/@catalogDate"/>
 		<xsl:document href="{$pwd}\set-of-schemes-{$catalog.version}.xml">
 			<gcl:CodeListSet xmlns:gcl="http://xml.genericode.org/2004/ns/CodeList/0.2/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xml.genericode.org/2004/ns/CodeList/0.2/ CodeList.xsd">
 				<Annotation>
@@ -12,6 +13,8 @@
 						
 							<xsl:text>Definition of references to the set of FpML coding schemes.</xsl:text>
 						</doc:definition>
+						<doc:publicationDate><xsl:value-of select="$catalog.date"/></doc:publicationDate>
+						<xsl:apply-templates mode="copy-changes" select="."/>
 					</Description>
 				</Annotation>
 				<Identification>
@@ -19,17 +22,20 @@
 						<xsl:text>FpML Set of Coding Schemes</xsl:text>
 					</ShortName>
 					<Version>
-						<xsl:text>1.0</xsl:text>
+						<xsl:value-of select="$catalog.version"/>
 					</Version>
 					<CanonicalUri>
 						<xsl:text>http://www.fpml.org/coding-scheme/set-of-schemes</xsl:text>
 					</CanonicalUri>
 					<CanonicalVersionUri>
-						<xsl:text>http://www.fpml.org/coding-scheme/set-of-schemes-1-0</xsl:text>
+						<xsl:text>http://www.fpml.org/coding-scheme/set-of-schemes-</xsl:text>
+						<xsl:value-of select="$catalog.version"/>
 					</CanonicalVersionUri>
 					<!-- in order to publish the files and the url resolves-->
 					<LocationUri>
-						<xsl:text>http://www.fpml.org/coding-scheme/set-of-schemes-1-0.xml</xsl:text>
+						<xsl:text>http://www.fpml.org/coding-scheme/set-of-schemes-</xsl:text>
+						<xsl:value-of select="$catalog.version"/>
+						<xsl:text>.xml</xsl:text>
 					</LocationUri>
 				</Identification>
 				<xsl:apply-templates select="scheme" mode="bigFile"/>
@@ -37,6 +43,13 @@
 				<xsl:apply-templates select="scheme" mode="validateUri"/>
 			</gcl:CodeListSet>
 		</xsl:document>
+	</xsl:template>
+
+	<xsl:template mode="copy-changes" match="schemeDefinitions">
+		<xsl:variable name="changes" select="section[@name='CHANGES IN THIS VERSION']"/>
+		<doc:changeDescription>
+			<xsl:copy-of select="$changes"/>
+		</doc:changeDescription>
 	</xsl:template>
 
 	<!-- uri validation -->
@@ -83,6 +96,7 @@
 						<Description>
 							<xsl:apply-templates select="schemeDefinition"/>
 							<xsl:apply-templates select="schemeDescription"/>
+							<xsl:apply-templates select="." mode="publication-date"/>
 						</Description>
 					</Annotation>
 					<CanonicalUri>
@@ -105,6 +119,16 @@
 			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>
+
+	<xsl:template match="scheme"  mode="publication-date" priority ="-1" >  <!-- default template does nothing -->
+		<xsl:message>skip pub date for <xsl:value-of select="@name"/>, no date specified</xsl:message>
+	</xsl:template>
+
+	<xsl:template mode="publication-date" match="scheme[@publicationDate]">
+		<xsl:message>****** pub date for <xsl:value-of select="@name"/>, ******  <xsl:value-of select="@publicationDate"/></xsl:message>
+		<doc:publicationDate><xsl:value-of select="@publicationDate"/></doc:publicationDate>
+	</xsl:template>
+
 	<xsl:template match="scheme">
 		<xsl:choose>
 			<xsl:when test="schemeValues">
@@ -114,6 +138,7 @@
 							<Description>
 								<xsl:apply-templates select="schemeDefinition"/>
 								<xsl:apply-templates select="schemeDescription"/>
+								<xsl:apply-templates select="." mode="publication-date"/>
 							</Description>
 						</Annotation>
 						<Identification>
@@ -240,6 +265,9 @@
 					<xsl:apply-templates select="schemeDescription"/>
 				</Description>
 			</Annotation>
+			<CanonicalUri>
+				<xsl:value-of select="@canUri"/>
+			</CanonicalUri>
 			<CanonicalVersionUri>
 				<xsl:value-of select="@uri"/>
 			</CanonicalVersionUri>
