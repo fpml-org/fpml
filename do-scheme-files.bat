@@ -7,7 +7,7 @@ set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
 call env
 
-%SAXON% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="C:\Irina-Local\Subversion\branches\FpML-5-0\codelist"
+%SAXON% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="C:\Irina-Local\Subversion\branches\FpML-5-1\codelist"
 
 rem copy files (readme and schema) from codelist source to generated codelist directory
 
