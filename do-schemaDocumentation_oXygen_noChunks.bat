@@ -1,4 +1,4 @@
-rem Copyright  ISDA, 2007-2009
+rem Copyright  ISDA, 2007-2011
 rem author: Lyteck Lynhiavu
 rem date: January 8, 2008
 rem description: Generate Schema Documentation from oXygen
@@ -15,9 +15,9 @@ REM -linksFile switch expects links.xml file under C:\Program Files\Oxygen XML E
 REM in order to keep all scripts/configuration files together, you need to set a relative path to the location of the batch files directory on your LOCAL PC. Do not include drive C:\
 REM for example, if your batch files are located in C:\local\subversion\trunk, then SET BATCH_PATH=../../../../Local/subversion/trunk/
 REM make sure - generateChunks=false
-rem SET BATCH_PATH=../../../../Lyteck/FpML/specification/branches/FpML-5-1
-rem SET BATCH_PATH=../../../../DCauthen/Specifications/branches/FpML-5-1
-SET BATCH_PATH=../../../../Irina-Local/Subversion/branches/FpML-5-1
+rem SET BATCH_PATH=../../../../Lyteck/FpML/specification/branches/FpML-5-2
+rem SET BATCH_PATH=../../../../DCauthen/Specifications/branches/FpML-5-2
+SET BATCH_PATH=../../../../Irina-Local/Subversion/branches/FpML-5-2
 
 
 SET OPTIONS= -oxygendir=C:\Program Files\Oxygen XML Editor 8.2
