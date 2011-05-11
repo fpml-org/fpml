@@ -19,6 +19,7 @@ set SOURCE_SCHEMA_DIR=%SOURCEDIR%\schema
 set SCRIPTDIR=scripts
 set HTMLDIR=html
 set PDFDIR=pdf
+set SCHEMEDIR=coding-scheme
 set TEMPDIR=tmp
 set XMLDIR=xml
 set SCHEMAMERGEDDIR=merged-schema

@@ -54,7 +54,7 @@
 
 	<!-- Generate the HTML header and embedded styles -->
 	<xsl:template name="doPreamble">
-		<title>FpML - <xsl:value-of select="$pretty.area"/> Component Definitions</title>
+		<title>FpML - <xsl:value-of select="$pretty.area"/> Component Definitions <xsl:call-template name="view.label"/></title>
 		<link type="text/css" rel="stylesheet" href="fpml.css" media="screen,print"/>
 	</xsl:template>
 	<!-- Generate the title page -->
@@ -65,6 +65,7 @@
 		<xsl:variable name="verfile" select="document('../src/fpml-version.xml')/wrapper"/>
 		<h1>
 			<xsl:value-of select="$verfile/@title"/>
+			<xsl:call-template name="view.label"/>
 		</h1>
 		<h2>
 			<xsl:value-of select="$verfile/@date"/>

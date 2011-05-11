@@ -10,6 +10,7 @@
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
         xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:drw="xalan://com.ibm.fpml.xslt.Diagram"
         xmlns:fmt="xalan://com.ibm.fpml.xslt.Format" exclude-result-prefixes="xsl xsd drw fmt">
+<xsl:import href="utils.xsl"/>
         <xsl:variable name="startLevel" select="'1'"/>
         <xsl:variable name="space" select="' '"/>
         <!-- The targetFile parameter gets its value from the do-left-menu.bat script. -->
@@ -21,7 +22,7 @@
         <!-- This template creates tocTab.js. This javascript file has a specific format to show the left side menu-->
         <xsl:template
                         match="documentBase"><![CDATA[var tocTab = new Array();var ir=0;tocTab[ir++] = new Array ("Top", "]]><xsl:value-of
-				select="title"/><xsl:text>", "fpml-</xsl:text><xsl:value-of select="$version"/><xsl:text>-intro-1.html");</xsl:text>
+				select="title"/><xsl:call-template name="view.label"/><xsl:text>", "fpml-</xsl:text><xsl:value-of select="$version"/><xsl:text>-intro-1.html");</xsl:text>
 			<xsl:message>multi files, view is <xsl:value-of select="$view"/></xsl:message>
 			<xsl:message>num of !master= <xsl:value-of select="count(section[@view='!master'])"/></xsl:message>
 			<xsl:for-each select="section[not(@view) or ($view='master') or (not(contains(@view, $notview)) and (contains(@view, '!') or contains(@view, $view)))]">

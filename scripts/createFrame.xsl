@@ -24,11 +24,7 @@
 		<head>
 			<title>
 				<xsl:value-of select="title"/>
-				<xsl:text> (</xsl:text>
-				<xsl:call-template name="Init.Upper">
-					<xsl:with-param name="str" select="$view"/>
-				</xsl:call-template>
-				<xsl:text>)</xsl:text>
+				<xsl:call-template name="view.label"/>
 			</title>
 			<script language="JavaScript" src="{$tocTabFile}"></script>
 			<script language="JavaScript" src="tocParas.js"></script>

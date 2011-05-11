@@ -11,6 +11,8 @@ set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
 set TARGET=%HTMLDIR%\%VIEW%
 
+echo TARGET is %TARGET%
+
 rem copy files from source to images directory
 
 copy src\javascript\*.js %TARGET%
@@ -18,22 +20,6 @@ copy src\javascript\*.css %TARGET%
 copy src\javascript\*.htm %TARGET%
 
 
-rem Generate HTML Schemes frame
-echo -----------------------
-echo Generate HTML Schemes frame
-echo -----------------------
-set FILE=%TARGET%\fpml-%TARGET_VER%-schemes-frame.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js" view="%VIEW%"
-dir %FILE%
-
-rem Generate tocTab4 javascript file
-echo -------------------------------
-echo Generate tocTab4 javascript file
-echo --------------------------------
-set FILE=%TARGET%\tocTab4.js
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\createTocTabSchemes.xsl targetFile="fpml-%TARGET_VER%-schemes.html" view="%VIEW%"
 
 echo =======================================
 

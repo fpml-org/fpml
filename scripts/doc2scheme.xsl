@@ -41,8 +41,17 @@
 				<xsl:apply-templates select="scheme" mode="bigFile"/>
 				<xsl:apply-templates select="scheme"/>
 				<xsl:apply-templates select="scheme" mode="validateUri"/>
+				<xsl:message/>
+				<xsl:apply-templates select="scheme" mode="list-drafts"/>
+				<xsl:message/>
 			</gcl:CodeListSet>
 		</xsl:document>
+	</xsl:template>
+
+	<xsl:template mode="list-drafts" match="node()" priority="-1"/>
+
+	<xsl:template mode="list-drafts" match="scheme[@status='wd']">
+		<xsl:message>==<xsl:value-of select="@name"/> is in working draft status.==</xsl:message>
 	</xsl:template>
 
 	<xsl:template mode="copy-changes" match="schemeDefinitions">
@@ -97,6 +106,7 @@
 							<xsl:apply-templates select="schemeDefinition"/>
 							<xsl:apply-templates select="schemeDescription"/>
 							<xsl:apply-templates select="." mode="publication-date"/>
+							<xsl:apply-templates select="." mode="status"/>
 						</Description>
 					</Annotation>
 					<CanonicalUri>
@@ -127,6 +137,12 @@
 	<xsl:template mode="publication-date" match="scheme[@publicationDate]">
 		<xsl:message>****** pub date for <xsl:value-of select="@name"/>, ******  <xsl:value-of select="@publicationDate"/></xsl:message>
 		<doc:publicationDate><xsl:value-of select="@publicationDate"/></doc:publicationDate>
+	</xsl:template>
+
+	<xsl:template match="scheme"  mode="status" priority ="-1" /> 
+
+	<xsl:template match="scheme[@status='wd']"  mode="status" priority ="-1" > 
+		<doc:status>wd</doc:status>
 	</xsl:template>
 
 	<xsl:template match="scheme">

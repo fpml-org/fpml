@@ -10,6 +10,7 @@
 			<head>
 				<title>
 					<xsl:value-of select="title"/>
+					<xsl:call-template name="view.label"/>
 				</title>
 				<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
 				<link rel="stylesheet" type="text/css" href="fpml.css"/>

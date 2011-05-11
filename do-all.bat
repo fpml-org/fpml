@@ -54,7 +54,7 @@ echo ---------------------
 call do-xref %GENVIEW%
 set FILE=%HTMLDIR%\%GENVIEW%\fpml-%TARGET_VER%-index.html
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %TEMPDIR%\%GENVIEW%_xref.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%"
+%SAXON% -o %FILE% %TEMPDIR%\%GENVIEW%_xref.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%" view="%VIEW%"
 
 rem Generate HTML intro sections (copies images, too)
 echo  --------------------------------------------------------------------

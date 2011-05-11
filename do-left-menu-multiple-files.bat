@@ -17,24 +17,6 @@ copy src\javascript\*.css %TARGET%
 copy src\javascript\*.htm %TARGET%
 
 
-rem Generate HTML Schemes frame
-echo -----------------------
-echo Generate HTML Schemes frame
-echo -----------------------
-set FILE=%TARGET%\fpml-%TARGET-VER%-schemes-frame.html
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js" view="%VIEW%"
-
-rem Generate tocTab4 javascript file
-echo -------------------------------
-echo Generate tocTab4 javascript file
-echo --------------------------------
-set FILE=%TARGET%\tocTab4.js
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\createTocTabSchemes.xsl targetFile="fpml-%TARGET_VER%-schemes.html" view="%VIEW%"
-
-echo =======================================
-
 rem Generate HTML Intro frame
 echo -----------------------
 echo Generate HTML Intro frame
@@ -80,6 +62,7 @@ echo Generate HTML Index frame
 echo -----------------------
 set FILE=%TARGET%\fpml-%TARGET_VER%-index-frame.html
 if exist %FILE% del %FILE%
+echo creating %FILE%
 %SAXON% -o %FILE% %TEMPDIR%\%VIEW%_xref.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab3.js" view="%VIEW%"
 
 rem Generate tocTab3 javascript file

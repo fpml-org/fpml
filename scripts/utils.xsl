@@ -3,6 +3,7 @@
 <!-- Aug 2007 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
 
+<xsl:param name="view" select="'master'"/>
 	<xsl:param name="stripver" select="'0'"/>
 	<xsl:param name="version" select="'master'"/>
 	<!-- initial upper case of string -->
@@ -68,4 +69,15 @@
 			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>
+	<xsl:template name="view.label">
+		<xsl:message>***********************************</xsl:message>
+		<xsl:message>Utils view is <xsl:value-of select="$view"/></xsl:message>
+		<xsl:message>***********************************</xsl:message>
+		<xsl:text> (</xsl:text>
+		<xsl:call-template name="Init.Upper">
+			<xsl:with-param name="str" select="$view"/>
+		</xsl:call-template>
+		<xsl:text> View)</xsl:text>
+	</xsl:template>
+
 </xsl:stylesheet>

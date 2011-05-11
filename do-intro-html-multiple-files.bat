@@ -11,13 +11,7 @@ set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
 call env
 REM %TARGET_VER% - is the current version of the FpML schema (for example 4-3). The value is set in env.bat
-rem Generate HTML version of schemes files
 set TARGET=%HTMLDIR%\%VIEW%
-set FILE=%TARGET%\fpml-%TARGET_VER%-schemes.html
-if exist %FILE% del %FILE%
-echo Generate scheme definitions
-echo ---------------------------
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\schemeDefinitions.xsl date="%DATE%" time="%TIME%"
 
 rem Generate HTML version of intro files
 echo -----------------------------------------

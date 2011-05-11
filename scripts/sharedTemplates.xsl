@@ -162,8 +162,17 @@
 				</xsl:choose>
 				<xsl:value-of select="$date"/>
 			</xsl:if>
+			<xsl:call-template name="view.label"/>
 		</h1>
 	</xsl:template>
+	<xsl:template name="view.label">
+		<xsl:text> (</xsl:text>
+		<xsl:call-template name="Init.Upper">
+			<xsl:with-param name="str" select="$view"/>
+		</xsl:call-template>
+		<xsl:text> View)</xsl:text>
+	</xsl:template>
+
 	<xsl:template match="subtitle">
 		<h2>
 			<xsl:value-of select="."/>

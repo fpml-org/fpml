@@ -17,7 +17,7 @@
                 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
                         <head>
                                 <title>
-                                        <xsl:value-of select="$title"/>
+					<xsl:value-of select="version/@catalogTitle"/>
                                 </title>
                                 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
                                 <meta http-equiv="Content-Style-Type" content="text/css"/>
@@ -31,10 +31,15 @@
                                 <link rel="stylesheet" type="text/css" href="fpml.css"/>
                         </head>
                         <body>
+				<!--
                                 <xsl:apply-templates select="version">
                                         <xsl:with-param name="builddate" select="$date"/>
                                         <xsl:with-param name="buildtime" select="$time"/>
                                 </xsl:apply-templates>
+				-->
+				<h1><xsl:value-of select="version/@catalogTitle"/></h1>
+				<h2 class="abstractHeader">Version: <xsl:value-of select="version/@catalogVersionNumber"/> </h2>
+				<p> </p>
                                 <xsl:variable name="schemeSectionNumber" select="count(section)+1"/>
                                 <xsl:variable name="extschemeSectionNumber" select="count(section)+2"/>
                                 <h2 class="tocHeader">Table Of Contents</h2>

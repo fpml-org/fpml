@@ -9,14 +9,18 @@
                         <head>
                                 <title>
                                         <xsl:value-of select="title"/>
+					<xsl:call-template name="view.label"/>
                                 </title>
                                 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
                                 <link rel="stylesheet" type="text/css" href="fpml.css"/>
                         </head>
                         <body>
+				<!--
                                 <h1>
                                         <xsl:value-of select="title"/>
                                 </h1>
+				-->
+				<xsl:apply-templates select="title"/>
                              
                                 <h2 class="tocHeader">Table Of Contents</h2>
                                 <p class="toc">

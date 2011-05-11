@@ -7,7 +7,7 @@ set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
 call env
 
-%SAXON% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="codelist"
+%SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="codelist"
 
 rem copy files (readme and schema) from codelist source to generated codelist directory
 
