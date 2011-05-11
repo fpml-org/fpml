@@ -28,7 +28,7 @@ del %TARGET%\fpml-%TARGET_VER%-intro-?.html
 del %TARGET%\fpml-%TARGET_VER%-intro-??.html
 
 echo generate new intros
-%SAXON% -o dummy.xml %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\documentBaseSplitFiles.xsl date="%DATE%" time="%TIME%" view="%VIEW%" version="%TARGET_VER%" targetDir="%TARGET%"
+%SAXON% -o NUL %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\documentBaseSplitFiles.xsl date="%DATE%" time="%TIME%" view="%VIEW%" version="%TARGET_VER%" targetDir="%TARGET%"
 echo done generating new intros
 
 
