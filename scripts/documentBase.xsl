@@ -39,6 +39,30 @@
                                                 <xsl:with-param name="sectionName" select="position()"/>
                                         </xsl:apply-templates>
                                 </xsl:for-each>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
+				<br/>
                                 <p>
                                         <a href="http://validator.w3.org/check/referer">
                                                 <img src="http://www.w3.org/Icons/valid-xhtml11"

@@ -40,10 +40,12 @@
 				<link rel="stylesheet" type="text/css" href="fpml.css"/>
 			</head>
 			<body>
-				<xsl:apply-templates select="../version">
-					<xsl:with-param name="builddate" select="$date"/>
-					<xsl:with-param name="buildtime" select="$time"/>
-				</xsl:apply-templates>
+				<xsl:if test="sectionNumber = 1">
+					<xsl:apply-templates select="../version">
+						<xsl:with-param name="builddate" select="$date"/>
+						<xsl:with-param name="buildtime" select="$time"/>
+					</xsl:apply-templates>
+				</xsl:if>
 				<!-- <xsl:for-each select="section"> -->
 					<xsl:apply-templates select="." mode="main">
 						<xsl:with-param name="level" select="$startLevel"/>
@@ -59,7 +61,7 @@
 									<xsl:text disable-output-escaping="yes"><![CDATA[
 								<a href="javaScript:parent.reDisplay(']]></xsl:text>
 									<xsl:value-of select="$sectionNumber"/>
-									<xsl:text disable-output-escaping="yes"><![CDATA[',0,0)">Top</a>]]></xsl:text>
+									<xsl:text disable-output-escaping="yes"><![CDATA[',0,0)">Top of Section</a>]]></xsl:text>
 								</th>
 								<th width="33%">
 									<xsl:text disable-output-escaping="yes"><![CDATA[
@@ -68,6 +70,7 @@
 									<xsl:text disable-output-escaping="yes"><![CDATA[',0,0)">Next</a>]]></xsl:text>
 								</th>
 							</xsl:when>
+							<!--
 							<xsl:when test="$sectionNumber = 14">
 								<th width="34%">
 									<xsl:text disable-output-escaping="yes"><![CDATA[
@@ -82,6 +85,7 @@
 									<xsl:text disable-output-escaping="yes"><![CDATA[',0,0)">Top</a>]]></xsl:text>
 								</th>
 							</xsl:when>
+							-->
 							<xsl:otherwise>
 								<th width="33%">
 									<xsl:text disable-output-escaping="yes"><![CDATA[
@@ -93,14 +97,16 @@
 									<xsl:text disable-output-escaping="yes"><![CDATA[
 								<a href="javaScript:parent.reDisplay(']]></xsl:text>
 									<xsl:value-of select="$sectionNumber"/>
-									<xsl:text disable-output-escaping="yes"><![CDATA[',0,0)">Top</a>]]></xsl:text>
+									<xsl:text disable-output-escaping="yes"><![CDATA[',0,0)">Top of Section</a>]]></xsl:text>
 								</th>
-								<th width="33%">
-									<xsl:text disable-output-escaping="yes"><![CDATA[
-								<a href="javaScript:parent.reDisplay(']]></xsl:text>
-									<xsl:value-of select="$sectionNumber + 1"/>
-									<xsl:text disable-output-escaping="yes"><![CDATA[',0,0)">Next</a>]]></xsl:text>
-								</th>
+								<xsl:if test="position() != last()">
+									<th width="33%">
+										<xsl:text disable-output-escaping="yes"><![CDATA[
+									<a href="javaScript:parent.reDisplay(']]></xsl:text>
+										<xsl:value-of select="$sectionNumber + 1"/>
+										<xsl:text disable-output-escaping="yes"><![CDATA[',0,0)">Next</a>]]></xsl:text>
+									</th>
+								</xsl:if>
 							</xsl:otherwise>
 						</xsl:choose>
 					</tr>
