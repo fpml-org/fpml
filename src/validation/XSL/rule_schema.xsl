@@ -6,14 +6,28 @@
 %fpml.version.entities;
 
 ]>
+
+
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
 
+	<xsl:param name="view" select="'master'"/>
+	<xsl:variable name="pfx" select="concat('../../../xml/',$view)"/>
+
+	<xsl:variable name="sharedSchema" select="document(concat($pfx, '/fpml-shared-&fpml.version.file.number;.xsd'))/xsd:schema"/>
+	<xsl:variable name="irdSchema" select="document(concat($pfx, '/fpml-ird-&fpml.version.file.number;.xsd'))/xsd:schema"/>
+	<xsl:variable name="eqdSchema" select="document(concat($pfx, '/fpml-eqd-&fpml.version.file.number;.xsd'))/xsd:schema"/>
+	<xsl:variable name="eqsSchema" select="document(concat($pfx, '/fpml-return-swaps-&fpml.version.file.number;.xsd'))/xsd:schema"/>
+	<xsl:variable name="cdSchema" select="document(concat($pfx, '/fpml-cd-&fpml.version.file.number;.xsd'))/xsd:schema"/>
+	<xsl:variable name="fxSchema" select="document(concat($pfx, '/fpml-fx-&fpml.version.file.number;.xsd'))/xsd:schema"/>	
+	
+	<!--
 	<xsl:variable name="sharedSchema" select="document('../../schema/fpml-shared-&fpml.version.file.number;.xsd')/xsd:schema"/>
 	<xsl:variable name="irdSchema" select="document('../../schema/fpml-ird-&fpml.version.file.number;.xsd')/xsd:schema"/>
 	<xsl:variable name="eqdSchema" select="document('../../schema/fpml-eqd-&fpml.version.file.number;.xsd')/xsd:schema"/>
 	<xsl:variable name="eqsSchema" select="document('../../schema/fpml-return-swaps-&fpml.version.file.number;.xsd')/xsd:schema"/>
 	<xsl:variable name="cdSchema" select="document('../../schema/fpml-cd-&fpml.version.file.number;.xsd')/xsd:schema"/>
 	<xsl:variable name="fxSchema" select="document('../../schema/fpml-fx-&fpml.version.file.number;.xsd')/xsd:schema"/>	
+	-->
 	
 	<!-- List all elements that instantiate a data type, even if they implement a descendant data type -->
 
