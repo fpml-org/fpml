@@ -45,4 +45,10 @@
 	<!-- discard any occurence of xsd:import (only allowed at the top of the schema element  -->
 	<xsl:template match="xsd:import"/>
 
+	<!-- BAL added 2011-05:  discard all annotations (to shrink merged schema) -->
+	<xsl:template match="xsd:annotation"/>
+
+	<!-- BAL added 2011-05:  discard all comments (to shrink merged schema) -->
+	<xsl:template match="comment()"/>
+
 </xsl:stylesheet>
