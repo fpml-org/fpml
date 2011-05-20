@@ -155,6 +155,7 @@
 								<xsl:apply-templates select="schemeDefinition"/>
 								<xsl:apply-templates select="schemeDescription"/>
 								<xsl:apply-templates select="." mode="publication-date"/>
+								<xsl:apply-templates select="." mode="status"/>
 							</Description>
 						</Annotation>
 						<Identification>

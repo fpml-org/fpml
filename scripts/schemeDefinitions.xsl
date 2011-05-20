@@ -192,6 +192,12 @@
                 <xsl:if test="schemeValues">
                         <li><strong>Canonical URI:</strong>&#160;<xsl:value-of select="@canUri"/><br/></li>
                         <li><strong>Version:</strong>&#160;<xsl:value-of select="@version"/></li>  
+			<xsl:if test="@publicationDate">
+				<li><strong>Publication Date:</strong>&#160;<xsl:value-of select="@publicationDate"/></li>  
+			</xsl:if>
+			<xsl:if test="@status">
+				<li><strong>Status:</strong>&#160;<xsl:value-of select="@status"/></li>  
+			</xsl:if>
                         <li><strong>Location URL:</strong>&#160;<a href="{@url}"><xsl:value-of select="@url"/></a></li>
                 </xsl:if>
                 </ul>
