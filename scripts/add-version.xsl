@@ -15,6 +15,9 @@
 
 	<xsl:param name="view" select="'confirmation'"/>
 	<xsl:param name="bump.level" select="0"/>
+	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
+	<xsl:param name ="current.year" select="substring($current.date,11)"/>
+
 	<xsl:variable name="prefix">
 		<xsl:if test="$bump.level &gt; 0">../</xsl:if>
 	</xsl:variable>
@@ -27,6 +30,7 @@
 		<namespace ver="4-7" view="confirmation">http://www.fpml.org/2009/FpML-4-7</namespace>
 		<namespace ver="4-8" view="confirmation">http://www.fpml.org/2010/FpML-4-8</namespace>
 		<namespace ver="4-9" view="confirmation">http://www.fpml.org/2010/FpML-4-9</namespace>
+		<namespace ver="4-10" view="confirmation">http://www.fpml.org/2011/FpML-4-10</namespace>
 		<namespace ver="5-0" view="confirmation">http://www.fpml.org/FpML-5-0/confirmation</namespace>
 		<namespace ver="5-0" view="reporting">http://www.fpml.org/FpML-5-0/reporting</namespace>
 	</xsl:variable>
@@ -45,15 +49,36 @@
 	<xsl:template match="node()" mode="add-version" priority="-1">
 		<xsl:copy-of select="."/>
         </xsl:template>
+	<!-- update copyright notice -->
+	<xsl:template match="comment()[contains(.,'Copyright (c) ')]" mode="add-version" >
+		<xsl:variable name="front" select="substring-before(.,'Copyright (c) ')"/>
+		<xsl:variable name="temp" select="substring-after(.,'Copyright (c) ')"/>
+		<xsl:variable name="back" select="substring-after($temp, ' ')"/>
+		<xsl:comment>
+			<xsl:value-of select="$front"/>
+			<xsl:text>Copyright (c) 2002-</xsl:text>
+			<xsl:value-of select="$current.year"/>
+			<xsl:text> </xsl:text>
+			<xsl:value-of select="$back"/>
+		</xsl:comment>
+        </xsl:template>
 	<!-- conversion for schema files -->
 	<xsl:template match="xsd:schema" mode="add-version" >
 		<xsl:variable name="ns-node">
 			<xsl:element name="ns-element" namespace="{$ns}"/>
 		</xsl:variable>
+		<xsl:variable name="fpml-ns-node">
+			<xsl:element name="fpml:fpml-ns-element" namespace="{$ns}"/>
+		</xsl:variable>
 		<xsd:schema>
 			<xsl:copy-of select="common:node-set($ns-node)/*/namespace::*[local-name()='']"/>
+			<xsl:if test="./namespace::*[local-name()='fpml']">
+				<xsl:copy-of select="common:node-set($fpml-ns-node)/*/namespace::*[local-name()='fpml']"/>
+			</xsl:if>
 			<xsl:copy-of select="./namespace::*[local-name()='dsig']"/>
+			<!--
 			<xsl:copy-of select="./namespace::*[local-name()='fpml']"/>
+			-->
 			<xsl:copy-of select="./namespace::*[local-name()='ecore']"/>
 			<xsl:copy-of select="./namespace::*[local-name()='fpml-annotation']"/>
 			<!--
@@ -67,6 +92,7 @@
 			<xsl:attribute name="ecore:documentRoot" namespace="http://www.eclipse.org/emf/2002/Ecore">FpML</xsl:attribute>
 			<!-- end of ecore attributes -->
 			<xsl:attribute name="targetNamespace"><xsl:value-of select="$ns"/></xsl:attribute>
+
 			<xsl:copy-of select="@version"/>
 			<xsl:copy-of select="@attributeFormDefault"/>
 			<xsl:copy-of select="@elementFormDefault"/>

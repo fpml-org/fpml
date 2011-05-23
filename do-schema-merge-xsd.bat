@@ -23,7 +23,7 @@ cd ..
 
 @echo on
 Rem *****************Remove extras and Convert to xsd ************************************
-%XALAN% org.apache.xalan.xslt.Process -XML -IN %TEMPDIR%\schema-MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-merge.xsl -OUT %SCHEMAMERGEDDIR%\fpml-main-%TARGET_VER%.xsd
+%XALAN% org.apache.xalan.xslt.Process -XML -IN %TEMPDIR%\schema-MERGED.$$$ -XSL %SCRIPTDIR%\gen-schema-merge.xsl -OUT %SCHEMAMERGEDDIR%\fpml-main-%TARGET_VER%.xsd -PARAM version "%TARGET_VER%"
 
 Rem  ***************Remove XML Digital Signature Schema before merging other XSDs  **************************************
 copy %SCHEMAMERGEDDIR%\xmldsig*.xsd %XMLDIR%

@@ -18,3 +18,6 @@ if exist %XMLDIR% rd /s /q %XMLDIR%
 rem clean temporary directory
 if exist %TEMPDIR% rd /s /q %TEMPDIR%
 
+rem clean code lists directory
+if exist %SCHEMEDIR% rd /s /q %SCHEMEDIR%
+

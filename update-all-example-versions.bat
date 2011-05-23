@@ -15,22 +15,6 @@ rem
 set VERSION=%1
 call env.bat
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
+set SRC=%SOURCEDIR%
 
-call update-example-versions commodity-derivatives %VERSION%
-call update-example-versions credit-derivatives %VERSION%
-call update-example-versions equity-forwards %VERSION%
-call update-example-versions equity-options %VERSION%
-call update-example-versions equity-swaps %VERSION%
-call update-example-versions fx-derivatives %VERSION%
-call update-example-versions inflation-swaps %VERSION%
-call update-example-versions interest-rate-derivatives %VERSION%
-call update-example-versions messaging %VERSION%
-rem call update-example-versions repo %VERSION%
-call update-example-versions total-return-swaps %VERSION%
-call update-example-versions validation %VERSION%
-call update-example-versions variance-swaps %VERSION%
-call update-example-versions valuation %VERSION%
-call update-example-versions bond-options %VERSION%
-call update-example-versions dividend-swaps %VERSION%
-call update-example-versions correlation-swaps %VERSION%
-call update-example-versions loan %VERSION%
+FOR /d %%I IN (%SRC%\*.*) DO call update-example-versions %%~nI %VERSION% 

@@ -11,15 +11,9 @@ set TARGET=%XMLDIR%
 if exist %TARGET% rd /s /q %TARGET%
 md %TARGET%
 
-rem uncomment the following 2 lines if you need to migrate the versions when generating the xml directory
-rem call update-all-example-versions
-rem goto schema
 
-rem copy examples from src\*\examples to xml\*
-FOR /d %%I IN (%SOURCEDIR%\*) DO xcopy /S /Y /I %SOURCEDIR%\%%~nI\examples\*.* %XMLDIR%\%%~nI
-
-rem Changes namespace and the xsi:schemaLocation paths of FpML examples, inside xml/* 
-call change-examples-namespace.bat
+rem Copy examples from src\*\examples to xml and Change namespace and the xsi:schemaLocation paths of FpML examples
+call update-all-example-versions.bat
 
 :schema
 rem generate schema files from source to xml directory 
