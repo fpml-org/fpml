@@ -8,12 +8,15 @@
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
 	xmlns:view="http://www.fpml.org/views" 
 	xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
-	exclude-result-prefixes="common xsd xsi view"
+	exclude-result-prefixes="common xsd xsi"
 	>
 
 	<xsl:param name="version" select="'4-2'"/>
 	<xsl:param name="view" select="'confirmation'"/>
 	<xsl:param name="bump.level" select="0"/>
+	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
+	<xsl:param name ="current.year" select="substring($current.date,11)"/>
+
 	<xsl:variable name="prefix">
 		<xsl:if test="$bump.level &gt; 0">../</xsl:if>
 	</xsl:variable>
@@ -53,6 +56,19 @@
 	<xsl:template match="node()" mode="add-version" priority="-1">
 		<xsl:copy-of select="."/>
         </xsl:template>
+	<!-- update copyright notice -->
+	<xsl:template match="comment()[contains(.,'Copyright (c) ')]" mode="add-version" >
+		<xsl:variable name="front" select="substring-before(.,'Copyright (c) ')"/>
+		<xsl:variable name="temp" select="substring-after(.,'Copyright (c) ')"/>
+		<xsl:variable name="back" select="substring-after($temp, ' ')"/>
+		<xsl:comment>
+			<xsl:value-of select="$front"/>
+			<xsl:text>Copyright (c) 2002-</xsl:text>
+			<xsl:value-of select="$current.year"/>
+			<xsl:text> </xsl:text>
+			<xsl:value-of select="$back"/>
+		</xsl:comment>
+        </xsl:template>
 	<!-- conversion for schema files -->
 	<xsl:template match="xsd:schema" mode="add-version" >
 		<xsl:message>View is <xsl:value-of select="$view"/></xsl:message>
@@ -82,13 +98,19 @@
 		<xsl:variable name="ns-node">
 			<xsl:element name="ns-element" namespace="{$target.ns}"/>
 		</xsl:variable>
+		<xsl:variable name="fpml-ns-node">
+			<xsl:element name="fpml:fpml-ns-element" namespace="{$target.ns}"/>
+		</xsl:variable>
 		<xsd:schema>
 			<!-- copy default namespace -->
 			<xsl:copy-of select="common:node-set($ns-node)/*/namespace::*[local-name()='']"/>
 			<!-- copy namespace definitions -->
+			<xsl:if test="./namespace::*[local-name()='fpml']">
+				<xsl:copy-of select="common:node-set($fpml-ns-node)/*/namespace::*[local-name()='fpml']"/>
+			</xsl:if>
 			<xsl:copy-of select="./namespace::*[local-name()='dsig']"/>
-			<!-- <xsl:copy-of select="./namespace::*[local-name()='fpml']"/> -->
 			<xsl:copy-of select="./namespace::*[local-name()='ecore']"/>
+			<xsl:copy-of select="./namespace::*[local-name()='view']"/>
 			<xsl:copy-of select="./namespace::*[local-name()='fpml-annotation']"/>
 
 			<xsl:call-template name="additional.schema.attributes"/>
@@ -171,14 +193,25 @@
         </xsl:template>
 
 	<!-- remove view-generation details from generated schema -->
-	<xsl:template match="xsd:appinfo" mode="conv.schema" />
+	<xsl:template match="xsd:appinfo" mode="conv.schema" priority="-1"/>
+	<xsl:template match="xsd:appinfo[view:usage]" mode="conv.schema" >
+		<!-- <xsl:message>Found usage tag in <xsl:value-of select="../../@name"/></xsl:message> -->
+		<xsl:if test="view:usage/@view = $view">
+			<!-- <xsl:message>Copying usage tag</xsl:message> -->
+			<xsd:appinfo>
+				<view:usage>
+					<xsl:copy-of select="view:usage/@type"/>
+				</view:usage>
+			</xsd:appinfo>
+		</xsl:if>
+	</xsl:template>
 
 	<!-- remove annotations without documentation -->
-	<xsl:template match="xsd:annotation[not(xsd:documentation)]" mode="conv.schema" />
-	<xsl:template match="view:*" mode="conv.schema" />
+	<xsl:template match="xsd:annotation[not(xsd:documentation) and not(xsd:appinfo/view:usage)]" mode="conv.schema" />
+	<xsl:template match="view:*" mode="conv.schema" priority="-1" />
 
 	<!-- apply overrides for each view -->
-	<xsl:template match="*" mode="conv.schema" priority="-1">
+	<xsl:template match="*" mode="conv.schema" priority="-2">
 		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@view=$view]"/>
 		<xsl:variable name="exclusives" select="xsd:annotation/xsd:appinfo/view:exclusive"/>
 		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
@@ -211,6 +244,8 @@
 					</xsl:apply-templates>
 					<!-- BAL 2009-07-06 end addition -->
 					<!-- recurse to do children  -->
+					<xsl:apply-templates mode="conv.schema" select="*|comment()|text()"/>
+					<!--
 					<xsl:variable name="doc" select="$overrides/view:documentation"/>
 					<xsl:choose>
 						<xsl:when test="$doc">
@@ -225,6 +260,7 @@
 							<xsl:apply-templates mode="conv.schema" select="*|comment()|text()"/>
 						</xsl:otherwise>
 					</xsl:choose>
+					-->
 				</xsl:element>
 			</xsl:when>
 		</xsl:choose>
@@ -238,7 +274,19 @@
 		</xsl:element>
 	</xsl:template>
 
-	<xsl:template match="xsd:appinfo" mode="migrate" />
+	<xsl:template match="xsd:appinfo" mode="migrate" priority="-1"/>
+	<xsl:template match="xsd:appinfo[view:usage]" mode="migrate" >
+		<!-- <xsl:message>Found usage tag in <xsl:value-of select="../../@name"/></xsl:message> -->
+		<xsl:if test="view:usage/@view = $view">
+			<!-- <xsl:message>Copying usage tag</xsl:message> -->
+			<xsd:appinfo>
+				<view:usage>
+					<xsl:copy-of select="view:usage/@type"/>
+				</view:usage>
+			</xsd:appinfo>
+		</xsl:if>
+	</xsl:template>
+
 
 	<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
 	<!-- if necessary default minOccurs to 0 (in reporting views) -->
@@ -306,7 +354,7 @@
         </xsl:template>
 
 	<!-- default template just copies -->
-	<xsl:template match="node()" mode="conv.schema" priority="-2">
+	<xsl:template match="node()" mode="conv.schema" priority="-3">
 		<xsl:copy-of select="."/>
         </xsl:template>
 

@@ -9,6 +9,8 @@
 	-->
 	<xsl:import href="generate-extension-view.xsl"/>
 
+	<xsl:param name="version" select="'5-0'"/>
+
 	<xsl:template match="/">
 		<xsl:comment>View is <xsl:value-of select="$view"/></xsl:comment>
 		<xsl:comment>Version is <xsl:value-of select="$version"/></xsl:comment>
@@ -26,7 +28,12 @@
 
 	<xsl:template match="master:*" priority="-1" mode="go">
 		<xsl:element name="{local-name(.)}" namespace="{$FpML.ns}">
+			<!--
 			<xsl:copy-of select="@fpmlVersion"/>
+			-->
+			<xsl:attribute name="fpmlVersion">
+				<xsl:value-of select="$version"/>
+			</xsl:attribute>
 			<xsl:apply-templates mode="schema-loc" select="."/>
 			<xsl:apply-templates mode="apply-view"/>
 		</xsl:element>

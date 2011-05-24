@@ -11,6 +11,10 @@ call do-all-pdf-confirmations confirmation
 
 goto end
 :gen
+if "%VIEW%" == "reporting" goto end
+if "%VIEW%" == "recordkeeping" goto end
+if "%VIEW%" == "transparency" goto end
+
 echo ==================
 echo Generate PDF files
 echo ==================

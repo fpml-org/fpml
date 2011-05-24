@@ -36,7 +36,7 @@ rem must use saxon to copy namespaces
 
 rem echo %SAXON% -o %DESTDIR%\%DESTFN%.xsd %SRC%\%FN%.xsd %SCRIPTDIR%\add-version.xsl version=%VER% %VIEW_PARAM%
 rem %SAXON% -o %DESTDIR%\%DESTFN%.xsd %SRC%\%FN%.xsd %SCRIPTDIR%\add-version.xsl version=%VER% %VIEW_PARAM%
-%SAXON% %SRC%\%FN%.xsd %SCRIPTDIR%\add-version.xsl version=%VER% %VIEW_PARAM% >> %DESTDIR%\%DESTFN%.xsd 
+%SAXON% %SRC%\%FN%.xsd %SCRIPTDIR%\add-version.xsl version=%VER% %VIEW_PARAM% date="%DATE%" >> %DESTDIR%\%DESTFN%.xsd 
 
 if errorlevel 1 del  %DESTDIR%\%DESTFN%.xsd 
 
