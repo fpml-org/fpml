@@ -40,7 +40,7 @@
 				<link rel="stylesheet" type="text/css" href="fpml.css"/>
 			</head>
 			<body>
-				<xsl:if test="sectionNumber = 1">
+				<xsl:if test="$sectionNumber = 1">
 					<xsl:apply-templates select="../version">
 						<xsl:with-param name="builddate" select="$date"/>
 						<xsl:with-param name="buildtime" select="$time"/>
