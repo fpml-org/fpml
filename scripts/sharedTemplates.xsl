@@ -130,19 +130,47 @@
 		</h4>
 	</xsl:template>
 	<xsl:template match="errataForThisVersion">
-		<h4>Errata for this version: <xsl:if test="@url">
-				<a href="{@url}">
+		<xsl:variable name="uri">
+			<xsl:apply-templates mode="map-errata-to-view" select="@uri"/>
+		</xsl:variable>
+		<xsl:variable name="url">
+			<xsl:apply-templates mode="map-errata-to-view" select="@url"/>
+		</xsl:variable>
+		<xsl:apply-templates mode="gen-errata-link" select=".">
+			<xsl:with-param name="url" select="$url"/>
+			<xsl:with-param name="uri" select="$uri"/>
+		</xsl:apply-templates>
+	</xsl:template>
+	<xsl:template match="errataForThisVersion" mode="gen-errata-link">
+		<xsl:param name="uri" select="@uri"/>
+		<xsl:param name="url" select="@url"/>
+		<h4>Errata for this version: <xsl:if test="$url">
+				<a href="{$url}">
 					<i>
-						<xsl:value-of select="@uri"/>
+						<xsl:value-of select="$uri"/>
 					</i>
 				</a>
 			</xsl:if>
-			<xsl:if test="not(@url)">
+			<xsl:if test="not($url)">
 				<i>
-					<xsl:value-of select="@uri"/>
+					<xsl:value-of select="$uri"/>
 				</i>
 			</xsl:if>
 		</h4>
+	</xsl:template>
+	<xsl:template match="@*" mode="map-errata-to-view">
+		<xsl:variable name="val" select="string(.)"/>
+		<xsl:variable name="front" select="substring-before($val, 'fpml-')"/>
+		<xsl:variable name="rest" select="substring-after($val, 'fpml-')"/>
+		<xsl:variable name="middle" select="substring-before($rest, 'fpml-')"/>
+		<xsl:variable name="back" select="substring-after($rest, 'fpml-')"/>
+		
+		<xsl:value-of select="$front"/>
+		<xsl:text>fpml-</xsl:text>
+		<xsl:value-of select="$middle"/>
+		<xsl:value-of select="$view"/>
+		<xsl:text>/fpml-</xsl:text>
+		<xsl:value-of select="$back"/>
 	</xsl:template>
 	<xsl:template match="buildNumber">
 		Build Number: <xsl:value-of select="@number"/>
