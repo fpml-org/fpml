@@ -435,6 +435,11 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="timestamps" type="TradeProcessingTimestamps" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Allows timing information about a trade to be recorded.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 <!-- added BAL 2011-02-20 to address CFTC reporting requirements -->
 			<xsd:element name="cleared" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
@@ -452,20 +457,28 @@
 			</xsd:element>
 			<xsd:element name="nonStandardTerms" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether the trade contains terms that affect pricing that are not represented by the standard reportable data fields </xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies whether the trade contains terms that affect pricing that are not represented by the standard reportable data fields, that is, it indicates a bespoke trade that might otherwise appear from its characteristics to be a standardized trade but is really non-standard.  The flag indicates that the price for this trade is not to be construed as being indicative of the market. </xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="transparency" minOccurs="1"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="largeNotionalTrade" type="xsd:boolean" minOccurs="0" >
+			<xsd:element name="offMarketPrice" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether the sender of this trade considers it to be a large notional trade or block trade for reporting purposes</xsd:documentation>
+					<xsd:documentation xml:lang="en">Indicates that the price does not reflect the current market.  For example, in a credit trade where the two counterparties are not of equal credit standing, there is no initial margin and one party pays collateral to the other in the form of an add-on to the price (say a price that would otherwise be 100 at the market is struck at 105 to include the collateral, resulting in a very off-market looking price.)</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="executionVenue" type="ExecutionVenue" minOccurs="0">
+			<xsd:element name="largeSizeTrade" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Used to describe where the trade was executed.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies whether the sender of this trade considers it to be a large notional trade or block trade for reporting purposes, and thus eligible for delayed public reporting.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="executionVenueType" type="ExecutionVenueType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Used to describe the type of venue where trade was executed, e.g via an execution facility or privately.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="transparency" minOccurs="1"/>
 					</xsd:appinfo>
@@ -493,6 +506,152 @@
 -->
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="TradeProcessingTimestamps">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Allows timing information about when a trade was processed and reported to be recorded.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="publiclyReported" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When the public report of this was created or received by this party.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="publicReportUpdated" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When the public report of this was most recently corrected or corrections were received by this party.</xsd:documentation>
+
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="nonpubliclyReported" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When the non-public report of this was created or received by this party.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="nonpublicReportUpdated" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When the non-public report of this was most recently corrected or corrections were received by this party.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="submittedForConfirmation" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When this trade was supplied to a confirmation service or counterparty for confirmation.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="updatedForConfirmation" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When the most recent correction to this trade was supplied to a confirmation service or counterparty for confirmation.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="confirmed" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When this trade was confirmed.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="submittedForClearing" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When this trade was supplied to a clearing service for clearing.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="updatedForClearing" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When the most recent correction to this trade was supplied to a clearing service for clearing.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="cleared" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When this trade was cleared.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="allocationsSubmitted" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When allocations for this trade were submitted or received by this party.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="allocationsUpdated" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When allocations for this trade were most recently corrected.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="allocationsCompleted" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When allocations for this trade were completely processed.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="tradeInformationUpdated" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When trade information for this trade was most recently updated.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<!-- TODO:  should we add an update type for that? -->
+			<xsd:element name="timestamp" type="TradeTimestamp" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Other timestamps for this trade.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="TradeTimestamp">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A generic trade timestamp</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="type" type="TimestampTypeScheme" />
+			<xsd:element name="value" type="xsd:dateTime" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="TimestampTypeScheme">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The type or meaning of a timestamp.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="timestampScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="CounterpartyTypes">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The organization types of the counterparties to the transaction.  Counterparty types include SD (Swaps Dealer), MSP (Major Swap Participant), Client (non-SD/non-MSP.). Coding scheme values include InterDealer, DealerMSP, InterMSP, DealerClient, MSPClient, and Other.</xsd:documentation>
@@ -514,13 +673,13 @@
 		</xsd:simpleContent>
 	</xsd:complexType>
 <!-- added BAL 2011-02-20 to address CFTC reporting requirements -->
-	<xsd:complexType name="ExecutionVenue">
+	<xsd:complexType name="ExecutionVenueType">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type used to represent the market where a trade was executed.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type used to represent the type of market where a trade can be executed.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="venueScheme" type="xsd:anyURI" />
+				<xsd:attribute name="executionVenueTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/execution-venue-type" />
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -870,13 +1029,34 @@
 		<xsd:annotation>
 			<xsd:documentation>A structure describing the price paid for the instrument.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
+		<xsd:choice>
 			<xsd:element name="price" type="NetAndGross" >
 				<xsd:annotation>
-				<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument.  (NB: adjust description to accommodate price factors.  What about net price vs. gross price?  Cf. "Price" in fpml-asset).</xsd:documentation>
+				<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument. </xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-		</xsd:sequence>
+			<xsd:sequence>
+				<xsd:element name="cleanPrice" type="NetAndGross" >
+					<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument, exclusive of accrued interest.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="dirtyPrice" type="NetAndGross" minOccurs="0">
+					<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument, inclusive of accrued interest.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="dirtyPrice" type="NetAndGross" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument, inclusive of accrued interest.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="reporting"/>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
 	</xsd:complexType>
 	<xsd:complexType name = "InstrumentTradePrincipal" >
 		<xsd:annotation>
