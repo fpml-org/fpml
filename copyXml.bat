@@ -43,6 +43,7 @@ if /i "%SCOPE%" == "schema" goto end
 del /s /q %TARGET%\*.xml
 call generate-view-examples %VERSION% %VIEW%
 call tidy-examples xml\%VIEW%
+if "%VIEW%" == "transparency" call gen-trans-examples
 
 rem call update-all-example-versions
 

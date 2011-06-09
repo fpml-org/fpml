@@ -39,7 +39,8 @@
 		<xsd:complexContent>
 			<xsd:extension base="NotificationMessage">
 				<xsd:sequence>
-					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="ClearingEvents.model" minOccurs="0"/>
+					<xsd:group ref="EventValuation.model"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -50,6 +51,7 @@
 			<xsd:extension base="NotificationMessage">
 				<xsd:sequence>
 					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="EventValuation.model"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 					<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded"/>
 				</xsd:sequence>
@@ -69,11 +71,16 @@
 	</xsd:complexType>
 	<xsd:complexType name="ClearingStatusItem">
 		<xsd:sequence>
-			<xsd:element name="tradeIdentifier" type="TradeIdentifier"/>
-			<xsd:element name="clearingStatusValue" type="clearingStatusValue"/>
+			<xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded"/>
+			<xsd:element name="clearingStatusValue" type="ClearingStatusValue"/>
+			<xsd:element name="clearingStatusPartyReference" type="PartyReference" minOccurs="0" maxOccurs="2">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to parties currently affecting this status, e.g. parties for which we are awaiting approval.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="clearingStatusValue">
+	<xsd:complexType name="ClearingStatusValue">
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
 				<xsd:attribute name="clearingStatusScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/clearing-status"/>
@@ -151,7 +158,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
-					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="EventsOrInfo.model" minOccurs="0"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -161,7 +168,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
-					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="EventsOrInfo.model" minOccurs="0"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 					<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded"/>
 				</xsd:sequence>
@@ -174,6 +181,7 @@
 				<xsd:sequence>
 					<xsd:element name="productType" type="ProductType" minOccurs="0"/> <!-- added 2010-09  for Option Excercise / Expiry --> 
 					<xsd:group ref="Events.model"/>
+					<xsd:group ref="EventValuation.model"/>
 					<xsd:element name="paymentDetails" type="PaymentDetails" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Details of the payments, like amount breakdowns, settlement information.</xsd:documentation>
@@ -204,6 +212,7 @@
 			<xsd:extension base="CorrectableRequestMessage">
 				<xsd:sequence>
 					<xsd:group ref="Events.model"/>
+					<xsd:group ref="EventValuation.model"/>
 					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -266,7 +275,8 @@
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessageMediated">
 				<xsd:sequence>
-					<xsd:group ref="Events.model"/>
+					<xsd:group ref="ClearingEvents.model"/>
+					<xsd:group ref="EventValuation.model"/>
 					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -276,7 +286,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="NonCorrectableRequestMessage">
 				<xsd:sequence>
-					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="ClearingEvents.model" minOccurs="0"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -302,6 +312,7 @@
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="Events.model"/>
+					<xsd:group ref="EventValuation.model"/>
 					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -349,6 +360,7 @@
 							<xsd:documentation>Describes the details of the change.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+					<xsd:group ref="EventValuation.model"/>
 					<xsd:element name="paymentDetails" type="PaymentDetails" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Details of the payments, like amount breakdowns, settlement information.</xsd:documentation>
@@ -386,6 +398,46 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="EventRequestAcknowledgement">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines the structure for a message acknowledging an event request.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:element name="originalMessage" type="UnprocessedElementWrapper" minOccurs="0"/>
+					<xsd:group ref="TradeSummary.model" minOccurs="0" />
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="RequestTradeInformationUpdate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines the structure for a message requesting information updates to a trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessageMediated">
+				<xsd:sequence>
+					<xsd:group ref="TradeSummary.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="RequestTradeInformationUpdateRetracted">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines the structure for a message retracting a  request to updated information about trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="TradeSummary.model"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:annotation>
 		<xsd:documentation xml:lang="en">Confirmation messages.</xsd:documentation>
 	</xsd:annotation>
@@ -394,31 +446,38 @@
 	<xsd:element name="requestExecutionRetracted" type="RequestExecutionRetracted"/>
 	<xsd:element name="executionNotification" type="ExecutionNotification"/>
 	<xsd:element name="executionRetracted" type="ExecutionRetracted"/>
-	<xsd:element name="executionAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="executionAcknowledgement" type="EventRequestAcknowledgement"/>
 	<xsd:element name="executionException" type="Exception"/>
 	<!-- Execution Advice -->
 	<xsd:element name="executionAdvice" type="ExecutionAdvice"/>
 	<xsd:element name="executionAdviceRetracted" type="ExecutionAdviceRetracted"/>
-	<xsd:element name="executionAdviceAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="executionAdviceAcknowledgement" type="EventRequestAcknowledgement"/>
 	<xsd:element name="executionAdviceException" type="Exception"/>
 	<!-- Maturity -->
 	<xsd:element name="maturityNotification" type="MaturityNotification" />
+	<xsd:element name="maturityAcknowledgement" type="EventRequestAcknowledgement" />
+	<xsd:element name="maturityException" type="Exception" />
+	<!-- Trade Info update -->
+	<xsd:element name="requestTradeInformationUpdate" type="RequestTradeInformationUpdate"/>
+	<xsd:element name="requestTradeInformationUpdateRetracted" type="RequestTradeInformationUpdateRetracted"/>
+	<xsd:element name="tradeInformationUpdateAcknowledgement" type="EventRequestAcknowledgement"/>
+	<xsd:element name="tradeInformationUpdateException" type="Exception"/>
 	<!-- Trade Change -->
 	<xsd:element name="tradeChangeAdvice" type="TradeChangeAdvice"/>
 	<xsd:element name="tradeChangeAdviceRetracted" type="TradeChangeAdviceRetracted"/>
-	<xsd:element name="tradeChangeAdviceAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="tradeChangeAdviceAcknowledgement" type="EventRequestAcknowledgement"/>
 	<xsd:element name="tradeChangeAdviceException" type="Exception"/>
 	<!-- Consent Negotiation -->
 	<xsd:element name="requestConsent" type="RequestConsent"/>
 	<xsd:element name="requestConsentRetracted" type="RequestConsentRetracted"/>
-	<xsd:element name="consentAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="consentAcknowledgement" type="EventRequestAcknowledgement"/>
 	<xsd:element name="consentException" type="Exception"/>
 	<xsd:element name="consentGranted" type="ConsentGranted"/>
 	<xsd:element name="consentRefused" type="ConsentRefused"/>
 	<!-- Confirmation -->
 	<xsd:element name="requestConfirmation" type="RequestConfirmation"/>
 	<xsd:element name="requestConfirmationRetracted" type="ConfirmationRetracted"/>
-	<xsd:element name="confirmationAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="confirmationAcknowledgement" type="EventRequestAcknowledgement"/>
 	<xsd:element name="confirmationException" type="Exception"/>
 	<xsd:element name="confirmationStatus" type="ConfirmationStatus"/>
 	<xsd:element name="confirmationAgreed" type="ConfirmationAgreed"/>
@@ -426,7 +485,7 @@
 	<!-- Clearing -->
 	<xsd:element name="requestClearing" type="RequestClearing"/>
 	<xsd:element name="requestClearingRetracted" type="RequestClearingRetracted"/>
-	<xsd:element name="clearingAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="clearingAcknowledgement" type="EventRequestAcknowledgement"/>
 	<xsd:element name="clearingException" type="Exception"/>
 	<xsd:element name="clearingRefused" type="ClearingRefused"/>
 	<xsd:element name="clearingStatus" type="ClearingStatus"/>
@@ -434,7 +493,7 @@
 	<!-- Allocation -->
 	<xsd:element name="requestAllocation" type="RequestAllocation"/>
 	<xsd:element name="requestAllocationRetracted" type="RequestAllocationRetracted"/>
-	<xsd:element name="allocationAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="allocationAcknowledgement" type="EventRequestAcknowledgement"/>
 	<xsd:element name="allocationException" type="Exception"/>
 	<xsd:element name="allocationRefused" type="AllocationRefused"/>
 	<xsd:element name="allocationApproved" type="AllocationApproved"/>

@@ -568,6 +568,7 @@
 				<bullet>optionExercise / optionExpiry</bullet>
 				<bullet>deClear</bullet>
 			</bullets>
+			<paragraph>In addition, the "clearing" event can be used in the clearing business processes.</paragraph>
 			<diagram imageSource="images/messaging/Events_model.png"/>
 			<paragraph>All events use the same messages to support the processes. The additionalEvent element is an extension point to customize FpML and add additional events.</paragraph>
 			<section name="Quotation" view="pretrade">
@@ -680,6 +681,20 @@
 					<diagram imageSource="images/messaging/TradeChangeAdviceRetraction.png"/>
 				</section>
 			</section>
+			<section name="Trade Information Update Flow" view="confirmation">
+				<paragraph>The trade information update process allows a party to provide updated identification information (such as trade IDs) for a trade that is maintained by another party. </paragraph>
+				<section name="Trade Information Update">
+					<paragraph>The trade information update request allows a party to provide updated identification information (such as trade IDs).  </paragraph>
+					<diagram imageSource="images/messaging/TradeInformationUpdateRequest.png"/>
+				</section>
+				<section name="Trade Information Update Correction">
+					<paragraph>The trade information update request may contain mistakes which can be corrected by sending the correct trade information update request message correlated to a prior trade information update request message with "isCorrection" element set to "true". </paragraph>
+					<paragraph>The trade information update request message should not be used to correct a prior trade execution advice message. </paragraph>
+				</section>
+				<section name="Trade Information Update Retraction">
+					<paragraph>Trade information update retracted message defines the structure for a message retracting a prior information update request.</paragraph>
+				</section>
+			</section>
 			<section name="Consent Negotiation Flow" view="confirmation">
 				<section name="Purpose">
 					<paragraph>The "Consent" process is used when one party needs to obtain consent from another party before peforming some action, such as novating or clearing a trade.  The Consent process can be used for any such process, although most of the documentation will discuss consent required for specific processes such as novating a trade.</paragraph>
@@ -714,7 +729,7 @@
 					<bullets>
 						<bullet>SEF (or other source of trades) submits trade to clearing platform using the "requestClearing" message.</bullet>
 						<bullet>Clearing platform checks policies for clearing the trade to determine if the trade can be cleared without seeking consent from the clearing member firm.  (This may depend, for example, on the size or type of the trade, and/or limits and utilization.)</bullet>
-						<bullet>If necessary, clearing platform requests consent of one or both clearing firms involved in the trade using the "requestConsent" message.</bullet>
+						<bullet>If necessary, clearing platform requests consent of one or both clearing firms involved in the trade using the "requestConsent" message.  The requestConsent message can include information about the trade, include calculated "quote" values, such as the NPV or DV01, to assist the recipient decide whether to consent to the trade.</bullet>
 						<bullet>Clearing member firm grants consent using the "consentGranted" message, or refuses consent using the "consentRefused" message.  The "consentRefused" message may include a reason that the consent was refused.</bullet>
 						<bullet>If consent was granted, the clearing platform clears the trade and returns the result with the "clearingConfirmed" message.</bullet>
 						<bullet>If consent was refused, the clearing platform returns the result to the submitter with the "clearingRefused" message.</bullet>
@@ -783,7 +798,7 @@
 					<section name="Normal Operation">
 						<paragraph>The successful clearing process involves requesting the clearing from the Clearing Requester. The Clearing Provider sends an acknowledgement message immediately.</paragraph>
 						<paragraph>The Clearing Provider is then in charge of deciding whether the clearing is confirmed or refused.</paragraph>
-						<paragraph>If the clearing is confirmed, the Clearing Provider sends a clearingConfirmed message. On the other hand, if the clearing is refused, it sends a clearingRefused message.</paragraph>
+						<paragraph>If the clearing is confirmed, the Clearing Provider sends a clearingConfirmed message. This may include either a "trade" payload describing the trade that was cleared, or a "clearing" event which includes details of the submitted trade and the resulting two cleared trades. (The first type may be more appropriate to send to a clearing member firm; the second to an execution facility). On the other hand, if the clearing is refused, the Clearing Provider sends a clearingRefused message.</paragraph>
 						<diagram imageSource="images/messaging/clearing-normal.jpg"/>
 					</section>
 					<section name="Exception">
@@ -1133,6 +1148,16 @@
 				<section name="Order Placement">
 					<paragraph>placeOrder message is used by the party that has the exercise decision role to request options to be exercised (or not).  "PlaceOrder" makes it possible to initiate an order directly without a prior quote and an optional quote reference should be provided to correlate the processes if required.</paragraph>
 					<diagram imageSource="images/messaging/OrderPlacement.png"/>
+				</section>
+			</section>
+			<section view="confirmation" name="Clearing / deClear">
+				<paragraph>The "clearing" and "deClear" events are provided to support clearing processes.</paragraph>
+				<section name="Clearing">
+					<paragraph>The "clearing" event allows full trade/event details or summary information to be reported about both the original submission (the submitted trade) and the two resulting cleared trades.</paragraph>
+						<diagram imageSource="images/messaging/clearing-event.png"/>
+				</section>
+				<section name="DeClear">
+					<paragraph>The "deClear" event allows a firm to request that a trade be removed from clearing, or a clearing service to request consent for this, or to report that is has been done. </paragraph>
 				</section>
 			</section>
 		</section>

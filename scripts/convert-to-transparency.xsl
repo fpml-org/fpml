@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" 
+	xmlns="http://www.fpml.org/FpML-5/transparency"
+	xmlns:common="http://exslt.org/common" 
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+	xmlns:saxon="http://saxon.sf.net/"
+	exclude-result-prefixes="common xsd"
+	>
+	<xsl:strip-space elements="*"/>
+	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" standalone="yes"/>
+
+
+	<xsl:param name="sender.msg.id.scheme" select="'http://abc.com/message-id'"/>
+	<xsl:param name="msg.id" select="'123'"/>
+	<xsl:param name="sender.corr.id.scheme" select="'http://abc.com/correlation-id'"/>
+	<xsl:param name="correlation.id" select="'456'"/>
+	<xsl:param name="sender" select="'abc'"/>
+	<xsl:param name="recipient" select="'sdr'"/>
+	<xsl:param name="time" select="'2011-01-01T00:00:00'"/>
+	<xsl:param name="exec.timestamp" select="'2011-01-01T09:12:34'"/>
+
+	<!--<xsl:param name="uri">http://www.fpml.org/FpML-5/confirmation</xsl:param>-->
+	
+	<xsl:variable name="ns" select="'http://www.fpml.org/FpML-5/transparency'"/>
+
+	<xsl:template match="node() | @*" priority="-1">
+		<xsl:copy>
+			<xsl:apply-templates select="@*|node()"/>
+		</xsl:copy>
+	</xsl:template>	
+
+	<xsl:template match="*[*:trade]">
+		<xsl:apply-templates select="." mode="gen-transparency-message"/>
+	</xsl:template>	
+
+	<xsl:template match="*" mode="gen-transparency-message">
+		<publicExecutionReport fpmlVersion="5-2" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-5-2.xsd" >
+			<xsl:apply-templates mode="conv-header" select="."/>
+			<isCorrection>false</isCorrection>
+			<correlationId correlationIdScheme="{$sender.corr.id.scheme}">
+				<xsl:value-of select="$correlation.id"/>
+			</correlationId>
+			<sequenceNumber>1</sequenceNumber>
+			<xsl:apply-templates mode="conv-trade" select="*:trade"/>
+		</publicExecutionReport>
+	</xsl:template>	
+
+	<!-- message header -->
+	<xsl:template match="*[*:header]" mode="conv-header">
+		<xsl:apply-templates mode="migrate-namespace" select="*[*:header]"/>
+	</xsl:template>	
+
+	<xsl:template match="*" mode="conv-header" priority="-1">
+		<header>
+			<messageId messageIdScheme="{$sender.msg.id.scheme}">
+				<xsl:value-of select="$msg.id"/>
+			</messageId>
+			<sentBy>
+				<xsl:value-of select="$sender"/>
+			</sentBy>
+			<sendTo>
+				<xsl:value-of select="$recipient"/>
+			</sendTo>
+			<creationTimestamp>
+				<xsl:value-of select="$time"/>
+			</creationTimestamp>
+		</header>
+	</xsl:template>	
+
+	<xsl:template match="node()" mode="migrate-namespace" priority="-1">
+		<xsl:copy-of select="."/>
+	</xsl:template>	
+
+	<xsl:template match="*" mode="migrate-namespace">
+		<xsl:variable name="tag" select="local-name(.)"/>
+		<xsl:element name="{$tag}" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="migrate-namespace" />
+		</xsl:element>
+	</xsl:template>	
+
+	<!-- trade -->
+	<xsl:template match="*" mode="conv-trade">
+		<xsl:variable name="trade" select="."/>
+		<xsl:variable name="header" select="$trade/*[1]"/>
+		<xsl:variable name="product" select="$trade/*[2]"/>
+
+		<originatingEvent>NewTrade</originatingEvent>
+		<trade>
+			<tradeHeader>
+				<xsl:apply-templates mode="conv-info" select="$header/*:partyTradeIdentifier"/>
+				<xsl:call-template name="generate-trade-info"/>
+				<xsl:apply-templates mode="migrate-namespace" select="$header/*:tradeDate"/>
+			</tradeHeader>
+			<xsl:apply-templates mode="convert-product" select="$product"/>
+		</trade>
+	</xsl:template>	
+
+	<xsl:template name="generate-trade-info">
+		<tradeInformation>
+			<executionDateTime>
+				<xsl:value-of select="$exec.timestamp"/>
+			</executionDateTime>
+			<cleared>false</cleared>
+			<nonStandardTerms>true</nonStandardTerms>
+			<offMarketPrice>true</offMarketPrice>
+			<largeSizeTrade>false</largeSizeTrade>
+			<executionVenueType>SwapsMarket</executionVenueType>
+		</tradeInformation>
+	</xsl:template>	
+
+	<xsl:variable name="skipped.tags.tf">
+		<skip>partyReference</skip>
+		<skip>payerPartyReference</skip>
+		<skip>receiverPartyReference</skip>
+		<skip>buyerPartyReference</skip>
+		<skip>sellerPartyReference</skip>
+		<skip>dateAdjustments</skip>
+		<skip>relevantUnderlyingDate</skip>
+		<skip fail="true">relativeEffectiveDate</skip>
+		<skip fail="true">relativeTerminationDate</skip>
+		<skip>earliestExerciseTime</skip>
+		<skip>earlyTerminationProvision</skip>
+		<skip>latestExerciseTime</skip>
+		<skip>expirationTime</skip>
+		<skip>exerciseProcedure</skip>
+		<skip>multipleExercise</skip>
+		<skip>partialExercise</skip>
+		<skip>expirationTime</skip>
+		<skip>exerciseNotice</skip>
+		<skip>followUpConfirmation</skip>
+		<skip>exerciseFee</skip>
+		<skip>exerciseFeeSchedule</skip>
+		<skip fail="true">fxLinkedNotionalSchedule</skip>
+		<skip>settlementDate</skip>
+		<skip>premiumType</skip>
+		<skip>dayType</skip>
+		<skip>paymentDate</skip>
+		<skip>adjustablePaymentDate</skip>
+		<skip>adjustedPaymentDate</skip>
+		<skip>settlementType</skip>
+		<skip>calculationPeriodDatesAdjustments</skip>
+		<skip>calculationPeriodFrequency</skip>
+		<skip>rollConvention</skip>
+		<skip>calculationPeriodDatesReference</skip>
+		<skip>payRelativeTo</skip>
+		<skip>paymentDatesAdjustments</skip>
+		<skip>calculationPeriodDatesReference</skip>
+		<skip>resetRelativeTo</skip>
+		<skip>fixingDates</skip>
+		<skip>resetDatesAdjustments</skip>
+		<skip fail="true">stepValue</skip>
+		<skip fail="true">step</skip>
+		<skip>cashflows</skip>
+		<skip>paymentDaysOffset</skip>
+		<skip>finalRateRounding</skip>
+		<skip>calculationAgent</skip>
+		<skip>guarantor</skip>
+		<skip>guarantorReference</skip>
+		<skip>primaryObligor</skip>
+		<skip>primaryObligorReference</skip>
+		<skip>securedList</skip>
+		<skip>additionalTerms</skip>
+		<skip>referencePrice</skip>
+		<skip>marketFixedRate</skip>
+		<skip product="creditDefaultSwap">paymentFrequency</skip>
+		<skip>firstPaymentDate</skip>
+		<skip fail="true">firstRegularPeriodStartDate</skip>
+		<skip fail="true">lastRegularPeriodEndDate</skip>
+		<skip fail="true">firstPeriodStartDate</skip>
+		<skip fail="true">stub</skip>
+		<skip fail="true">stubCalculationPeriodAmount</skip>
+		<skip>indexSeries</skip>
+		<skip>indexAnnexVersion</skip>
+		<skip>indexAnnexDate</skip>
+		<skip>indexAnnexSource</skip>
+		<skip>excludedReferenceEntity</skip>
+		<skip>settledEntityMatrix</skip>
+		<skip>lastRegularPaymentDate</skip>
+		<skip>allGuarantees</skip>
+		<skip>paymentDelay</skip>
+		<skip>compoundingMethod</skip>
+		<skip>rateTreatment</skip>
+		<skip>linkId</skip>
+		<skip product="creditDefaultSwap">dayCountFraction</skip>
+		<skip>creditEvents</skip>
+		<skip>obligations</skip>
+		<skip>floatingAmountEvents</skip>
+		<skip>physicalSettlementTerms</skip>
+		<skip>cashSettlement</skip>
+		<skip>cashSettlementTerms</skip>
+		<skip>floatingRateMultiplierSchedule</skip>
+		<skip>valuationDatesReference</skip>
+		<skip>settlementProvision</skip>
+		<skip>initialRate</skip>
+		<skip fail="true">swaptionStraddle</skip>
+	</xsl:variable>
+	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
+
+	<xsl:variable name="product.info.tf">
+		<product tag="swap" assetClass="InterestRates" productType="InterestRateSwap"/>
+		<product tag="bondOption" assetClass="InterestRates" productType="BondOption"/>
+	</xsl:variable>
+	<xsl:variable name="product.info" select="common:node-set($product.info.tf)"/>
+
+	<xsl:template match="node()" mode="conv-info" priority="-1">
+		<xsl:copy-of select="."/>
+	</xsl:template>	
+
+
+	<xsl:template match="*:swaption" mode="ir.swaption.type">
+		<xsl:variable name="option.buyer" select="*:buyerPartyReference/@href"/>
+		<xsl:variable name="swap.fixed.leg" select="*:swap/*:swapStream[.//*:fixedRateSchedule]"/>
+		<xsl:variable name="swap.buyer" select="$swap.fixed.leg/*:payerReference/@href"/>
+		<xsl:element name="optionType" namespace="{$ns}">
+			<xsl:choose>
+				<xsl:when test="$option.buyer = $swap.buyer">Call</xsl:when>
+				<xsl:otherwise>Put</xsl:otherwise>
+			</xsl:choose>
+		</xsl:element>
+	</xsl:template>	
+
+	<xsl:template match="*" mode="conv-info">
+		<xsl:param name="product" />
+		<xsl:apply-templates select="." mode="generate-and-convert">
+			<xsl:with-param name="product" select="$product"/>
+		</xsl:apply-templates>
+	</xsl:template>	
+
+	<xsl:template match="*" mode="generate-and-convert">
+		<xsl:param name="product" />
+		<xsl:variable name="tag" select="local-name(.)"/>
+		<xsl:variable name="skip" select="$skipped.tags//*[.= $tag and (not(@product) or @product=$product)]"/>
+		<xsl:if test="$skip/@fail = 'true'">
+			<xsl:message terminate="yes">Contains customizations (<xsl:value-of select="$tag"/>), skipped</xsl:message>
+		</xsl:if>
+		<!--
+		<xsl:message>first skipped is  <xsl:value-of select="$skipped.tags//*[1]"/></xsl:message>
+		-->
+		<xsl:if test="not($skip)">
+			<xsl:element name="{$tag}" namespace="{$ns}">
+				<xsl:copy-of select="@*"/>
+				<xsl:apply-templates mode="additional" select="."/>
+				<xsl:apply-templates mode="conv-info" >
+					<xsl:with-param name="product" select="$product"/>
+				</xsl:apply-templates>
+			</xsl:element>
+		</xsl:if>
+	</xsl:template>	
+
+	<xsl:template match="*:swaption/*:premium" mode="conv-info">
+		<xsl:param name="product" />
+		<xsl:apply-templates select="." mode="generate-and-convert">
+			<xsl:with-param name="product" select="$product"/>
+		</xsl:apply-templates>
+		<xsl:apply-templates mode="ir.swaption.type" select=".."/>
+	</xsl:template>	
+
+	<xsl:template match="*:fixedAmountCalculation/*:calculationAmount" mode="conv-info"/>
+
+	<xsl:template match="*" mode="convert-product" priority="-1">
+		<xsl:apply-templates mode="validate" select="."/>
+		<xsl:variable name="tag" select="local-name(.)"/>
+		<xsl:variable name="prod" select="$product.info//*[@tag=$tag]"/>
+		<xsl:choose>
+			<xsl:when test="$prod">
+				<xsl:element name="{$tag}" namespace="{$ns}">
+					<productType>
+						<xsl:value-of select="$prod/@productType"/>
+					</productType>
+					<assetClass>
+						<xsl:value-of select="$prod/@assetClass"/>
+					</assetClass>
+					<xsl:apply-templates mode="conv-info" >
+						<xsl:with-param name="product" select="$tag"/>
+					</xsl:apply-templates>
+				</xsl:element>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:element name="{$tag}" namespace="{$ns}">
+					<productType>
+						<xsl:apply-templates mode="product-type" select="."/>
+					</productType>
+					<assetClass>
+						<xsl:apply-templates mode="asset-class" select="."/>
+					</assetClass>
+					<xsl:apply-templates mode="conv-info" >
+						<xsl:with-param name="product" select="$tag"/>
+					</xsl:apply-templates>
+				</xsl:element>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:template>	
+
+
+	<xsl:template match="*" mode="additional" priority="-1"/>
+
+	<xsl:template match="*:bondOption/*:optionType" mode="conv-info" >
+		<xsl:apply-templates select="." mode="generate-and-convert">
+			<xsl:with-param name="product" select="'bondOption'"/>
+		</xsl:apply-templates>
+		<xsl:if test="not(../*:premium)">
+			<premium>
+				<paymentAmount>
+					<currency>
+						<xsl:value-of select="*:entitlementCurrency"/>
+					</currency>
+					<amount>0</amount>
+				</paymentAmount>
+			</premium>
+		</xsl:if>
+	</xsl:template>
+
+	<xsl:template match="*" mode="product-type" priority="-1">
+		<xsl:message terminate="yes"><xsl:value-of select="local-name(.)"/> not supported, stopping</xsl:message>
+	</xsl:template>	
+
+	<xsl:template match="*" mode="asset-class" priority="-1">
+		<xsl:message terminate="yes"><xsl:value-of select="local-name(.)"/> not supported, stopping</xsl:message>
+	</xsl:template>	
+
+	<xsl:template match="*:creditDefaultSwap" mode="asset-class">Credit</xsl:template>	
+
+	<xsl:template match="*:creditDefaultSwap" mode="product-type" priority="0">CreditDefaultSwap</xsl:template>	
+	<xsl:template match="*:creditDefaultSwap[.//*:indexReferenceInformation/*:tranche]" mode="product-type" priority="10">CreditDefaultIndexTranche</xsl:template>	
+	<xsl:template match="*:creditDefaultSwap[.//*:indexReferenceInformation]" mode="product-type" priority="9">CreditDefaultIndex</xsl:template>	
+	<xsl:template match="*:creditDefaultSwap[.//*:basketReferenceInformation]" mode="product-type" priority="9">
+		<xsl:message terminate="yes">CDS on baskets not supported, stopping</xsl:message>
+	</xsl:template>	
+
+	<xsl:template match="*:swaption" mode="convert-product" priority="10">
+		<swaption>
+			<productType>InterestRateSwaption</productType>
+			<assetClass>InterestRates</assetClass>
+			<xsl:if test="not(*:premium)">
+				<premium>
+					<paymentAmount>
+						<currency>
+							<xsl:value-of select="*:notionalAmount/*:currency"/>
+						</currency>
+						<amount>0</amount>
+					</paymentAmount>
+				</premium>
+				<xsl:apply-templates mode="ir.swaption.type" select="."/>
+			</xsl:if>
+			<xsl:apply-templates mode="conv-info" >
+				<xsl:with-param name="product" select="'swaption'"/>
+			</xsl:apply-templates>
+		</swaption>
+	</xsl:template>	
+
+	<xsl:variable name="validation.rules.tf">
+		<rule product="creditDefaultSwap">*:generalTerms/*:effectiveDate/*:unadjustedDate</rule>
+	</xsl:variable>
+	<xsl:variable name="validation.rules" select="common:node-set($validation.rules.tf)/*"/>
+
+	<xsl:template match="*" mode="validate" >
+		<xsl:param name="product" select="local-name(.)"/>
+		<xsl:variable name="this" select="."/>
+		<xsl:variable name="rules" select="$validation.rules[@product=$product]"/>
+		<xsl:for-each select="$rules">
+			<xsl:variable name="rule" select="concat('./',.)"/>
+			<xsl:for-each select="$this">
+				<xsl:variable name="result" select="saxon:evaluate($rule)"/>
+				<xsl:if test="not(boolean($result))">
+					<xsl:message terminate="yes">For rule = <xsl:value-of select="$rule"/>, result is <xsl:value-of select="$result"/></xsl:message>
+				</xsl:if>
+			</xsl:for-each>
+		</xsl:for-each>
+	</xsl:template>	
+
+
+	<xsl:template match="*:productType|*:assetClass" mode="conv-info" priority="5"/>
+
+
+	<xsl:template match="comment()"/>
+
+</xsl:stylesheet>
