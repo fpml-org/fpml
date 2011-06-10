@@ -50,7 +50,7 @@
 
 	<xsl:template mode="list-drafts" match="node()" priority="-1"/>
 
-	<xsl:template mode="list-drafts" match="scheme[@status='wd']">
+	<xsl:template mode="list-drafts" match="scheme[@status='working-draft']">
 		<xsl:message>==<xsl:value-of select="@name"/> is in working draft status.==</xsl:message>
 	</xsl:template>
 
@@ -141,8 +141,8 @@
 
 	<xsl:template match="scheme"  mode="status" priority ="-1" /> 
 
-	<xsl:template match="scheme[@status='wd']"  mode="status" priority ="-1" > 
-		<doc:status>wd</doc:status>
+	<xsl:template match="scheme[@status='working-draft']"  mode="status" priority ="-1" > 
+		<doc:status>working-draft</doc:status>
 	</xsl:template>
 
 	<xsl:template match="scheme">
