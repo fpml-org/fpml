@@ -106,7 +106,8 @@
 			<nonStandardTerms>true</nonStandardTerms>
 			<offMarketPrice>true</offMarketPrice>
 			<largeSizeTrade>false</largeSizeTrade>
-			<executionVenueType>SwapsMarket</executionVenueType>
+			<executionType>Electronic</executionType>
+			<executionVenueType>SEF</executionVenueType>
 		</tradeInformation>
 	</xsl:template>	
 
