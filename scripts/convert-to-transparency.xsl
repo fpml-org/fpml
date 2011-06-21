@@ -124,6 +124,7 @@
 		<skip>earliestExerciseTime</skip>
 		<skip>earlyTerminationProvision</skip>
 		<skip>latestExerciseTime</skip>
+		<skip>latestExerciseTimeDetermination</skip>
 		<skip>expirationTime</skip>
 		<skip>exerciseProcedure</skip>
 		<skip>multipleExercise</skip>
@@ -151,8 +152,12 @@
 		<skip>resetRelativeTo</skip>
 		<skip>fixingDates</skip>
 		<skip>resetDatesAdjustments</skip>
-		<skip fail="true">stepValue</skip>
-		<skip fail="true">step</skip>
+		<skip>stepValue</skip>
+		<skip>step</skip>
+		<skip>mainPublication</skip>
+		<skip>interpolationMethod</skip>
+		<skip>initialIndexLevel</skip>
+		<skip>fallbackBondApplicable</skip>
 		<skip>cashflows</skip>
 		<skip>paymentDaysOffset</skip>
 		<skip>finalRateRounding</skip>
@@ -167,11 +172,12 @@
 		<skip>marketFixedRate</skip>
 		<skip product="creditDefaultSwap">paymentFrequency</skip>
 		<skip>firstPaymentDate</skip>
-		<skip fail="true">firstRegularPeriodStartDate</skip>
-		<skip fail="true">lastRegularPeriodEndDate</skip>
-		<skip fail="true">firstPeriodStartDate</skip>
-		<skip fail="true">stub</skip>
-		<skip fail="true">stubCalculationPeriodAmount</skip>
+		<skip>firstRegularPeriodStartDate</skip>
+		<skip>lastRegularPeriodEndDate</skip>
+		<skip>firstPeriodStartDate</skip>
+		<skip>stub</skip>
+		<skip>stubCalculationPeriodAmount</skip>
+		<skip>stubCalculationPeriod</skip>
 		<skip>indexSeries</skip>
 		<skip>indexAnnexVersion</skip>
 		<skip>indexAnnexDate</skip>
@@ -185,7 +191,24 @@
 		<skip>rateTreatment</skip>
 		<skip>linkId</skip>
 		<skip product="creditDefaultSwap">dayCountFraction</skip>
-		<skip>creditEvents</skip>
+		<skip product="creditDefaultSwapOption">dayCountFraction</skip>
+		<skip>bankruptcy</skip>
+		<skip>failureToPay</skip>
+		<skip>failureToPayPrincipal</skip>
+		<skip>failureToPayInterest</skip>
+		<skip>obligationDefault</skip>
+		<skip>obligationAcceleration</skip>
+		<skip>repudiationMoratorium</skip>
+		<skip>distressedRatingsDowngrade</skip>
+		<skip>maturityExtension</skip>
+		<skip>writedown</skip>
+		<skip>impliedWritedown</skip>
+		<skip>defaultRequirement</skip>
+		<skip>creditEventNotice</skip>
+		<skip>restructuringType</skip>
+		<skip>multipleHolderObligation</skip>
+		<skip>multipleCreditEventNotices</skip>
+
 		<skip>obligations</skip>
 		<skip>floatingAmountEvents</skip>
 		<skip>physicalSettlementTerms</skip>
@@ -195,14 +218,97 @@
 		<skip>valuationDatesReference</skip>
 		<skip>settlementProvision</skip>
 		<skip>initialRate</skip>
-		<skip fail="true">swaptionStraddle</skip>
+		<skip>swaptionStraddle</skip>
+		<skip>swaptionAdjustedDates</skip>
+		<skip>feature</skip>
+		<skip>fxFeature</skip>
+		<skip>strategyFeature</skip>
+		<skip>dividendCondition</skip>
+		<skip>dividendConditions</skip>
+		<skip>dividendAdjustment</skip>
+		<skip>methodOfAdjustment</skip>
+		<skip>extraordinaryEvents</skip>
+		<skip>automaticExercise</skip>
+		<skip>makeWholeProvisions</skip>
+		<skip>prePayment</skip>
+		<skip>equityValuation</skip>
+		<skip>settlementCurrency</skip>
+		<skip product="equityForward">settlementCurrency</skip>
+		<skip>settlementPriceSource</skip>
+		<skip product="equityOption">settlementType</skip>
+		<skip>settlementMethodElectionDate</skip>
+		<skip>settlementMethodElectingPartyReference</skip>
+		<skip>settlementPriceDefaultElection</skip>
+		<skip>optionsExchangeDividends</skip>
+		<skip>additionalDividends</skip>
+		<skip>allDividends</skip>
+		<skip>initialFixingDate</skip>
+		<skip>strikePercentage</skip>
+		<skip>strikeDeterminationDate</skip>
+		<skip>indexAdjustmentEvents</skip>
+		<skip>formula</skip>
+		<skip>encodedDescription</skip>
+		<skip>asian</skip>
+		<skip>barrier</skip>
+		<skip>knock</skip>
+		<skip>passThrough</skip>
+		<skip>representations</skip>
+		<skip>averagingDates</skip>
+		<skip>breakFundingRecovery</skip>
+		<skip>breakFeeElection</skip>
+		<skip>breakFeeRate</skip>
+		<skip>quantityFrequency</skip>
+		<skip>calculationPeriodsScheduleReference</skip>
+		<skip>calculationPeriodsSchedule</skip>
+		<skip fail="true">coalPhysicalLeg</skip>
+		<skip fail="true">gasPhysicalLeg</skip>
+		<skip fail="true">electricityPhysicalLeg</skip>
+		<skip fail="true">oilPhysicalLeg</skip>
+		<skip fail="true">bullionPhysicalLeg</skip>
+		<skip>lag</skip>
+		<skip>businessCalendar</skip>
+		<skip>settlementPeriods</skip>
+		<skip>settlementPeriodsReference</skip>
+		<skip product="commoditySwap">calculationDates</skip>
+		<skip product="commoditySwap">calculationPeriods</skip>
+		<skip product="commoditySwap">calculationPeriodsSchedule</skip>
+		<skip product="commoditySwap">calculationPeriodsReference</skip>
+		<skip product="commoditySwap">calculationPeriodsScheduleReference</skip>
+		<skip product="commoditySwap">calculationDatesReference</skip>
+		<skip product="commoditySwap">paymentDates</skip>
+		<skip product="commoditySwap">masterAgreementPaymentDates</skip>
+		<skip product="commoditySwap">relativePaymentDates</skip>
+		<skip>flatRate</skip>
+		<skip>flatRateAmount</skip>
+		<skip>averagingMethod</skip>
+		<skip>conversionFactor</skip>
+		<skip>rounding</skip>
+		<skip>spreadSchedule</skip>
+		<skip>fx</skip>
+		<skip>totalPrice</skip>
+		<skip>quantityReference</skip>
+		<skip>quantity</skip>
+		<skip>commonPricing</skip>
+		<skip>marketDisruption</skip>
+		<skip>settlementDisruption</skip>
+		<skip>writtenConfirmation</skip>
+		<skip product="commodityOption" fail="true">physicalExercise</skip>
+		<skip product="commodityOption" fail="true">effectiveDate</skip>
+		<skip>businessDayConvention</skip>
+		<skip>businessCenters</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
 	<xsl:variable name="product.info.tf">
 		<product tag="swap" assetClass="InterestRates" productType="InterestRateSwap"/>
 		<product tag="bondOption" assetClass="InterestRates" productType="BondOption"/>
+		<product tag="equityOption" assetClass="Equities" productType="EquityOption"/>
+		<product tag="equityForward" assetClass="Equities" productType="EquityForward"/>
+		<product tag="commoditySwap" assetClass="Commodities" productType="CommoditySwap"/>
+		<product tag="commodityOption" assetClass="Commodities" productType="CommodityOption"/>
+		<product tag="creditDefaultSwapOption" assetClass="Commodities" productType="CreditDefaultOption"/>
 	</xsl:variable>
+
 	<xsl:variable name="product.info" select="common:node-set($product.info.tf)"/>
 
 	<xsl:template match="node()" mode="conv-info" priority="-1">
@@ -260,6 +366,9 @@
 
 	<xsl:template match="*:fixedAmountCalculation/*:calculationAmount" mode="conv-info"/>
 
+	<xsl:template match="*:pricingDates/*:pricingDates" mode="conv-info"/>
+	<xsl:template match="*:commodityOption/*:pricingDates" mode="conv-info"/>
+
 	<xsl:template match="*" mode="convert-product" priority="-1">
 		<xsl:apply-templates mode="validate" select="."/>
 		<xsl:variable name="tag" select="local-name(.)"/>
@@ -295,6 +404,7 @@
 	</xsl:template>	
 
 
+
 	<xsl:template match="*" mode="additional" priority="-1"/>
 
 	<xsl:template match="*:bondOption/*:optionType" mode="conv-info" >
@@ -321,7 +431,9 @@
 		<xsl:message terminate="yes"><xsl:value-of select="local-name(.)"/> not supported, stopping</xsl:message>
 	</xsl:template>	
 
+
 	<xsl:template match="*:creditDefaultSwap" mode="asset-class">Credit</xsl:template>	
+	<xsl:template match="*:capFloor" mode="asset-class">InterestRates</xsl:template>
 
 	<xsl:template match="*:creditDefaultSwap" mode="product-type" priority="0">CreditDefaultSwap</xsl:template>	
 	<xsl:template match="*:creditDefaultSwap[.//*:indexReferenceInformation/*:tranche]" mode="product-type" priority="10">CreditDefaultIndexTranche</xsl:template>	
@@ -329,6 +441,9 @@
 	<xsl:template match="*:creditDefaultSwap[.//*:basketReferenceInformation]" mode="product-type" priority="9">
 		<xsl:message terminate="yes">CDS on baskets not supported, stopping</xsl:message>
 	</xsl:template>	
+	<xsl:template match="*:capFloor[.//*:capRateSchedule and .//*:floorRateSchedule]" mode="product-type" priority="10">Collar</xsl:template>
+	<xsl:template match="*:capFloor[.//*:capRateSchedule]" mode="product-type">Cap</xsl:template>
+	<xsl:template match="*:capFloor[.//*:floorRateSchedule]" mode="product-type">Floor</xsl:template>
 
 	<xsl:template match="*:swaption" mode="convert-product" priority="10">
 		<swaption>
@@ -353,6 +468,7 @@
 
 	<xsl:variable name="validation.rules.tf">
 		<rule product="creditDefaultSwap">*:generalTerms/*:effectiveDate/*:unadjustedDate</rule>
+		<rule product="commoditySwap">*:fixedLeg[../*:floatingLeg]</rule>
 	</xsl:variable>
 	<xsl:variable name="validation.rules" select="common:node-set($validation.rules.tf)/*"/>
 
