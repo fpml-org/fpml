@@ -151,6 +151,8 @@
 		<skip>calculationPeriodDatesReference</skip>
 		<skip>resetRelativeTo</skip>
 		<skip>fixingDates</skip>
+		<skip>fixingDateOffset</skip>
+		<skip>calculationPeriodNumberOfDays</skip>
 		<skip>resetDatesAdjustments</skip>
 		<skip>stepValue</skip>
 		<skip>step</skip>
@@ -221,6 +223,9 @@
 		<skip>swaptionStraddle</skip>
 		<skip>swaptionAdjustedDates</skip>
 		<skip>feature</skip>
+		<skip product="returnSwap" fail="true">fxFeature</skip>
+		<skip product="returnSwap" fail="true">principalExchangeFeatures</skip>
+		<skip product="returnSwap">businessCentersReference</skip>
 		<skip>fxFeature</skip>
 		<skip>strategyFeature</skip>
 		<skip>dividendCondition</skip>
@@ -236,6 +241,12 @@
 		<skip product="equityForward">settlementCurrency</skip>
 		<skip>settlementPriceSource</skip>
 		<skip product="equityOption">settlementType</skip>
+		<skip product="varianceSwap">settlementType</skip>
+		<skip>multipleExchangeIndexAnnexFallback</skip>
+		<skip>componentSecurityIndexAnnexFallback</skip>
+		<skip>localJurisdiction</skip>
+		<skip>relevantJurisdiction</skip>
+		<skip>exchangeLookAlike</skip>
 		<skip>settlementMethodElectionDate</skip>
 		<skip>settlementMethodElectingPartyReference</skip>
 		<skip>settlementPriceDefaultElection</skip>
@@ -296,17 +307,23 @@
 		<skip product="commodityOption" fail="true">effectiveDate</skip>
 		<skip>businessDayConvention</skip>
 		<skip>businessCenters</skip>
+		<skip product="varianceSwap">relativeDate</skip>
+		<skip>determinationMethod</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
 	<xsl:variable name="product.info.tf">
 		<product tag="swap" assetClass="InterestRates" productType="InterestRateSwap"/>
+		<product tag="fra" assetClass="InterestRates" productType="FRA"/>
 		<product tag="bondOption" assetClass="InterestRates" productType="BondOption"/>
 		<product tag="equityOption" assetClass="Equities" productType="EquityOption"/>
 		<product tag="equityForward" assetClass="Equities" productType="EquityForward"/>
 		<product tag="commoditySwap" assetClass="Commodities" productType="CommoditySwap"/>
 		<product tag="commodityOption" assetClass="Commodities" productType="CommodityOption"/>
 		<product tag="creditDefaultSwapOption" assetClass="Commodities" productType="CreditDefaultOption"/>
+		<product tag="varianceSwap" assetClass="Equities" productType="VarianceSwap"/>
+		<product tag="varianceOptionTransactionSupplement" assetClass="Equities" productType="VarianceOption"/>
+		<product tag="returnSwap" assetClass="Equities" productType="EquitySwap"/>
 	</xsl:variable>
 
 	<xsl:variable name="product.info" select="common:node-set($product.info.tf)"/>
@@ -489,6 +506,10 @@
 
 
 	<xsl:template match="*:productType|*:assetClass" mode="conv-info" priority="5"/>
+
+	<xsl:template match="*:dividendValuationDates/*:adjustableDates|*:interestLegPaymentDates/*:adjustableDates" mode="conv-info" priority="5">
+		<xsl:message terminate="yes">Contains unsupported features, skipped</xsl:message>
+	</xsl:template>
 
 
 	<xsl:template match="comment()"/>
