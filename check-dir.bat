@@ -36,7 +36,7 @@ rem if no xml files, skip checks and just recurse
 if "%XML%" == "" goto recurse
 
 if "%CHECK%" == "CODES" goto codes
-java -cp %XERCESPATH% sax.Counter -n -v -s -f %1/*.xml 2> %LOGFILE%
+java -cp %XERCESPATH% sax.Counter -n -v -s -f -dv %1/*.xml 2> %LOGFILE%
 rem java -cp %XERCESPATH% dom.Counter -n -v -s -f xml/%1/*.xml
 if not errorlevel 1 goto ms_val
 echo Errors validating %1

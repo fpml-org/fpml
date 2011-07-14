@@ -218,6 +218,7 @@
 		<skip>cashSettlementTerms</skip>
 		<skip>floatingRateMultiplierSchedule</skip>
 		<skip>valuationDatesReference</skip>
+		<skip product="dividendSwap">valuationDate</skip>
 		<skip>settlementProvision</skip>
 		<skip>initialRate</skip>
 		<skip>swaptionStraddle</skip>
@@ -272,7 +273,6 @@
 		<skip>calculationPeriodsScheduleReference</skip>
 		<skip>calculationPeriodsSchedule</skip>
 		<skip fail="true">coalPhysicalLeg</skip>
-		<skip fail="true">gasPhysicalLeg</skip>
 		<skip fail="true">electricityPhysicalLeg</skip>
 		<skip fail="true">oilPhysicalLeg</skip>
 		<skip fail="true">bullionPhysicalLeg</skip>
@@ -297,8 +297,6 @@
 		<skip>spreadSchedule</skip>
 		<skip>fx</skip>
 		<skip>totalPrice</skip>
-		<skip>quantityReference</skip>
-		<skip>quantity</skip>
 		<skip>commonPricing</skip>
 		<skip>marketDisruption</skip>
 		<skip>settlementDisruption</skip>
@@ -309,6 +307,11 @@
 		<skip>businessCenters</skip>
 		<skip product="varianceSwap">relativeDate</skip>
 		<skip>determinationMethod</skip>
+		<skip product="commoditySwap">calorificValue</skip>
+		<skip product="commoditySwap">quality</skip>
+		<skip product="commoditySwap">deliveryConditions</skip>
+		<skip product="commoditySwap">physicalQuantity</skip>
+		<skip product="commoditySwap">physicalQuantitySchedule</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
@@ -324,6 +327,7 @@
 		<product tag="varianceSwap" assetClass="Equities" productType="VarianceSwap"/>
 		<product tag="varianceOptionTransactionSupplement" assetClass="Equities" productType="VarianceOption"/>
 		<product tag="returnSwap" assetClass="Equities" productType="EquitySwap"/>
+		<product tag="dividendSwap" assetClass="Equities" productType="DividendSwap"/>
 	</xsl:variable>
 
 	<xsl:variable name="product.info" select="common:node-set($product.info.tf)"/>
@@ -381,6 +385,8 @@
 		<xsl:apply-templates mode="ir.swaption.type" select=".."/>
 	</xsl:template>	
 
+	<xsl:template match="*:quantity[local-name(..) != 'totalPhysicalQuantity']" mode="conv-info"/>
+
 	<xsl:template match="*:fixedAmountCalculation/*:calculationAmount" mode="conv-info"/>
 
 	<xsl:template match="*:pricingDates/*:pricingDates" mode="conv-info"/>
@@ -388,6 +394,7 @@
 
 	<xsl:template match="*" mode="convert-product" priority="-1">
 		<xsl:apply-templates mode="validate" select="."/>
+		<xsl:apply-templates mode="validate2" select="."/>
 		<xsl:variable name="tag" select="local-name(.)"/>
 		<xsl:variable name="prod" select="$product.info//*[@tag=$tag]"/>
 		<xsl:choose>
@@ -485,7 +492,6 @@
 
 	<xsl:variable name="validation.rules.tf">
 		<rule product="creditDefaultSwap">*:generalTerms/*:effectiveDate/*:unadjustedDate</rule>
-		<rule product="commoditySwap">*:fixedLeg[../*:floatingLeg]</rule>
 	</xsl:variable>
 	<xsl:variable name="validation.rules" select="common:node-set($validation.rules.tf)/*"/>
 
@@ -504,6 +510,13 @@
 		</xsl:for-each>
 	</xsl:template>	
 
+	<xsl:template match="*" mode="validate2" />
+
+	<xsl:template match="*:commoditySwap[*:gasPhysicalLeg]" mode="validate2" >
+		<xsl:if test="not(.//*:supplyStartTime)">
+			<xsl:message terminate="yes">Physical Gas Swap Missing supply start time, skipped</xsl:message>
+		</xsl:if>
+	</xsl:template>	
 
 	<xsl:template match="*:productType|*:assetClass" mode="conv-info" priority="5"/>
 
