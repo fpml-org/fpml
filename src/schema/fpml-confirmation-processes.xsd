@@ -12,6 +12,47 @@
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-business-events.xsd"/>
 	
+	<xsd:complexType name="PortfolioRequest">
+		<xsd:annotation>
+			<xsd:documentation>A structure used to group together individual messages that can be acted on  at a group level.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioId" type="PortfolioIdentifier" >
+				<xsd:annotation>
+					<xsd:documentation>An identifier that is unique for each portfolio-level request, and which can be used to group together the individual messages in the portfolio request. </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="sequenceNumber" type="xsd:positiveInteger">
+				<xsd:annotation>
+					<xsd:documentation>A numeric, sequentially ascending (i.e. gapless) value (starting at 1) that can be used to identify and distinguish the individual constituents of a portfolio request.  A recipient should ensure that all sequence numbers from 1 to the final sequence number (where submissionsComplete is true) have arrived before completing the portfolio request. </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="submissionsComplete" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates whether all individual requests have been submitted for this portfolio request.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PortfolioIdentifier">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to identify portfolio requests.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="portfolioIdScheme" type="xsd:anyURI" use="required"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:group name="PortfolioRequest.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio request structure to be included in a message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioRequest" type="PortfolioRequest"/>
+		</xsd:sequence>
+	</xsd:group>
+
 	<xsd:complexType name="AllocationApproved">
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
@@ -39,6 +80,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="NotificationMessage">
 				<xsd:sequence>
+					<xsd:group ref="Amalgamation.model" minOccurs="0"/>
 					<xsd:group ref="ClearingResults.model" minOccurs="0"/>
 					<xsd:group ref="EventValuation.model"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
@@ -337,6 +379,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessageMediated">
 				<xsd:sequence>
+					<xsd:group ref="PortfolioRequest.model" minOccurs="0"/>
 					<xsd:group ref="Events.model"/>
 					<xsd:group ref="EventValuation.model"/>
 					<xsd:group ref="PartiesAndAccounts.model"/>
@@ -373,6 +416,8 @@
 							<xsd:documentation>The reason the consent was requested.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+					<xsd:group ref="PortfolioRequest.model" minOccurs="0"/>
+					<xsd:group ref="Amalgamation.model" minOccurs="0"/>
 					<xsd:group ref="Events.model"/>
 					<xsd:group ref="EventValuation.model"/>
 					<xsd:group ref="PartiesAndAccounts.model"/>
