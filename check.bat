@@ -27,7 +27,7 @@ if not exist tmp md tmp
 echo Check, view = %CHKVIEW%, type = %CHECK%
 
 rem check each directory
-if "%CHKVIEW%" == "ALL" call check-dir src %CHECK%
+rem if "%CHKVIEW%" == "ALL" call check-dir src %CHECK%
 if "%CHKVIEW%" == "ALL" call check-dir xml confirmation-view-examples
 if "%CHKVIEW%" == "master" call check-dir xml confirmation-view-examples
 if NOT "%CHKVIEW%" == "ALL" call check-dir xml\%CHKVIEW% %CHECK% %CHKVIEW%
