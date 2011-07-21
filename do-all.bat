@@ -89,6 +89,10 @@ echo  --------------------------------------------------------------------
 echo Generating intros for %GENVIEW%
 echo ---------------------
 copy src\fpml.css html\%GENVIEW%
+rem file added for future use html documentation css
+copy src\display.css html\%GENVIEW%
+rem file added for future use html documentation js for collapsiable sections and toggle views
+copy src\htmlDocumentation.js html\%GENVIEW%
 call do-intro-html.bat %GENVIEW%
 rem Generate Menu for Navigation
 echo  --------------------------------------------------------------------
@@ -108,8 +112,8 @@ if /i "%GENTYPE%" == "nocopy" goto schema
 if /i not "%GENTYPE%" == "ALL"  goto end
 :schema
 echo  --------------------------------------------------------------------
-echo Generate schema documentation using oXygen  for %GENVIEW%
-call do-schemaDocumentation_oXygen.bat %GENVIEW%
+echo Generate schema documentation using XMLSpy  for %GENVIEW%
+call do-schemaDocumentation.bat %GENVIEW%
 echo  --------------------------------------------------------------------
 rem Generates schema documentation to be transformed into PDF  by Adobe Acrobat 8 Professional
 rem echo Generates schema documentation to be transformed into PDF  by Adobe Acrobat 8 Professional using oXygen  for %GENVIEW% 

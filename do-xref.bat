@@ -34,6 +34,11 @@ goto gen_xref
 if not exist xml\%VIEW% goto bad_view
 cd xml\%VIEW%
 
+echo For new Documentaion, will be used to add Annotation from Schema %VIEW% 
+echo ==================================
+:gen_xref
+java -cp ..\..\ibmext.jar com.ibm.fpml.Merge fpml*.xsd > ..\..\tmp\MERGED_%VIEW%.xml
+
 :gen_xref
 java -cp ..\..\ibmext.jar com.ibm.fpml.Merge fpml*.xsd > ..\..\%TEMPDIR%\MERGED_%VIEW%.$$$
 cd ..\..
