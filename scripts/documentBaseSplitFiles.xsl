@@ -38,6 +38,9 @@
 				</title>
 				<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
 				<link rel="stylesheet" type="text/css" href="fpml.css"/>
+                <!--Two line of code to support XMLSpy documentaion-->
+				<link rel="stylesheet" type="text/css" href="display.css"/>
+				<script type="text/javascript"  language="javascript"  src="htmlDocumentation.js">..</script>
 			</head>
 			<body>
 				<xsl:if test="$sectionNumber = 1">

@@ -1,16 +1,30 @@
 <?xml version="1.0" ?>
 
 <!-- Author: Steven Lord -->
-<!--Modified by Marc Gratacos (ISDA)-->
-<xsl:transform version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns="http://www.w3.org/1999/xhtml" xmlns:saxon="http://icl.com/saxon" exclude-result-prefixes="saxon">
+<!--Modified by Maithili Koli-->
+<!-- Added schema namespace xmlns:xsd="http://www.w3.org/2001/XMLSchema" attribute to support XMLSpy documentation-->
+<xsl:transform version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"   xmlns:xsd="http://www.w3.org/2001/XMLSchema"   xmlns="http://www.w3.org/1999/xhtml" xmlns:saxon="http://icl.com/saxon" exclude-result-prefixes="saxon">
 	<xsl:import href="utils.xsl"/>
 	<!-- Some global variables -->
+    <!--4 lines of code to support XMLSpy documentation-->
+	<xsl:key name="element" match="xsd:element" use="@name"/>
+	<xsl:variable name="tableName">
+		<xsl:value-of select="generate-id()"/>
+	</xsl:variable>
 	<xsl:output method="xml" indent="yes" encoding="UTF-8" doctype-system="http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd" doctype-public="-//W3C//DTD XHTML 1.1//EN"/>
 	<xsl:param name="view" select="'master'"/>
 	<xsl:variable name="notview" select="concat('!', $view)"/>
 	<xsl:param name="version" select="'0'"/>
 	<xsl:variable name="startLevel" select="'1'"/>
 	<xsl:variable name="space" select="' '"/>
+    <!--7 lines of code to support XMLSpy documentation-->
+	<xsl:variable name="currentXmlFile">
+		<xsl:text>../tmp/MERGED_</xsl:text>
+		<xsl:value-of select="$view"/>
+		<xsl:text>.xml</xsl:text>
+	</xsl:variable>
+	<!--<xsl:variable name="colorLookupDoc" select="document('MERGED_reporting.xml')"/>-->
+	<xsl:variable name="colorLookupDoc" select="document($currentXmlFile)"/>
 	<xsl:template match="bullets">
 		<xsl:if test="not(@view) or ($view='master') or (not(contains(@view, $notview)) and (contains(@view, '!') or contains(@view, $view)))">
 		<ul class="bulleted">
@@ -386,15 +400,249 @@
 	<xsl:template match="object">
 		<xsl:copy-of select="."/>
 	</xsl:template>
-	<xsl:template match="diagram">
+    <!--obtainSchemaName template is to support XMLSpy documentation-->
+<!--obtainSchemaName and schemaName templates are to support XMLSpy documentation-->
+    <xsl:template name="obtainSchemaName">
+	   <xsl:param name="currentVar"></xsl:param>
+    	<xsl:param name="currentVarType"></xsl:param>
+	   <xsl:param name="parentName"></xsl:param>
+    	<xsl:param name="xsd"></xsl:param>
+	   <!--<xsl:variable name="localElement"></xsl:variable>-->
+		  <xsl:for-each select="$colorLookupDoc/data/file"><!--[@name='brokerEquityOption']">-->
+			<xsl:variable name="tempName">
+				<xsl:value-of select="@name"/>
+			</xsl:variable>
+			<!--	<xsl:copy-of select="$colorLookupDoc"/>-->
+			<xsl:if test="$currentVarType='complexType'"> <!--it is a complex Element-->
+				<xsl:for-each select="$colorLookupDoc/data/file[@name=$tempName]/xsd:schema/xsd:complexType">
+					<xsl:variable name="loopElementName">
+						<xsl:value-of select="@name"/>
+					</xsl:variable>
+					<xsl:if test="$loopElementName=$currentVar">  						
+						<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>
+					</xsl:if>
+				</xsl:for-each>					
+			</xsl:if>
+			<xsl:if test="$currentVarType='element'">   <!--element can be local for global-->
+				<xsl:choose>
+					<!-- local element when parentName is passed-->
+	       		 	<xsl:when test="$xsd!=''">
+    					<xsl:if test="$xsd=$tempName">
+			          		<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>							
+						</xsl:if>
+				    </xsl:when>
+					<xsl:when test="$parentName!=''">
+						<xsl:if test="$xsd!=''">
+							<xsl:value-of select="$xsd"/>
+						</xsl:if>
+						<xsl:if test="$xsd=''">
+							<xsl:for-each select="$colorLookupDoc/data/file[@name=$tempName]/xsd:schema/xsd:complexType"> <!--If element is inside complex Type-->
+								<xsl:variable name="loopElementName">
+					           		<xsl:value-of select="@name"/>
+								</xsl:variable>							
+								<xsl:if test="$loopElementName=$parentName">  
+									<xsl:for-each select="xsd:sequence/xsd:element"><!--path-->
+										<xsl:variable name="innerElementName">
+								    		<xsl:value-of select="@name"/>
+										</xsl:variable>
+										<xsl:if test="$innerElementName=$currentVar">   
+											<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>
+										</xsl:if>
+									</xsl:for-each>
+									<xsl:for-each select="xsd:sequence/xsd:choice/xsd:element"><!--path-->
+										<xsl:variable name="innerElementName">
+											<xsl:value-of select="@name"/>
+										</xsl:variable>
+										<xsl:if test="$innerElementName=$currentVar">   
+											<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>
+										</xsl:if>
+									</xsl:for-each>
+									<xsl:for-each select="xsd:sequence/xsd:choice/xsd:sequence/xsd:element"><!--path-->
+										<xsl:variable name="innerElementName">
+											<xsl:value-of select="@name"/>
+										</xsl:variable>
+										<xsl:if test="$innerElementName=$currentVar">   
+											<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>
+										</xsl:if>
+									</xsl:for-each>
+									<xsl:for-each select="xsd:complexContent/xsd:extension/xsd:sequence/xsd:element"><!--path-->
+										<xsl:variable name="innerElementName">
+											<xsl:value-of select="@name"/>
+										</xsl:variable>
+										<xsl:if test="$innerElementName=$currentVar">   
+											<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>
+										</xsl:if>
+									</xsl:for-each>
+									<xsl:for-each select="xsd:complexContent/xsd:extension/xsd:sequence/xsd:choice/xsd:element"><!--path-->
+										<xsl:variable name="innerElementName">
+									       	<xsl:value-of select="@name"/>
+										</xsl:variable>
+										<xsl:if test="$innerElementName=$currentVar">   
+											<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>
+										</xsl:if>
+									</xsl:for-each>
+									<xsl:for-each select="xsd:complexContent/xsd:extension/xsd:sequence/xsd:choice/xsd:sequence/xsd:element"><!--path-->
+										<xsl:variable name="innerElementName">
+											<xsl:value-of select="@name"/>
+										</xsl:variable>
+										<xsl:if test="$innerElementName=$currentVar">   
+											<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>
+										</xsl:if>
+									</xsl:for-each>
+								</xsl:if>
+							</xsl:for-each>
+							<xsl:for-each select="$colorLookupDoc/data/file[@name=$tempName]/xsd:schema/xsd:group"> <!--If element is inside a group element-->
+								<xsl:variable name="loopElementName">
+									<xsl:value-of select="@name"/>
+								</xsl:variable>							
+								<xsl:if test="$loopElementName=$parentName">  
+                            		<xsl:for-each select="xsd:sequence/xsd:element"><!--path-->
+										<xsl:variable name="innerElementName">
+											<xsl:value-of select="@name"/>
+										</xsl:variable>
+										<xsl:if test="$innerElementName=$currentVar">   
+											<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>
+										</xsl:if>
+									</xsl:for-each>
+									<xsl:for-each select="xsd:complexContent/xsd:extension/xsd:sequence/xsd:element"><!--path-->
+										<xsl:variable name="innerElementName">
+											<xsl:value-of select="@name"/>
+										</xsl:variable>
+										<xsl:if test="$innerElementName=$currentVar">   
+											<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>
+										</xsl:if>
+									</xsl:for-each>
+								</xsl:if>
+							</xsl:for-each>
+						</xsl:if>
+					</xsl:when>
+					<xsl:otherwise>
+						<xsl:for-each select="key('element', $currentVar)[1]"> 					
+							<xsl:variable name="currentSchema">
+								<xsl:value-of select="ancestor::file/@name"/>
+							</xsl:variable>
+							<xsl:if test="$tempName=$currentSchema">  <!--shows only the first occurance-->
+								<xsl:value-of select="concat(substring($currentSchema,1,string-length($currentSchema) - 4),'_',substring($currentSchema, string-length($currentSchema) - 2))"/>
+							</xsl:if>
+						</xsl:for-each>
+    				</xsl:otherwise>
+				</xsl:choose>
+			</xsl:if>
+			<xsl:if test="$currentVarType='group'">   <!--item is a group -->
+				<xsl:choose>
+					<xsl:when test="$xsd!=''">
+						<xsl:if test="$xsd=$tempName">
+							<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>							
+						</xsl:if>
+					</xsl:when>				
+					<xsl:when test="$parentName!=''">
+	       				<xsl:if test="$xsd!=''">
+							<xsl:value-of select="$xsd"/>
+						</xsl:if>
+						<xsl:if test="$xsd=''">
+							<xsl:for-each select="$colorLookupDoc/data/file[@name=$tempName]/xsd:schema/xsd:complexType">
+								<xsl:variable name="loopElementName">
+									<xsl:value-of select="@name"/>
+								</xsl:variable>							
+								<xsl:if test="$loopElementName=$parentName">  
+										<xsl:for-each select="xsd:sequence/xsd:group"> <!--path-->
+				    						<xsl:variable name="innerElementName">
+					       						<xsl:value-of select="@ref"/>
+							     			</xsl:variable>
+								        	<xsl:if test="$innerElementName=$currentVar">   
+										      	<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>
+    										</xsl:if>
+	       								</xsl:for-each>
+										<xsl:for-each select="xsd:complexContent/xsd:extension/xsd:sequence/xsd:group"><!--path-->
+											<xsl:variable name="innerElementName">
+												<xsl:value-of select="@ref"/>
+											</xsl:variable>
+											<xsl:if test="$innerElementName=$currentVar">   
+												<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>
+											</xsl:if>
+										</xsl:for-each>
+									</xsl:if>
+								</xsl:for-each>								
+							</xsl:if>					
+						</xsl:when>
+						<xsl:otherwise>
+							<xsl:for-each select="$colorLookupDoc/data/file[@name=$tempName]/xsd:schema/xsd:group">
+								<xsl:variable name="loopElementName">
+									<xsl:value-of select="@name"/>
+								</xsl:variable>
+								<xsl:if test="$loopElementName=$currentVar">					
+									<xsl:value-of select="concat(substring($tempName,1,string-length($tempName) - 4),'_',substring($tempName, string-length($tempName) - 2))"/>						
+								</xsl:if>
+							</xsl:for-each>
+						</xsl:otherwise>	
+				</xsl:choose>
+			</xsl:if>
+		</xsl:for-each>
+    </xsl:template>
+    <xsl:template name="schemaName">
+	   <xsl:param name="currentVariable"></xsl:param>
+	   <xsl:param name="currentVariableType"></xsl:param>
+	   <xsl:param name="xsd"></xsl:param>
+	   <xsl:param name="parentName"></xsl:param>
+	   <xsl:call-template name="obtainSchemaName">
+	   <xsl:with-param name="currentVar">
+			<xsl:copy-of select="$currentVariable"/>
+	   </xsl:with-param>
+		<xsl:with-param name="currentVarType">
+			<xsl:copy-of select="$currentVariableType"/>
+		</xsl:with-param>
+		<xsl:with-param name="xsd">
+			<xsl:copy-of select="$xsd"/>
+		</xsl:with-param>
+		<xsl:with-param name="parentName">
+			<xsl:copy-of select="$parentName"/>
+		</xsl:with-param>
+		</xsl:call-template>
+	</xsl:template>
+	<xsl:strip-space elements="*"/>
+	<xsl:template match="diagram" xmlns:file="java.io.File">
+		<xsl:variable name="cv">
+			<xsl:value-of select="@name"/>
+		</xsl:variable>
+		
 		<xsl:choose>
-			<xsl:when test="($view != 'master') and (@view) and (contains(@view, $notview) or (not(contains(@view, $view)) and not(contains(@view, '!'))))">
-				<!-- skip if out of scope for this view -->
-			</xsl:when>
 			<xsl:when test="contains(@imageSource,'.svg')">
 				<object type="image/svg+xml" data="{@imageSource}">
 					<xsl:copy-of select="@width|@height"/>
 				</object>
+			</xsl:when>
+			<xsl:when test="@display='documentation'">
+				<a >
+					<xsl:attribute name="href">
+						<xsl:text>schemaDocumentation/schemas/</xsl:text> 
+						<xsl:call-template name="schemaName">
+							<xsl:with-param name="currentVariable">
+								<xsl:value-of select="@name"/>
+							</xsl:with-param>
+							<xsl:with-param name="currentVariableType">
+								<xsl:value-of select="@type"/>
+							</xsl:with-param>
+							<xsl:with-param name="xsd">
+								<xsl:value-of select="@xsd"/>
+							</xsl:with-param>
+							<xsl:with-param name="parentName">
+								<xsl:value-of select="@parentName"/>
+							</xsl:with-param>						
+						</xsl:call-template>
+						<xsl:text>/</xsl:text> 
+						<xsl:value-of select="@type"/>
+						<xsl:text>s/</xsl:text> 
+						<xsl:value-of select="@name" ></xsl:value-of>
+						<xsl:text>.html</xsl:text> 
+					</xsl:attribute>
+					<xsl:attribute name="target">
+						<xsl:text>_blank</xsl:text>
+					</xsl:attribute>
+					<xsl:attribute name="onMouseOver">
+						<xsl:text>window.status='Click here to go to XML Schema'; return true</xsl:text>
+					</xsl:attribute>
+					<xsl:value-of select="@name"/>
+				</a>
 			</xsl:when>
 			<xsl:otherwise>
 				<a href="{@imageSource}">
