@@ -241,6 +241,7 @@
 	</xsl:template>
 	<xsl:template match="td">
 		<td>
+			<xsl:copy-of select="@*"/>
 			<xsl:apply-templates/>
 		</td>
 	</xsl:template>
