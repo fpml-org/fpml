@@ -665,6 +665,153 @@
 			<xsd:element name="history" type="PositionHistory" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:group>
+
+  <xsd:complexType name="ExposureReport">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type defining the content model for a message allowing a firm to send a report listing aggregate exposure to a variety of counterparty and market risk categories. Exposures will be reported from the perspective of the "on-behalf-of" party.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="NotificationMessage">
+        <xsd:sequence>
+          <xsd:element name="asOfDate" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The date for which this report was generated.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="dataSetName" type="xsd:normalizedString" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The name of the data set (portfolio, product type, etc.) that this request corresponds to. Describes the desired report.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+	<xsd:element name="reportContents" type="ReportContents" minOccurs="0">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The specific characteristics included in the report.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="quotationCharacteristics" type="QuotationCharacteristics" minOccurs="0"/>
+	<xsd:element name="exposure" type="ReportedExposure" maxOccurs="unbounded">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A specific exposure record (which may include more details in the form of sub-records.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+
+	  <xsd:group ref="PartiesAndAccounts.model"/>
+	</xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+
+  <xsd:complexType name="ReportedExposure">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type defining the content model for an exposure record to a specific set of counterparty and market risk factors, as well as optionally to a series of sub-factors</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+	<xsd:group ref="ExposureCategory.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A description of the exposure category or categories (within the report or any parent exposure record) covered by this exposure record.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:group>
+	<xsd:element name="quote" type="BasicQuotation" minOccurs="0" maxOccurs="unbounded">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">One or more numerical exposure values relating to the exposure category</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="exposure" type="ReportedExposure" minOccurs="0" maxOccurs="unbounded">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Sub-divisions of this total expsoure.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:group name="ExposureCategory.model">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A group a specific set of counterparty and market risk factors for which an exposure record is provided.</xsd:documentation>
+    </xsd:annotation>
+	<xsd:sequence>
+		<xsd:group ref="PartyExposureCategory"/>
+		<xsd:group ref="ProductExposureCategory"/>
+	</xsd:sequence>
+  </xsd:group>
+  <xsd:group name="PartyExposureCategory">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A group a specific set of counterparty risk factors for which an exposure record is provided.</xsd:documentation>
+    </xsd:annotation>
+	<xsd:sequence>
+		<xsd:element name="region" type="Region" minOccurs="0"/>
+		<xsd:element name="country" type="CountryCode" minOccurs="0"/>
+		<xsd:element name="counterpartyType" type="ExposurePartyType" minOccurs="0"/>
+		<xsd:element name="creditRating" type="CreditRating" minOccurs="0" />
+		<xsd:element name="partyReference" type="PartyReference" minOccurs="0"/>
+		<xsd:element name="accountReference" type="AccountReference" minOccurs="0"/>
+		<xsd:element name="relatedParty" type="RelatedParty" minOccurs="0" maxOccurs="unbounded"/>
+		<xsd:element name="cleared" type="xsd:boolean" minOccurs="0" />
+		<xsd:element name="category" type="TradeCategory" minOccurs="0" maxOccurs="unbounded">
+			<xsd:annotation>
+				<xsd:documentation xml:lang="en">Used to categorize trades into user-defined categories, such as house trades vs. customer trades.</xsd:documentation>
+			</xsd:annotation>
+		</xsd:element>
+	</xsd:sequence>
+  </xsd:group>
+  <xsd:complexType name="Region">
+	<xsd:annotation>
+		<xsd:documentation xml:lang="en">A code that describes the world region of a counterparty.  For example, NorthAmerica, Europe, Asia.</xsd:documentation>
+	</xsd:annotation>
+	<xsd:simpleContent>
+		<xsd:extension base="Scheme">
+			<xsd:attribute name="regionScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/region-code"/>
+		</xsd:extension>
+	</xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="ExposurePartyType">
+	<xsd:annotation>
+		<xsd:documentation xml:lang="en">A code that describes the high level category of the counterparty for exposure purposes.  For example, G15, NonG15.</xsd:documentation>
+	</xsd:annotation>
+	<xsd:simpleContent>
+		<xsd:extension base="Scheme">
+			<xsd:attribute name="partyTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/exposure-party-code"/>
+		</xsd:extension>
+	</xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:group name="ProductExposureCategory">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A group a specific set of market risk factors for which an exposure record is provided.</xsd:documentation>
+    </xsd:annotation>
+	<xsd:sequence>
+		<xsd:element name="assetClass" type="AssetClass" minOccurs="0"/>
+		<xsd:element name="productType" type="ProductType" minOccurs="0"/>
+		<xsd:element name="productId" type="ProductId" minOccurs="0"/>
+		<xsd:element name="underlyingAsset" type="ExposureUnderlyingAsset" minOccurs="0"/>
+		<xsd:element name="indexTenor" type="Period" minOccurs="0"/>
+		<xsd:element name="futuresEquivalentMaturity" type="FuturesMaturity" minOccurs="0"/>
+		<xsd:element name="optionType" type="PutCallEnum" minOccurs="0"/>
+		<xsd:element name="expirationDate" type="xsd:date" minOccurs="0"/>
+<!--
+		<xsd:element name="strikePrice" type="xsd:decimal" minOccurs="0"/>
+-->
+	</xsd:sequence>
+  </xsd:group>
+  <xsd:complexType name="ExposureUnderlyingAsset">
+	<xsd:annotation>
+		<xsd:documentation xml:lang="en">A description of the underlying asset of the transaction</xsd:documentation>
+	</xsd:annotation>
+	<xsd:sequence>
+		<xsd:element name="description" type="xsd:normalizedString" minOccurs="0">
+		    <xsd:annotation>
+		      <xsd:documentation xml:lang="en">A textual description of .</xsd:documentation>
+		    </xsd:annotation>
+		</xsd:element>
+		<xsd:element ref="underlyingAsset" minOccurs="0"/>
+	</xsd:sequence>
+  </xsd:complexType>
+	<xsd:simpleType name="FuturesMaturity">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining an expiration date, including a year and month and optionally a day of month.  Values will be of the format yyyy-mm or yyyy-mm-dd</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:normalizedString">
+			<xsd:pattern value="[1-2][0-9][0-9][0-9]-[0-1][0-9](-[0-3][0-9])?"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+
 	<xsd:annotation>
 		<xsd:documentation xml:lang="en">Reporting messages.</xsd:documentation>
 	</xsd:annotation>
@@ -698,4 +845,9 @@
 	<xsd:element name="partyReport" type="PartyReport"/>
 	<xsd:element name="partyReportAcknowledgement" type="Acknowledgement"/>
 	<xsd:element name="partyReportException" type="Exception"/>
+
+  <xsd:element name="exposureReport" type="ExposureReport" />
+  <xsd:element name="exposureReportAcknowledgement" type="Acknowledgement" />
+  <xsd:element name="exposureReportException" type="Exception" />
+
 </xsd:schema>
