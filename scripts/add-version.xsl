@@ -36,6 +36,10 @@
 		<namespace ver="5-2" view="reporting">http://www.fpml.org/FpML-5/reporting</namespace>
 		<namespace ver="5-2" view="transparency">http://www.fpml.org/FpML-5/transparency</namespace>
 		<namespace ver="5-2" view="recordkeeping">http://www.fpml.org/FpML-5/recordkeeping</namespace>
+		<namespace ver="5-3" view="confirmation">http://www.fpml.org/FpML-5/confirmation</namespace>
+		<namespace ver="5-3" view="reporting">http://www.fpml.org/FpML-5/reporting</namespace>
+		<namespace ver="5-3" view="transparency">http://www.fpml.org/FpML-5/transparency</namespace>
+		<namespace ver="5-3" view="recordkeeping">http://www.fpml.org/FpML-5/recordkeeping</namespace>
 	</xsl:variable>
 	<xsl:variable name="FpML.namespaces" select="common:node-set($FpML.namespaces.TF)"/>
 	<xsl:variable name="FpML.ns" select="$FpML.namespaces/namespace[@ver=$version and @view=$view]/text()"/>
