@@ -35,7 +35,7 @@
 	</xsl:template>	
 
 	<xsl:template match="*" mode="gen-transparency-message">
-		<publicExecutionReport fpmlVersion="5-2" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-5-2.xsd" >
+		<publicExecutionReport fpmlVersion="5-3" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-5-3.xsd" >
 			<xsl:apply-templates mode="conv-header" select="."/>
 			<isCorrection>false</isCorrection>
 			<correlationId correlationIdScheme="{$sender.corr.id.scheme}">
@@ -274,7 +274,6 @@
 		<skip>calculationPeriodsSchedule</skip>
 		<skip fail="true">coalPhysicalLeg</skip>
 		<skip fail="true">electricityPhysicalLeg</skip>
-		<skip fail="true">oilPhysicalLeg</skip>
 		<skip fail="true">bullionPhysicalLeg</skip>
 		<skip>lag</skip>
 		<skip>businessCalendar</skip>
@@ -385,12 +384,29 @@
 		<xsl:apply-templates mode="ir.swaption.type" select=".."/>
 	</xsl:template>	
 
-	<xsl:template match="*:quantity[local-name(..) != 'totalPhysicalQuantity']" mode="conv-info"/>
+	<xsl:template match="*:quantity[local-name(..) != 'totalPhysicalQuantity' and local-name(../../..) != 'oilPhysicalLeg']" mode="conv-info"/>
 
 	<xsl:template match="*:fixedAmountCalculation/*:calculationAmount" mode="conv-info"/>
 
 	<xsl:template match="*:pricingDates/*:pricingDates" mode="conv-info"/>
 	<xsl:template match="*:commodityOption/*:pricingDates" mode="conv-info"/>
+
+	<!-- oil overrides -->
+	<xsl:template match="*:oilPhysicalLeg/*:deliveryPeriods" mode="conv-info"/>
+
+	<!-- for period = 1T swaps, copy period qty to total qty if total qty is missing -->
+
+	<xsl:template match="*:oilPhysicalLeg[*:deliveryPeriods/*:periodsSchedule/*:period='T']/*:deliveryQuantity[not(*:totalQuantity)]/*:physicalQuantity" mode="conv-info">
+		<xsl:param name="product" />
+		<xsl:element name="totalPhysicalQuantity" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="additional" select="."/>
+			<xsl:apply-templates mode="conv-info" >
+				<xsl:with-param name="product" select="$product"/>
+			</xsl:apply-templates>
+		</xsl:element>
+	</xsl:template>	
+
 
 	<xsl:template match="*" mode="convert-product" priority="-1">
 		<xsl:apply-templates mode="validate" select="."/>
