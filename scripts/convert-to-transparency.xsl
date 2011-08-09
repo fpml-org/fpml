@@ -272,12 +272,9 @@
 		<skip>quantityFrequency</skip>
 		<skip>calculationPeriodsScheduleReference</skip>
 		<skip>calculationPeriodsSchedule</skip>
-		<skip fail="true">coalPhysicalLeg</skip>
-		<skip fail="true">electricityPhysicalLeg</skip>
 		<skip fail="true">bullionPhysicalLeg</skip>
 		<skip>lag</skip>
 		<skip>businessCalendar</skip>
-		<skip>settlementPeriods</skip>
 		<skip>settlementPeriodsReference</skip>
 		<skip product="commoditySwap">calculationDates</skip>
 		<skip product="commoditySwap">calculationPeriods</skip>
@@ -311,6 +308,11 @@
 		<skip product="commoditySwap">deliveryConditions</skip>
 		<skip product="commoditySwap">physicalQuantity</skip>
 		<skip product="commoditySwap">physicalQuantitySchedule</skip>
+		<skip product="commoditySwap">source</skip>
+		<skip product="commoditySwap">btuQualityAdjustment</skip>
+		<skip product="commoditySwap">quantityVariationAdjustment</skip>
+		<skip product="commoditySwap">transportationEquipment</skip>
+		<skip product="commoditySwap">risk</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
@@ -394,6 +396,36 @@
 	<!-- oil overrides -->
 	<xsl:template match="*:oilPhysicalLeg/*:deliveryPeriods" mode="conv-info"/>
 
+	<!-- power overrides -->
+	<xsl:template match="*:electricityPhysicalLeg/*:deliveryPeriods" mode="conv-info"/>
+	<xsl:template match="*:settlementPeriods[local-name(..) != 'electricityPhysicalLeg']" mode="conv-info"/>
+	<xsl:template match="*:deliveryQuantity[not(*)]" mode="conv-info"/>
+
+	<xsl:template match="*:electricityPhysicalLeg/*:deliveryConditions" mode="conv-info">
+		<xsl:param name="product" />
+		<xsl:element name="deliveryConditions" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="additional" select="."/>
+			<xsl:apply-templates mode="conv-info" >
+				<xsl:with-param name="product" select="$product"/>
+			</xsl:apply-templates>
+		</xsl:element>
+	</xsl:template>	
+
+	<xsl:template match="*:electricityPhysicalLeg/*:deliveryQuantity[not(*:totalQuantity)]/*:physicalQuantity" mode="conv-info">
+		<xsl:param name="product" />
+		<xsl:element name="totalPhysicalQuantity" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:element name="quantityUnit" namespace="{$ns}"><xsl:value-of select="*:quantityUnit"/></xsl:element>
+			<xsl:element name="quantity" namespace="{$ns}">60000.0</xsl:element>
+		</xsl:element>
+	</xsl:template>	
+
+	<xsl:template match="*:firm|*:nonFirm|*:systemFirm|*:unitFirm" mode="conv-info">
+		<xsl:variable name="tag" select="local-name(.)"/>
+		<xsl:element name="{$tag}" namespace="{$ns}"/>
+	</xsl:template>	
+
 	<!-- for period = 1T swaps, copy period qty to total qty if total qty is missing -->
 
 	<xsl:template match="*:oilPhysicalLeg[*:deliveryPeriods/*:periodsSchedule/*:period='T']/*:deliveryQuantity[not(*:totalQuantity)]/*:physicalQuantity" mode="conv-info">
@@ -407,6 +439,32 @@
 		</xsl:element>
 	</xsl:template>	
 
+	<!-- coal overrides -->
+	<xsl:template match="*:coalPhysicalLeg/*:deliveryPeriods" mode="conv-info"/>
+
+
+	<xsl:template match="*:coalPhysicalLeg/*:deliveryConditions|*:coalPhysicalLeg/*:deliveryQuantity" mode="conv-info">
+		<xsl:param name="product" />
+		<xsl:variable name="tag" select="local-name(.)"/>
+		<xsl:element name="{$tag}" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="additional" select="."/>
+			<xsl:apply-templates mode="conv-info" >
+				<xsl:with-param name="product" select="$product"/>
+			</xsl:apply-templates>
+		</xsl:element>
+	</xsl:template>	
+
+	<xsl:template match="*:coalPhysicalLeg[*:deliveryPeriods/*:periodsSchedule/*:period='T']/*:deliveryQuantity[not(*:totalQuantity)]/*:physicalQuantity" mode="conv-info">
+		<xsl:param name="product" />
+		<xsl:element name="totalPhysicalQuantity" namespace="{$ns}">
+			<xsl:element name="quantityUnit" namespace="{$ns}"><xsl:value-of select="*:quantityUnit"/></xsl:element>
+			<xsl:element name="quantity" namespace="{$ns}"><xsl:value-of select="*:quantity"/></xsl:element>
+		</xsl:element>
+	</xsl:template>	
+
+
+	<!-- generic logic -->
 
 	<xsl:template match="*" mode="convert-product" priority="-1">
 		<xsl:apply-templates mode="validate" select="."/>
@@ -531,6 +589,12 @@
 	<xsl:template match="*:commoditySwap[*:gasPhysicalLeg]" mode="validate2" >
 		<xsl:if test="not(.//*:supplyStartTime)">
 			<xsl:message terminate="yes">Physical Gas Swap Missing supply start time, skipped</xsl:message>
+		</xsl:if>
+	</xsl:template>	
+
+	<xsl:template match="*:commoditySwap[*:electricityPhysicalLeg]" mode="validate2" >
+		<xsl:if test="not(.//*:deliveryConditions/*:deliveryType)">
+			<xsl:message terminate="yes">Physical Electricity Swap Missing delivery type, skipped</xsl:message>
 		</xsl:if>
 	</xsl:template>	
 
