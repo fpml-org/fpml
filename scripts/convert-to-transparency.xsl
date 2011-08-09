@@ -270,9 +270,9 @@
 		<skip>breakFeeElection</skip>
 		<skip>breakFeeRate</skip>
 		<skip>quantityFrequency</skip>
-		<skip>calculationPeriodsScheduleReference</skip>
+		<skip product="commoditySwap">calculationPeriodsScheduleReference</skip>
+		<skip product="commodityOption">calculationPeriodsScheduleReference</skip>
 		<skip>calculationPeriodsSchedule</skip>
-		<skip fail="true">bullionPhysicalLeg</skip>
 		<skip>lag</skip>
 		<skip>businessCalendar</skip>
 		<skip>settlementPeriodsReference</skip>
@@ -297,7 +297,6 @@
 		<skip>marketDisruption</skip>
 		<skip>settlementDisruption</skip>
 		<skip>writtenConfirmation</skip>
-		<skip product="commodityOption" fail="true">physicalExercise</skip>
 		<skip product="commodityOption" fail="true">effectiveDate</skip>
 		<skip>businessDayConvention</skip>
 		<skip>businessCenters</skip>
@@ -306,6 +305,7 @@
 		<skip product="commoditySwap">calorificValue</skip>
 		<skip product="commoditySwap">quality</skip>
 		<skip product="commoditySwap">deliveryConditions</skip>
+		<skip product="commodityOption">deliveryConditions</skip>
 		<skip product="commoditySwap">physicalQuantity</skip>
 		<skip product="commoditySwap">physicalQuantitySchedule</skip>
 		<skip product="commoditySwap">source</skip>
@@ -313,6 +313,12 @@
 		<skip product="commoditySwap">quantityVariationAdjustment</skip>
 		<skip product="commoditySwap">transportationEquipment</skip>
 		<skip product="commoditySwap">risk</skip>
+		<skip product="commodityForward">quantityReference</skip>
+		<skip product="commodityForward">paymentDates</skip>
+		<skip>masterAgreementPaymentDates</skip>
+		<skip product="commodityOption" fail="true">electricityPhysicalLeg</skip>
+		<skip product="commodityOption" fail="true">oilPhysicalLeg</skip>
+		<skip product="commodityOption" fail="true">coalPhysicalLeg</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
@@ -324,6 +330,7 @@
 		<product tag="equityForward" assetClass="Equities" productType="EquityForward"/>
 		<product tag="commoditySwap" assetClass="Commodities" productType="CommoditySwap"/>
 		<product tag="commodityOption" assetClass="Commodities" productType="CommodityOption"/>
+		<product tag="commodityForward" assetClass="Commodities" productType="CommodityForward"/>
 		<product tag="creditDefaultSwapOption" assetClass="Commodities" productType="CreditDefaultOption"/>
 		<product tag="varianceSwap" assetClass="Equities" productType="VarianceSwap"/>
 		<product tag="varianceOptionTransactionSupplement" assetClass="Equities" productType="VarianceOption"/>
@@ -392,6 +399,17 @@
 
 	<xsl:template match="*:pricingDates/*:pricingDates" mode="conv-info"/>
 	<xsl:template match="*:commodityOption/*:pricingDates" mode="conv-info"/>
+
+	<xsl:template match="*:commodityOption/*:commoditySwap/*:effectiveDate" mode="conv-info">
+		<xsl:param name="product" />
+		<xsl:element name="effectiveDate" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="additional" select="."/>
+			<xsl:apply-templates mode="conv-info" >
+				<xsl:with-param name="product" select="$product"/>
+			</xsl:apply-templates>
+		</xsl:element>
+	</xsl:template>	
 
 	<!-- oil overrides -->
 	<xsl:template match="*:oilPhysicalLeg/*:deliveryPeriods" mode="conv-info"/>
@@ -463,6 +481,16 @@
 		</xsl:element>
 	</xsl:template>	
 
+	<!-- bullion overrides -->
+
+	<xsl:template match="*:bullionPhysicalLeg[not(*:totalQuantity)]/*:physicalQuantity" mode="conv-info">
+		<xsl:param name="product" />
+		<xsl:element name="totalPhysicalQuantity" namespace="{$ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:element name="quantityUnit" namespace="{$ns}"><xsl:value-of select="*:quantityUnit"/></xsl:element>
+			<xsl:element name="quantity" namespace="{$ns}"><xsl:value-of select="*:quantity"/></xsl:element>
+		</xsl:element>
+	</xsl:template>	
 
 	<!-- generic logic -->
 
@@ -504,6 +532,32 @@
 
 
 	<xsl:template match="*" mode="additional" priority="-1"/>
+
+	<xsl:template match="*:commodityOption/*:commoditySwap/*:gasPhysicalLeg/*:deliveryQuantity/*:physicalQuantity" mode="conv-info"/>
+
+	<xsl:template match="*:commodityOption/*:commoditySwap/*:gasPhysicalLeg/*:deliveryPeriods" mode="additional" >
+	       	<xsl:if test="not(*:supplyStartTime)">
+			<xsl:element name="supplyStartTime" namespace="{$ns}">
+				<xsl:element name="hourMinuteTime" namespace="{$ns}">00:00:00</xsl:element>
+				<xsl:element name="location" namespace="{$ns}">Europe/Amsterdam</xsl:element>
+			</xsl:element>
+		</xsl:if>
+	       	<xsl:if test="not(*:supplyEndTime)">
+			<xsl:element name="supplyEndTime" namespace="{$ns}">
+				<xsl:element name="hourMinuteTime" namespace="{$ns}">23:00:00</xsl:element>
+				<xsl:element name="location" namespace="{$ns}">Europe/Amsterdam</xsl:element>
+			</xsl:element>
+		</xsl:if>
+	</xsl:template>
+
+	<xsl:template match="*:commodityOption/*:commoditySwap[not(*:productType) or not(*:assetClass)]" mode="additional" >
+	       	<xsl:if test="not(*:productType)">
+			<xsl:element name="productType" namespace="{$ns}">CommoditySwap</xsl:element>
+		</xsl:if>
+		<xsl:if test="not(*:assetClass)">
+			<xsl:element name="assetClass" namespace="{$ns}">Commodities</xsl:element>
+		</xsl:if>
+	</xsl:template>
 
 	<xsl:template match="*:bondOption/*:optionType" mode="conv-info" >
 		<xsl:apply-templates select="." mode="generate-and-convert">
