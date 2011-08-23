@@ -13,6 +13,38 @@
 	<xsd:include schemaLocation="fpml-business-events.xsd"/>
 	<xsd:include schemaLocation="fpml-valuation.xsd"/>
 	<xsd:include schemaLocation="fpml-reconciliation.xsd"/>
+	<xsd:complexType name="ReportReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that allows the specific report and section to be identified.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="instanceId" type="ReportInstanceId" >
+				<xsd:annotation>
+					<xsd:documentation>An identifier for the specific instance of this report.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="sequenceNumber" type="xsd:positiveInteger">
+				<xsd:annotation>
+					<xsd:documentation>A strictly ascending sequential (gapless) numeric value that can be used to identify the section of a report. </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="submissionsComplete" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates whether all sections have been sent for this report instance ID.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ReportInstanceId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to hold an identifier for a report instance.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="reportInstanceIdScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="AffectedPositions">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type that allows a list of positions affected by some event to be represented.</xsd:documentation>
@@ -529,6 +561,16 @@
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessage">
 				<xsd:sequence>
+					<xsd:element name="reportContents" type="ReportContents" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The specific characteristics to be included in the report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="asOfDate" type="IdentifiedDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The date for which this report is requested.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:group ref="PartiesAndAccounts.model"/>
 					<xsd:element ref="market" minOccurs="0"/>
 					<xsd:element name="portfolioValuationItem" type="PortfolioValuationItem" minOccurs="0" maxOccurs="unbounded">
@@ -628,6 +670,21 @@
 		<xsd:complexContent>
 			<xsd:extension base="NotificationMessage">
 				<xsd:sequence>
+					<xsd:element name="reportReference" type="ReportReference" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identifiers for the report instance and section.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="reportContents" type="ReportContents" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The specific characteristics included in the report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="asOfDate" type="IdentifiedDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The date for which this request was generated.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:group ref="PartiesAndAccounts.model"/>
 					<xsd:element ref="market" minOccurs="0"/>
 					<xsd:element name="portfolioValuationItem" type="PortfolioValuationItem" minOccurs="0" maxOccurs="unbounded">
@@ -680,7 +737,7 @@
           </xsd:element>
           <xsd:element name="asOfTime" minOccurs="0" type="xsd:time">
             <xsd:annotation>
-              <xsd:documentation xml:lang="en">The date for which this report was generated (i.e., the cut-off time of the report).</xsd:documentation>
+              <xsd:documentation xml:lang="en">The time for which this report was generated (i.e., the cut-off time of the report).</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
           <xsd:element name="dataSetName" type="xsd:normalizedString" minOccurs="0">
