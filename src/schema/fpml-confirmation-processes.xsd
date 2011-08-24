@@ -39,6 +39,7 @@
 			<xsd:extension base="NotificationMessage">
 				<xsd:sequence>
 					<xsd:group ref="Compression.model" minOccurs="0"/>
+					<xsd:group ref="PortfolioReferenceFull.model" minOccurs="0"/>
 					<xsd:group ref="ClearingResults.model" minOccurs="0"/>
 					<xsd:group ref="EventValuation.model"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
@@ -207,7 +208,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
-					<xsd:group ref="ResponsePortfolioReference.model" minOccurs="0"/>
+					<xsd:group ref="PortfolioReference.model" minOccurs="0"/>
 					<xsd:group ref="EventsOrInfo.model" minOccurs="0"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
@@ -307,6 +308,56 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="PortfolioReferenceFull">
+		<xsd:annotation>
+			<xsd:documentation>A structure used to group together individual messages that can be acted on at a group level.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioName" type="PortfolioName">
+				<xsd:annotation>
+					<xsd:documentation>An identifier that is unique for each portfolio-level request, and which can be used to group together the individual messages in the portfolio request. </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="sequenceNumber" type="xsd:positiveInteger">
+				<xsd:annotation>
+					<xsd:documentation>A numeric, sequentially ascending (i.e. gapless) value (starting at 1) that can be used to identify and distinguish the individual constituents of a portfolio request.  A recipient should ensure that all sequence numbers from 1 to the final sequence number (where submissionsComplete is true) have arrived before completing the portfolio request. </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="submissionsComplete" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates whether all individual requests have been submitted for this portfolio request.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PortfolioReference">
+		<xsd:annotation>
+			<xsd:documentation>A structure used to identify a portfolio in a response message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioName" type="PortfolioName">
+				<xsd:annotation>
+					<xsd:documentation>An identifier that is unique for each portfolio-level request, and which can be used to group together the individual messages in the portfolio request. </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:group name="PortfolioReferenceFull.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio reference request structure to be included in a message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioReference" type="PortfolioReferenceFull"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="PortfolioReference.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio reference response structure to be included in a message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioReference" type="PortfolioReference"/>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:complexType name="RequestAllocation">
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessage">
@@ -338,7 +389,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessageMediated">
 				<xsd:sequence>
-					<xsd:group ref="RequestPortfolioReference.model" minOccurs="0"/>
+					<xsd:group ref="PortfolioReferenceFull.model" minOccurs="0"/>
 					<xsd:group ref="Events.model"/>
 					<xsd:group ref="EventValuation.model"/>
 					<xsd:group ref="PartiesAndAccounts.model"/>
@@ -375,7 +426,7 @@
 							<xsd:documentation>The reason the consent was requested.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:group ref="RequestPortfolioReference.model" minOccurs="0"/>
+					<xsd:group ref="PortfolioReferenceFull.model" minOccurs="0"/>
 					<xsd:group ref="Compression.model" minOccurs="0"/>
 					<xsd:group ref="Events.model"/>
 					<xsd:group ref="EventValuation.model"/>
@@ -413,66 +464,6 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="RequestPortfolioReference">
-		<xsd:annotation>
-			<xsd:documentation>A structure used to group together individual messages that can be acted on at a group level.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="portfolioId" type="PortfolioIdentifier">
-				<xsd:annotation>
-					<xsd:documentation>An identifier that is unique for each portfolio-level request, and which can be used to group together the individual messages in the portfolio request. </xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="sequenceNumber" type="xsd:positiveInteger">
-				<xsd:annotation>
-					<xsd:documentation>A numeric, sequentially ascending (i.e. gapless) value (starting at 1) that can be used to identify and distinguish the individual constituents of a portfolio request.  A recipient should ensure that all sequence numbers from 1 to the final sequence number (where submissionsComplete is true) have arrived before completing the portfolio request. </xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="submissionsComplete" type="xsd:boolean">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Indicates whether all individual requests have been submitted for this portfolio request.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="ResponsePortfolioReference">
-		<xsd:annotation>
-			<xsd:documentation>A structure used to identify a portfolio in a response message.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="portfolioId" type="PortfolioIdentifier">
-				<xsd:annotation>
-					<xsd:documentation>An identifier that is unique for each portfolio-level request, and which can be used to group together the individual messages in the portfolio request. </xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:group name="RequestPortfolioReference.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio reference request structure to be included in a message.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="portfolioReference" type="RequestPortfolioReference"/>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="ResponsePortfolioReference.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio reference response structure to be included in a message.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="portfolioReference" type="ResponsePortfolioReference"/>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:complexType name="PortfolioIdentifier">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that can be used to identify portfolio requests.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="portfolioIdScheme" type="xsd:anyURI" use="required"/>
-			</xsd:extension>
-		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="TradeChangeAdvice">
 		<xsd:annotation>
