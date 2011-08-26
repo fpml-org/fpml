@@ -88,7 +88,8 @@ var sectionHeight;
        var elem =    document.getElementsByName("toggle");
        for(i=0;i<=elem.length-1;i++)
           {
-            elem[i].attributes['src'].nodeValue="images/sidebyside.jpg";
+            /*elem[i].attributes['value'].nodeValue="images/sidebyside.jpg";*/
+            elem[i].attributes['value'].nodeValue="Toggle View --> Side By Side";
           }
      }
      else
@@ -96,7 +97,8 @@ var sectionHeight;
      var elem =document.getElementsByName("toggle");
           for(i=0;i<=elem.length-1;i++)
           {
-             elem[i].attributes['src'].nodeValue="images/linear.jpg";
+            /* elem[i].attributes['value'].nodeValue="images/linear.jpg"; */
+             elem[i].attributes['value'].nodeValue="Toggle View --> Vertical";
           }
      }
      
