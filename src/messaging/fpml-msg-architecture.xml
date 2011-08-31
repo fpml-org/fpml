@@ -1475,8 +1475,70 @@
 				</section>
 			</section>
 		</section>
-	</section>
-	<!--<section name="xxxxxxxxxxxx">
+		<section name="Portfolio-type Processes" view="confirmation">
+			<paragraph>Several DCOs have identified very similar requirements to support the processing of portfolios.</paragraph>
+			<section name="Business Requirements">
+				<paragraph>Some DCOs wish to have the ability to support clearing of a portfolio and the ability to claim/reject and apply other actions to the whole portfolio instead of one trade at a time. FpML does have the ability to represent simple portfolios (defined as lists of trade IDs), but at the moment that cannot be used together with the request clearing messages.  There is no specific portfolio type that includes multiple complete trades.</paragraph>
+				<paragraph>Some of the cases where portfolios of trades might need to be handled include:</paragraph>
+				<bullets>
+					<bullet><paragraph>moving a clearing account containing multiple trades from one clearing firm (broker) to another  (this is sometimes called “porting”)</paragraph></bullet>
+					<bullet><paragraph>transferring (assigning/novating) a portfolio of trades from one market participant to another, for example as a result of an acquisition or a exit from part of a market.</paragraph></bullet>
+					<bullet><paragraph>backloading of an existing portfolio of trades.</paragraph></bullet>
+				</bullets>
+				<paragraph>Some DCOs wish to manage the processing of a portfolio in multiple messages. A portfolio may contain thousands of trades and it is not practical to process one huge message. A solution is needed from a processing perspective.</paragraph>
+				<paragraph>The messaging solution (but not any given implementation) must be able to handle either of the following two models:</paragraph>
+				<bullets>
+					<bullet><paragraph>The request is acted on for the portfolio as a whole.  For example, in consent negotiation, consent is given or refused to the portfolio as a whole.</paragraph></bullet>
+					<bullet><paragraph>The request is acted on for the individual constituent of the portfolio.  For example, in consent negotiation, consent may be given for some constituents of the portfolio but not for others.</paragraph></bullet>
+				</bullets>				
+				<paragraph>This portfolio request capability must be provided for the following business processes:</paragraph>
+				<bullets>
+					<bullet><paragraph>consent negotiation</paragraph></bullet>
+					<bullet><paragraph>clearing</paragraph></bullet>
+				</bullets>				
+				<diagram imageSource="images/messaging/Porfolio_bulk_clearing_consent.png"/>
+				<diagram imageSource="images/messaging/Porfolio_constituents.png"/>
+				<diagram imageSource="images/messaging/Porfolio_bulk_clearing_consent_msg.png"/>
+			</section>
+			<section name="Portfolio Reference">
+				<paragraph>Starting with FpML 5.2, a new, optional portfolioReference structure has been added to select messages (i.e., requestConsent, consentGranted, requestClearing, and clearingConfirmed) to group together individual messages that can be acted on at a group level. </paragraph>
+				<paragraph>The portfolioReference provides:</paragraph>
+				<bullets>
+					<bullet><paragraph>a way of linking together multiple messages that are part of the same portfolio</paragraph></bullet>
+					<bullet><paragraph>a way for the recipient of ensuring all the messages are received</paragraph></bullet>
+					<bullet><paragraph>a way to apply actions e.g. grant consent to the bulk container (e.g., on some group identifier rather than at the individual level)</paragraph></bullet>
+				</bullets>
+				<paragraph>Requests and responses message have a different content model. For the requestConsent, requestClearing, clearingConfirmed  messages, the portfolioReference (of type PortfolioReferenceFull) includes:</paragraph>
+				<bullets>
+					<bullet><paragraph>portfolioName – An identifier that uniquely identifies the portfolio. </paragraph></bullet>
+					<bullet><paragraph>sequenceNumber – A sequential (gapless numerical) identifier giving the message sequence within the portfolio.  A recipient must ensure that all sequence numbers from 1 to the number of the final request are received to ensure that it has all constituents of the portfolio.</paragraph></bullet>
+					<bullet><paragraph>submissionComplete – An optional boolean indicator that specifies whether the last message in the portfolio has been sent. The indicator should be provided for request messages. It should be optional when used in the clearingConfirmed message.</paragraph></bullet>
+				</bullets>
+				<diagram type="group" name="PortfolioReferenceFull.model"/>
+				<paragraph>The first constituent of portfolio Port1 may be coded as:</paragraph>
+				<programlisting><![CDATA[ 
+<portfolioReference>
+	<portfolioName portfolioNameScheme=”http://www.clearingsvc.com/portfolioId”>Port1</portfolioId>
+	<sequenceNumber>1</sequenceNumber>
+	<submissionsComplete>false</submissionsComplete>
+</portfolioReference>
+					]]></programlisting>
+				<paragraph>For response messages (e.g. consentGranted), the portfolioReference structure (of type PortfolioReference) just includes the portfolioName and allows the response to reference the portfolioName where the response is at the portfolio level.</paragraph>
+				<diagram type="group" name="PortfolioReference.model"/>
+				<paragraph>If the response is at the individual message level, the portfolioReference does not need to be included; only a reference to the original correlationId.</paragraph>
+				<paragraph>The consent on an entire portfolio may be coded as:</paragraph> 
+				<programlisting><![CDATA[ 
+<consentGranted>
+…
+   <correlationId correlationIdScheme="http://www.clearingsvc.com/correlationId">123456</correlationId>
+   <sequenceNumber>1</sequenceNumber>
+	<portfolioReference>
+	   <portfolioName portfolioNameScheme=”http://www.clearingsvc.com/portfolioId”>Port1</portfolioId>
+   </portfolioReference>
+			]]></programlisting>
+			</section>
+		</section>
+		<!--<section name="xxxxxxxxxxxx">
 		<paragraph>xxxxxxxxxxxx</paragraph>
 		<paragraph>xxxxxxxxxxxx</paragraph>
 		<bullets>
@@ -1491,9 +1553,6 @@
 		<paragraph>xxxxxxxxxxxx</paragraph>
 		<paragraph>xxxxxxxxxxxx</paragraph>
 		</section>-->
-
-
-
 	<section name="Reporting Business Processes" view="reporting">
 		<!-- this section "Reporting Business Processes" was converted from 'FpML Reporting Documentation Nov 12 2009.doc') -->
 		<section name="Overview">
@@ -2153,4 +2212,5 @@
 			</section>
 		</section>
 	</section>
+</section>
 </section>
