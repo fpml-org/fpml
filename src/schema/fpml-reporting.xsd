@@ -13,17 +13,17 @@
 	<xsd:include schemaLocation="fpml-business-events.xsd"/>
 	<xsd:include schemaLocation="fpml-valuation.xsd"/>
 	<xsd:include schemaLocation="fpml-reconciliation.xsd"/>
-	<xsd:complexType name="ReportReference">
+	<xsd:complexType name="ReportIdentification">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type that allows the specific report and section to be identified.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="instanceId" type="ReportInstanceId" >
+			<xsd:element name="reportId" type="ReportId" >
 				<xsd:annotation>
 					<xsd:documentation>An identifier for the specific instance of this report.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="sequenceNumber" type="xsd:positiveInteger">
+			<xsd:element name="sectionNumber" type="xsd:positiveInteger">
 				<xsd:annotation>
 					<xsd:documentation>A strictly ascending sequential (gapless) numeric value that can be used to identify the section of a report. </xsd:documentation>
 				</xsd:annotation>
@@ -35,13 +35,13 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="ReportInstanceId">
+	<xsd:complexType name="ReportId">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type that can be used to hold an identifier for a report instance.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="reportInstanceIdScheme" type="xsd:anyURI" />
+				<xsd:attribute name="reportIdScheme" type="xsd:anyURI" />
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -670,7 +670,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="NotificationMessage">
 				<xsd:sequence>
-					<xsd:element name="reportReference" type="ReportReference" minOccurs="0">
+					<xsd:element name="reportIdentification" type="ReportIdentification" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Identifiers for the report instance and section.</xsd:documentation>
 						</xsd:annotation>
@@ -807,6 +807,7 @@
 		<xsd:element name="accountReference" type="AccountReference" minOccurs="0"/>
 		<xsd:element name="relatedParty" type="RelatedParty" minOccurs="0" maxOccurs="unbounded"/>
 		<xsd:element name="cleared" type="xsd:boolean" minOccurs="0" />
+		<xsd:element name="industryClassification" type="IndustryClassification" minOccurs="0" />
 		<xsd:element name="category" type="TradeCategory" minOccurs="0" maxOccurs="unbounded">
 			<xsd:annotation>
 				<xsd:documentation xml:lang="en">Used to categorize trades into user-defined categories, such as house trades vs. customer trades.</xsd:documentation>
@@ -840,10 +841,28 @@
     </xsd:annotation>
 	<xsd:sequence>
 		<xsd:element name="assetClass" type="AssetClass" minOccurs="0"/>
-		<xsd:element name="productType" type="ProductType" minOccurs="0"/>
-		<xsd:element name="productId" type="ProductId" minOccurs="0"/>
+		<xsd:element name="productType" type="ProductType" minOccurs="0" maxOccurs="unbounded"/>
+		<xsd:element name="productId" type="ProductId" minOccurs="0" maxOccurs="unbounded"/>
+		<xsd:element name="currency" type="Currency" minOccurs="0"/>
 		<xsd:element name="underlyingAsset" type="ExposureUnderlyingAsset" minOccurs="0"/>
 		<xsd:element name="indexTenor" type="Period" minOccurs="0"/>
+		<xsd:element name="sector" type="Sector" minOccurs="0"/>
+		<xsd:element name="sectorType" type="SectorType" minOccurs="0"/>
+		<xsd:element name="seniority" type="CreditSeniority" minOccurs="0">
+			<xsd:annotation>
+				<xsd:documentation xml:lang="en">The repayment precedence of a debt instrument.</xsd:documentation>
+			</xsd:annotation>
+		</xsd:element>
+		<xsd:element name="restructuring" type="Restructuring" minOccurs="0">
+			<xsd:annotation>
+				<xsd:documentation xml:lang="en">A credit event. A restructuring is an event that materially impacts the reference entity's obligations, such as an interest rate reduction, principal reduction, deferral of interest or principal, change in priority ranking, or change in currency or composition of payment. ISDA 2003 Term: Restructuring.</xsd:documentation>
+			</xsd:annotation>
+		</xsd:element>
+		<xsd:element name="couponRate" type="xsd:decimal" minOccurs="0">
+			<xsd:annotation>
+				<xsd:documentation xml:lang="en">Specifies the coupon rate (expressed in percentage) of a fixed income security or convertible bond.</xsd:documentation>
+			</xsd:annotation>
+		</xsd:element>
 		<xsd:element name="futuresEquivalentMaturity" type="FuturesMaturity" minOccurs="0"/>
 		<xsd:element name="optionType" type="PutCallEnum" minOccurs="0"/>
 		<xsd:element name="expirationDate" type="xsd:date" minOccurs="0"/>
@@ -859,12 +878,41 @@
 	<xsd:sequence>
 		<xsd:element name="description" type="xsd:normalizedString" minOccurs="0">
 		    <xsd:annotation>
-		      <xsd:documentation xml:lang="en">A textual description of .</xsd:documentation>
+		      <xsd:documentation xml:lang="en">A textual description of the asset that underlies the exposure.</xsd:documentation>
 		    </xsd:annotation>
 		</xsd:element>
-		<xsd:element ref="underlyingAsset" minOccurs="0"/>
+		<xsd:choice minOccurs="0">
+			<xsd:element ref="underlyingAsset" />
+			<xsd:element name="instrumentId" type="InstrumentId" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identification of the underlying asset, using public and/or private identifiers.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
 	</xsd:sequence>
   </xsd:complexType>
+  <xsd:complexType name="Sector">
+	<xsd:annotation>
+		<xsd:documentation xml:lang="en">A code that describes the industry sector of a product or instrument.</xsd:documentation>
+	</xsd:annotation>
+	<xsd:simpleContent>
+		<xsd:extension base="Scheme">
+			<xsd:attribute name="sectorScheme" type="xsd:anyURI" />
+		</xsd:extension>
+	</xsd:simpleContent>
+  </xsd:complexType>
+
+  <xsd:complexType name="SectorType">
+	<xsd:annotation>
+		<xsd:documentation xml:lang="en">A code that describes the type of industry sector of a product or instrument.</xsd:documentation>
+	</xsd:annotation>
+	<xsd:simpleContent>
+		<xsd:extension base="Scheme">
+			<xsd:attribute name="sectorType" type="xsd:anyURI" />
+		</xsd:extension>
+	</xsd:simpleContent>
+  </xsd:complexType>
+
 	<xsd:simpleType name="FuturesMaturity">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining an expiration date, including a year and month and optionally a day of month.  Values will be of the format yyyy-mm or yyyy-mm-dd</xsd:documentation>
