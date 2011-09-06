@@ -36,9 +36,10 @@ md tmp
 
 call do-all reporting  %GENTYPE%
 call do-all confirmation %GENTYPE%
-call do-all transparency %GENTYPE%
-call do-all recordkeeping %GENTYPE%
+rem call do-all transparency %GENTYPE%
+rem call do-all recordkeeping %GENTYPE%
 rem **** The generation of Master or Pre-trade schemas have been disabled as they are not currently being distributed. 
+rem **** The generation of Transparency and Recordkeeping schemas have been disabled in 5.2 as they have been deferred to 5.3
 rem **** You can re-enable the following commands if  you need to generate your own extensions based on these views.
 rem call do-all master
 rem call do-all pretrade

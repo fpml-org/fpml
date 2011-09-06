@@ -39,7 +39,7 @@ call combine_errors confirmation_business_processes
 call combine_errors confirmation_products
 call combine_errors confirmation
 call combine_errors reporting
-call combine_errors pretrade
-call combine_errors transparency
-call combine_errors recordkeeping
+rem call combine_errors pretrade
+rem call combine_errors transparency
+rem call combine_errors recordkeeping
 

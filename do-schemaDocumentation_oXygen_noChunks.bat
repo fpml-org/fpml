@@ -39,8 +39,8 @@ call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-cd-%TARGET_VER
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-collateral-processes-%TARGET_VER%.xsd -htmlFileName=fpml-collateral-processes-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-com-%TARGET_VER%.xsd -htmlFileName=fpml-com-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-confirmation-processes-%TARGET_VER%.xsd -htmlFileName=fpml-confirmation-processes-%TARGET_VER%.xsd.html
-call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-transparency-processes-%TARGET_VER%.xsd -htmlFileName=fpml-transparency-processes-%TARGET_VER%.xsd.html
-call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-recordkeeping-processes-%TARGET_VER%.xsd -htmlFileName=fpml-recordkeeping-processes-%TARGET_VER%.xsd.html
+rem call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-transparency-processes-%TARGET_VER%.xsd -htmlFileName=fpml-transparency-processes-%TARGET_VER%.xsd.html
+rem call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-recordkeeping-processes-%TARGET_VER%.xsd -htmlFileName=fpml-recordkeeping-processes-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-correlation-swaps-%TARGET_VER%.xsd -htmlFileName=fpml-correlation-swaps-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-credit-event-notification-%TARGET_VER%.xsd -htmlFileName=fpml-credit-event-notification-%TARGET_VER%.xsd.html
 call schemaDocumentation.bat %OPTIONS% -xsdPath=%XMLVIEWDIR%\fpml-dividend-swaps-%TARGET_VER%.xsd -htmlFileName=fpml-dividend-swaps-%TARGET_VER%.xsd.html

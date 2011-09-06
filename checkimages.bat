@@ -13,8 +13,8 @@ goto run
 :all
 call checkimages confirmation
 call checkimages reporting
-call checkimages recordkeeping
-call checkimages transparency
+rem call checkimages recordkeeping
+rem call checkimages transparency
 
 goto end
 

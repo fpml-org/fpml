@@ -5,8 +5,8 @@ echo This is a test batch file, not part of the overall process, that will gener
 rem call do-schema-merge-xsd pretrade
 call do-schema-merge-xsd reporting
 call do-schema-merge-xsd confirmation
-call do-schema-merge-xsd transparency
-call do-schema-merge-xsd recordkeeping
+rem call do-schema-merge-xsd transparency
+rem call do-schema-merge-xsd recordkeeping
 
 :end
 @echo off

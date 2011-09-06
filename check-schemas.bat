@@ -14,8 +14,8 @@ if not "%VIEW%"=="" goto check
 
 call check-schemas confirmation
 call check-schemas reporting
-call check-schemas recordkeeping
-call check-schemas transparency
+rem call check-schemas recordkeeping
+rem call check-schemas transparency
 goto end
 
 :check
