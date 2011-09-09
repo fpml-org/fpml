@@ -1287,7 +1287,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 			</section>
 		</section>
 	</section>
-	<section name="Credit Event Notice" view="!transparency">
+	<section name="Credit Event Notice" view="reporting">
 		<section name="Background">
 			<paragraph>The 2003 ISDA Credit Derivatives Definitions define "Credit Event Notice" as an irrevocable notice from a Notifying Party to the other party that describes a Credit Event that occurred.</paragraph>
 			<paragraph>A Credit Event Notice must contain a description in reasonable detail of the facts relevant to the determination that a Credit Event has occurred.</paragraph>
@@ -1296,118 +1296,56 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 					<link url="confirmations/cd-ExhibitB2003CDDefinitions.pdf" external="true">EXHIBIT B to 2003 Credit Derivatives Definitions (pdf file)</link>
 				</bullet>
 			</bullets>
-			<paragraph>&fpml.version.string; supports Credit Event Notices. Credit Event Notice is implemented in FpML as static document (DataDocument) and notification message ( both described below).</paragraph>
-			<paragraph>The existence of a static document representation (DataDocument) was a result of two main requirements defined by the Credit Derivatives Working Group:</paragraph>
-			<bullets>
-				<bullet>It makes the relationship to the corresponding ISDA legal framework more understandable.</bullet>
-				<bullet>Other messaging standards allow an FpML document as payload.</bullet>
-			</bullets>
+			<paragraph>&fpml.version.string; supports Credit Event Notices. In &fpml.version.string;, Credit Event Notice is implemented as notification message (in 4.x, it is implemented as both static document (DataDocument) and notification message).</paragraph>
+			<paragraph>Credit Event Notices's main requirement as defined by the Credit Derivatives Working Group is to make the relationship to the corresponding ISDA legal framework more understandable.</paragraph>
 		</section>
 		<section name="Implementation">
 			<bullets>
-				<bullet>The representation as static document required the introduction of a new "event" element in the DataDocument. As mentioned before, Credit Event Notice is also modeled in the messaging framework as notification message.</bullet>
-				<bullet>The static document approach constrains the current DataDocument structure, introducing an "xsd:choice" element. The reason for that was to avoid permutations between the existing elements.</bullet>
+				<bullet>The "
+					<diagram  display="documentation" name="CreditEventNotification" type="complexType" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd"/>" message is an extension of a "
+					<diagram  display="documentation" name="CorrectableRequestMessage" type="complexType" xsd="fpml-msg-&fpml.version.file.number;.xsd"/>". It adds an element called "
+					<diagram  display="documentation" name="creditEventNotice" type="element" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd" parentName="CreditEventNotification"/>" and "
+					<diagram  display="documentation" name="party" type="element" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd" parentName="CreditEventNotification"/>" with type "
+					<diagram  display="documentation" name="CreditEventNoticeDocument" type="complexType" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd"/>" to the notification message content.</bullet>
 			</bullets>
 			<paragraph>
-				<!--<diagram imageSource="images/main/DataDocument.jpg" title="DataDocument"/>-->
-				<diagram display="inline" name="DataDocument" type="complexType" />
-			</paragraph>
-			<programlisting><![CDATA[
-<xsd:complexType name="DataDocument">
-        <xsd:annotation>
-            <xsd:documentation xml:lang="en">A type defining a content model that is backwards
-                compatible with older FpML releases and which can be used to contain sets of data
-                without expressing any processing intention.</xsd:documentation>
-        </xsd:annotation>
-        <xsd:complexContent>
-            <xsd:extension base="Document">
-                <xsd:sequence>
-                    <xsd:group ref="Validation.model"/>
-                    <xsd:choice>
-                        <xsd:sequence>
-                            <xsd:element name="trade" type="Trade"  minOccurs=”0” maxOccurs="unbounded">
-                                <xsd:annotation>
-                                    <xsd:documentation xml:lang="en">The root element in an FpML
-                                        trade document.</xsd:documentation>
-                                </xsd:annotation>
-                            </xsd:element>
-                            <xsd:element name="portfolio" type="Portfolio" minOccurs="0" maxOccurs="unbounded">
-                                <xsd:annotation>
-                                    <xsd:documentation xml:lang="en">An arbitrary grouping of trade
-                                        references (and possibly other portfolios).</xsd:documentation>
-                                </xsd:annotation>
-                            </xsd:element>
-                        </xsd:sequence>
-                        <xsd:sequence>
-                            <xsd:element ref="event" maxOccurs="unbounded">
-                                <xsd:annotation>
-                                    <xsd:documentation xml:lang="en">A business event.</xsd:documentation>
-                                </xsd:annotation>
-                            </xsd:element>
-                        </xsd:sequence>
-                    </xsd:choice>
-                    <xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded">
-                        <xsd:annotation>
-              			<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-              			<xsd:documentation xml:lang="en">Parties can perform multiple roles in a trade lifecycle. For example, 
-				the principal parties obligated to make payments from time to time during the term of the trade, but may 
-				include other parties involved in, or incidental to, the trade, such as parties acting in the role of novation 
-				transferor/transferee, broker, calculation agent, etc. In FpML roles are defined in multiple places within 
-				a document.</xsd:documentation>
-                        </xsd:annotation>
-                    </xsd:element>
-                </xsd:sequence>
-            </xsd:extension>
-        </xsd:complexContent>
-    </xsd:complexType>
-                ]]></programlisting>
-			<bullets>
-				<bullet>The “event” element is a substitution group for "creditEventNotice". This means that "creditEventNotice will appear in the instance document, not "event".</bullet>
-				<bullet>The "creditEventNotification" message is an extension of a "NotificationMessage". It adds a single element called "creditEventNotice" with type "CreditEventNoticeDocument" to the notification message content.</bullet>
-			</bullets>
-			<paragraph>
-				<!--<diagram imageSource="images/credit-derivatives/CreditEventNotification.jpg" title="CreditEventNotification"/>-->
-				<diagram display="inline" name="CreditEventNotification" type="complexType" />
+				<diagram  display="inline" name="creditEventNotification" type="element" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd"/>
 			</paragraph>
 			<bullets>
-				<bullet>Why "CreditEventNoticeDocument" type? Because the "CreditEventNotice" type was already defined in the Credit Derivatives subschema (This type is used to represent the Credit Event Notice information specified on a full confirmation. It is used to specify things like the notifying party and number of public sources. There was a name collision so the group decided to define "CreditEventNoticeDocument" as type containing the business document model. </bullet>
-				<bullet>"creditEventNoticeDocument" is an extension of "Event" type. "Event" type is a container of events. It only contains "eventId" (an optional element to provide a unique id for each event). The idea is that this container will group other event structures.</bullet>
-			</bullets>
+				<bullet>Why "
+					<diagram  display="documentation" name="CreditEventNotification" type="complexType" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd"/>" type? Because the "
+					<diagram  display="documentation" name="CreditEventNotice" type="complexType" xsd="fpml-option-shared-&fpml.version.file.number;.xsd"/>" type was already defined in the schema (This type is used to represent the Credit Event Notice information specified on a full confirmation. It is used to specify things like the notifying party and number of public sources. There was a name collision so the group decided to define "CreditEventNoticeDocument" as type containing the business document model. </bullet>
+				</bullets>
+			<paragraph>The "
+				<diagram  display="documentation" name="creditEventNotice" type="element" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd" parentName="CreditEventNotification"/>" element defines the content model for Credit Event Notice:</paragraph>
 			<paragraph>
-				<!--<diagram imageSource="images/main/event.jpg" title="event"/>-->
-				<!--<diagram display="inline" name="event" type="element" />-->
-			</paragraph>
-			<paragraph>The "creditEventNotice" element defines the content model for Credit Event Notice:</paragraph>
-			<paragraph>
-			<!--	<diagram imageSource="images/credit-derivatives/creditEventNotice.jpg" title="creditEventNotice"/>-->
-				<diagram display="inline" name="creditEventNotice" type="element" />
+				<diagramInfo name="creditEventNotice">
+					<diagram  display="inline" name="creditEventNotice" type="element" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd" parentName="CreditEventNotification"/>
+				</diagramInfo>
 			</paragraph>
 			<section name="Description of some of the elements">
 				<paragraph>
-					<b>eventId</b> - An event reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</paragraph>
-				<paragraph>
-				<!--	<diagram imageSource="images/main/eventId.jpg" title="eventId"/>-->
-			<!--		<diagram display="inline" name="eventIdentifier" type="element" xsd="fpml-msg-&fpml.version.file.number;.xsd" />-->
-				</paragraph>
-				<paragraph>
 					<b>affectedTransactions</b> - Trades affected by this event.</paragraph>
 				<paragraph>
-					<!--<diagram imageSource="images/credit-derivatives/AffectedTransactions.jpg" title="AffectedTransactions"/>-->
-					<diagram display="inline" name="AffectedTransactions" type="complexType" />
+					<diagramInfo name="affectedTransactions">
+						<diagram  display="inline" name="affectedTransactions" type="element" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd" parentName="CreditEventNoticeDocument"/>
+					</diagramInfo>
 				</paragraph>
 				<paragraph>The rationale for introducing a container for trade identifiers is because an individual trade can be referenced by 2 different partyTradeIdentifier elements - each allocated by a different party. So Bank A may know the trade as 123 and also know that their counterparty Bank B knows it as 567 and they'd wish to include both identifiers in the credit event notice but need to make it clear that 123 and 567 refer to the same trade.</paragraph>
 				<paragraph>
 					<b>referenceEntity:</b>
 				</paragraph>
 				<paragraph>
-			<!--		<diagram imageSource="images/credit-derivatives/referenceEntity.jpg" title="referenceEntity"/>-->
-					<diagram display="inline" name="referenceEntity" type="element" />
+					<diagramInfo name="referenceEntity">
+						<diagram  display="inline" name="referenceEntity" type="element" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd" parentName="CreditEventNoticeDocument"/>
+					</diagramInfo>
 				</paragraph>
 				<paragraph>
 					<b>creditEvent</b> - Modeled as a substitution group in order to facilitate its extension. Each one of the possible values (bankruptcy, failureToPay, obligationDefault, obligationAcceleration, repudiationMoratorium, and restructuring) has its own complex type which extends the CreditEvent type. It has exactly the same behavior as an xsd:choice but it’s more extensible.</paragraph>
 				<paragraph>
-				<!--	<diagram imageSource="images/credit-derivatives/creditEvent.jpg" title="creditEvent"/>-->
-					<diagram display="inline" name="creditEvent" type="element" />
+					<diagramInfo name="creditEvent">
+						<diagram  display="inline" name="creditEvent" type="element" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd" parentName="CreditEventNoticeDocument"/>
+					</diagramInfo>
 				</paragraph>
 				<paragraph>
 					<b>publiclyAvailableInformation</b> - Modeled to describe the resource that contains the media representation of the business event. For example, can describe a file or a URL that represents the resource. This is the description of the different elements describing the resource:</paragraph>
@@ -1422,8 +1360,9 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 					<bullet>url (optional): Indicates the URL at which the resource can be found.</bullet>
 				</bullets>
 				<paragraph>
-					<!--<diagram imageSource="images/credit-derivatives/publiclyAvailableInformation.jpg" title="publiclyAvailableInformation"/>-->
-					<diagram display="inline" name="publiclyAvailableInformation" type="element" />
+					<diagramInfo name="publiclyAvailableInformation">
+						<diagram  display="inline" name="publiclyAvailableInformation" type="element" xsd="fpml-credit-event-notification-&fpml.version.file.number;.xsd" parentName="CreditEventNoticeDocument"/>
+					</diagramInfo>
 				</paragraph>
 			</section>
 			<section name="Examples">
@@ -1432,10 +1371,7 @@ day-count-fraction-1-0">ACT/360</dayCountFraction>
 				<paragraph>The following two FpML instance documents are based on this example:</paragraph>
 				<bullets>
 					<bullet>
-						<link url="xml/credit-derivatives/cdcen-ex01-credit-event-notice-message.xml" external="true">Credit Event Notice as notification message (xml file)</link>
-					</bullet>
-					<bullet>
-						<link url="xml/credit-derivatives/cdcen-ex01-credit-event-notice-document.xml" external="true">Credit Event Notice as static document (xml file)</link>
+						<link url="xml/credit-event-notice/msg-ex21-credit-event-notice.xml" external="true">Credit Event Notice as notification message (xml file)</link>
 					</bullet>
 				</bullets>
 			</section>
