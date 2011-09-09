@@ -586,6 +586,9 @@
 				<xsl:attribute name="name">
 					<xsl:text>toggle</xsl:text>
 				</xsl:attribute>
+				<xsl:attribute name="style">
+					<xsl:text>display:none;</xsl:text>
+				</xsl:attribute>
 			</input>
 		</div>
 		<a><xsl:text> </xsl:text></a>
