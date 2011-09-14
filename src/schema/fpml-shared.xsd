@@ -1104,7 +1104,65 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="attachment" type="Resource" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A human readable document related to this transaction, for example a confirmation..</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="confirmation"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ExternalDocument">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A for holding information about documents external to the FpML.</xsd:documentation>
+
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="mimeType" type="MimeType">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates the type of media used to store the content. mimeType is used to determine the software product(s) that can read the content. MIME Types are described in RFC 2046.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:choice>
+				<xsd:element name="string" type="xsd:string">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as string. In case the extra information is in XML format, a CDATA section must be placed around the source message to prevent its interpretation as XML content.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="hexadecimalBinary" type="xsd:hexBinary">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in hexadecimal.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="base64Binary" type="xsd:base64Binary">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in base64.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="url" type="xsd:anyURI">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as URL that references the information on a web server accessible to the message recipient.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="attachmentReference" type="HTTPAttachmentReference">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides a place to put a reference to an attachment on an HTTP message, such as is used by SOAP with Attachments and ebXML.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="HTTPAttachmentReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A special type that allows references to HTTP attachments identified with an HTTP "Content-ID" header, as is done with SOAP with Attachments (http://www.w3.org/TR/SOAP-attachments). Unlike with a normal FpML @href, the type is not IDREF, as the target is not identified by an XML @id attribute.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:string" use="required" />
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="Empty">
 		<xsd:annotation>
@@ -4040,6 +4098,129 @@
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
 				<xsd:attribute name="requestedActionScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/requested-action"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="Resource">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Describes the resource that contains the media representation of a business event (i.e used for stating the Publicly Available Information). For example, can describe a file or a URL that represents the event.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="resourceId" type="ResourceId">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The unique identifier of the resource within the event.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="resourceType" type="ResourceType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A description of the type of the resource, e.g. a confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="language" type="Language" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates the language of the resource, described using the ISO 639-2/T Code.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="sizeInBytes" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates the size of the resource in bytes. It could be used by the end user to estimate the download time and storage needs.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="length" type="ResourceLength" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates the length of the resource. For example, if the resource were a PDF file, the length would be in pages.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="mimeType" type="MimeType">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates the type of media used to store the content. mimeType is used to determine the software product(s) that can read the content. MIME Types are described in RFC 2046.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="name" type="xsd:normalizedString" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The name of the resource.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="comments" type="xsd:string" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Any additional comments that are deemed necessary. For example, which software version is required to open the document? Or, how does this resource relate to the others for this event?</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:choice>
+				<xsd:element name="string" type="xsd:string">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as string. In case the extra information is in XML format, a CDATA section must be placed around the source message to prevent its interpretation as XML content.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="hexadecimalBinary" type="xsd:hexBinary">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in hexadecimal.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="base64Binary" type="xsd:base64Binary">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in base64.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="url" type="xsd:anyURI">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Indicates where the resource can be found, as a URL that references the information on a web server accessible to the message recipient.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+<!--  commented out pending business interest
+				<xsd:element name="attachmentReference" type="HTTPAttachmentReference">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides a place to put a reference to an attachment on an HTTP message, such as is used by SOAP with Attachments and ebXML.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+-->
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ResourceId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The data type used for resource identifiers.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="resourceIdScheme" type="xsd:anyURI"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="ResourceType">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The data type used for describing the type or purpose of a resource, e.g. "Confirmation".</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="resourceTypeScheme" type="xsd:anyURI"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="ResourceLength">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The type that indicates the length of the resource.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="lengthUnit" type="LengthUnitEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The length unit of the resource. For example, pages (pdf, text documents) or time (audio, video files).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="lengthValue" type="xsd:decimal">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The length value of the resource.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="Language">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The data type used for indicating the language of the resource, described using the ISO 639-2/T Code.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="languageScheme" type="xsd:anyURI"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
