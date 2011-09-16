@@ -218,7 +218,7 @@
 		<skip>cashSettlementTerms</skip>
 		<skip>floatingRateMultiplierSchedule</skip>
 		<skip>valuationDatesReference</skip>
-		<skip product="dividendSwap">valuationDate</skip>
+		<skip product="dividendSwapTransactionSupplement">valuationDate</skip>
 		<skip>settlementProvision</skip>
 		<skip>initialRate</skip>
 		<skip>swaptionStraddle</skip>
@@ -227,6 +227,12 @@
 		<skip product="returnSwap" fail="true">fxFeature</skip>
 		<skip product="returnSwap" fail="true">principalExchangeFeatures</skip>
 		<skip product="returnSwap">businessCentersReference</skip>
+		<skip product="equitySwapTransactionSupplement" fail="true">fxFeature</skip>
+		<skip product="equitySwapTransactionSupplement" fail="true">principalExchangeFeatures</skip>
+		<skip product="equitySwapTransactionSupplement">businessCentersReference</skip>
+		<skip product="equityOptionTransactionSupplement" fail="true">fxFeature</skip>
+		<skip product="equityOptionTransactionSupplement" fail="true">principalExchangeFeatures</skip>
+		<skip product="equityOptionTransactionSupplement">businessCentersReference</skip>
 		<skip>fxFeature</skip>
 		<skip>strategyFeature</skip>
 		<skip>dividendCondition</skip>
@@ -241,7 +247,8 @@
 		<skip>settlementCurrency</skip>
 		<skip product="equityForward">settlementCurrency</skip>
 		<skip>settlementPriceSource</skip>
-		<skip product="equityOption">settlementType</skip>
+		<skip product="equityOptionTransactionSupplement">settlementType</skip>
+		<skip product="equityOptionTransactionSupplement">exchangeTradedContractNearest</skip>
 		<skip product="varianceSwap">settlementType</skip>
 		<skip>multipleExchangeIndexAnnexFallback</skip>
 		<skip>componentSecurityIndexAnnexFallback</skip>
@@ -319,6 +326,10 @@
 		<skip product="commodityOption" fail="true">electricityPhysicalLeg</skip>
 		<skip product="commodityOption" fail="true">oilPhysicalLeg</skip>
 		<skip product="commodityOption" fail="true">coalPhysicalLeg</skip>
+		<skip fail="true">versionedTradeId</skip>
+		<skip product="equitySwapTransactionSupplement" fail="true">relativeDateSequence</skip>
+		<skip product="equitySwapTransactionSupplement" fail="true">relativeDates</skip>
+		<skip product="varianceSwapTransactionSupplement" fail="true">relativeDate</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
@@ -326,16 +337,19 @@
 		<product tag="swap" assetClass="InterestRates" productType="InterestRateSwap"/>
 		<product tag="fra" assetClass="InterestRates" productType="FRA"/>
 		<product tag="bondOption" assetClass="InterestRates" productType="BondOption"/>
-		<product tag="equityOption" assetClass="Equities" productType="EquityOption"/>
+		<product tag="equityOptionTransactionSupplement" assetClass="Equities" productType="EquityOption"/>
 		<product tag="equityForward" assetClass="Equities" productType="EquityForward"/>
 		<product tag="commoditySwap" assetClass="Commodities" productType="CommoditySwap"/>
 		<product tag="commodityOption" assetClass="Commodities" productType="CommodityOption"/>
 		<product tag="commodityForward" assetClass="Commodities" productType="CommodityForward"/>
 		<product tag="creditDefaultSwapOption" assetClass="Commodities" productType="CreditDefaultOption"/>
-		<product tag="varianceSwap" assetClass="Equities" productType="VarianceSwap"/>
+		<product tag="varianceSwap" map="varianceSwapTransactionSupplement" assetClass="Equities" productType="VarianceSwap"/>
 		<product tag="varianceOptionTransactionSupplement" assetClass="Equities" productType="VarianceOption"/>
+		<product tag="varianceOption" map="varianceOptionTransactionSupplement" assetClass="Equities" productType="VarianceOption"/>
 		<product tag="returnSwap" assetClass="Equities" productType="EquitySwap"/>
-		<product tag="dividendSwap" assetClass="Equities" productType="DividendSwap"/>
+		<product tag="equitySwapTransactionSupplement" assetClass="Equities" productType="EquitySwap"/>
+		<product tag="equitySwap" map="equitySwapTransactionSupplement" assetClass="Equities" productType="EquitySwap"/>
+		<product tag="dividendSwapTransactionSupplement" assetClass="Equities" productType="DividendSwap"/>
 	</xsl:variable>
 
 	<xsl:variable name="product.info" select="common:node-set($product.info.tf)"/>
@@ -501,7 +515,17 @@
 		<xsl:variable name="prod" select="$product.info//*[@tag=$tag]"/>
 		<xsl:choose>
 			<xsl:when test="$prod">
-				<xsl:element name="{$tag}" namespace="{$ns}">
+				<xsl:variable name="p"> 
+					<xsl:choose>
+						<xsl:when test="$prod/@map">
+							<xsl:value-of select="$prod/@map"/>
+						</xsl:when>
+						<xsl:otherwise>
+							<xsl:value-of select="$tag"/>
+						</xsl:otherwise>
+					</xsl:choose>
+				</xsl:variable>
+				<xsl:element name="{$p}" namespace="{$ns}">
 					<productType>
 						<xsl:value-of select="$prod/@productType"/>
 					</productType>
@@ -509,7 +533,7 @@
 						<xsl:value-of select="$prod/@assetClass"/>
 					</assetClass>
 					<xsl:apply-templates mode="conv-info" >
-						<xsl:with-param name="product" select="$tag"/>
+						<xsl:with-param name="product" select="$p"/>
 					</xsl:apply-templates>
 				</xsl:element>
 			</xsl:when>
