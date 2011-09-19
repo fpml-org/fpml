@@ -81,7 +81,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-
 	<xsd:complexType name="CorrelationId">
 		<xsd:annotation>
 			<xsd:documentation>A type defining a correlation identifier and qualifying scheme</xsd:documentation>
@@ -106,9 +105,11 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Identification of a business event through its correlation id.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
+		<xsd:choice>
 			<xsd:group ref="CorrelationAndOptionalSequence.model"/>
-		</xsd:sequence>
+			<xsd:element name="tradeIdentifier" type="TradeIdentifier"/>
+		</xsd:choice>
+		<!-- Lyteck 9/16/11 added choice with tradeIdentifier per BPWG action item 9/02/11 -->
 	</xsd:complexType>
 	<xsd:complexType name="EventStatusItem">
 		<xsd:annotation>
@@ -289,6 +290,92 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!-- Lyteck 9/15/11 moved PortfolioReference-related structures from fpml-confirmation-processes.xsd -->
+	<xsd:complexType name="PortfolioReference">
+		<xsd:annotation>
+			<xsd:documentation>A structure used to group together individual messages that can be acted on at a group level.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="PortfolioReferenceBase">
+				<xsd:sequence>
+					<xsd:element name="sequenceNumber" type="xsd:positiveInteger">
+						<xsd:annotation>
+							<xsd:documentation>A numeric, sequentially ascending (i.e. gapless) value (starting at 1) that can be used to identify and distinguish the individual constituents of a portfolio request.  A recipient should ensure that all sequence numbers from 1 to the final sequence number (where submissionsComplete is true) have arrived before completing the portfolio request. </xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="submissionsComplete" type="xsd:boolean">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Indicates whether all individual requests have been submitted for this portfolio request.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="PortfolioConstituentReference">
+		<xsd:annotation>
+			<xsd:documentation>A structure used to group together individual messages that can be acted on at a group level.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="PortfolioReferenceBase">
+				<xsd:sequence>
+					<xsd:element name="sequenceNumber" type="xsd:positiveInteger">
+						<xsd:annotation>
+							<xsd:documentation>A numeric, sequentially ascending (i.e. gapless) value (starting at 1) that can be used to identify and distinguish the individual constituents of a portfolio request.  A recipient should ensure that all sequence numbers from 1 to the final sequence number (where submissionsComplete is true) have arrived before completing the portfolio request. </xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="PortfolioReferenceBase">
+		<xsd:annotation>
+			<xsd:documentation>A structure used to identify a portfolio in a message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioName" type="PortfolioName">
+				<xsd:annotation>
+					<xsd:documentation>An identifier that is unique for each portfolio-level request, and which can be used to group together the individual messages in the portfolio request. </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:group name="PortfolioReference.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio reference request structure to be included in a message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioReference" type="PortfolioReference"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="PortfolioConstituentReference.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a constituent of a portfolio to be included in a request retransmission message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioReference" type="PortfolioConstituentReference"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="PortfolioReferenceBase.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio to be identified in a response message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioReference" type="PortfolioReferenceBase"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="PortfolioReferenceOrReportIdentification.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows either details of a portoflio constituent or report constituent to be provided.  Typically this will be used in a request retransmission message.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:group ref="PortfolioConstituentReference.model"/>
+			<xsd:group ref="ReportSectionIdentification.model"/>
+		</xsd:choice>
+	</xsd:group>
 	<xsd:complexType name="ProblemLocation">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Provides a lexical location (i.e. a line number and character for bad XML) or an XPath location (i.e. place to identify the bad location for valid XML).</xsd:documentation>
@@ -345,6 +432,54 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="ReportIdentification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that allows the specific report and section to be identified.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ReportSectionIdentification">
+				<xsd:sequence>
+					<xsd:element name="numberOfSections" type="xsd:positiveInteger" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>A numeric value, optionally supplied by the sender, that can be used to specify the number of sections constituting a report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="submissionsComplete" type="xsd:boolean" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Indicates whether all sections have been sent for this report instance ID.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ReportSectionIdentification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that allows the specific report and section to be identified.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="reportId" type="ReportId" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>An identifier for the specific instance of this report.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="sectionNumber" type="xsd:positiveInteger" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>A strictly ascending sequential (gapless) numeric value that can be used to identify the section of a report.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ReportId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to hold an identifier for a report instance.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="reportIdScheme" type="xsd:anyURI"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="RequestEventStatus">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to query the status of one event (trade or post-trade event) previously sent to another party.</xsd:documentation>
@@ -389,6 +524,16 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="RequestRetransmission">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="PortfolioReferenceOrReportIdentification.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="ResponseMessage" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type refining the generic message content model to make it specific to response messages.</xsd:documentation>
@@ -429,9 +574,14 @@
 	</xsd:complexType>
 	<xsd:group name="Correlation.model">
 		<xsd:annotation>
-			<xsd:documentation>A model group defining the element used for process correlation.  The correlation ID is used to link followup corrections and retractions to the original request, and to help identify which replies link to which requests.</xsd:documentation>
+			<xsd:documentation>A model group defining the element used for process correlation.  The correlation ID is used to link followup corrections and retractions to the original request, and to help identify which replies link to which requests. The parent correlation ID is used to keep track of the parent process.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
+			<xsd:element name="parentCorrelationId" type="CorrelationId" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>An optional identifier used to correlate between related processes</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="correlationId" type="CorrelationId">
 				<xsd:annotation>
 					<xsd:documentation>A qualified identifier used to correlate between messages</xsd:documentation>
@@ -512,6 +662,14 @@
 			<xsd:element ref="dsig:Signature" minOccurs="0" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:group>
+		<xsd:group name="ReportSectionIdentification.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a chunck of a report to be included in a request retransmission message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="reportIdentification" type="ReportSectionIdentification"/>
+		</xsd:sequence>
+	</xsd:group>
 	<!-- moved OnBehalfOf to shared BAL 2011-03 for SDR reporting to allow data docs to use it -->
 	<xsd:group name="Sequence.model">
 		<xsd:annotation>
@@ -529,6 +687,8 @@
 		<xsd:documentation xml:lang="en">Event Status messages.</xsd:documentation>
 	</xsd:annotation>
 	<xsd:element name="requestEventStatus" type="RequestEventStatus"/>
+	<!-- requests the retransmission of a constituent of a portfolio or a section of a report -->
+	<xsd:element name="requestRetransmission" type="RequestRetransmission"/>
 	<xsd:element name="eventStatusResponse" type="EventStatusResponse"/>
 	<xsd:element name="eventStatusException" type="Exception"/>
 	<xsd:element name="messageRejected" type="Exception">
