@@ -871,8 +871,26 @@
 							</xsl:with-param>						
 						</xsl:call-template>
 						<xsl:text>/</xsl:text> 
-						<xsl:value-of select="@type"/>
-						<xsl:text>s/</xsl:text> 
+						<xsl:if test="@type='element'">								
+							<xsl:choose>
+								<xsl:when test="@parentName != ''">
+									<xsl:text>/complexTypes/</xsl:text> 
+									<xsl:value-of select="@parentName"/>
+									<xsl:text>/</xsl:text> 
+								</xsl:when>
+								<xsl:otherwise>
+									<xsl:text>/elements/</xsl:text> 
+								</xsl:otherwise>
+							</xsl:choose>
+						</xsl:if>
+						<xsl:if test="@type='complexType'">
+							<xsl:text>/complexTypes/</xsl:text> 								
+						</xsl:if>
+						<xsl:if test="@type='group'">
+							<xsl:text>/groups/</xsl:text> 								
+						</xsl:if>
+						<!--<xsl:value-of select="@type"/>
+						<xsl:text>s/</xsl:text> -->
 						<xsl:value-of select="@name" ></xsl:value-of>
 						<xsl:text>.html</xsl:text> 
 					</xsl:attribute>
@@ -930,9 +948,28 @@
 										<xsl:value-of select="@parentName"/>
 									</xsl:with-param>						
 								</xsl:call-template>
-								<xsl:text>/doc-files/</xsl:text> 
-								<xsl:value-of select="@type"/>
-								<xsl:text>_</xsl:text> 
+					
+								<xsl:if test="@type='element'">								
+									<xsl:choose>
+										<xsl:when test="@parentName != ''">
+											<xsl:text>/complexTypes/</xsl:text> 
+											<xsl:value-of select="@parentName"/>
+											<xsl:text>/</xsl:text> 
+										</xsl:when>
+										<xsl:otherwise>
+											<xsl:text>/elements/</xsl:text> 
+										</xsl:otherwise>
+									</xsl:choose>
+								</xsl:if>
+								<xsl:if test="@type='complexType'">
+										<xsl:text>/complexTypes/</xsl:text> 								
+								</xsl:if>
+								<xsl:if test="@type='group'">
+									<xsl:text>/groups/</xsl:text> 								
+								</xsl:if>
+								<!--<xsl:text>/doc-files/</xsl:text> -->
+								<!--<xsl:value-of select="@type"/>-->
+								<!--<xsl:text>_</xsl:text> -->
 								<xsl:value-of select="@name"/>
 								<xsl:text>.png</xsl:text>
 							</xsl:attribute>
@@ -952,9 +989,27 @@
 										<xsl:value-of select="@parentName"/>
 									</xsl:with-param>						
 								</xsl:call-template>
-								<xsl:text>/doc-files/</xsl:text> 
+								<xsl:if test="@type='element'">								
+									<xsl:choose>
+										<xsl:when test="@parentName != ''">
+											<xsl:text>/complexTypes/</xsl:text> 
+											<xsl:value-of select="@parentName"/>
+											<xsl:text>/</xsl:text> 
+										</xsl:when>
+										<xsl:otherwise>
+											<xsl:text>/elements/</xsl:text> 
+										</xsl:otherwise>
+									</xsl:choose>
+								</xsl:if>
+								<xsl:if test="@type='complexType'">
+									<xsl:text>/complexTypes/</xsl:text> 								
+								</xsl:if>
+								<xsl:if test="@type='group'">
+									<xsl:text>/groups/</xsl:text> 								
+								</xsl:if>
+<!--								<xsl:text>/doc-files/</xsl:text> 
 								<xsl:value-of select="@type"/>
-								<xsl:text>_</xsl:text> 
+								<xsl:text>_</xsl:text> -->
 								<xsl:value-of select="@name"/>
 								<xsl:text>.png</xsl:text>
 							</xsl:attribute>
@@ -980,9 +1035,27 @@
 								<xsl:value-of select="@parentName"/>
 							</xsl:with-param>						
 						</xsl:call-template>
-						<xsl:text>/doc-files/</xsl:text> 
+						<xsl:if test="@type='element'">								
+							<xsl:choose>
+								<xsl:when test="@parentName != ''">
+									<xsl:text>/complexTypes/</xsl:text> 
+									<xsl:value-of select="@parentName"/>
+									<xsl:text>/</xsl:text> 
+								</xsl:when>
+								<xsl:otherwise>
+									<xsl:text>/elements/</xsl:text> 
+								</xsl:otherwise>
+							</xsl:choose>
+						</xsl:if>
+						<xsl:if test="@type='complexType'">
+							<xsl:text>/complexTypes/</xsl:text> 								
+						</xsl:if>
+						<xsl:if test="@type='group'">
+							<xsl:text>/groups/</xsl:text> 								
+						</xsl:if>
+						<!--<xsl:text>/doc-files/</xsl:text> 
 						<xsl:value-of select="@type"/>
-						<xsl:text>_</xsl:text> 
+						<xsl:text>_</xsl:text> -->
 						<xsl:value-of select="@name"/>
 						<xsl:text>.png</xsl:text> 
 					</xsl:attribute>
@@ -1011,9 +1084,27 @@
 							<xsl:value-of select="@parentName"/>
 						</xsl:with-param>						
 					</xsl:call-template>
-					<xsl:text>/</xsl:text> 
+					<xsl:if test="@type='element'">								
+						<xsl:choose>
+							<xsl:when test="@parentName != ''">
+								<xsl:text>/complexTypes/</xsl:text> 
+								<xsl:value-of select="@parentName"/>
+								<xsl:text>/</xsl:text> 
+							</xsl:when>
+							<xsl:otherwise>
+								<xsl:text>/elements/</xsl:text> 
+							</xsl:otherwise>
+						</xsl:choose>
+					</xsl:if>
+					<xsl:if test="@type='complexType'">
+						<xsl:text>/complexTypes/</xsl:text> 								
+					</xsl:if>
+					<xsl:if test="@type='group'">
+						<xsl:text>/groups/</xsl:text> 								
+					</xsl:if>
+					<!--<xsl:text>/</xsl:text> 
 					<xsl:value-of select="@type"/>
-					<xsl:text>s/</xsl:text> 
+					<xsl:text>s/</xsl:text> -->
 					<xsl:value-of select="@name" ></xsl:value-of>
 					<xsl:text>.html</xsl:text>
 				</xsl:variable>
@@ -1146,9 +1237,27 @@
 								<xsl:value-of select="@parentName"/>
 							</xsl:with-param>						
 						</xsl:call-template>
-						<xsl:text>/</xsl:text> 
+						<xsl:if test="@type='element'">								
+							<xsl:choose>
+								<xsl:when test="@parentName != ''">
+									<xsl:text>/complexTypes/</xsl:text> 
+									<xsl:value-of select="@parentName"/>
+									<xsl:text>/</xsl:text> 
+								</xsl:when>
+								<xsl:otherwise>
+									<xsl:text>/elements/</xsl:text> 
+								</xsl:otherwise>
+							</xsl:choose>
+						</xsl:if>
+						<xsl:if test="@type='complexType'">
+							<xsl:text>/complexTypes/</xsl:text> 								
+						</xsl:if>
+						<xsl:if test="@type='group'">
+							<xsl:text>/groups/</xsl:text> 								
+						</xsl:if>
+						<!--<xsl:text>/</xsl:text> 
 						<xsl:value-of select="@type"/>
-						<xsl:text>s/</xsl:text> 
+						<xsl:text>s/</xsl:text> -->
 						<xsl:value-of select="@name" ></xsl:value-of>
 						<xsl:text>.html</xsl:text> 
 					</xsl:attribute>
@@ -1274,9 +1383,27 @@
 												<xsl:value-of select="@parentName"/>
 											</xsl:with-param>						
 										</xsl:call-template>
-										<xsl:text>/doc-files/</xsl:text> 
+										<xsl:if test="@type='element'">								
+											<xsl:choose>
+												<xsl:when test="@parentName != ''">
+													<xsl:text>/complexTypes/</xsl:text> 
+													<xsl:value-of select="@parentName"/>
+													<xsl:text>/</xsl:text> 
+												</xsl:when>
+												<xsl:otherwise>
+													<xsl:text>/elements/</xsl:text> 
+												</xsl:otherwise>
+											</xsl:choose>
+										</xsl:if>
+										<xsl:if test="@type='complexType'">
+											<xsl:text>/complexTypes/</xsl:text> 								
+										</xsl:if>
+										<xsl:if test="@type='group'">
+											<xsl:text>/groups/</xsl:text> 								
+										</xsl:if>
+										<!--<xsl:text>/doc-files/</xsl:text> 
 										<xsl:value-of select="@type"/>
-										<xsl:text>_</xsl:text> 
+										<xsl:text>_</xsl:text> -->
 										<xsl:value-of select="@name"/>
 										<xsl:text>.png</xsl:text>
 									</xsl:attribute>
@@ -1308,9 +1435,27 @@
 									<xsl:value-of select="@parentName"/>
 								</xsl:with-param>						
 							</xsl:call-template>
-							<xsl:text>/doc-files/</xsl:text> 
+						<xsl:if test="@type='element'">								
+							<xsl:choose>
+								<xsl:when test="@parentName != ''">
+									<xsl:text>/complexTypes/</xsl:text> 
+									<xsl:value-of select="@parentName"/>
+									<xsl:text>/</xsl:text> 
+								</xsl:when>
+								<xsl:otherwise>
+									<xsl:text>/elements/</xsl:text> 
+								</xsl:otherwise>
+							</xsl:choose>
+						</xsl:if>
+						<xsl:if test="@type='complexType'">
+							<xsl:text>/complexTypes/</xsl:text> 								
+						</xsl:if>
+						<xsl:if test="@type='group'">
+							<xsl:text>/groups/</xsl:text> 								
+						</xsl:if>
+							<!--<xsl:text>/doc-files/</xsl:text> 
 							<xsl:value-of select="@type"/>
-							<xsl:text>_</xsl:text> 
+							<xsl:text>_</xsl:text> -->
 							<xsl:value-of select="@name"/>
 							<xsl:text>.png</xsl:text>					
 					</xsl:attribute>
@@ -1349,9 +1494,27 @@
 									<xsl:value-of select="@parentName"/>
 								</xsl:with-param>						
 							</xsl:call-template>
-							<xsl:text>/doc-files/</xsl:text> 
+							<xsl:if test="@type='element'">								
+								<xsl:choose>
+									<xsl:when test="@parentName != ''">
+										<xsl:text>/complexTypes/</xsl:text> 
+										<xsl:value-of select="@parentName"/>
+										<xsl:text>/</xsl:text> 
+									</xsl:when>
+									<xsl:otherwise>
+										<xsl:text>/elements/</xsl:text> 
+									</xsl:otherwise>
+								</xsl:choose>
+							</xsl:if>
+							<xsl:if test="@type='complexType'">
+								<xsl:text>/complexTypes/</xsl:text> 								
+							</xsl:if>
+							<xsl:if test="@type='group'">
+								<xsl:text>/groups/</xsl:text> 								
+							</xsl:if>
+							<!--<xsl:text>/doc-files/</xsl:text> 
 							<xsl:value-of select="@type"/>
-							<xsl:text>_</xsl:text> 
+							<xsl:text>_</xsl:text> -->
 							<xsl:value-of select="@name"/>
 							<xsl:text>.png</xsl:text>					
 						</xsl:attribute>
