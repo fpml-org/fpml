@@ -132,15 +132,15 @@
 				<xsl:value-of select="@name"/>
 			</xsl:variable>
 			
-			<table >
+			<table>
 				<xsl:attribute name="id">	
 					<xsl:value-of select="translate($sName,' ','_')"/>
 				</xsl:attribute>
 				<tr>
-					<td>	
+					<td style="width:50%">	
 						<xsl:apply-templates select="diagram"/>
 					</td>
-					<td>
+					<td style="width:50%">	
 						<ul style="text-align:left;">
 							<xsl:apply-templates select="paragraph"/>
 							<xsl:apply-templates select="bullets"/>
