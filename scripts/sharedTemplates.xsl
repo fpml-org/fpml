@@ -132,15 +132,15 @@
 				<xsl:value-of select="@name"/>
 			</xsl:variable>
 			
-			<table>
+			<table style="width:100%">
 				<xsl:attribute name="id">	
 					<xsl:value-of select="translate($sName,' ','_')"/>
 				</xsl:attribute>
 				<tr>
-					<td style="width:50%">	
+					<td style="width:60%;align:center">	
 						<xsl:apply-templates select="diagram"/>
 					</td>
-					<td style="width:50%">	
+					<td style="width:40%">	
 						<ul style="text-align:left;">
 							<xsl:apply-templates select="paragraph"/>
 							<xsl:apply-templates select="bullets"/>
@@ -904,6 +904,7 @@
 					<xsl:attribute name="target">
 						<xsl:text>_blank</xsl:text>
 					</xsl:attribute>
+					<xsl:copy-of select="@width|@height"/>
 					<xsl:copy-of select="$elementName"/>
 				</a>
 				<xsl:text>-</xsl:text>
@@ -1090,77 +1091,12 @@
 					<xsl:attribute name="target">
 						<xsl:text>_blank</xsl:text>
 					</xsl:attribute>
+					<xsl:copy-of select="@width|@height"/>
 					click here for <xsl:value-of select="@name"/>
 				</a>			
 			</xsl:when>
 			<!--LINKMOUSEOVER-->
 			<xsl:when test="@display='linkmouseover'">
-				<!--TEST IF FILE EXIST START-->
-				<xsl:variable name="fileExists">
-					<xsl:text>schemaDocumentation/schemas/</xsl:text> 
-					<xsl:call-template name="schemaName">
-						<xsl:with-param name="currentVariable">
-							<xsl:value-of select="@name"/>
-						</xsl:with-param>
-						<xsl:with-param name="currentVariableType">
-							<xsl:value-of select="@type"/>
-						</xsl:with-param>
-						<xsl:with-param name="xsd">
-							<xsl:value-of select="@xsd"/>
-						</xsl:with-param>
-						<xsl:with-param name="parentName">
-							<xsl:value-of select="@parentName"/>
-						</xsl:with-param>						
-					</xsl:call-template>
-					<xsl:if test="@type='element'">								
-						<xsl:choose>
-							<xsl:when test="@parentName != ''">
-								<xsl:choose>
-									<xsl:when test="contains(@parentName,'.model')">
-										<xsl:text>/groups/</xsl:text> 
-									</xsl:when>
-									<xsl:otherwise>
-										<xsl:text>/complexTypes/</xsl:text> 
-									</xsl:otherwise>
-								</xsl:choose>	
-								<xsl:value-of select="@parentName"/>
-								<xsl:text>/</xsl:text> 
-							</xsl:when>
-							<xsl:otherwise>
-								<xsl:text>/elements/</xsl:text> 
-							</xsl:otherwise>
-						</xsl:choose>
-					</xsl:if>
-					<xsl:if test="@type='complexType'">
-						<xsl:text>/complexTypes/</xsl:text> 								
-					</xsl:if>
-					<xsl:if test="@type='group'">
-						<xsl:text>/groups/</xsl:text> 								
-					</xsl:if>
-					<!--<xsl:text>/</xsl:text> 
-					<xsl:value-of select="@type"/>
-					<xsl:text>s/</xsl:text> -->
-					<xsl:value-of select="@name" ></xsl:value-of>
-					<xsl:text>.html</xsl:text>
-				</xsl:variable>
-			
-				<xsl:variable name="directory"
-					select="file:new(file:getParent(file:new($fileExists)))" />
-				
-				<xsl:variable name="testPath">
-					<!--check the code-->
-							<xsl:text>C:\Users\MKoli\Desktop\</xsl:text>
-							<xsl:value-of select="$directory"/>
-							<xsl:text>\</xsl:text>
-							<xsl:value-of select="@name"/>
-							<xsl:text>.html</xsl:text>
-				</xsl:variable>				
-				<xsl:variable name="isExists">
-							<xsl:value-of select="file:exists(file:new($testPath))"/>
-				</xsl:variable>
-
-				<xsl:choose>
-					<xsl:when test="$isExists='true'">
 						<a>
 							<xsl:attribute name="class">
 								<xsl:text>thumbnail</xsl:text>	
@@ -1262,6 +1198,7 @@
 							<xsl:attribute name="target">
 								<xsl:text>_blank</xsl:text>
 							</xsl:attribute>
+							<xsl:copy-of select="@width|@height"/>
 							<xsl:value-of select="@name"/>
 							<span>
 								<img>
@@ -1306,27 +1243,17 @@
 										<xsl:if test="@type='group'">
 											<xsl:text>/groups/</xsl:text> 								
 										</xsl:if>
-										<!--<xsl:text>/doc-files/</xsl:text> 
-										<xsl:value-of select="@type"/>
-										<xsl:text>_</xsl:text> -->
 										<xsl:value-of select="@name"/>
 										<xsl:text>.png</xsl:text>
 									</xsl:attribute>
 									<xsl:attribute name="onerror">
 										<xsl:text>this.src='images/notavailable.jpg'</xsl:text>
 									</xsl:attribute>
+									<xsl:copy-of select="@width|@height"/>
 								</img>  						
 							</span>
 						</a>
-					</xsl:when>
-					<xsl:otherwise>
-						<!--Do Nothing-->
-					</xsl:otherwise>
-				</xsl:choose>
 				
-				<!--TEST IF FILE EXIST  END-->
-
-		
 			</xsl:when>
 			<!--DOCUMENTATION-->
 			<xsl:when test="@display='documentation'">
@@ -1384,52 +1311,12 @@
 					<xsl:attribute name="onMouseOver">
 						<xsl:text>window.status='Click here to go to XML Schema'; return true</xsl:text>
 					</xsl:attribute>
+					<xsl:copy-of select="@width|@height"/>
 					<xsl:value-of select="@name"/>
 				</a>
 			</xsl:when>
 			<!--POPUPMOUSEOVER-->
 			<xsl:when test="@display='popupmouseover'">			
-				<!-- for popup mouseover show the link mouse over and the info icon -->
-				<xsl:variable name="fileExists">
-					<xsl:text>schemaDocumentation/schemas/</xsl:text> 
-					<xsl:call-template name="schemaName">
-						<xsl:with-param name="currentVariable">
-							<xsl:value-of select="@name"/>
-						</xsl:with-param>
-						<xsl:with-param name="currentVariableType">
-							<xsl:value-of select="@type"/>
-						</xsl:with-param>
-						<xsl:with-param name="xsd">
-							<xsl:value-of select="@xsd"/>
-						</xsl:with-param>
-						<xsl:with-param name="parentName">
-							<xsl:value-of select="@parentName"/>
-						</xsl:with-param>						
-					</xsl:call-template>
-					<xsl:text>/</xsl:text> 
-					<xsl:value-of select="@type"/>
-					<xsl:text>s/</xsl:text> 
-					<xsl:value-of select="@name" ></xsl:value-of>
-					<xsl:text>.html</xsl:text>
-				</xsl:variable>
-				
-				<xsl:variable name="directory"
-					select="file:new(file:getParent(file:new($fileExists)))" />
-				
-				<xsl:variable name="testPath">
-					<!--check the code-->
-					<xsl:text>C:\Users\MKoli\Desktop\</xsl:text>
-					<xsl:value-of select="$directory"/>
-					<xsl:text>\</xsl:text>
-					<xsl:value-of select="@name"/>
-					<xsl:text>.html</xsl:text>
-				</xsl:variable>				
-				<xsl:variable name="isExists">
-					<xsl:value-of select="file:exists(file:new($testPath))"/>
-				</xsl:variable>
-				
-				<xsl:choose>
-					<xsl:when test="$isExists='true'">
 						<a>
 							<xsl:attribute name="class">
 								<xsl:text>thumbnail</xsl:text>	
@@ -1481,6 +1368,7 @@
 							<xsl:attribute name="target">
 								<xsl:text>_blank</xsl:text>
 							</xsl:attribute>
+							<xsl:copy-of select="@width|@height"/>
 							<xsl:value-of select="@name"/>
 							<span>
 								<img>
@@ -1537,11 +1425,7 @@
 								</img>  						
 							</span>
 						</a>
-					</xsl:when>
-					<xsl:otherwise>
-						<!--Do Nothing-->
-					</xsl:otherwise>
-				</xsl:choose>
+
 				<a>
 					<xsl:attribute name="href">
 							<xsl:text>schemaDocumentation/schemas/</xsl:text> 
@@ -1584,9 +1468,6 @@
 						<xsl:if test="@type='group'">
 							<xsl:text>/groups/</xsl:text> 								
 						</xsl:if>
-							<!--<xsl:text>/doc-files/</xsl:text> 
-							<xsl:value-of select="@type"/>
-							<xsl:text>_</xsl:text> -->
 							<xsl:value-of select="@name"/>
 							<xsl:text>.png</xsl:text>					
 					</xsl:attribute>
