@@ -13,7 +13,7 @@ set XMLVIEWDIR=%XMLDIR%\%VIEW%
 
 
 
-SET DOCFLEX=C:\Software\docflex-xml-1.8.6b1
+SET DOCFLEX=C:\Software\docflex-xml-1.8.6b2
 SET XMLSPY="C:\Program Files\Altova\XMLSpy2011\XMLSpyInterface.jar";%DOCFLEX%\lib\xml-apis.jar;%DOCFLEX%\lib\xercesImpl.jar;%DOCFLEX%\lib\resolver.jar;%DOCFLEX%\lib\docflex-xml.jar  
 java  	-Xmx512m -cp %XMLSPY% com.docflex.xml.Generator -m:IMAGE_PROVIDER_CLASS=com.docflex.xml.xmlspy.SpyKit -m:XMLSPY_VERSION=2011 -template %DOCFLEX%\templates\XSDDoc\FramedDoc.tpl -format HTML -d html\%VIEW%\schemaDocumentation -nodialog -launchviewer=false xml\%VIEW%\fpml-main-%TARGET_VER%.xsd
 
