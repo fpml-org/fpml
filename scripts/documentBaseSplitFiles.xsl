@@ -102,7 +102,9 @@
 									<xsl:value-of select="$sectionNumber"/>
 									<xsl:text disable-output-escaping="yes"><![CDATA[',0,0)">Top of Section</a>]]></xsl:text>
 								</th>
-								<xsl:if test="position() != last()">
+								
+								<!--<xsl:if test="position() != 21">-->
+								<xsl:if test="$sectionNumber != 21">							
 									<th width="33%">
 										<xsl:text disable-output-escaping="yes"><![CDATA[
 									<a href="javaScript:parent.reDisplay(']]></xsl:text>

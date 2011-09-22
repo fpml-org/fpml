@@ -88,7 +88,30 @@ var sectionHeight;
        var elem =    document.getElementsByName("toggle");
        for(i=0;i<=elem.length-1;i++)
           {
-            elem[i].attributes['src'].nodeValue="images/sidebyside.jpg";
+
+
+                    var browserName=navigator.appName; 
+                    if (browserName=="Netscape")
+                    { 
+                 
+                     elem[i].attributes[2].nodeValue="Toggle View -->Side-by-Side";
+                    }
+                    else 
+                    { 
+                     if (browserName=="Microsoft Internet Explorer")
+                     {
+                     
+                      elem[i].attributes[3].nodeValue="Toggle View -->Side-by-Side";
+                     }
+                     else
+                      {
+                      
+                       }
+                    }
+
+        /*  elem[i].attributes[3].nodeValue="Toggle View -->Side-by-Side"*/
+        /*  elem[i].attributes[2].nodeValue="Toggle View -->Side-by-Side";*/
+
           }
      }
      else
@@ -96,7 +119,29 @@ var sectionHeight;
      var elem =document.getElementsByName("toggle");
           for(i=0;i<=elem.length-1;i++)
           {
-             elem[i].attributes['src'].nodeValue="images/linear.jpg";
+               
+                    var browserName1=navigator.appName; 
+                    if (browserName1=="Netscape")
+                    { 
+                     
+                      elem[i].attributes[2].nodeValue="Toggle View -->Vertical";
+                    }
+                    else 
+                    { 
+                     if (browserName1=="Microsoft Internet Explorer")
+                     {
+                    
+                      elem[i].attributes[3].nodeValue="Toggle View -->Vertical";
+                     }
+                     else
+                      {
+                       
+                       }
+                    }
+
+            /*elem[i].attributes[3].nodeValue="Toggle View -->Vertical";*/
+           /* elem[i].attributes[2].nodeValue="Toggle View -->Vertical";*/
+
           }
      }
      

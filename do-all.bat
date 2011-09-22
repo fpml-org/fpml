@@ -92,7 +92,7 @@ copy src\fpml.css html\%GENVIEW%
 rem file added for future use html documentation css
 copy src\display.css html\%GENVIEW%
 rem file added for future use html documentation js for collapsiable sections and toggle views
-copy src\htmlDocumentation.js html\%GENVIEW%
+copy src\javascript\htmlDocumentation.js html\%GENVIEW%
 call do-intro-html.bat %GENVIEW%
 rem Generate Menu for Navigation
 echo  --------------------------------------------------------------------
