@@ -132,15 +132,15 @@
 				<xsl:value-of select="@name"/>
 			</xsl:variable>
 			
-			<table style="width:100%">
+			<table style="width:100%;cellpadding:0">
 				<xsl:attribute name="id">	
 					<xsl:value-of select="translate($sName,' ','_')"/>
 				</xsl:attribute>
 				<tr>
-					<td style="width:60%;align:center">	
+					<td style="width:50%" align="right">	
 						<xsl:apply-templates select="diagram"/>
 					</td>
-					<td style="width:40%">	
+					<td style="width:50%">	
 						<ul style="text-align:left;">
 							<xsl:apply-templates select="paragraph"/>
 							<xsl:apply-templates select="bullets"/>
@@ -1299,9 +1299,6 @@
 						<xsl:if test="@type='group'">
 							<xsl:text>/groups/</xsl:text> 								
 						</xsl:if>
-						<!--<xsl:text>/</xsl:text> 
-						<xsl:value-of select="@type"/>
-						<xsl:text>s/</xsl:text> -->
 						<xsl:value-of select="@name" ></xsl:value-of>
 						<xsl:text>.html</xsl:text> 
 					</xsl:attribute>
