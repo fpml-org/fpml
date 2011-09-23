@@ -350,6 +350,10 @@
 		<product tag="equitySwapTransactionSupplement" assetClass="Equities" productType="EquitySwap"/>
 		<product tag="equitySwap" map="equitySwapTransactionSupplement" assetClass="Equities" productType="EquitySwap"/>
 		<product tag="dividendSwapTransactionSupplement" assetClass="Equities" productType="DividendSwap"/>
+		<product tag="fxSingleLeg" assetClass="ForeignExchange" productType="FX Forward"/>
+		<product tag="fxSwap" assetClass="ForeignExchange" productType="FX Swap"/>
+		<product tag="fxOption" assetClass="ForeignExchange" productType="FX Option"/>
+		<product tag="fxDigitalOption" assetClass="ForeignExchange" productType="FX Digital Option"/>
 	</xsl:variable>
 
 	<xsl:variable name="product.info" select="common:node-set($product.info.tf)"/>
