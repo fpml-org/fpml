@@ -330,6 +330,11 @@
 		<skip product="equitySwapTransactionSupplement" fail="true">relativeDateSequence</skip>
 		<skip product="equitySwapTransactionSupplement" fail="true">relativeDates</skip>
 		<skip product="varianceSwapTransactionSupplement" fail="true">relativeDate</skip>
+		<skip>settlementInformation</skip>
+		<skip>features</skip>
+		<skip>nonDeliverableSettlement</skip>
+		<skip>expiryTime</skip>
+		<skip>cutName</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
@@ -353,7 +358,6 @@
 		<product tag="fxSingleLeg" assetClass="ForeignExchange" productType="FX Forward"/>
 		<product tag="fxSwap" assetClass="ForeignExchange" productType="FX Swap"/>
 		<product tag="fxOption" assetClass="ForeignExchange" productType="FX Option"/>
-		<product tag="fxDigitalOption" assetClass="ForeignExchange" productType="FX Digital Option"/>
 	</xsl:variable>
 
 	<xsl:variable name="product.info" select="common:node-set($product.info.tf)"/>
