@@ -34,37 +34,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="ClearingConfirmed">
-		<xsd:complexContent>
-			<xsd:extension base="NotificationMessage">
-				<xsd:sequence>
-					<xsd:group ref="Compression.model" minOccurs="0"/>
-					<xsd:group ref="PortfolioReferenceFull.model" minOccurs="0"/>
-					<xsd:group ref="ClearingResults.model" minOccurs="0"/>
-					<xsd:group ref="EventValuation.model"/>
-					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:group name="ClearingResults.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Events/Results that are applicable to clearing processes.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:group ref="Events.model"/>
-			<xsd:element name="clearing" type="Clearing">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:usage view="transparency" type="compatibility"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:choice>
-	</xsd:group>
 	<xsd:complexType name="Clearing">
 		<xsd:annotation>
 			<xsd:documentation>A structure describing a trade registration event that is part of a clearing process.</xsd:documentation>
@@ -85,16 +54,18 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="TradeWrapper">
-		<xsd:annotation>
-			<xsd:documentation>A structure that contains a business event.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="TradeOrInfo.model"/>
-		</xsd:sequence>
+	<xsd:complexType name="ClearingConfirmed">
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:group ref="Compression.model" minOccurs="0"/>
+					<xsd:group ref="PortfolioReferenceFull.model" minOccurs="0"/>
+					<xsd:group ref="ClearingResults.model" minOccurs="0"/>
+					<xsd:group ref="EventValuation.model"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="ClearingRefused">
 		<xsd:complexContent>
@@ -226,18 +197,20 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:group name="EventsOrInfo.model">
+	<xsd:complexType name="EventRequestAcknowledgement">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a model group that allows either details of an event or information about a trade to be provided.  Typically this will be used in a response to a request.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency"/>
-			</xsd:appinfo>
+			<xsd:documentation xml:lang="en">Defines the structure for a message acknowledging an event request.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:choice>
-			<xsd:group ref="Events.model"/>
-			<xsd:group ref="TradeReferenceInformation.model"/>
-		</xsd:choice>
-	</xsd:group>
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:element name="originalMessage" type="UnprocessedElementWrapper" minOccurs="0"/>
+					<xsd:group ref="TradeReferenceInformation.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="ExecutionAdvice">
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessage">
@@ -308,6 +281,18 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="PortfolioReference">
+		<xsd:annotation>
+			<xsd:documentation>A structure used to identify a portfolio in a response message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioName" type="PortfolioName">
+				<xsd:annotation>
+					<xsd:documentation>An identifier that is unique for each portfolio-level request, and which can be used to group together the individual messages in the portfolio request. </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="PortfolioReferenceFull">
 		<xsd:annotation>
 			<xsd:documentation>A structure used to group together individual messages that can be acted on at a group level.</xsd:documentation>
@@ -330,34 +315,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="PortfolioReference">
-		<xsd:annotation>
-			<xsd:documentation>A structure used to identify a portfolio in a response message.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="portfolioName" type="PortfolioName">
-				<xsd:annotation>
-					<xsd:documentation>An identifier that is unique for each portfolio-level request, and which can be used to group together the individual messages in the portfolio request. </xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:group name="PortfolioReferenceFull.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio reference request structure to be included in a message.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="portfolioReference" type="PortfolioReferenceFull"/>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="PortfolioReference.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio reference response structure to be included in a message.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="portfolioReference" type="PortfolioReference"/>
-		</xsd:sequence>
-	</xsd:group>
 	<xsd:complexType name="RequestAllocation">
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessage">
@@ -408,6 +365,9 @@
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="RequestConfirmation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A message type defining the start of the confirmation process. The message may be used to request the confirmation of a new trade or any other event supported by FpML such as novation, terminations, amendments, etc.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessage">
 				<xsd:sequence>
@@ -465,7 +425,33 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="TradeChangeAdvice">
+	<xsd:complexType name="RequestTradeReferenceInformationUpdate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines the structure for a message requesting information updates to a trade.  The trade reference information should contain at least one trade identifier that the recipient is aware of.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessageMediated">
+				<xsd:sequence>
+					<xsd:group ref="TradeReferenceInformation.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="RequestTradeReferenceInformationUpdateRetracted">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines the structure for a message retracting a  request to updated information about trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="TradeReferenceInformation.model"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+        </xsd:complexContent>
+    </xsd:complexType>
+    <xsd:complexType name="TradeChangeAdvice">
 		<xsd:annotation>
 			<xsd:documentation>Defines the structure for a message indicating that a trade is being changed due to a non-negotiated event.</xsd:documentation>
 		</xsd:annotation>
@@ -488,7 +474,7 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="TradeChangeAdviceRetracted">
+    <xsd:complexType name="TradeChangeAdviceRetracted">
 		<xsd:annotation>
 			<xsd:documentation>Defines the structure for a message retracting a prior change advice.</xsd:documentation>
 		</xsd:annotation>
@@ -515,46 +501,63 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="EventRequestAcknowledgement">
+	<xsd:complexType name="TradeWrapper">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the structure for a message acknowledging an event request.</xsd:documentation>
+			<xsd:documentation>A structure that contains a business event.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency"/>
+			</xsd:appinfo>
 		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="ResponseMessage">
-				<xsd:sequence>
-					<xsd:element name="originalMessage" type="UnprocessedElementWrapper" minOccurs="0"/>
-					<xsd:group ref="TradeReferenceInformation.model" minOccurs="0"/>
-					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
+		<xsd:sequence>
+			<xsd:group ref="TradeOrInfo.model"/>
+		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="RequestTradeReferenceInformationUpdate">
+	<xsd:group name="ClearingResults.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the structure for a message requesting information updates to a trade.  The trade reference information should contain at least one trade identifier that the recipient is aware of.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Events/Results that are applicable to clearing processes.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency"/>
+			</xsd:appinfo>
 		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="CorrectableRequestMessageMediated">
-				<xsd:sequence>
-					<xsd:group ref="TradeReferenceInformation.model"/>
-					<xsd:group ref="PartiesAndAccounts.model"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="RequestTradeReferenceInformationUpdateRetracted">
+		<xsd:choice>
+			<xsd:group ref="Events.model"/>
+			<xsd:element name="clearing" type="Clearing">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:usage view="transparency" type="compatibility"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:group name="EventsOrInfo.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the structure for a message retracting a  request to updated information about trade.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows either details of an event or information about a trade to be provided.  Typically this will be used in a response to a request.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency"/>
+			</xsd:appinfo>
 		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="NonCorrectableRequestMessage">
-				<xsd:sequence>
-					<xsd:group ref="TradeReferenceInformation.model"/>
-					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
+		<xsd:choice>
+			<xsd:group ref="Events.model"/>
+			<xsd:group ref="TradeReferenceInformation.model"/>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:group name="PortfolioReferenceFull.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio reference request structure to be included in a message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioReference" type="PortfolioReferenceFull"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="PortfolioReference.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio reference response structure to be included in a message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioReference" type="PortfolioReference"/>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:annotation>
 		<xsd:documentation xml:lang="en">Confirmation messages.</xsd:documentation>
 	</xsd:annotation>
@@ -592,13 +595,41 @@
 	<xsd:element name="consentGranted" type="ConsentGranted"/>
 	<xsd:element name="consentRefused" type="ConsentRefused"/>
 	<!-- Confirmation -->
-	<xsd:element name="requestConfirmation" type="RequestConfirmation"/>
-	<xsd:element name="requestConfirmationRetracted" type="ConfirmationRetracted"/>
-	<xsd:element name="confirmationAcknowledgement" type="EventRequestAcknowledgement"/>
-	<xsd:element name="confirmationException" type="Exception"/>
-	<xsd:element name="confirmationStatus" type="ConfirmationStatus"/>
-	<xsd:element name="confirmationAgreed" type="ConfirmationAgreed"/>
-	<xsd:element name="confirmationDisputed" type="ConfirmationDisputed"/>
+	<xsd:element name="requestConfirmation" type="RequestConfirmation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The confirmation process starts with the requestConfirmation message. The message may be used to request the confirmation of a new trade or any other event supported by FpML such as novation, terminations, amendments, etc.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="requestConfirmationRetracted" type="ConfirmationRetracted">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A requestConfirmation message may be cancelled using the requestConfirmationRetracted message.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="confirmationAcknowledgement" type="EventRequestAcknowledgement">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A business acknowledgement message to indicate that the previously sent message was sucessfully processed.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="confirmationException" type="Exception">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A message sent to inform another system that some exception has been detected.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="confirmationStatus" type="ConfirmationStatus">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The confirmationStatus message provides the status of the matching process: matched, mismatched, unmatched, or alleged. It may also provide the best fit trade(s) or event(s) as result of the matching process.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="confirmationAgreed" type="ConfirmationAgreed">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The confirmationAgreed message is sent when the matching process returns a proposed match (trade or event) and the Confirmation Requester agrees with it.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="confirmationDisputed" type="ConfirmationDisputed">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The confirmationDisputed message is sent when the matching process returns a proposed match (trade or event) and the Confirmation Requester disputes it.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
 	<!-- Clearing -->
 	<xsd:element name="requestClearing" type="RequestClearing"/>
 	<xsd:element name="requestClearingRetracted" type="RequestClearingRetracted"/>
