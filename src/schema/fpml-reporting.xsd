@@ -76,24 +76,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:group name="PaymentDetails.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A group that covers key elements used in payment reporting messages.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="identifier" type="PaymentId" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Unique identifier assigned by either party or matching service, as agreed, to a payment.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:group ref="PayerReceiver.model" />
-			<xsd:element name="paymentAmount" type="Money" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Payment amount in a given currency to be paid/received.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
 	<xsd:complexType name="PartyReport">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to send a report listing party information and relationships.</xsd:documentation>
@@ -229,42 +211,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="TerminatingEventsReport">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to send a report consisting of a series of maturity and option expiry events for trades.  This can be used either for upcoming expirations/maturities, or for already completed events.</xsd:documentation>
-			<xsd:appinfo>
-				<view:messageRule correctable="false" cancellable="false"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="NotificationMessage">
-				<xsd:sequence>
-					<xsd:element name="asOfDate" type="IdentifiedDate" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The date for which this document reports positions and valuations.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="reportContents" type="ReportContents" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The specific characteristics included in the report.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="fromDateTime" type="xsd:date" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The starting point for reporting expirations/maturities in this report.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="toDateTime" type="xsd:date" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The ending point for reporting expirations/maturities in this report.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:group ref="MaturityAndExpiryEvents.model" maxOccurs="unbounded"/>
-					<xsd:group ref="PartiesAndAccounts.model"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="PositionConstituent">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The items (trades, trade references, holdings, other positions) that comprise this position. Currently a position may consist only of a single trade, a reference to a previously submitted position, or a reference to the trade. The choice structure is optional to allow extensions to be placed within this container.</xsd:documentation>
@@ -356,22 +302,6 @@
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="PartiesAndAccounts.model"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="ReportedPosition">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the content model report of a position. This slightly extends the basic position model.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Position">
-				<xsd:sequence>
-					<xsd:element name="payment" type="PositionPayment" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Zero or more payments associated with this position that are generated for this reporting as-of date, for example coupon payments that pay on this date.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -468,6 +398,22 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ReportedPosition">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model report of a position. This slightly extends the basic position model.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Position">
+				<xsd:sequence>
+					<xsd:element name="payment" type="PositionPayment" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Zero or more payments associated with this position that are generated for this reporting as-of date, for example coupon payments that pay on this date.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="RequestedPositions">
 		<xsd:annotation>
@@ -593,6 +539,42 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="TerminatingEventsReport">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to send a report consisting of a series of maturity and option expiry events for trades.  This can be used either for upcoming expirations/maturities, or for already completed events.</xsd:documentation>
+			<xsd:appinfo>
+				<view:messageRule correctable="false" cancellable="false"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="asOfDate" type="IdentifiedDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The date for which this document reports positions and valuations.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="reportContents" type="ReportContents" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The specific characteristics included in the report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="fromDateTime" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The starting point for reporting expirations/maturities in this report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="toDateTime" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The ending point for reporting expirations/maturities in this report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="MaturityAndExpiryEvents.model" maxOccurs="unbounded"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="TradeValuationItem">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type used in trade valuation enquiry messages which
@@ -618,7 +600,7 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="ValuationReport">
+    <xsd:complexType name="ValuationReport">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the content model for a message normally generated in response to a RequestValuationReport request.</xsd:documentation>
 			<xsd:appinfo>
@@ -644,16 +626,24 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:element name="portfolio" type="Portfolio">
+	<xsd:group name="PaymentDetails.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Global portfolio element used as a basis for a substitution group.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A group that covers key elements used in payment reporting messages.</xsd:documentation>
 		</xsd:annotation>
-	</xsd:element>
-	<xsd:element name="queryPortfolio" type="QueryPortfolio" substitutionGroup="portfolio">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Global element used to substitute for "portfolio".</xsd:documentation>
-		</xsd:annotation>
-	</xsd:element>
+		<xsd:sequence>
+			<xsd:element name="identifier" type="PaymentId" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Unique identifier assigned by either party or matching service, as agreed, to a payment.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="PayerReceiver.model" />
+			<xsd:element name="paymentAmount" type="Money" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Payment amount in a given currency to be paid/received.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:group name="PositionStatusInfo.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Contains information about the status of the position</xsd:documentation>
@@ -665,6 +655,16 @@
 			<xsd:element name="history" type="PositionHistory" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:group>
+    <xsd:element name="portfolio" type="Portfolio">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Global portfolio element used as a basis for a substitution group.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="queryPortfolio" type="QueryPortfolio" substitutionGroup="portfolio">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Global element used to substitute for "portfolio".</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
 	<xsd:annotation>
 		<xsd:documentation xml:lang="en">Reporting messages.</xsd:documentation>
 	</xsd:annotation>
@@ -672,29 +672,23 @@
 	<xsd:element name="positionReport" type="PositionReport"/>
 	<xsd:element name="positionReportAcknowledgement" type="Acknowledgement"/>
 	<xsd:element name="positionReportException" type="Exception"/>
-
 	<xsd:element name="positionActivityReport" type="PositionActivityReport"/>
 	<xsd:element name="positionActivityReportAcknowledgement" type="Acknowledgement"/>
 	<xsd:element name="positionActivityReportException" type="Exception"/>
-
 	<xsd:element name="terminatingEventsReport" type="TerminatingEventsReport"/>
 	<xsd:element name="terminatingEventsReportAcknowledgement" type="Acknowledgement"/>
 	<xsd:element name="terminatingEventsReportException" type="Exception"/>
-
 	<xsd:element name="eventActivityReport" type="EventActivityReport"/>
 	<xsd:element name="eventActivityReportAcknowledgement" type="Acknowledgement"/>
 	<xsd:element name="eventActivityReportException" type="Exception"/>
-
 	<xsd:element name="requestValuationReport" type="RequestValuationReport"/>
 	<xsd:element name="valuationReport" type="ValuationReport"/>
 	<xsd:element name="valuationReportAcknowledgement" type="Acknowledgement"/>
 	<xsd:element name="valuationReportException" type="Exception"/>
-
 	<!-- <xsd:element name="requestResetReport" type="RequestResetReport" /> -->
 	<xsd:element name="resetReport" type="ResetReport"/>
 	<xsd:element name="resetReportAcknowledgement" type="Acknowledgement"/>
 	<xsd:element name="resetReportException" type="Exception"/>
-
 	<xsd:element name="partyReport" type="PartyReport"/>
 	<xsd:element name="partyReportAcknowledgement" type="Acknowledgement"/>
 	<xsd:element name="partyReportException" type="Exception"/>
