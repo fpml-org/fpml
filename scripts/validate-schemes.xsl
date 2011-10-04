@@ -22,10 +22,7 @@
 <!-- The main template -->
 <xsl:template match="/">
 	<!-- <xsl:text>Validating schemes</xsl:text> -->
-<xsl:value-of select="$filename"/>
 	<xsl:apply-templates select="*" mode = "validate-schemes"/>
-<xsl:text>
-</xsl:text>
 </xsl:template>
 	
 <xsl:template mode="validate-schemes" match="*">
@@ -33,7 +30,35 @@
 </xsl:template>
 
 <xsl:template mode="validate-schemes" match="*[contains(local-name(@*),'Scheme')]">
-	<xsl:variable name="scheme" select="local-name(@*[contains(local-name(.),'Scheme')])"/>
+	<xsl:variable name="scheme.attrib.name" select="local-name(@*[contains(local-name(.),'Scheme')])"/>
+	<xsl:variable name="scheme">
+		<xsl:choose>
+			<xsl:when test="$scheme.attrib.name = 'quantityUnitScheme'">
+				<xsl:text>priceQuoteUnitsScheme</xsl:text>
+			</xsl:when>
+			<xsl:when test="$scheme.attrib.name = 'quantityFrequencyScheme'">
+				<xsl:text>commodityQuantityFrequencyScheme</xsl:text>
+			</xsl:when>
+			<xsl:when test="$scheme.attrib.name = 'lienScheme'">
+				<xsl:text>designatedPriorityScheme</xsl:text>
+			</xsl:when>
+			<xsl:when test="$scheme.attrib.name = 'facilityTypeScheme'">
+				<xsl:text>loanTypeScheme</xsl:text>
+			</xsl:when>
+			<xsl:when test="$scheme.attrib.name = 'mainPublicationScheme'">
+				<xsl:text>inflationMainPublicationScheme</xsl:text>
+			</xsl:when>
+			<xsl:when test="$scheme.attrib.name = 'rateSourcePageScheme' and (local-name(..)='inflationRateCalculation')">
+				<xsl:text>inflationIndexSourceScheme</xsl:text>
+			</xsl:when>
+			<xsl:when test="$scheme.attrib.name = 'floatingRateIndexScheme' and (local-name(..)='inflationRateCalculation')">
+				<xsl:text>inflationIndexSourceScheme</xsl:text>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:value-of select="$scheme.attrib.name"/>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:variable>
 	<xsl:variable name="uri" select="@*[local-name(.)=$scheme]"/>
 	<xsl:variable name="val" select="normalize-space(.)"/>
 
@@ -51,9 +76,20 @@
 </xsl:text>
 -->
 
-	<xsl:variable name="scheme.contents" 
-		select="$schemedata/scheme[@name=$scheme and @uri=$uri]/schemeValues"/>
+	<xsl:variable name="scheme.rec" select="$schemedata/scheme[@name=$scheme]"/>
+	<xsl:variable name="scheme.contents" select="$scheme.rec/schemeValues"/>
 	<xsl:choose>
+		<xsl:when test="not(contains($uri, 'www.fpml.'))">
+		</xsl:when>
+		<xsl:when test="contains($uri, 'coding-scheme/external')">
+		</xsl:when>
+		<xsl:when test="contains($uri, 'fpml.org/ext')">
+		</xsl:when>
+		<xsl:when test="$scheme.rec/@external='yes'">
+		</xsl:when>
+		<xsl:when test="$scheme.rec/@uri != $uri and not(contains($uri, $scheme.rec/@canUri))">
+*** <xsl:value-of select="$filename"/>: <xsl:value-of select="$scheme"/>,  bad URI=<xsl:value-of select="$uri"/></xsl:when>
+
 		<xsl:when test="not($scheme.contents)">
 			<xsl:if test="not($scheme = 'currencyScheme')
 					and not($scheme = 'tradeIdScheme')
@@ -66,8 +102,7 @@
 					and not($scheme = 'routingIdScheme')
 					and not($scheme = 'productTypeScheme')
 					" >
-***<xsl:value-of select="$scheme"/> not found
-			</xsl:if>
+*** <xsl:value-of select="$filename"/>: <xsl:value-of select="$scheme"/>, URI=<xsl:value-of select="$uri"/> not found</xsl:if>
 		</xsl:when>
 		<xsl:otherwise>
 			<xsl:choose>
@@ -76,7 +111,7 @@
 -->
 			</xsl:when>
 			<xsl:otherwise>
-Didn't find <xsl:value-of select="$val"/> in <xsl:value-of select="$scheme"/>
+*** <xsl:value-of select="$filename"/>: Didn't find <xsl:value-of select="$val"/> in <xsl:value-of select="$scheme"/>
 			</xsl:otherwise>
 			</xsl:choose>
 		</xsl:otherwise>
