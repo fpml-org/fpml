@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="XSL/rule_grouped.xsl"?>
+<!DOCTYPE version [
+	<!-- version definitions (in XML entities) -->
+	<!ENTITY % fpml.version.entities SYSTEM "../fpml-version-entities.ent">
+	%fpml.version.entities;
+]>
+<rules status="Released" testCaseBase="testcases/" name="Rules for Messaging " shortname="MSG rules" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="rules.xsd">
+	<introduction>
+		<para> This section is the constraints that implement the Business Process definition and Messaging definition in the &fpml.spec.title;.</para>
+		<para>These constraints apply to the set of all known messages to validate the Business Process and Messaging definitions. The rules are tested by applying to the collection of all messages available, both sent and received. Each message is referred to as a "document", as this meets the requirement to use XPath 2.0 for paths.</para>
+		<para>The constraints are written as invariant rules that return "false" when they are failed and "true" when they are satisfied. The constraints are written to accommodate the open world assumption that there may be other messages that are not yet known about. For example messages that have not yet been sent or arrived are unknown.</para>
+		<para>A subset of constraints is identified as "Warnings". These constraints are used when knowledge from a message is expected but absent and it is impossible to distinguish between the messages being incorrect and the message not yet being known about. For example a Request might not yet be known about to match to a Response. </para>
+		<para>The constraints that are not "Warnings" are termed "Mandatory" constraints, which is consistent with all other rules.</para>
+	</introduction>
+	<namespace>
+		<para>default element namespace = &fpml.version.uri;</para>
+		<para>namespace xs = http://www.w3.org/2001/XMLSchema</para>
+	</namespace>
+	<rule id="msg-1" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="no">collection()</context>
+		<englishDescription>
+			<el>Every /FpML/header/messageId</el> must be unique. The comparison function for correlation is <function href="fpml:deep-equal"/>()</englishDescription>
+		<comment>MessageId is unique</comment>
+		<!--		<testcases>
+			<invalid href="invalid-msg-1-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="msg-2" version-min="1" version-max="&fpml.version.number;" severity="Warning">
+		<context datatype="no">collection()</context>
+		<englishDescription>every <el>/FpML/header/inReplyTo</el> must correlate to one <el>/FpML/header/messageId</el>. The comparison function for correlation is <function href="fpml:deep-equal"/>()</englishDescription>
+		<comment>A reply must be in response to a message. You may not yet have the message being responded to.</comment>
+	</rule>
+	<rule id="msg-3" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="no">collection()</context>
+		<englishDescription>every <el>/FpML/header/inReplyTo</el> must not correlate to a <el>/FpML/header/messageId</el> in the same document. The comparison function for correlation is <function href="fpml:deep-equal"/>()</englishDescription>
+		<comment>A message cannot reply to itself.</comment>
+	</rule>
+	<rule id="msg-4" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="no">collection()</context>
+		<englishDescription>every <el>/element(*, MessageRejected)/header/inReplyTo</el> must not correlate to  <el>/element(*, MessageRejected)/header/messageId</el>. The comparison function for correlation is <function href="fpml:deep-equal"/>()</englishDescription>
+		<comment>If you know it is a MessageRejected message then it may not be rejected.</comment>
+	</rule>
+	<!--<rule id="msg-5" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="no">collection()</context>
+		<englishDescription>every <el>/element(*, ContractCreated)/contract/header/identifier</el> must be unique. The comparison function for correlation is <function href="ContractIdentifier-equal"/>()</englishDescription>
+		<comment>Contract identifiers are unique and a contract may only be created once.</comment>
+	</rule>
+	<rule id="msg-6" version-min="1" version-max="&fpml.version.number;" severity="Warning">
+		<context datatype="no">collection()</context>
+		<englishDescription>At least one <el>/element(*, ContractCancelled)/contractReference/identifier</el> per document must correlate to a <el>/element(*, ContractCreated)/contract/header/identifier</el>. The comparison function for correlation is <function href="ContractIdentifier-equal"/>()</englishDescription>
+		<comment>A ContractCancelled must cancel a contract in a ContractCreated message. You may not yet have the ContractCreated message.</comment>
+	</rule>
+	<rule id="msg-7" version-min="1" version-max="&fpml.version.number;" severity="Warning">
+		<context datatype="no">collection()</context>
+		<englishDescription>At least one <el>/element(*, ContractFullTermination)//contractReference/identifier</el> per document must correlate to a <el>/element(*, ContractCreated)/contract/header/identifier</el>. The comparison function for correlation is <function href="ContractIdentifier-equal"/>()</englishDescription>
+		<comment>A ContractFullTermination must terminate a contract in a ContractCreated message. You may not yet have the ContractCreated message.</comment>
+	</rule>
+	<rule id="msg-8" version-min="1" version-max="&fpml.version.number;" severity="Warning">
+		<context datatype="no">collection()</context>
+		<englishDescription>At least one <el>/element(*, ContractIncreased)//contractReference/identifier</el> per document must correlate to a <el>/element(*, ContractCreated)/contract/header/identifier</el>. The comparison function for correlation is <function href="ContractIdentifier-equal"/>()</englishDescription>
+		<comment>A ContractIncreased must increase a contract in a ContractCreated message. You may not yet have the ContractCreated message.</comment>
+	</rule>
+	<rule id="msg-9" version-min="1" version-max="&fpml.version.number;" severity="Warning">
+		<context datatype="no">collection()</context>
+		<englishDescription>At least one <el>/element(*, ContractNovated)//oldContractReference/identifier</el> per document must correlate to a <el>/element(*, ContractCreated)/contract/header/identifier</el>. The comparison function for correlation is <function href="ContractIdentifier-equal"/>()</englishDescription>
+		<comment>A ContractNovated must novate a contract in a ContractCreated message. You may not yet have the ContractCreated message.</comment>
+	</rule>
+	<rule id="msg-10" version-min="1" version-max="&fpml.version.number;" severity="Warning">
+		<context datatype="no">collection()</context>
+		<englishDescription>At least one <el>/element(*, ContractPartialTermination)//contractReference/identifier</el> per document must correlate to a <el>/element(*, ContractCreated)/contract/header/identifier</el>. The comparison function for correlation is <function href="ContractIdentifier-equal"/>()</englishDescription>
+		<comment>A ContractPartialTermination must partially terminate a contract in a ContractCreated message. You may not yet have the ContractCreated message.</comment>
+	</rule>
+	<rule id="msg-11" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="no">collection()</context>
+		<englishDescription>every <el>/element(*, ContractFullTermination)/termination/contractReference/identifier</el> must be unique. </englishDescription>
+		<comment>A contract can be terminated only once.</comment>
+	</rule>-->
+</rules>
