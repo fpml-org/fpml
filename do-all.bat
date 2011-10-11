@@ -115,10 +115,6 @@ echo  --------------------------------------------------------------------
 echo Generate schema documentation using XMLSpy  for %GENVIEW%
 call do-schemaDocumentation.bat %GENVIEW%
 echo  --------------------------------------------------------------------
-rem Generates schema documentation to be transformed into PDF  by Adobe Acrobat 8 Professional
-rem echo Generates schema documentation to be transformed into PDF  by Adobe Acrobat 8 Professional using oXygen  for %GENVIEW% 
-rem call do-schemaDocumentation_oXygen_noChunks.bat %GENVIEW%
-
 if /i "%GENTYPE%" == "nocopy" goto misc
 if /i not "%GENTYPE%" == "ALL"  goto end
 :misc
