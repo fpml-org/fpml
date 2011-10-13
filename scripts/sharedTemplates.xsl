@@ -160,7 +160,8 @@
 			<xsl:variable name="xsd">
 				<xsl:value-of select="concat(substring($xsd_name,1,string-length($xsd_name) - 4),'.',substring($xsd_name, string-length($xsd_name) - 2))"/>
 			</xsl:variable>
-			<!--<xsl:copy-of select="$xsd"/>-->
+			<!--<xsl:copy-of select="$elementType"/>-->
+	
 			<!--global elements-->
 			<xsl:if test="$elementType='complexType'">
 				<xsl:variable name="documentationData">
@@ -179,7 +180,8 @@
 						
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:complexContent/xsd:extension/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
-						
+						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:choice/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
+						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:group[@name=$parentName]/xsd:choice/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 					</xsl:if>
 					<xsl:if	test="$parentName=''">
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
@@ -870,7 +872,6 @@
 								<xsl:value-of select="@parentName"/>
 							</xsl:with-param>						
 						</xsl:call-template>
-						<xsl:text>/</xsl:text> 
 						<xsl:if test="@type='element'">								
 							<xsl:choose>
 								<xsl:when test="@parentName != ''">
@@ -896,8 +897,6 @@
 						<xsl:if test="@type='group'">
 							<xsl:text>/groups/</xsl:text> 								
 						</xsl:if>
-						<!--<xsl:value-of select="@type"/>
-						<xsl:text>s/</xsl:text> -->
 						<xsl:value-of select="@name" ></xsl:value-of>
 						<xsl:text>.html</xsl:text> 
 					</xsl:attribute>
@@ -907,7 +906,7 @@
 					<xsl:copy-of select="@width|@height"/>
 					<xsl:copy-of select="$elementName"/>
 				</a>
-				<xsl:text>-</xsl:text>
+				<xsl:text>-</xsl:text> 
 				<xsl:call-template name="annotationText">
 					<xsl:with-param name="EM">
 						<xsl:copy-of select="$elementName"/>
@@ -982,9 +981,6 @@
 								<xsl:if test="@type='group'">
 									<xsl:text>/groups/</xsl:text> 								
 								</xsl:if>
-								<!--<xsl:text>/doc-files/</xsl:text> -->
-								<!--<xsl:value-of select="@type"/>-->
-								<!--<xsl:text>_</xsl:text> -->
 								<xsl:value-of select="@name"/>
 								<xsl:text>.png</xsl:text>
 							</xsl:attribute>
@@ -1314,59 +1310,70 @@
 			</xsl:when>
 			<!--POPUPMOUSEOVER-->
 			<xsl:when test="@display='popupmouseover'">			
-						<a>
-							<xsl:attribute name="class">
-								<xsl:text>thumbnail</xsl:text>	
-							</xsl:attribute>
-							<xsl:attribute name="href">
-								<xsl:text>schemaDocumentation/schemas/</xsl:text> 
-								<xsl:call-template name="schemaName">
-									<xsl:with-param name="currentVariable">
-										<xsl:value-of select="@name"/>
-									</xsl:with-param>
-									<xsl:with-param name="currentVariableType">
-										<xsl:value-of select="@type"/>
-									</xsl:with-param>
-									<xsl:with-param name="xsd">
-										<xsl:value-of select="@xsd"/>
-									</xsl:with-param>
-									<xsl:with-param name="parentName">
-										<xsl:value-of select="@parentName"/>
-									</xsl:with-param>						
-								</xsl:call-template>
-								<xsl:text>/</xsl:text> 
-								<xsl:value-of select="@type"/>
-								<xsl:text>s/</xsl:text> 
-								<xsl:value-of select="@name" ></xsl:value-of>
-								<xsl:text>.html</xsl:text>
-							</xsl:attribute>
-							<xsl:attribute name="alt">
-								<xsl:text>schemaDocumentation/schemas/</xsl:text> 
-								<xsl:call-template name="schemaName">
-									<xsl:with-param name="currentVariable">
-										<xsl:value-of select="@name"/>
-									</xsl:with-param>
-									<xsl:with-param name="currentVariableType">
-										<xsl:value-of select="@type"/>
-									</xsl:with-param>
-									<xsl:with-param name="xsd">
-										<xsl:value-of select="@xsd"/>
-									</xsl:with-param>
-									<xsl:with-param name="parentName">
-										<xsl:value-of select="@parentName"/>
-									</xsl:with-param>						
-								</xsl:call-template>
-								<xsl:text>/</xsl:text> 
-								<xsl:value-of select="@type"/>
-								<xsl:text>s/</xsl:text> 
-								<xsl:value-of select="@name" ></xsl:value-of>
-								<xsl:text>.html</xsl:text>
-							</xsl:attribute>
-							<xsl:attribute name="target">
-								<xsl:text>_blank</xsl:text>
-							</xsl:attribute>
-							<xsl:copy-of select="@width|@height"/>
-							<xsl:value-of select="@name"/>
+				<!-- show linkmouseover and info icon for different views-->
+				<p>
+					<a href="javascript:void(0)" onclick = "document.getElementById('light').style.display='block';document.getElementById('fade').style.display='block'">
+						<img src="red-info.png" width="20" height="20"></img>						
+					</a>
+					<div class="gallerycontainer" rel="lightbox[slide]">
+						<!--REPORTING VIEW -->
+						<a class="thumbnail" href="#thumb">
+							Reporting
+							<span>
+								<img>
+									<xsl:attribute name="src">
+									<xsl:text>schemaDocumentation/schemas/</xsl:text> 
+									<xsl:call-template name="schemaName">
+										<xsl:with-param name="currentVariable">
+											<xsl:value-of select="@name"/>
+										</xsl:with-param>
+										<xsl:with-param name="currentVariableType">
+											<xsl:value-of select="@type"/>
+										</xsl:with-param>
+										<xsl:with-param name="xsd">
+											<xsl:value-of select="@xsd"/>
+										</xsl:with-param>
+										<xsl:with-param name="parentName">
+											<xsl:value-of select="@parentName"/>
+										</xsl:with-param>						
+									</xsl:call-template>
+									
+									<xsl:if test="@type='element'">								
+										<xsl:choose>
+											<xsl:when test="@parentName != ''">
+												<xsl:choose>
+													<xsl:when test="contains(@parentName,'.model')">
+														<xsl:text>/groups/</xsl:text> 
+													</xsl:when>
+													<xsl:otherwise>
+														<xsl:text>/complexTypes/</xsl:text> 
+													</xsl:otherwise>
+												</xsl:choose>	
+												<xsl:value-of select="@parentName"/>
+												<xsl:text>/</xsl:text> 
+											</xsl:when>
+											<xsl:otherwise>
+												<xsl:text>/elements/</xsl:text> 
+											</xsl:otherwise>
+										</xsl:choose>
+									</xsl:if>
+									<xsl:if test="@type='complexType'">
+										<xsl:text>/complexTypes/</xsl:text> 								
+									</xsl:if>
+									<xsl:if test="@type='group'">
+										<xsl:text>/groups/</xsl:text> 								
+									</xsl:if>
+									<xsl:value-of select="@name"/>
+									<xsl:text>.png</xsl:text>
+								</xsl:attribute>
+								</img>
+								<br/>Reporting View
+							</span>
+						</a>
+						<br/><br/>
+						<!--CONFIRMATION VIEW -->
+						<a class="thumbnail" href="#thumb">
+							Confirmation
 							<span>
 								<img>
 									<xsl:attribute name="src">
@@ -1385,6 +1392,7 @@
 												<xsl:value-of select="@parentName"/>
 											</xsl:with-param>						
 										</xsl:call-template>
+										
 										<xsl:if test="@type='element'">								
 											<xsl:choose>
 												<xsl:when test="@parentName != ''">
@@ -1410,271 +1418,130 @@
 										<xsl:if test="@type='group'">
 											<xsl:text>/groups/</xsl:text> 								
 										</xsl:if>
-										<!--<xsl:text>/doc-files/</xsl:text> 
-										<xsl:value-of select="@type"/>
-										<xsl:text>_</xsl:text> -->
 										<xsl:value-of select="@name"/>
 										<xsl:text>.png</xsl:text>
 									</xsl:attribute>
-									<xsl:attribute name="onerror">
-										<xsl:text>this.src='images/notavailable.jpg'</xsl:text>
-									</xsl:attribute>
-								</img>  						
+								</img>
+								<br/>Confirmation View
 							</span>
 						</a>
-
-				<a>
-					<xsl:attribute name="href">
-							<xsl:text>schemaDocumentation/schemas/</xsl:text> 
-							<xsl:call-template name="schemaName">
-								<xsl:with-param name="currentVariable">
-									<xsl:value-of select="@name"/>
-								</xsl:with-param>
-								<xsl:with-param name="currentVariableType">
-									<xsl:value-of select="@type"/>
-								</xsl:with-param>
-								<xsl:with-param name="xsd">
-									<xsl:value-of select="@xsd"/>
-								</xsl:with-param>
-								<xsl:with-param name="parentName">
-									<xsl:value-of select="@parentName"/>
-								</xsl:with-param>						
-							</xsl:call-template>
-						<xsl:if test="@type='element'">								
-							<xsl:choose>
-								<xsl:when test="@parentName != ''">
-									<xsl:choose>
-										<xsl:when test="contains(@parentName,'.model')">
-											<xsl:text>/groups/</xsl:text> 
-										</xsl:when>
-										<xsl:otherwise>
-											<xsl:text>/complexTypes/</xsl:text> 
-										</xsl:otherwise>
-									</xsl:choose>	
-									<xsl:value-of select="@parentName"/>
-									<xsl:text>/</xsl:text> 
-								</xsl:when>
-								<xsl:otherwise>
-									<xsl:text>/elements/</xsl:text> 
-								</xsl:otherwise>
-							</xsl:choose>
-						</xsl:if>
-						<xsl:if test="@type='complexType'">
-							<xsl:text>/complexTypes/</xsl:text> 								
-						</xsl:if>
-						<xsl:if test="@type='group'">
-							<xsl:text>/groups/</xsl:text> 								
-						</xsl:if>
-							<xsl:value-of select="@name"/>
-							<xsl:text>.png</xsl:text>					
-					</xsl:attribute>
-					<xsl:attribute name="rel">
-						<xsl:text>lightbox[slide]</xsl:text>
-					</xsl:attribute>
-					<xsl:attribute name="caption">
-						<xsl:text>View in Reporting</xsl:text>
-					</xsl:attribute>
-						<img>
-							<xsl:attribute name="align">
-								<xsl:text>top</xsl:text>
-							</xsl:attribute>
-							<xsl:attribute name="src">
-								<xsl:text>images/info.png</xsl:text>
-							</xsl:attribute>
-							<xsl:attribute name="style">
-								<xsl:text>width:15px;height:15px;</xsl:text>
-							</xsl:attribute>
-						</img>
-				</a>
-					<a>
-						<xsl:attribute name="href">
-							<xsl:text>../confirmation/schemaDocumentation/schemas/</xsl:text> 
-							<xsl:call-template name="schemaName">
-								<xsl:with-param name="currentVariable">
-									<xsl:value-of select="@name"/>
-								</xsl:with-param>
-								<xsl:with-param name="currentVariableType">
-									<xsl:value-of select="@type"/>
-								</xsl:with-param>
-								<xsl:with-param name="xsd">
-									<xsl:value-of select="@xsd"/>
-								</xsl:with-param>
-								<xsl:with-param name="parentName">
-									<xsl:value-of select="@parentName"/>
-								</xsl:with-param>						
-							</xsl:call-template>
-							<xsl:if test="@type='element'">								
-								<xsl:choose>
-									<xsl:when test="@parentName != ''">
-										<xsl:choose>
-											<xsl:when test="contains(@parentName,'.model')">
-												<xsl:text>/groups/</xsl:text> 
-											</xsl:when>
-											<xsl:otherwise>
-												<xsl:text>/complexTypes/</xsl:text> 
-											</xsl:otherwise>
-										</xsl:choose>	
-										<xsl:value-of select="@parentName"/>
-										<xsl:text>/</xsl:text> 
-										<!--<xsl:text>/complexTypes/</xsl:text> 
-										<xsl:value-of select="@parentName"/>
-										<xsl:text>/</xsl:text> -->
-									</xsl:when>
-									<xsl:otherwise>
-										<xsl:text>/elements/</xsl:text> 
-									</xsl:otherwise>
-								</xsl:choose>
-							</xsl:if>
-							<xsl:if test="@type='complexType'">
-								<xsl:text>/complexTypes/</xsl:text> 								
-							</xsl:if>
-							<xsl:if test="@type='group'">
-								<xsl:text>/groups/</xsl:text> 								
-							</xsl:if>
-							<!--<xsl:text>/doc-files/</xsl:text> 
-							<xsl:value-of select="@type"/>
-							<xsl:text>_</xsl:text> -->
-							<xsl:value-of select="@name"/>
-							<xsl:text>.png</xsl:text>					
-						</xsl:attribute>
-						<xsl:attribute name="rel">
-							<xsl:text>lightbox[slide]</xsl:text>
-						</xsl:attribute>
-						<xsl:attribute name="caption">
-							<xsl:text>View in Confirmation</xsl:text>
-						</xsl:attribute>
-					</a>
-					<a>
-					<xsl:attribute name="href">
-						<xsl:text>../confirmation/schemaDocumentation/schemas/</xsl:text> 
-						<xsl:call-template name="schemaName">
-							<xsl:with-param name="currentVariable">
-								<xsl:value-of select="@name"/>
-							</xsl:with-param>
-							<xsl:with-param name="currentVariableType">
-								<xsl:value-of select="@type"/>
-							</xsl:with-param>
-							<xsl:with-param name="xsd">
-								<xsl:value-of select="@xsd"/>
-							</xsl:with-param>
-							<xsl:with-param name="parentName">
-								<xsl:value-of select="@parentName"/>
-							</xsl:with-param>						
-						</xsl:call-template>
-						<xsl:if test="@type='element'">								
-							<xsl:choose>
-								<xsl:when test="@parentName != ''">
-									<xsl:choose>
-										<xsl:when test="contains(@parentName,'.model')">
-											<xsl:text>/groups/</xsl:text> 
-										</xsl:when>
-										<xsl:otherwise>
-											<xsl:text>/complexTypes/</xsl:text> 
-										</xsl:otherwise>
-									</xsl:choose>	
-									<xsl:value-of select="@parentName"/>
-									<xsl:text>/</xsl:text> 
-									<!--<xsl:text>/complexTypes/</xsl:text> 
-										<xsl:value-of select="@parentName"/>
-										<xsl:text>/</xsl:text> -->
-								</xsl:when>
-								<xsl:otherwise>
-									<xsl:text>/elements/</xsl:text> 
-								</xsl:otherwise>
-							</xsl:choose>
-						</xsl:if>
-						<xsl:if test="@type='complexType'">
-							<xsl:text>/complexTypes/</xsl:text> 								
-						</xsl:if>
-						<xsl:if test="@type='group'">
-							<xsl:text>/groups/</xsl:text> 								
-						</xsl:if>
-					<!--	<xsl:text>/doc-files/</xsl:text> 
-						<xsl:value-of select="@type"/>
-						<xsl:text>_</xsl:text> -->
-						<xsl:value-of select="@name"/>
-						<xsl:text>.png</xsl:text>					
-					</xsl:attribute>
-					<xsl:attribute name="rel">
-						<xsl:text>lightbox[slide]</xsl:text>
-					</xsl:attribute>
-					<xsl:attribute name="caption">
-						<xsl:text>View in Confirmation</xsl:text>
-					</xsl:attribute>
-				</a>
-					<a>
-						<xsl:attribute name="href">
-							<xsl:text>../recordkeeping/schemaDocumentation/schemas/</xsl:text> 
-							<xsl:call-template name="schemaName">
-								<xsl:with-param name="currentVariable">
-									<xsl:value-of select="@name"/>
-								</xsl:with-param>
-								<xsl:with-param name="currentVariableType">
-									<xsl:value-of select="@type"/>
-								</xsl:with-param>
-								<xsl:with-param name="xsd">
-									<xsl:value-of select="@xsd"/>
-								</xsl:with-param>
-								<xsl:with-param name="parentName">
-									<xsl:value-of select="@parentName"/>
-								</xsl:with-param>						
-							</xsl:call-template>
-							<xsl:if test="@type='element'">								
-								<xsl:choose>
-									<xsl:when test="@parentName != ''">
-										<xsl:choose>
-											<xsl:when test="contains(@parentName,'.model')">
-												<xsl:text>/groups/</xsl:text> 
-											</xsl:when>
-											<xsl:otherwise>
-												<xsl:text>/complexTypes/</xsl:text> 
-											</xsl:otherwise>
-										</xsl:choose>	
-										<xsl:value-of select="@parentName"/>
-										<xsl:text>/</xsl:text> 
-										<!--<xsl:text>/complexTypes/</xsl:text> 
-											<xsl:value-of select="@parentName"/>
-											<xsl:text>/</xsl:text> -->
-									</xsl:when>
-									<xsl:otherwise>
-										<xsl:text>/elements/</xsl:text> 
-									</xsl:otherwise>
-								</xsl:choose>
-							</xsl:if>
-							<xsl:if test="@type='complexType'">
-								<xsl:text>/complexTypes/</xsl:text> 								
-							</xsl:if>
-							<xsl:if test="@type='group'">
-								<xsl:text>/groups/</xsl:text> 								
-							</xsl:if>
-					<!--		<xsl:text>/doc-files/</xsl:text> 
-							<xsl:value-of select="@type"/>
-							<xsl:text>_</xsl:text> -->
-							<xsl:value-of select="@name"/>
-							<xsl:text>.png</xsl:text>					
-						</xsl:attribute>
-						<xsl:attribute name="rel">
-							<xsl:text>lightbox[slide]</xsl:text>
-						</xsl:attribute>
-						<xsl:attribute name="caption">
-							<xsl:text>View in Recordkeeping</xsl:text>
-						</xsl:attribute>
-					</a>
-					<a>
-						<xsl:attribute name="href">
-							<xsl:text>images/notavailable.jpg</xsl:text>	
-						</xsl:attribute>
-						<xsl:attribute name="rel">
-							<xsl:text>lightbox[slide]</xsl:text>
-						</xsl:attribute>
-						<xsl:attribute name="caption">
-							<xsl:text>View in Transparency</xsl:text>
-						</xsl:attribute>
-						<xsl:text>  </xsl:text>
-					</a>	
-				<!-- show linkmouseover and info icon -->
+						<br/><br/>
+						<!--RECORDKEEPING VIEW -->
+						<a class="thumbnail" href="#thumb">
+							Recordkeeping
+							<span>
+								<img>
+									<xsl:attribute name="src">
+										<xsl:text>schemaDocumentation/schemas/</xsl:text> 
+										<xsl:call-template name="schemaName">
+											<xsl:with-param name="currentVariable">
+												<xsl:value-of select="@name"/>
+											</xsl:with-param>
+											<xsl:with-param name="currentVariableType">
+												<xsl:value-of select="@type"/>
+											</xsl:with-param>
+											<xsl:with-param name="xsd">
+												<xsl:value-of select="@xsd"/>
+											</xsl:with-param>
+											<xsl:with-param name="parentName">
+												<xsl:value-of select="@parentName"/>
+											</xsl:with-param>						
+										</xsl:call-template>
+										
+										<xsl:if test="@type='element'">								
+											<xsl:choose>
+												<xsl:when test="@parentName != ''">
+													<xsl:choose>
+														<xsl:when test="contains(@parentName,'.model')">
+															<xsl:text>/groups/</xsl:text> 
+														</xsl:when>
+														<xsl:otherwise>
+															<xsl:text>/complexTypes/</xsl:text> 
+														</xsl:otherwise>
+													</xsl:choose>	
+													<xsl:value-of select="@parentName"/>
+													<xsl:text>/</xsl:text> 
+												</xsl:when>
+												<xsl:otherwise>
+													<xsl:text>/elements/</xsl:text> 
+												</xsl:otherwise>
+											</xsl:choose>
+										</xsl:if>
+										<xsl:if test="@type='complexType'">
+											<xsl:text>/complexTypes/</xsl:text> 								
+										</xsl:if>
+										<xsl:if test="@type='group'">
+											<xsl:text>/groups/</xsl:text> 								
+										</xsl:if>
+										<xsl:value-of select="@name"/>
+										<xsl:text>.png</xsl:text>
+									</xsl:attribute>
+								</img>
+								<br/>Recordkeeping View
+							</span>
+						</a>
+						<br/><br/>
+						<!--TRANSPARENCY VIEW -->
+						<a class="thumbnail" href="#thumb">
+							Transparency
+							<span>
+								<img>
+									<xsl:attribute name="src">
+										<xsl:text>schemaDocumentation/schemas/</xsl:text> 
+										<xsl:call-template name="schemaName">
+											<xsl:with-param name="currentVariable">
+												<xsl:value-of select="@name"/>
+											</xsl:with-param>
+											<xsl:with-param name="currentVariableType">
+												<xsl:value-of select="@type"/>
+											</xsl:with-param>
+											<xsl:with-param name="xsd">
+												<xsl:value-of select="@xsd"/>
+											</xsl:with-param>
+											<xsl:with-param name="parentName">
+												<xsl:value-of select="@parentName"/>
+											</xsl:with-param>						
+										</xsl:call-template>
+										
+										<xsl:if test="@type='element'">								
+											<xsl:choose>
+												<xsl:when test="@parentName != ''">
+													<xsl:choose>
+														<xsl:when test="contains(@parentName,'.model')">
+															<xsl:text>/groups/</xsl:text> 
+														</xsl:when>
+														<xsl:otherwise>
+															<xsl:text>/complexTypes/</xsl:text> 
+														</xsl:otherwise>
+													</xsl:choose>	
+													<xsl:value-of select="@parentName"/>
+													<xsl:text>/</xsl:text> 
+												</xsl:when>
+												<xsl:otherwise>
+													<xsl:text>/elements/</xsl:text> 
+												</xsl:otherwise>
+											</xsl:choose>
+										</xsl:if>
+										<xsl:if test="@type='complexType'">
+											<xsl:text>/complexTypes/</xsl:text> 								
+										</xsl:if>
+										<xsl:if test="@type='group'">
+											<xsl:text>/groups/</xsl:text> 								
+										</xsl:if>
+										<xsl:value-of select="@name"/>
+										<xsl:text>.png</xsl:text>
+									</xsl:attribute>
+								</img>
+								<br/>Transparency View
+							</span>
+						</a>
+						<br/><br/>
+					</div>
+					
+				</p>
+			
 			</xsl:when>
-<xsl:otherwise>
+		<xsl:otherwise>
 				<a href="{@imageSource}">
 					<img src="{@imageSource}" alt="{@imageSource}" class="image">
 						<xsl:copy-of select="@width|@height"/>
