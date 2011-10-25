@@ -366,7 +366,7 @@
 		<xsd:sequence>
 			<xsd:group ref="PartyAndAccountReferences.model">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Identifies that party that has ownership of this information.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Identifies that party that has ownership of this information.  For shared trade information, this will reference the originator of the date (for example, an execution facility or clearinghouse). </xsd:documentation>
 					<xsd:appinfo>
 						<view:skip view="transparency" />
 					</xsd:appinfo>
@@ -397,6 +397,23 @@
 			<xsd:element name="unit" type="Unit" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Identifies the unit/division/desk etc. that executed or supports this trade</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+<!-- BAL 2011-10 - work on modeling people and org units -->
+			<xsd:element name="relatedBusinessUnit" type="RelatedBusinessUnit" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Provides information about a unit/division/desk etc. that executed or supports this trade</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="relatedPerson" type="RelatedPerson" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Provides information about a person that executed or supports this trade</xsd:documentation>
 					<xsd:appinfo>
 						<view:skip view="transparency"/>
 					</xsd:appinfo>
@@ -449,11 +466,25 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
+<!-- added BAL 2011-10-18 for DTCC gap analysis -->
+			<xsd:element name="collateralized" type="xsd:boolean" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies whether the trade is included under a collateral agreement.  NOTE:  This field is provisional, and may subsequently be replaced, for example by the trade/documentation/creditSupportAgreement element.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+<!-- end BAL 2011-10-18 additions for DTCC gap analysis -->
 			<xsd:element name="endUserException" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies whether the trade is not obligated to be cleared via a derivative clearing organization because the "End User Exception" was invoked.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+<!-- added BAL 2011-10-18 for DTCC gap analysis -->
+			<xsd:element name="boardOfDirectorsApproval" type="xsd:boolean" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If the exempted counterparties are registered with the SEC did their Board of Directors (or alternative governance body for non-corporate end users) approve the exemption from clearing?.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+<!-- end BAL 2011-10-18 additions for DTCC gap analysis -->
 			<xsd:element name="nonStandardTerms" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies whether the trade contains terms that affect pricing that are not represented by the standard reportable data fields, that is, it indicates a bespoke trade that might otherwise appear from its characteristics to be a standardized trade but is really non-standard.  The flag indicates that the price for this trade is not to be construed as being indicative of the market. </xsd:documentation>
@@ -491,9 +522,16 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="confirmationType" type="ConfirmationType" minOccurs="0">
+<!-- added BAL 2011-10-18 for DTCC gap analysis -->
+			<xsd:element name="verificationMethod" type="ConfirmationMethod" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Used to describe how the trade was confirmed, e.g via a confirmation facility, via private electronic service, or via written documentation.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Used to describe how the trade was or will be verified, e.g via a confirmation facility, via private electronic service, or via written documentation. This affect the timing of real-time reporting requirements.  This field is provisional pending detailed confirmation of the data requirements, and may not be included in subsequent working drafts.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+<!-- end BAL 2011-10-18 additions for DTCC gap analysis -->
+			<xsd:element name="confirmationMethod" type="ConfirmationMethod" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Used to describe how the trade was confirmed, e.g via a confirmation facility, via private electronic service, or via written documentation.  This affects the process flow for confirmation messages.  This field is provisional pending detailed confirmation of the data requirements, and may not be included in subsequent working drafts.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="counterpartyTypes" type="CounterpartyTypes" minOccurs="0">
@@ -519,6 +557,18 @@
 			<xsd:documentation xml:lang="en">Allows timing information about when a trade was processed and reported to be recorded.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
+<!-- additional DTCC gaps -->
+			<xsd:element name="orderEntered" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When an order is entered by a person or generated by a trading algorithm.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="orderSubmitted" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When an order is submitted by a market participant to an execution facility.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+<!-- end additional DTCC gaps -->
 			<xsd:element name="publiclyReported" type="xsd:dateTime" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">When the public report of this was created or received by this party.</xsd:documentation>
@@ -619,12 +669,13 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<!-- TODO:  should we add an update type for that? -->
+			<!-- TODO:  We are currently not including this in SDR reporting views, in order to encourange standardization of timestamp fields -->
 			<xsd:element name="timestamp" type="TradeTimestamp" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Other timestamps for this trade.</xsd:documentation>
 					<xsd:appinfo>
 						<view:skip view="transparency"/>
+						<view:skip view="recordkeeping"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
@@ -695,13 +746,13 @@
 		</xsd:simpleContent>
 	</xsd:complexType>
 <!-- end BAL 2011-02-20 -->
-	<xsd:complexType name="ConfirmationType">
+	<xsd:complexType name="ConfirmationMethod">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type used to represent the type of mechanism that can be used to confirm a trade.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="confirmationTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/confirmation-type" />
+				<xsd:attribute name="confirmationMethodScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/confirmation-method" />
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1333,16 +1384,6 @@
 				</xsd:annotation>
 			</xsd:group>
 		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="Unit">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type used to record information about a unit, subdivision, desk, or other similar business entity.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="unitScheme" type="xsd:anyURI" use="optional"/>
-			</xsd:extension>
-		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:attributeGroup name="VersionAttributes.atts">
 		<xsd:annotation>
