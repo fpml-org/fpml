@@ -552,32 +552,37 @@
 			<xsd:choice minOccurs="0">
 				<xsd:element name="cashPriceMethod" type="CashPriceMethod">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2000 ISDA Definitions, Section 17.3. Cash Settlement Methods, paragraph (a).</xsd:documentation>
+						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (a).</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="cashPriceAlternateMethod" type="CashPriceMethod">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2000 ISDA Definitions, Section 17.3. Cash Settlement Methods, paragraph (b).</xsd:documentation>
+						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (b).</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="parYieldCurveAdjustedMethod" type="YieldCurveMethod">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2000 ISDA Definitions, Section 17.3. Cash Settlement Methods, paragraph (c).</xsd:documentation>
+						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (c).</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="zeroCouponYieldAdjustedMethod" type="YieldCurveMethod">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2000 ISDA Definitions, Section 17.3. Cash Settlement Methods, paragraph (d).</xsd:documentation>
+						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (d).</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="parYieldCurveUnadjustedMethod" type="YieldCurveMethod">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2000 ISDA Definitions, Section 17.3. Cash Settlement Methods, paragraph (e).</xsd:documentation>
+						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (e).</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="crossCurrencyMethod" type="CrossCurrencyMethod">
 					<xsd:annotation>
-						<xsd:documentation>An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in Supplement number 23 to the 2006 ISDA Definitions, Section 18.2. Certain Definitions Relating to Cash Settlement.</xsd:documentation>
+						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (f) (published in Supplement number 23).</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="collateralizedCashPriceMethod" type="YieldCurveMethod">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (g) (published in Supplement number 28).</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
@@ -2022,14 +2027,24 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="cashSettlement" type="CashSettlement" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">If specified, this means that cash settlement is applicable to the transaction and defines the parameters associated with the cash settlement prodcedure. If not specified, then physical settlement is applicable.</xsd:documentation>
-							<xsd:appinfo>
-								<view:skip view="transparency"/>
-							</xsd:appinfo>
+                    <xsd:choice minOccurs="0">
+                        <xsd:annotation>
+							<xsd:documentation>In the absence of both cashSettlement and (explicit) physicalSettlement terms, physical settlement is inferred.</xsd:documentation>
+                            <xsd:appinfo>
+                                <view:skip view="transparency"/>
+                            </xsd:appinfo>
 						</xsd:annotation>
-					</xsd:element>
+                        <xsd:element name="cashSettlement" type="CashSettlement">
+                            <xsd:annotation>
+                                <xsd:documentation xml:lang="en">If specified, this means that cash settlement is applicable to the transaction and defines the parameters associated with the cash settlement procedure. If not specified, then physical settlement is applicable.</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="physicalSettlement" type="SwaptionPhysicalSettlement">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">If specified, this defines physical settlement terms which apply to the transaction.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+                    </xsd:choice>
 					<xsd:element name="swaptionStraddle" type="xsd:boolean">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Whether the option is a swaption or a swaption straddle.</xsd:documentation>
@@ -2098,6 +2113,20 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="SwaptionPhysicalSettlement">
+        <xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="transparency"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="clearedPhysicalSettlement" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies whether the swap resulting from physical settlement of the swaption transaction will clear through a clearing house. The meaning of Cleared Physical Settlement is defined in the 2006 ISDA Definitions, Section 15.2 (published in Supplement number 28).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="ValuationDatesReference">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Reference to a Valuation dates node.</xsd:documentation>
@@ -2136,8 +2165,8 @@
 		<xsd:sequence>
 			<xsd:element name="settlementRateSource" type="SettlementRateSource" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The method for obtaining a settlement rate. This may be from some information source (e.g. Reuters) or from a set of reference banks.</xsd:documentation>
-				</xsd:annotation>
+                    <xsd:documentation xml:lang="en">The method for obtaining a settlement rate. This may be from some information source (e.g. Reuters) or from a set of reference banks.</xsd:documentation>
+                </xsd:annotation>
 			</xsd:element>
 			<xsd:element name="quotationRateType" type="QuotationRateTypeEnum">
 				<xsd:annotation>
@@ -2145,7 +2174,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
+    </xsd:complexType>
 	<xsd:element name="bulletPayment" type="BulletPayment" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A product to represent a single known payment.</xsd:documentation>
