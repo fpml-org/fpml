@@ -228,29 +228,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:group name="ProcessingIndicator.model">
-		<xsd:annotation>
-			<xsd:documentation>Elements that describe how this document is intended to be processed (in the absence of a full messaging framework).</xsd:documentation>
-			<xsd:appinfo>
-				<view:exclusive view="transparency"/>
-				<view:exclusive view="recordkeeping"/>
-				<view:exclusive view="confirmation"/>
-				<view:exclusive view="reporting"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="isCorrection" type="xsd:boolean">
-				<xsd:annotation>
-					<xsd:documentation>Indicates if this message corrects an earlier request.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="isCancellation" type="xsd:boolean">
-				<xsd:annotation>
-					<xsd:documentation>Indicates if this message corrects an earlier request.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:choice>
-	</xsd:group>
 	<xsd:complexType name="Document" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The abstract base type from which all FpML compliant messages and documents must be derived.</xsd:documentation>
@@ -288,7 +265,109 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="LinkId">
+	<xsd:complexType name = "InstrumentTradeDetails" >
+		<xsd:annotation>
+			<xsd:documentation>The economics of a trade of a multiply traded instrument.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" />
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base = "Product">
+				<xsd:sequence>
+					<xsd:group ref="BuyerSeller.model"/>
+					<xsd:element ref="underlyingAsset" >
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The FpML asset description for the asset.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="quantity" type="InstrumentTradeQuantity" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A description of how much of the instrument was traded.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="pricing" type="InstrumentTradePricing" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The price paid for the instrument.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="principal" type="InstrumentTradePrincipal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The value, in instrument currency, of the amount of the instrument that was traded.  </xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name = "InstrumentTradeQuantity" >
+		<xsd:annotation>
+			<xsd:documentation>A structure describing the amount of an instrument that was traded.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="number" type="xsd:decimal" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The (absolute) number of units of the underlying instrument that were traded.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="nominal" type="Money" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The monetary value of the security (eg. fixed income security) that was traded).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:complexType>
+	<xsd:complexType name = "InstrumentTradePricing" >
+		<xsd:annotation>
+			<xsd:documentation>A structure describing the price paid for the instrument.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="quote" type="BasicQuotation" maxOccurs="unbounded"/>
+		</xsd:sequence>
+<!--
+		<xsd:choice>
+			<xsd:element name="price" type="NetAndGross" >
+				<xsd:annotation>
+				<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument. </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence>
+				<xsd:element name="cleanPrice" type="NetAndGross" >
+					<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument, exclusive of accrued interest.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="dirtyPrice" type="NetAndGross" minOccurs="0">
+					<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument, inclusive of accrued interest.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="dirtyPrice" type="NetAndGross" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument, inclusive of accrued interest.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="reporting"/>
+						<view:skip view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+-->
+	</xsd:complexType>
+	<xsd:complexType name = "InstrumentTradePrincipal" >
+		<xsd:annotation>
+			<xsd:documentation>A structure describing the value in "native" currency of an instrument that was traded.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="principalAmount" type="NetAndGross" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The net and/or gross value of the amount traded in native currency.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+    <xsd:complexType name="LinkId">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The data type used for link identifiers.</xsd:documentation>
 		</xsd:annotation>
@@ -298,6 +377,18 @@
 				<xsd:attribute name="linkIdScheme" type="xsd:anyURI" use="required"/>
 			</xsd:extension>
 		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name = "NetAndGross" >
+		<xsd:annotation>
+			<xsd:documentation>A structure including a net and/or a gross amount and possibly fees and commissions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="NetAndOrGross.model" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Net and/or gross amount.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:group>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="PartyPortfolioName">
 		<xsd:annotation>
@@ -403,7 +494,7 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-<!-- BAL 2011-10 - work on modeling people and org units -->
+            <!-- BAL 2011-10 - work on modeling people and org units -->
 			<xsd:element name="relatedBusinessUnit" type="RelatedBusinessUnit" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Provides information about a unit/division/desk etc. that executed or supports this trade</xsd:documentation>
@@ -1011,157 +1102,6 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
-	<xsd:element name="instrumentTradeDetails" type="InstrumentTradeDetails" substitutionGroup="product">
-		<xsd:annotation>
-			<xsd:documentation>A type to hold trades of multiply-traded instruments.  Typically this will be used to represent the trade resulting from a physically-settled OTC product where the underlying is a security, for example the exercise of a physically-settled option.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency" />
-			</xsd:appinfo>
-		</xsd:annotation>
-	</xsd:element>
-	<xsd:complexType name = "InstrumentTradeDetails" >
-		<xsd:annotation>
-			<xsd:documentation>The economics of a trade of a multiply traded instrument.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency" />
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base = "Product">
-				<xsd:sequence>
-					<xsd:group ref="BuyerSeller.model"/>
-					<xsd:element ref="underlyingAsset" >
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The FpML asset description for the asset.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="quantity" type="InstrumentTradeQuantity" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A description of how much of the instrument was traded.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="pricing" type="InstrumentTradePricing" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The price paid for the instrument.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="principal" type="InstrumentTradePrincipal" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The value, in instrument currency, of the amount of the instrument that was traded.  </xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name = "InstrumentTradeQuantity" >
-		<xsd:annotation>
-			<xsd:documentation>A structure describing the amount of an instrument that was traded.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="number" type="xsd:decimal" >
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The (absolute) number of units of the underlying instrument that were traded.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="nominal" type="Money" >
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The monetary value of the security (eg. fixed income security) that was traded).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:choice>
-	</xsd:complexType>
-	<xsd:complexType name = "InstrumentTradePricing" >
-		<xsd:annotation>
-			<xsd:documentation>A structure describing the price paid for the instrument.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="quote" type="BasicQuotation" maxOccurs="unbounded"/>
-		</xsd:sequence>
-<!--
-		<xsd:choice>
-			<xsd:element name="price" type="NetAndGross" >
-				<xsd:annotation>
-				<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument. </xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:sequence>
-				<xsd:element name="cleanPrice" type="NetAndGross" >
-					<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument, exclusive of accrued interest.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="dirtyPrice" type="NetAndGross" minOccurs="0">
-					<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument, inclusive of accrued interest.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-			<xsd:element name="dirtyPrice" type="NetAndGross" >
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount of money paid per unit of the traded instrument, inclusive of accrued interest.</xsd:documentation>
-					<xsd:appinfo>
-						<view:skip view="reporting"/>
-						<view:skip view="transparency"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:choice>
--->
-	</xsd:complexType>
-	<xsd:complexType name = "InstrumentTradePrincipal" >
-		<xsd:annotation>
-			<xsd:documentation>A structure describing the value in "native" currency of an instrument that was traded.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="principalAmount" type="NetAndGross" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The net and/or gross value of the amount traded in native currency.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name = "NetAndGross" >
-		<xsd:annotation>
-			<xsd:documentation>A structure including a net and/or a gross amount and possibly fees and commissions.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="NetAndOrGross.model" >
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Net and/or gross amount.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:group>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:group name = "NetAndOrGross.model" >
-		<xsd:annotation>
-			<xsd:documentation>A group including a net and/or a gross amount.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="net" type="xsd:decimal" >
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Value including fees and commissions.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:sequence>
-				<xsd:element name="gross" type="xsd:decimal" >
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Value excluding fees and commissions.</xsd:documentation>
-						<xsd:appinfo>
-							<view:override view="transparency" minOccurs="1" />
-							<view:override view="reporting" minOccurs="1" />
-							<view:override view="recordkeeping" minOccurs="1" />
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="net" type="xsd:decimal" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Value including fees and commissions.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-		</xsd:choice>
-	</xsd:group>
 	<xsd:complexType name="TradeCategory">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A scheme used to categorize positions.</xsd:documentation>
@@ -1405,6 +1345,14 @@
 			</xsd:annotation>
 		</xsd:attribute>
 	</xsd:attributeGroup>
+	<xsd:element name="instrumentTradeDetails" type="InstrumentTradeDetails" substitutionGroup="product">
+		<xsd:annotation>
+			<xsd:documentation>A type to hold trades of multiply-traded instruments.  Typically this will be used to represent the trade resulting from a physically-settled OTC product where the underlying is a security, for example the exercise of a physically-settled option.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" />
+			</xsd:appinfo>
+		</xsd:annotation>
+	</xsd:element>
 	<xsd:element name="strategy" type="Strategy" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A strategy product.</xsd:documentation>
@@ -1475,6 +1423,58 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name = "NetAndOrGross.model" >
+		<xsd:annotation>
+			<xsd:documentation>A group including a net and/or a gross amount.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="net" type="xsd:decimal" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Value including fees and commissions.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence>
+				<xsd:element name="gross" type="xsd:decimal" >
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Value excluding fees and commissions.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1" />
+							<view:override view="reporting" minOccurs="1" />
+							<view:override view="recordkeeping" minOccurs="1" />
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="net" type="xsd:decimal" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Value including fees and commissions.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:choice>
+	</xsd:group>
+    <xsd:group name="ProcessingIndicator.model">
+		<xsd:annotation>
+			<xsd:documentation>Elements that describe how this document is intended to be processed (in the absence of a full messaging framework).</xsd:documentation>
+			<xsd:appinfo>
+				<view:exclusive view="transparency"/>
+				<view:exclusive view="recordkeeping"/>
+				<view:exclusive view="confirmation"/>
+				<view:exclusive view="reporting"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="isCorrection" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation>Indicates if this message corrects an earlier request.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="isCancellation" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation>Indicates if this message corrects an earlier request.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
 	</xsd:group>
 	<xsd:group name="TradeOrTradeReference.model">
 		<xsd:annotation>
