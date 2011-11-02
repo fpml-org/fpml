@@ -91,6 +91,14 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="EventIdentifier">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Identification of a business event through its correlation id.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="CorrelationAndOptionalSequence.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="EventStatus">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A coding scheme used to describe the matching/confirmation status of a trade, post-trade event, position, or cash flows.</xsd:documentation>
@@ -100,14 +108,6 @@
 				<xsd:attribute name="eventStatusScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/event-status"/>
 			</xsd:extension>
 		</xsd:simpleContent>
-	</xsd:complexType>
-	<xsd:complexType name="EventIdentifier">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Identification of a business event through its correlation id.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="CorrelationAndOptionalSequence.model"/>
-		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="EventStatusItem">
 		<xsd:annotation>
@@ -438,15 +438,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
-	<xsd:group name="CorrelationAndSequence.model">
-		<xsd:annotation>
-			<xsd:documentation>A model group defining the full messsage correlation mechanism.  The correlation ID is used to link followup corrections and retractions to the original request, and to help identify which replies link to which requests.  (The "inReplyTo" element may also be used for this purpose, but it contains a message identifier rather than a business object identifier.)  The sequence ID is used to establish an ordering between multiple messages related to the same business object (identified by the same correlation identifier).  It contains a value the must ascend (possibly with gaps) messages on the same correlation ID. </xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="Correlation.model"/>
-			<xsd:group ref="Sequence.model"/>
-		</xsd:sequence>
-	</xsd:group>
 	<xsd:group name="CorrelationAndOptionalSequence.model">
 		<xsd:annotation>
 			<xsd:documentation>A model group defining the full messsage correlation mechanism, but with optional sequence</xsd:documentation>
@@ -454,6 +445,15 @@
 		<xsd:sequence>
 			<xsd:group ref="Correlation.model"/>
 			<xsd:group ref="Sequence.model" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="CorrelationAndSequence.model">
+		<xsd:annotation>
+			<xsd:documentation>A model group defining the full messsage correlation mechanism.  The correlation ID is used to link followup corrections and retractions to the original request, and to help identify which replies link to which requests.  (The "inReplyTo" element may also be used for this purpose, but it contains a message identifier rather than a business object identifier.)  The sequence ID is used to establish an ordering between multiple messages related to the same business object (identified by the same correlation identifier).  It contains a value the must ascend (possibly with gaps) messages on the same correlation ID. </xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="Correlation.model"/>
+			<xsd:group ref="Sequence.model"/>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="Exception.model">
@@ -511,7 +511,6 @@
 			<xsd:element ref="dsig:Signature" minOccurs="0" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:group>
-<!-- moved OnBehalfOf to shared BAL 2011-03 for SDR reporting to allow data docs to use it --> 
 	<xsd:group name="Sequence.model">
 		<xsd:annotation>
 			<xsd:documentation>A model group defining the element used for message sequencing</xsd:documentation>
@@ -530,7 +529,6 @@
 	<xsd:element name="requestEventStatus" type="RequestEventStatus"/>
 	<xsd:element name="eventStatusResponse" type="EventStatusResponse"/>
 	<xsd:element name="eventStatusException" type="Exception"/>
-	
 	<xsd:element name="messageRejected" type="Exception">
 		<xsd:annotation>
 			<xsd:documentation>The root element used for rejected message exceptions</xsd:documentation>
