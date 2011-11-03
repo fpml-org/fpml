@@ -104,6 +104,7 @@ Reporting Schemas:
 * fpml-shared.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
 * fpml-standard.xsd – Definitions of a standardized OTC derivative transaction whose economics do not need to be fully described using an FpML schema because they are implied by the product ID
 * fpml-valuation.xsd – Valuation result sets and related definitions.
+* fpml-valuation-reporting – Valuation Reporting result sets and related definitions.
 * fpml-variance-swap.xsd - Variance Swap Product Definitions.
 * xmldsig-core-schema.xsd - W3C Digital Signature Schema
 
@@ -155,6 +156,7 @@ Recordkeeping Schemas:
 * fpml-shared.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
 * fpml-standard.xsd – Definitions of a standardized OTC derivative transaction whose economics do not need to be fully described using an FpML schema because they are implied by the product ID
 * fpml-valuation.xsd – Valuation result sets and related definitions.
+* fpml-valuation-reporting – Valuation Reporting result sets and related definitions.
 * fpml-variance-swap.xsd - Variance Swap Product Definitions.
 * xmldsig-core-schema.xsd - W3C Digital Signature Schema
 
