@@ -221,6 +221,7 @@
 		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
 		<xsl:variable name="skip" select="xsd:annotation/xsd:appinfo/view:skip[@view=$view]"/>
 		<xsl:variable name="retain" select="xsd:annotation/xsd:appinfo/view:retain[@view=$view]"/>
+		<xsl:variable name="rationale" select="xsd:annotation/xsd:appinfo/view:*/@rationale"/>
 			<!-- BAL added 2011-03 for flat reporting support -->
 
 		<!--
@@ -268,6 +269,9 @@
 				</xsl:element>
 			</xsl:when>
 		</xsl:choose>
+		<xsl:if test="($skip) and $rationale">
+			<xsl:comment>SKIPPED <xsl:value-of select="@name"/> - <xsl:value-of select="$rationale"/></xsl:comment>
+		</xsl:if>
         </xsl:template>
 
 	<!-- migrate namespace without doing anything else -->

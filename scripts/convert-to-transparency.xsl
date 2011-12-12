@@ -221,7 +221,6 @@
 		<skip product="dividendSwapTransactionSupplement">valuationDate</skip>
 		<skip>settlementProvision</skip>
 		<skip>initialRate</skip>
-		<skip>swaptionStraddle</skip>
 		<skip>swaptionAdjustedDates</skip>
 		<skip>feature</skip>
 		<skip product="returnSwap" fail="true">fxFeature</skip>
@@ -534,12 +533,12 @@
 					</xsl:choose>
 				</xsl:variable>
 				<xsl:element name="{$p}" namespace="{$ns}">
-					<productType>
-						<xsl:value-of select="$prod/@productType"/>
-					</productType>
 					<assetClass>
 						<xsl:value-of select="$prod/@assetClass"/>
 					</assetClass>
+					<productType>
+						<xsl:value-of select="$prod/@productType"/>
+					</productType>
 					<xsl:apply-templates mode="conv-info" >
 						<xsl:with-param name="product" select="$p"/>
 					</xsl:apply-templates>
@@ -547,12 +546,12 @@
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:element name="{$tag}" namespace="{$ns}">
-					<productType>
-						<xsl:apply-templates mode="product-type" select="."/>
-					</productType>
 					<assetClass>
 						<xsl:apply-templates mode="asset-class" select="."/>
 					</assetClass>
+					<productType>
+						<xsl:apply-templates mode="product-type" select="."/>
+					</productType>
 					<xsl:apply-templates mode="conv-info" >
 						<xsl:with-param name="product" select="$tag"/>
 					</xsl:apply-templates>
@@ -583,11 +582,11 @@
 	</xsl:template>
 
 	<xsl:template match="*:commodityOption/*:commoditySwap[not(*:productType) or not(*:assetClass)]" mode="additional" >
-	       	<xsl:if test="not(*:productType)">
-			<xsl:element name="productType" namespace="{$ns}">CommoditySwap</xsl:element>
-		</xsl:if>
 		<xsl:if test="not(*:assetClass)">
 			<xsl:element name="assetClass" namespace="{$ns}">Commodities</xsl:element>
+		</xsl:if>
+	       	<xsl:if test="not(*:productType)">
+			<xsl:element name="productType" namespace="{$ns}">CommoditySwap</xsl:element>
 		</xsl:if>
 	</xsl:template>
 
@@ -631,8 +630,8 @@
 
 	<xsl:template match="*:swaption" mode="convert-product" priority="10">
 		<swaption>
-			<productType>InterestRateSwaption</productType>
 			<assetClass>InterestRates</assetClass>
+			<productType>InterestRateSwaption</productType>
 			<xsl:if test="not(*:premium)">
 				<premium>
 					<paymentAmount>

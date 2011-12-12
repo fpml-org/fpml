@@ -571,10 +571,9 @@
 					<xsd:documentation xml:lang="en">Specifies whether the trade is not obligated to be cleared via a derivative clearing organization because the "End User Exception" was invoked.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-<!-- added BAL 2011-10-18 for DTCC gap analysis -->
-			<xsd:element name="boardOfDirectorsApproval" type="xsd:boolean" minOccurs="0" >
+			<xsd:element name="endUserExceptionDeclaration" type="EndUserExceptionDeclaration" minOccurs="0" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">If the exempted counterparties are registered with the SEC did their Board of Directors (or alternative governance body for non-corporate end users) approve the exemption from clearing?. This field is provisional and may be removed from a subsequent draft.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Provides supporting evidence when an end user exception is claimed.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 <!-- end BAL 2011-10-18 additions for DTCC gap analysis -->
@@ -632,18 +631,91 @@
 					<xsd:documentation xml:lang="en">Used to identify whether this trades involves swaps dealers, major swaps participants, or other types of organizations.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-<!--
-			<xsd:element name="regulator" type="Regulator" minOccurs="0" maxOccurs="unbounded">
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="EndUserExceptionDeclaration">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Records supporting information justifying an end user exception under 17 CFR part 39.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="creditDocument" type="CreditDocument" minOccurs="0" maxOccurs="unbounded" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Used to identify the regulator(s) responsible for monitoring this transaction.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-						<view:override view="transparency" minOccurs="1"/>
-					</xsd:appinfo>
+					<xsd:documentation xml:lang="en">What arrangements will be made to provide credit?  (e.g. CSA, collateral pledge, guaranty, available resources, financing).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
--->
+			<xsd:element name="organizationCharacteristic" type="OrganizationCharacteristic" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Allows the organization to specify which categories or characteristics apply to it for end-user exception determination.  Examples include "FinancialEntity", "CaptiveFinanceUnit", "BoardOfDirectorsApproval".</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="transactionCharacteristic" type="TransactionCharacteristic" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Allows the relevant transaction level categories or characteristics to be recorded for end-user exception determination.  Examples include  "BoardOfDirectorsApproval", "HedgesCommercialRisk".</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="regulatorRegistration" type="RegulatorRegistration" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Allows the organization to specify whether it is registered with any regulators, and if so their identification number.  For example, it could specify that it is SEC registered and provide its Central Index Key.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CreditDocument">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A credit arrangement used in support of swaps trading.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="creditDocumentScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="OrganizationCharacteristic">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A characteristic of an organization used in declaring an end-user exception.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="organizationCharacteristicScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="TransactionCharacteristic">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A characteristic of a transaction used in declaring an end-user exception.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="transactionCharacteristicScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="RegulatorRegistration">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Provides information about a regulator that an organization is registered with.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="regulator" type="Regulator">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The regulator the organization is registered with (e.g. SEC).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="registrationNumber" type="RegulatorId">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The ID assigned by the regulator (e.g. SEC's Central Index Key).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RegulatorId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An ID assigned by a regulator to an organization registered with it.  (NOTE:  should this just by represented by an alternate party ID?)</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="regulatorIdScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="TradeProcessingTimestamps">
 		<xsd:annotation>
@@ -653,23 +725,23 @@
 <!-- additional DTCC gaps -->
 			<xsd:element name="orderEntered" type="xsd:dateTime" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">When an order is entered by a person or generated by a trading algorithm.</xsd:documentation>
+					<xsd:documentation xml:lang="en">When an order was first generated, as recorded for the first time when it was first entered by a person or generated by a trading algorithm (i.e., the first record of the order).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="orderSubmitted" type="xsd:dateTime" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">When an order is submitted by a market participant to an execution facility.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The time when an order is submitted by a market participant to an execution facility, as recorded based on the timestamp of the message that was sent by the participant.  If the participant records this time (i.e. it is in the participant's party trade information), it will be the time the message was sent.  If the execution facility records this time (i.e. it is in the facility's party trade information), it will be the time the message was received.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 <!-- end additional DTCC gaps -->
 			<xsd:element name="publiclyReported" type="xsd:dateTime" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">When the public report of this was created or received by this party.</xsd:documentation>
+					<xsd:documentation xml:lang="en">When the public report of this was created or received by this party. If the participant records this time (i.e. it is in the participant's party trade information), it will be the time the message was sent.  If the execution records this time (i.e. it is in the facility's party trade information), it will be the time the message was received.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="publicReportUpdated" type="xsd:dateTime" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">When the public report of this was most recently corrected or corrections were received by this party.</xsd:documentation>
+					<xsd:documentation xml:lang="en">When the public report of this was most recently corrected or corrections were sent or received by this party.</xsd:documentation>
 
 				</xsd:annotation>
 			</xsd:element>
