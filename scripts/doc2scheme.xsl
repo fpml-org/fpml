@@ -139,7 +139,7 @@
 		<doc:publicationDate><xsl:value-of select="@publicationDate"/></doc:publicationDate>
 	</xsl:template>
 
-	<xsl:template match="scheme"  mode="status" priority ="-1" /> 
+	<xsl:template match="scheme"  mode="status" priority ="-2" /> 
 
 	<xsl:template match="scheme[@status='working-draft']"  mode="status" priority ="-1" > 
 		<doc:status>working-draft</doc:status>
