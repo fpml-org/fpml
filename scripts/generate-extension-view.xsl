@@ -68,4 +68,6 @@
 		<xsl:attribute name="fpml:dummy" namespace="{$FpML.ns}">force-prefix</xsl:attribute>
 	</xsl:template>
 
+	<xsl:template mode="fpmlns" match="*">
+	</xsl:template>
 </xsl:stylesheet>

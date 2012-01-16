@@ -102,16 +102,11 @@
 		<xsl:variable name="ns-node">
 			<xsl:element name="ns-element" namespace="{$target.ns}"/>
 		</xsl:variable>
-		<xsl:variable name="fpml-ns-node">
-			<xsl:element name="fpml:fpml-ns-element" namespace="{$target.ns}"/>
-		</xsl:variable>
 		<xsd:schema>
 			<!-- copy default namespace -->
 			<xsl:copy-of select="common:node-set($ns-node)/*/namespace::*[local-name()='']"/>
 			<!-- copy namespace definitions -->
-			<xsl:if test="./namespace::*[local-name()='fpml']">
-				<xsl:copy-of select="common:node-set($fpml-ns-node)/*/namespace::*[local-name()='fpml']"/>
-			</xsl:if>
+			<xsl:apply-templates select="." mode="fpmlns"/>
 			<xsl:copy-of select="./namespace::*[local-name()='dsig']"/>
 			<xsl:copy-of select="./namespace::*[local-name()='ecore']"/>
 			<xsl:copy-of select="./namespace::*[local-name()='view']"/>
@@ -149,6 +144,16 @@
 	<!-- extension point-->
 	<xsl:template name="additional.schema.attributes">
 	</xsl:template>
+
+	<xsl:template mode="fpmlns" match="*">
+		<xsl:variable name="fpml-ns-node">
+			<xsl:element name="fpml:fpml-ns-element" namespace="{$target.ns}"/>
+		</xsl:variable>
+		<xsl:if test="./namespace::*[local-name()='fpml']">
+			<xsl:copy-of select="common:node-set($fpml-ns-node)/*/namespace::*[local-name()='fpml']"/>
+		</xsl:if>
+	</xsl:template>
+
 	<!-- handle standard attributes (includes supported fpml versions) -->
 	<xsl:template match="xsd:attributeGroup[@name='StandardAttributes.atts']" mode="conv.schema">
 		<xsl:comment>Standard Attributes</xsl:comment>
