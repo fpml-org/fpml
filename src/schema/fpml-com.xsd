@@ -50,7 +50,7 @@
 			<xsd:documentation xml:lang="en">Physically settled leg of a physically settled Bullion Transaction.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="PhysicalLeg">
+			<xsd:extension base="PhysicalForwardLeg">
 				<xsd:sequence>
 					<xsd:element name="bullionType" type="BullionTypeEnum">
 						<xsd:annotation>
@@ -106,7 +106,7 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The different options for specifying the attributes of a coal quality measure as a decimal value.</xsd:documentation>
 			<xsd:appinfo>
-				<view:skip view="transparency" rationale="Documentation"/>
+                <view:skip view="transparency" rationale="Documentation"/>
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:choice>
@@ -127,7 +127,7 @@
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">The actual limits of the quality characteristics of the Coal Product above or below which the Buyer may reject a Shipment.</xsd:documentation>
 						<xsd:appinfo>
-							<view:skip view="reporting" rationale="Technical"/>
+                            <view:skip view="reporting" rationale="Technical"/>
 							<view:skip view="transparency" rationale="Technical"/>
 							<view:skip view="recordkeeping" rationale="Technical"/>
 						</xsd:appinfo>
@@ -220,7 +220,7 @@
 			<xsd:documentation xml:lang="en">Physically settled leg of a physically settled coal transaction.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="PhysicalLeg">
+			<xsd:extension base="PhysicalSwapLeg">
 				<xsd:sequence>
 					<xsd:element name="deliveryPeriods" type="CommodityDeliveryPeriods">
 						<xsd:annotation>
@@ -586,7 +586,7 @@
 							<xsd:documentation xml:lang="en">The fixed leg of a Commodity Forward Transaction</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:choice>
+					<!--<xsd:choice>
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">This choice group is intended to allow legs based on different classes of commodity to be added to the schema as this becomes necessary.</xsd:documentation>
 						</xsd:annotation>
@@ -596,7 +596,8 @@
 							</xsd:annotation>
 						</xsd:element>
 						<xsd:element ref="additionalCommodityForwardLeg"/>
-					</xsd:choice>
+					</xsd:choice>-->
+                    <xsd:element ref="commodityForwardLeg"/>
 					<xsd:group ref="CommodityContent.model" minOccurs="0">
 						<xsd:annotation>
 							<xsd:appinfo>
@@ -637,6 +638,14 @@
 			</xsd:choice>
 			<xsd:group ref="CommodityCalculationPeriodsPointer.model"/>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityForwardLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation>Abstract base class for all commodity forward legs</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Leg"/>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="CommodityFrequencyType">
 		<xsd:annotation>
@@ -1369,7 +1378,7 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:choice maxOccurs="unbounded">
+					<!--<xsd:choice maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:appinfo>
 								<view:override view="transparency" maxOccurs="2" />
@@ -1414,7 +1423,8 @@
 								</xsd:appinfo>
 							</xsd:annotation>
 						</xsd:element>
-					</xsd:choice>
+					</xsd:choice>-->
+                    <xsd:element ref="commoditySwapLeg" maxOccurs="unbounded"/>
 					<xsd:group ref="CommodityContent.model" minOccurs="0">
 						<xsd:annotation>
 							<xsd:appinfo>
@@ -1424,6 +1434,14 @@
 					</xsd:group>
 				</xsd:sequence>
 			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommoditySwapLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation>Abstract base class for all commodity swap legs</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Leg"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="DisruptionFallback">
@@ -1638,7 +1656,7 @@
 			<xsd:documentation xml:lang="en">Physically settled leg of a physically settled electricity transaction.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="PhysicalLeg">
+			<xsd:extension base="PhysicalSwapLeg">
 				<xsd:sequence>
 					<xsd:element name="deliveryPeriods" type="CommodityDeliveryPeriods">
 						<xsd:annotation>
@@ -1780,6 +1798,24 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="FinancialSwapLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The common components of a financially settled leg of a Commodity Swap. This is an abstract type and should be extended by commodity-specific types.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CommoditySwapLeg">
+				<xsd:sequence>
+					<xsd:group ref="PayerReceiver.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="PartySpecific"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="FixedPrice">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the Fixed Price.</xsd:documentation>
@@ -1803,15 +1839,8 @@
 			<xsd:documentation xml:lang="en">Fixed Price Leg of a Commodity Swap.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Leg">
+			<xsd:extension base="FinancialSwapLeg">
 				<xsd:sequence>
-					<xsd:group ref="PayerReceiver.model">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:skip view="transparency" rationale="PartySpecific"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:group>
 					<xsd:group ref="CommodityCalculationPeriods.model">
 						<xsd:annotation>
 							<xsd:appinfo>
@@ -1921,15 +1950,8 @@
 			<xsd:documentation xml:lang="en">Floating Price Leg of a Commodity Swap.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Leg">
+			<xsd:extension base="FinancialSwapLeg">
 				<xsd:sequence>
-					<xsd:group ref="PayerReceiver.model">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:skip view="transparency" rationale="PartySpecific"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:group>
 					<xsd:group ref="CommodityCalculationPeriods.model">
 						<xsd:annotation>
 							<xsd:appinfo>
@@ -2062,7 +2084,7 @@
 			<xsd:documentation xml:lang="en">Physically settled leg of a physically settled gas transaction.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="PhysicalLeg">
+			<xsd:extension base="PhysicalSwapLeg">
 				<xsd:sequence>
 					<xsd:element name="deliveryPeriods" type="GasDeliveryPeriods">
 						<xsd:annotation>
@@ -2228,7 +2250,7 @@
 			<xsd:documentation xml:lang="en">The details of a fixed payment. Can be used for a forward transaction or as the base for a more complex fixed leg component such as the fixed leg of a swap.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Leg">
+			<xsd:extension base="CommoditySwapLeg">
 				<xsd:sequence>
 					<xsd:group ref="PayerReceiver.model"/>
 					<xsd:element name="fixedPrice" type="FixedPrice">
@@ -2293,10 +2315,10 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:choice minOccurs="0">
-				<xsd:annotation>
-						<xsd:appinfo>
-							<view:skip view="transparency" rationale="Documentation"/>
-						</xsd:appinfo>
+                <xsd:annotation>
+                    <xsd:appinfo>
+                        <view:skip view="transparency" rationale="Documentation"/>
+                    </xsd:appinfo>
 				</xsd:annotation>
 				<xsd:element name="absoluteTolerance" type="AbsoluteTolerance">
 					<xsd:annotation>
@@ -2319,7 +2341,7 @@
 			<xsd:documentation xml:lang="en">Physically settled leg of a physically settled oil product transaction.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="PhysicalLeg">
+			<xsd:extension base="PhysicalSwapLeg">
 				<xsd:sequence>
 					<xsd:element name="deliveryPeriods" type="CommodityDeliveryPeriods">
 						<xsd:annotation>
@@ -2471,14 +2493,38 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="PhysicalLeg" abstract="true">
+	<xsd:complexType name="PhysicalForwardLeg" abstract="true">
+		<xsd:annotation>
+            <xsd:documentation xml:lang="en">The common components of a physically settled leg of a Commodity Forward. This is an abstract type and should be extended by commodity-specific types.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CommodityForwardLeg">
+				<xsd:sequence>
+					<xsd:group ref="PayerReceiver.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+                                <view:skip view="transparency" rationale="PartySpecific"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="PhysicalSwapLeg" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The common components of a physically settled leg of a Commodity Swap. This is an abstract type and should be extended by commodity-specific types.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Leg">
+			<xsd:extension base="CommoditySwapLeg">
 				<xsd:sequence>
-					<xsd:group ref="PayerReceiver.model"/>
+					<xsd:group ref="PayerReceiver.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="PartySpecific"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -2633,11 +2679,24 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
-	<xsd:element name="additionalCommodityForwardLeg" type="Leg" abstract="true"/>
-	<xsd:element name="additionalCommoditySwapLeg" type="Leg" abstract="true"/>
+	<xsd:element name="bullionPhysicalLeg" type="BullionPhysicalLeg" substitutionGroup="commodityForwardLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The physical leg of a Commodity Forward Transaction for which the underlyer is Bullion.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="coalPhysicalLeg" type="CoalPhysicalLeg" substitutionGroup="commoditySwapLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Physically settled coal leg.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
 	<xsd:element name="commodityForward" type="CommodityForward" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Defines a commodity forward product.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="commodityForwardLeg" type="CommodityForwardLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation>Defines the substitutable commodity forward leg</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="commodityOption" type="CommodityOption" substitutionGroup="product">
@@ -2648,6 +2707,36 @@
 	<xsd:element name="commoditySwap" type="CommoditySwap" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Defines a commodity swap product.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="commoditySwapLeg" type="CommoditySwapLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation>Defines the substitutable commodity swap leg</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="electricityPhysicalLeg" type="ElectricityPhysicalLeg" substitutionGroup="commoditySwapLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Physically settled electricity leg.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="fixedLeg" type="FixedPriceLeg" substitutionGroup="commoditySwapLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Fixed Price Leg.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="floatingLeg" type="FloatingPriceLeg" substitutionGroup="commoditySwapLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Floating Price leg.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="gasPhysicalLeg" type="GasPhysicalLeg" substitutionGroup="commoditySwapLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Physically settled natural gas leg.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="oilPhysicalLeg" type="OilPhysicalLeg" substitutionGroup="commoditySwapLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Physically settled oil or refined products leg.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:group name="CommodityAsian.model">
@@ -2817,7 +2906,7 @@
 	</xsd:group>
 	<xsd:group name="CommodityCoalProperties.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Items defining the physical attributes of the coal product.</xsd:documentation>
+            <xsd:documentation xml:lang="en">Items defining the physical attributes of the coal product.</xsd:documentation>
 			<xsd:appinfo>
 				<view:skip view="transparency" rationale="Documentation"/>
 			</xsd:appinfo>
@@ -3174,8 +3263,7 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-
-		</xsd:choice>
+        </xsd:choice>
 	</xsd:group>
 	<xsd:group name="CommodityUSCoalProduct.model">
 		<xsd:annotation>
