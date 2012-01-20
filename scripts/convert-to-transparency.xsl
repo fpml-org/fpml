@@ -226,6 +226,7 @@
 		<skip product="returnSwap" fail="true">fxFeature</skip>
 		<skip product="returnSwap" fail="true">principalExchangeFeatures</skip>
 		<skip product="returnSwap">businessCentersReference</skip>
+		<skip product="returnSwap" fail="true">periodicDates</skip>
 		<skip product="equitySwapTransactionSupplement" fail="true">fxFeature</skip>
 		<skip product="equitySwapTransactionSupplement" fail="true">principalExchangeFeatures</skip>
 		<skip product="equitySwapTransactionSupplement">businessCentersReference</skip>
