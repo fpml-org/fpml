@@ -25,6 +25,9 @@
 
 	<xsl:template match="xsd:complexType" mode="validate-component">
 		<xsl:apply-templates mode="validate-name" select="."/>
+		<xsl:if test="not(@abstract='true') and (count(*) - count(xsd:annotation))=0 and not(@name='Empty')">
+			<xsl:message><xsl:value-of select="$file"/>: Undefined content model in <xsl:value-of select="@name"/></xsl:message>
+		</xsl:if>
 		<xsl:apply-templates mode="validate-subcomponent" select="*">
 			<xsl:with-param name="component" select="@name"/>
 		</xsl:apply-templates>
@@ -36,7 +39,11 @@
 
 	<xsl:template match="xsd:element" mode="validate-component">
 		<xsl:apply-templates mode="validate-name" select="."/>
+		<xsl:if test="not(@type) and ((count(*) - count(xsd:annotation))=0) and not(@abstract='true')">
+			<xsl:message><xsl:value-of select="$file"/>: Undefined content model in <xsl:value-of select="@name"/></xsl:message>
+		</xsl:if>
 	</xsl:template>
+
 
 	<xsl:template match="xsd:group" mode="validate-component">
 		<xsl:apply-templates mode="validate-name" select="."/>
@@ -73,8 +80,10 @@
 	</xsl:template>
 
 	<xsl:template match="xsd:complexType|xsd:simpleType" mode="validate-name">
+		<xsl:variable name="prnt" select="ancestor::*[@name][1]/@name"/>
 		<xsl:if test="not(@name)">
-			<xsl:message><xsl:value-of select="$file"/>:Missing type name.</xsl:message>
+			<xsl:message><xsl:value-of select="$file"/>:Missing type name on <xsl:value-of select="local-name(.)"/>
+				<xsl:if test="$prnt"> within <xsl:value-of select="$prnt"/></xsl:if>.</xsl:message>
 		</xsl:if>
 		<xsl:variable name="first" select="substring(@name, 1, 1)"/>
 		<xsl:variable name="upper" select="translate($first,'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"/>
