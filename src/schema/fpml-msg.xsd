@@ -295,7 +295,7 @@
 	  <xsd:complexType name="ImplementationSpecificationVersion">
 	    <xsd:simpleContent>
 	      <xsd:extension base="Scheme">
-		<xsd:attribute name="versionScheme" type="xsd:anyURI" />
+		<xsd:attribute name="implementationSpecificationVersionScheme" type="xsd:anyURI" />
 	      </xsd:extension>
 	    </xsd:simpleContent>
 	  </xsd:complexType>
@@ -703,7 +703,7 @@
 					<xsd:documentation xml:lang="en">The date and time (on the source system) when this message instance will be considered expired.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-		        <xsd:element name="implementationSpecification" type="ImplementationSpecification" minOccurs="0" maxOccurs="unbounded">
+		        <xsd:element name="implementationSpecification" type="ImplementationSpecification" minOccurs="0" >
 			  <xsd:annotation>
 			    <xsd:documentation xml:lang="en">The version(s) of specifications that the sender asserts the message was developed for.</xsd:documentation>
 			  </xsd:annotation>
@@ -750,6 +750,132 @@
 		</xsd:annotation>
 	</xsd:element>
 
+	<xsd:complexType name="ServiceNotification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a message that allows a service to send a notification message to a user of the service.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="serviceName" type="xsd:normalizedString" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>The name of the service to which the message applies</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:choice>
+						<xsd:element name="status" type="ServiceStatus">
+							<xsd:annotation>
+								<xsd:documentation>The current state of the service (e.g. Available, Unavailable).</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="processingStatus" type="ServiceProcessingStatus">
+							<xsd:annotation>
+								<xsd:documentation>A description of the stage of processing of the service, for example EndofDayProcessingCutoffOccurred, EndOfDayProcessingCompleted. [TBD: could be combined with advisory]</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="advisory" type="ServiceAdvisory">
+							<xsd:annotation>
+								<xsd:documentation>A human-readable message providing information about the service..</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+
+	<xsd:complexType name="ServiceProcessingStatus">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for report on the status of the processing by a service. In the future we may wish to provide some kind of scope or other qualification for the event, e.g. the currencies, products, or books to which it applies.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="cycle" type="ServiceProcessingCycle" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The processing cycle or phase that this reports for.  For example, EndOfDay or Intraday Netting.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+<!-- todo: insert qualifiers, such as currency or product or book??? -->
+			<xsd:element name="event" type="ServiceProcessingEvent">
+				<xsd:annotation>
+					<xsd:documentation>A human-readable notification.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ServiceStatus">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to describe the availability or other state of a service, e.g. Available, Unavaialble.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="serviceStatusScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-status"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+
+	<xsd:complexType name="ServiceProcessingCycle">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to describe the processing a stage or phase of phase of.  For example, EndOfDay, IntradayNetting.</xsd:documentation>
+
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="processingCycleScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-processing-cycle"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+
+	<xsd:complexType name="ServiceProcessingEvent">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to describe a stage or step in processing provided by a service, for example processing completed. </xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="serviceProcessingEventScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-processing-event"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+
+	<xsd:complexType name="ServiceAdvisory">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a human-readable notification to the users of a service.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="category" type="ServiceAdvisoryCategory">
+				<xsd:annotation>
+					<xsd:documentation>The category or type of the notification message, e.g. availability, product coverage, rules, etc.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="description" type="xsd:string">
+				<xsd:annotation>
+					<xsd:documentation>A human-readable notification.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="effectiveFrom" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The time at which the information supplied by the advisory becomes effective.  For example, if the advisory advises of a newly planned service outage, it will be the time the service outage begins.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="effectiveTo" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The time at which the information supplied by the advisory becomes no longer effective.  For example, if the advisory advises of a newly planned service outage, it will be the time the service outage ends.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="ServiceAdvisoryCategory">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to describe the category of an advisory message, e.g.. Availability, Rules, Products, etc., etc..</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="serviceAdvisoryCategoryScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-advisory-category"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+
 	<xsd:element name="eventStatusResponse" type="EventStatusResponse"/>
 	<xsd:element name="eventStatusException" type="Exception"/>
 	<xsd:element name="messageRejected" type="Exception">
@@ -757,4 +883,8 @@
 			<xsd:documentation>The root element used for rejected message exceptions</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+
+	<xsd:element name="serviceNotification" type="ServiceNotification"/>
+	<xsd:element name="serviceNotificationException" type="Exception"/>
+
 </xsd:schema>
