@@ -534,9 +534,9 @@
 					</xsl:choose>
 				</xsl:variable>
 				<xsl:element name="{$p}" namespace="{$ns}">
-					<assetClass>
+					<primaryAssetClass>
 						<xsl:value-of select="$prod/@assetClass"/>
-					</assetClass>
+					</primaryAssetClass>
 					<productType>
 						<xsl:value-of select="$prod/@productType"/>
 					</productType>
@@ -547,9 +547,9 @@
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:element name="{$tag}" namespace="{$ns}">
-					<assetClass>
+					<primaryAssetClass>
 						<xsl:apply-templates mode="asset-class" select="."/>
-					</assetClass>
+					</primaryAssetClass>
 					<productType>
 						<xsl:apply-templates mode="product-type" select="."/>
 					</productType>
@@ -582,9 +582,9 @@
 		</xsl:if>
 	</xsl:template>
 
-	<xsl:template match="*:commodityOption/*:commoditySwap[not(*:productType) or not(*:assetClass)]" mode="additional" >
-		<xsl:if test="not(*:assetClass)">
-			<xsl:element name="assetClass" namespace="{$ns}">Commodities</xsl:element>
+	<xsl:template match="*:commodityOption/*:commoditySwap[not(*:productType) or not(*:primaryAssetClass)]" mode="additional" >
+		<xsl:if test="not(*:primaryAssetClass)">
+			<xsl:element name="primaryAssetClass" namespace="{$ns}">Commodities</xsl:element>
 		</xsl:if>
 	       	<xsl:if test="not(*:productType)">
 			<xsl:element name="productType" namespace="{$ns}">CommoditySwap</xsl:element>
@@ -631,7 +631,7 @@
 
 	<xsl:template match="*:swaption" mode="convert-product" priority="10">
 		<swaption>
-			<assetClass>InterestRates</assetClass>
+			<primaryAssetClass>InterestRates</primaryAssetClass>
 			<productType>InterestRateSwaption</productType>
 			<xsl:if test="not(*:premium)">
 				<premium>

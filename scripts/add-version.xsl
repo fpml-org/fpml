@@ -221,6 +221,47 @@
 
 	<!-- apply overrides for each view -->
 	<xsl:template match="*" mode="conv.schema" priority="-2">
+		<xsl:apply-templates mode="do.conv.schema" select="."/>
+        </xsl:template>
+
+	<xsl:template match="xsd:sequence[local-name(../..) != 'schema']" mode="conv.schema" >
+		<xsl:variable name="contTF">
+			<xsl:apply-templates mode="do.conv.schema" select="."/>
+		</xsl:variable>
+		<xsl:variable name="cont" select="common:node-set($contTF)"/>
+		<xsl:choose>
+			<xsl:when test="(count($cont/xsd:sequence/*) - count($cont/xsd:sequence/xsd:annotation)) &gt; 0">
+				<xsl:copy-of select="$cont"/>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:message>Skipped an empty sequence.</xsl:message>
+				<xsl:comment>View Generation: Skipped an empty sequence.</xsl:comment>
+			</xsl:otherwise>
+		</xsl:choose>
+        </xsl:template>
+
+	<xsl:template match="xsd:choice[not(@maxOccurs) and local-name(../..) != 'schema']" mode="conv.schema" >
+		<xsl:variable name="contTF">
+			<xsl:apply-templates mode="do.conv.schema" select="."/>
+		</xsl:variable>
+		<xsl:variable name="cont" select="common:node-set($contTF)"/>
+		<xsl:choose>
+			<xsl:when test="(count($cont/xsd:choice/*) - count($cont/xsd:choice/xsd:annotation)) &gt; 1">
+				<xsl:copy-of select="$cont"/>
+			</xsl:when>
+			<xsl:when test="(count($cont/xsd:choice/*) - count($cont/xsd:choice/xsd:annotation)) = 1">
+				<xsl:message>Removed a degenerate choice.</xsl:message>
+				<xsl:comment>View Generation: Removed a degenerate choice.</xsl:comment>
+				<xsl:copy-of select="$cont/xsd:choice/*[local-name(.)!='annotation']"/>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:message>Skipped an empty choice.</xsl:message>
+				<xsl:comment>View Generation: Skipped an empty choice.</xsl:comment>
+			</xsl:otherwise>
+		</xsl:choose>
+        </xsl:template>
+
+	<xsl:template match="*" mode="do.conv.schema" priority="-2">
 		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@view=$view]"/>
 		<xsl:variable name="exclusives" select="xsd:annotation/xsd:appinfo/view:exclusive"/>
 		<xsl:variable name="excluded" select="$exclusives and not($exclusives[@view=$view])"/>
@@ -255,27 +296,11 @@
 					<!-- BAL 2009-07-06 end addition -->
 					<!-- recurse to do children  -->
 					<xsl:apply-templates mode="conv.schema" select="*|comment()|text()"/>
-					<!--
-					<xsl:variable name="doc" select="$overrides/view:documentation"/>
-					<xsl:choose>
-						<xsl:when test="$doc">
-							<xsd:annotation>
-								<xsd:documentation>
-									<xsl:value-of select="$doc/text()"/>
-								</xsd:documentation>
-							</xsd:annotation>
-							<xsl:apply-templates mode="conv.schema" select="*[not(local-name(.)='annotation')]|comment()|text()"/>
-						</xsl:when>
-						<xsl:otherwise>
-							<xsl:apply-templates mode="conv.schema" select="*|comment()|text()"/>
-						</xsl:otherwise>
-					</xsl:choose>
-					-->
 				</xsl:element>
 			</xsl:when>
 		</xsl:choose>
 		<xsl:if test="($skip) and $rationale">
-			<xsl:comment>SKIPPED <xsl:value-of select="@name"/> - <xsl:value-of select="$rationale"/></xsl:comment>
+			<xsl:comment>View Generation: SKIPPED <xsl:value-of select="@name"/> - <xsl:value-of select="$rationale"/></xsl:comment>
 		</xsl:if>
         </xsl:template>
 
