@@ -535,10 +535,10 @@
 				</xsl:variable>
 				<xsl:element name="{$p}" namespace="{$ns}">
 					<primaryAssetClass>
-						<xsl:value-of select="$prod/@assetClass"/>
+						<xsl:apply-templates mode="asset-class" select="."/>
 					</primaryAssetClass>
 					<productType>
-						<xsl:value-of select="$prod/@productType"/>
+						<xsl:apply-templates mode="product-type" select="."/>
 					</productType>
 					<xsl:apply-templates mode="conv-info" >
 						<xsl:with-param name="product" select="$p"/>
@@ -611,28 +611,111 @@
 		<xsl:message terminate="yes"><xsl:value-of select="local-name(.)"/> not supported, stopping</xsl:message>
 	</xsl:template>	
 
-	<xsl:template match="*" mode="asset-class" priority="-1">
+	<xsl:template match="*" mode="asset-class" priority="-2">
 		<xsl:message terminate="yes"><xsl:value-of select="local-name(.)"/> not supported, stopping</xsl:message>
 	</xsl:template>	
 
+	<xsl:template match="*[.//*:assetClass]" mode="asset-class" priority="-1"><xsl:value-of select=".//*:assetClass"/></xsl:template>
+	<xsl:template match="*[.//*:assetClass='InterestRates']" mode="asset-class" priority="0">InterestRate</xsl:template>
+	<xsl:template match="*[.//*:assetClass='Credits']" mode="asset-class" priority="0">Credit</xsl:template>
+	<xsl:template match="*[.//*:assetClass='Equities']" mode="asset-class" priority="0">Equity</xsl:template>
+	<xsl:template match="*[.//*:assetClass='Commodities']" mode="asset-class" priority="0">Commodity</xsl:template>
+	<xsl:template match="*[.//*:assetClass='InterestRates']" mode="asset-class" priority="0">InterestRate</xsl:template>
+	<xsl:template match="*[.//*:assetClass='FX']" mode="asset-class" priority="0">ForeignExchange</xsl:template>
+
+	<xsl:template match="*:commoditySwap" mode="asset-class">Commodity</xsl:template>	
+	<xsl:template match="*:commodityOption" mode="asset-class">Commodity</xsl:template>	
+	<xsl:template match="*:commodityForward" mode="asset-class">Commodity</xsl:template>	
+	<xsl:template match="*:swap" mode="asset-class">InterestRate</xsl:template>	
+	<xsl:template match="*:fra" mode="asset-class">InterestRate</xsl:template>	
+	<xsl:template match="*:swaption" mode="asset-class">InterestRate</xsl:template>	
+	<xsl:template match="*:equityOptionTransactionSupplement" mode="asset-class">Equity</xsl:template>	
+	<xsl:template match="*:equityOption" mode="asset-class">Equity</xsl:template>	
+	<xsl:template match="*:equityForward" mode="asset-class">Equity</xsl:template>	
+	<xsl:template match="*:equitySwap|*:equitySwapTransactionSupplement" mode="asset-class">Equity</xsl:template>	
+	<xsl:template match="*:returnSwap" mode="asset-class">Equity</xsl:template>	
+	<xsl:template match="*:varianceSwap|*:varianceSwapTransactionSupplement" mode="asset-class">Equity</xsl:template>	
+	<xsl:template match="*:correlationSwap|*:correlationSwapTransactionSupplement" mode="asset-class">Equity</xsl:template>	
+	<xsl:template match="*:dividendSwap|*:dividendSwapTransactionSupplement" mode="asset-class">Equity</xsl:template>	
+
 
 	<xsl:template match="*:creditDefaultSwap" mode="asset-class">Credit</xsl:template>	
-	<xsl:template match="*:capFloor" mode="asset-class">InterestRates</xsl:template>
+	<xsl:template match="*:creditDefaultSwapOption" mode="asset-class">Credit</xsl:template>	
+	<xsl:template match="*:capFloor" mode="asset-class">InterestRate</xsl:template>
+	<xsl:template match="*:bondOption" mode="asset-class" priority="0">InterestRate</xsl:template>	
 
-	<xsl:template match="*:creditDefaultSwap" mode="product-type" priority="0">CreditDefaultSwap</xsl:template>	
-	<xsl:template match="*:creditDefaultSwap[.//*:indexReferenceInformation/*:tranche]" mode="product-type" priority="10">CreditDefaultIndexTranche</xsl:template>	
-	<xsl:template match="*:creditDefaultSwap[.//*:indexReferenceInformation]" mode="product-type" priority="9">CreditDefaultIndex</xsl:template>	
+	<xsl:template match="*:fxSingleLeg" mode="asset-class" priority="0">ForeignExchange</xsl:template>	
+	<xsl:template match="*:fxSwap" mode="asset-class" priority="0">ForeignExchange</xsl:template>	
+	<xsl:template match="*:fxOption" mode="asset-class" priority="0">ForeignExchange</xsl:template>	
+
+
+
+	<xsl:template match="*:bondOption" mode="product-type" priority="0">InterestRate:Options:Debtoptions</xsl:template>	
+	<xsl:template match="*:bondOption[.//*:convertibleBond]" mode="product-type" priority="10">
+		<xsl:message terminate="yes">Convertible bond options not supported, stopping</xsl:message>
+	</xsl:template>	
+
+	<xsl:template match="*:creditDefaultSwap" mode="product-type" priority="0">Credit:SingleName:Corporate:StandardNorthAmericanCorporate</xsl:template>	
+
+	<xsl:template match="*:creditDefaultSwap[..//*:documentation/*:contractualMatrix/*:matrixTerm]" mode="product-type" priority="1">Credit:SingleName:Corporate:<xsl:value-of select="..//*:documentation/*:contractualMatrix/*:matrixTerm"/></xsl:template>	
+
+	<xsl:template match="*:creditDefaultSwap[.//*:indexReferenceInformation/*:tranche]" mode="product-type" priority="10">Credit:IndexTranche:Lcdx:Lcdxtranche</xsl:template>	
+	<xsl:template match="*:creditDefaultSwap[.//*:indexReferenceInformation]" mode="product-type" priority="9">Credit:Index:Cdx:Cdx.Hy</xsl:template>	
+	<xsl:template match="*:creditDefaultSwap[.//*:loan]" mode="product-type" priority="10">Credit:SingleName:Loan:Elcds</xsl:template>	
+	<xsl:template match="*:creditDefaultSwap[.//*:mortgage]" mode="product-type" priority="10">Credit:SingleName:Abs:Cmbs</xsl:template>	
+
 	<xsl:template match="*:creditDefaultSwap[.//*:basketReferenceInformation]" mode="product-type" priority="9">
 		<xsl:message terminate="yes">CDS on baskets not supported, stopping</xsl:message>
 	</xsl:template>	
-	<xsl:template match="*:capFloor[.//*:capRateSchedule and .//*:floorRateSchedule]" mode="product-type" priority="10">Collar</xsl:template>
-	<xsl:template match="*:capFloor[.//*:capRateSchedule]" mode="product-type">Cap</xsl:template>
-	<xsl:template match="*:capFloor[.//*:floorRateSchedule]" mode="product-type">Floor</xsl:template>
+
+	<xsl:template match="*:capFloor" mode="product-type" priority="10">InterestRate:Cap-Floor</xsl:template>
+
+	<xsl:template match="*:swap[(.//*:notionalStepSchedule/*:currency)[1] != (.//*:notionalStepSchedule/*:currency)[2]]" mode="product-type" priority="12">InterestRate:CrossCurrency:Fixed-Float</xsl:template>
+	<xsl:template match="*:swap[(.//*:notionalStepSchedule/*:currency)[1] != (.//*:notionalStepSchedule/*:currency)[2] and count(.//*:fixedRateSchedule)=2]" mode="product-type" priority="14">InterestRate:CrossCurrency:Fixed-Fixed</xsl:template>
+	<xsl:template match="*:swap[(.//*:notionalStepSchedule/*:currency)[1] != (.//*:notionalStepSchedule/*:currency)[2] and count(.//*:floatingRateCalculation)=2]" mode="product-type" priority="14">InterestRate:CrossCurrency:Basis</xsl:template>
+
+	<xsl:template match="*:swap[count(.//*:fixedRateSchedule)=2]" mode="product-type" priority="2">InterestRate:Irswap:Fixed-Fixed</xsl:template>
+	<xsl:template match="*:swap[count(.//*:floatingRateCalculation)=2]" mode="product-type" priority="10">InterestRate:Irswap:Basis</xsl:template>
+	<xsl:template match="*:swap" mode="product-type" priority="2">InterestRate:Irswap:Fixed-Float</xsl:template>
+	<xsl:template match="*:swap[count(.//*:fixedRateSchedule)=2]" mode="product-type" priority="10">InterestRate:Irswap:Fixed-Fixed</xsl:template>
+	<xsl:template match="*:swap[count(.//*:floatingRateCalculation)=2]" mode="product-type" priority="10">InterestRate:Irswap:Basis</xsl:template>
+	<xsl:template match="*:swap[.//*:resetDates/period='T']" mode="product-type" priority="10">InterestRate:Irswap:Ois</xsl:template>
+
+	<xsl:template match="*:returnSwap" mode="product-type" priority="10">Equity:Swap:Equityswap:Single-name</xsl:template>
+	<xsl:template match="*:equitySwap|*:equitySwapTransactionSupplement" mode="asset-class">Equity:Swap:Equityswap:Single-name</xsl:template>
+
+	<xsl:template match="*:equityOption" mode="product-type" priority="10">Equity:Option:Vanilla:Single-name</xsl:template>
+	<xsl:template match="*:equityOptionTransactionSupplement" mode="product-type" priority="10">Equity:Option:Vanilla:Single-name</xsl:template>
+	<xsl:template match="*:equityForward" mode="product-type" priority="10">Equity:Forward:Vanilla:Single-name</xsl:template>
+	<xsl:template match="*:varianceSwap|*:varianceSwapTransactionSupplement" mode="product-type" priority="10">Equity:Option:Variance:Single-Name</xsl:template>
+	<xsl:template match="*:dividendSwap|*:dividendSwapTransactionSupplement" mode="product-type" priority="10">Equity:Swap:Dividend:Single-Name</xsl:template>
+
+	<xsl:template match="*:commoditySwap" mode="product-type" priority="10">Commodity:Energy:Gas:Swap:Cash</xsl:template>
+	<xsl:template match="*:commodityOption" mode="product-type" priority="10">Commodity:Energy:Gas:Option:Cash</xsl:template>
+	<xsl:template match="*:commoditySwap[contains(.//*:instrumentId, 'ELEC')]" mode="product-type" priority="12">Commodity:Energy:Elec:Swap:Cash</xsl:template>
+	<xsl:template match="*:commoditySwap[contains(.//*:instrumentId, 'POWER')]" mode="product-type" priority="13">Commodity:Energy:Elec:Swap:Cash</xsl:template>
+	<xsl:template match="*:commoditySwap[.//*:gasPhysicalLeg]" mode="product-type" priority="12">Commodity:Energy:Gas:Swap:Physical</xsl:template>
+	<xsl:template match="*:commoditySwap[.//*:oilPhysicalLeg]" mode="product-type" priority="12">Commodity:Energy:Oil:Swap:Physical</xsl:template>
+	<xsl:template match="*:commoditySwap[.//*:electricityPhysicalLeg]" mode="product-type" priority="12">Commodity:Energy:Elec:Swap:Physical</xsl:template>
+	<xsl:template match="*:commoditySwap[.//*:coalPhysicalLeg]" mode="product-type" priority="12">Commodity:Energy:Coal:Swap:Physical</xsl:template>
+
+	<xsl:template match="*:fxSingleLeg" mode="product-type" priority="10">ForeignExchange:Forward</xsl:template>	
+	<xsl:template match="*:fxSingleLeg[.//*:nonDeliverableSettlement]" mode="product-type" priority="11">ForeignExchange:Ndf</xsl:template>	
+	<xsl:template match="*:fxOption" mode="product-type" priority="10">ForeignExchange:VanillaOptions</xsl:template>	
+	<xsl:template match="*:fxOption[.//*:barrier]" mode="product-type" priority="11">ForeignExchange:SimpleExotics:Barrier</xsl:template>	
+	<xsl:template match="*:fxOption[.//*:asian]" mode="product-type" priority="11">
+		<xsl:message terminate="yes">Asian FX option not supported, stopping</xsl:message>
+	</xsl:template>	
+	<xsl:template match="*:fxDigitalOption" mode="product-type" priority="10">ForeignExchange:SimpleExotics:Binary-Digitals</xsl:template>	
+	<xsl:template match="*:fxOption[.//*:cashSettlement]" mode="product-type" priority="11">ForeignExchange:Ndo</xsl:template>	
+
+	<xsl:template match="*:genericProduct" mode="product-type" priority="10"><xsl:value-of select="../*:assetClass"/>:Exotic</xsl:template>
+
 
 	<xsl:template match="*:swaption" mode="convert-product" priority="10">
 		<swaption>
-			<primaryAssetClass>InterestRates</primaryAssetClass>
-			<productType>InterestRateSwaption</productType>
+			<primaryAssetClass>InterestRate</primaryAssetClass>
+			<productType>InterestRate:Options:Swaption</productType>
 			<xsl:if test="not(*:premium)">
 				<premium>
 					<paymentAmount>
@@ -648,6 +731,16 @@
 				<xsl:with-param name="product" select="'swaption'"/>
 			</xsl:apply-templates>
 		</swaption>
+	</xsl:template>	
+
+	<xsl:template match="*:equityOption" mode="convert-product" priority="10">
+		<equityOptionTransactionSupplement>
+			<primaryAssetClass>Equity</primaryAssetClass>
+			<productType>Equity:Options:Vanilla:Single-name</productType>
+			<xsl:apply-templates mode="conv-info" >
+				<xsl:with-param name="product" select="'equityOptionTransactionSupplement'"/>
+			</xsl:apply-templates>
+		</equityOptionTransactionSupplement>
 	</xsl:template>	
 
 	<xsl:variable name="validation.rules.tf">
@@ -686,6 +779,8 @@
 
 	<xsl:template match="*:productType|*:assetClass" mode="conv-info" priority="5"/>
 
+	<xsl:template match="*:optionEntitlement" mode="conv-info" />
+
 	<xsl:template match="*:dividendValuationDates/*:adjustableDates|*:interestLegPaymentDates/*:adjustableDates" mode="conv-info" priority="5">
 		<xsl:message terminate="yes">Contains unsupported features, skipped</xsl:message>
 	</xsl:template>
@@ -693,4 +788,20 @@
 
 	<xsl:template match="comment()"/>
 
+	<xsl:template match="*:party[1]/*:partyId" mode="conv-info">
+		<partyId partyIdScheme="http://www.fpml.org/coding-scheme/external/iso17442">QKJ01YU6XEBG546Z2Y67</partyId>
+	</xsl:template>
+
+	<xsl:template match="*:partyTradeIdentifier[1]/*:tradeId" mode="conv-info">
+		<tradeId tradeIdScheme="http://www.fpml.org/coding-scheme/external/unique-transaction-identifier">12345</tradeId>
+	</xsl:template>
+	<xsl:template match="*:partyTradeIdentifier[2]" mode="conv-info"/>
+
+	<!-- issues -->
+	<!-- 
+	correlation swaps have no product type
+	more credit derivative examples don't have enough info for them to be classified
+	not clear how to classify options on convertible bonds
+	asian FX option unsupported in taxonomy
+	-->
 </xsl:stylesheet>
