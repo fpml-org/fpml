@@ -793,7 +793,7 @@
 	</xsl:template>
 
 	<xsl:template match="*:partyTradeIdentifier[1]/*:tradeId" mode="conv-info">
-		<tradeId tradeIdScheme="http://www.fpml.org/coding-scheme/external/unique-transaction-identifier">12345</tradeId>
+		<tradeId tradeIdScheme="http://www.fpml.org/coding-scheme/external/unique-transaction-identifier">VTOUP9FCHUXIINML478712345678901234567890123456789012</tradeId>
 	</xsl:template>
 	<xsl:template match="*:partyTradeIdentifier[2]" mode="conv-info"/>
 
