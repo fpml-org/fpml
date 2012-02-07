@@ -6,6 +6,8 @@ rem Creates the individual validation rule HTML files and directory
 if "%VIEW%" == "master" goto run
 if "%VIEW%" == "confirmation" goto run
 if "%VIEW%" == "reporting" goto run
+if "%VIEW%" == "recordkeeping" goto run
+if "%VIEW%" == "transparency" goto run
 goto end
 
 :run
@@ -19,6 +21,8 @@ echo Gen HTML for shared components
 java -jar extern\saxon.jar -o %TARGDIR%\rules-functions.html src\validation\rules-functions.xml src\validation\XSL\rule_functions.xsl view="%VIEW%"
 
 if "%VIEW%" == "reporting" goto rpt
+if "%VIEW%" == "recordkeeping" goto recordkeeping
+if "%VIEW%" == "transparency" goto transparency
 
 echo Gen HTML for confirmation components
 
@@ -39,5 +43,13 @@ goto end
 echo Gen HTML for reporting components
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-col.html src\validation\rules-english-col.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-pr.html src\validation\rules-english-pr.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+
+:recordkeeping
+echo Gen HTML for recordkeeping components
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-msg.html src\validation\rules-english-msg.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+
+:transparency
+echo Gen HTML for transparency components
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-msg.html src\validation\rules-english-msg.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 
 :end

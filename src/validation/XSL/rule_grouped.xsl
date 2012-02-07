@@ -42,7 +42,7 @@
 
 				<h1>
 
-					FpML &fpml.version.number; Validation Rules - <xsl:value-of select="@name"/>
+					FpML &fpml.version.number; Validation Rules - <xsl:value-of select="@name"/> (<xsl:value-of select="$view"/> view)
 
 				</h1>
 
@@ -292,16 +292,30 @@
 		</ul>
 
 		
-		<xsl:for-each select="rule[not(deprecated) and not(removed)]">
-
+		<!--<xsl:for-each select="rule[not(deprecated) and not(removed)]">
+			<xsl:if test="not(@view) or ($view='master') or (not(contains(@view, $notview)) and (contains(@view, '!') or contains(@view, $view)))">
 				<xsl:call-template name="showrule">
 
 					<xsl:with-param name="rule" select="."/>
 
 				</xsl:call-template>			
+			</xsl:if>
+		</xsl:for-each>-->
 
+		<xsl:for-each select="rule[not(deprecated) and not(removed)]">
+			<xsl:choose>
+				<xsl:when test="not(@view) or ($view='master') or (not(contains(@view, $notview)) and (contains(@view, '!') or contains(@view, $view)))">
+					<xsl:call-template name="showrule">
+						<xsl:with-param name="rule" select="."/>
+					</xsl:call-template>			
+				</xsl:when>
+				<xsl:otherwise>
+					<xsl:call-template name="rulenotapplicable">
+						<xsl:with-param name="rule" select="."/>
+					</xsl:call-template>					
+				</xsl:otherwise>
+			</xsl:choose>
 		</xsl:for-each>
-
 		
 
 		<h4 id="{generate-id(.)}depr">Deprecated rules</h4>

@@ -12,7 +12,7 @@
 
 	<xsl:param name="view" select="'master'"/>
 	<xsl:variable name="pfx" select="concat('../../../xml/',$view)"/>
-
+	<xsl:variable name="notview" select="concat('!', $view)"/>
 	<xsl:variable name="sharedSchema" select="document(concat($pfx, '/fpml-shared-&fpml.version.file.number;.xsd'))/xsd:schema"/>
 	<xsl:variable name="irdSchema" select="document(concat($pfx, '/fpml-ird-&fpml.version.file.number;.xsd'))/xsd:schema"/>
 	<xsl:variable name="eqdSchema" select="document(concat($pfx, '/fpml-eqd-&fpml.version.file.number;.xsd'))/xsd:schema"/>

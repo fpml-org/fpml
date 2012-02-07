@@ -291,6 +291,27 @@
 			</xsl:if>
 		</div>
 	</xsl:template>
+	<xsl:template name="rulenotapplicable">
+		<xsl:param name="rule"/>
+		<div id="{@id}" class="rule" style="padding:3px;margin-bottom:2em;margin-top:2em;">
+			<xsl:attribute name="class">
+				<xsl:choose>
+					<xsl:when test="$rule/@status='wip'">
+						<xsl:value-of select="'rulewip'"/>
+					</xsl:when>
+					<xsl:otherwise>
+						<xsl:value-of select="'rule'"/>
+					</xsl:otherwise>
+				</xsl:choose>
+			</xsl:attribute>
+			<div style="padding:2px">
+				<span class="emph">
+					<xsl:value-of select="$rule/@id"/>
+				</span>
+				<xsl:text> (rule does not apply to this view)</xsl:text>
+			</div>
+		</div>
+	</xsl:template>
 	<xsl:template match="link" mode="documentation">
 		<xsl:if test="@url and @uri">
 			<xsl:value-of select="."/>(<a href="{@url}">
