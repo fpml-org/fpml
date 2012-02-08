@@ -52,14 +52,15 @@ Confirmation Schemas:
 	 * execution-advice
 	 * execution-notification
 	 * option-expiration-notification
+	 * service-notification
 	 * trade-change-advice
 	 * trade-info-update
 
 	confirmation/products/
 	 * bond-options
 	 * commodity-derivatives
-	 * credit-derivatives
 	 * correlation-swaps
+	 * credit-derivatives
 	 * dividend-swaps
 	 * equit-forwards
 	 * equity-options
@@ -117,7 +118,7 @@ Reporting Schemas:
 	 * collateral
 	 * credit-event-notice
 	 * entity-reporting
-	 * party-reporting
+	 * exposure
 	 * portfolio-reconciliation
 	 * position-and-activity-reporting
 	 * reset-reporting
@@ -138,6 +139,7 @@ Recordkeeping Schemas:
 * fpml-cd.xsd - Credit derivative product definitions.
 * fpml-com.xsd - Commodity product definitions.
 * fpml-correlation-swap.xsd - Correlation Swap Product Definitions.
+* fpml-credit-event-notification.xsd - Credit event notification components.
 * fpml-dividend-swaps.xsd - Dividend Swap Product Definitions.
 * fpml-doc.xsd - Trade and contract definitions and definitions relating to validation.
 * fpml-enum.xsd - Shared enumeration definitions. These definitions list the values that enumerated types may take.
@@ -191,18 +193,30 @@ Transparency - Schemas:
 * fpml-main.xsd - Root definitions.
 * fpml-msg.xsd - High level definitions related to messaging.
 * fpml-option-shared.xsd - Shared option definitions used for defining the common features of options.
-* fpml-transparency-processes.xsd - Transparency process messages.
 * fpml-return-swaps.xsd - Return Swaps Product Definitions.
 * fpml-shared.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
 * fpml-standard.xsd – Definitions of a standardized OTC derivative transaction whose economics do not need to be fully described using an FpML schema because they are implied by the product ID
+* fpml-transparency-processes.xsd - Transparency process messages.
 * fpml-variance-swap.xsd - Variance Swap Product Definitions.
 * xmldsig-core-schema.xsd - W3C Digital Signature Schema
 
   Plus, the Transparency view directory contains subdirectories for each group of FpML examples, namely:
 	
+	transparency/generated-products/
+	 * bond-options
+	 * commodity-derivatives
+	 * correlation-swaps
+	 * credit-derivatives
+	 * dividend-swaps
+	 * equit-forwards
+	 * equity-options
+	 * equity-swaps
+	 * fx-derivatives
+	 * inflation-swaps
+	 * interest-rate-derivatives
+	 * variance-swaps
 	
 	transparency/
-	 * generated-products
 	 * messages
 	 * products
 
