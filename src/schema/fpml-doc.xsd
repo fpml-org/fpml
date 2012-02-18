@@ -550,12 +550,17 @@
 					<xsd:documentation xml:lang="en">Allows timing information about a trade to be recorded.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="toBeAllocated" type="xsd:boolean" minOccurs="0" >
+			<xsd:element name="intentToAllocate" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies whether the trade is anticipated to be allocated.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="cleared" type="xsd:boolean" minOccurs="0" >
+			<xsd:element name="allocationStatus" type="AllocationReportingStatus" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies whether the trade is anticipated to be allocated, has been allocated, or will not be allocated.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="intentToClear" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies whether the trade is anticipated to be cleared via a derivative clearing organization</xsd:documentation>
 					<xsd:appinfo>
@@ -563,34 +568,45 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="clearingStatus" type="ClearingStatusValue" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Describes the status with respect to clearing (e.g. Submitted, Pending, Cleared, RejectedForClearing, etc.)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 <!-- added BAL 2011-10-18 for DTCC gap analysis -->
 <!-- modified BAL 2012-01-23 for CFTC final rules -->
 			<xsd:element name="collateralizationType" type="CollateralizationType" minOccurs="0" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether the counterparty risk this party incurs is covered by a collateralization payment. For Recordkeeping, the collateralization type refers to collateral that is posted by this firm's counterparty (not by this firm itself), and One-Way is not meaningful.  In other words, if the collateralization type is Full, this trade is fully collateralized by the counterparty.  For Transparency view, the options include Full, Partial, Uncollateralized, and One-Way.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies whether this party posts collateral. For Recordkeeping, the collateralization type refers to collateral that is posted by this firm, and One-Way is not meaningful.  In other words, if the collateralization type is Full, this trade is fully collateralized by this party.  For Transparency view, the options include Full, Partial, Uncollateralized, and One-Way.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 <!-- added BAL 2012-01-23 for CFTC final rules -->
-			<xsd:element name="regulatorRegistration" type="RegulatorRegistration" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="reportingRegime" type="ReportingRegime" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Allows the organization to specify which if any relevant regulators it is registered with, and if so their identification number.  For example, it could specify that it is SEC registered and provide its Central Index Key.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Allows the organization to specify which if any relevant regulators or other supervisory bodies this is relevant for, and what reporting rules apply.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 <!-- end BAL 2011-10-18 additions for DTCC gap analysis -->
 			<xsd:element name="endUserException" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies whether the trade is not obligated to be cleared via a derivative clearing organization because the "End User Exception" was invoked.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="recordkeeping" />
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="endUserExceptionDeclaration" type="EndUserExceptionDeclaration" minOccurs="0" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Provides supporting evidence when an end user exception is claimed.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Claims an end user exception and provides supporting evidence.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" />
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 <!-- end BAL 2011-10-18 additions for DTCC gap analysis -->
 			<xsd:element name="nonStandardTerms" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether the trade contains terms that affect pricing that are not represented by the standard reportable data fields, that is, it indicates a bespoke trade that might otherwise appear from its characteristics to be a standardized trade but is really non-standard.  The flag indicates that the price for this trade is not to be construed as being indicative of the market. </xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies whether the trade containWhen the clearing status changed to the current value.  This is mostly useful if the clearing status messages could be delayed from when the status actually changes; this could be important if the status date is used as the basis of any settlement calculations. terms that affect pricing that are not represented by the standard reportable data fields, that is, it indicates a bespoke trade that might otherwise appear from its characteristics to be a standardized trade but is really non-standard.  The flag indicates that the price for this trade is not to be construed as being indicative of the market. </xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="transparency" minOccurs="1"/>
 					</xsd:appinfo>
@@ -639,6 +655,26 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="AllocationReportingStatus">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Code that describes what type of allocation applies to the trade. Options include Unallocated, ToBeAllocated, Allocated.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="allocationReportingStatusScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="ClearingStatusValue">
+		<xsd:annotation>
+			<xsd:documentation>The current status value of a clearing request.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="clearingStatusScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/clearing-status"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 <!-- added BAL 2012-01-23 for CFTC final rules -->
 	<xsd:complexType name="CollateralizationType">
 		<xsd:annotation>
@@ -670,7 +706,7 @@
 					<xsd:documentation xml:lang="en">Allows the relevant transaction level categories or characteristics to be recorded for end-user exception determination.  Examples include  "BoardOfDirectorsApproval", "HedgesCommercialRisk".</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="regulatorRegistration" type="RegulatorRegistration" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="supervisorRegistration" type="SupervisorRegistration" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Allows the organization to specify which if any relevant regulators it is registered with, and if so their identification number.  For example, it could specify that it is SEC registered and provide its Central Index Key.</xsd:documentation>
 				</xsd:annotation>
@@ -707,14 +743,47 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-	<xsd:complexType name="RegulatorRegistration">
+	<xsd:complexType name="ReportingPurpose">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Provides information about a regulator that an organization is registered with.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A value that explains the reason or purpose that information is being reported.  Examples might include RealTimePublic reporting, PrimaryEconomicTerms reporting, Confirmation reporting, or Snapshot reporting.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="reportingPurposeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/reporting-purpose"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="SupervisorRegistration">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Provides information about a regulator or other supervisory body that an organization is registered with.</xsd:documentation>
+
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="regulator" type="Regulator">
+			<xsd:group ref="SupervisorRegistration.model" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The regulator the organization is registered with (e.g. SEC).</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="reporting" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:group>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:group name="SupervisorRegistration.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Provides information about a regulator or other supervisory body that an organization is registered with.</xsd:documentation>
+
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="supervisoryBody" type="SupervisoryBody">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The regulator or other supervisory body the organization is registered with (e.g. SEC).</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="reporting" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="registrationNumber" type="RegulatorId" minOccurs="0">
@@ -722,20 +791,76 @@
 					<xsd:documentation xml:lang="en">The ID assigned by the regulator (e.g. SEC's Central Index Key).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:complexType name="ReportingRegime">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Provides information about how the information in this message is applicable to a regulatory reporting process.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:sequence>
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+							<view:override view="reporting" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+					<xsd:element name="name" type="ReportingRegimeName" >
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identifies the reporting regime under which this data is reported.  For example, Dodd-Frank, MiFID, HongKongOTCDRepository, ODRF</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="reporting" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="supervisorRegistration" type="SupervisorRegistration" >
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identifies the specific regulator or other supervisory body for which this data is produced. For example, CFTC, SEC, UKFSA, ODRF, SFC, ESMA.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:element name="supervisorRegistration" type="SupervisorRegistration" >
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Identifies the specific regulator or other supervisory body for which this data is produced. For example, CFTC, SEC, UKFSA, ODRF, SFC, ESMA.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+							<view:override view="reporting" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade for this regulator; roles could include ReportingParty and Voluntary reporting.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-<!-- NB: the following field is still under discussion in the FpML Reporting Working Group and may be changed in subsquent drafts of the standard -->
-			<xsd:element name="publiclyReportable" type="xsd:boolean" minOccurs="0">
+			<xsd:element name="reportingPurpose" type="ReportingPurpose" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Whether the particular trade type in question is required to be publicly by this regulator.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The reason this message is being sent, for example Snapshot, PET, Confirmation, RealTimePublic.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="mandatorilyClearable" type="xsd:boolean" minOccurs="0">
+<!-- NB: the following field is still under discussion in the FpML Reporting Working Group and may be changed in subsquent drafts of the standard -->
+<!--
+			<xsd:element name="publiclyReportable" type="xsd:boolean" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Whether the particular trade type in question is required to be cleared by this regulator.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Whether the particular trade type in question is required to be publicly by this regulator.  Note that this just says whether the regulator requires public reporting; use reportingPurpose to indicate whether the message is intended to provide public reporting.</xsd:documentation>
+
+				</xsd:annotation>
+			</xsd:element>
+-->
+			<xsd:element name="mandatorilyClearable" type="xsd:boolean" minOccurs="0">
+			<xsd:annotation>
+					<xsd:documentation xml:lang="en">Whether the particular trade type in question is required by this regulator to be cleared.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -904,13 +1029,23 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-	<xsd:complexType name="Regulator">
+	<xsd:complexType name="ReportingRegimeName">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An identifier of an organization that regulates trading activity, e.g. CFTC, SEC, FSA, etc. </xsd:documentation>
+			<xsd:documentation xml:lang="en">An identifier of an reporting regime or format used for regulatory reporting, for example DoddFrankAct, MiFID, HongKongOTCDRepository, etc.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="regulatorsScheme" type="xsd:anyURI" />
+				<xsd:attribute name="reportingRegimeNameScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="SupervisoryBody">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An identifier of an organization that supervises or regulates trading activity, e.g. CFTC, SEC, FSA, ODRF, etc. </xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="supervisoryBodyScheme" type="xsd:anyURI" />
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>

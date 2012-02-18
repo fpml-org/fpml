@@ -102,7 +102,7 @@
 			<executionDateTime>
 				<xsl:value-of select="$exec.timestamp"/>
 			</executionDateTime>
-			<cleared>false</cleared>
+			<intentToClear>false</intentToClear>
 			<nonStandardTerms>true</nonStandardTerms>
 			<offMarketPrice>true</offMarketPrice>
 			<largeSizeTrade>false</largeSizeTrade>
@@ -122,7 +122,15 @@
 		<skip fail="true">relativeEffectiveDate</skip>
 		<skip fail="true">relativeTerminationDate</skip>
 		<skip>earliestExerciseTime</skip>
-		<skip>earlyTerminationProvision</skip>
+		<skip>optionalEarlyTerminationParameters</skip>
+		<skip>optionalEarlyTerminationAdjustedDates</skip>
+		<skip>mandatoryEarlyTerminationDate</skip>
+		<skip>cashSettlement</skip>
+		<skip>mandatoryEarlyTerminationAdjustedDates</skip>
+		<skip>singlePartyOption</skip>
+		<skip>exerciseNotice</skip>
+		<skip>followupConfirmation</skip>
+		<skip></skip>
 		<skip>latestExerciseTime</skip>
 		<skip>latestExerciseTimeDetermination</skip>
 		<skip>expirationTime</skip>
@@ -385,6 +393,10 @@
 			<xsl:with-param name="product" select="$product"/>
 		</xsl:apply-templates>
 	</xsl:template>	
+
+	<xsl:template match="*:optionalEarlyTermination/*:europeanExercise" mode="conv-info"/>
+	<xsl:template match="*:optionalEarlyTermination/*:bermudaExercise" mode="conv-info"/>
+	<xsl:template match="*:optionalEarlyTermination/*:americanExercise" mode="conv-info"/>
 
 	<xsl:template match="*" mode="generate-and-convert">
 		<xsl:param name="product" />
