@@ -23,8 +23,16 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="compressionType" type="CompressionType" minOccurs="0"/>
-			<xsd:element name="replacementTradeId" type="TradeId" minOccurs="0"/>
-			<xsd:element name="originatingTradeId" type="TradeId" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:choice>
+				<xsd:sequence>
+					<xsd:element name="replacementTradeIdentifier" type="TradeIdentifier" minOccurs="0"/>
+					<xsd:element name="originatingTradeIdentifier" type="TradeIdentifier" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
+				<xsd:sequence>  <!-- this option is deprecated in favour of the first choice -->
+					<xsd:element name="replacementTradeId" type="TradeId" minOccurs="0"/>
+					<xsd:element name="originatingTradeId" type="TradeId" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="CompressionType">
@@ -43,6 +51,19 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
+			<xsd:element name="effectiveDate" type="xsd:date"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="Withdrawal">
+		<xsd:annotation>
+			<xsd:documentation>A structure describing the removal of a trade from a service, such as a reporting service.</xsd:documentation>
+			<xsd:appinfo>
+				<view:exclusive view="transparency" />
+				<view:exclusive view="recordkeeping" />
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
 			<xsd:element name="effectiveDate" type="xsd:date"/>
 		</xsd:sequence>
 	</xsd:complexType>
@@ -737,6 +758,14 @@
 				<xsd:annotation>
 					<xsd:appinfo>
 						<view:skip view="transparency" rationale="Unsupported"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="withdrawal" type="Withdrawal">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:exclusive view="transparency" />
+						<view:exclusive view="recordkeeping" />
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>

@@ -615,9 +615,6 @@
 			<xsd:element name="offMarketPrice" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Indicates that the price does not reflect the current market.  For example, in a credit trade where the two counterparties are not of equal credit standing, there is no initial margin and one party pays collateral to the other in the form of an add-on to the price (say a price that would otherwise be 100 at the market is struck at 105 to include the collateral, resulting in a very off-market looking price.)</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="largeSizeTrade" type="xsd:boolean" minOccurs="0" >
@@ -1411,13 +1408,16 @@
 			<xsd:documentation xml:lang="en">A type defining trade related information which is not product specific.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
+			<xsd:element name="uniqueTransactionId" type="UTI" minOccurs="0"/>
 			<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The trade reference identifier(s) allocated to the trade by the parties involved.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="pretrade" minOccurs="0"/>
 						<view:override view="transparency" minOccurs="1"/>
+<!--
 						<view:override view="recordkeeping" minOccurs="1"/>
+-->
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
@@ -1453,6 +1453,34 @@
 			<!-- RPTWG 2009-11-12 end -->
 		</xsd:sequence>
 	</xsd:complexType>
+
+	<xsd:complexType name="UTI">
+		<xsd:sequence>
+			<xsd:group ref="UTIfields.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:group name="UTIfields.model" >
+		<xsd:sequence>
+			<xsd:element name="issuer" type="PartyId">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="value" type="TradeId">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+
 	<xsd:complexType name="TradeId">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A trade reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
@@ -1474,43 +1502,85 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining a trade identifier issued by the indicated party.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="PartyAndAccountReferences.model">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A pointer style reference to a party identifier and optionally an account identifier defined elsewhere in the document. The party referenced has allocated the trade identifier.</xsd:documentation>
-					<xsd:appinfo>
-						<view:skip view="transparency" rationale="PartySpecific"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:group>
-			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade (e.g. originator, counterparty, recipient).  For the purposes of regulatory reporting, roles could include ReportingParty and Voluntary reporting.</xsd:documentation>
-					<xsd:appinfo>
-						<view:exclusive view="reporting" />
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:choice maxOccurs="unbounded">
-				<xsd:element name="tradeId" type="TradeId">
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="issuer" type="PartyId">
 					<xsd:annotation>
 						<xsd:appinfo>
-							<view:override view="transparency" minOccurs="1"/> 
-							<view:override view="recordkeeping" minOccurs="1"/> 
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
 						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="versionedTradeId" type="VersionedTradeId">
+				<xsd:choice>
+					<xsd:element name="value" type="TradeId">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="utiValue" type="xsd:normalizedString">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="tradeId" type="TradeId">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/> 
+								<view:override view="recordkeeping" minOccurs="1"/> 
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:sequence>
+		
+			<xsd:sequence>
+
+				<xsd:group ref="PartyAndAccountReferences.model">
 					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A pointer style reference to a party identifier and optionally an account identifier defined elsewhere in the document. The party referenced has allocated the trade identifier.</xsd:documentation>
 						<xsd:appinfo>
-							<view:skip view="reporting" rationale="Unsupported" />
-							<view:skip view="transparency" rationale="Unsupported" />
-							<view:skip view="recordkeeping" rationale="Unsupported" />
+							<view:skip view="transparency" rationale="PartySpecific"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:group>
+	<!--
+	-->
+				<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade (e.g. originator, counterparty, recipient).  </xsd:documentation>
+						<xsd:appinfo>
+							<view:exclusive view="reporting" />
 						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:element>
-			</xsd:choice>
-		</xsd:sequence>
+				<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="tradeId" type="TradeId">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/> 
+								<view:override view="recordkeeping" minOccurs="1"/> 
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="versionedTradeId" type="VersionedTradeId">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="reporting" rationale="Unsupported" />
+								<view:skip view="transparency" rationale="Unsupported" />
+								<view:skip view="recordkeeping" rationale="Unsupported" />
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:choice>
+			</xsd:sequence>
+		</xsd:choice>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="Trader">
