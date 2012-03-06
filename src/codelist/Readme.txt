@@ -17,30 +17,34 @@ The "codelist.zip" file contains the following coding Scheme XML files:
 
 FpML Schemes (represented in XML)
 ================================
+ asset-class 
  asset-measure
  broker-confirmation-type
  bullion-delivery-location
  business-center
+ business-process
  cashflow-type
  cdx-index-annex-source
  clearance-system
  clearing-status
  collateral-dispute-resolution-method-code
  collateral-dispute-resolution-method-reason
- collateral-dispute-resolution-reason
+ collateral-dispute-resolution-reason - missing
  collateral-interest-response-reason
  collateral-margin-call-response-reason
- collateral-margin-call-response-reason-code
+ collateral-margin-call-response-reason-code - missing
  collateral-response-reason
- collateral-response-reason-code
+ collateral-response-reason-code - missing
  collateral-retraction-reason
- collateral-retraction-reason-code
+ collateral-retraction-reason-code - missing
  collateral-substitution-response-reason
+ collateral-type
  commodity-business-calendar
  commodity-coal-product-source
  commodity-coal-product-type
  commodity-coal-quality-adjustments
  commodity-coal-transportation-equipment
+ commodity-code
  commodity-expire-relative-to-event
  commodity-frequency-type
  commodity-fx-type
@@ -50,7 +54,8 @@ FpML Schemes (represented in XML)
  commodity-quantity-frequency
  commodity-reference-price
  compounding-frequency
- confirmation-type
+ confirmation-method
+ confirmation-type  - missing
  contractual-definitions
  contractual-supplement
  counterparty-types
@@ -86,6 +91,7 @@ FpML Schemes (represented in XML)
  master-confirmation-type
  matrix-type
  mortgage-sector
+ org-type-category
  originating-event
  party-role
  party-role-type
@@ -99,12 +105,20 @@ FpML Schemes (represented in XML)
  query-parameter-operator
  quote-timing
  reason-code
+ regulator
  reporting-currency-type
+ reporting-purpose
  reporting-role
  requested-action
+ resource-type
  restructuring
- routing-id-code
+ routing-id-code - missing
  scheduled-date-type
+ service-advisory-category
+ service-processing-cycle
+ service-processing-event
+ service-processing-step
+ service-status
  set-of-schemes
  settled-entity-matrix-source
  settlement-method
@@ -114,7 +128,7 @@ FpML Schemes (represented in XML)
  spread-schedule-type
  terminating-event
  trade-cashflows-status
- valuation-set-detail
+ valuation-set-detail - missing
 
 External Schemes (represented in Specification, not in XML)
 ===========================================================
