@@ -804,8 +804,11 @@
 		<partyId partyIdScheme="http://www.fpml.org/coding-scheme/external/iso17442">QKJ01YU6XEBG546Z2Y67</partyId>
 	</xsl:template>
 
-	<xsl:template match="*:partyTradeIdentifier[1]/*:tradeId" mode="conv-info">
-		<tradeId tradeIdScheme="http://www.fpml.org/coding-scheme/external/unique-transaction-identifier">VTOUP9FCHUXIINML478712345678901234567890123456789012</tradeId>
+	<xsl:template match="*:partyTradeIdentifier[1]" mode="conv-info">
+		<partyTradeIdentifier>
+			<issuer partyIdScheme="http://www.fpml.org/coding-scheme/external/iso17442">VTOUP9FCHUXIINML4787</issuer>
+			<tradeId tradeIdScheme="http://www.fpml.org/coding-scheme/external/unique-transaction-identifier">12345678901234567890123456789012</tradeId>
+		</partyTradeIdentifier>
 	</xsl:template>
 	<xsl:template match="*:partyTradeIdentifier[2]" mode="conv-info"/>
 
