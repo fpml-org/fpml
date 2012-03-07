@@ -7,6 +7,47 @@
 <xsd:schema xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:dsig="http://www.w3.org/2000/09/xmldsig#" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views" targetNamespace="http://www.fpml.org/FpML-5/master" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision$" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
 	<xsd:include schemaLocation="fpml-msg.xsd"/>
 	<xsd:include schemaLocation="fpml-asset.xsd"/>
+	<xsd:complexType name="EventId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining an event identifier issued by the indicated party.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:element name="issuer" type="PartyId">
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+		
+				<xsd:group ref="PartyAndAccountReferences.model">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A pointer style reference to a party identifier and optionally an account identifier defined elsewhere in the document. The party referenced has allocated the trade identifier.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:group>
+			</xsd:choice>
+			<xsd:element name="id" type="xsd:normalizedString">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/> 
+						<view:override view="recordkeeping" minOccurs="1"/> 
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+
+	<xsd:complexType name="AbstractEvent" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation>Abstract base type for all events.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="eventId" minOccurs="0" maxOccurs="unbounded" type="EventId"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="AdditionalEvent" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation>Abstract base type for an extension/substitution point to customize FpML and add additional events.</xsd:documentation>
@@ -389,7 +430,9 @@
 		<xsd:annotation>
 			<xsd:documentation>A structure describing a novation.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
+		<xsd:complexContent>
+		  <xsd:extension base="AbstractEvent">
+		    <xsd:sequence>
 			<xsd:choice>
 				<xsd:choice>
 					<xsd:annotation>
@@ -647,7 +690,9 @@
 					<xsd:documentation>Describes a payment made in settlement of the novation.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-		</xsd:sequence>
+		    </xsd:sequence>
+		  </xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="TradeReferenceInformation">
 		<xsd:annotation>

@@ -587,22 +587,21 @@
 				</xsd:annotation>
 			</xsd:element>
 <!-- end BAL 2011-10-18 additions for DTCC gap analysis -->
-			<xsd:element name="endUserException" type="xsd:boolean" minOccurs="0" >
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether the trade is not obligated to be cleared via a derivative clearing organization because the "End User Exception" was invoked.</xsd:documentation>
-					<xsd:appinfo>
-						<view:skip view="recordkeeping" />
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="endUserExceptionDeclaration" type="EndUserExceptionDeclaration" minOccurs="0" >
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Claims an end user exception and provides supporting evidence.</xsd:documentation>
-					<xsd:appinfo>
-						<view:skip view="transparency" />
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
+			<xsd:choice>
+				<xsd:element name="endUserException" type="xsd:boolean" minOccurs="0" >
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies whether the trade is not obligated to be cleared via a derivative clearing organization because the "End User Exception" was invoked.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="endUserExceptionDeclaration" type="EndUserExceptionDeclaration" minOccurs="0" >
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Claims an end user exception and provides supporting evidence.</xsd:documentation>
+						<xsd:appinfo>
+							<view:skip view="transparency" />
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 <!-- end BAL 2011-10-18 additions for DTCC gap analysis -->
 			<xsd:element name="nonStandardTerms" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
@@ -1149,7 +1148,10 @@
 					<xsd:documentation xml:lang="en">The name of the portfolio together with the party that gave the name.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="tradeId" type="TradeId" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:choice>
+				<xsd:element name="tradeId" type="TradeId" minOccurs="0" maxOccurs="unbounded"/>
+				<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0" maxOccurs="unbounded"/>
+			</xsd:choice>
 			<xsd:element name="portfolio" type="Portfolio" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">An arbitary grouping of trade references (and possibly other portfolios).</xsd:documentation>
@@ -1408,16 +1410,13 @@
 			<xsd:documentation xml:lang="en">A type defining trade related information which is not product specific.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="uniqueTransactionId" type="UTI" minOccurs="0"/>
 			<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The trade reference identifier(s) allocated to the trade by the parties involved.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="pretrade" minOccurs="0"/>
 						<view:override view="transparency" minOccurs="1"/>
-<!--
 						<view:override view="recordkeeping" minOccurs="1"/>
--->
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
@@ -1454,32 +1453,6 @@
 		</xsd:sequence>
 	</xsd:complexType>
 
-	<xsd:complexType name="UTI">
-		<xsd:sequence>
-			<xsd:group ref="UTIfields.model"/>
-		</xsd:sequence>
-	</xsd:complexType>
-
-	<xsd:group name="UTIfields.model" >
-		<xsd:sequence>
-			<xsd:element name="issuer" type="PartyId">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="value" type="TradeId">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
 
 	<xsd:complexType name="TradeId">
 		<xsd:annotation>
@@ -1502,8 +1475,8 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining a trade identifier issued by the indicated party.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:choice>
-			<xsd:sequence>
+		<xsd:sequence>
+			<xsd:choice>
 				<xsd:element name="issuer" type="PartyId">
 					<xsd:annotation>
 						<xsd:appinfo>
@@ -1512,36 +1485,7 @@
 						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:choice>
-					<xsd:element name="value" type="TradeId">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="1"/>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="utiValue" type="xsd:normalizedString">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="1"/>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="tradeId" type="TradeId">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="1"/> 
-								<view:override view="recordkeeping" minOccurs="1"/> 
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:choice>
-			</xsd:sequence>
 		
-			<xsd:sequence>
-
 				<xsd:group ref="PartyAndAccountReferences.model">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">A pointer style reference to a party identifier and optionally an account identifier defined elsewhere in the document. The party referenced has allocated the trade identifier.</xsd:documentation>
@@ -1550,37 +1494,35 @@
 						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:group>
-	<!--
-	-->
-				<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+			</xsd:choice>
+			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade (e.g. originator, counterparty, recipient).  </xsd:documentation>
+					<xsd:appinfo>
+						<view:exclusive view="reporting" />
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:choice maxOccurs="unbounded">
+				<xsd:element name="tradeId" type="TradeId">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade (e.g. originator, counterparty, recipient).  </xsd:documentation>
 						<xsd:appinfo>
-							<view:exclusive view="reporting" />
+							<view:override view="transparency" minOccurs="1"/> 
+							<view:override view="recordkeeping" minOccurs="1"/> 
 						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:choice maxOccurs="unbounded">
-					<xsd:element name="tradeId" type="TradeId">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="1"/> 
-								<view:override view="recordkeeping" minOccurs="1"/> 
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="versionedTradeId" type="VersionedTradeId">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:skip view="reporting" rationale="Unsupported" />
-								<view:skip view="transparency" rationale="Unsupported" />
-								<view:skip view="recordkeeping" rationale="Unsupported" />
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:choice>
-			</xsd:sequence>
-		</xsd:choice>
+				<xsd:element name="versionedTradeId" type="VersionedTradeId">
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:skip view="reporting" rationale="Unsupported" />
+							<view:skip view="transparency" rationale="Unsupported" />
+							<view:skip view="recordkeeping" rationale="Unsupported" />
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="Trader">
