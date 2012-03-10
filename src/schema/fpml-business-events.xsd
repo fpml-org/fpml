@@ -52,11 +52,20 @@
 		<xsd:annotation>
 			<xsd:documentation>Abstract base type for an extension/substitution point to customize FpML and add additional events.</xsd:documentation>
 		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractEvent"/>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="ChangeEvent" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation>Abstract base type for non-negotiated trade change descriptions</xsd:documentation>
 		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractEvent">
+				<xsd:sequence>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="CompressionActivity">
 		<xsd:annotation>
@@ -161,87 +170,95 @@
 		<xsd:annotation>
 			<xsd:documentation>A structure describing an option exercise.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="optionSeller" type="PartyReference" minOccurs="0"/>
-			<xsd:element name="optionBuyer" type="PartyReference" minOccurs="0"/>
-			<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
-			<xsd:element name="exerciseDate" type="xsd:date" minOccurs="0"/>
-			<xsd:element name="exerciseTime" type="xsd:time" minOccurs="0"/>
-			<xsd:choice>
-				<xsd:element name="expiry" type="xsd:boolean"/>
-				<xsd:element name="fullExercise" type="xsd:boolean"/>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractEvent">
 				<xsd:sequence>
-					<xsd:element name="exerciseInNotionalAmount" type="Money">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as notional amount.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="outstandingNotionalAmount" type="Money">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the Notional amount after the Change</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:element name="optionSeller" type="PartyReference" minOccurs="0"/>
+					<xsd:element name="optionBuyer" type="PartyReference" minOccurs="0"/>
+					<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
+					<xsd:element name="exerciseDate" type="xsd:date" minOccurs="0"/>
+					<xsd:element name="exerciseTime" type="xsd:time" minOccurs="0"/>
+					<xsd:choice>
+						<xsd:element name="expiry" type="xsd:boolean"/>
+						<xsd:element name="fullExercise" type="xsd:boolean"/>
+						<xsd:sequence>
+							<xsd:element name="exerciseInNotionalAmount" type="Money">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as notional amount.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="outstandingNotionalAmount" type="Money">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Specifies the Notional amount after the Change</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+						<xsd:sequence>
+							<xsd:element name="exerciseInNumberOfOptions" type="xsd:decimal">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as number of options.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="outstandingNumberOfOptions" type="xsd:decimal">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Specifies the Number of Options after the Change.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+						<xsd:sequence>
+							<xsd:element name="exerciseInNumberOfUnits" type="xsd:decimal">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised express as number of units.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="outstandingNumberOfUnits" type="xsd:decimal">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Specifies the Number of Units</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+					</xsd:choice>
+					<xsd:choice minOccurs="0">
+						<xsd:element name="settlementType" type="SettlementTypeEnum"/>
+						<xsd:element name="cashSettlement" type="SimplePayment">
+							<xsd:annotation>
+								<xsd:appinfo>
+									<view:override view="reporting" minOccurs="1"/>
+									<view:override view="transparency" minOccurs="1"/>
+									<view:override view="recordkeeping" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="physicalSettlement" type="PhysicalSettlement">
+							<xsd:annotation>
+								<xsd:appinfo>
+									<view:override view="reporting" minOccurs="1"/>
+									<view:override view="transparency" minOccurs="1"/>
+									<view:override view="recordkeeping" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+							<!--plugged GEM/CICTO proposal here (InstrumentTrade) -->
+						</xsd:element>
+					</xsd:choice>
+					<xsd:element name="payment" type="NonNegativePayment" minOccurs="0"/>
 				</xsd:sequence>
-				<xsd:sequence>
-					<xsd:element name="exerciseInNumberOfOptions" type="xsd:decimal">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as number of options.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="outstandingNumberOfOptions" type="xsd:decimal">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the Number of Options after the Change.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-				<xsd:sequence>
-					<xsd:element name="exerciseInNumberOfUnits" type="xsd:decimal">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised express as number of units.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="outstandingNumberOfUnits" type="xsd:decimal">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the Number of Units</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:choice>
-			<xsd:choice minOccurs="0">
-				<xsd:element name="settlementType" type="SettlementTypeEnum"/>
-				<xsd:element name="cashSettlement" type="SimplePayment">
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:override view="reporting" minOccurs="1"/>
-							<view:override view="transparency" minOccurs="1"/>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="physicalSettlement" type="PhysicalSettlement">
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:override view="reporting" minOccurs="1"/>
-							<view:override view="transparency" minOccurs="1"/>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-					<!--plugged GEM/CICTO proposal here (InstrumentTrade) -->
-				</xsd:element>
-			</xsd:choice>
-			<xsd:element name="payment" type="NonNegativePayment" minOccurs="0"/>
-		</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="OptionExpiry">
 		<xsd:annotation>
 			<xsd:documentation>A structure describing an option expiring (i.e. passing its last exercise time and becoming worthless.)</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
-			<xsd:element name="date" type="xsd:date"/>
-			<xsd:element name="time" type="xsd:time"/>
-			<xsd:element name="exerciseProcedure" type="ExerciseProcedureOption" minOccurs="0"/>
-		</xsd:sequence>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractEvent">
+				<xsd:sequence>
+					<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
+					<xsd:element name="date" type="xsd:date"/>
+					<xsd:element name="time" type="xsd:time"/>
+					<xsd:element name="exerciseProcedure" type="ExerciseProcedureOption" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="OptionExpiryBase">
 		<xsd:annotation>
@@ -292,43 +309,51 @@
 		<xsd:annotation>
 			<xsd:documentation>A structure describing a negotiated amendment.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="trade" type="Trade">
-				<xsd:annotation>
-					<xsd:documentation>A fulll description of the amended trade (i.e. the trade after the amendment).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:group ref="AgreementAndEffectiveDates.model"/>
-			<xsd:group ref="TradeAlterationPayment.model"/>
-		</xsd:sequence>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractEvent">
+				<xsd:sequence>
+					<xsd:element name="trade" type="Trade">
+						<xsd:annotation>
+							<xsd:documentation>A fulll description of the amended trade (i.e. the trade after the amendment).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="AgreementAndEffectiveDates.model"/>
+					<xsd:group ref="TradeAlterationPayment.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="TradeChangeBase">
 		<xsd:annotation>
 			<xsd:documentation>A structure describing a trade change.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<!-- choice of trade ID or complete original change added for SDR reporting 2011-03 BAL -->
-			<xsd:choice>
-				<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded">
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:skip view="transparency" rationale="PartySpecific"/>
-							<view:skip view="recordkeeping" rationale="PartySpecific"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="originalTrade" type="Trade">
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:override view="transparency" minOccurs="1"/>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-			<xsd:group ref="AgreementAndEffectiveDates.model"/>
-			<xsd:group ref="TradeAlterationPayment.model"/>
-		</xsd:sequence>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractEvent">
+				<xsd:sequence>
+					<!-- choice of trade ID or complete original change added for SDR reporting 2011-03 BAL -->
+					<xsd:choice>
+						<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:appinfo>
+									<view:skip view="transparency" rationale="PartySpecific"/>
+									<view:skip view="recordkeeping" rationale="PartySpecific"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="originalTrade" type="Trade">
+							<xsd:annotation>
+								<xsd:appinfo>
+									<view:override view="transparency" minOccurs="1"/>
+									<view:override view="recordkeeping" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:group ref="AgreementAndEffectiveDates.model"/>
+					<xsd:group ref="TradeAlterationPayment.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="TradeChangeContent">
 		<xsd:annotation>
@@ -357,7 +382,7 @@
 					<xsd:documentation>The date on which the change become effective</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element ref="changeEvent">
+			<xsd:element ref="changeEvent" >
 				<xsd:annotation>
 					<xsd:documentation>Substitution point for types of change</xsd:documentation>
 				</xsd:annotation>
@@ -710,7 +735,7 @@
 			<xsd:documentation xml:lang="en">The additionalEvent element is an extension/substitution point to customize FpML and add additional events.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="changeEvent" type="ChangeEvent" abstract="true">
+	<xsd:element name="changeEvent" type="ChangeEvent" >
 		<xsd:annotation>
 			<xsd:documentation>Abstract substitutable place holder for specific change details.</xsd:documentation>
 		</xsd:annotation>
