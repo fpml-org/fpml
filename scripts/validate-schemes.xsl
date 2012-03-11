@@ -70,6 +70,7 @@
 					and not($scheme = 'tradeIdScheme')
 					and not($scheme = 'contractIdScheme')
 					and not($scheme = 'positionIdScheme')
+					and not($scheme = 'productIdScheme')
 					and not($scheme = 'linkIdScheme')
 					and not($scheme = 'legIdScheme')
 					and not($scheme = 'accountIdScheme')
@@ -114,6 +115,12 @@
 					and not($scheme = 'correlationIdScheme')
 					and not($scheme = 'messageAddressScheme')
 					and not($scheme = 'creditSupportAgreementIdScheme')
+					and not($scheme = 'implementationSpecificationVersionScheme')
+					and not($scheme = 'portfolioNameScheme')
+					and not($scheme = 'executionDateTimeScheme')
+					and not($scheme = 'reasonCodeScheme')
+					and not($scheme = 'regulatorIdScheme')
+					and not($scheme = 'reportIdScheme')
 					" >
 					<xsl:value-of select="$filename"/>: ***<xsl:value-of select="$schemeName"/>
 					<xsl:text> not found; value = </xsl:text>

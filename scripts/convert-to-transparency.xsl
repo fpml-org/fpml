@@ -86,7 +86,7 @@
 		<xsl:variable name="header" select="$trade/*[1]"/>
 		<xsl:variable name="product" select="$trade/*[2]"/>
 
-		<originatingEvent>NewTrade</originatingEvent>
+		<originatingEvent>Trade</originatingEvent>
 		<trade>
 			<tradeHeader>
 				<xsl:apply-templates mode="conv-info" select="$header/*:partyTradeIdentifier"/>
