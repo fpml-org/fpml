@@ -8,7 +8,7 @@
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
 	xmlns:view="http://www.fpml.org/views" 
 	xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
-	exclude-result-prefixes="common xsd xsi"
+	exclude-result-prefixes="common xsd xsi view"
 	>
 
 	<xsl:param name="version" select="'4-2'"/>
@@ -109,7 +109,9 @@
 			<xsl:apply-templates select="." mode="fpmlns"/>
 			<xsl:copy-of select="./namespace::*[local-name()='dsig']"/>
 			<xsl:copy-of select="./namespace::*[local-name()='ecore']"/>
+			<!--
 			<xsl:copy-of select="./namespace::*[local-name()='view']"/>
+			-->
 			<xsl:copy-of select="./namespace::*[local-name()='fpml-annotation']"/>
 
 			<xsl:call-template name="additional.schema.attributes"/>
