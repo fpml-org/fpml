@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 
-  == Copyright (c) 2002-2011. All rights reserved. 
+  == Copyright (c) 2002-2012. All rights reserved. 
   == Financial Products Markup Language is subject to the FpML public license. 
   == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
@@ -391,11 +391,54 @@
 	</xsd:complexType>
 	<xsd:complexType name="CommodityAmericanExercise">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type for defining exercise procedures associated with an American style exercise of a commodity option. This entity inherits from the type SharedAmericanExercise.</xsd:documentation>
+            <xsd:documentation xml:lang="en">A type for defining exercise procedures associated with an American style exercise of a commodity option.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="SharedAmericanExercise">
+			<xsd:extension base="Exercise">
 				<xsd:sequence>
+					<xsd:element name="exercisePeriod" type="CommodityExercisePeriods">
+						<xsd:annotation>
+							<xsd:documentation>Describes the American exercise periods.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="reporting" rationale="Technical"/>
+								<view:skip view="transparency" rationale="Technical"/>
+								<view:skip view="recordkeeping" rationale="Technical"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:sequence minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>Option Strip</xsd:documentation>
+						</xsd:annotation>
+						<xsd:element name="exercisePeriod" type="CommodityExercisePeriods" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation>Describes the American exercise periods.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="exerciseFrequency" type="Frequency" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation>The exercise frequency for the strip. </xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+					<xsd:choice minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Choice between latest exercise time expressed as literal time, or using a determination method.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Documentation"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+						<xsd:element name="latestExerciseTime" type="BusinessCenterTime">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">For a Bermuda or American style option, the latest time on an exercise business day (excluding the expiration date) within the exercise period that notice can be given by the buyer to the seller or seller's agent. Notice of exercise given after this time will be deemed to have been given on the next exercise business day.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="latestExerciseTimeDetermination" type="DeterminationMethod">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Latest exercise time determination method.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
 					<xsd:element name="expirationTime" type="BusinessCenterTime" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The specific time of day on which the option expires.</xsd:documentation>
@@ -485,8 +528,28 @@
 					<xsd:element name="expirationDate" type="AdjustableOrRelativeDate">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The last day within an exercise period for an American style option. For a European style option it is the only day within the exercise period. For an averaging option this is equivalent to the Termination Date.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="reporting" rationale="Technical"/>
+								<view:skip view="transparency" rationale="Technical"/>
+								<view:skip view="recordkeeping" rationale="Technical"/>
+							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
+					<xsd:sequence minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>Option Strip</xsd:documentation>
+						</xsd:annotation>
+						<xsd:element name="expirationDate" type="AdjustableOrRelativeDate" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The last day within an exercise period for an American style option. For a European style option it is the only day within the exercise period. For an averaging option this is equivalent to the Termination Date.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="exerciseFrequency" type="Frequency" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation>The exercise frequency for the strip. </xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
 					<xsd:element name="expirationTime" type="BusinessCenterTime" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The specific time of day on which the option expires.</xsd:documentation>
@@ -557,6 +620,23 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:group ref="CommodityPaymentDates.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityExercisePeriods">
+		<xsd:sequence>
+			<xsd:element name="commencementDate" type="AdjustableOrRelativeDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The first day of the exercise period for an American style option.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="confirmation" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="expirationDate" type="AdjustableOrRelativeDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The last day within an exercise period for an American style option. For a European style option it is the only day within the exercise period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="CommodityExpireRelativeToEvent">
@@ -906,7 +986,7 @@
 							</xsd:annotation>
 						</xsd:group>
 					</xsd:choice>
-					<xsd:element name="premium" type="CommodityPremium">
+					<xsd:element name="premium" type="CommodityPremium" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The option premium payable by the buyer to the seller.</xsd:documentation>
 						</xsd:annotation>
@@ -1308,12 +1388,30 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="CommoditySpread">
+		<xsd:complexContent>
+			<xsd:extension base="Money">
+				<xsd:sequence>
+					<xsd:element name="spreadConversionFactor" type="xsd:decimal" minOccurs="0" >
+						<xsd:annotation>
+							<xsd:documentation>spreadConversionFactor should be used when the unit of measure of the Commodity Reference Price and the unit of measure in which the spread is quoted are different.  The value of spreadConversionFactor is the number of units of measure in which the spread is quoted per unit of measure of the Commodity Reference Price.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="spreadUnit" type="QuantityUnit" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>spreadUnit should be used when the unit of measure of the Commodity Reference Price and the unit of measure in which the spread is quoted are different.  The value of spreadUnit is the unit of measure in which the spread is quoted.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="CommoditySpreadSchedule">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The Spread per Calculation Period. There must be a Spread specified for each Calculation Period, regardless of whether the Spread changes or remains the same between periods.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="spreadStep" type="Money" maxOccurs="unbounded">
+			<xsd:element name="spreadStep" type="CommoditySpread" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The spread per Calculation Period. There must be a spread step specified for each Calculation Period, regardless of whether the spread changes or remains the same between periods.</xsd:documentation>
 				</xsd:annotation>
@@ -1864,7 +1962,7 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:choice minOccurs="0">
-				<xsd:element name="spread" type="Money">
+				<xsd:element name="spread" type="CommoditySpread">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">The spread over or under the Commodity Reference Price for this leg of the trade. This element is intended to be used for basis trades.</xsd:documentation>
 					</xsd:annotation>
