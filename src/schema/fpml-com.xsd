@@ -1439,33 +1439,45 @@
 		<xsd:complexContent>
 			<xsd:extension base="Product">
 				<xsd:sequence>
-					<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate">
+                    <xsd:group ref="CommoditySwapDetails.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommoditySwaption">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Commodity Swaption.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Product">
+				<xsd:sequence>
+					<xsd:group ref="BuyerSeller.model">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the effective date of this leg of the swap. When defined in relation to a date specified somewhere else in the document (through the relativeDate component), this element will typically point to the effective date of the other leg of the swap.</xsd:documentation>
 							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="1"/>
-								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:skip view="transparency" rationale="PartySpecific"/>
 							</xsd:appinfo>
 						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="terminationDate" type="AdjustableOrRelativeDate">
+					</xsd:group>
+					<xsd:element name="optionType" type="PutCallEnum">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the termination date of this leg of the swap. When defined in relation to a date specified somewhere else in the document (through the relativeDate component), this element will typically point to the termination date of the other leg of the swap.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="1"/>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
+							<xsd:documentation xml:lang="en">The type of option transaction.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="settlementCurrency" type="IdentifiedCurrency">
+					<xsd:element name="commoditySwap" type="CommoditySwaptionUnderlying">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The currency into which the Commodity Swap Transaction will settle. If this is not the same as the currency in which the Commodity Reference Price is quoted on a given floating leg of the Commodity Swap Transaction, then an FX rate should also be specified for that leg.</xsd:documentation>
-							<xsd:appinfo>
-								<view:skip view="transparency" rationale="Standardized"/>
-							</xsd:appinfo>
+							<xsd:documentation>The underlying commodity swap definiton.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-                    <xsd:element ref="commoditySwapLeg" maxOccurs="unbounded"/>
+					<xsd:element name="physicalExercise" type="CommodityPhysicalExercise">
+						<xsd:annotation>
+							<xsd:documentation>The parameters for defining how the commodity option can be exercised into a physical transaction.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="premium" type="CommodityPremium">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The option premium payable by the buyer to the seller.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:group ref="CommodityContent.model" minOccurs="0">
 						<xsd:annotation>
 							<xsd:appinfo>
@@ -1476,6 +1488,11 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+    <xsd:complexType name="CommoditySwaptionUnderlying">
+		<xsd:sequence>
+			<xsd:group ref="CommoditySwapDetails.model"/>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="CommoditySwapLeg" abstract="true">
 		<xsd:annotation>
@@ -2756,6 +2773,11 @@
 			<xsd:documentation xml:lang="en">Defines a commodity swap product.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<xsd:element name="commoditySwaption" type="CommoditySwaption" substitutionGroup="product">
+		<xsd:annotation>
+			<xsd:documentation>Defines a commodity swaption product</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
 	<xsd:element name="commoditySwapLeg" type="CommoditySwapLeg" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation>Defines the substitutable commodity swap leg</xsd:documentation>
@@ -3279,7 +3301,12 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:choice>
-				<xsd:element ref="commoditySwap"/>  <!-- open issue: should the underlying product require productType/assetClass? -->
+				<xsd:element ref="commoditySwap" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="The model could not provide support for a cash settled commodity. Only physically exercised option could be expressed. Instead, commoditySwaption product, ,should be used.">
+					<xsd:annotation>
+						<xsd:documentation>DEPRICATED. Defines a commodity swap product.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+                <!-- open issue: should the underlying product require productType/assetClass? -->
 				<xsd:element ref="commodityForward"/>
 			</xsd:choice>
 			<xsd:element name="physicalExercise" type="CommodityPhysicalExercise">
@@ -3310,7 +3337,45 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-        </xsd:choice>
+    </xsd:choice>
+	</xsd:group>
+	<xsd:group name="CommoditySwapDetails.model">
+		<xsd:sequence>
+			<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the effective date of this leg of the swap. When defined in relation to a date specified somewhere else in the document (through the relativeDate component), this element will typically point to the effective date of the other leg of the swap.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="terminationDate" type="AdjustableOrRelativeDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the termination date of this leg of the swap. When defined in relation to a date specified somewhere else in the document (through the relativeDate component), this element will typically point to the termination date of the other leg of the swap.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementCurrency" type="IdentifiedCurrency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency into which the Commodity Swap Transaction will settle. If this is not the same as the currency in which the Commodity Reference Price is quoted on a given floating leg of the Commodity Swap Transaction, then an FX rate should also be specified for that leg.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Standardized"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element ref="commoditySwapLeg" maxOccurs="unbounded"/>
+			<xsd:group ref="CommodityContent.model" minOccurs="0">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Documentation"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:group>
+		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="CommodityUSCoalProduct.model">
 		<xsd:annotation>
