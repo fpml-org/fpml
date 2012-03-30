@@ -231,6 +231,7 @@
 		<skip>initialRate</skip>
 		<skip>swaptionAdjustedDates</skip>
 		<skip>feature</skip>
+		<skip>description</skip>
 		<skip product="returnSwap" fail="true">fxFeature</skip>
 		<skip product="returnSwap" fail="true">principalExchangeFeatures</skip>
 		<skip product="returnSwap">businessCentersReference</skip>
@@ -287,6 +288,7 @@
 		<skip>quantityFrequency</skip>
 		<skip product="commoditySwap">calculationPeriodsScheduleReference</skip>
 		<skip product="commodityOption">calculationPeriodsScheduleReference</skip>
+		<skip product="commodityOption">exerciseFrequency</skip>
 		<skip>calculationPeriodsSchedule</skip>
 		<skip>lag</skip>
 		<skip>businessCalendar</skip>
@@ -300,23 +302,27 @@
 		<skip product="commoditySwap">paymentDates</skip>
 		<skip product="commoditySwap">masterAgreementPaymentDates</skip>
 		<skip product="commoditySwap">relativePaymentDates</skip>
-		<skip>flatRate</skip>
-		<skip>flatRateAmount</skip>
-		<skip>averagingMethod</skip>
+		<skip product="commodityOption">relativePaymentDates</skip>
+		<skip product="commodityOption">paymentDates</skip>
+		<skip product="commodityOption">masterAgreementPaymentDates</skip>
+		<skip product="swap">averagingMethod</skip>
 		<skip>conversionFactor</skip>
+		<skip>deliveryDateRollConvention</skip>
 		<skip>rounding</skip>
 		<skip>spreadSchedule</skip>
 		<skip>fx</skip>
-		<skip>totalPrice</skip>
 		<skip>commonPricing</skip>
 		<skip>marketDisruption</skip>
 		<skip>settlementDisruption</skip>
 		<skip>writtenConfirmation</skip>
-		<skip product="commodityOption" fail="true">effectiveDate</skip>
 		<skip>businessDayConvention</skip>
 		<skip>businessCenters</skip>
 		<skip product="varianceSwap">relativeDate</skip>
 		<skip>determinationMethod</skip>
+		<skip>commodityDetails</skip>
+		<skip>deliveryDate</skip>
+		<skip>deliveryDateYearMonth</skip>
+		<skip>deliveryDateYearRollConvention</skip>
 		<skip product="commoditySwap">calorificValue</skip>
 		<skip product="commoditySwap">quality</skip>
 		<skip product="commoditySwap">deliveryConditions</skip>
@@ -330,6 +336,7 @@
 		<skip product="commoditySwap">risk</skip>
 		<skip product="commodityForward">quantityReference</skip>
 		<skip product="commodityForward">paymentDates</skip>
+		<skip>balanceOfFirstPeriod</skip>
 		<skip>masterAgreementPaymentDates</skip>
 		<skip product="commodityOption" fail="true">electricityPhysicalLeg</skip>
 		<skip product="commodityOption" fail="true">oilPhysicalLeg</skip>
@@ -433,6 +440,41 @@
 
 	<xsl:template match="*:pricingDates/*:pricingDates" mode="conv-info"/>
 	<xsl:template match="*:commodityOption/*:pricingDates" mode="conv-info"/>
+	<xsl:template match="*:commodityOption/*:calculationPeriods" mode="conv-info"/>
+	<xsl:template match="*:commodityOption/*:americanExercise/*:frequency" mode="conv-info"/>
+	<xsl:template match="*:commodityOption/*:americanExercise/*:relativeCommencementDates" mode="conv-info"/>
+	<xsl:template match="*:commodityOption/*:americanExercise/*:relativeExpirationDates" mode="conv-info"/>
+	<xsl:template match="*:commodityOption/*:europeanExercise/*:expirationDate" mode="conv-info"/>
+	<xsl:template match="*:commodityOption/*:europeanExercise/*:relativeExpirationDates" mode="conv-info"/>
+	<xsl:template match="*:commodityOption/*:commoditySwap" mode="conv-info"/>
+	<xsl:template match="*:commodityOption/*:commodityForward" mode="conv-info"/>
+	<xsl:template match="*:commodityPhysicalExercise/*:automaticExercise" mode="conv-info"/>
+	<xsl:template match="*:commodityPhysicalExercise/*:writtenConfirmation" mode="conv-info"/>
+	<xsl:template match="*:commodityPhysicalExercise/*:writtenConfirmation" mode="conv-info"/>
+
+
+	<xsl:template match="*:commodity/*:unit" mode="conv-info"/>
+	<xsl:template match="*:commodity/*:currency" mode="conv-info"/>
+	<xsl:template match="*:commodity/*:exchangeId" mode="conv-info"/>
+	<xsl:template match="*:commodity/*:publication" mode="conv-info"/>
+	<xsl:template match="*:commodity/*:multiplier" mode="conv-info"/>
+
+	<xsl:template match="*:deliveryPeriods/*:periods/*:dateAdjustments" mode="conv-info"/>
+	<xsl:template match="*:deliveryPeriods/*:periods/*:adjustedDate" mode="conv-info"/>
+	<xsl:template match="*:fixedLeg/*:calculationDates/*:dateAdjustments" mode="conv-info"/>
+	<xsl:template match="*:fixedLeg/*:calculationDates/*:adjustedDate" mode="conv-info"/>
+	<xsl:template match="*:fixedLeg/*:calculationPeriods/*:dateAdjustments" mode="conv-info"/>
+	<xsl:template match="*:fixedLeg/*:calculationPeriods/*:adjustedDate" mode="conv-info"/>
+
+	<xsl:template match="*:floatingLeg/*:calculationDates/*:dateAdjustments" mode="conv-info"/>
+	<xsl:template match="*:floatingLeg/*:calculationDates/*:adjustedDate" mode="conv-info"/>
+	<xsl:template match="*:floatingLeg/*:calculationPeriods/*:dateAdjustments" mode="conv-info"/>
+	<xsl:template match="*:floatingLeg/*:calculationPeriods/*:adjustedDate" mode="conv-info"/>
+
+	<xsl:template match="*:floatingLeg/*:quantityReference|*:fixedLeg/*:quantityReference" mode="conv-info">
+		<notionalQuantity><quantityUnit>BBL</quantityUnit></notionalQuantity>
+		<totalNotionalQuantity>10000</totalNotionalQuantity>
+	</xsl:template>
 
 	<xsl:template match="*:commodityOption/*:commoditySwap/*:effectiveDate" mode="conv-info">
 		<xsl:param name="product" />
@@ -603,6 +645,19 @@
 		</xsl:if>
 	</xsl:template>
 
+	<xsl:template match="*:commodityOption/*:premium[not(*:premiumPerUnit)]" mode="conv-info" >
+		<premium>
+			<xsl:apply-templates select="*" mode="conv-info"/>
+			<premiumPerUnit>
+				<xsl:apply-templates mode="conv-info" select="*:paymentAmount/*:currency"/>
+				<xsl:if test="not(*:paymentAmount/*:currency)">
+					<currency>USD</currency>
+				</xsl:if>
+				<amount>1.23</amount>
+			</premiumPerUnit>
+		</premium>
+	</xsl:template>
+
 	<xsl:template match="*:bondOption/*:optionType" mode="conv-info" >
 		<xsl:apply-templates select="." mode="generate-and-convert">
 			<xsl:with-param name="product" select="'bondOption'"/>
@@ -694,7 +749,7 @@
 	<xsl:template match="*:swap[.//*:resetDates/period='T']" mode="product-type" priority="10">InterestRate:Irswap:Ois</xsl:template>
 
 	<xsl:template match="*:returnSwap" mode="product-type" priority="10">Equity:Swap:Equityswap:Single-name</xsl:template>
-	<xsl:template match="*:equitySwap|*:equitySwapTransactionSupplement" mode="asset-class">Equity:Swap:Equityswap:Single-name</xsl:template>
+	<xsl:template match="*:equitySwap|*:equitySwapTransactionSupplement" mode="product-type">Equity:Swap:Equityswap:Single-name</xsl:template>
 
 	<xsl:template match="*:equityOption" mode="product-type" priority="10">Equity:Option:Vanilla:Single-name</xsl:template>
 	<xsl:template match="*:equityOptionTransactionSupplement" mode="product-type" priority="10">Equity:Option:Vanilla:Single-name</xsl:template>
@@ -806,7 +861,7 @@
 
 	<xsl:template match="*:partyTradeIdentifier[1]" mode="conv-info">
 		<partyTradeIdentifier>
-			<issuer partyIdScheme="http://www.fpml.org/coding-scheme/external/iso17442">VTOUP9FCHUXIINML4787</issuer>
+			<issuer issuerIdScheme="http://www.fpml.org/coding-scheme/external/iso17442">VTOUP9FCHUXIINML4787</issuer>
 			<tradeId tradeIdScheme="http://www.fpml.org/coding-scheme/external/unique-transaction-identifier">12345678901234567890123456789012</tradeId>
 		</partyTradeIdentifier>
 	</xsl:template>

@@ -429,12 +429,17 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="blockTradeId" type="TradeIdentifier" minOccurs="0">
+					<xsd:element name="blockTradeId" minOccurs="0" type="TradeIdentifier" >
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The trade id of the block trade. This is used by each one of the allocated trades to reference the block trade. This element can also represent the trade id of the parent trade for N-level allocations. In the case, this element is only used to model N-level allocations in which the trade acts as block and allocated trade at the same time. This basically means the ability to allocate a block trade to multiple allocation trades, and then allocate these in turn to other allocation trades (and so on if desired).</xsd:documentation>
 							<xsd:appinfo>
 								<view:skip view="transparency" rationale="PartySpecific" />
 							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="originatingTradeId" minOccurs="0" type="TradeIdentifier" >
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The trade id of the trade upon which this was based, for example the ID of the trade that was submitted for clearing if this is a cleared trade, or of the original trade if this was novated or cancelled and rebooked.  The originatingEvent will explain why the trade was created.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -607,10 +612,7 @@
 <!-- end BAL 2011-10-18 additions for DTCC gap analysis -->
 			<xsd:element name="nonStandardTerms" type="xsd:boolean" minOccurs="0" >
 				<xsd:annotation>
-				<!-- Issue 1099-->
-				<xsd:documentation>
-				Indicates that the trade has price-affecting characteristics in addition to the standard real-time reportable terms. The flag indicates that the price for this trade is not to be construed as being indicative of the market for standardised trades with otherwise identical reportable terms. 
-				</xsd:documentation>
+					<xsd:documentation xml:lang="en">Indicates that the trade has price-affecting characteristics in addition to the standard real-time reportable terms. The flag indicates that the price for this trade is not to be construed as being indicative of the market for standardised trades with otherwise identical reportable terms. </xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="transparency" minOccurs="1"/>
 					</xsd:appinfo>
@@ -1484,46 +1486,69 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:choice>
-				<xsd:element name="issuer" type="PartyId">
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:override view="transparency" minOccurs="1"/>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-		
-				<xsd:group ref="PartyAndAccountReferences.model">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">A pointer style reference to a party identifier and optionally an account identifier defined elsewhere in the document. The party referenced has allocated the trade identifier.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:group>
-			</xsd:choice>
-			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade (e.g. originator, counterparty, recipient).  </xsd:documentation>
-					<xsd:appinfo>
-						<view:exclusive view="reporting" />
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:choice maxOccurs="unbounded">
-				<xsd:element name="tradeId" type="TradeId">
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:override view="transparency" minOccurs="1"/> 
-							<view:override view="recordkeeping" minOccurs="1"/> 
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="versionedTradeId" type="VersionedTradeId">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">A trade identifier accompanied by a version number.  In regulatory reporting views, this should be avoided except for internal mnessaging.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
+				<xsd:sequence>
+					<xsd:element name="issuer" type="IssuerId">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="reporting" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="tradeId" type="TradeId">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/> 
+								<view:override view="recordkeeping" minOccurs="1"/> 
+								<view:override view="reporting" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:sequence>
+					<xsd:group ref="PartyAndAccountReferences.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A pointer style reference to a party identifier and optionally an account identifier defined elsewhere in the document. The party referenced has allocated the trade identifier.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade (e.g. originator, counterparty, recipient).  </xsd:documentation>
+							<xsd:appinfo>
+								<view:exclusive view="reporting" />
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:choice maxOccurs="unbounded">
+						<xsd:element name="tradeId" type="TradeId">
+							<xsd:annotation>
+								<xsd:appinfo>
+									<view:override view="transparency" minOccurs="1"/> 
+									<view:override view="recordkeeping" minOccurs="1"/> 
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="versionedTradeId" type="VersionedTradeId">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">A trade identifier accompanied by a version number.  In regulatory reporting views, this should be avoided except for internal mnessaging.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+				</xsd:sequence>
 			</xsd:choice>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<xsd:complexType name="IssuerId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The data type used for issuer identifiers.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="issuerIdScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="Trader">
 		<xsd:simpleContent>
