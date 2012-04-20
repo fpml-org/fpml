@@ -54,6 +54,7 @@ FpML Schemes (represented in XML)
  commodity-quantity-frequency
  commodity-reference-price
  compounding-frequency
+ compression-type
  confirmation-method
  confirmation-type  - missing
  contractual-definitions
@@ -91,6 +92,8 @@ FpML Schemes (represented in XML)
  master-confirmation-type
  matrix-type
  mortgage-sector
+ organization-characteristic
+ organization-type
  org-type-category
  originating-event
  party-role
@@ -101,6 +104,7 @@ FpML Schemes (represented in XML)
  position-update-reason-code
  price-quote-units
  pricing-input-type
+ product-taxonomy
  product-type-simple
  query-parameter-operator
  quote-timing
@@ -108,8 +112,10 @@ FpML Schemes (represented in XML)
  regulator
  reporting-currency-type
  reporting-purpose
+ reporting-regime
  reporting-role
  requested-action
+ requested-withdrawal-action
  resource-type
  restructuring
  routing-id-code - missing
@@ -128,8 +134,12 @@ FpML Schemes (represented in XML)
  spread-schedule-type
  terminating-event
  trade-cashflows-status
+ transaction-characteristic
+ unit-role
  valuation-set-detail - missing
-
+ verification-status
+ withdrawal-reason
+ 
 External Schemes (represented in Specification, not in XML)
 ===========================================================
  creditRatingScheme - Contains a code representing the credit rating agencies
