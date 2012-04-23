@@ -158,38 +158,134 @@
 			<xsl:copy-of select="$data"/>
 		</data>
 		<xsl:message>********* Doing asset classes </xsl:message>
-		<xsl:for-each select="$roots//asset">
+		<xsl:for-each select="$roots//asset[@class='Equities']">
 			<assetClassOverrides>
 				<xsl:copy-of select="@class"/>
 				<xsl:variable name="rt" select="."/>
 				<xsl:variable name="inc">
 					<isIncluded>
 						<xsl:copy-of select="@class"/>
+						<xsl:variable name="num" select="count($allComplexTypes|$allGroups)"/>
 						<xsl:apply-templates mode="is.included" select="$allComplexTypes|$allGroups">
 							<xsl:with-param name="roots" select="$rt"/>
+							<xsl:with-param name="num" select="$num"/>
 						</xsl:apply-templates>
 					</isIncluded>
 				</xsl:variable>
 				<xsl:copy-of select="$inc"/>
+				<xsl:for-each select="$inc/isIncluded/type">
+					<xsl:variable name="name" select="@name"/>
+					<xsl:variable name="this.skipped" select="$data/isSkipped/*[not(@within) and .=$name]"/>
+					<xsl:choose>
+						<xsl:when test="$this.skipped">
+							<xsl:message><xsl:value-of select="$name"/> is skipped</xsl:message>
+						</xsl:when>
+						<xsl:otherwise>
+							<xsl:variable name="skipped" >
+								<xsl:copy-of select="$data/isSkipped/*[@within=$name]"/>
+								<xsl:copy-of select="$data/isSkipped[.=$name]"/>
+							</xsl:variable>
+							<xsl:variable name="overridden" >
+								<xsl:copy-of select="$data/isOverridden/*[@within=$name]"/>
+								<xsl:copy-of select="$data/isOverridden[.=$name]"/>
+							</xsl:variable>
+							<type name="{$name}">
+								<skipped>
+									<xsl:copy-of select="$skipped"/>
+								</skipped>
+								<required>
+									<xsl:copy-of select="$overridden"/>
+								</required>
+								<optional>
+									<xsl:apply-templates select="$allComplexTypes[@name=$name]" mode="contents">
+										<xsl:with-param name="skipped" select="$skipped"/>
+										<xsl:with-param name="overridden" select="$overridden"/>
+										<xsl:with-param name="within" select="$name"/>
+									</xsl:apply-templates>
+								</optional>
+							</type>
+							<skipped>
+								<xsl:copy-of select="$data/isSkipped/*[@within=$name]"/>
+								<xsl:copy-of select="$data/isSkipped[.=$name]"/>
+							</skipped>
+							<overridden>
+								<xsl:copy-of select="$data/isOverridden/*[@within=$name]"/>
+								<xsl:copy-of select="$data/isOverridden[.=$name]"/>
+							</overridden>
+						</xsl:otherwise>
+					</xsl:choose>
+				</xsl:for-each>
+				<!--
 				<skipped>
-					<!--
-					<xsl:copy-of select="$data/isSkipped/*[$data/isIncluded/type[contains(@name,@included)]]"/>
-					<xsl:copy-of select="$data/isSkipped[$data/isIncluded/type[contains(@name, .)]]"/>
-					-->
 					<xsl:copy-of select="$data/isSkipped/*[@within=$inc/isIncluded/type/@name]"/>
 					<xsl:copy-of select="$data/isSkipped[.=$inc/isIncluded/type/@name]"/>
 				</skipped>
 				<overridden>
 					<xsl:copy-of select="$data/isOverridden/*[@within=$inc/isIncluded/type/@name]"/>
 					<xsl:copy-of select="$data/isOverridden[.=$inc/isIncluded/type/@name]"/>
-					<!--
-					<xsl:copy-of select="$data/isOverridden/*[$inc/isIncluded/type[contains(@name,@included)]]"/>
-					<xsl:copy-of select="$data/isOverridden[$inc/isIncluded/type[contains(@name, .)]]"/>
-					-->
 				</overridden>
+				-->
 			</assetClassOverrides>
 		</xsl:for-each>
 	</output>
+</xsl:template>
+
+<xsl:template mode="contents" match="xsd:complexType|xsd:group[@name]|xsd:choice|xsd:sequence|xsd:complexContent">
+	<xsl:param name="skipped"/>
+	<xsl:param name="overridden"/>
+	<xsl:param name="within"/>
+	<xsl:apply-templates select="*" mode="contents">
+		<xsl:with-param name="skipped" select="$skipped"/>
+		<xsl:with-param name="overridden" select="$overridden"/>
+		<xsl:with-param name="within" select="$within"/>
+	</xsl:apply-templates>
+</xsl:template>
+
+<xsl:template mode="contents" match="xsd:group[@ref]">
+	<xsl:param name="skipped"/>
+	<xsl:param name="overridden"/>
+	<xsl:param name="within"/>
+	<xsl:variable name="ref" select="@ref"/>
+	<xsl:message>Referencing <xsl:value-of select="$ref"/> within <xsl:value-of select="$within"/>, found <xsl:value-of select="count($allGroups[@name=$ref])"/></xsl:message>
+	<xsl:apply-templates select="$allGroups[@name=$ref]" mode="contents">
+		<xsl:with-param name="skipped" select="$skipped"/>
+		<xsl:with-param name="overridden" select="$overridden"/>
+		<xsl:with-param name="within" select="$within"/>
+	</xsl:apply-templates>
+</xsl:template>
+
+<xsl:template mode="contents" match="xsd:extension">
+	<xsl:param name="skipped"/>
+	<xsl:param name="overridden"/>
+	<xsl:param name="within"/>
+	<xsl:variable name="name" select="@name"/>
+	<xsl:apply-templates select="$allComplexTypes[@name=$name]" mode="contents">
+		<xsl:with-param name="skipped" select="$skipped"/>
+		<xsl:with-param name="overridden" select="$overridden"/>
+		<xsl:with-param name="within" select="$within"/>
+	</xsl:apply-templates>
+	<xsl:apply-templates select="*" mode="contents">
+		<xsl:with-param name="skipped" select="$skipped"/>
+		<xsl:with-param name="overridden" select="$overridden"/>
+		<xsl:with-param name="within" select="$within"/>
+	</xsl:apply-templates>
+</xsl:template>
+
+<xsl:template mode="contents" match="xsd:element">
+	<xsl:param name="skipped"/>
+	<xsl:param name="overridden"/>
+	<xsl:param name="within"/>
+	<xsl:variable name="name" select="@name"/>
+	<xsl:variable name="sk" select="count(*[$skipped//text()=$name])"/>
+	<xsl:variable name="ov" select="count(*[$overridden//text()=$name])"/>
+	<xsl:if test="$sk = 0 and $ov = 0">
+		<element>
+			<xsl:value-of select="$name"/>
+		</element>
+	</xsl:if>
+</xsl:template>
+
+<xsl:template mode="contents" match="node()" priority="-1">
 </xsl:template>
 
 <xsl:template mode="is.skipped" match="xsd:complexType[@name='ExposureReport']"/>
@@ -256,8 +352,9 @@
 
 <xsl:template mode="is.included" match="xsd:complexType|xsd:group">
 	<xsl:param name="roots"  />
+	<xsl:param name="num"  />
 	<xsl:variable name="name" select="@name" />
-	<xsl:message>====================(<xsl:value-of select="$name"/>)==============</xsl:message>
+	<xsl:message>========(<xsl:value-of select="$name"/> - <xsl:value-of select="position()"/> of <xsl:value-of select="$num"/>)==============</xsl:message>
 	<xsl:variable name="refs" select="$allTypeRefParents/referenced[@name=$name]/*" />
 	<xsl:variable name="is.included">
 		<xsl:call-template name="is.type.included">
@@ -326,10 +423,14 @@
 	<xsl:variable name="is.skip" select="$skip/*[text()=$ref.item]"/>
 	<xsl:choose>
 		<xsl:when test="$is.skip" > <!-- do nothing-->
+			<!--
 			<xsl:message>Skipped <xsl:value-of select="$ref.item"/></xsl:message>
+			-->
 		</xsl:when>
 		<xsl:when test="string-length($res) &gt; 0">
+			<!--
 			<xsl:message>tried <xsl:value-of select="$ref.item"/>, got <xsl:value-of select="$res"/></xsl:message>
+			-->
 			<xsl:value-of select="$res"/>
 		</xsl:when>
 		<xsl:otherwise>
@@ -341,7 +442,9 @@
 				</xsl:call-template>
 			</xsl:variable>
 			<xsl:if test="string-length($is.included) &gt; 0">
+				<!--
 				<xsl:message>Returning <xsl:value-of select="$is.included"/></xsl:message>
+				-->
 			</xsl:if>
 			<xsl:value-of select="$is.included"/>
 		</xsl:otherwise>

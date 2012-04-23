@@ -170,16 +170,6 @@
 					</xsd:group>
 					<xsd:choice>
 						<xsd:sequence>
-							<xsd:group ref="ProcessingIndicator.model" minOccurs="0">
-								<xsd:annotation>
-									<xsd:appinfo>
-										<view:exclusive view="transparency"/>
-										<view:exclusive view="recordkeeping"/>
-										<view:exclusive view="reporting"/>
-										<view:exclusive view="confirmation"/>
-									</xsd:appinfo>
-								</xsd:annotation>
-							</xsd:group>
 							<xsd:element name="onBehalfOf" type="OnBehalfOf" minOccurs="0">
 								<xsd:annotation>
 									<xsd:documentation>Indicates which party (and accounts) a trade is being processed for.</xsd:documentation>
@@ -454,22 +444,35 @@
 			<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="PartyTradeInformation">
+	<xsd:complexType name="TradeInformation">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining additional information that may be recorded against a trade.</xsd:documentation>
-			<xsd:appinfo>
-				<view:override view="transparency" name="TradeInformation"/>
-			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="TradeInformation.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PartyTradeInformation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining party-specific additional information that may be recorded against a trade.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:group ref="PartyAndAccountReferences.model">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Identifies that party that has ownership of this information.  For shared trade information, this will reference the originator of the date (for example, an execution facility or clearinghouse). </xsd:documentation>
 					<xsd:appinfo>
-						<view:skip view="transparency" rationale="PartySpecific"/>
+						<view:override view="transparency" minOccurs="0"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:group>
+			<xsd:group ref="TradeInformation.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:group name="TradeInformation.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A model group defining additional information that may be recorded against a trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
 			<xsd:element name="relatedParty" type="RelatedParty" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Identifies a related party performing a role within the transaction.</xsd:documentation>
@@ -654,7 +657,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
+	</xsd:group>
 	<xsd:complexType name="AllocationReportingStatus">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Code that describes what type of allocation applies to the trade. Options include Unallocated, PreAllocation, PostAllocation.</xsd:documentation>
@@ -1425,15 +1428,20 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="tradeInformation" type="TradeInformation" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Additional trade information that is shared by all parties.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:exclusive view="transparency" />
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="partyTradeInformation" type="PartyTradeInformation" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Additional trade information that may be provided by each involved party.</xsd:documentation>
 					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
 						<view:override view="recordkeeping" minOccurs="1"/>
-						<view:override view="transparency" maxOccurs="1"/>
-						<view:override view="transparency" name="tradeInformation"/>
-						<view:override view="transparency" type="TradeInformation"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
@@ -1727,23 +1735,6 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:sequence>
-		</xsd:choice>
-	</xsd:group>
-	<xsd:group name="ProcessingIndicator.model">
-		<xsd:annotation>
-			<xsd:documentation>Elements that describe how this document is intended to be processed (in the absence of a full messaging framework).</xsd:documentation>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="isCorrection" type="xsd:boolean">
-				<xsd:annotation>
-					<xsd:documentation>Indicates if this message corrects an earlier request.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="isCancellation" type="xsd:boolean">
-				<xsd:annotation>
-					<xsd:documentation>Indicates if this message corrects an earlier request.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
 		</xsd:choice>
 	</xsd:group>
 	<xsd:group name="TradeOrTradeReference.model">

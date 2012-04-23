@@ -17,8 +17,8 @@
 			<H2>Contents</H2>
 			<xsl:apply-templates mode="toc" select="output/assetClassOverrides"/>
 			<br/>
-			<p>Total of <xsl:value-of select="count(output/assetClassOverrides/skipped/*)"/> elements skipped in Transparency view</p>
-			<p>Total of <xsl:value-of select="count(output/assetClassOverrides/overridden/*)"/> elements overridden in Transparency view</p>
+			<p>Total of <xsl:value-of select="count(output/assetClassOverrides//skipped/*)"/> elements skipped in Transparency view</p>
+			<p>Total of <xsl:value-of select="count(output/assetClassOverrides//overridden/*)"/> elements overridden in Transparency view</p>
 			<xsl:call-template name="explanations"/>
 
 			<HR/>
@@ -54,33 +54,43 @@
 </xsl:template>
 <xsl:template match="assetClassOverrides">
 	<H2 id="{@class}">Asset Class Overrides for <b><xsl:value-of select="@class"/></b></H2>
-	<H3>Skipped <xsl:value-of select="count(skipped/*)"/> Elements in <xsl:value-of select="@class"/></H3>
-	<xsl:apply-templates select="skipped/*"/>
-	<H3>Overridden <xsl:value-of select="count(overridden/*)"/> Elements in <xsl:value-of select="@class"/></H3>
-	<p>(These elements are mostly forced to be present [made mandatory] in Transparency view)</p>
-	<xsl:apply-templates select="overridden/*"/>
-	<p>Number skipped = <xsl:value-of select="count(skipped/*)"/></p>
-	<p>Number overridden = <xsl:value-of select="count(overridden/*)"/></p>
+	<H3>Skipped <xsl:value-of select="count(.//skipped/*)"/> Elements in <xsl:value-of select="@class"/></H3>
+	<H3>Overridden <xsl:value-of select="count(.//overridden/*)"/> Elements in <xsl:value-of select="@class"/></H3>
+	<xsl:apply-templates select="type"/>
+	<p>Number skipped = <xsl:value-of select="count(.//skipped/*)"/></p>
+	<p>Number required = <xsl:value-of select="count(.//overridden/*)"/></p>
 	<hr/>
 
 </xsl:template>
 
-<xsl:template match="skipped[@within = preceding-sibling::*/@within and string-length(.) &gt; 0]">
-	<li><b><xsl:value-of select="."/></b><xsl:if test="@rationale"> - Rationale: </xsl:if><xsl:value-of select="@rationale"/></li>
+<xsl:template match="type[(count(skipped/*) + count(required/*) + count(optional/*)) = 0]"/>
+
+<xsl:template match="type">
+	<br/>
+	<br/>
+	<H4><u>Type= <xsl:value-of select="@name"/></u></H4>
+		<H5>Required</H5>
+		<xsl:apply-templates select="required/overridden"/>
+		<xsl:if test="not(required/overridden)"><p>(none)</p></xsl:if>
+		<H5>Optional</H5>
+		<xsl:apply-templates select="optional/element"/>
+		<xsl:if test="not(optional/element)"><p>(none)</p></xsl:if>
+		<H5>Prohibited</H5>
+		<xsl:apply-templates select="skipped/skipped"/>
+		<xsl:if test="not(skipped/skipped)"><p>(none)</p></xsl:if>
 </xsl:template>
 
-<xsl:template match="overridden[@within = preceding-sibling::*/@within and string-length(.) &gt; 0]">
+<xsl:template match="element">
 	<li><xsl:value-of select="."/></li>
 </xsl:template>
 
+
 <xsl:template match="overridden[string-length(.) &gt; 0]" priority="-1">
-	<p>Within <b><xsl:value-of select="@within"/></b></p>
 	<li><xsl:value-of select="."/></li>
 </xsl:template>
 
 <xsl:template match="skipped[string-length(.) &gt; 0]" priority="-1">
-	<p>Within <b><xsl:value-of select="@within"/></b></p>
-	<li><b><xsl:value-of select="."/></b><xsl:if test="@rationale"> - Rationale: </xsl:if><xsl:value-of select="@rationale"/></li>
+	<li><xsl:value-of select="."/><xsl:if test="@rationale"> - Rationale: </xsl:if><xsl:value-of select="@rationale"/></li>
 </xsl:template>
 
 </xsl:stylesheet>
