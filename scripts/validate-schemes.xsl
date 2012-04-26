@@ -68,6 +68,7 @@
 			<xsl:if test="not($scheme = 'currencyScheme')
 					and not($scheme = 'conversationIdScheme')
 					and not($scheme = 'tradeIdScheme')
+					and not($scheme = 'issuerIdScheme')
 					and not($scheme = 'contractIdScheme')
 					and not($scheme = 'positionIdScheme')
 					and not($scheme = 'productIdScheme')
