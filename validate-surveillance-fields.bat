@@ -1,4 +1,4 @@
-rem @echo off
+@echo off
 rem Author:  Brian Lynn, GEM, for ISDA
 rem Dec 2010
 rem copyright ISDA, 2010
@@ -6,26 +6,25 @@ rem
 rem convert from a "flat" xml file to a csv file
 rem
 rem usage:
-rem validate-products [sourcedir] [destdir] [filename] [headerfile]
+rem validate-surveillance-fields [sourcedir] [destdir] [filename] 
 
 
-rem set SRC=%1
-rem set DESTDIR=%2
-rem set FN=%3
-rem set DESTFN=%3-flat
-rem set HEADER=%4
+set SRC=%1
+set DESTDIR=%2
+set FN=%3
+set DESTFN=%3.txt
 
-set SRC=.
-set DESTDIR=.
-set FN=testtrade
-set DESTFN=testtrade.txt
+if "%SRC%" == "" set SRC=.
+if "%DESTDIR%" == "" set DESTDIR=.
+if "%FN%" == "" set FN=testtrade
+if "%DESTFN%"== "" set DESTFN=testtrade.txt
 
 call env
 
 
-set SCRIPTDIR=.
-del /q %DESTDIR%\%DESTFN%.xml
-%SAXON% %SRC%\%FN%.xml %SCRIPTDIR%\validate-surveillance-fields.xsl  >> %DESTDIR%\%DESTFN%.xml 
+if "%SCRIPTDIR%" == "" set SCRIPTDIR=.
+del /q %DESTDIR%\%DESTFN%
+%SAXON% %SRC%\%FN%.xml %SCRIPTDIR%\validate-surveillance-fields.xsl  > %DESTDIR%\%DESTFN% 
 
 if errorlevel 1 del  %DESTDIR%\%DESTFN%.xml 
 
