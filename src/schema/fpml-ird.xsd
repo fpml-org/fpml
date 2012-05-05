@@ -74,7 +74,8 @@
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">A notional amount schedule where each notional that applied to a calculation period is calculated with reference to a notional amount or notional amount schedule in a different currency by means of a spot currency exchange rate which is normally observed at the beginning of each period.</xsd:documentation>
 						<xsd:appinfo>
-							<view:skip view="transparency" rationale="Unsupported"/>
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
 						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:element>
@@ -1127,39 +1128,54 @@
 	<xsd:complexType name="FxLinkedNotionalSchedule">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type to describe a notional schedule where each notional that applies to a calculation period is calculated with reference to a notional amount or notional amount schedule in a different currency by means of a spot currency exchange rate which is normally observed at the beginning of each period.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="Unsupported"/>
-			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="constantNotionalScheduleReference" type="NotionalReference">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A pointer style reference to the associated constant notional schedule defined elsewhere in the document which contains the currency amounts which will be converted into the varying notional currency amounts using the spot currency exchange rate.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Documentation"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="initialValue" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The initial currency amount for the varying notional.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="varyingNotionalCurrency" type="Currency">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The currency of the varying notional amount, i.e. the notional amount being determined periodically based on observation of a spot currency exchange rate.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="varyingNotionalFixingDates" type="RelativeDateOffset">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The dates on which spot currency exchange rates are observed for purposes of determining the varying notional currency amount that will apply to a calculation period.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Dates"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="fxSpotRateSource" type="FxSpotRateSource">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The information source and time at which the spot currency exchange rate will be observed.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Documentation"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="varyingNotionalInterimExchangePaymentDates" type="RelativeDateOffset">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The dates on which interim exchanges of notional are paid. Interim exchanges will arise as a result of changes in the spot currency exchange amount or changes in the constant notional schedule (e.g. amortization).</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Documentation"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -2017,17 +2033,11 @@
 					<xsd:element name="premium" type="Payment" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The option premium amount payable by buyer to seller on the specified payment date.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="1"/>
-							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="optionType" type="OptionTypeEnum" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The type of option transaction. From a usage standpoint, put/call is the default option type, while payer/receiver indicator is used for options index credit default swaps, consistently with the industry practice. Straddle is used for the case of straddle strategy, that combine a call and a put with the same strike.  This element is needed for transparency reporting because the counterparties are not available. TODO: can this be represented instead using the UPI?</xsd:documentation>
-							<xsd:appinfo>
-								<view:skip view="confirmation" rationale="Other-represented using party references" />
-							</xsd:appinfo>
+							<xsd:documentation xml:lang="en">The type of option transaction. From a usage standpoint, put/call is the default option type, while payer/receiver indicator is used for options index credit default swaps, consistently with the industry practice. Straddle is used for the case of straddle strategy, that combine a call and a put with the same strike.  This element is needed for transparency reporting because the counterparties are not available, and is made available in other views for convenience; it is not intended to be used for confirmation processing.  If the swaption straddle indicator is provided, this must not be in conflict with that indicator. </xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element ref="exercise">
