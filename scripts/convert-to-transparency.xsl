@@ -242,6 +242,10 @@
 		<skip product="equityOptionTransactionSupplement" fail="true">fxFeature</skip>
 		<skip product="equityOptionTransactionSupplement" fail="true">principalExchangeFeatures</skip>
 		<skip product="equityOptionTransactionSupplement">businessCentersReference</skip>
+		<skip>numberOfValuationDates</skip>
+		<skip>optionsPriceValuation</skip>
+		<skip>futuresPriceValuation</skip>
+		<skip fail="true">periodicDates</skip>
 		<skip>fxFeature</skip>
 		<skip>strategyFeature</skip>
 		<skip>dividendCondition</skip>
@@ -252,7 +256,6 @@
 		<skip>automaticExercise</skip>
 		<skip>makeWholeProvisions</skip>
 		<skip>prePayment</skip>
-		<skip>equityValuation</skip>
 		<skip>settlementCurrency</skip>
 		<skip product="equityForward">settlementCurrency</skip>
 		<skip>settlementPriceSource</skip>
@@ -323,7 +326,6 @@
 		<skip>deliveryDate</skip>
 		<skip>deliveryDateYearMonth</skip>
 		<skip>deliveryDateYearRollConvention</skip>
-		<skip product="commoditySwap">calorificValue</skip>
 		<skip product="commoditySwap">quality</skip>
 		<skip product="commoditySwap">deliveryConditions</skip>
 		<skip product="commodityOption">deliveryConditions</skip>
@@ -759,8 +761,8 @@
 
 	<xsl:template match="*:commoditySwap" mode="product-type" priority="10">Commodity:Energy:Gas:Swap:Cash</xsl:template>
 	<xsl:template match="*:commodityOption" mode="product-type" priority="10">Commodity:Energy:Gas:Option:Cash</xsl:template>
-	<xsl:template match="*:commoditySwap[contains(.//*:instrumentId, 'ELEC')]" mode="product-type" priority="12">Commodity:Energy:Elec:Swap:Cash</xsl:template>
-	<xsl:template match="*:commoditySwap[contains(.//*:instrumentId, 'POWER')]" mode="product-type" priority="13">Commodity:Energy:Elec:Swap:Cash</xsl:template>
+	<xsl:template match="*:commoditySwap//*:instrumentId[contains(., 'ELEC')]" mode="product-type" priority="12">Commodity:Energy:Elec:Swap:Cash</xsl:template>
+	<xsl:template match="*:commoditySwap//*:instrumentId[contains(., 'POWER')]" mode="product-type" priority="13">Commodity:Energy:Elec:Swap:Cash</xsl:template>
 	<xsl:template match="*:commoditySwap[.//*:gasPhysicalLeg]" mode="product-type" priority="12">Commodity:Energy:Gas:Swap:Physical</xsl:template>
 	<xsl:template match="*:commoditySwap[.//*:oilPhysicalLeg]" mode="product-type" priority="12">Commodity:Energy:Oil:Swap:Physical</xsl:template>
 	<xsl:template match="*:commoditySwap[.//*:electricityPhysicalLeg]" mode="product-type" priority="12">Commodity:Energy:Elec:Swap:Physical</xsl:template>
