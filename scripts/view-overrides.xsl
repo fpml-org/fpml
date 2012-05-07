@@ -158,7 +158,7 @@
 			<xsl:copy-of select="$data"/>
 		</data>
 		<xsl:message>********* Doing asset classes </xsl:message>
-		<xsl:for-each select="$roots//asset[@class='Equities']">
+		<xsl:for-each select="$roots//asset">
 			<assetClassOverrides>
 				<xsl:copy-of select="@class"/>
 				<xsl:variable name="rt" select="."/>
