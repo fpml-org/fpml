@@ -5,7 +5,7 @@
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
 	xmlns:saxon="http://saxon.sf.net/"
-	exclude-result-prefixes="common xsd"
+	exclude-result-prefixes="common xsd saxon"
 	>
 	<xsl:strip-space elements="*"/>
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" standalone="yes"/>
@@ -19,6 +19,8 @@
 	<xsl:param name="recipient" select="'sdr'"/>
 	<xsl:param name="time" select="'2011-01-01T00:00:00'"/>
 	<xsl:param name="exec.timestamp" select="'2011-01-01T09:12:34'"/>
+	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
+	<xsl:param name ="current.year" select="substring($current.date,11)"/>
 
 	<!--<xsl:param name="uri">http://www.fpml.org/FpML-5/confirmation</xsl:param>-->
 	
@@ -29,6 +31,19 @@
 			<xsl:apply-templates select="@*|node()"/>
 		</xsl:copy>
 	</xsl:template>	
+	<!-- update copyright notice -->
+	<xsl:template match="comment()[contains(.,'Copyright (c) ')]" >
+		<xsl:variable name="front" select="substring-before(.,'Copyright (c) ')"/>
+		<xsl:variable name="temp" select="substring-after(.,'Copyright (c) ')"/>
+		<xsl:variable name="back" select="substring-after($temp, ' ')"/>
+		<xsl:comment>
+			<xsl:value-of select="$front"/>
+			<xsl:text>Copyright (c) 2002-</xsl:text>
+			<xsl:value-of select="$current.year"/>
+			<xsl:text> </xsl:text>
+			<xsl:value-of select="$back"/>
+		</xsl:comment>
+        </xsl:template>
 
 	<xsl:template match="*[*:trade]">
 		<xsl:apply-templates select="." mode="gen-transparency-message"/>
@@ -855,7 +870,6 @@
 	</xsl:template>
 
 
-	<xsl:template match="comment()"/>
 
 	<xsl:template match="*:party[1]/*:partyId" mode="conv-info">
 		<partyId partyIdScheme="http://www.fpml.org/coding-scheme/external/iso17442">QKJ01YU6XEBG546Z2Y67</partyId>

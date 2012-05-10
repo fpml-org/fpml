@@ -10,6 +10,8 @@
 	<xsl:import href="generate-extension-view.xsl"/>
 
 	<xsl:param name="version" select="'5-0'"/>
+	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
+	<xsl:param name ="current.year" select="substring($current.date,11)"/>
 
 	<xsl:template match="/">
 		<xsl:comment>View is <xsl:value-of select="$view"/></xsl:comment>
@@ -22,6 +24,19 @@
 		<xsl:copy-of select="."/>
 	</xsl:template>
 
+	<!-- update copyright notice -->
+	<xsl:template match="comment()[contains(.,'Copyright (c) ')]" priority="2" mode="go">
+		<xsl:variable name="front" select="substring-before(.,'Copyright (c) ')"/>
+		<xsl:variable name="temp" select="substring-after(.,'Copyright (c) ')"/>
+		<xsl:variable name="back" select="substring-after($temp, ' ')"/>
+		<xsl:comment>
+			<xsl:value-of select="$front"/>
+			<xsl:text>Copyright (c) 2002-</xsl:text>
+			<xsl:value-of select="$current.year"/>
+			<xsl:text> </xsl:text>
+			<xsl:value-of select="$back"/>
+		</xsl:comment>
+        </xsl:template>
 	<xsl:template match="node()" mode="go" priority="-3">
 		<xsl:apply-templates mode="go"/>
 	</xsl:template>
