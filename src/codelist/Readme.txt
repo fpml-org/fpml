@@ -17,6 +17,7 @@ The "codelist.zip" file contains the following coding Scheme XML files:
 
 FpML Schemes (represented in XML)
 ================================
+ allocation-reporting-status
  asset-class 
  asset-measure
  broker-confirmation-type
@@ -29,14 +30,14 @@ FpML Schemes (represented in XML)
  clearing-status
  collateral-dispute-resolution-method-code
  collateral-dispute-resolution-method-reason
- collateral-dispute-resolution-reason - missing
+ collateral-dispute-resolution-reason - (missing)
  collateral-interest-response-reason
  collateral-margin-call-response-reason
  collateral-margin-call-response-reason-code - missing
  collateral-response-reason
- collateral-response-reason-code - missing
+ collateral-response-reason-code - (missing)
  collateral-retraction-reason
- collateral-retraction-reason-code - missing
+ collateral-retraction-reason-code - (missing)
  collateral-substitution-response-reason
  collateral-type
  commodity-business-calendar
@@ -52,15 +53,16 @@ FpML Schemes (represented in XML)
  commodity-market-disruption-fallback
  commodity-pay-relative-to-event
  commodity-quantity-frequency
- commodity-reference-price
+ commodity-reference-price - (2 versions)
  compounding-frequency
  compression-type
  confirmation-method
- confirmation-type  - missing
+ confirmation-type  (missing)
  contractual-definitions
  contractual-supplement
  counterparty-types
  coupon-type
+ credit-document
  credit-matrix-transaction-type
  credit-seniority
  credit-seniority-trading
@@ -70,6 +72,7 @@ FpML Schemes (represented in XML)
  derivative-calculation-method
  designated-priority
  determination-method
+ embedded-option-type
  entity-type
  event-status
  execution-type
@@ -77,7 +80,7 @@ FpML Schemes (represented in XML)
  facility-type
  floating-rate-index
  governing-law
- index-annex-source - missing
+ index-annex-source - (missing)
  inflation-index-description
  inflation-index-source
  inflation-main-publication
@@ -92,12 +95,14 @@ FpML Schemes (represented in XML)
  master-confirmation-type
  matrix-type
  mortgage-sector
+ option-type
  organization-characteristic
  organization-type
  org-type-category
  originating-event
  party-role
  party-role-type
+ person-role
  perturbation-type
  position-change-type
  position-status
@@ -118,7 +123,7 @@ FpML Schemes (represented in XML)
  requested-withdrawal-action
  resource-type
  restructuring
- routing-id-code - missing
+ routing-id-code - (missing)
  scheduled-date-type
  service-advisory-category
  service-processing-cycle
@@ -136,7 +141,7 @@ FpML Schemes (represented in XML)
  trade-cashflows-status
  transaction-characteristic
  unit-role
- valuation-set-detail - missing
+ valuation-set-detail - (missing)
  verification-status
  withdrawal-reason
  
