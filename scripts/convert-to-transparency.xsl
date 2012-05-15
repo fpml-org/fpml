@@ -342,15 +342,12 @@
 		<skip>deliveryDateYearMonth</skip>
 		<skip>deliveryDateYearRollConvention</skip>
 		<skip product="commoditySwap">quality</skip>
-		<skip product="commoditySwap">deliveryConditions</skip>
 		<skip product="commodityOption">deliveryConditions</skip>
 		<skip product="commoditySwap">physicalQuantity</skip>
 		<skip product="commoditySwap">physicalQuantitySchedule</skip>
-		<skip product="commoditySwap">source</skip>
 		<skip product="commoditySwap">btuQualityAdjustment</skip>
 		<skip product="commoditySwap">quantityVariationAdjustment</skip>
 		<skip product="commoditySwap">transportationEquipment</skip>
-		<skip product="commoditySwap">risk</skip>
 		<skip product="commodityForward">quantityReference</skip>
 		<skip product="commodityForward">paymentDates</skip>
 		<skip>balanceOfFirstPeriod</skip>
@@ -504,6 +501,9 @@
 		</xsl:element>
 	</xsl:template>	
 
+	<!-- gas overrides -->
+	<xsl:template match="*:gasPhysicalLeg/*:deliveryPeriods" mode="conv-info"/>
+
 	<!-- oil overrides -->
 	<xsl:template match="*:oilPhysicalLeg/*:deliveryPeriods" mode="conv-info"/>
 
@@ -514,6 +514,9 @@
 
 	<xsl:template match="*:electricityPhysicalLeg/*:deliveryConditions" mode="conv-info">
 		<xsl:param name="product" />
+		<xsl:if test="not(entryPoint) or not(withdrawalPoint)">
+			<xsl:message terminate="yes">Failed, no entry or withdrawal point</xsl:message>
+		</xsl:if>
 		<xsl:element name="deliveryConditions" namespace="{$ns}">
 			<xsl:copy-of select="@*"/>
 			<xsl:apply-templates mode="additional" select="."/>
@@ -759,7 +762,7 @@
 	<xsl:template match="*:swap[(.//*:notionalStepSchedule/*:currency)[1] != (.//*:notionalStepSchedule/*:currency)[2] and count(.//*:floatingRateCalculation)=2]" mode="product-type" priority="14">InterestRate:CrossCurrency:Basis</xsl:template>
 
 	<xsl:template match="*:swap[count(.//*:fixedRateSchedule)=2]" mode="product-type" priority="2">InterestRate:Irswap:Fixed-Fixed</xsl:template>
-	<xsl:template match="*:swap[count(.//*:floatingRateCalculation)=2]" mode="product-type" priority="10">InterestRate:Irswap:Basis</xsl:template>
+	<xsl:template match="*:swap[count(.//*:floatingRateCalculation)=2]" mode="product-type" priority="11">InterestRate:Irswap:Basis</xsl:template>
 	<xsl:template match="*:swap" mode="product-type" priority="2">InterestRate:Irswap:Fixed-Float</xsl:template>
 	<xsl:template match="*:swap[count(.//*:fixedRateSchedule)=2]" mode="product-type" priority="10">InterestRate:Irswap:Fixed-Fixed</xsl:template>
 	<xsl:template match="*:swap[count(.//*:floatingRateCalculation)=2]" mode="product-type" priority="10">InterestRate:Irswap:Basis</xsl:template>
