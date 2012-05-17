@@ -272,6 +272,9 @@
 		<xsl:variable name="rationale" select="xsd:annotation/xsd:appinfo/view:*/@rationale"/>
 			<!-- BAL added 2011-03 for flat reporting support -->
 
+			<!--
+		<xsl:message>     working on component in <xsl:value-of select="ancestor::*/@name"/></xsl:message>
+		-->
 		<!--
 		<xsl:if test="$overrides">
 			<xsl:comment>Has overrides</xsl:comment>
@@ -330,17 +333,31 @@
 
 	<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
 	<!-- if necessary default minOccurs to 0 (in reporting views) -->
-	<xsl:template match="*[@minOccurs]" mode="do.all.optional"/>	<!-- skip where already processed -->
+	<xsl:template match="*[@minOccurs]" mode="do.all.optional" priority="2"/>	<!-- skip where already processed -->
 	<xsl:template match="*[../xsd:schema]" mode="do.all.optional" priority="10"/>	<!-- skip where global component -->
 	<xsl:template match="xsd:schema/*" mode="do.all.optional" priority="11"/>	<!-- skip where global component -->
 	<xsl:template match="*" mode="do.all.optional" priority="-1"/>	<!-- skip where not appropriate (e.g. type defs) -->
-	<xsl:template match="xsd:choice[not(*[@minOccurs='0'])]" mode="do.all.optional" priority="15"/> <!-- skip choices where all entries are optional -->
+	<!--
+	<xsl:template match="xsd:choice[not(*[@minOccurs='0'])]" mode="do.all.optional" priority="15"/> 
+	-->
+	<!-- skip choices where all entries are optional -->
 	<xsl:template match="xsd:sequence[not(*[@minOccurs='0'])]" mode="do.all.optional" priority="16"/> <!-- skip sequences where all entries are optional -->
 	<!-- <xsl:template match="xsd:element|xsd:group|xsd:sequence|xsd:choice" mode="do.all.optional"> -->
 	<xsl:template match="xsd:element" mode="do.all.optional">
 		<xsl:param name="overrides"/>
 		<xsl:variable name="override" select="$overrides[@minOccurs]"/>
-		<xsl:if test="$all.optional and not($override)">   <!-- if default to optional and not overridden, make optional -->
+		<xsl:if test="$all.optional and not($override) and not(local-name(..)='choice')">   <!-- if default to optional and not overridden and not one of a choice, make optional -->
+			<!--
+			<xsl:message>defaulting to optional in <xsl:value-of select="local-name(.)"/></xsl:message>
+			-->
+			<xsl:attribute name="minOccurs">0</xsl:attribute>
+		</xsl:if>
+        </xsl:template>
+	<xsl:template match="xsd:choice" mode="do.all.optional">
+		<xsl:param name="overrides"/>
+		<xsl:variable name="override" select="$overrides[@minOccurs]"/>
+		<xsl:message>working on optional in choice in <xsl:value-of select="ancestor::*/@name"/></xsl:message>
+		<xsl:if test="$all.optional and not($override) and not(local-name(..)='group') and not(local-name(..)='complexType')">   <!-- if default to optional and not overridden and not one of a choice, make optional -->
 			<!--
 			<xsl:message>defaulting to optional in <xsl:value-of select="local-name(.)"/></xsl:message>
 			-->

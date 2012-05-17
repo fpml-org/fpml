@@ -289,7 +289,8 @@
 		<skip>additionalDividends</skip>
 		<skip>allDividends</skip>
 		<skip>initialFixingDate</skip>
-		<skip>strikePercentage</skip>
+		<skip fail="true">strikePercentage</skip>
+		<skip>interestLegResetDates</skip>
 		<skip>strikeDeterminationDate</skip>
 		<skip>indexAdjustmentEvents</skip>
 		<skip>formula</skip>
