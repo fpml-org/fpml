@@ -34,7 +34,7 @@ rem \j2sdk1.4.2_02\bin\java -jar extern\saxon.jar -o %DESTDIR%\%DESTFN%.xsd %SRC
 
 rem must use saxon to copy namespaces
 
-%SAXON% -o %DESTDIR%\%DESTFN%.xsd %SRC%\%FN%.xsd %SCRIPTDIR%\generate-extension-view.xsl version=%VER% %VIEW_PARAM%
+%SAXON% -o %DESTDIR%\%DESTFN%.xsd %SRC%\%FN%.xsd %SCRIPTDIR%\generate-extension-view.xsl version=%VER% %VIEW_PARAM% current.date="%DATE%"
 
 if errorlevel 1 del  %DESTDIR%\%DESTFN%.xsd 
 
