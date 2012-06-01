@@ -142,6 +142,7 @@ FpML Schemes (represented in XML)
  transaction-characteristic
  unit-role
  valuation-set-detail - (missing)
+ verification-method
  verification-status
  withdrawal-reason
  
