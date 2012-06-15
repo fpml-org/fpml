@@ -12,6 +12,7 @@
 			<xsd:documentation xml:lang="en">A type defining an event identifier issued by the indicated party.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
+<!--
 			<xsd:choice>
 				<xsd:element name="issuer" type="PartyId">
 					<xsd:annotation>
@@ -21,13 +22,16 @@
 						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:element>
+-->
 		
 				<xsd:group ref="PartyAndAccountReferences.model">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">A pointer style reference to a party identifier and optionally an account identifier defined elsewhere in the document. The party referenced has allocated the trade identifier.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:group>
+<!--
 			</xsd:choice>
+-->
 			<xsd:element name="eventId" type="EventId">
 				<xsd:annotation>
 					<xsd:appinfo>
@@ -942,7 +946,33 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:group ref="TradeReferenceInformationContents.model"/>
+			<xsd:choice minOccurs="0">
+				<xsd:element name="originatingEvent" type="OriginatingEvent">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">This may be used to describe why a trade was created.  This can be used to provide context for a newly created trade that is not part of a post-trade event.  For example, it can report that the trade was created as a result of netting activity, or due to a transfer, an allocation process, etc.  Omitting this implies that the trade record was created as a result of a negotiated new trade.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="terminatingEvent" type="TerminatingEvent">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">This may be used to describe why a trade was terminated.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				
+			</xsd:choice>
+			<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" minOccurs="1" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This allows the acknowledging party to supply additional trade identifiers for a trade underlying a request relating to a business event.</xsd:documentation>
+					<view:override view="recordkeeping" minOccurs="1"/>
+					<view:override view="transparency" minOccurs="1"/>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="partyTradeInformation" type="PartyTradeInformation" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This allows the acknowledging party to supply additional trade information about a trade underlying a request relating to a business event.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="productType" type="ProductType" minOccurs="0"/>
+			<xsd:element name="productId" type="ProductId" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:element name="additionalEvent" type="AdditionalEvent" abstract="true">
@@ -1174,41 +1204,6 @@
 					<xsd:documentation xml:lang="en">Information about a trade.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="TradeReferenceInformationContents.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a model group that allows trade identifiers and/or trade information to be represented.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="PartySpecific"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:choice minOccurs="0">
-				<xsd:element name="originatingEvent" type="OriginatingEvent">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">This may be used to describe why a trade was created.  This can be used to provide context for a newly created trade that is not part of a post-trade event.  For example, it can report that the trade was created as a result of netting activity, or due to a transfer, an allocation process, etc.  Omitting this implies that the trade record was created as a result of a negotiated new trade.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="terminatingEvent" type="TerminatingEvent">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">This may be used to describe why a trade was terminated.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				
-			</xsd:choice>
-			<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">This allows the acknowledging party to supply additional trade identifiers for a trade underlying a request relating to a business event.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="partyTradeInformation" type="PartyTradeInformation" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">This allows the acknowledging party to supply additional trade information about a trade underlying a request relating to a business event.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="productType" type="ProductType" minOccurs="0"/>
-			<xsd:element name="productId" type="ProductId" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="TradeOrInfo.model">
