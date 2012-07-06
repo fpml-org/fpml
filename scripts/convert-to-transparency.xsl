@@ -403,8 +403,8 @@
 		<xsl:variable name="swap.buyer" select="$swap.fixed.leg/*:payerReference/@href"/>
 		<xsl:element name="optionType" namespace="{$ns}">
 			<xsl:choose>
-				<xsl:when test="$option.buyer = $swap.buyer">Call</xsl:when>
-				<xsl:otherwise>Put</xsl:otherwise>
+				<xsl:when test="$option.buyer = $swap.buyer">Payer</xsl:when>
+				<xsl:otherwise>Receiver</xsl:otherwise>
 			</xsl:choose>
 		</xsl:element>
 	</xsl:template>	
