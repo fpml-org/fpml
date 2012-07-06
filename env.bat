@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, Gem Soup LLC for ISDA
 rem May 2003
-rem copyright ISDA, 2011
+rem Copyright (c) 2002-2012
 rem
 rem Set environment variables for your environment
 rem You may need to adjust your java path if you have multiple versions installed

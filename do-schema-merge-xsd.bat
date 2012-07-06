@@ -1,6 +1,6 @@
 REM do-schema-merge-xsd.bat
 REM Merge subschemas into one master schema
-rem Copyright 2009
+rem Copyright (c) 2002-2012
 echo Do Merge subschemas into one master schema
 
 echo ==================================

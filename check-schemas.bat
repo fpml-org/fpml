@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, GEM, for ISDA
 rem Jan 2011
-rem copyright ISDA, 2011-
+rem Copyright (c) 2002-2012
 rem
 rem Check a directory of schema files
 rem

@@ -1,4 +1,5 @@
 @echo off
+rem Copyright (c) 2002-2012
 REM do-xref.bat
 REM Generate the cross-reference structure for the schema
 rem assumes copyxml was done prior to this to create the target schema files

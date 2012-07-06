@@ -1,5 +1,5 @@
 @echo off
-rem Copyright ISDA 2010
+rem Copyright (c) 2002-2012
 rem
 rem Generate PDF confirmations for confirmation view of FpML spec
 set VIEW=%1

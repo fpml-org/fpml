@@ -1,7 +1,7 @@
 @echo off
 rem Author: Brian Lynn, GEM LLC, for ISDA, 
 rem Created:  Jan., 2003; revised April 2011
-rem Copyright 2009
+rem Copyright (c) 2002-2012
 rem
 rem Generate HTML version of FpML spec 
 rem

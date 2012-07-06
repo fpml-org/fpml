@@ -1,4 +1,5 @@
 REM sort-schemas.bat
+rem Copyright (c) 2002-2012
 REM Sort all content of Schemas
 echo Sort Schemas
 echo ==================================
