@@ -6,7 +6,7 @@ rem
 rem Set environment variables for your environment
 rem You may need to adjust your java path if you have multiple versions installed
 
-set TARGET_VER=5-3
+set TARGET_VER=5-4
 
 :setdirs
 rem Directories containing jars, sources, etc.
