@@ -1767,6 +1767,42 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="EEPParameters">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Excess Emission Penalty related parameters.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="eEPApplicable" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation>If Excess Emission Penalty is specified to be applicable in the Confirmation then the Excess Emission Penalty will be determined in the manner specified in the Confirmation (see other EEP paramters)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="riskPeriod" type="EEPRiskPeriod">
+				<xsd:annotation>
+					<xsd:documentation>Used to determine how provisions in  Part [7] Page 7 (B) Failure to Deliver Not Remedied are to be applied.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="equivalentApplicable" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation>When "true" the EEP Equivalent is applicable.  See Part [7] definition of EEP Equivalent.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="penaltyApplicable" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation>When "true" the Excess Emissions Penalty is applicable.  See Part [7] definition of Excess Emissions Penalty.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="EEPRiskPeriod">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">TBD.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="startDate" type="xsd:date"/>
+			<xsd:element name="endDate" type="xsd:date"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="ElectricityDelivery">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The physical delivery conditions for electricity.</xsd:documentation>
@@ -2138,6 +2174,143 @@
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
 				<xsd:attribute name="electricityTransmissionContingencyScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/electricity-transmission-contingency"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="EnvironmentalPhysicalLeg">
+		<xsd:complexContent>
+			<xsd:extension base="PhysicalSwapLeg">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Physically settled leg of a physically settled emissions allowance transaction.</xsd:documentation>
+				</xsd:annotation>
+				<xsd:sequence>
+					<xsd:element name="numberOfAllowances" type="UnitQuantity">
+						<xsd:annotation>
+							<xsd:documentation>The number of allowances, certificates or credit to be transaction  in the transaction.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="environmental" type="EnvironmentalProduct">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The specification of the type of allowance or credit.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="abandonmentOfScheme" type="EnvironmentalAbandonmentOfSchemeEnum" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>For U.S. Emissions Allowance Transactions. Specifies terms which apply in the event of an Abandonment of Scheme event.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="deliveryDate" type="AdjustableOrRelativeDate">
+						<xsd:annotation>
+							<xsd:documentation>The date on which allowances are to be delivery as specified in the related Confirmation.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Standardized"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:sequence>
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Standardized"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+						<xsd:element name="paymentDate" type="DateOffset"/>
+						<xsd:group ref="BusinessCentersOrReference.model" minOccurs="0"/>
+					</xsd:sequence>
+					<xsd:element name="failureToDeliverApplicable" type="xsd:boolean" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>For EU Emissions Allowance Transactions. Holds Failure to Deliver (Alternative Method) election.  Used to determine how provisions in  Part [7] Page 7 (B) Failure to Deliver Not Remedied are to be applied.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip rationale="Standardized" view="transparency"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="eEPParameters" type="EEPParameters" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>For EU Emissions Allowance Transactions. Contains a series of parameters controlling Excess Emissions Penalty payments.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip rationale="Standardized" view="transparency"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="EnvironmentalProduct">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the characteristics of the environmental product being traded in a physically settled environmental transaction.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="productType" type="EnvironmentalProductTypeEnum">
+				<xsd:annotation>
+					<xsd:documentation>Specifies the type of environmental product.  Examples include allowances or credit issued by a particular environmental trading scheme.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="compliancePeriod" type="EnvironmentalProductComplaincePeriod" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>For E.U. Emissions Allowance Transactions.  Describes Specified Compliance Period for which the Allowances are issued.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip rationale="Standardized" view="transparency"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="vintage" type="xsd:gYear" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>For U.S. Emissions Allowance Transactions. The year(s) of the applicable Emissions Product(s) as specified in an Emissions Transaction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="applicableLaw" type="EnvironmentalProductApplicableLaw" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>For U.S. Emissions Allowance Transactions.  Used to specify the Applicable Emissions Law when this is not defined in Emissions Product Definitions Exhibit.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="trackingSystem" type="EnvironmentalTrackingSystem" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>For U.S. Emissions Allowance Transactions.  Used to specify the Tracking System when this is not defined in Emissions Product Definitions Exhibit.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="EnvironmentalProductApplicableLaw">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">TBD.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="environmentalProductApplicableLawScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/governing-law"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="EnvironmentalProductComplaincePeriod">
+		<xsd:sequence>
+			<xsd:element name="startYear" type="xsd:gYear">
+				<xsd:annotation>
+					<xsd:documentation>The first year of the Compliance Period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="endYear" type="xsd:gYear">
+				<xsd:annotation>
+					<xsd:documentation>The last year of the Commpliance Period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="EnvironmentalTrackingSystem">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">For US Emissions Allowance Transactions. A system where all electronic certificates are stored and emissions are tracked.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="environmentalTrackingSystemScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/comodity-environmental-tracking-system"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -3295,6 +3468,11 @@
 	<xsd:element name="electricityPhysicalLeg" type="ElectricityPhysicalLeg" substitutionGroup="commoditySwapLeg">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Physically settled electricity leg.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="environmentalPhysicalLeg" type="EnvironmentalPhysicalLeg" substitutionGroup="commoditySwapLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Physically settled environmental leg.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="fixedLeg" type="FixedPriceLeg" substitutionGroup="commoditySwapLeg">
