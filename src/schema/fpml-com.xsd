@@ -35,6 +35,59 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="AveragePriceLeg">
+		<xsd:annotation>
+			<xsd:documentation>The average price leg of an average price commodity bullion or non-precious metal forward transaction.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CommoditySwapLeg">
+				<xsd:sequence>
+					<xsd:group ref="PayerReceiver.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="PartySpecific"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:group ref="CommodityCalculationPeriods.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Documentation"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:element ref="commodity">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="quantityReference" type="QuantityReference">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Other-represented elsewhere"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="calculation" type="FloatingLegCalculation">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="CommodityPaymentDates.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Documentation"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="BullionDeliveryLocation">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A scheme defining where bullion is to be delivered for a Bullion Transaction.</xsd:documentation>
@@ -698,14 +751,21 @@
 							<xsd:documentation xml:lang="en">Specifies the value date of the Commodity Forward Transaction. This is the day on which both the cash and the physical commodity settle.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="fixedLeg" type="NonPeriodicFixedPriceLeg">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The fixed leg of a Commodity Forward Transaction</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:choice>
+						<xsd:element name="fixedLeg" type="NonPeriodicFixedPriceLeg">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The fixed leg of a Commodity Forward Transaction.</xsd:documentation>
+								<xsd:appinfo>
+    								<view:override view="transparency" minOccurs="1"/>
+    							</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="averagePriceLeg" type="AveragePriceLeg">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The calculated floating price leg of a Commodity Forward Transaction.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
                     <xsd:element ref="commodityForwardLeg"/>
 					<xsd:group ref="CommodityContent.model" minOccurs="0">
 						<xsd:annotation>
@@ -3765,6 +3825,9 @@
 			<xsd:element name="relativePaymentDates" type="CommodityRelativePaymentDates">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The Payment Dates of the trade relative to the Calculation Periods.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Standardized"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:group ref="CommodityNonPeriodicPaymentDates.model"/>
@@ -3776,7 +3839,7 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:choice>
-				<xsd:element ref="commoditySwap" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="The model could not provide support for a cash settled commodity. Only physically exercised option could be expressed. Instead, commoditySwaption product, ,should be used.">
+				<xsd:element ref="commoditySwap" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="The model could not provide support for a cash settled commodity. Only physically exercised option could be expressed. Instead, commoditySwaption product, should be used.">
 					<xsd:annotation>
 						<xsd:documentation>DEPRICATED. Defines a commodity swap product.</xsd:documentation>
 						<xsd:appinfo>
@@ -3821,7 +3884,7 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-    </xsd:choice>
+        </xsd:choice>
 	</xsd:group>
 	<xsd:group name="CommoditySwapDetails.model">
 		<xsd:sequence>
