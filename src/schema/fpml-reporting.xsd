@@ -25,6 +25,34 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!-- Collateral Allocation / BPWG WIP 201207 -->
+	<xsd:complexType name="CollateralAllocationReport">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to send a report listing collateral allocation.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="serviceName" type="xsd:normalizedString" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>The name of the service to which the message applies</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="collateralGiverPartyReference" type="PartyReference" minOccurs="1" maxOccurs="1">
+						<xsd:annotation>
+							<xsd:documentation>The party paying the margin / issuing the allocation request.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="collateralAllocation" type="ProposedCollateralAllocation" minOccurs="1" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation>Allocation details</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="EventActivityReport">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to send a report consisting of a series of trading events that may affect positions.</xsd:documentation>
@@ -67,12 +95,23 @@
 							<xsd:documentation xml:lang="en">The specific characteristics included in the report.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:group ref="Events.model" maxOccurs="unbounded"/>
+					<xsd:group ref="ReportableEvents.model" maxOccurs="unbounded"/>
 					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:group name="ReportableEvents.model">
+		<xsd:choice>
+			<xsd:group ref="Events.model" maxOccurs="unbounded"/>
+			<xsd:element name="clearingStatusItem" type="ClearingStatusItem" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>Describes the status of the clearing process relating to the identified trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			
+		</xsd:choice>
+	</xsd:group>
 	<xsd:complexType name="PartyReport">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to send a report listing party information and relationships.</xsd:documentation>
@@ -649,4 +688,7 @@
 	<xsd:element name="exposureReport" type="ExposureReport"/>
 	<xsd:element name="exposureReportAcknowledgement" type="Acknowledgement"/>
 	<xsd:element name="exposureReportException" type="Exception"/>
+	<!-- Collateral Allocation / BPWG WIP 201207 -->
+	<xsd:element name="collateralAllocationReport" type="CollateralAllocationReport"/>
+	<xsd:element name="collateralAllocationException" type="Exception"/>
 </xsd:schema>

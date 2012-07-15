@@ -11,41 +11,318 @@
 		</xsd:appinfo>
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-business-events.xsd"/>
-	<xsd:complexType name="PlaceOrder">
+
+	<xsd:complexType name="PartyStub">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An element that defines an party with a role but not identification.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:normalizedString">
+				<xsd:attribute name="id" type="xsd:ID"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="PriceReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A reference to a price amount.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="CorrectableRequestMessage">
-				<xsd:sequence>
-					<xsd:group ref="Events.model"/>
-					<xsd:group ref="PartiesAndAccounts.model"/>
-				</xsd:sequence>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="Price"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="PlaceOrderRetracted">
-		<xsd:complexContent>
-			<xsd:extension base="NonCorrectableRequestMessage">
+	<xsd:complexType name="PriceTerms">
+		<xsd:sequence>
+			<xsd:element name="priceTerm" type="PriceReference" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="SizeTerms">
+		<xsd:sequence>
+			<xsd:element name="sizeTerm" type="PriceReference" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:simpleType name="QuoteTypeEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">Whether the quote is executable or not.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Firm">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The quote may be used as a basis for execution.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Indicative">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The quote may not be used as a basis for execution.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="OrderDirectionEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">Whether the order is a purchase or sale.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Buy">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The defined product will be acquired.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Sell">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The defined product will be sold.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="OrderTypeEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">Type of order.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="AcceptQuote">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Order at quoted price.  (If price is provided, it must match the original quote, or the order will be rejected.)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="CounterOffer">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Order at a different proposed price.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Market">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Order at the prevailing market price.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Limit">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Order at a price no worse that the proposed price.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Subject">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Order at indicative price, subject to approval by the quoting party.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="OrderStatusEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">Status of order.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Cancelled">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Order was cancelled/retracted by the submitter.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Rejected">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Order was rejected by the recipient.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Accepted">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Order has been accepted but not yet acted on.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Working">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Order has been partly filled (executed).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Filled">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Order has been completely filled.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Completed">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Order has been completely filled, and all fills have been fully reported/processed as required.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:complexType name="SizeQuote">
+		<xsd:sequence>
+			<xsd:element name="size" type="xsd:decimal" minOccurs="0"/> <!-- the number of size units of the defined product that this quote is for -->
+			<xsd:element name="bid" type="xsd:decimal" minOccurs="0"/> <!-- the number of price units of the defined product that the quoter would pay to purchase the defined product -->
+			<xsd:element name="bid2" type="xsd:decimal" minOccurs="0"/> <!-- the number of price 2 units of the defined product that the quoter would pay to purchase the defined product  (for example, used for forward points or spreads on fix/float swaps) -->
+			<xsd:element name="ask" type="xsd:decimal" minOccurs="0"/> <!-- the number of price units of the defined product that the quoter would require to sell the defined product -->
+			<xsd:element name="ask2" type="xsd:decimal" minOccurs="0"/> <!-- the number of price 2 units of the defined product that the quoter would require to sell the defined product -->
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="TradeableProduct">
+		<xsd:sequence>
+			<xsd:element name="requestingParty" type="PartyStub" minOccurs="0"/> <!-- used when price requesting party is unknown when the product is being defined -->
+			<xsd:element name="quotingParty" type="PartyStub" minOccurs="0"/> <!-- used when price quoting party is unknown when the product is being defined -->
+			<xsd:element ref="product" />
+			<xsd:element name="priceTerms" type="PriceTerms"/> <!-- used to identify the term(s) of the product that define the price, e.g. the fixed rate or spot FX rate -->
+			<xsd:element name="price2Terms" type="PriceTerms" minOccurs="0"/> <!-- used to identify the 2nd term of the product that define the price, e.g. the spread or forward points -->
+			<xsd:element name="sizeTerms" type="SizeTerms"/><!-- used to identify the terms of the product that define the size -->
+<!-- the size terms should point to all values that are size dependent, e.g. notionals on both streams, premiums, etc. -->
+<!-- if both a price term and a size term point to the same element, the value in the product template should be multiplied by 
+	both the size and the price to get the actual value.  For example the premium in a swaption should be multiplied by 
+	the price and the size of the trade. -->
+
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ProductQuote">
+		<xsd:sequence>
+			<xsd:element name="requestId" type="xsd:normalizedString" minOccurs="0" />  <!-- indicates request that triggered this, if any -->
+			<xsd:element name="quoteId" type="xsd:normalizedString" minOccurs="0" /> <!-- ID for quote -->
+			<xsd:element name="quoteType" type="QuoteTypeEnum" minOccurs="0"/> <!-- used when price requesting party is unknown when the product is being defined -->
+			<xsd:element name="productId" type="ProductId" minOccurs="0" />
+			<xsd:element name="quote" type="SizeQuote" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="QuoteRequest">
+		<xsd:sequence>
+			<xsd:element name="requestId" type="xsd:normalizedString" minOccurs="0"/> 
+			<xsd:element name="quoteType" type="QuoteTypeEnum" minOccurs="0"/> <!-- used when price requesting party is unknown when the product is being defined -->
+			<xsd:element name="productId" type="ProductId" />
+			<xsd:element name="size" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="direction" type="OrderDirectionEnum" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ProductOrder">
+		<xsd:sequence>
+			<xsd:element name="requesterOrderId" type="xsd:normalizedString" minOccurs="0"/> 
+			<xsd:element name="quoteId" type="xsd:normalizedString" minOccurs="0"/> <!-- if this is based on a quote, the ID of that quote -->
+			<xsd:element name="orderingPartyReference" type="PartyReference" minOccurs="0"/>  <!-- who is ordering -->
+			<xsd:element name="orderType" type="OrderTypeEnum" minOccurs="0"/> <!--AcceptQuote, CounterOffer, Limit, Subject? -->
+			<xsd:element name="productId" type="ProductId" minOccurs="0" /> <!-- ID of product being ordered -->
+			<xsd:element name="size" type="xsd:decimal" minOccurs="0"/> <!-- number of units of the product being ordered -->
+			<xsd:element name="direction" type="OrderDirectionEnum" minOccurs="0"/> <!-- will the orderer be long or short the product? -->
+			<xsd:element name="price" type="xsd:decimal" minOccurs="0"/> <!-- number of price units of the product being ordered -->
+			<xsd:element name="price2" type="xsd:decimal" minOccurs="0"/> <!-- number of price 2 units of the product being ordered -->
+			<xsd:element name="maxFills" type="xsd:integer" minOccurs="0"/>
+			<xsd:element name="minFillSize" type="xsd:decimal" minOccurs="0"/>
+<!--
+			<xsd:element name="expiration" type="OrderExpirationEnum" minOccurs="0"/>  (or call Validity?) Day, Good until cancel??
+-->
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="OrderFill">
+		<xsd:sequence>
+			<xsd:element name="orderId" type="xsd:normalizedString" /> 
+			<xsd:element name="fillId" type="xsd:normalizedString" /> <!-- should be tradeID ? -->
+			<xsd:element name="size" type="xsd:decimal" />
+			<xsd:element name="price" type="xsd:decimal" />
+			<xsd:element name="executionDateTime" type="xsd:dateTime" />
+			<xsd:element name="counterpartyReference" type="PartyReference" minOccurs="0" />
+		</xsd:sequence>
+	</xsd:complexType>
+
+
+	<xsd:complexType name="OrderStatus">
+		<xsd:sequence>
+			<xsd:choice>
 				<xsd:sequence>
-					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:element name="requesterOrderId" type="xsd:normalizedString" /> <!-- orderer's ID -->
+					<xsd:element name="orderId" type="xsd:normalizedString" minOccurs="0"/> <!-- SEF's order ID -->
+				</xsd:sequence>
+				<xsd:element name="orderId" type="xsd:normalizedString" /> <!-- SEF's order ID -->
+			</xsd:choice>
+			<xsd:element name="submittedTime" type="xsd:dateTime" minOccurs="0" />
+			<xsd:element name="order" type="ProductOrder" minOccurs="0"/>	<!-- echo back the order -->
+			<xsd:element name="status" type="OrderStatusEnum" />
+			<xsd:choice minOccurs="0">
+				<xsd:sequence>
+					<xsd:element name="reason" type="Reason" minOccurs="0"/>  <!-- reason for a rejected quote -->
+					<xsd:element name="counterofferQuote" type="ProductQuote" minOccurs="0"/>	<!-- supply a counter-offer quote, e.g. if order is rejected -->
+				</xsd:sequence>
+				<xsd:sequence>
+
+					<xsd:element name="totalSize" type="xsd:decimal" minOccurs="0"/> <!-- number of units of the product being ordered -->
+					<xsd:element name="fills" type="xsd:integer" minOccurs="0"/> <!-- number of fills so far -->
+					<xsd:element name="filledSize" type="xsd:decimal" minOccurs="0"/> <!-- number of units of the product filled so far -->
+					<xsd:element name="remainingSize" type="xsd:decimal" minOccurs="0"/> <!-- number of units of the product remaining to be filled -->
+					<xsd:element name="fill" type="OrderFill" minOccurs="0" maxOccurs="unbounded"/>	<!-- info about the fills -->
+				</xsd:sequence>
+			</xsd:choice>
+			
+		</xsd:sequence>
+	</xsd:complexType>
+
+
+
+
+<!-- Product definition message types -->
+
+	<xsd:complexType name="DefineProduct">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="tradeableProduct" type="TradeableProduct" minOccurs="1" maxOccurs="unbounded"/>
+					<xsd:element name="requestingParty" type="PartyStub" minOccurs="0"/> <!-- used when price requesting party is unknown when the product is being defined -->
+					<xsd:element name="quotingParty" type="PartyStub" minOccurs="0"/> <!-- used when price quoting party is unknown when the product is being defined -->
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="Quote">
+
+	<xsd:complexType name="DefineProductRetracted">
 		<xsd:complexContent>
-			<xsd:extension base="ResponseMessage">
+			<xsd:extension base="NotificationMessage">
 				<xsd:sequence>
-					<xsd:group ref="Events.model"/>
-					<xsd:group ref="PartiesAndAccounts.model"/>
+					
+					<xsd:choice minOccurs="0">
+						<xsd:element name="tradeableProduct" type="TradeableProduct" maxOccurs="unbounded"/>
+						<xsd:element name="productId" type="ProductId" maxOccurs="unbounded"/>
+					
+					</xsd:choice>
+					<xsd:element name="requestingParty" type="PartyStub" minOccurs="0"/> <!-- used when price requesting party is unknown when the product is being defined -->
+					<xsd:element name="quotingParty" type="PartyStub" minOccurs="0"/> <!-- used when price quoting party is unknown when the product is being defined -->
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+
+
+<!-- IOI message types -->
+
+	<xsd:complexType name="IndicationOfInterest">
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="tradeableProduct" type="TradeableProduct" minOccurs="0" maxOccurs="unbounded"/>
+					<xsd:element name="productQuote" type="ProductQuote" minOccurs="0" maxOccurs="unbounded"/>
+					<xsd:element name="requestingParty" type="PartyStub" minOccurs="0"/> <!-- used when price requesting party is unknown when the product is being defined -->
+					<xsd:element name="quotingParty" type="PartyStub" minOccurs="0"/> <!-- used when price quoting party is unknown when the product is being defined -->
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="IndicationOfInterestRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:choice>
+						<xsd:element name="productQuote" type="ProductQuote" minOccurs="0" maxOccurs="unbounded"/>
+						<xsd:element name="quoteId" type="xsd:normalizedString" minOccurs="0" maxOccurs="unbounded" /> <!-- ID for quote -->
+					</xsd:choice>
+					<xsd:element name="requestingParty" type="PartyStub" minOccurs="0"/> <!-- used when price requesting party is unknown when the product is being defined -->
+					<xsd:element name="quotingParty" type="PartyStub" minOccurs="0"/> <!-- used when price quoting party is unknown when the product is being defined -->
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+<!-- RFQ message types -->
+
 	<xsd:complexType name="RequestQuote">
 		<xsd:complexContent>
 			<xsd:extension base="CorrectableRequestMessage">
 				<xsd:sequence>
-					<xsd:group ref="Events.model"/>
+					<xsd:element name="productQuote" type="ProductQuote" />
 					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -61,15 +338,202 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+
+<!-- Quote message types -->
+
+	<xsd:complexType name="QuoteForRequest">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:element name="productQuote" type="ProductQuote" minOccurs="1" maxOccurs="unbounded"/>
+					<xsd:element name="requestingParty" type="PartyStub" minOccurs="0"/> <!-- used when price requesting party is unknown when the product is being defined -->
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="QuoteForRequestRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="productQuote" type="ProductQuote" minOccurs="0" maxOccurs="unbounded"/>
+					<xsd:element name="requestingParty" type="PartyStub" minOccurs="0"/> <!-- used when price requesting party is unknown when the product is being defined -->
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+<!-- Quote Response Messages -->
+	<xsd:complexType name="QuoteResponse">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:choice>
+						<xsd:element name="order" type="ProductOrder"/> <!-- order or counter offer -->
+						<xsd:element name="firmQuoteRequest" type="QuoteRequest"/> <!-- request firm quote -->
+					</xsd:choice>
+
+					<xsd:element name="requestingParty" type="PartyStub" minOccurs="0"/> <!-- used when price requesting party is unknown when the product is being defined -->
+					<xsd:element name="quotingParty" type="PartyStub" minOccurs="0"/> <!-- used when price quoting party is unknown when the product is being defined -->
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<xsd:complexType name="QuoteResponseRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:choice minOccurs="0">
+						<xsd:element name="order" type="ProductOrder"/> <!-- order or counter offer -->
+						<xsd:element name="orderId" type="xsd:normalizedString" minOccurs="0" maxOccurs="unbounded"/> <!-- execution facility's ID(s) -->
+						<xsd:element name="firmQuoteRequest" type="QuoteRequest"/> <!-- request firm quote -->
+						<xsd:element name="requestId" type="xsd:normalizedString" minOccurs="0" />  <!-- indicates request that triggered this, if any -->
+					</xsd:choice>
+
+					<xsd:element name="requestingParty" type="PartyStub" minOccurs="0"/> <!-- used when price requesting party is unknown when the product is being defined -->
+					<xsd:element name="quotingParty" type="PartyStub" minOccurs="0"/> <!-- used when price quoting party is unknown when the product is being defined -->
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+
+<!-- PlaceOrder messages -->
+
+	<xsd:complexType name="PlaceOrder">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="productOrder" type="ProductOrder" maxOccurs="unbounded"/> 
+					<xsd:element name="quotingParty" type="PartyStub" minOccurs="0"/> <!-- used when price quoting party is unknown when the product is being defined -->
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<xsd:complexType name="PlaceOrderRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:choice>
+						<xsd:element name="productOrder" type="ProductOrder" minOccurs="0" maxOccurs="unbounded"/> 
+						<xsd:element name="requesterOrderId" type="xsd:normalizedString" minOccurs="0" maxOccurs="unbounded"/> <!-- orderer's ID(s) -->
+						<xsd:element name="orderId" type="xsd:normalizedString" minOccurs="0" maxOccurs="unbounded"/> <!-- execution facility's ID(s) -->
+					</xsd:choice>
+					<xsd:element name="quotingParty" type="PartyStub" minOccurs="0"/> <!-- used when price quoting party is unknown when the product is being defined -->
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+
+<!-- OrderStatusNotification messages -->
+
+	<xsd:complexType name="OrderStatusNotification">
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="orderStatus" type="OrderStatus" maxOccurs="unbounded"/> 
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<xsd:complexType name="OrderStatusNotificationRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="orderStatus" type="OrderStatus" minOccurs="0" maxOccurs="unbounded"/> 
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<xsd:complexType name="ExecutionNotification">
+		<xsd:annotation>
+			<xsd:documentation>A message notifying a party that a trade execution has occurred. (Typically this is sent by an execution platform to a participant.)</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model"/>
+					<xsd:group ref="EventValuation.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ExecutionRetracted">
+		<xsd:annotation>
+			<xsd:documentation>A message retracting a notification to a party that a trade execution has occurred. (Typically this is sent by an execution platform to a participant.)</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+
+	<!-- Product definition -->
+	<xsd:element name="defineProduct" type="DefineProduct"/>
+	<xsd:element name="defineProductRetracted" type="DefineProductRetracted"/>
+	<xsd:element name="defineProductAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="defineProductException" type="Exception"/>
+
+	<!-- IOI -->
+	<xsd:element name="indicationOfInterest" type="IndicationOfInterest"/>
+	<xsd:element name="indicationOfInterestRetracted" type="IndicationOfInterestRetracted"/>
+	<xsd:element name="indicationOfInterestAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="indicationOfInterestException" type="Exception"/>
+
+
 	<!-- RFQ -->
 	<xsd:element name="requestQuote" type="RequestQuote"/>
 	<xsd:element name="requestQuoteRetracted" type="RequestQuoteRetracted"/>
-	<xsd:element name="quoteAcknoledgement" type="Acknowledgement"/>
-	<xsd:element name="quoteException" type="Exception"/>
-	<xsd:element name="quote" type="Quote"/>
-	<!-- Order -->
+	<xsd:element name="requestQuoteAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="requestQuoteException" type="Exception"/>
+	
+	<!-- Quote For Request -->
+
+	<xsd:element name="quoteForRequest" type="QuoteForRequest"/>
+	<xsd:element name="quoteForRequestRetracted" type="QuoteForRequestRetracted"/>
+	<xsd:element name="quoteForRequestAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="quoteForRequestException" type="Exception"/>
+	
+	<!-- Quote Response -->
+
+	<xsd:element name="quoteResponse" type="QuoteResponse"/>
+	<xsd:element name="quoteResponseRetracted" type="QuoteResponseRetracted"/>
+	<xsd:element name="quoteResponseAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="quoteResponseException" type="Exception"/>
+	
+
+	<!-- Place Order -->
 	<xsd:element name="placeOrder" type="PlaceOrder"/>
 	<xsd:element name="placeOrderRetracted" type="PlaceOrderRetracted"/>
-	<xsd:element name="orderAcknowledgement" type="Acknowledgement"/>
-	<xsd:element name="orderException" type="Exception"/>
+	<xsd:element name="placeOrderAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="placeOrderException" type="Exception"/>
+
+	<!-- Order Status -->
+	<xsd:element name="orderStatusNotification" type="OrderStatusNotification"/>
+	<!-- <xsd:element name="orderStatusNotificationRetracted" type="OrderStatusNotificationRetracted"/> -->
+	<xsd:element name="orderStatusAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="orderStatusException" type="Exception"/>
+
+	<!-- Execution -->
+	<xsd:element name="executionNotification" type="ExecutionNotification"/>
+	<xsd:element name="executionRetracted" type="ExecutionRetracted"/>
+	<xsd:element name="executionAcknowledgement" type="EventRequestAcknowledgement"/>
+	<xsd:element name="executionException" type="Exception"/>
 </xsd:schema>

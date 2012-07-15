@@ -82,6 +82,12 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:sequence>
+			<!-- Collateral Allocation / added / BPWG WIP 201207 -->
+			<xsd:element name="accountType" type="AccountType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The type of account. e.g., Buffer </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:choice>
 				<xsd:sequence>
 					<xsd:element name="accountBeneficiary" type="PartyReference">
@@ -151,6 +157,20 @@
 				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="Account"/>
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="AccountType"><!-- Collateral Allocation / added / BPWG WIP 201207 -->
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The data type used for account type.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="accountTypeScheme" type="xsd:anyURI">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The identifier scheme used with this accountType. A unique URI to determine the the type of account.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:attribute>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="Address">
 		<xsd:annotation>
@@ -1966,6 +1986,16 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="IdentifiedRate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A rate which can be referenced elsewhere.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:decimal">
+				<xsd:attribute name="id" type="xsd:ID"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="IdentifiedPayerReceiver">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type extending the PayerReceiverEnum type wih an id attribute.</xsd:documentation>
@@ -2329,7 +2359,6 @@
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The monetary quantity in currency units.</xsd:documentation>
 							<xsd:appinfo>
-								<view:override view="pretrade" minOccurs="0"/>
 								<view:override view="transparency" minOccurs="1"/>
 								<view:override view="recordkeeping" minOccurs="1"/>
 							</xsd:appinfo>
@@ -3200,6 +3229,78 @@
 	</xsd:complexType>
 -->
 	<!-- end BAL 2011-02-20 -->
+	<!-- Collateral Allocation / BPWG WIP 201207 / BEGIN -->
+	<xsd:simpleType name="CollateralValueAllocationEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">Denotes the method of collateral value allocation</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Full">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The full amount is being allocated</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="ExcessOverMargin">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The allocated amount is an excess over the margin requirement</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="Margin">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">The allocated amount for margin requirement</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:group name="CollateralPartyAndAccountReferences.model">
+		<xsd:sequence>
+			<xsd:element name="allocationPartyReference" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to a party.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="allocationAccountReference" type="AccountReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to an account.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:complexType name="CollateralValueAllocation">
+		<xsd:sequence>
+			<xsd:element name="type" type="CollateralValueAllocationEnum">
+				<xsd:annotation>
+					<xsd:documentation>The type of allocation e.g. Full or ExcessOverMargin</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="value" type="Money" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ProposedCollateralAllocation">
+		<xsd:annotation>
+			<xsd:documentation>The proposed collateral allocation. </xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="CollateralPartyAndAccountReferences.model">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A pointer style reference to a party identifier and optionally an account identifier defined elsewhere in the document. </xsd:documentation>
+				</xsd:annotation>
+			</xsd:group>
+			<xsd:choice minOccurs="1" maxOccurs="unbounded">
+				<!--
+					<xsd:element name="cash" type="CashDeliveryReturn"/>
+					<xsd:element name="security" type="SecurityDeliveryReturn"/>
+					<xsd:element name="letterOfCredit" type="LetterOfCredit"/>
+				-->
+				<xsd:element name="collateralValueAllocation" type="CollateralValueAllocation">
+					<xsd:annotation>
+						<xsd:documentation>Collateral allocation by value.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!-- Collateral Allocation / BPWG WIP 201207 / END -->
 	<xsd:complexType name="QuotedCurrencyPair">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type that describes the composition of a rate that has been quoted or is to be quoted. This includes the two currencies and the quotation relationship between the two currencies and is used as a building block throughout the FX specification.</xsd:documentation>
@@ -3890,6 +3991,7 @@
 							<xsd:documentation xml:lang="en">The first day of the exercise period for an American style option.</xsd:documentation>
 							<xsd:appinfo>
 								<view:override view="confirmation" minOccurs="1"/>
+								<view:override view="transparency" minOccurs="1"/>
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>

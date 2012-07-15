@@ -50,7 +50,7 @@
 	</xsl:template>	
 
 	<xsl:template match="*" mode="gen-transparency-message">
-		<publicExecutionReport fpmlVersion="5-3" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-5-3.xsd" >
+		<publicExecutionReport fpmlVersion="5-4" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-5-4.xsd" >
 			<xsl:apply-templates mode="conv-header" select="."/>
 			<isCorrection>false</isCorrection>
 			<correlationId correlationIdScheme="{$sender.corr.id.scheme}">
@@ -158,13 +158,15 @@
 		<skip>exerciseFee</skip>
 		<skip>exerciseFeeSchedule</skip>
 		<skip fail="true">fxLinkedNotionalSchedule</skip>
-		<skip>settlementDate</skip>
+		<skip product="bondOption">settlementDate</skip>
+		<skip product="commoditySwap">settlementDate</skip>
+		<skip product="creditDefaultSwapOption">settlementDate</skip>
 		<skip>premiumType</skip>
 		<skip>dayType</skip>
 		<skip>paymentDate</skip>
 		<skip>adjustablePaymentDate</skip>
 		<skip>adjustedPaymentDate</skip>
-		<skip>settlementType</skip>
+		<skip product="bondOption">settlementType</skip>
 		<skip>calculationPeriodDatesAdjustments</skip>
 		<skip>calculationPeriodFrequency</skip>
 		<skip>rollConvention</skip>
@@ -271,12 +273,11 @@
 		<skip>automaticExercise</skip>
 		<skip>makeWholeProvisions</skip>
 		<skip>prePayment</skip>
-		<skip>settlementCurrency</skip>
-		<skip product="equityForward">settlementCurrency</skip>
+		<skip product="commoditySwap">settlementCurrency</skip>
+		<skip product="commodityForward">settlementCurrency</skip>
+		<skip product="commodityOption">settlementCurrency</skip>
 		<skip>settlementPriceSource</skip>
-		<skip product="equityOptionTransactionSupplement">settlementType</skip>
 		<skip product="equityOptionTransactionSupplement">exchangeTradedContractNearest</skip>
-		<skip product="varianceSwap">settlementType</skip>
 		<skip>multipleExchangeIndexAnnexFallback</skip>
 		<skip>componentSecurityIndexAnnexFallback</skip>
 		<skip>localJurisdiction</skip>
@@ -365,6 +366,9 @@
 		<skip>nonDeliverableSettlement</skip>
 		<skip>expiryTime</skip>
 		<skip>cutName</skip>
+		<skip>compliancePeriod</skip>
+		<skip>failureToDeliverApplicable</skip>
+		<skip>eEPParameters</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
@@ -449,7 +453,7 @@
 		<xsl:apply-templates mode="ir.swaption.type" select=".."/>
 	</xsl:template>	
 
-	<xsl:template match="*:quantity[local-name(..) != 'totalPhysicalQuantity' and local-name(../../..) != 'oilPhysicalLeg']" mode="conv-info"/>
+	<xsl:template match="*:quantity[local-name(..) != 'totalPhysicalQuantity' and local-name(../../..) != 'oilPhysicalLeg' and (local-name(..) != 'numberOfAllowances')]" mode="conv-info"/>
 
 	<xsl:template match="*:fixedAmountCalculation/*:calculationAmount" mode="conv-info"/>
 
@@ -636,6 +640,7 @@
 		</xsl:choose>
 	</xsl:template>	
 
+	<xsl:template match="*:primaryAssetClass" mode="conv-info" /> <!-- skip it -->
 
 
 	<xsl:template match="*" mode="additional" priority="-1"/>
@@ -823,6 +828,7 @@
 
 	<xsl:template match="*:equityOption" mode="convert-product" priority="10">
 		<equityOptionTransactionSupplement>
+			<xsl:apply-templates mode="validate" select="."/>
 			<primaryAssetClass>Equity</primaryAssetClass>
 			<productType>Equity:Options:Vanilla:Single-name</productType>
 			<xsl:apply-templates mode="conv-info" >
@@ -833,6 +839,9 @@
 
 	<xsl:variable name="validation.rules.tf">
 		<rule product="creditDefaultSwap">*:generalTerms/*:effectiveDate/*:unadjustedDate</rule>
+		<rule product="equityOptionTransactionSupplement">.//*:strike</rule>
+		<rule product="equityOption">.//*:strike</rule>
+		<rule product="commodityOption">.//*:effectiveDate</rule>
 	</xsl:variable>
 	<xsl:variable name="validation.rules" select="common:node-set($validation.rules.tf)/*"/>
 
@@ -842,6 +851,7 @@
 		<xsl:variable name="rules" select="$validation.rules[@product=$product]"/>
 		<xsl:for-each select="$rules">
 			<xsl:variable name="rule" select="concat('./',.)"/>
+			<xsl:message>Validate <xsl:value-of select="$rule"/></xsl:message>
 			<xsl:for-each select="$this">
 				<xsl:variable name="result" select="saxon:evaluate($rule)"/>
 				<xsl:if test="not(boolean($result))">
@@ -865,7 +875,8 @@
 		</xsl:if>
 	</xsl:template>	
 
-	<xsl:template match="*:productType|*:assetClass" mode="conv-info" priority="5"/>
+	<xsl:template match="*:assetClass" mode="conv-info" priority="5"/>
+	<xsl:template match="*:productType[local-name(..) != 'environmental']" mode="conv-info" priority="5"/>
 
 	<xsl:template match="*:optionEntitlement" mode="conv-info" />
 

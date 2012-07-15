@@ -106,50 +106,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="ClearingStatusItem">
-		<xsd:annotation>
-			<xsd:documentation>A component of a clearing status report.  This provides the clearing status for a single trade.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:choice>
-				<xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded">
-					<xsd:annotation>
-						<xsd:documentation>Identifier(s) for the trade which is the subject of the clearing request to which this status relates.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:group ref="TradeReferenceInformation.model" >
-					<xsd:annotation>
-						<xsd:documentation>Identifying information for the trade which is the subject of the clearing request to which this status relates.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:group>
-				<xsd:element name="trade" type="Trade">
-					<xsd:annotation>
-						<xsd:documentation>Complete economics of the trade</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-			<xsd:element name="clearingStatusValue" type="ClearingStatusValue">
-				<xsd:annotation>
-					<xsd:documentation>The status of the clearing process for the identified trade. For example, Received, Pending (Approval), Registered (i.e. cleared), Rejected, etc.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="updatedDateTime" type="xsd:dateTime" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation>When the clearing status changed to the current value.  This is mostly useful if the clearing status messages could be delayed from when the status actually changes; this could be important if the status date is used as the basis of any settlement calculations.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-            <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation>Supporting information which may be produced to explain the clearing process status. This may be a business reason e.g. failed eligibility criteria for a trade in Rejected status.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="statusAppliesTo" type="PartyReference" minOccurs="0" maxOccurs="2">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Reference to parties currently in this status, e.g. parties for which we are awaiting approval.  For example, if a trade is in "Pending" status, this would identify which parties' approval the trade was pending.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
 	<xsd:complexType name="ConfirmationAgreed">
 		<xsd:annotation>
 			<xsd:documentation>A message indicating that a confirmation has been agreed by a counterparty.</xsd:documentation>
@@ -568,6 +524,37 @@
 			<xsd:group ref="TradeOrInfo.model"/>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!-- Collateral Allocation / BPWG WIP 201207 / BEGIN -->
+	<xsd:complexType name="RequestCollateralAllocation">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="serviceName" type="xsd:normalizedString" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>The name of the service to which the message applies</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="collateralGiverPartyReference" type="PartyReference" minOccurs="1" maxOccurs="1">
+						<xsd:annotation>
+							<xsd:documentation>The party paying the margin / issuing the allocation request.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="collateralAllocation" type="ProposedCollateralAllocation" minOccurs="1" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation>Allocation details</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CollateralAllocationAccepted">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- Collateral Allocation / BPWG WIP 201207 / END -->
 	<xsd:group name="ClearingResults.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Events/Results that are applicable to clearing processes.</xsd:documentation>
@@ -673,6 +660,11 @@
 	<xsd:element name="allocationException" type="Exception"/>
 	<xsd:element name="allocationRefused" type="AllocationRefused"/>
 	<xsd:element name="allocationApproved" type="AllocationApproved"/>
+	<!-- Collateral Allocation / BPWG WIP 201207 -->
+	<xsd:element name="requestCollateralAllocation" type="RequestCollateralAllocation"/>
+	<xsd:element name="collateralAllocationAcknowledgement" type="Acknowledgement"/>
+	<xsd:element name="collateralAllocationRejected" type="Exception"/>
+	<xsd:element name="collateralAllocationAccepted" type="CollateralAllocationAccepted"/>
 	<!--Option Exercise / Expiry  -->
 	<xsd:element name="optionExpirationNotification" type="ExecutionNotification"/>
 </xsd:schema>

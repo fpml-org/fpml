@@ -119,6 +119,53 @@
 			<xsd:element name="effectiveDate" type="xsd:date"/>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="ClearingStatusItem">
+		<xsd:annotation>
+			<xsd:documentation>A component of a clearing status report.  This provides the clearing status for a single trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="PartySpecific"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation>Identifier(s) for the trade which is the subject of the clearing request to which this status relates.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:group ref="TradeReferenceInformation.model" >
+					<xsd:annotation>
+						<xsd:documentation>Identifying information for the trade which is the subject of the clearing request to which this status relates.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:group>
+				<xsd:element name="trade" type="Trade">
+					<xsd:annotation>
+						<xsd:documentation>Complete economics of the trade</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="clearingStatusValue" type="ClearingStatusValue">
+				<xsd:annotation>
+					<xsd:documentation>The status of the clearing process for the identified trade. For example, Received, Pending (Approval), Registered (i.e. cleared), Rejected, etc.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="updatedDateTime" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>When the clearing status changed to the current value.  This is mostly useful if the clearing status messages could be delayed from when the status actually changes; this could be important if the status date is used as the basis of any settlement calculations.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+            <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>Supporting information which may be produced to explain the clearing process status. This may be a business reason e.g. failed eligibility criteria for a trade in Rejected status.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="statusAppliesTo" type="PartyReference" minOccurs="0" maxOccurs="2">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to parties currently in this status, e.g. parties for which we are awaiting approval.  For example, if a trade is in "Pending" status, this would identify which parties' approval the trade was pending.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="Withdrawal">
 		<xsd:annotation>
 			<xsd:documentation>A structure describing the removal of a trade from a service, such as a reporting service.</xsd:documentation>
@@ -1198,9 +1245,9 @@
 			<xsd:documentation>A model group defining a payment structure.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="payment" type="Payment" minOccurs="0" >
+			<xsd:element name="payment" type="Payment" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation>Describes a payment made in settlement of the change. </xsd:documentation>
+					<xsd:documentation>Describes a payment made in settlement of the change.  Normally there will be a single fee, but there could be additional payments such as principal exchanges resulting from the termination.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -1218,6 +1265,41 @@
 					<xsd:documentation xml:lang="en">Information about a trade.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="TradeReferenceInformationContents.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows trade identifiers and/or trade information to be represented.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="PartySpecific"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice minOccurs="0">
+				<xsd:element name="originatingEvent" type="OriginatingEvent">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">This may be used to describe why a trade was created.  This can be used to provide context for a newly created trade that is not part of a post-trade event.  For example, it can report that the trade was created as a result of netting activity, or due to a transfer, an allocation process, etc.  Omitting this implies that the trade record was created as a result of a negotiated new trade.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="terminatingEvent" type="TerminatingEvent">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">This may be used to describe why a trade was terminated.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				
+			</xsd:choice>
+			<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This allows the acknowledging party to supply additional trade identifiers for a trade underlying a request relating to a business event.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="partyTradeInformation" type="PartyTradeInformation" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This allows the acknowledging party to supply additional trade information about a trade underlying a request relating to a business event.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="productType" type="ProductType" minOccurs="0"/>
+			<xsd:element name="productId" type="ProductId" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="TradeOrInfo.model">
