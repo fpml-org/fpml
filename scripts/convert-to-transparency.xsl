@@ -887,12 +887,12 @@
 
 
 	<xsl:template match="*:party[1]/*:partyId" mode="conv-info">
-		<partyId partyIdScheme="http://www.fpml.org/coding-scheme/external/iso17442">QKJ01YU6XEBG546Z2Y67</partyId>
+		<partyId partyIdScheme="http://www.fpml.org/coding-scheme/external/cftc/interim-compliant-identifier">QKJ01YU6XEBG546Z2Y67</partyId>
 	</xsl:template>
 
 	<xsl:template match="*:partyTradeIdentifier[1]" mode="conv-info">
 		<partyTradeIdentifier>
-			<issuer issuerIdScheme="http://www.fpml.org/coding-scheme/external/iso17442">VTOUP9FCHUXIINML4787</issuer>
+			<issuer issuerIdScheme="http://www.fpml.org/coding-scheme/external/cftc/issuer-identifier">1021111111</issuer>
 			<tradeId tradeIdScheme="http://www.fpml.org/coding-scheme/external/unique-transaction-identifier">12345678901234567890123456789012</tradeId>
 		</partyTradeIdentifier>
 	</xsl:template>
