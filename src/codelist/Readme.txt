@@ -25,6 +25,7 @@ FpML Schemes (represented in XML)
  business-center
  business-process
  cashflow-type
+ category
  cdx-index-annex-source
  clearance-system
  clearing-status
@@ -60,7 +61,6 @@ FpML Schemes (represented in XML)
  confirmation-type  (missing)
  contractual-definitions
  contractual-supplement
- counterparty-types
  coupon-type
  credit-document
  credit-matrix-transaction-type
@@ -77,6 +77,7 @@ FpML Schemes (represented in XML)
  event-status
  execution-type
  execution-venue-type
+ exposure-type
  facility-type
  floating-rate-index
  governing-law
@@ -118,6 +119,7 @@ FpML Schemes (represented in XML)
  reporting-currency-type
  reporting-purpose
  reporting-regime
+ reporting-regime-name
  reporting-role
  requested-action
  requested-withdrawal-action
@@ -137,6 +139,7 @@ FpML Schemes (represented in XML)
  settlement-price-source
  settlement-rate-option
  spread-schedule-type
+ supervisory-body
  terminating-event
  trade-cashflows-status
  transaction-characteristic
@@ -148,16 +151,16 @@ FpML Schemes (represented in XML)
  
 External Schemes (represented in Specification, not in XML)
 ===========================================================
- creditRatingScheme - Contains a code representing the credit rating agencies
- industryClassificationScheme - Contains a code representing the party's industry sector classification
-
  countryScheme - provides codes for country
+ creditRatingScheme - Contains a code representing the credit rating agencies
  currencyScheme - provides codes for currency
  entityIdScheme - qualifier for using entity identifiers
  entityNameScheme - specifies entity names used
  exchangeIdScheme - specifies a set of exchange identifiers
- floatingRateIndexScheme - allows floating rate index code definitions
+ floatingRateIndexScheme - allows floating rate index code definitions - (represented in xml)
+ industryClassificationScheme - Contains a code representing the party's industry sector classification
  instrumentIdScheme - specifies a set of instrument identifiers
+ issuerIdScheme - provides code for identifying issuers of Unique Swap IDs (USIs), also known as Unique Transaction Identifiers.  This code follows the CFTC's 10 character issuer identification system, which begins with 102 or 103 to identify CFTC vs. NFA issued organization identifiers.
  partyIdScheme - provides codes for identification of parties
  routingIdCodeScheme - The specification of the routing id code, which can be used to determine the coding convention for the settlement
 
