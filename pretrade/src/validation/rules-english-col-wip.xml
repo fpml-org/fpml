@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="XSL/rule_grouped.xsl"?>
+<!DOCTYPE version [
+
+<!-- version definitions (in XML entities) -->
+<!ENTITY % fpml.version.entities SYSTEM "../fpml-version-entities.ent">
+%fpml.version.entities;
+
+]>
+<rules status="Released" name="Collateral" shortname="COL rules" testCaseBase="testcases/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="rules.xsd">
+	<introduction>
+		<para> This is the Collateral part of the validation rule set accompanying the &fpml.spec.title;. The introductory section in the validation section of the specifications contains background information and documentation for this page. </para>
+		<para> The rules contained on this page contain links to cut down versions of valid and invalid test cases. The cut down test cases are <emph>non-normative</emph> and are provided for the purpose of documentation only. </para>
+	</introduction>
+	<namespace>
+		<para>default element namespace = &fpml.version.uri;</para>
+		<para>namespace xs = http://www.w3.org/2001/XMLSchema</para>
+	</namespace>
+	<!--<preconditions>
+		<para>The Validation Preconditions only apply when specific rules reference them. The following preconditions are always to be executed relative to the root of the FpML document being validated. The context of the rule is NOT carried through to the precondition.</para>
+		<precondition id="RepoForwardLeg"> The  <el>repo/forwardLeg</el> exists.</precondition>
+		</preconditions>-->
+	<!-- MARGIN CALL PROCESS -->
+	<para>MARGIN CALL PROCESS VALIDATION RULES</para>
+	<rule id="col-1" version-min="5.1" severity="Mandatory">
+		<context datatype="yes">RequestMargin</context>
+		<englishDescription>If <el>marginCallResult/variationMargin</el> exists, if <el>marginRequirement/variationMargin</el> exists, and if <el>marginCallResult/variationMargin/marginCallAmount/amount</el>, <el>marginRequirement/variationMargin/deliver/amount</el> and <el>marginRequirement/variationMargin/return/amount</el> have the <function href="same-currency"/>, the <el>marginCallResult/variationMargin/marginCallAmount/amount</el> must be the sum of the <el>marginRequirement/variationMargin/deliver/amount </el> and the <el>marginRequirement/variationMargin/return/amount</el>.</englishDescription>
+		<condition><function href="same-currency"/>(<el>marginCallResult/variationMargin/marginCallAmount/amount</el>, <el>marginRequirement/variationMargin/deliver/amount</el>, <el>marginRequirement/variationMargin/return/amount</el>)</condition>
+		<condition>exists(<el>marginCallResult/variationMargin</el>)</condition>
+		<condition>exists(<el>marginRequirement/variationMargin</el>)</condition>
+		<description><el>marginCallResult/variationMargin/marginCallAmount/amount</el> eq <el>marginRequirement/variationMargin/deliver/amount</el> + <el>marginRequirement/variationMargin/return/amount</el>.</description>
+		<testcases>
+			<invalid href="invalid-col-1-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="col-2" version-min="5.1" severity="Mandatory">
+		<context datatype="yes">RequestMargin</context>
+		<englishDescription>If <el>marginCallResult/segregatedIndependentAmount</el> exists, if <el>marginRequirement/segregatedIndependentAmount</el> exists, and if <el>marginCallResult/segregatedIndependentAmount/marginCallAmount/amount</el>, <el>marginRequirement/segregatedIndependentAmount/deliver/amount</el> and <el>marginRequirement/segregatedIndependentAmount/return/amount</el> have the <function href="same-currency"/>, the <el>marginCallResult/segregatedIndependentAmount/marginCallAmount/amount</el> must be the sum of the <el>marginRequirement/segregatedIndependentAmount/deliver/amount </el> and the <el>marginRequirement/segregatedIndependentAmount/return/amount</el>.</englishDescription>
+		<condition><function href="same-currency"/>(<el>marginCallResult/segregatedIndependentAmount/marginCallAmount/amount</el>, <el>marginRequirement/segregatedIndependentAmount/deliver/amount</el>, <el>marginRequirement/segregatedIndependentAmount/return/amount</el>)</condition>
+		<condition>exists(<el>marginCallResult/segregatedIndependentAmount</el>)</condition>
+		<condition>exists(<el>marginRequirement/segregatedIndependentAmount</el>)</condition>
+		<description><el>marginCallResult/segregatedIndependentAmount/marginCallAmount/amount</el> eq <el>marginRequirement/segregatedIndependentAmount/deliver/amount</el> + <el>marginRequirement/segregatedIndependentAmount/return/amount</el>.</description>
+		<testcases>
+			<invalid href="invalid-col-2-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="col-3" version-min="5.1" severity="Mandatory">
+		<context datatype="yes">MarkToMarket</context>
+		<englishDescription>If two <el>exposure</el> elements exist, the direction of each <el>exposure</el> (indicated by the <el>exposedPartyReference</el> / <el>obligatedPartyReference</el>) pair must be different.</englishDescription>
+		<condition>count(<el>exposure</el>) eq 2</condition>
+		<description><el>exposure[1]/exposedPartyReference</el> neq <el>exposure[2]/exposedPartyReference</el>  &amp;&amp; <el>exposure[1]/obligatedPartyReference</el> neq <el>exposure[2]/obligatedPartyReference</el></description>
+		<testcases>
+			<invalid href="invalid-col-3-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="col-4" version-min="5.1" severity="Mandatory">
+		<context datatype="yes">CollateralBalance</context>
+		<englishDescription>If two <el>pendingCollateral</el> elements exist, the direction of each <el>pendingCollateral</el> (indicated by the <el>giverPartyReference</el> / <el>takerPartyReference</el> pair) must be different.</englishDescription>
+		<condition>exists(<el>variationMargin</el>)</condition>
+		<condition>count(<el>pendingCollateral</el>) eq 2</condition>
+		<description><el>variationMargin/pendingCollateral[1]/giverPartyReference</el> neq <el>variationMargin/pendingCollateral[2]/giverPartyReference</el>  &amp;&amp; <el>variationMargin/pendingCollateral[1]/receiverPartyReference</el> neq <el>variationMargin/pendingCollateral[2]/ receiverPartyReference</el></description>
+		<testcases>
+			<invalid href="invalid-col-4-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="col-5" version-min="5.1" severity="Mandatory">
+		<context datatype="yes">RequestMargin</context>
+		<englishDescription>The <el>@href</el> attributes of <el>marginCallIssuerPartyReference</el> and <el>marginCallReceiverPartyReference</el> must be different.</englishDescription>
+		<description><el>marginCallIssuerPartyReference/@href</el> neq <el>marginCallReceiverPartyReference/@href</el></description>
+		<testcases>
+			<invalid href="invalid-col-5-01.xml"/>
+		</testcases>
+	</rule>	
+	<rule id="col-6" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">CashDeliveryReturn</context>
+		<englishDescription> The <el>@href</el> attribute is equal to the <el>@id</el> attribute of an element of type <el>Assets</el></englishDescription>
+		<description>id(<el>$context/@href</el>) instance of element(*, <el>Assets</el>)</description>
+		<testcases>
+			<invalid href="invalid-col-6-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="col-7" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">SecurityDeliveryReturn</context>
+		<englishDescription> The <el>@href</el> attribute is equal to the <el>@id</el> attribute of an element of type <el>Assets</el></englishDescription>
+		<description>id(<el>$context/@href</el>) instance of element(*, <el>Assets</el>)</description>
+		<testcases>
+			<invalid href="xml/validation/invalid-testcases/invalid-col-7-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="col-8" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">LetterOfCredit</context>
+		<englishDescription> The <el>@href</el> attribute is equal to the <el>@id</el> attribute of an element of type <el>Assets</el></englishDescription>
+		<description>id(<el>$context/@href</el>) instance of element(*, <el>Assets</el>)</description>
+		<testcases>
+			<invalid href="xml/validation/invalid-testcases/invalid-col-8-01.xml"/>
+		</testcases>
+	</rule>	
+	<!-- SUBSTITUTION PROCESS -->
+	<para>COLLATERAL SUBSTITUTION PROCESS VALIDATION RULES</para>
+	<rule id="col-9" version-min="5.1" severity="Mandatory">
+		<context datatype="yes">RequestSubstitution</context>
+		<englishDescription>The <el>@href</el> attributes of <el>substitutionIssuerPartyReference</el> and <el>substitutionReceiverPartyReference</el> must be different.</englishDescription>
+		<description><el>substitutionIssuerPartyReference/@href</el> neq <el>substitutionReceiverPartyReference/@href</el></description>
+		<testcases>
+			<invalid href="invalid-col-9-01.xml"/>
+		</testcases>
+	</rule>	
+	<!-- INTEREST PROCESS -->
+	<para>INTEREST PAYMENT PROCESS VALIDATION RULES</para>
+	<rule id="col-10" version-min="5.1" severity="Mandatory">
+		<context datatype="yes">interestPeriod</context>
+		<englishDescription>If <el>startDate</el> exists, and if <el>endDate</el> exists, then <el>startDate</el> must be before <el>endDate</el>.</englishDescription>
+		<condition>exists(<el>startDate</el>)</condition>
+		<condition>exists(<el>endDate</el>)</condition>
+		<description><el>startDate</el> le <el>endDate</el></description>
+		<testcases>
+			<invalid href="invalid-col-10-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="col-11" version-min="5.1" severity="Mandatory">
+		<context datatype="yes">interestCalculationDetails</context>
+		<englishDescription>The value of each <el>dailyInterestCalculation/calculationDate</el> must be unique </englishDescription>
+		<description>count(distinct-values(<el>dailyInterestCalculation/calculationDate</el>)) eq count(<el>dailyInterestCalculation/calculationDate</el>) </description>
+		<testcases>
+			<invalid href="invalid-col-11-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="col-12-wip" version-min="5.1" severity="Mandatory">
+		<context datatype="yes">interestRequirement</context>
+		<englishDescription>If <el>interestCalculationDetails</el> exists (anywhere within the context), then each <el>interestCalculationDetails/dailyInterestCalculation/calculationDate</el> must be between <el>interestPeriod/startDate</el> and <el>interestPeriod/endDate</el> inclusively</englishDescription>
+		<comment>Valwg 11/23: -Can use one rule for variation Margin vs Independent Amount and singleDirection vs bothDirections -Investigate use of xpath "previous ancestor" to the interest period or use relavtive path ../../../.</comment>
+		<testcases>
+			<invalid href="invalid-col-12-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="col-13-wip" version-min="5.1" severity="Mandatory">
+		<context datatype="yes">interestAccrued</context>
+		<englishDescription>If <el>interestCalculationDetails</el> exists, then the <el>interestCalculationDetails/dailyInterestCalculation/cumulativeInterestAmount</el> for the <el>dailyInterestCalculation</el> corresponding to the last date of the interest period (<el>interestCalculationDetails/dailyInterestCalculation/calculationDate/ = ../../interestPeriod/endDate</el>) must be equal to the <el>interest</el> amount.</englishDescription>
+		<condition>exists(<el>interestCalculationDetails</el>)</condition>
+		<comment>Valwg 11/23 ok to implement.</comment>
+		<testcases>
+			<invalid href="invalid-col-13-01.xml"/>
+		</testcases>
+	</rule>
+	
+	<!-- RULE TEMPLATE -->
+	<!--
+	<rule id="col-xxxxxxxx" version-min="5.1" severity="Mandatory">
+		<context datatype="yes">xxxxxxxxxxxxxxxxxxxxxxxxxx</context>
+		<englishDescription>xxxxxxxxxxxxxxxxxxxxxxxxx</englishDescription>
+		<condition>exists(<el>xxxxxxxxxxxxx</el>)</condition>
+		<condition>exists(<el>xxxxxxxxxxxxx</el>)</condition>
+		<description><el>xxxxxxxxxxxxx</el> = <el>xxxxxxxxxxxxxx</el> + <el>xxxxxxxxxxxxxx</el> </description>
+		<description><el>xxxxxxxxxxxxxxxxxx</el> must xxxxxxxxxxxxxxx <el>xxxxxxxxxxxxxxxxxxxx</el> and <el>xxxxxxxxxxxxxxxxxxxxxx</el> </description>
+		<testcases>
+			<invalid href="invalid-col-xxxxxxxx-01.xml"/>
+		</testcases>
+	</rule>
+	-->
+</rules>

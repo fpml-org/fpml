@@ -1,0 +1,1297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="COLLATERAL MANAGEMENT ARCHITECTURE" view="reporting">
+	<!-- the content of the scope section is gotten from the col-scope.xml file-->&col.scope; 
+	<section name="Availaible in Reporting View" view="confirmation">
+		<paragraph>Collateral Management support is only available in the reporting view. See the Reporting view for Collateral documentation, schema, and examples.</paragraph>
+	</section>
+	<section name="Introduction" view="reporting">
+		<paragraph>This documentation is the FpML Collateral Working Group recommended extension of the FpML standard to support the definition of standard messages for the Collateral Management business process. This work builds on the requirements defined by the ISDA Collateral Committee in the November 12, 2009 publication <link url="http://www.isda.org/c_and_a/pdf/Electronic-Messaging.pdf">Standards for the Electronic Exchange of OTC Derivative Margin Calls</link>. The following sections describe the margin call, substitution and interest processes.</paragraph>
+	</section>
+	<section name="Collateral Concepts" view="reporting">
+		<paragraph>The following concepts were applied in the interpretation of the ISDA Collateral Working Group requirements to FpML standard syntax.</paragraph>
+		<section name="Use Messaging as an Enabling Technology">
+			<paragraph>The FpML messages have been designed to provide enough information to allow Collateral Management Systems to automatically process calls based on bilateral rule definition.</paragraph>
+		</section>
+		<section name="Support Real World Customer and Collateral System Needs">
+			<paragraph>The FpML messages embrace the differences between organizations, business lines, service delivery and collateral systems (in house built and 3rd party vendor). The message definition supports the diversity of the collateral industry allowing organizations to communicate both standard and non-standard calls such as Segregated Independent Amounts and Gross Margin Calculations. </paragraph>
+		</section>
+		<section name="Unambiguous Messages">
+			<paragraph>FpML avoids the use of -/+ amounts, all amounts have corresponding indicators of directions i.e. exposed party, due to, held by and supports message neutrality – i.e. values not expressed in caller terms to allow for machine to machine communication.</paragraph>
+		</section>
+		<section name="Variation Margin and Segregated Independent Amount">
+			<paragraph>The FpML proposal provides the ability to identify separate margin requirements that relate to segregated independent amount and/or variation in the same margin call messages. The use of Segregated Independent Amount results from the practice that became more prevalent post Lehman Brothers and as described in the ISDA White Paper on Independent Amount (<link url="http://www.isda.org/c_and_a/collateral.html">ISDA Collateral Committee web page</link>, <link url="http://www.isda.org/c_and_a/pdf/Independent-Amount-WhitePaper-Final.pdf ">Independent-Amount-WhitePaper-Final.pdf </link>). </paragraph>
+			<paragraph>This mechanism was set up so that organizations could avoid having to set up two agreements and send two separate messages when calling for, and processing, both Variation and Segregated Independent Amount margin requirements. The way that the messages are defined however does not preclude organizations from still representing the margin requirements as separate and reflects the fact that some organizations will define agreements as separately. </paragraph>
+			<paragraph>The ability to process both requirements in a single message is not restricted to just the requestMargin message but applies to all messages. Therefore an organization can respond to a margin call for Variation Margin and Segregated Independent Amount in a single message indicating they can fully agree to the segregated requirement but only partially agree to the Variation requirement.</paragraph>
+		</section>
+		<section name="Margin Call Status">
+			<paragraph>The FpML proposal requires only a single message to respond to a margin call request. This response known as the marginStatus message allows the responder to state the undisputed amount they can agree to in respect to the margin requirements received in the requestMargin message. The result of this approach will require the consumer of the marginStatus message to calculate whether or not the responder had fully agreed, partially disputed or fully disputed. This would be done by comparing the undisputed amount to the original call amount. </paragraph>
+			<paragraph>This approach was taken to avoid the potential ambiguity of the original ISDA Working Group requirement which could have resulted from a partial agreement message being sent where the agreed amount was then stated as 0 or the same amount as the original call amount. The use of an explicit undisputed amount makes it clearer as to the responders’ intention. It was noted that the consumer of a message that simply stated fully disputed would still have needed to interpret this to be an agreed amount of zero and used this in calculating disputed amounts for example. </paragraph>
+			<paragraph>The message reflects more a machine to machine interaction than a human to human interaction where you would naturally say I agree to your call or I dispute your call or I partially agree to x amount.</paragraph>
+		</section>
+		<section name="Support Full Disclosure for Effective Risk Mitigation">
+			<paragraph>Both the requestMargin and marginCallStatus messages employ a common model to represent the details of the margin calculation from either the issuer of the requestMargin message or the responder to the requestMargin message in the marginCallStatus message. </paragraph>
+			<bullets>
+				<bullet>The issuer is able to provide details of exposure, independent amount, collateral and margin terms related to how they calculated the call make.</bullet>
+				<bullet>The responder to the requestMargin message can provide as much detail as they are willing to disclose about how they decided upon the undisputed amount with which they respond to the request. </bullet>
+			</bullets>
+			<paragraph>This ability to disclose more information beyond the requirements in the ISDA Working Group requirements is designed to give as much information as possible to the consumer of the marginCallStatus message to be able to understand the response and to avoid potential manual processes that could occur from a reduced message content transmission. </paragraph>
+			<paragraph>For example, the FpML proposal would reduce the need for an email or telephone exchange if the responder replied to the issuer of the call with an undisputed amount that was less than the original call amount and where the details of the threshold were provided and this was the cause of the partial dispute. In the ISDA Working Group requirements the Threshold and other Margin Terms such as MTA or Rounding were not required. </paragraph>
+			<paragraph>The advantage of this approach is that it enables a machine to machine comparison of the two sets of margin details to see differences in the results of the two calculations making exception detection simpler and allowing for enhanced STP options strategically.</paragraph>
+		</section>
+		<section name="Separation of Collateral Proposal from Margin Call Response">
+			<paragraph>The FpML proposal separates out the response to the requestMargin message to details of what the responder is willing to agree to (marginCallStatus) and the details of what collateral they can provide to meet agreed amount (requestCollateralAcceptance). </paragraph>
+			<paragraph>This approach was taken to support the scenario where the responder wants to notify the issuer of the requestMargin message that they partially dispute the margin call but do not yet know what collateral is available to meet the undisputed amount. So that the dispute process can start as soon as possible the marginCallStatus message can be sent and the subsequent requestCollateralAcceptance will be sent once the collateral has been identified. </paragraph>
+			<paragraph>This breaks down the response process in to two pieces and provides message flow flexibility because the same requestCollateralAcceptance can be used for resubmission of a proposal following the rejection or counterproposal of the margin call issuing party.</paragraph>
+		</section>
+		<section name="Counter Proposal">
+			<paragraph>The FpML proposal assumes that only the party that received the requestMargin message can send a collateral proposal by using the requestCollateralAcceptance message. It is also assumed that only the issuing party can respond to the requestCollateralAcceptance using the collateralAcceptanceStatus message. This keeps the relationship between the proposer and responder the same throughout the margin call process. This reduces the number of message types required to support the collateral proposal process to two. </paragraph>
+			<paragraph>The FpML proposal allows for the receiver of the requestCollateralAcceptance message to respond as to whether they accept or reject the proposal. They can also respond, in the case of a rejection with details of the collateral they would like to receive that is different than that being proposed.</paragraph>
+			<paragraph>The party that sent the requestCollateralAcceptance can then review the expected collateral request from the issuer of the call and choose to send a revised requestCollateralAcceptance message representing the counter proposal details.</paragraph>
+		</section>
+		<section name="Expected Collateral">
+			<paragraph>Expected Collateral is supported in both the requestMargin and collateralAcceptanceStatus messages. They allow the message user to request collateral they would prefer to receive back in the case of returns, allowing for the explicit definition to the instrument identifier level. For deliver expected collateral requests only general collateral types and comments are supported because the user of the message does not know the exact holdings of the other party to be able to explicitly request a specific ISIN or Cusip be delivered.</paragraph>
+		</section>
+		<section name="Dispute Messages">
+			<paragraph>The FpML proposal does not include support at this stage for the MC12 Request Portfolio and MC13 Acknowledgement Portfolio Sent messages because the group identified that this requirement is evolving as a result of the work of the ISDA Working Group on the Dispute Resolution Protocol (see the <link url="http://www.isda.org/c_and_a/collateral.html">ISDA Collateral Committee web page</link>) and would be best supported by a set of additional message sequences that reflects the evolving needs of dispute resolution including the use of bilateral and unilateral reconciliation services, the identification of multiple reasons for a dispute beyond the mark to market amounts and the relative maturity of different reconciliation and resolution approaches for each of those reasons. I.e. exposure vs. collateral reconciliation approaches.</paragraph>
+		</section>
+		<section name="Retraction, Acknowledgement and Exception Messages">
+			<paragraph>The FpML proposal allows for retraction of all messages i.e. requestMargin, marginCallStatus, requestCollateralAcceptance, collateralAcceptanceStatus, disputeNotification. There are is also an acknowledgement message to allow the receiving party to acknowledge receipt of the message. The exception messages are used to notify the sending party of issues processing the message on the receiving side.</paragraph>
+		</section>
+	</section>
+	<section name="Margin Call Process" view="reporting">
+		<paragraph>The Margin Call process defined in the ISDA Collateral Committee document covers the following message flow:</paragraph>
+		<paragraph>
+			<diagram imageSource="images/collateral/electronic-messaging-pdf_MarginCallProcess.jpg" width="1000"/>
+		</paragraph>
+		<section name="Mapping Table of ISDA Collateral Committee Messages to FpML Collateral Working Group Messages">
+			<paragraph>The ISDA Collateral Committee Electronic Messaging Working Group defined 15 messages that represented the collateral Margin Call process. The following table shows the mapping of these 15 messages to their FpML equivalent.</paragraph>
+			<table border="0" cellspacing="5" cellpadding="5" width="70%">
+				<tr>
+					<td>ISDA Collateral Committee</td>
+					<td>FpML</td>
+				</tr>
+				<tr>
+					<td>MC1 - Issuance of Margin Call</td>
+					<td>requestMargin</td>
+				</tr>
+				<tr>
+					<td>MC2 - Rescind Issued Call</td>
+					<td>requestMarginRetracted</td>
+				</tr>
+				<tr>
+					<td>MC3a - Accept Call &amp; Propose Collateral</td>
+					<td>marginCallStatus<br/>, requestCollateralAcceptance</td>
+				</tr>
+				<tr>
+					<td>MC3b - Accept Call</td>
+					<td>marginCallStatus</td>
+				</tr>
+				<tr>
+					<td>MC3c - Propose Collateral</td>
+					<td>requestCollateralAcceptance</td>
+				</tr>
+				<tr>
+					<td>MC4 - Rescind Call Response</td>
+					<td>marginCallStatusRetracted</td>
+				</tr>
+				<tr>
+					<td>MC5 - Full Dispute</td>
+					<td>marginCallStatus</td>
+				</tr>
+				<tr>
+					<td>MC6 - Partial Dispute</td>
+					<td>marginCallStatus<br/>, requestCollateralAcceptance</td>
+				</tr>
+				<tr>
+					<td>MC7 - Accept Notification of Collateral</td>
+					<td>collateralAcceptanceStatus</td>
+				</tr>
+				<tr>
+					<td>MC8 - Reject Notification of Collateral &amp; Counter Propose</td>
+					<td>collateralAcceptanceStatus</td>
+				</tr>
+				<tr>
+					<td>MC9 - Accept Counter Proposal</td>
+					<td>collateralAcceptanceStatus</td>
+				</tr>
+				<tr>
+					<td>MC10 - Reject &amp; Counter Propose</td>
+					<td>collateralAcceptanceStatus</td>
+				</tr>
+				<tr>
+					<td>MC11 - Acknowledge Dispute Notification</td>
+					<td>disputeNotification</td>
+				</tr>
+				<tr>
+					<td>MC12 - Request Portfolio</td>
+					<td>Out of Scope</td>
+				</tr>
+				<tr>
+					<td>MC13 - Acknowledgement Portfolio Sent</td>
+					<td>Out of Scope</td>
+				</tr>
+				<tr>
+					<td>No Equivalent</td>
+					<td>requestCollateralAcceptanceRetracted<br/>, collateralAcceptanceStatusRetracted<br/>, disputeNotificationRetracted</td>
+				</tr>
+			</table>
+		</section>
+		<section name="Proposed FpML Workflow">
+			<paragraph>The following sequence diagram shows the proposed flow of FpML messages for the margin call process.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/collateral/FpML_collateral_MessageFlow_MarginCall.jpg" width="800"/>
+			</paragraph>
+		</section>
+		<section name="FpML Margin Call Messages">
+			<paragraph>This section describes the different FpML messages that support the margin call process.</paragraph>
+			<section name="Margin Call Request (MC1) - requestMargin">
+				<paragraph>The margin call request message, requestMargin, communicates the details of a margin calculation to the receiving party. This message supports the communication of both Variation Margin and Independent Amount requirements. </paragraph>
+				<paragraph>
+					<diagramInfo name="RequestMargin">
+						<diagram display="inline" name="RequestMargin" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The main components of this message are as follows:</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>marginCallIssuerPartyReference</b> - The party issuing the margin call</bullet>
+							<bullet><b>marginCallReceiverPartyReference</b> - The party receiving the margin call</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+				<bullets>
+					<bullet><b>Agreement Details</b>
+						<bullets>
+							<bullet><b>Credit Support Agreement</b> - The agreement executed between the parties and intended to govern the collateral arrangement for all OTC derivatives transactions between those parties.</bullet>
+							<bullet><b>Valuation Date</b> - Close of Business date the Local Counterparty is valuing and issuing the margin call</bullet>
+							<bullet><b>Base Currency</b> - Denomination currency as specified in the margin agreement</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+				<bullets>
+					<bullet><b>MarginDetails.model</b>
+						<paragraph>
+							<diagramInfo name="MarginDetails.model">
+								<diagram display="inline" name="MarginDetails.model" type="group" xsd="fpml-collateral-processes-&fpml.version.file.number;.xsd"/>
+							</diagramInfo>
+						</paragraph>
+						<bullets>
+							<bullet><b>Mark to Market</b>
+								<bullets>
+									<bullet><b>Exposure</b> - Consists of two elements, the first MarkToMarkExposureParty supports the definition of which party is the exposed party and which is the obligated party. Within FpML it is important to state both parties roll in the exposure details to avoid ambiguity. The parties referenced should be one of those defined in the Parties element. Therefore if Party A is the exposed party there Party Reference ID would be quoted and Party B would be the obligated party. The second element is the exposureAmount this is the amount to which the exposed party is exposed. This uses the Money type that can take but an amount and a currency. </bullet>
+									<bullet><b>Support for Gross Calculations</b> - The mark to market model also supports the definition of the MarkToMarketConventionEnum. This allows two values Netted or Gross. When the value is Netted the exposureAmount is assumed to be the net market value of the portfolio (excluding independent amount, collateral, threshold and MTA). If Gross then two exposureAmounts could be provided one each for the two parties referenced in the Parties section respective exposure to each other. In the case of a Gross Margin Calculation both parties could be expected to call one other. Depending on the level of disclosure each party wishes to make they could decide to only provide the exposure amount from the perspective of the call they are making on the other party.</bullet>
+								</bullets>
+							</bullet>
+							<bullet><b>Independent Amount</b>
+								<paragraph>This element represents the aggregated independent amount related to a collateral agreement. In other areas of FpML independent amount has been used to define independent amounts related to individual trades within a portfolio.</paragraph>
+								<paragraph>For the Collateral Messages the Aggregated Independent Amounts can be classified and quantified based on three types: </paragraph>
+								<bullets>
+									<bullet><b>Trade</b> - This is the total Independent Amount defined in the confirmations of individual trades. This would relate to the same Independent Amount defined in other FpML messages aggregated for a specific agreement. </bullet>
+									<bullet><b>valueAtRisk</b> - A portfolio level Independent Amount that reflects portfolio change over a short time period using statistical techniques such as volatility and risk factor correlations. These amounts reflect the summation of independent Amounts due to Party A or Party B. </bullet>
+									<bullet><b>netOpenPosition</b> - A portfolio level Independent Amounts related to a Parties Net Open Position (NOP). Net Open Position means the total of the Net Long FX and the Net Options in respect of each currency where: Net Long FX for any currency shall be the net amount (if any) of that currency which the Party "A" is long as against Party "B" in respect of all FX transactions. </bullet>
+								</bullets>
+								<paragraph>For each type it is necessary to define the giverPartyReference, the party that is required to post the independent amount and the takerPartyReference, the party that will receive the independent amount. The independent amount is defined in the paymentAmount element and a convention is provided. The convention can be NettedAfterThreshold, NettedBeforeThreshold or Segregated. </paragraph>
+								<paragraph>Segregated Independent Amount is treated separately from Variation Margin. NettedAfterThreshold relates to independent amounts that are taken in to account once the exposure has been compared to the Threshold the residual being adjusted for any Netted After Threshold independent amount and before comparing to the collateral position. Netted Before Threshold is an additional amount that is applied to the exposure amount prior to comparison to the Threshold.</paragraph>
+							</bullet>
+							<bullet><b>Margin Term</b> - Margin Terms can be defined as they apply to Variation Margin and/or Segregated Independent Amount. For Variation Margin Terms a threshold, minimumTransferAmount and transferRounding are defined. For Segregated Independent Amount it is only necessary to provide a minimumTransferAmount and transferRounding. TransferRounding takes to elements direction and amount. The directions are either Up, Down or Closer. A currency can also be defined to represent the currency in which the margin terms are defined, which can be different to the baseCurrency. </bullet>
+							<bullet><b>Collateral</b> - Collateral balances can be defined as they apply to Variation Margin, Segregated Independent Amount or both.  Within each of these collateral categories it is possible to define the pendingCollateral, collateral that is currently agreed to be settled but not yet settled and heldCollateral, collateral that has already settled.  For pending collateral it is required to supply details who is the giver of the collateral and the taker of the collateral in addition to the amount. For held collateral it is required to supply the holding party and the posting party in addition to the amount that is held. </bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>Margin Requirement</b>
+						<paragraph>
+							<diagramInfo name="marginRequirement">
+								<diagram display="inline" name="marginRequirement" type="element" parentName="RequestMargin" xsd="fpml-collateral-processes-&fpml.version.file.number;.xsd"/>
+							</diagramInfo>
+						</paragraph>
+						<paragraph>
+							<diagramInfo name="variationMargin">
+								<diagram display="inline" name="variationMargin" type="element" parentName="MarginRequirement" xsd="fpml-collateral-processes-&fpml.version.file.number;.xsd"/>
+							</diagramInfo>
+						</paragraph>
+
+						<paragraph>This composite type supports the breakdown of the margin call in to its various requirements components.  It is possible to define requirements for Variation Margin and/or Segregated Independent Amount.  For each requirement type a deliver and or return element can be designated.  A deliver or return will require the definition of the delivering party and the receiving party, the currency and the amount of the requirement.  The margin requirement block supports up to 4 different requirement definitions:</paragraph>
+						<bullets>
+							<bullet>Variation Delivery</bullet>
+							<bullet>Variation Return</bullet>
+							<bullet>Segregated Independent Amount Delivery</bullet>
+							<bullet>Segregated Independent Amount Return</bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>Margin Call Result</b> This composite type is really just an aggregation of the data supplied in the Margin Requirement composite type.  It allows for the sum of the deliver and return requirements in to a single Margin Call Amount for Segregated Independent Amount and/or Variation Margin.  It is necessary to confirm the giver party and the taker party in addition to the margin call amount.  This block exists more for usage/comparison to the other messages i.e. the comparison of Agreed Amount in the MarginStatus message to determine whether there is partial or full acceptance or disputing of the margin call amount.</bullet>
+					<bullet><b>Expected Collateral</b> Expected Collateral allows for the definition of collateral that the party making the margin call would prefer to receive or have returned.  This can be defined for the Variation Requirement and /or the Segregated Independent Amount Requirement.   For deliveries only the type of cash i.e. USD or security type i.e. US Treasuries is expected to be defined.  For the return the calling party will know what they posted and therefore can define the expected collateral down to the specific instrument identifier, currency and amount.</bullet>
+				</bullets>
+			</section>
+			<section name="Rescind Margin Call (MC2) - requestMarginRetracted">
+				<paragraph>This message is used to notify the other party that you wish to rescind a previously sent requestMargin message. This requires reference to the parties, the original message being retracted and the reason for retraction. </paragraph>
+				<paragraph>
+					<diagramInfo name="RequestMarginRetracted">
+						<diagram display="inline" name="RequestMarginRetracted" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The retraction reason includes a description and a reason code. The reason codes include:</paragraph>
+				<bullets>
+					<bullet><b>NewerCalculations</b> - New exposure and/or collateral related data received which means there is now a newer calculation. This message rescinds the original call and notifies of a new message to come </bullet>
+					<bullet><b>PartyReferenceMismatch</b> - The message was sent to the wrong party or for the wrong agreement </bullet>
+					<bullet><b>RevisedMarginTerms</b> - The margin terms have been updated and the original margin call is no longer accurate a new margin calculation will be delivered reflecting the change or the call is simply rescinded as the result is a no action </bullet>
+				</bullets>
+				<section name="Message Correlation">
+					<paragraph>The initiator of a business process should allocate a unique correlation identifier for each process instance it begins and any subsequent message related to the same process should contain the same identifier.</paragraph>
+					<paragraph>Any response or follow up to this message should contain the same 'correlationId' definition.</paragraph>
+					<paragraph>The rescind margin call message (MC2) reuses the same correlationId that was set in the margin request (MC1) message.</paragraph>
+					<paragraph>The correlation mechanism is described in detail in section 3.2.9 “Message Correlation” of the Business Process Architecture.</paragraph>
+				</section>
+			</section>
+			<section name="Margin Call Response (MC3b/MC5/MC6) - marginCallStatus">
+				<paragraph>This message is used by the party that received the requestMargin message to respond detailing the extent to which they agree with the requested margin amounts.  This message includes the same MarginDetails.model that is used in the requestMargin message however the responding party expresses the details based on their own margin calculation.   It is optional as to the amount of information the responding party wishes to disclose.  The more information provided the easier it is to identify differences in calculation and therefore which data needs to be reconciled.  This message will not include details of the actual collateral that is proposed to meet the amounts being agreed to, this is covered by the requestCollateralAcceptance message.</paragraph>
+				<paragraph>
+					<diagramInfo name="MarginCallStatus">
+						<diagram display="inline" name="MarginCallStatus" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<bullets>
+					<bullet><b>Agreed Amount</b> - The agreedAmount block allows the responder to detail the undisputed amount for any Variation Margin requirement and/or Segregated Independent Amount requirement they may have received in the corresponding requestMargin message.  They will confirm who they believe the giving and taking parties are and the amount and currency of the agreement amount.</bullet>
+					<paragraph>
+						<diagramInfo name="MarginCallStatus">
+							<diagram display="inline" name="agreedAmount" type="element" parentName="MarginCallStatus" width="500"/>
+						</diagramInfo>
+					</paragraph>
+					<bullet><b>MarginCallResponseReason</b> - This element allows you to provide additional details about your response.  This takes the form of a description and a reason code.  The description can be used to give information that may help the receiver understand your response and could hold information about your calculation that is not obvious from your calculation details i.e. stating that you considered the call date to be a non valuation day.  The reason code covers many dispute reason types so that you can specify explicit details that would complement the information that could be garnered from full disclosure of the margin details. The list of reason codes are as follows:
+						<bullets>
+							<bullet>MarkToMarketMismatch</bullet>
+							<bullet>BaseCurrencyMismatch</bullet>
+							<bullet>CreditSupportAgreementMismatch</bullet>
+							<bullet>HeldCollateralMismatch</bullet>
+							<bullet>IndependentAmountConventionMismatch</bullet>
+							<bullet>MarkToMarketConventionMismatch</bullet>
+							<bullet>NetOpenPositionIndependentAmountMismatch</bullet>
+							<bullet>PartyReferenceMismatch</bullet>
+							<bullet>PendingCollateralMismatch</bullet>
+							<bullet>SegregatedIndependentAmountMinimumTransferAmountMismatch</bullet>
+							<bullet>SegregatedIndependentAmountRoundingMismatch</bullet>
+							<bullet>SegregatedIndependentAmountThresholdMismatch</bullet>
+							<bullet>TradeLevelIndependentAmountMismatch</bullet>
+							<bullet>ValuationDateMismatch</bullet>
+							<bullet>ValueAtRiskIndependentAmountMismatch</bullet>
+							<bullet>VariationMarginMinimumTransferAmountMismatch</bullet>
+							<bullet>VariationMarginRoundingMismatch</bullet>
+							<bullet>VariationMarginThresholdMismatch</bullet>
+						</bullets>
+						<paragraph>Note: the reason codes will be populated in case of dispute or partial dispute.</paragraph>
+					</bullet>
+					<bullet><b>Modeling MC3/MC5/MC6</b> The ISDA Collateral Working Group specified three different message options in response to a margin call request.  These related to full acceptance, full dispute and partial dispute.  These can be modeled in the marginCallStatus message as follows:
+						<bullets>
+							<bullet><b>Full Acceptance</b> - The agreed amount will be the same as the margin call amount for the requirement type i.e. Variation Margin or Segregated Independent Amount</bullet>
+							<bullet><b>Full Dispute</b> - The agreed amount will be zero for the requirement type i.e. Variation Margin or Segregated Independent Amount</bullet>
+							<bullet><b>Partial Dispute</b> - The agreed amount will be greater than zero but less than the call amount for the requirement type i.e. Variation Margin or Segregated Independent Amount</bullet>
+						</bullets>
+						<paragraph>Note that the following combinations are supported:</paragraph>
+						<bullets>
+							<bullet>Fully Agree to Variation Margin and Segregated Independent Amount</bullet>
+							<bullet>Fully Dispute to Variation Margin and Segregated Independent Amount</bullet>
+							<bullet>Partially Dispute Variation Margin and Segregated Independent Amount</bullet>
+							<bullet>Fully Agree to Variation Margin and Fully Dispute Segregated Independent Amount</bullet>
+							<bullet>Fully Agree to Variation Margin and Partially Dispute Segregated Independent Amount</bullet>
+							<bullet>Fully Dispute Variation Margin and Fully Agree Segregated Independent Amount</bullet>
+							<bullet>Fully Dispute Variation Margin and Partially Dispute Segregated Independent Amount</bullet>
+							<bullet>Partially Dispute Variation Margin and Fully Agree Segregated Independent Amount</bullet>
+							<bullet>Partially Dispute Variation Margin and Fully Dispute Segregated Independent Amount</bullet>
+						</bullets>
+						<paragraph>It is also possible to respond to just the Variation Margin or Segregated Independent Amount requirements separately.</paragraph>
+					</bullet>
+				</bullets>
+				
+			</section>
+			<section name="Rescind Margin Call Response (MC4) - MarginCallStatusRetracted">
+				<paragraph>This message allows the sender of a MarginCallStatus message to rescind their response.  This could be used prior to sending a revised message.  Details are provided about the two parties involved and the reference to the marginCallStatus message being rescinded and retraction details can also be provided.  The retraction reason includes a description and a reason code. </paragraph>
+				<paragraph>
+					<diagramInfo name="MarginCallStatusRetracted">
+						<diagram display="inline" name="MarginCallStatusRetracted" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The reason codes include:</paragraph>
+				<bullets>
+					<bullet><b>NewerCalculations</b> - New exposure and/or collateral related data received which means there is now a newer calculation.  This message rescinds the original margin call response and notifies of a new message to come</bullet>
+					<bullet><b>PartyReferenceMismatch</b> - The message was sent to the wrong party or for the wrong agreement</bullet>
+					<bullet><b>RevisedMarginTerms</b> - The margin terms have been updated and the original margin call response is no longer accurate a new margin status message will be delivered reflecting the change</bullet>
+				</bullets>
+			</section>
+			<section name="Collateral Proposal (MC3c) - requestCollateralAcceptance">
+				<paragraph>The requestCollateralAcceptance message is used to communicate the details of collateral that the receiver of the requestMargin message is willing to provide to meet the obligations agreed to in the marginCallStatus message.    The message supports provision of collateral details to meet Variation Margin and/or Segregated Independent Amount obligations.  The message requires details of the margin call issuer and margin call receiver and the agreed amounts that are being satisfied by the collateral proposal.</paragraph>
+				<paragraph>
+					<diagramInfo name="RequestCollateralAcceptance">
+						<diagram display="inline" name="RequestCollateralAcceptance" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>For each margin type being satisfied the proposedCollateral.model is used.  </paragraph>
+				<paragraph>
+					<diagramInfo name="ProposedCollateral_model">
+						<diagram display="inline" name="ProposedCollateral.model" type="group"/>
+					</diagramInfo>
+					<paragraph>This consists of choice to provide the collateral details for Variation Margin only, both Variation Margin and Segregated Independent Amount or Segregated Independent Amount obligation details only.  For each obligation type the ProposedCollateral composite type is used.  This consists of a choice to provide details of either Deliver details only, both Deliver and Return details or only Return details.</paragraph>
+				</paragraph>
+				<paragraph>
+					<diagramInfo name="ProposedCollateral">
+						<diagram display="inline" name="ProposedCollateral" type="complexType"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>
+					<diagramInfo name="ProposedCollateral">
+						<diagram display="inline" name="ProposedCollateralDeliveryReturn" type="complexType"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>For each movement direction type the ProposedCollateralDeliveryReturn type is used to describe the movements being proposed this type includes details of the delivering and receiving parties and the types of collateral being proposed.  Multiple movements can be defined for each movement direction type.  There are three collateral type options:</paragraph>
+				<bullets>
+					<bullet><b>Cash</b>
+						<bullets>For cash collateral the following details are provided 
+							<bullet><b>Currency</b> - When proposing cash collateral the currency of the cash collateral being proposed i.e. USD cash</bullet>
+							<bullet><b>nominalAmount</b> - The amount of cash to be moved</bullet>
+							<bullet><b>valueDate</b> - The date on which the proposed collateral will be settled</bullet>
+							<bullet><b>marketValue</b> - The value of the proposed collateral movement prior to the application of any haircut amount.  </bullet>
+							<bullet><b>haircut</b> - The amount to which the collaterals market value will be discounted to take into account the ability to realize the value of that collateral.  This amount will be defined as a multiplier i.e. 97% would be represented as 0.97.  Typically for cash this would be 1 (100%) however it is noted that cash collateral can be subject to a haircut and therefore has been provided to support all potential scenarios.</bullet>
+							<bullet><b>collateralValue</b> - This is the value of the proposed collateral after the application of the haircut.  This amount would be defined in base currency for ease of comparison to the agreed amount to which the proposal is being used towards satisfying.</bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>Security</b>
+						<bullets>The security type consists of the following elements:
+							<bullet><b>assetReference</b> - This is the reference to an instrument that is defined in the Asset block.  This is the asset to be moved.</bullet>
+							<bullet><b>valueDate</b> - The date on which the proposed collateral will be settled</bullet>
+							<bullet><b>Quantity</b> - To represent the quantity of collateral to be moved there is a choice to provide either a nominalAmount or use the UnitContract.model whereby the numberOfUnits and unitPrice are provided.  The UnitContract.model is typically used to represent equities and the nominalAmount is used for bonds.
+								<bullets>
+								<bullet>NominalAmount.model
+									<bullets>
+										<bullet><b>nominalAmount</b> - nominal amount of the collateral to be moved.</bullet>
+										<bullet><b>dirtyPrice</b> - Bond dirty price, expressed in percentage points, 100 is the initial value of the bond.</bullet>
+									</bullets>
+								</bullet>							
+								<bullet>UnitContract.model
+									<bullets>
+										<bullet><b>numberofUnits</b> - The number of units (index or securities) to be moved.</bullet>
+										<bullet><b>unitPrice</b> - The price of each unit</bullet>
+									</bullets>
+								</bullet>
+								</bullets>
+							</bullet>
+							<bullet><b>marketValue</b> - The value of the proposed collateral movement based on price and quantity but prior to the application of any haircut.    </bullet>
+							<bullet><b>haircut</b> - The amount to which the collaterals market value will be discounted to take into account the ability to realize the value of that collateral.  This amount will be defined as a multiplier i.e. 97% would be represented as 0.97.  </bullet>
+							<bullet><b>collateralValue</b> This is the value of the proposed collateral after the application of the haircut.  This amount would be defined in based currency for ease of comparison to the agreed amount to which the proposal is being used towards satisfying.</bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>Letter of Credit</b>
+					<bullets>For Letters of Credit two elements are required; identifier and amount. Note that the partyReference within the contract identifier should refer to the issuing bank. 
+						<bullet><b>amount</b>The value of the letter of credit</bullet>
+						<bullet><b>identifier</b> A type defining a contract identifier issued by the indicated party
+							<bullets>
+								<bullet><b>partyReference</b> - A reference to a party identifier defined elsewhere in the document. The party referenced has allocated the contract identifier.</bullet>
+								<bullet><b>contractId</b> - A contract id which is not version aware.</bullet>
+								<bullet><b>versionedContractId</b> - A contract id which is version aware.</bullet>
+								<bullet><b>id</b></bullet>
+							</bullets>
+						</bullet>
+						<bullet><b>marketValue, haircut and collateralValue </b> can be specified but are optional</bullet>
+						<paragraph>Note: the collateral schema is using a copy of the existing LcSummary type defined in the Loan 4.8 schema. The plan is to reference the official LcSummary once it is available in a later draft of FpML 5.1.</paragraph>
+					</bullets>
+					</bullet>						
+				</bullets>
+				<section name="Assets">
+					<paragraph>This block removes the need to repeat static data details for Assets that may be referred to in the different movement type sections.  For example, if the requestCollateralAcceptance message was describing the collateral to be delivered to meet both a Variation Margin and Segregated Independent Amount with both obligation types requiring both a return of collateral and a delivery of new collateral then there could be four instances where the same asset is referred to in each of those sections.   </paragraph>
+					<programlisting><![CDATA[		
+<security>
+	<assetReference href="xyz" />
+	<valueDate>2010-06-02</valueDate>
+	<nominalAmount>5000</nominalAmount>
+	<dirtyPrice>100</dirtyPrice>	
+	<marketValue>5000</marketValue>	
+	<haircut>0.90</haircut>		
+	<collateralValue>4500</collateralValue>
+</security>
+
+	]]></programlisting>
+					
+					
+					<paragraph>The assetReference element references the actual definition of the security within the assets block using an id/href mechanism.</paragraph>
+					<paragraph>The assets block contains a number of FpML underlying assets (i.e., defined by the underlyingAsset substitution group) that define the details of the asset being proposed.  Many asset types such as bonds, equities, or cash are available in FpML. </paragraph>
+					<paragraph>
+						<diagramInfo name="assets">
+							<diagram display="inline" name="assets" type="element" parentName="RequestMargin"/>
+						</diagramInfo>
+					</paragraph>
+					<programlisting><![CDATA[		
+<assets>
+	<bond id="xyz">
+		<instrumentId instrumentIdScheme="ISIN">GB0002634946</instrumentId>
+		<description>BAE Systems</description>
+		<currency>EUR</currency>
+		<maturity>2030-10-14</maturity>
+	</bond>       
+	<equity id="eq01">
+		<instrumentId instrumentIdScheme="ISIN">IBM.N</instrumentId>
+		<description>ABN AMRO HOLDING NV</description>
+		<currency>USD</currency>
+		<exchangeId>AEX</exchangeId>
+		<relatedExchangeId>LIFFE</relatedExchangeId>
+	</equity>
+	<cash id="cash01">
+		<instrumentId instrumentIdScheme="cash">cash</instrumentId>
+		<currency>USD</currency>
+	</cash>
+	...
+	]]></programlisting>
+				</section>
+			</section>
+			<section name="Collateral Proposal Response (MC7/MC8) - collateralProposalStatus">
+				<paragraph>The collateralProposalStatus is used by the party that receives a requestCollateralAcceptance message to provide feedback on whether they can accept the collateral proposals detailed. </paragraph>
+				<paragraph>
+					<diagramInfo name="CollateralProposalStatus">
+						<diagram display="inline" name="CollateralProposalStatus" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>This message references the parties involved in the message sequence and the reference to the margin call being responded to. The responding party can provide feedback for either Variation Margin proposals only, both Variation Margin and Segregated Independent Amount proposals and Segregated Independent Amount only proposals. The response details are handled through the ProposedCollateralResponse.model. This model provides the choice for defining which margin types to respond to and then margin type response has the following elements:</paragraph>
+				<paragraph><b>proposalApproved</b> This is a Boolean response True or False as to whether the responder accepts the specific movements associated with a specific margin type proposal. Please note therefore that in the same message you can reject a Variation Margin movement proposal and accept a Segregated Independent Amount proposal and vice versa.</paragraph>
+				<paragraph><b>collateralResponseReason</b> The responder has the option to provide a reasonCode and description or just a description related to the response to provide more information to the party requesting acceptance. The reasonCode options for rejection include:</paragraph>
+				<paragraph><b>expectedCollateral</b> The expected collateral block allows the responder to provide additional details of collateral that they would prefer to receive from the other party. This block can be used when the responder rejects a set of movements and wants to provide feedback on the type of collateral they would prefer to receive. For a delivery the user can provide details of the type of collateral they would prefer to receive i.e. cash, securities or letters of credit. This will not go down to the individual instrument identifier level just to a type i.e. US Treasuries. This is because the responding party does not know the exact holdings of the other party. </paragraph>
+				<paragraph>For returns the responding party can state the exact movement composition they would prefer to receive back because they know the collateral they have previously posted to the other party that they would now like back. For returns this definition will be the same definition (ProposedCollateralDeliveryReturn) that is used within the requestCollateralAcceptance message. </paragraph>
+				<paragraph>The use of the expected collateral block allows for counter proposal it is expected that the party that sent the original requestCollateralAcceptance message will review the expected collateral suggestions and then submit a revised requestCollateralAcceptance message that takes into account the counter proposal. This differs from the ISDA Collateral Working Group requirements to allow the original proposer to accept or reject the counter proposal.</paragraph>
+				<bullets>
+					<bullet>InsufficientCollateral</bullet>
+					<bullet>ConcentrationLimitExceeded</bullet>
+					<bullet>InvalidIdentifier</bullet>
+					<bullet>NonEligibleSecurity</bullet>
+				</bullets>
+			</section>
+			<section name="Acknowledge Dispute (MC11) - disputeNotification">
+				<paragraph>The disputeNotification message allows the party that receives the marginCallStatus message, where the responding party either fully or partially disputed the margin call, to acknowledge the dispute and state the expected resolution method. </paragraph>
+				<paragraph>
+					<diagramInfo name="DisputeNotification">
+						<diagram display="inline" name="DisputeNotification" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The message includes details of the parties of the original margin request as well as the reference to the message itself. The sender can provide dispute notification for Variation Margin only, both Variation Margin and Segregated Independent Amount or Segregated Independent Amount only. For each margin type the following details can be provided.</paragraph>
+				<bullets>
+					<bullet><b>Disputed Amount</b> - This is confirmation of the amount being disputed this would be the difference between the undisputed amount and the call amount from the requestMarginCall message </bullet>
+					<bullet><b>Disputed Date</b> - This is the date from which the Dispute is deemed by the sending party to have occurred on. It can be used for dispute aging purposes. </bullet>
+					<bullet><b>Disputed Resolution Method</b> - The disputeResolutionMethod can consist of either a resolutionCode and description, a resolution code only or a description only. The purpose of this element is to be able to provide details of how the dispute differences will be resolved. There could be more than one action that needs to be performed depending on the reasons for the dispute. For example, in the case of a portfolio difference the resolution method could be to perform a reconciliation of the two portfolios. The resolution method could be reconciliation and the details explain the preferred mechanism i.e. via a bilateral reconciliation service to which both parties will upload their respective portfolios. Or it could be a unilateral reconciliation where the notifying party requests the other party to send them a copy of the portfolio in excel format. Other resolution methods could include reconciliation of Independent Amounts, Collateral Positions or Margin
+						Terms. </bullet>
+				</bullets>
+			</section>
+		</section>
+	</section>
+	<section name="Collateral Substitution Process" view="reporting">
+		<paragraph>The Substitution process defined in the ISDA Collateral Committee document covers the following message flow:</paragraph>
+		<paragraph>
+			<diagram imageSource="images/collateral/electronic-messaging-pdf_SubstitutionProcess.jpg" width="900"/>
+
+		</paragraph>
+		<section name="Mapping Table of ISDA Collateral Committee Messages to FpML Collateral Working Group Messages">
+			<paragraph>The ISDA Collateral Committee Electronic Messaging Working Group defined 6 messages that represented the substitution process. The following table shows the mapping of these 6 messages to their FpML equivalent.</paragraph>
+			<table border="0" cellspacing="5" cellpadding="5" width="70%">
+				<tr>
+					<td>ISDA Collateral Committee</td>
+					<td>FpML</td>
+				</tr>
+				<tr>
+					<td>CS1 – Request Substitution</td>
+					<td>requestSubstitution</td>
+				</tr>
+				<tr>
+					<td>CS2 – Agree Collateral Substitution</td>
+					<td>substitutionStatus</td>
+				</tr>
+				<tr>
+					<td>CS5 – Reject Collateral Substitution</td>
+					<td>substitutionStatus</td>
+				</tr>
+				<tr>
+					<td>CS3 – Confirm Substitution </td>
+					<td>substituteConfirmationStatus</td>
+				</tr>
+				<tr>
+					<td>CS4 – Confirm Collateral Returned</td>
+					<td>returnConfirmationStatus</td>
+				</tr>
+				<tr>
+					<td>CS6 – Propose new line of Collateral</td>
+					<td>requestSubstitution</td>
+				</tr>
+				<tr>
+					<td>No Equivalent</td>
+					<td>requestSubstitutionRetracted<br/>, substitutionStatusRetracted</td>
+				</tr>
+			</table>
+		</section>
+		<section name="Proposed FpML Workflow">
+			<paragraph>The following sequence diagram shows the proposed flow of FpML messages for the collateral substitution process.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/collateral/FpML_collateral_MessageFlow_Substitution.jpg" width="800"/>
+			</paragraph>
+		</section>
+		<section name="FpML Collateral Substitution Messages">
+			<paragraph>The following sections describe the different FpML messages that support the substitution process.</paragraph>
+			<section name="Request Substitution (CS1) - requestSubstitution">
+				<paragraph>The request substitution message requestSubstitution communicates the details of a collateral exchange to the receiving party. This message supports substitutions of collateral related to Variation Margin and Segregated Independent Amount requirements.</paragraph>
+				<paragraph>Typically, it is the party that owns the collateral held by the other party that proposes a request for substitution.</paragraph>
+				<paragraph>
+					<diagramInfo name="RequestSubstitution">
+						<diagram display="inline" name="RequestSubstitution" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The main components of this message are as follows:</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>substitutionIssuerPartyReference</b> - The party requesting the collateral substitution</bullet>
+							<bullet><b>substitutionReceiverPartyReference</b> - The party receiving the collateral substitution</bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>Credit Support Agreement</b> - The agreement executed between the parties and intended to govern the collateral arrangement for all OTC derivatives transactions between those parties.</bullet>
+					<bullet><b>Collateal Return (return)</b> - Used by the substitution issuer to request a return of collateral.
+						<bullets>
+							<bullet><b>deliveringPartyReference / receivingPartyReference</b> - specify the direction of the collateral movement</bullet>
+							<bullet>For each movement direction type the ProposedCollateralDeliveryReturn type (which was defined for the collateral proposal message) is reused to describe the movements being proposed this type includes details of the delivering and receiving parties and the types of collateral being proposed. Multiple movements can be defined for each movement direction type. There are three collateral type options: cash, security, letterOfCredit (see collateral proposal (MC3c) section for details)</bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>Collateral Delivery (deliver)</b> - the substitution issuer proposes to deliver cash or specific securities of equivalent value to the returned collateral (return).</bullet>
+				</bullets>
+				<bullets>
+					<bullet><b>assets</b> - defines the set of FpML underlying assets that are to be substituted/exchanged (see section “Assets”)</bullet>
+					<bullet><b>substitutionAmount</b> - specifies the amount of collateral to be substituted.</bullet>
+					<bullet><b>party</b> - defines the parties</bullet>
+				</bullets>
+				<paragraph>
+					<diagramInfo name="SubstituteCollateral">
+						<diagram display="inline" name="SubstituteCollateral" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="Collateral Substitution Response: Agree (CS2) / Reject (CS5) - substitutionStatus">
+				<paragraph>The substitutionStatus message is used by the party that receives a requestSubstitution message to provide a response on whether or not they accept the proposed collateral exchange.</paragraph>
+				<paragraph>the original CS2 and CS5 messages can be modeled using this same FpML message.</paragraph>
+				<paragraph>
+					<diagramInfo name="SubstitutionStatus">
+						<diagram display="inline" name="SubstitutionStatus" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The main components of this message are as follows: (Structures that have been covered earlier -such as header, correlationId, creditSupportAgreement, parties- have been omitted.)</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>substitutionIssuerPartyReference</b> - The party requesting the collateral substitution</bullet>
+							<bullet><b>substitutionReceiverPartyReference</b> - The party receiving the collateral substitution</bullet>
+						</bullets>
+					</bullet>
+					<bullet>The party can approve or reject the substitution request for Variation Margin and Segregated Independent Amount separately.</bullet>
+
+				</bullets>
+				<bullet><b>substitutionResponseReason</b> - This element allows you to provide additional details about your response. This takes the form of a free-form description and a reason code. The list of reason codes are as follows:
+					<bullets>
+						<bullet>InsufficientCollateral</bullet>
+						<bullet>InvalidIdentifier</bullet>
+					</bullets>
+					<paragraph>Note: the reason code will be populated in case of a rejection. The reason codes are defined in FpML coding list collateral-substitution-response-reason</paragraph>
+				</bullet>
+				<paragraph><b>Examples</b></paragraph>
+				<programlisting><![CDATA[		
+<variationMargin>
+	<substitutionApproved>true</substitutionApproved>
+</variationMargin>
+
+<segregatedIndependentAmount>
+	<substitutionApproved>false</substitutionApproved>
+	<substitutionResponseReason>
+		<reasonCode>InsufficientCollateral</reasonCode> 
+		<description>The combined market value of the proposed securities …</description>
+	</substitutionResponseReason>
+</segregatedIndependentAmount>
+	]]></programlisting>
+			</section>
+			<section name="Confirm Substitution (CS3) - substituteConfirmationStatus">
+				<paragraph>The substituteConfirmationStatus (of type SubstituteReturnConfirmationStatus) is used by the party that receives a substitution response (substitutionStatus) to notify of the successful transfer of the substitute collateral.</paragraph>
+				<paragraph>
+					<diagramInfo name="SubstituteReturnConfirmationStatus">
+						<diagram display="inline" name="SubstituteReturnConfirmationStatus" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The main components of this message are as follows:(Structures that have been covered earlier -such as header, correlationId, creditSupportAgreement, parties- have been omitted.)</paragraph>
+				<bullets>
+					<bullet><b>released</b> - Boolean that specifies whether or not the substitution issuer has transferred the proposed collateral</bullet>
+					<bullet><b>description</b> - free form description</bullet>
+				</bullets>
+				<paragraph><b>Examples</b></paragraph>
+				<programlisting><![CDATA[		
+	<variationMargin>
+		<released>true</released>
+	</variationMargin>
+
+	<segregatedIndependentAmount>
+		<released>true</released>
+		<description>Cash has been released please confirm and release your side of the sub</description>
+	</segregatedIndependentAmount>
+	]]></programlisting>
+			</section>
+			<section name="Confirm Collateral Return (CS4) - returnConfirmationStatus">
+				<paragraph>The returnConfirmationStatus is used by the substitution receiver to notify the party that issued the substitution request that the collateral has been released. This message uses the same syntax as the CS3 message (both messages share type SubstituteReturnConfirmationStatus). The same released Boolean is used to specify the return status.</paragraph>
+				<paragraph><b>Example</b></paragraph>
+				<programlisting><![CDATA[		
+<segregatedIndependentAmount>
+	<released>true</released>
+	<description>Collateral has been returned.</description>
+</segregatedIndependentAmount>
+	]]></programlisting>
+			</section>
+		</section>
+	</section>
+	<section name="Interest Payment Process" view="reporting">
+		<paragraph>The Interest process defined in the ISDA Collateral Committee document covers the following message flows</paragraph>
+		<paragraph><b>Interest Message Exchange - utilizing matching service</b></paragraph>
+		<paragraph>
+			<diagram imageSource="images/collateral/electronic-messaging-pdf_InterestProcess-matching-service.jpg" width="900"/>
+		</paragraph>
+		<paragraph><b>Bilateral Interest Message Exchange - not utilizing matching service</b></paragraph>
+		<paragraph>
+			<diagram imageSource="images/collateral/electronic-messaging-pdf_InterestProcess-bilateral.jpg" width="900"/>
+		</paragraph>
+		<section name="Mapping Table of ISDA Collateral Committee Messages to FpML Collateral Working Group Messages">
+			<paragraph>The ISDA Collateral Committee Electronic Messaging Working Group defined 5 messages that represented the interest payment process. The following table shows the mapping of these 5 messages to their FpML equivalent.</paragraph>
+			<table border="0" cellspacing="5" cellpadding="5" width="70%">
+				<tr>
+					<td>ISDA Collateral Committee</td>
+					<td>FpML</td>
+				</tr>
+				<tr>
+					<td>IN1 – Send Interest Notification</td>
+					<td>requestInterest</td>
+				</tr>
+				<tr>
+					<td>IN2 – Accept Interest Notification</td>
+					<td>interestStatus</td>
+				</tr>
+				<tr>
+					<td>IN3 – Reject Value Date</td>
+					<td>interestStatus</td>
+				</tr>
+				<tr>
+					<td>IN5 – Dispute Interest</td>
+					<td>interestStatus</td>
+				</tr>
+				<tr>
+					<td>IN4 – Amend Value Date Convention</td>
+					<td>requestInterest</td>
+				</tr>
+				<tr>
+					<td>No Equivalent</td>
+					<td>requestInterestRetracted<br/>, interestStatusRetracted<br/>, interestStatement</td>
+				</tr>
+			</table>
+		</section>
+		<section name="Proposed FpML Workflow">
+			<paragraph>The following sequence diagram shows the proposed flow of FpML messages for the collateral interest process.</paragraph>
+			<paragraph><b>Interest Message Exchange using a Matching Service</b></paragraph>
+			<paragraph>
+				<diagram imageSource="images/collateral/FpML_collateral_MessageFlow_Interest-matching-service.jpg" width="800"/>
+			</paragraph>
+			<paragraph><b>Bilateral Interest Message Exchange</b></paragraph>
+			<paragraph>
+				<diagram imageSource="images/collateral/FpML_collateral_MessageFlow_Interest-bilateral.jpg" width="800"/>
+			</paragraph>
+			<paragraph><b>Matching Service vs Bilateral Exchange</b></paragraph>
+			<paragraph>Adapting the collateral messages to use a matching Service is done easily in FpML through additional header information available in all FpML messages. The copyTo field can be used.</paragraph>
+			<paragraph>The header for the IN1 message sent by one party to the matching service may look like:</paragraph>
+			<programlisting><![CDATA[		
+<header>
+	<messageId messageIdScheme="http://www.xyzbank.com/message-Id">666777900</messageId>
+	<sentBy>XYZBICXXX</sentBy>
+	<sendTo>MATCHINGSERVICE01</sendTo><!-- COPY SENT TO MATCHING SERVICE  -->
+	<copyTo>ABCBICXXX</copyTo>
+	<creationTimestamp>2010-08-25T12:00:00Z</creationTimestamp>
+</header>
+	]]></programlisting>
+			<paragraph>The matching service is defined as another party at the end of the message.</paragraph>
+			<programlisting><![CDATA[		
+<party id="party3">				<!-- MATCHING SERVICE identification -->
+	<partyId>MATCHINGSERVICE01</partyId>
+	<partyName>Matching Corp</partyName>
+</party>
+
+	]]></programlisting>
+			<paragraph>The header for the IN2 message sent by the matching service to one party would look like:</paragraph>
+			<programlisting><![CDATA[		
+<header>
+	<messageId messageIdScheme="http://www.xyzbank.com/message-Id">888888888888</messageId>
+	<inReplyTo messageIdScheme="http://www.abcbank.com/message-Id">666777900</inReplyTo>
+	<sentBy>MATCHINGSERVICE01</sentBy><!--  message is sent by a matching service party -->
+	<sendTo>XYZBICXXX</sendTo>
+	<copyTo>ABCBICXXX</copyTo>
+	<creationTimestamp>2010-09-25T15:00:00Z</creationTimestamp>
+</header>
+	]]></programlisting>			
+			<paragraph>The ISDA Collateral Working Group requirements only discussed the scenario of utilizing a matching service for the Interest Process. The FpML messaging framework inherently extends the functionality to all collateral processes (i.e., interest, substitution and margin call).</paragraph>
+		</section>
+		<section name="FpML Interest Messages">
+			<paragraph>The following sections describe the different FpML messages that support the interest process.</paragraph>
+			<section name="Send Interest Notification (IN1) - requestInterest">
+				<paragraph>The Interest Notification requestInterest communicates interest owed to the receiving party on collateral held by the issuing party. This message supports the communication of both Variation Margin and Independent Amount requirements. There are two scenarios:</paragraph>
+				<bullets>
+					<bullet>During the interest period collateral was held by only one of the parties.  Therefore only one party will need to make an interest payment. In FpML the <b>singleDirection</b> block is used to define the interest details.  This is the typical scenario.</bullet>
+					<bullet>During the interest period, collateral was held at some point by both parties.  In this situation both parties owe interest to the other party.  In FpML the <b>bothDirections</b> structure is used to the define interest details for each direction. The FpML messages support the definition of whether to treat these obligations on a netted vs gross basis.  </bullet>
+				</bullets>
+				<paragraph>
+					<diagramInfo name="SubstituteReturnConfirmationStatus">
+						<diagram display="inline" name="RequestInterest" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The main components of this message are as follows: (Structures that have been covered earlier -such as header, correlationId, creditSupportAgreement, parties- have been omitted.)</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>IssuerPartyReference</b> - The party issuing the IN1 interest notification</bullet>
+							<bullet><b>ReceiverPartyReference</b> - The party receiving the interest notification</bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>Interest Requirement</b> - specifies the interest details (either singleDirection or BothDirections)
+						<paragraph>
+							<diagramInfo name="interestRequirement">
+								<diagram display="inline" name="interestRequirement" type="element" parentName="RequestInterest"/>
+							</diagramInfo>
+						</paragraph>
+						<paragraph>
+							<diagramInfo name="interestPeriod">
+								<diagram display="inline" name="interestPeriod" type="element" parentName="InterestRequirement"/>
+							</diagramInfo>
+						</paragraph>
+						<paragraph>
+							<diagramInfo name="variationMargin">
+								<diagram display="inline" name="variationMargin" type="element" parentName="InterestRequirement"/>
+							</diagramInfo>
+						</paragraph>
+
+						<bullets>
+							<bullet><b>InterestPeriod </b> - specifies the startDate and endDate</bullet>		
+							<bullet><b>variationMargin and/or segregatedIndependentAmount</b> - The party can specify the interest details for Variation Margin and Segregated Independent Amount separately.
+								<bullets>
+									<bullet><b>singleDirection or bothDirections</b></bullet>
+								</bullets>
+							</bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>comment</b> - free form comment</bullet>
+				</bullets>
+				<paragraph>
+					<paragraph>
+						<diagramInfo name="InterestDirection">
+							<diagram display="inline" name="InterestDirection" type="complexType" />
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="singleDirection">
+							<diagram display="inline" name="singleDirection" type="element" parentName="InterestDirection" xsd="fpml-collateral-processes-&fpml.version.file.number;.xsd" />
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="bothDirections">
+							<diagram display="inline" name="bothDirections" type="element" parentName="InterestDirection" xsd="fpml-collateral-processes-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+				</paragraph>
+				<section name="Single Direction (singleDirection)">
+					<paragraph>The single direction structure within variationMargin or segregatedIndependentAmount contains the necessary information to communicate a single interest payment from the party holding collateral to the other.</paragraph>
+					<paragraph>
+						<diagramInfo name="singleDirection">
+							<diagram display="inline" name="singleDirection" type="element" parentName="InterestDirection"  xsd="fpml-collateral-processes-&fpml.version.file.number;.xsd" />
+						</diagramInfo>
+					</paragraph>
+					<paragraph>The elements are:</paragraph>
+					<bullets>
+						<bullet><b>SingleTreatment</b> 
+							<bullets>
+								<bullet><b>paymentDetails</b>
+									<bullets>
+										<bullet>payerPartyReference</bullet>
+										<bullet>receiverPartyReference</bullet>
+										<bullet>paymentDate</bullet>
+										<bullet>paymentAmount</bullet>
+										<bullet>method - cash or physical settlement</bullet>
+									</bullets>
+								</bullet>
+							</bullets>
+						</bullet>
+						<bullet><b>InterestAccrued</b> - specifies the interest details (either singleDirection or BothDirections)
+							<bullets>
+								<bullet><b>deliveringPartyReference / receivingPartyReference</b> - the direction of the interest payment</bullet>							
+								<bullet><b>interest</b>
+									<bullets>
+										<bullet>currency</bullet>
+										<bullet>amount</bullet>
+									</bullets>
+								</bullet>
+								<bullet><b>withholdingTax</b>
+									<bullets>
+										<bullet>currency</bullet>
+										<bullet>amount</bullet>
+									</bullets>
+								</bullet>
+								<bullet><b>withholdingTaxTerms</b>
+									<bullets>
+										<bullet>jurisdiction</bullet>
+										<bullet>rate</bullet>
+									</bullets>
+								</bullet>
+								<bullet><b>interestCalculationTerms</b>
+									<bullets>
+										<bullet>calculationType</bullet>
+										<bullet>index</bullet>
+										<bullet>spread</bullet>
+										<bullet>dayCountFraction</bullet>
+									</bullets>
+								</bullet>
+								<bullet><b>interestCalculationDetails</b> optional calculations can be included using this element. within interestCalculationDetails, repeatable a dailyInterestCalculation block can be used for each day of the calculation period (see next section)
+								</bullet>
+							</bullets>
+						</bullet>
+					</bullets>
+					<paragraph><b>Example</b></paragraph>
+					<programlisting><![CDATA[		
+<singleDirection><!-- typical scenario: only one party will need to make an interest payment. -->
+    <singleTreatment>
+        <paymentDetails>
+            <payerPartyReference href="party1"/>
+            <receiverPartyReference href="party2"/>
+            <paymentDate>
+                <adjustableDate>
+                    <unadjustedDate>2010-09-02Z</unadjustedDate>
+                    <dateAdjustments>
+                        <businessDayConvention>NONE</businessDayConvention>
+                    </dateAdjustments>
+                    <adjustedDate>2010-09-02Z</adjustedDate>
+                </adjustableDate>
+            </paymentDate>
+            <paymentAmount>
+                <currency>USD</currency>
+                <amount>1271.55</amount>
+            </paymentAmount>
+            <method>PhysicalSettlement</method>
+        </paymentDetails>
+    </singleTreatment>
+    <interestAccrued>
+        <deliveringPartyReference href="party1"/>
+        <receivingPartyReference href="party2"/>
+        <interest>
+            <currency>USD</currency>
+            <amount>1371.55</amount><!-- the cumulative interest amount  -->
+        </interest>
+        <withholdingTax><!-- optional tax withholding information -->
+            <currency>USD</currency>
+            <amount>100</amount>
+        </withholdingTax>
+        <withholdingTaxTerms>
+            <jurisdiction>US</jurisdiction><!-- referencing country code scheme -->
+            <rate>0.002</rate>
+        </withholdingTaxTerms>
+        <interestCalculationTerms>
+            <calculationType>Compounding</calculationType>
+            <index>EUR-EONIA-Swap-Index</index>
+            <spread>-0.0030</spread><!-- 30 basis points -->
+            <dayCountFraction>ACT/360</dayCountFraction>
+        </interestCalculationTerms>
+	]]></programlisting>
+				</section>
+				<section name="Both Directions (bothDirections)">
+					<bullet>During the interest period, collateral was held at some point by both parties.  In this situation both parties owe interest to the other party.  In FpML the <b>bothDirections</b> structure is used to the define interest details for each direction. The FpML messages support the definition of whether to treat these obligations on a netted vs gross basis.  </bullet>
+					<paragraph>
+						<diagramInfo name="bothDirections">
+							<diagram display="inline" name="bothDirections" type="element" parentName="InterestDirection" xsd="fpml-collateral-processes-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph><b>Net Treatment</b></paragraph>
+					<paragraph>For a net treatment, the following fields are required:</paragraph>
+					<bullets>
+						<bullet><b>netTreatment</b> 
+							<bullets>
+								<bullet>paymentDetails - netted payment details
+								</bullet>
+							</bullets>
+						</bullet>
+						<bullet>2 <b>InterestAccrued</b> - (as detailed earlier for the single direction), one for each interest payment direction.
+						</bullet>
+					</bullets>
+					<paragraph><b>Example</b></paragraph>
+					<programlisting><![CDATA[		
+<bothDirections>
+    <netTreatment><!--  IF NET treatment (other CHOICE is <grossTreatment>) -->
+        <paymentDetails><!-- 1 occurence of <paymentDetails> for Net -->
+            <payerPartyReference href="party2"/>
+            <receiverPartyReference href="party1"/>
+            <paymentDate>
+                <adjustableDate>
+                    <unadjustedDate>2010-09-02Z</unadjustedDate>
+                    <dateAdjustments>
+                        <businessDayConvention>FOLLOWING</businessDayConvention>
+                        <businessCenters>
+                            <businessCenter>USNY</businessCenter>
+                            <businessCenter>BGLO</businessCenter>
+                        </businessCenters>
+                    </dateAdjustments>
+                </adjustableDate>
+            </paymentDate>
+            <paymentAmount>
+                <currency>USD</currency>
+                <amount>500</amount>
+            </paymentAmount>
+            <method>PhysicalSettlement</method>
+        </paymentDetails>
+    </netTreatment>
+    <interestAccrued><!-- 2 occurences of <interestAccrued> -->
+        <deliveringPartyReference href="party2"/>
+        <receivingPartyReference href="party1"/>
+        <interest>
+            <currency>USD</currency>
+            <amount>1500</amount>
+        </interest>
+        <interestCalculationTerms>
+            <calculationType>Simple</calculationType>
+            <index>EUR-EONIA-Swap-Index</index>
+            <spread>-0.0030</spread><!-- 30 basis points -->
+            <dayCountFraction>ACT/360</dayCountFraction>
+        </interestCalculationTerms>
+    </interestAccrued>
+    <interestAccrued>
+        <deliveringPartyReference href="party1"/>
+        <receivingPartyReference href="party2"/>
+        <interest>
+            <currency>USD</currency>
+            <amount>1000</amount>
+        </interest>
+        <interestCalculationTerms>
+            <calculationType>Simple</calculationType>
+            <index>EUR-EONIA-Swap-Index</index>
+            <spread>-0.0030</spread><!-- 30 basis points -->
+            <dayCountFraction>ACT/360</dayCountFraction>
+        </interestCalculationTerms>
+    </interestAccrued>
+</bothDirections>
+]]></programlisting>
+					<paragraph><b>Gross Treatment</b></paragraph>
+					<paragraph>For a gross treatment, the following fields are required:</paragraph>
+					<bullets>
+						<bullet><b>grossTreatment</b> 
+							<bullets>
+								<bullet>2 <b>paymentDetails</b> - one for each interest payment direction
+								</bullet>
+							</bullets>
+						</bullet>
+						<bullet>2 <b>InterestAccrued</b> - (as detailed above), one for each interest payment direction.
+						</bullet>
+					</bullets>
+					<paragraph><b>Example</b></paragraph>
+					<programlisting><![CDATA[		
+<bothDirections><!-- other CHOICE is <singleDirection> -->
+    <grossTreatment><!-- IF GROSS treatment (other CHOICE is <netTreatment>) -->
+        <paymentDetails><!-- 2 occurences of <paymentDetails> for Gross -->
+            <payerPartyReference href="party1"/>
+            <receiverPartyReference href="party2"/>
+            <paymentDate>
+                <adjustableDate>
+                    <unadjustedDate>2010-09-02Z</unadjustedDate>
+                    <dateAdjustments>
+                        <businessDayConvention>FOLLOWING</businessDayConvention>
+                        <businessCenters>
+                            <businessCenter>USNY</businessCenter>
+                            <businessCenter>BGLO</businessCenter>
+                        </businessCenters>
+                    </dateAdjustments>
+                </adjustableDate>
+            </paymentDate>
+            <paymentAmount>
+                <currency>USD</currency>
+                <amount>1500</amount>
+            </paymentAmount>
+            <method>PhysicalSettlement</method>
+        </paymentDetails>
+        <paymentDetails>
+            <payerPartyReference href="party2"/>
+            <receiverPartyReference href="party1"/>
+            <paymentDate>
+                <adjustableDate>
+                    <unadjustedDate>2010-09-02Z</unadjustedDate>
+                    <dateAdjustments>
+                        <businessDayConvention>FOLLOWING</businessDayConvention>
+                        <businessCenters>
+                            <businessCenter>USNY</businessCenter>
+                            <businessCenter>BGLO</businessCenter>
+                        </businessCenters>
+                    </dateAdjustments>
+                </adjustableDate>
+            </paymentDate>
+            <paymentAmount>
+                <currency>USD</currency>
+                <amount>500</amount>
+            </paymentAmount>
+            <method>PhysicalSettlement</method>
+        </paymentDetails>
+    </grossTreatment>
+    <interestAccrued><!-- 2 occurences of <interestAccrued> -->
+        <deliveringPartyReference href="party2"/>
+        <receivingPartyReference href="party1"/>
+        <interest>
+            <currency>USD</currency>
+            <amount>1500</amount>
+        </interest>
+        <interestCalculationTerms>
+            <calculationType>Simple</calculationType>
+            <index>EUR-EONIA-Swap-Index</index>
+            <spread>-0.0030</spread><!-- 30 basis points -->
+            <dayCountFraction>ACT/360</dayCountFraction>
+        </interestCalculationTerms>
+    </interestAccrued>
+    <interestAccrued>
+        <deliveringPartyReference href="party1"/>
+        <receivingPartyReference href="party2"/>
+        <interest>
+            <currency>USD</currency>
+            <amount>1000</amount>
+        </interest>
+        <interestCalculationTerms>
+            <calculationType>Simple</calculationType>
+            <index>EUR-EONIA-Swap-Index</index>
+            <spread>0.25</spread>
+            <dayCountFraction>ACT/360</dayCountFraction>
+        </interestCalculationTerms>
+    </interestAccrued>
+</bothDirections>
+	]]></programlisting>
+				</section>
+				<section name="Interest Calculation Details (interestCalculationDetails)">
+					<paragraph>The party sending the interest notification can choose to include optional interest calculation details, detailing how the party arrived to the interest amount. Interest calculations are captured using a repeatable dailyInterestCalculation structure. One dailyInterestCalculation structure is used for each day of the interest period. </paragraph>
+					<paragraph>
+						<diagramInfo name="InterestCalculationDetails">
+							<diagram display="inline" name="InterestCalculationDetails" type="complexType"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="dailyInterestCalculation">
+							<diagram display="inline" name="dailyInterestCalculation" type="element" parentName="InterestCalculationDetails" width="500"/>
+						</diagramInfo>
+						<paragraph>The available fields within dailyInterestCalculation are:</paragraph>
+						<paragraph>
+							<bullets>
+								<bullet><b>calculationDate</b></bullet>
+								<bullet><b>openingPrincipalAmount</b> - current day's principal amount = previous day's principal amount +/- movement amount for today</bullet>
+								<bullet><b>principalMovement</b> - The aggregated settled collateral movement for the calculation date </bullet>
+								<bullet><b>effectivePrincipalAmount</b> - end of day balance (principalAmount) + previous day's cumulativeInterestAmount</bullet>
+								<bullet><b>observedRate</b> - the observed rate of the index specified in the interestCalculationTerms</bullet>
+								<bullet><b>spread</b></bullet>
+								<bullet><b>effectiveRate</b> - observed rate adjusted for spread</bullet>
+								<bullet><b>accruedInterestAmount</b> - interest calculated for the calcution date</bullet>
+								<bullet><b>cumulativeInterestAmount</b> - accrued interest to the current calculation date</bullet>
+							</bullets>
+						</paragraph>
+					</paragraph>
+					<paragraph><b>Example</b></paragraph>
+					<programlisting><![CDATA[		
+<interestCalculationDetails><!-- optional interest calculations: -->
+    <dailyInterestCalculation><!-- calculations for 1st day of period -->
+        <calculationDate>2010-08-01Z</calculationDate>
+        <openingPrincipalAmount>600000</openingPrincipalAmount>
+        <principalMovement>
+            <payerPartyReference href="party1"/>
+            <receiverPartyReference href="party2"/>
+            <paymentAmount>
+                <currency>USD</currency>
+                <amount>100000</amount>
+            </paymentAmount>
+        </principalMovement>
+        <effectivePrincipalAmount>600000</effectivePrincipalAmount>
+        <observedRate>0.043</observedRate>
+        <spread>-0.0030</spread>
+        <effectiveRate>0.040</effectiveRate>
+        <accruedInterestAmount>666.66</accruedInterestAmount><!-- (0.40 * 600,000) / 360  -->
+        <cumulativeInterestAmount>666.66</cumulativeInterestAmount>
+    </dailyInterestCalculation>
+    <dailyInterestCalculation>
+        <!-- calculations for 2nd day of period -->
+        <calculationDate>2010-08-02Z</calculationDate>
+        <openingPrincipalAmount>650000</openingPrincipalAmount>
+        <principalMovement>
+            <!-- aggregated settled collateral movement for the calculation date -->
+            <payerPartyReference href="party1"/>
+            <receiverPartyReference href="party2"/>
+            <paymentAmount>
+                <currency>USD</currency>
+                <amount>50000</amount>
+            </paymentAmount>
+        </principalMovement>
+        <effectivePrincipalAmount>650666.66</effectivePrincipalAmount><!-- end of day balance (principalAmount) + previous day's cumulativeInterestAmount = $650000 + $666.66 -->
+        <observedRate>0.042</observedRate>
+        <spread>-0.0030</spread><!-- 30 basis points -->
+        <effectiveRate>0.039</effectiveRate><!-- = observed rate adjusted with spread -->
+        <accruedInterestAmount>704.89</accruedInterestAmount><!-- (0.39 * 650,666.66) / 360  -->
+        <cumulativeInterestAmount>1371.55</cumulativeInterestAmount><!-- = day1 accrued interest ($666.66) + day 2 accrued interest ($704.89) -->
+    </dailyInterestCalculation>
+    <!-- calculations for subsequent days 3, 4, ..., n would go here (not shown) -->
+</interestCalculationDetails>
+	]]></programlisting>
+				</section>
+			</section>
+			<section name="Response to Interest Notification / Accept (IN2) - Reject Value Date (IN3) - Dispute Interest (IN5) - interestStatus">
+				<paragraph>The interestStatus is used by the party that receives a requestInterest message to provide a response on whether or not they accept the proposed interest.</paragraph>
+				<paragraph>the original IN2, IN3 and IN5 messages can be modeled using the same FpML message.</paragraph>
+				<paragraph>
+					<diagramInfo name="InterestStatus">
+						<diagram display="inline" name="InterestStatus" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The main components of this message are as follows. (Structures that have been covered earlier -such as header, correlationId, creditSupportAgreement- have been omitted.)</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>IssuerPartyReference</b> - The party issuing the IN1 interest notification</bullet>
+							<bullet><b>ReceiverPartyReference</b> - The party receiving the interest notification</bullet>
+						</bullets>
+					</bullet>
+					<bullet>The party can approve or reject the substitution request for Variation Margin and Segregated Independent Amount separately.</bullet>
+					<paragraph><b>interestApproved</b> This is a Boolean response True or False as to whether the responder accepts the specific movements associated with a specific margin type proposal. Please note therefore that in the same message you can reject a Variation Margin interest proposal and accept a Segregated Independent Amount proposal and vice versa.</paragraph>			
+				</bullets>
+				<bullet><b>interestResponseReason</b> - This element allows you to provide additional details about your response. This takes the form of a free-form description and a reason code. The list of reason codes are as follows:
+					<bullets>
+						<bullet>InterestNotificationAccepted</bullet>
+						<bullet>DisputedInterest</bullet>
+						<bullet>RejectedValueDate</bullet>
+						<bullet>RejectedTreatmentType</bullet>
+					</bullets>
+					<paragraph>Note: the reason code will be populated in case of a rejection. The reason codes are defined in FpML coding list collateral-interest-response-reason</paragraph>
+				</bullet>
+				<paragraph><b>Example</b></paragraph>
+				<programlisting><![CDATA[		
+<interestApproved>false</interestApproved>	<!-- IN5: Dispute Interest -->
+<interestResponseReason>
+	<reasonCode>DisputedInterest</reasonCode>	<!-- coding scheme -->
+	<description>The interest amount is about half that expected</description>
+</interestResponseReason>
+	]]></programlisting>				
+			</section>
+			<section name="Amend Value Date Convention (IN4) - requestInterest">
+				<paragraph>The Amend Value Date Convention (IN4) message is in effect a new Send Interest Notification (IN1) message. Rather than defining a new, unnecessary message in FpML to model IN4, implementers can simply reissue an IN1 message with amended details.</paragraph>
+			</section>
+			<section name="Interest Statement - interestStatement">
+				<paragraph>The interest statement is a new message that is not part of the original ISDA business requirements. It is a report detailing interest calculations which can be generated upon request, regardless of interest movements, i.e., independently of an interest notification (IN1).</paragraph>
+				<paragraph>The interest statement is similar in structure to the requestInterest (IN1) message except that no treatment is included. The daily calculation details are captured in the mandatory interestCalculationDetails structure. A dailyInterestCalculation is used for each day of the calculation period.</paragraph>
+				<paragraph>
+					<diagramInfo name="InterestStatement">
+						<diagram display="inline" name="InterestStatement" type="complexType" width="500"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The main components of this message are as follows: (Structures that have been covered earlier -such as header, correlationId, creditSupportAgreement, parties- have been omitted.)</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>IssuerPartyReference</b> - The party issuing the IN1 interest notification</bullet>
+							<bullet><b>ReceiverPartyReference</b> - The party receiving the interest notification</bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>Interest Requirement</b> - specifies the interest details (either singleDirection or BothDirections)
+						<paragraph>
+							<diagramInfo name="InterestStatementRequirement">
+								<diagram display="inline" name="InterestStatementRequirement" type="complexType" width="500"/>
+							</diagramInfo>
+						</paragraph>
+						<bullets>
+							<bullet><b>InterestPeriod </b> - specifies the startDate and endDate</bullet>		
+							<bullet><b>variationMargin and/or segregatedIndependentAmount</b> - The party can specify the interest details for Variation Margin and Segregated Independent Amount separately.
+								<bullets>
+									<bullet><b>singleDirection or bothDirections</b>
+										<bullets>
+											<bullet><b>interestAccrued</b></bullet>
+										</bullets>
+									</bullet>
+								</bullets>
+							</bullet>
+						</bullets>
+					</bullet>
+					<bullet><b>comment</b> - free form comment</bullet>
+				</bullets>				
+				<programlisting><![CDATA[		
+<interestCalculationDetails>
+	<dailyInterestCalculation>
+		<!-- calculations for 1st day of period -->
+		<calculationDate>2010-08-01Z</calculationDate>
+		<openingPrincipalAmount>600000</openingPrincipalAmount>
+		<principalMovement>
+			<payerPartyReference href="party1"/>
+			<receiverPartyReference href="party2"/>
+			<paymentAmount>
+				<currency>USD</currency>
+				<amount>100000</amount>
+			</paymentAmount>
+		</principalMovement>
+		<effectivePrincipalAmount>600000</effectivePrincipalAmount>
+		<observedRate>0.043</observedRate>
+		<spread>-0.0030</spread>
+		<effectiveRate>0.040</effectiveRate><!-- = observed rate adjusted with spread -->
+		<accruedInterestAmount>666.66</accruedInterestAmount><!-- (0.40 * 600,000) / 360  -->
+		<cumulativeInterestAmount>666.66</cumulativeInterestAmount>
+	</dailyInterestCalculation>
+	<dailyInterestCalculation>
+		<!-- calculations for 2nd day of period -->
+		<calculationDate>2010-08-02Z</calculationDate>
+		<openingPrincipalAmount>650000</openingPrincipalAmount><!-- current day's principal amount = previous day's principal amount +/- movement amount for today -->
+		<principalMovement>
+			<!-- aggregated settled collateral movement for the calculation date -->
+			<payerPartyReference href="party1"/>
+			<receiverPartyReference href="party2"/>
+			<paymentAmount>
+				<currency>USD</currency>
+				<amount>50000</amount>
+			</paymentAmount>
+		</principalMovement>
+		<effectivePrincipalAmount>650666.66</effectivePrincipalAmount><!-- end of day balance (principalAmount) + previous day's cumulativeInterestAmount = $650000 + $666.66 -->
+		<observedRate>0.042</observedRate>
+		<spread>-0.0030</spread><!-- 30 basis points -->
+		<effectiveRate>0.039</effectiveRate><!-- = observed rate adjusted with spread -->
+		<accruedInterestAmount>704.89</accruedInterestAmount><!-- (0.39 * 650,666.66) / 360  -->
+		<cumulativeInterestAmount>1371.55</cumulativeInterestAmount><!-- = day1 accrued interest ($666.66) + day 2 accrued interest ($704.89) -->
+	</dailyInterestCalculation>
+	<!-- calculations for subsequent days 3, 4, ..., n would go here (not shown) -->
+</interestCalculationDetails>
+	]]></programlisting>	
+			</section>
+<!--			<section name="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</paragraph>
+				<paragraph>
+					<diagram imageSource="images/collateral/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" width="800"/>
+				</paragraph>
+				<paragraph>The main components of this message are as follows:</paragraph>
+				<bullets>
+					<bullet><b>Parties</b> 
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party issuing the xxxxxxxxxxxxxxxxxxxx</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxxxxx</b> - The party receiving the xxxxxxxxxxxxxxxxxxxx</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+				<bullets>
+					<bullet><b>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</b>
+						<bullets>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+							<bullet><b>xxxxxxxxxxxxxxxxxxx</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxx.</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+				<bullet><b>MarginCallResponseReason</b> - xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+					<bullets>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+						<bullet>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</bullet>
+					</bullets>
+				</bullet>
+			</section>-->
+		</section>
+	</section>
+</section>

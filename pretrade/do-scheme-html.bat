@@ -1,0 +1,53 @@
+rem Copyright (c) 2002-2012
+@echo off
+rem
+echo Do HTML for Scheme descriptions
+echo ================================
+call env
+
+
+set TARGET=%SCHEMEDIR%
+set IMAGES=%SCHEMEDIR%\images
+md %IMAGES%
+
+rem copy files from source to images directory
+
+copy src\javascript\*.js %TARGET%
+copy src\javascript\*.css %TARGET%
+copy src\javascript\*.htm %TARGET%
+
+rem copy CSS
+echo ---------------------
+copy %SOURCEDIR%\*.css %TARGET%
+
+
+rem copy Images for menu
+echo -------------------
+copy %SOURCEDIR%\images\leaf.gif %IMAGES%
+copy %SOURCEDIR%\images\minus.gif %IMAGES%
+copy %SOURCEDIR%\images\plus.gif %IMAGES%
+
+rem Generate HTML version of schemes files
+set FILE=%TARGET%\fpml-schemes.html
+if exist %FILE% del %FILE%
+echo Generate scheme definitions
+echo ---------------------------
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\schemeDefinitions.xsl date="%DATE%" time="%TIME%"
+
+rem Generate HTML Schemes frame
+echo -----------------------
+echo Generate HTML Schemes frame
+echo -----------------------
+set FILE=%TARGET%\index.html
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemes.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js"
+
+rem Generate tocTab4 javascript file
+echo -------------------------------
+echo Generate tocTab4 javascript file
+echo --------------------------------
+set FILE=%TARGET%\tocTab4.js
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\createTocTabSchemes.xsl targetFile="fpml-schemes.html"
+
+:end

@@ -1,0 +1,45 @@
+@echo off
+rem Author:  Brian Lynn, GEM LLC for ISDA
+rem March. 2003
+rem Copyright (c) 2002-2012
+rem
+rem Usage:
+rem   check [view] [ALL|SCHEMA|CODES]
+
+rem call all validation for each directory to check examples
+
+rem copy xml files to target locations
+set CHKVIEW=%1
+if "%CHKVIEW%" == "" set CHKVIEW=ALL
+set CHECK=%2
+if "%CHECK%" == "" set CHECK=ALL
+
+echo Copy , view = %CHKVIEW%, type = %CHECK%
+rem pause
+call copyxml %CHKVIEW% ALL
+echo Finsished Copy , view = %CHKVIEW%, type = %CHECK%
+
+rem create directory to output error files
+if not exist schema_errors md schema_errors
+del /q schema_errors\*.*
+if not exist tmp md tmp
+
+echo Check, view = %CHKVIEW%, type = %CHECK%
+
+rem check each directory
+rem if "%CHKVIEW%" == "ALL" call check-dir src %CHECK%
+if "%CHKVIEW%" == "ALL" call check-dir xml confirmation-view-examples
+if "%CHKVIEW%" == "master" call check-dir xml confirmation-view-examples
+if NOT "%CHKVIEW%" == "ALL" call check-dir xml\%CHKVIEW% %CHECK% %CHKVIEW%
+
+echo Finished check, view = %CHKVIEW%, type = %CHECK%, now combining errors
+rem pause
+
+call combine_errors confirmation_business_processes
+call combine_errors confirmation_products
+call combine_errors confirmation
+call combine_errors reporting
+call combine_errors pretrade
+call combine_errors transparency
+call combine_errors recordkeeping
+
