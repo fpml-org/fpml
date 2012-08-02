@@ -47,14 +47,22 @@ FpML Schemes (represented in XML)
  commodity-coal-quality-adjustments
  commodity-coal-transportation-equipment
  commodity-code
+ commodity-delivery-risk - (working-draft)
+ commodity-environmental-tracking-system - (working-draft)
  commodity-expire-relative-to-event
  commodity-frequency-type
  commodity-fx-type
+ commodity-information-provider - (working-draft)
  commodity-market-disruption
  commodity-market-disruption-fallback
+ commodity-metal-brand-manager - (working-draft)
+ commodity-metal-brand-name - (working-draft)
+ commodity-metal-product-type - (working-draft)
+ commodity-metal-shape - (working-draft)
  commodity-pay-relative-to-event
  commodity-quantity-frequency
- commodity-reference-price - (2 versions)
+ commodity-reference-price-1-0 - (not in use)
+ commodity-reference-price 
  compounding-frequency
  compression-type
  confirmation-method
@@ -69,6 +77,7 @@ FpML Schemes (represented in XML)
  credit-support-agreement-type
  cut-name
  day-count-fraction
+ declear-reason - (working-draft)
  derivative-calculation-method
  designated-priority
  determination-method
@@ -147,6 +156,7 @@ FpML Schemes (represented in XML)
  valuation-set-detail - (missing)
  verification-method
  verification-status
+ weather-index-reference-level - (working-draft)
  withdrawal-reason
  
 External Schemes (represented in Specification, not in XML)
