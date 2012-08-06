@@ -369,6 +369,15 @@
 		<skip>compliancePeriod</skip>
 		<skip>failureToDeliverApplicable</skip>
 		<skip>eEPParameters</skip>
+		<skip>businessDays</skip>
+		<skip>dataCorrection</skip>
+		<skip>dataProvider</skip>
+		<skip>finalEditedData</skip>
+		<skip>weatherStation</skip>
+		<skip>weatherStationFallback</skip>
+		<skip>weatherStationSecondFallback</skip>
+		<skip>alternativeDataProvider</skip>
+		<skip>synopticDataFallback</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
