@@ -17,10 +17,24 @@
 	<xsl:param name="correlation.id" select="'456'"/>
 	<xsl:param name="sender" select="'abc'"/>
 	<xsl:param name="recipient" select="'sdr'"/>
-	<xsl:param name="time" select="'2011-01-01T00:00:00Z'"/>
-	<xsl:param name="exec.timestamp" select="'2011-01-01T09:12:34Z'"/>
+	<xsl:param name="default.trade.date" select="'2012-08-01'"/>
+	<xsl:param name="msg.time" select="'T09:12:47Z'"/>
+	<xsl:param name="exec.time" select="'T09:12:34Z'"/>
 	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
 	<xsl:param name ="current.year" select="substring($current.date,11)"/>
+
+	<xsl:variable name="trade.date">
+		<xsl:choose>
+			<xsl:when test=".//*:trade/*:tradeHeader/*:tradeDate">
+				<xsl:value-of select="(.//*:trade/*:tradeHeader/*:tradeDate)[1]"/>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:value-of select="$default.trade.date"/>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:variable>
+	<xsl:variable name="time" select="concat($trade.date,$msg.time)"/>
+	<xsl:variable name="exec.timestamp" select="concat($trade.date,$exec.time)"/>
 
 	<!--<xsl:param name="uri">http://www.fpml.org/FpML-5/confirmation</xsl:param>-->
 	
@@ -462,7 +476,7 @@
 		<xsl:apply-templates mode="ir.swaption.type" select=".."/>
 	</xsl:template>	
 
-	<xsl:template match="*:quantity[local-name(..) != 'totalPhysicalQuantity' and local-name(../../..) != 'oilPhysicalLeg' and (local-name(..) != 'numberOfAllowances') and local-name(..) !='weatherIndexStrikeLevel']" mode="conv-info"/>
+	<xsl:template match="*:quantity[local-name(..) != 'totalPhysicalQuantity' and local-name(../../..) != 'oilPhysicalLeg' and (local-name(..) != 'numberOfAllowances') and local-name(..) !='weatherIndexStrikeLevel' and local-name(..) != 'weatherIndexLevel']" mode="conv-info"/>
 
 	<xsl:template match="*:fixedAmountCalculation/*:calculationAmount" mode="conv-info"/>
 
