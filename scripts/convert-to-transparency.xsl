@@ -17,8 +17,8 @@
 	<xsl:param name="correlation.id" select="'456'"/>
 	<xsl:param name="sender" select="'abc'"/>
 	<xsl:param name="recipient" select="'sdr'"/>
-	<xsl:param name="time" select="'2011-01-01T00:00:00'"/>
-	<xsl:param name="exec.timestamp" select="'2011-01-01T09:12:34'"/>
+	<xsl:param name="time" select="'2011-01-01T00:00:00Z'"/>
+	<xsl:param name="exec.timestamp" select="'2011-01-01T09:12:34Z'"/>
 	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
 	<xsl:param name ="current.year" select="substring($current.date,11)"/>
 
@@ -462,7 +462,7 @@
 		<xsl:apply-templates mode="ir.swaption.type" select=".."/>
 	</xsl:template>	
 
-	<xsl:template match="*:quantity[local-name(..) != 'totalPhysicalQuantity' and local-name(../../..) != 'oilPhysicalLeg' and (local-name(..) != 'numberOfAllowances')]" mode="conv-info"/>
+	<xsl:template match="*:quantity[local-name(..) != 'totalPhysicalQuantity' and local-name(../../..) != 'oilPhysicalLeg' and (local-name(..) != 'numberOfAllowances') and local-name(..) !='weatherIndexStrikeLevel']" mode="conv-info"/>
 
 	<xsl:template match="*:fixedAmountCalculation/*:calculationAmount" mode="conv-info"/>
 
