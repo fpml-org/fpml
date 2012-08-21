@@ -7,16 +7,6 @@
 <xsd:schema xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:dsig="http://www.w3.org/2000/09/xmldsig#" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views" targetNamespace="http://www.fpml.org/FpML-5/master" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision$" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
 	<xsd:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="xmldsig-core-schema.xsd"/>
 	<xsd:include schemaLocation="fpml-doc.xsd"/>
-	<xsd:complexType name="Acknowledgement">
-		<xsd:complexContent>
-			<xsd:extension base="ResponseMessage">
-				<xsd:sequence>
-					<xsd:element name="originalMessage" type="UnprocessedElementWrapper" minOccurs="0"/>
-					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="AdditionalData">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Provides extra information not represented in the model that may be useful in processing the message i.e. diagnosing the reason for failure.</xsd:documentation>
@@ -59,6 +49,26 @@
 				</xsd:element>
 			</xsd:choice>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="Acknowledgement">
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:element name="originalMessage" type="UnprocessedElementWrapper" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="BusinessProcess">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to identify the type of business process in a request.  Examples include Allocation, Clearing, Confirmation, etc.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="businessProcessScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/business-process"/>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="CorrectableRequestMessage">
 		<xsd:annotation>
@@ -190,14 +200,6 @@
 		<xsd:complexContent>
 			<xsd:extension base="Document"/>
 		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="UnprocessedElementWrapper">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type holding a structure that is unvalidated</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:any processContents="skip"/>
-		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="MessageAddress">
 		<xsd:annotation>
@@ -364,42 +366,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:group name="PortfolioReference.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio reference request structure to be included in a message.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="portfolioReference" type="PortfolioReference"/>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="PortfolioConstituentReference.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a model group that allows a constituent of a portfolio to be included in a request retransmission message.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="portfolioReference" type="PortfolioConstituentReference"/>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="PortfolioReferenceBase.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio to be identified in a response message.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="portfolioReference" type="PortfolioReferenceBase"/>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="PortfolioReferenceOrReportIdentification.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a model group that allows either details of a portoflio constituent or report constituent to be provided.  Typically this will be used in a request retransmission message.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:group ref="PortfolioConstituentReference.model"/>
-			<xsd:group ref="ReportSectionIdentification.model"/>
-		</xsd:choice>
-	</xsd:group>
 	<xsd:complexType name="ProblemLocation">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Provides a lexical location (i.e. a line number and character for bad XML) or an XPath location (i.e. place to identify the bad location for valid XML).</xsd:documentation>
@@ -456,54 +422,6 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-	<xsd:complexType name="ReportIdentification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that allows the specific report and section to be identified.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="ReportSectionIdentification">
-				<xsd:sequence>
-					<xsd:element name="numberOfSections" type="xsd:positiveInteger" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation>A numeric value, optionally supplied by the sender, that can be used to specify the number of sections constituting a report.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="submissionsComplete" type="xsd:boolean" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Indicates whether all sections have been sent for this report instance ID.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="ReportSectionIdentification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that allows the specific report and section to be identified.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="reportId" type="ReportId" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation>An identifier for the specific instance of this report.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="sectionNumber" type="xsd:positiveInteger" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation>A strictly ascending sequential (gapless) numeric value that can be used to identify the section of a report.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="ReportId">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that can be used to hold an identifier for a report instance.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="reportIdScheme" type="xsd:anyURI"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
 	<xsd:complexType name="RequestEventStatus">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the content model for a message allowing one party to query the status of one event (trade or post-trade event) previously sent to another party.</xsd:documentation>
@@ -517,16 +435,6 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="BusinessProcess">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that can be used to identify the type of business process in a request.  Examples include Allocation, Clearing, Confirmation, etc.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="businessProcessScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/business-process"/>
-			</xsd:extension>
-		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="RequestMessage" abstract="true">
 		<xsd:annotation>
@@ -575,6 +483,54 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="ReportId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to hold an identifier for a report instance.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="reportIdScheme" type="xsd:anyURI"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="ReportIdentification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that allows the specific report and section to be identified.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ReportSectionIdentification">
+				<xsd:sequence>
+					<xsd:element name="numberOfSections" type="xsd:positiveInteger" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>A numeric value, optionally supplied by the sender, that can be used to specify the number of sections constituting a report.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="submissionsComplete" type="xsd:boolean" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Indicates whether all sections have been sent for this report instance ID.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ReportSectionIdentification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that allows the specific report and section to be identified.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="reportId" type="ReportId" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>An identifier for the specific instance of this report.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="sectionNumber" type="xsd:positiveInteger" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>A strictly ascending sequential (gapless) numeric value that can be used to identify the section of a report.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="ResponseMessage" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type refining the generic message content model to make it specific to response messages.</xsd:documentation>
@@ -613,6 +569,188 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="ServiceAdvisory">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a human-readable notification to the users of a service.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="category" type="ServiceAdvisoryCategory">
+				<xsd:annotation>
+					<xsd:documentation>The category or type of the notification message, e.g. availability, product coverage, rules, etc.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="description" type="xsd:string">
+				<xsd:annotation>
+					<xsd:documentation>A human-readable notification.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="effectiveFrom" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The time at which the information supplied by the advisory becomes effective.  For example, if the advisory advises of a newly planned service outage, it will be the time the service outage begins.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="effectiveTo" type="xsd:dateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The time at which the information supplied by the advisory becomes no longer effective.  For example, if the advisory advises of a newly planned service outage, it will be the time the service outage ends.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ServiceAdvisoryCategory">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to describe the category of an advisory message, e.g.. Availability, Rules, Products, etc., etc..</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="serviceAdvisoryCategoryScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-advisory-category"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:annotation>
+		<xsd:documentation xml:lang="en">Event Status messages.</xsd:documentation>
+	</xsd:annotation>
+	<xsd:complexType name="ServiceNotification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for a message that allows a service to send a notification message to a user of the service.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="serviceName" type="xsd:normalizedString" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>The name of the service to which the message applies</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:choice>
+						<xsd:element name="status" type="ServiceStatus">
+							<xsd:annotation>
+								<xsd:documentation>The current state of the service (e.g. Available, Unavailable).</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="processingStatus" type="ServiceProcessingStatus">
+							<xsd:annotation>
+								<xsd:documentation>A description of the stage of processing of the service, for example EndofDayProcessingCutoffOccurred, EndOfDayProcessingCompleted. [TBD: could be combined with advisory]</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="advisory" type="ServiceAdvisory">
+							<xsd:annotation>
+								<xsd:documentation>A human-readable message providing information about the service..</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="ServiceProcessingCycle">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to describe the processing phase of a service.  For example, EndOfDay, Intraday.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="serviceProcessingCycleScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-processing-cycle"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="ServiceProcessingEvent">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to describe a stage or step in processing provided by a service, for example processing completed. </xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="serviceProcessingEventScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-processing-event"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="ServiceProcessingStatus">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the content model for report on the status of the processing by a service. In the future we may wish to provide some kind of scope or other qualification for the event, e.g. the currencies, products, or books to which it applies.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="cycle" type="ServiceProcessingCycle" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The processing cycle or phase that this message describes.  For example, EndOfDay or Intraday.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="step" type="ServiceProcessingStep" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The stage within a processing cycle or phase that this message describes.  For example, Netting or Valuation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<!-- todo: insert qualifiers, such as currency or product or book??? -->
+			<xsd:element name="event" type="ServiceProcessingEvent">
+				<xsd:annotation>
+					<xsd:documentation>The event that occurred within the cycle or step, for example "Started" or "Completed"..</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ServiceProcessingStep">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to describe what stage of processing a service is in.  For example, Netting or Valuation.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="serviceProcessingStep" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-processing-step"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="ServiceStatus">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that can be used to describe the availability or other state of a service, e.g. Available, Unavaialble.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="serviceStatusScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-status"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="UnprocessedElementWrapper">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type holding a structure that is unvalidated</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:any processContents="skip"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VerificationStatus">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The verification status of the position as reported by the sender (Verified, Disputed).</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="verificationStatusScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/verification-status"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="VerificationStatusNotification">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="status" type="VerificationStatus" >
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The reason for any dispute or change in verification status.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" >
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:group name="Correlation.model">
 		<xsd:annotation>
 			<xsd:documentation>A model group defining the elements used for process correlation.  The correlation ID is used to link followup corrections and retractions to the original request, and to help identify which replies link to which requests. The parent correlation ID is used to keep track of the parent process.</xsd:documentation>
@@ -624,22 +762,6 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:group ref="CorrelationId.model"/>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="CorrelationId.model">
-		<xsd:annotation>
-			<xsd:documentation>A model group defining the element used for process correlation.  The correlation ID is used to link followup corrections and retractions to the original request, and to help identify which replies link to which requests. </xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="correlationId" type="CorrelationId">
-				<xsd:annotation>
-					<xsd:documentation>A qualified identifier used to correlate between messages</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" maxOccurs="2"/>
-						<view:override view="recordkeeping" maxOccurs="2"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="CorrelationAndOptionalSequence.model">
@@ -658,6 +780,22 @@
 		<xsd:sequence>
 			<xsd:group ref="Correlation.model"/>
 			<xsd:group ref="Sequence.model"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="CorrelationId.model">
+		<xsd:annotation>
+			<xsd:documentation>A model group defining the element used for process correlation.  The correlation ID is used to link followup corrections and retractions to the original request, and to help identify which replies link to which requests. </xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="correlationId" type="CorrelationId">
+				<xsd:annotation>
+					<xsd:documentation>A qualified identifier used to correlate between messages</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" maxOccurs="2"/>
+						<view:override view="recordkeeping" maxOccurs="2"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="Exception.model">
@@ -707,11 +845,11 @@
 					<xsd:documentation xml:lang="en">The date and time (on the source system) when this message instance will be considered expired.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-		        <xsd:element name="implementationSpecification" type="ImplementationSpecification" minOccurs="0" >
-			  <xsd:annotation>
-			    <xsd:documentation xml:lang="en">The version(s) of specifications that the sender asserts the message was developed for.</xsd:documentation>
-			  </xsd:annotation>
-		        </xsd:element>
+			<xsd:element name="implementationSpecification" type="ImplementationSpecification" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The version(s) of specifications that the sender asserts the message was developed for.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="partyMessageInformation" type="PartyMessageInformation" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Additional message information that may be provided by each involved party.</xsd:documentation>
@@ -720,7 +858,43 @@
 			<xsd:element ref="dsig:Signature" minOccurs="0" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:group>
-		<xsd:group name="ReportSectionIdentification.model">
+	<xsd:group name="PortfolioConstituentReference.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a constituent of a portfolio to be included in a request retransmission message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioReference" type="PortfolioConstituentReference"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="PortfolioReference.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio reference request structure to be included in a message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioReference" type="PortfolioReference"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="PortfolioReferenceBase.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows a portfolio to be identified in a response message.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="portfolioReference" type="PortfolioReferenceBase"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="PortfolioReferenceOrReportIdentification.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a model group that allows either details of a portoflio constituent or report constituent to be provided.  Typically this will be used in a request retransmission message.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:group ref="PortfolioConstituentReference.model"/>
+			<xsd:group ref="ReportSectionIdentification.model"/>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:group name="ReportSectionIdentification.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Defines a model group that allows a chunck of a report to be included in a request retransmission message.</xsd:documentation>
 		</xsd:annotation>
@@ -741,202 +915,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
-	<xsd:annotation>
-		<xsd:documentation xml:lang="en">Event Status messages.</xsd:documentation>
-	</xsd:annotation>
-	<xsd:element name="requestEventStatus" type="RequestEventStatus"/>
-	<!-- requests the retransmission of a constituent of a portfolio or a section of a report -->
-	<xsd:element name="requestRetransmission" type="RequestRetransmission">
-		<xsd:annotation>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-	</xsd:element>
-
-	<xsd:complexType name="ServiceNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the content model for a message that allows a service to send a notification message to a user of the service.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="NotificationMessage">
-				<xsd:sequence>
-					<xsd:element name="serviceName" type="xsd:normalizedString" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation>The name of the service to which the message applies</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:choice>
-						<xsd:element name="status" type="ServiceStatus">
-							<xsd:annotation>
-								<xsd:documentation>The current state of the service (e.g. Available, Unavailable).</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="processingStatus" type="ServiceProcessingStatus">
-							<xsd:annotation>
-								<xsd:documentation>A description of the stage of processing of the service, for example EndofDayProcessingCutoffOccurred, EndOfDayProcessingCompleted. [TBD: could be combined with advisory]</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="advisory" type="ServiceAdvisory">
-							<xsd:annotation>
-								<xsd:documentation>A human-readable message providing information about the service..</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:choice>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-
-
-	<xsd:complexType name="ServiceProcessingStatus">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the content model for report on the status of the processing by a service. In the future we may wish to provide some kind of scope or other qualification for the event, e.g. the currencies, products, or books to which it applies.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="cycle" type="ServiceProcessingCycle" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation>The processing cycle or phase that this message describes.  For example, EndOfDay or Intraday.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="step" type="ServiceProcessingStep" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation>The stage within a processing cycle or phase that this message describes.  For example, Netting or Valuation.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-<!-- todo: insert qualifiers, such as currency or product or book??? -->
-			<xsd:element name="event" type="ServiceProcessingEvent">
-				<xsd:annotation>
-					<xsd:documentation>The event that occurred within the cycle or step, for example "Started" or "Completed"..</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="ServiceStatus">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that can be used to describe the availability or other state of a service, e.g. Available, Unavaialble.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="serviceStatusScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-status"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="ServiceProcessingCycle">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that can be used to describe the processing phase of a service.  For example, EndOfDay, Intraday.</xsd:documentation>
-
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="serviceProcessingCycleScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-processing-cycle"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="ServiceProcessingStep">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that can be used to describe what stage of processing a service is in.  For example, Netting or Valuation.</xsd:documentation>
-
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="serviceProcessingStep" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-processing-step"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="ServiceProcessingEvent">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that can be used to describe a stage or step in processing provided by a service, for example processing completed. </xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="serviceProcessingEventScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-processing-event"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="ServiceAdvisory">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining the content model for a human-readable notification to the users of a service.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="category" type="ServiceAdvisoryCategory">
-				<xsd:annotation>
-					<xsd:documentation>The category or type of the notification message, e.g. availability, product coverage, rules, etc.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="description" type="xsd:string">
-				<xsd:annotation>
-					<xsd:documentation>A human-readable notification.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="effectiveFrom" type="xsd:dateTime" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation>The time at which the information supplied by the advisory becomes effective.  For example, if the advisory advises of a newly planned service outage, it will be the time the service outage begins.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="effectiveTo" type="xsd:dateTime" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation>The time at which the information supplied by the advisory becomes no longer effective.  For example, if the advisory advises of a newly planned service outage, it will be the time the service outage ends.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-
-	<xsd:complexType name="ServiceAdvisoryCategory">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that can be used to describe the category of an advisory message, e.g.. Availability, Rules, Products, etc., etc..</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="serviceAdvisoryCategoryScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/service-advisory-category"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="VerificationStatusNotification">
-		<xsd:complexContent>
-			<xsd:extension base="NonCorrectableRequestMessage">
-				<xsd:sequence>
-					<xsd:element name="status" type="VerificationStatus" >
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The reason for any dispute or change in verification status.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" >
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="VerificationStatus">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The verification status of the position as reported by the sender (Verified, Disputed).</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="verificationStatusScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/verification-status"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
 	<xsd:element name="eventStatusResponse" type="EventStatusResponse"/>
 	<xsd:element name="eventStatusException" type="Exception"/>
 	<xsd:element name="messageRejected" type="Exception">
@@ -948,6 +926,16 @@
 	<xsd:element name="serviceNotification" type="ServiceNotification"/>
 	<xsd:element name="serviceNotificationException" type="Exception"/>
 
+	<xsd:element name="requestEventStatus" type="RequestEventStatus"/>
+	<!-- requests the retransmission of a constituent of a portfolio or a section of a report -->
+	<xsd:element name="requestRetransmission" type="RequestRetransmission">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+	</xsd:element>
+	
 	<xsd:element name="verificationStatusNotification" type="VerificationStatusNotification"/>
 	<xsd:element name="verificationStatusException" type="Exception"/>
 	<xsd:element name="verificationStatusAcknowledgement" type="Acknowledgement"/>
