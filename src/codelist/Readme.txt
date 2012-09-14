@@ -46,7 +46,7 @@ FpML Schemes (represented in XML)
  commodity-coal-product-type
  commodity-coal-quality-adjustments
  commodity-coal-transportation-equipment
- commodity-code
+ commodity-code - (The CFTC based code for Large Trader Position Reporting (Part 20) purposes)
  commodity-delivery-risk - (working-draft)
  commodity-environmental-tracking-system - (working-draft)
  commodity-expire-relative-to-event
@@ -59,10 +59,12 @@ FpML Schemes (represented in XML)
  commodity-metal-brand-name - (working-draft)
  commodity-metal-product-type - (working-draft)
  commodity-metal-shape - (working-draft)
+ commodity-oil-product - (working-draft)
+ commodity-oil-product-type - (working-draft)
  commodity-pay-relative-to-event
  commodity-quantity-frequency
  commodity-reference-price-1-0 - (not in use)
- commodity-reference-price 
+ commodity-reference-price - (The CFTC based code for Large Trader Position Reporting (Part 20) purposes )
  compounding-frequency
  compression-type
  confirmation-method
