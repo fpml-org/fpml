@@ -548,6 +548,11 @@
 							<xsd:documentation xml:lang="en">The trade id of the trade(s) upon which this was based, for example the ID of the trade that was submitted for clearing if this is a cleared trade, or of the original trade if this was novated or cancelled and rebooked, or the list of trades that were netted or compressed together in the case of a compression event.  The originatingEvent will explain why the trade was created; the existence and number of originatingTradeId elements should correspond to the originatingEvent, and they should be interpreted using that field.  If the trade is inside a business event structure (such as a novation or a compression event) this element shuld not be populated; instead the event shoudl be used to represent the other trades.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+					<xsd:element name="productComponentIdentifier" type="ProductComponentIdentifier" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The USIs of the components of this trade, when this trade contains a strategy.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -996,6 +1001,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="Product">
 				<xsd:sequence>
+					<xsd:element name="strategyComponentIdentifier" type="StrategyComponentIdentification" minOccurs="0" maxOccurs="unbounded"/>
 					<xsd:element name="premiumProductReference" type="ProductReference" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Indicates which product within a strategy represents the premium payment.</xsd:documentation>
@@ -1006,6 +1012,24 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="StrategyComponentIdentification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Associates trade identifiers with components of a strategy.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="tradeIdentifierReference" type="PartyTradeIdentifierReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A reference to a party trade ID.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="componentReference" type="ProductReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A reference to a component of the strategy (typically a product).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+
 	<xsd:complexType name="SupervisorRegistration">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Provides information about a regulator or other supervisory body that an organization is registered with.</xsd:documentation>
@@ -1330,6 +1354,36 @@
 			</xsd:choice>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<xsd:complexType name="ProductComponentIdentifier">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a USI for the a subproduct component of a strategy.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="premiumProductReference" type="ProductReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates which product within a strategy this ID is associated with.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="issuer" type="IssuerId">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="reporting" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="tradeId" type="TradeId">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="reporting" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="TradeInformation">
 		<xsd:annotation>

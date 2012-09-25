@@ -323,14 +323,13 @@
 		<skip product="commoditySwap">calculationPeriodsScheduleReference</skip>
 		<skip product="commodityOption">calculationPeriodsScheduleReference</skip>
 		<skip product="commodityOption">exerciseFrequency</skip>
-		<skip>calculationPeriodsSchedule</skip>
 		<skip>lag</skip>
 		<skip>businessCalendar</skip>
 		<skip>settlementPeriodsReference</skip>
 		<skip product="commoditySwap">calculationDates</skip>
 		<skip product="commoditySwap">calculationPeriods</skip>
-		<skip product="commoditySwap">calculationPeriodsSchedule</skip>
 		<skip product="commoditySwap">calculationPeriodsReference</skip>
+		<skip product="commodityOption">calculationPeriodsReference</skip>
 		<skip product="commoditySwap">calculationPeriodsScheduleReference</skip>
 		<skip product="commoditySwap">calculationDatesReference</skip>
 		<skip product="commoditySwap">paymentDates</skip>
@@ -481,7 +480,8 @@
 	<xsl:template match="*:fixedAmountCalculation/*:calculationAmount" mode="conv-info"/>
 
 	<xsl:template match="*:pricingDates/*:pricingDates" mode="conv-info"/>
-	<xsl:template match="*:commodityOption/*:pricingDates" mode="conv-info"/>
+	<xsl:template match="*:commodityOption/*:pricingDates[not(*:dayDistribution)]" mode="conv-info"/>
+	<xsl:template match="*:floatingStrikePricePerUnit/*:pricingDates" mode="conv-info"/>
 	<xsl:template match="*:commodityOption/*:calculationPeriods" mode="conv-info"/>
 	<xsl:template match="*:commodityOption/*:americanExercise/*:frequency" mode="conv-info"/>
 	<xsl:template match="*:commodityOption/*:americanExercise/*:relativeCommencementDates" mode="conv-info"/>
@@ -494,6 +494,8 @@
 	<xsl:template match="*:commodityPhysicalExercise/*:writtenConfirmation" mode="conv-info"/>
 	<xsl:template match="*:commodityPhysicalExercise/*:writtenConfirmation" mode="conv-info"/>
 
+
+	<xsl:template match="*:commodityOption/*:exercise/*:europeanExercise/*:expirationDate/*:relativeDate/*:dateRelativeTo" mode="conv-info"/>
 
 	<xsl:template match="*:commodity/*:unit" mode="conv-info"/>
 	<xsl:template match="*:commodity/*:currency" mode="conv-info"/>
@@ -537,9 +539,10 @@
 
 	<!-- power overrides -->
 	<xsl:template match="*:electricityPhysicalLeg/*:deliveryPeriods" mode="conv-info"/>
-	<xsl:template match="*:settlementPeriods[local-name(..) != 'electricityPhysicalLeg']" mode="conv-info"/>
+	<xsl:template match="*:settlementPeriods" mode="conv-info"/>
 	<xsl:template match="*:deliveryQuantity[not(*)]" mode="conv-info"/>
 
+	<!--
 	<xsl:template match="*:electricityPhysicalLeg/*:deliveryConditions" mode="conv-info">
 		<xsl:param name="product" />
 		<xsl:if test="not(entryPoint) or not(withdrawalPoint)">
@@ -553,6 +556,7 @@
 			</xsl:apply-templates>
 		</xsl:element>
 	</xsl:template>	
+	-->
 
 	<xsl:template match="*:electricityPhysicalLeg/*:deliveryQuantity[not(*:totalQuantity)]/*:physicalQuantity" mode="conv-info">
 		<xsl:param name="product" />
@@ -563,10 +567,12 @@
 		</xsl:element>
 	</xsl:template>	
 
+	<!--
 	<xsl:template match="*:firm|*:nonFirm|*:systemFirm|*:unitFirm" mode="conv-info">
 		<xsl:variable name="tag" select="local-name(.)"/>
 		<xsl:element name="{$tag}" namespace="{$ns}"/>
 	</xsl:template>	
+	-->
 
 	<!-- for period = 1T swaps, copy period qty to total qty if total qty is missing -->
 

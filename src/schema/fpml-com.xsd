@@ -2548,7 +2548,7 @@
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Commodity Pricing Dates.</xsd:documentation>
 					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="0"/>
 						<view:override view="recordkeeping" minOccurs="1"/>
 					</xsd:appinfo>
 				</xsd:annotation>
@@ -2667,7 +2667,15 @@
 		<xsd:complexContent>
 			<xsd:extension base="FloatingLegCalculation">
 				<xsd:sequence>
-					<xsd:element ref="commodity"/>
+					<xsd:element ref="commodity">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="reporting" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -3972,11 +3980,13 @@
 			<xsd:documentation xml:lang="en">Physically settled oil or refined products leg.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:group name="CommodityAsian.model">
+	<!--Other commodity features could be added here-->
+	<xsd:group name="CommodityOptionFeatures.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Model group containing features specific to asian/averaging commodity options.</xsd:documentation>
+			<xsd:documentation>Describes additional features within the option.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
+			<!--Made the effective date optional to be used with other commodity features like floating strike price-->
 			<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The effective date of the Commodity Option Transaction. Note that the Termination/Expiration Date should be specified in expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type, as applicable.</xsd:documentation>
@@ -3985,6 +3995,22 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="terminationDate" type="AdjustableOrRelativeDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the termination date of the Commodity Option Transaction.  In some confirmations this will be indicated as the second date in "Option Term" or "Term". Note: If provided, terminationDate should not be before specified expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="0"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="CommodityAsian.model" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="CommodityAsian.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Model group containing features specific to asian/averaging commodity options.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
 			<xsd:choice>
 				<xsd:element name="calculationPeriodsSchedule" type="CommodityCalculationPeriodsSchedule">
 					<xsd:annotation>
@@ -4264,24 +4290,26 @@
 			<xsd:documentation xml:lang="en">Items specific to financially-settled commodity options.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
+			<!--Commodity Spread proposal in all views -->
 			<xsd:element name="commodity" type="Commodity" maxOccurs="2">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the underlying component. At the time of the initial schema design, only underlyers of type Commodity are supported; the choice group in the future could offer the possibility of adding other types later. Note: two "commodity" elements are used to describe the spread between the two commodities.</xsd:documentation>
 					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-						<view:override view="reporting" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="1" maxOccurs="2"/>
+						<view:override view="recordkeeping" minOccurs="1" maxOccurs="2"/>
+						<view:override view="reporting" minOccurs="1" maxOccurs="2"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:group ref="CommodityAsian.model" minOccurs="0">
+            <!--new model for diff. commodity option features-->
+			<xsd:group ref="CommodityOptionFeatures.model" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A group containing properties specific to Asian options.</xsd:documentation>
+					<xsd:documentation>Describes additional features within the option.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="transparency" minOccurs="0"/>
 						<view:override view="recordkeeping" minOccurs="1"/>
 					</xsd:appinfo>
-				</xsd:annotation>
+				</xsd:annotation>	
 			</xsd:group>
 			<xsd:group ref="CommodityNotionalQuantity.model">
 				<xsd:annotation>
@@ -4298,14 +4326,28 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-            <xsd:group ref="CommodityStrikePrice.model">
+            <xsd:choice>
             	<xsd:annotation>
-            		<xsd:documentation xml:lang="en">The different options for specifying the Strike price per unit. This will consists of a single strike price of a strike price schedule.</xsd:documentation>
             		<xsd:appinfo>
             			<view:override view="transparency" minOccurs="0"/>
             		</xsd:appinfo>
             	</xsd:annotation>
-            </xsd:group>
+                <xsd:group ref="CommodityStrikePrice.model">
+                    <xsd:annotation>
+                        <xsd:documentation xml:lang="en">The different options for specifying the Strike price per unit. This will consists of a single strike price of a strike price schedule.</xsd:documentation>
+                    	<xsd:appinfo>
+                    		<view:override view="transparency" minOccurs="1"/>
+                    	</xsd:appinfo>
+                    </xsd:annotation>
+                </xsd:group>
+				<xsd:group ref="CommodityFloatingStrikePrice.model">
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:group>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="CommodityFixedPhysicalQuantity.model">
@@ -4413,6 +4455,29 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="CommodityFloatingStrikePrice.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The different options for specifying the average strike price per unit.  These options are to specify a single average strike price per unit or to specify a schedule of average strike prices.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="floatingStrikePricePerUnit" type="FloatingStrikePrice">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency amount of the strike price per unit.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="floatingStrikePricePerUnitSchedule" type="CommodityCalculationPeriodsSchedule">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Other-represented elsewhere"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
 	</xsd:group>
 	<xsd:group name="CommodityFreightFlatRate.model">
 		<xsd:annotation>
