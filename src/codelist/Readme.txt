@@ -17,6 +17,7 @@ The "codelist.zip" file contains the following coding Scheme XML files:
 
 FpML Schemes (represented in XML)
 ================================
+ account-type  - (working-draft)
  allocation-reporting-status
  asset-class 
  asset-measure
@@ -158,6 +159,7 @@ FpML Schemes (represented in XML)
  valuation-set-detail - (missing)
  verification-method
  verification-status
+ weather-data-provider - (working-draft)
  weather-index-reference-level - (working-draft)
  withdrawal-reason
  
