@@ -85,7 +85,7 @@
 					<xsd:documentation xml:lang="en">The name by which the account is known.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="accountType" type="AccountType" minOccurs="0">
+            <xsd:element name="accountType" type="AccountType" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The type of account. e.g., Client, House </xsd:documentation>
 				</xsd:annotation>
@@ -895,6 +895,19 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<!-- IY moved from fpml-eq-shared.xsd for EQS PSA CFD proposal -->
+	<xsd:complexType name="Collateral">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type for defining the obligations of the counterparty subject to credit support requirements.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="independentAmount" type="IndependentAmount">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Independent Amount is an amount that usually less creditworthy counterparties are asked to provide. It can either be a fixed amount or a percentage of the Transaction's value. The Independent Amount can be: (i) transferred before any trading between the parties occurs (as a deposit at a third party's account or with the counterparty) or (ii) callable after trading has occurred (typically because a downgrade has occurred). In situation (i), the Independent Amount is not included in the calculation of Exposure, but in situation (ii), it is included in the calculation of Exposure. Thus, for situation (ii), the Independent Amount may be transferred along with any collateral call. Independent Amount is a defined term in the ISDA Credit Support Annex. ("with respect to a party, the amount specified as such for that party in Paragraph 13; if no amount is specified, zero").</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="CollateralValueAllocation">
 		<xsd:sequence>
 			<xsd:element name="type" type="CollateralValueAllocationEnum">
@@ -1166,6 +1179,41 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<!-- IY moved from fpml-eq-shared.xsd for EQS PSA CFD proposal -->
+	<xsd:complexType name="DirectionalLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract base class for all directional leg types with effective date, termination date, where a payer makes a stream of payments of greater than zero value to a receiver.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Leg">
+				<xsd:sequence>
+					<xsd:element name="legIdentifier" type="LegIdentifier" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Version aware identification of this leg.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="PayerReceiver.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="PartySpecific"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the effective date of this leg of the swap. When defined in relation to a date specified somewhere else in the document (through the relativeDate component), this element will typically point to the effective date of the other leg of the swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="terminationDate" type="AdjustableOrRelativeDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the termination date of this leg of the swap. When defined in relation to a date specified somewhere else in the document (through the relativeDate component), this element will typically point to the termination date of the other leg of the swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="Documentation">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An entity for defining the definitions that govern the document and should include the year and type of definitions referenced, along with any relevant documentation (such as master agreement) and the date it was signed.</xsd:documentation>
@@ -1235,7 +1283,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="EmbeddedOptionType">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A flexible description of the type or characteristics of an option embbedded within another product. For example, a cancelable provision or an optional early termination provision.</xsd:documentation>
+            <xsd:documentation xml:lang="en">A flexible description of the type or characteristics of an option embbedded within another product. For example, a cancelable provision or an optional early termination provision.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
@@ -1580,8 +1628,7 @@
 							<xsd:appinfo>
 								<view:exclusive view="transparency"/>
 							</xsd:appinfo>
-
-						</xsd:annotation>
+                        </xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
@@ -1958,6 +2005,17 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<!-- IY moved from fpml-doc.xsd for EQS PSA CFD proposal -->
+	<xsd:complexType name="IndependentAmount">
+		<xsd:sequence>
+			<xsd:group ref="PayerReceiver.model"/>
+			<xsd:element name="paymentDetail" type="PaymentDetail" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A container element allowing a schedule of payments associated with the Independent Amount.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="IndustryClassification">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A party's industry sector classification.</xsd:documentation>
@@ -2097,6 +2155,31 @@
 			<xsd:documentation xml:lang="en">A supertype of leg. All swap legs extend this type.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<!-- IY moved from fpml-eq-shared.xsd for EQS PSA CFD proposal -->
+	<xsd:complexType name="LegId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Leg identity.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Token60">
+				<xsd:attribute name="legIdScheme" type="xsd:anyURI" use="required"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+    <!-- IY moved from fpml-eq-shared.xsd for EQS PSA CFD proposal -->
+	<xsd:complexType name="LegIdentifier">
+		<xsd:annotation>
+			<xsd:documentation>Version aware identification of a leg.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="legId" type="LegId">
+				<xsd:annotation>
+					<xsd:documentation>Identity of this leg.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="VersionHistory.model" minOccurs="0"/>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="LegalEntity">
 		<xsd:annotation>
@@ -2866,6 +2949,44 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<!-- IY moved from fpml-doc.xsd for EQS PSA CFD proposal -->
+	<xsd:complexType name="PaymentDetail">
+		<xsd:complexContent>
+			<xsd:extension base="PaymentBase">
+				<xsd:sequence>
+					<xsd:element name="paymentDate" type="AdjustableOrRelativeDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Payment date.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:choice>
+						<xsd:element name="paymentAmount" type="Money">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">A fixed payment amount.</xsd:documentation>
+								<xsd:appinfo>
+									<view:skip view="reporting" rationale="Technical"/>
+									<view:skip view="transparency" rationale="Technical"/>
+									<view:skip view="recordkeeping" rationale="Technical"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:sequence>
+							<xsd:element name="paymentRule" type="PaymentRule">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">A type defining the calculation rule.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="paymentAmount" type="Money" minOccurs="0">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">A fixed payment amount.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+					</xsd:choice>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="PaymentDetails">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Details on the referenced payment. e.g. Its cashflow components, settlement details.</xsd:documentation>
@@ -2907,6 +3028,12 @@
 				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="PaymentBase"/>
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- IY moved from fpml-doc.xsd for EQS PSA CFD proposal -->
+	<xsd:complexType name="PaymentRule" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The abstract base type from which all calculation rules of the independent amount must be derived.</xsd:documentation>
+		</xsd:annotation>
 	</xsd:complexType>
 	<xsd:complexType name="PaymentType">
 		<xsd:simpleContent>
@@ -3455,8 +3582,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="RelativeDateOffset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a date (referred to as the derived date) as a relative offset from another date (referred to as the anchor date). If the anchor date is itself an adjustable date then the offset is assumed to be calculated from the adjusted anchor date. A number of different scenarios can be supported, namely; 1) the derived date may simply be a number of calendar periods (days, weeks, months or years) preceding or following the anchor date; 2) the unadjusted derived date may be a number of calendar periods (days, weeks, months or years) preceding or following the anchor date with the resulting unadjusted derived date subject to adjustment in accordance with a specified business day convention, i.e. the derived date must fall on a good business day; 3) the derived date may be a number of business days preceding or following the anchor date. Note that the businessDayConvention specifies any required adjustment to the unadjusted derived date. A
-				negative or positive value in the periodMultiplier indicates whether the unadjusted derived precedes or follows the anchor date. The businessDayConvention should contain a value NONE if the day type element contains a value of Business (since specifying a negative or positive business days offset would already guarantee that the derived date would fall on a good business day in the specified business centers).</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining a date (referred to as the derived date) as a relative offset from another date (referred to as the anchor date). If the anchor date is itself an adjustable date then the offset is assumed to be calculated from the adjusted anchor date. A number of different scenarios can be supported, namely; 1) the derived date may simply be a number of calendar periods (days, weeks, months or years) preceding or following the anchor date; 2) the unadjusted derived date may be a number of calendar periods (days, weeks, months or years) preceding or following the anchor date with the resulting unadjusted derived date subject to adjustment in accordance with a specified business day convention, i.e. the derived date must fall on a good business day; 3) the derived date may be a number of business days preceding or following the anchor date. Note that the businessDayConvention specifies any required adjustment to the unadjusted derived date. A negative or positive value in the periodMultiplier indicates whether the unadjusted derived precedes or follows the anchor date. The businessDayConvention should contain a value NONE if the day type element contains a value of Business (since specifying a negative or positive business days offset would already guarantee that the derived date would fall on a good business day in the specified business centers).</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Offset">
@@ -3581,7 +3707,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="Resource">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Describes the resource that contains the media representation of a business event (i.e used for stating the Publicly Available Information). For example, can describe a file or a URL that represents the event. This type is an extended version of a type defined by RIXML (www.rixml.org). </xsd:documentation>
+			<xsd:documentation xml:lang="en">Describes the resource that contains the media representation of a business event (i.e used for stating the Publicly Available Information). For example, can describe a file or a URL that represents the event. This type is an extended version of a type defined by RIXML (www.rixml.org).</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="resourceId" type="ResourceId">
@@ -4143,8 +4269,7 @@
 		<xsd:choice>
 			<xsd:element name="floatingRate" type="FloatingRate" maxOccurs="2">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The rates to be applied to the initial or final stub may be the linear interpolation of two different rates. While the majority of the time, the rate indices will be the same as that specified in the stream and only the tenor itself will be different, it is possible to specift two different rates. For example, a 2 month stub period may use the linear interpolation of a 1 month and 3 month rate. The different rates would be specified in this component. Note that a maximum of two rates can be specified. If a stub period uses the same floating rate index, including tenor, as the regular calculation periods then this should not be specified again within this component, i.e. the stub calculation period amount component may not need to be specified even if there is an initial or final stub period. If a stub period uses a different floating rate index compared to the regular calculation periods then this should be specified within this
-						component. If specified here, they are likely to have id attributes, allowing them to be referenced from within the cashflows component.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The rates to be applied to the initial or final stub may be the linear interpolation of two different rates. While the majority of the time, the rate indices will be the same as that specified in the stream and only the tenor itself will be different, it is possible to specift two different rates. For example, a 2 month stub period may use the linear interpolation of a 1 month and 3 month rate. The different rates would be specified in this component. Note that a maximum of two rates can be specified. If a stub period uses the same floating rate index, including tenor, as the regular calculation periods then this should not be specified again within this component, i.e. the stub calculation period amount component may not need to be specified even if there is an initial or final stub period. If a stub period uses a different floating rate index compared to the regular calculation periods then this should be specified within this component. If specified here, they are likely to have id attributes, allowing them to be referenced from within the cashflows component.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="stubRate" type="xsd:decimal">
@@ -4185,6 +4310,30 @@
 				<xsd:attribute name="timezoneLocationScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/tzdatabase"/>
 			</xsd:extension>
 		</xsd:simpleContent>
+	</xsd:complexType>
+	<!-- APP added for EQS PSA CFD proposal -->
+	<xsd:complexType name="UnderlyerInterestLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing interest payments associated with and underlyer, such as financing</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="DirectionalLeg">
+				<xsd:sequence>
+					<xsd:choice>
+						<xsd:element name="fixedRate" type="xsd:decimal" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The calculation period fixed rate. A per annum rate, expressed as a decimal. A fixed rate of 5% would be represented as 0.05.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="spreadSchedule" type="SpreadSchedule" minOccurs="0" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The ISDA Spread or a Spread schedule expressed as explicit spreads and dates. In the case of a schedule, the step dates may be subject to adjustment in accordance with any adjustments specified in calculationPeriodDatesAdjustments. The spread is a per annum rate, expressed as a decimal. For purposes of determining a calculation period amount, if positive the spread will be added to the floating rate and if negative the spread will be subtracted from the floating rate. A positive 10 basis point (0.1%) spread would be represented as 0.001.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>	
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="Unit">
 		<xsd:annotation>
@@ -4633,6 +4782,34 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:choice>
+	</xsd:group>
+	<!-- APP added for EQS PSA CFD proposal -->
+	<xsd:group name="StockLoan.model">
+		<xsd:annotation>
+			<xsd:documentation>Stock Loan Content Model</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="lossOfStockBorrow" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If true, then loss of stock borrow is applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="maximumStockLoanRate" type="RestrictedPercentage" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the maximum stock loan rate for Loss of Stock Borrow.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="increasedCostOfStockBorrow" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">If true, then increased cost of stock borrow is applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="initialStockLoanRate" type="RestrictedPercentage" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the initial stock loan rate for Increased Cost of Stock Borrow.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="VersionHistory.model">
 		<xsd:sequence>

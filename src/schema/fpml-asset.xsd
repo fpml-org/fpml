@@ -117,6 +117,12 @@
 							<xsd:documentation xml:lang="en">Specifies the basket divisor amount. This value is normally used to adjust the constituent weight for pricing or to adjust for dividends, or other corporate actions.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+					<!-- APP added for EQS PSA CFD proposal -->
+					<xsd:element name="basketVersion" type="xsd:nonNegativeInteger" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Basket version, used to record changes in basket composition or weights</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:group ref="BasketIdentifier.model" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Reuses the group that specifies a name and an identifier for a given basket.</xsd:documentation>
@@ -136,6 +142,12 @@
 			<xsd:documentation xml:lang="en">A type describing each of the constituents of a basket.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
+			<!-- APP added for EQS PSA CFD proposal -->
+			<xsd:group ref="PayerReceiver.model" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the direction of performance payment of this underlyer constituent within the basket. This must be used where the basket contains a mix of long and short performance from the perspective of one party to the trade</xsd:documentation>
+				</xsd:annotation>
+			</xsd:group>
 			<xsd:element ref="underlyingAsset">
 				<xsd:annotation>
 					<xsd:appinfo>
@@ -184,6 +196,24 @@
 						<view:skip view="transparency" />
 						<view:skip view="recordkeeping"/>
 					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<!-- APP added for EQS PSA CFD proposal -->
+			<xsd:element name="underlyerFinancing" type="UnderlyerInterestLeg" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Financing terms associated with this underlyer</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<!-- APP added for EQS PSA CFD proposal -->
+			<xsd:element name="underlyerLoanRate" type="UnderlyerLoanRate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Loan rate terms associated with this underlyer. Commonly used for stock loan. You must not duplicate data elements already contained within dividend conditions at transaction level</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<!-- APP added for EQS PSA CFD proposal -->
+			<xsd:element name="underlyerCollateral" type="Collateral" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Collateral associated with this underlyer. Note that this is not typical usage, collateral is more often at transaction level</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -359,23 +389,24 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the weight of each of the underlyer constituent within the basket, either in absolute or relative terms.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="openUnits" type="xsd:decimal">
+		<!-- APP proposal for EQS PSA CFD - replaced "choice" with "sequence", made elements optional-->
+        <xsd:sequence>
+            <xsd:element name="openUnits" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The number of units (index or securities) that constitute the underlyer of the swap. In the case of a basket swap, this element is used to reference both the number of basket units, and the number of each asset components of the basket when these are expressed in absolute terms.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="basketPercentage" type="RestrictedPercentage">
+			<xsd:element name="basketPercentage" type="RestrictedPercentage" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The relative weight of each respective basket constituent, expressed in percentage. A basket percentage of 5% would be represented as 0.05.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="basketAmount" type="Money" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Basket Amount is not present in ISDA documentation or otherwise, basket is weighted on percentage (relative weight) or open units (absolute weight), both of which are stable expressions.">
+			<xsd:element name="basketAmount" type="Money"  minOccurs="0" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Basket Amount is not present in ISDA documentation or otherwise, basket is weighted on percentage (relative weight) or open units (absolute weight), both of which are stable expressions.">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">DEPRECATED. The relative weight of each respective basket constituent, expressed as a monetary amount.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-		</xsd:choice>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="ConvertibleBond">
 		<xsd:complexContent>
@@ -465,11 +496,27 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:choice>
-				<xsd:element name="dividendPayoutRatio" type="xsd:decimal">
+				<!-- APP added for EQS PSA CFD proposal -->
+				<xsd:sequence>
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the actual dividend payout ratio associated with the equity underlyer.</xsd:documentation>
+						<xsd:documentation xml:lang="en">A sequence group to describe the total, cash, and non cash dividend payout ratio associated with an equity underlyer. In certain cases the actual ratio is not known on trade inception, and only general conditions are then specified. Good practice is to specify only two of the three values, to avoid any inconsistency</xsd:documentation>
 					</xsd:annotation>
-				</xsd:element>
+					<xsd:element name="dividendPayoutRatio" type="xsd:decimal">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the total actual dividend payout ratio associated with the equity underlyer.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="dividendPayoutRatioCash" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the cash actual dividend payout ratio associated with the equity underlyer.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="dividendPayoutRatioNonCash" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the non cash actual dividend payout ratio associated with the equity underlyer.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
 				<xsd:element name="dividendPayoutConditions" type="xsd:string">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">Specifies the dividend payout conditions that will be applied in the case where the actual ratio is not known, typically because of regulatory or legal uncertainties.</xsd:documentation>
@@ -1138,6 +1185,15 @@
 				<xsd:attribute name="loanTrancheScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/underlying-asset-tranche"/>
 			</xsd:extension>
 		</xsd:simpleContent>
+	</xsd:complexType>
+    <!-- APP added for EQS PSA CFD proposal -->
+	<xsd:complexType name="UnderlyerLoanRate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines stock loan information where this is required per underlyer. You must not duplicate infromation within dividend conditions at transaction level</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="StockLoan.model"/>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:element name="basket" type="Basket" substitutionGroup="underlyingAsset">
 		<xsd:annotation>
