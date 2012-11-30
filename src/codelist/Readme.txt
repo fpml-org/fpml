@@ -84,8 +84,9 @@ FpML Schemes (represented in XML)
  derivative-calculation-method
  designated-priority
  determination-method
- embedded-option-type
+ embedded-option-type (working-draft - FpML 5-5)
  entity-type
+ esma-corporate-sector 
  event-status
  execution-type
  execution-venue-type
@@ -127,6 +128,7 @@ FpML Schemes (represented in XML)
  query-parameter-operator
  quote-timing
  reason-code
+ region (working-draft)
  regulator
  reporting-currency-type
  reporting-purpose
