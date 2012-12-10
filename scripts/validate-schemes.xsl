@@ -40,6 +40,7 @@
 		<xsl:choose>
 			<xsl:when test="$scheme = 'quantityUnitScheme'">priceQuoteUnitsScheme</xsl:when>
 			<xsl:when test="$scheme = 'quantityFrequencyScheme'">commodityQuantityFrequencyScheme</xsl:when>
+			<xsl:when test="$scheme = 'commodityBaseScheme' and $uri = 'http://www.fpml.org/coding-scheme/commodity-code'">commodityCodeScheme</xsl:when>
 			<xsl:otherwise><xsl:value-of select="$scheme"/></xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
@@ -122,6 +123,9 @@
 					and not($scheme = 'reasonCodeScheme')
 					and not($scheme = 'regulatorIdScheme')
 					and not($scheme = 'reportIdScheme')
+					and not($scheme = 'timezoneLocationScheme')
+					and not($uri= 'cme_cashflow_type')
+					and not($uri= 'cme_measure_code')
 					" >
 					<xsl:value-of select="$filename"/>: ***<xsl:value-of select="$schemeName"/>
 					<xsl:text> not found; value = </xsl:text>
