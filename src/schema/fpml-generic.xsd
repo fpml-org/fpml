@@ -10,6 +10,7 @@
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-shared.xsd"/>
 	<xsd:include schemaLocation="fpml-asset.xsd"/>
+	<xsd:include schemaLocation="fpml-com.xsd"/>
 	<!--==================================
 		GenericProduct Product elements and types
 		===============================-->
@@ -42,6 +43,11 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
+					<xsd:element name="commencementDate" type="AdjustableDate2" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">For options, the earliest exercise date of the option (corresponds to the option lock-out period).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:element name="expirationDate" type="AdjustableDate2" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">For options, the last exercise date of the option.</xsd:documentation>
@@ -52,6 +58,8 @@
 							<xsd:documentation xml:lang="en">The latest of all of the termination (accrual end) dates of the constituent or underlying streams.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+
+
 					<xsd:element name="underlyer" type="TradeUnderlyer2" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The set of underlyers to the trade that can be used in computing the trade's cashflows. If this information is needed to identify the trade, all of the trade's underlyers should be specified, whether or not they figure into the cashflow calculation. Otherwise, only those underlyers used to compute this particular cashflow need be supplied.</xsd:documentation>
@@ -62,25 +70,28 @@
 					</xsd:element>
 					<xsd:element name="notional" type="CashflowNotional" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The notional or notionals in effect on the last day of the last calculation period in each stream.</xsd:documentation>
+							<xsd:documentation xml:lang="en">The notional or notionals in effect on the reporting date.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<!-- BAL 2012-02-17 set option type to a coding scheme for flexibility-->
-					<xsd:element name="optionType" type="OptionType" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">For options, what type of option it is (e.g. butterfly).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<!-- LL 9/14/11 commented out pending WG/SC decision on how to proceed with generic properties, reverted to original definitions from 5.2TR
-					<xsd:element name="exerciseStyle" type="GenericExerciseStyle" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">For options, whether the option is a put or call option.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+
+					<xsd:choice minOccurs="0">
+						<xsd:group ref="GenericFixedIncomeFields.model" />
+<!--
+						<xsd:group ref="GenericFixedIncomeFieldsv2.model" />
 -->
+						<xsd:group ref="GenericCreditAndEquitiesFields.model" />
+						<xsd:group ref="GenericCommodityFields.model" />
+					</xsd:choice>
+					<xsd:group ref="GenericOptionFields.model" minOccurs="0"/>
+
 					<xsd:element name="settlementCurrency" type="IdentifiedCurrency" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The currency or currencies in which the product can settle.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="settlementType" type="SettlementTypeEnum" minOccurs="0" >
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">How the option settles (cash or physical) - corresponds to "Delivery Type".</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="dayCountFraction" type="DayCountFraction" minOccurs="0" maxOccurs="unbounded">
@@ -88,22 +99,166 @@
 							<xsd:documentation xml:lang="en">Specifies a day count fraction or fractions that apply to the trade; this is provided to meet regulatory reporting requirements, but is not sufficient to to fully represent the economics of the trade..</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<!--
-					<xsd:group ref="GenericProductProperty.model" minOccurs="0" maxOccurs="unbounded" />
--->
-<!--  Removed 2012-01 BAL because this duplicates information contained in SDR execution notification messages 
-					<xsd:element name="quote" type="BasicQuotation" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Valutions (observed or calculated prices or other values) for the product.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
--->
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="PartyPaymentFrequency">
+		<xsd:sequence>
+			<xsd:element name="payerPartyReference" type="PartyReference"/>
+			<xsd:element name="paymentFrequency" type="Period" />
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:group name="GenericCreditAndEquitiesFields.model">
+		<xsd:sequence>
+			<xsd:element name="partyPaymentFrequency" type="PartyPaymentFrequency" minOccurs="0"  maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:group>
+
+	<xsd:group name="GenericFixedIncomeFields.model">
+		<xsd:sequence>
+			<xsd:element name="fixedRateFixedIncomeFields" type="GenericFixedIncomeFields" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element name="floatingRateFixedIncomeFields" type="GenericFixedIncomeFields" minOccurs="0" maxOccurs="unbounded" />
+		</xsd:sequence>
+	</xsd:group>
+
+	<xsd:complexType name="GenericFixedIncomeFields">
+		<xsd:sequence>
+			<xsd:group ref="GenericFixedIncomeFieldList.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:group name="GenericFixedIncomeFieldList.model">
+		<xsd:sequence>
+			<xsd:element name="dayCountFraction" type="DayCountFraction" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies a day count fraction or fractions that apply to the trade; this is provided to meet regulatory reporting requirements, but is not sufficient to to fully represent the economics of the trade..</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="paymentFrequency" type="Period" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The frequency or frequencies at which the trade pays.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="resetFrequency" type="Period" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The frequency or frequencies at which the trade resets.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+
+<!--
+	<xsd:group name="GenericFixedIncomeFieldsv2.model">
+		<xsd:sequence>
+			<xsd:element name="fixedRateDayCountFraction" type="DayCountFraction" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies a day count fraction or fractions that apply to the trade; this is provided to meet regulatory reporting requirements, but is not sufficient to to fully represent the economics of the trade..</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="floatingRateDayCountFraction" type="DayCountFraction" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies a day count fraction or fractions that apply to the trade; this is provided to meet regulatory reporting requirements, but is not sufficient to to fully represent the economics of the trade..</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="fixedRatePaymentFrequency" type="Period" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The frequency or frequencies at which the trade pays.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="floatingRatePaymentFrequency" type="Period" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The frequency or frequencies at which the trade pays.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="fixedRateResetFrequency" type="Period" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The frequency or frequencies at which the trade resets.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="floatingRateResetFrequency" type="Period" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The frequency or frequencies at which the trade resets.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+-->
+	<xsd:group name="GenericOptionFields.model">
+		<xsd:sequence>
+			<xsd:element name="optionType" type="OptionType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">For options, what type of option it is (e.g. butterfly).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="exerciseStyle" type="GenericExerciseStyle" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">For options, whether the option is a put or call option.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+
+			<xsd:element name="strike" type="BasicQuotation" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The option strike or strikes.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="GenericCommodityFields.model">
+		<xsd:sequence>
+			<xsd:element name="grade" type="GenericCommodityGrade" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The grade(s) of material which can be delivered in seller's option.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementPeriod" type="GenericCommodityDeliveryPeriod" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the delivery time periods (normally used for electricity swaps).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="loadType" type="LoadTypeEnum" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">LoadType is a summary of the full description of the settlement periods with respect to the region. Used for describing Electricity delivery schedules (e.g. Base, Peak, Off-Peak, Custom).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:complexType name="GenericCommodityDeliveryPeriod">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en"></xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="startTime" type="OffsetPrevailingTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the hour-ending Start Time with respect to a range of Settlement Periods.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="endTime" type="OffsetPrevailingTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the hour-ending End Time with respect to a range of Settlement Periods. If neither startTime nor endTime contain an offset element and endTime is earlier than startTime, this indicates that the time period "wraps around" midnight. For example, if startTime is 23:00 and endTime is 01:00 then Settlement Periods apply from 00:00 to 01:00 and 23:00 to 00:00 on each included day.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="applicableDay" type="DayOfWeekEnum" minOccurs="0" maxOccurs="7">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the Applicable Day with respect to a range of Settlement Periods. This element can only be omitted if includesHolidays is present, in which case this range of Settlement Periods will apply to days that are holidays only.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="GenericCommodityGrade">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A flexible description of the type or characteristics of a commodity grade</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="commodityGradeScheme" type="xsd:anyURI">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The type scheme used with this commodity grade.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:attribute>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="OptionType">
 		<xsd:annotation>
@@ -151,11 +306,23 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
-			<xsd:group ref="PayerReceiver.model" minOccurs="0">
+			<xsd:element name="averagingMethod" type="AveragingMethodEnum" minOccurs="0" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the parties responsible for paying vs. receiving this asset.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The parties may specify a Method of Averaging where more than one pricing Dates is being specified as being applicable.  This defines the averaging method applicable to this asset (used for Commodities).</xsd:documentation>
 				</xsd:annotation>
-			</xsd:group>
+			</xsd:element>
+			<xsd:choice minOccurs="0">
+				<xsd:group ref="PayerReceiver.model">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the parties responsible for paying vs. receiving this asset.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:group>
+				<xsd:group ref="BuyerSeller.model">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The buying and selling party for the product. This is commonly used for options, but may also be used for other products.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:group>
+			</xsd:choice>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
@@ -169,367 +336,6 @@
 			<xsd:documentation xml:lang="en">DEPRECATED: Generic products - for use in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<!-- generic properties, added 2011-08 by BAL ... commented out pending WG/SC decision on how to proceed -->
-	<!--
-
-	<xsd:group name="GenericProductProperty.model">
-		<xsd:choice>
-				<xsd:element name="dateProperty" type="GenericDateProperty"/>
-				<xsd:element name="periodProperty" type="GenericPeriodProperty"/>
-				<xsd:element name="scheduleProperty" type="GenericScheduleProperty"/>
-				<xsd:element name="numericalProperty" type="GenericNumericalProperty"/>
-				<xsd:element name="moneyProperty" type="GenericMoneyProperty"/>
-				<xsd:element name="booleanProperty" type="GenericBooleanProperty"/>
-				<xsd:element name="textProperty" type="GenericTextProperty"/>
-				<xsd:element name="currencyProperty" type="GenericCurrencyProperty"/>
-				<xsd:element name="feature" type="GenericFeature"/>
-				<xsd:element name="relatedParty" type="RelatedParty"/>
-		</xsd:choice>
-	</xsd:group>
-
-	<xsd:complexType name="PropertyReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a generic product property.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" />
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-
-	<xsd:group name="GenericPropertyReference.model">
-			<xsd:sequence>
-				<xsd:element name="relatedElement" type="PropertyReference"/>
-				<xsd:element name="relatedElementType" type="GenericReferenceType" minOccurs="0"/>
-			</xsd:sequence>
-	</xsd:group>
-
-	<xsd:complexType name="GenericReferenceType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used to hold the purpose or meaning of a reference in a generic product.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="referenceTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-product-reference">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The type scheme used with this reference type.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericDateProperty">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a date property for a generic product.</xsd:documentation>
-		</xsd:annotation>
-			<xsd:sequence>
-				<xsd:element name="type" type="GenericDatePropertyType">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The type or purpose of the date property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="value" type="xsd:date">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The date value.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:group ref="GenericPropertyReference.model" maxOccurs="unbounded" minOccurs="0"/>
-			</xsd:sequence>
-			<xsd:attribute name="id" type="xsd:ID" use="optional"/>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericDatePropertyType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used to hold the purpose or meaning of a date property held in a generic product.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="propertyScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-product-date">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The identifier scheme used with this property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericPeriodProperty">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a period property for a generic product.</xsd:documentation>
-		</xsd:annotation>
-			<xsd:sequence>
-				<xsd:element name="type" type="GenericPeriodPropertyType">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The type or purpose of the period property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="value" type="Period">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The period value.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:group ref="GenericPropertyReference.model" maxOccurs="unbounded" minOccurs="0"/>
-			</xsd:sequence>
-			<xsd:attribute name="id" type="xsd:ID" use="optional"/>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericPeriodPropertyType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used to hold the purpose or meaning of a period property held in a generic product.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="propertyScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-product-period">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The identifier scheme used with this property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericScheduleProperty">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a schedule property for a generic product.</xsd:documentation>
-		</xsd:annotation>
-			<xsd:sequence>
-				<xsd:element name="type" type="GenericSchedulePropertyType">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The type or purpose of the schedule property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="value" type="Schedule">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The schedule value.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:group ref="GenericPropertyReference.model" maxOccurs="unbounded" minOccurs="0"/>
-			</xsd:sequence>
-			<xsd:attribute name="id" type="xsd:ID" use="optional"/>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericSchedulePropertyType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used to hold the purpose or meaning of a schedule property held in a generic product.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="propertyScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-product-schedule">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The identifier scheme used with this property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericNumericalProperty">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a numerical value property for a generic product.</xsd:documentation>
-		</xsd:annotation>
-			<xsd:sequence>
-				<xsd:element name="type" type="GenericNumericalPropertyType">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The type or purpose of the numerical value property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="value" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The numerical value.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:group ref="GenericPropertyReference.model" maxOccurs="unbounded" minOccurs="0"/>
-			</xsd:sequence>
-			<xsd:attribute name="id" type="xsd:ID" use="optional"/>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericNumericalPropertyType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used to hold the purpose or meaning of a numerical value property held in a generic product.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="propertyScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-product-numerical-value">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The identifier scheme used with this property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericMoneyProperty">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a monetary value property for a generic product.</xsd:documentation>
-		</xsd:annotation>
-			<xsd:sequence>
-				<xsd:element name="type" type="GenericMoneyPropertyType">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The type or purpose of the monetary value property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="value" type="Money">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The monetary value.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:group ref="GenericPropertyReference.model" maxOccurs="unbounded" minOccurs="0"/>
-			</xsd:sequence>
-			<xsd:attribute name="id" type="xsd:ID" use="optional"/>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericMoneyPropertyType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used to hold the purpose or meaning of a monetary value property held in a generic product.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="propertyScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-product-monetary-value">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The identifier scheme used with this property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericBooleanProperty">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a boolean property for a generic product.</xsd:documentation>
-		</xsd:annotation>
-			<xsd:sequence>
-				<xsd:element name="type" type="GenericBooleanPropertyType">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The type or purpose of the boolean property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="value" type="xsd:boolean">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The boolean value.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:group ref="GenericPropertyReference.model" maxOccurs="unbounded" minOccurs="0"/>
-			</xsd:sequence>
-			<xsd:attribute name="id" type="xsd:ID" use="optional"/>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericBooleanPropertyType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used to hold the purpose or meaning of a boolean property held in a generic product.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="propertyScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-product-boolean">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The identifier scheme used with this property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericTextProperty">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a text property for a generic product.</xsd:documentation>
-		</xsd:annotation>
-			<xsd:sequence>
-				<xsd:element name="type" type="GenericTextPropertyType">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The type or purpose of the text property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="value" type="xsd:normalizedString">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The text value.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:group ref="GenericPropertyReference.model" maxOccurs="unbounded" minOccurs="0"/>
-			</xsd:sequence>
-			<xsd:attribute name="id" type="xsd:ID" use="optional"/>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericTextPropertyType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used to hold the purpose or meaning of a text property held in a generic product.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="propertyScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-product-text">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The identifier scheme used with this property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericCurrencyProperty">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a currency property for a generic product.</xsd:documentation>
-		</xsd:annotation>
-			<xsd:sequence>
-				<xsd:element name="type" type="GenericCurrencyPropertyType">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The type or purpose of the currency property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="value" type="Currency">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The currency value.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:group ref="GenericPropertyReference.model" maxOccurs="unbounded" minOccurs="0"/>
-			</xsd:sequence>
-			<xsd:attribute name="id" type="xsd:ID" use="optional"/>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericCurrencyPropertyType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used to hold the purpose or meaning of a currency property held in a generic product.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="propertyScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-product-currency">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The identifier scheme used with this property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericFeature">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a feature property for a generic product.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="propertyScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-product-feature">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The feature scheme used with this property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
-	<xsd:complexType name="GenericOptionTypeEnum">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used to hold the type description of an option in a generic product.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="optionTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-option-type">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The value scheme used with this property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-
 	<xsd:complexType name="GenericExerciseStyle">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The data type used to hold the exercise style description of an option in a generic product (e.g. American, European, Bermudan).</xsd:documentation>
@@ -544,6 +350,4 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-
--->
 </xsd:schema>
