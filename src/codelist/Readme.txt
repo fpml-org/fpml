@@ -17,7 +17,7 @@ The "codelist.zip" file contains the following coding Scheme XML files:
 
 FpML Schemes (represented in XML)
 ================================
- account-type  - (working-draft)
+ account-type
  allocation-reporting-status
  asset-class 
  asset-measure
@@ -48,24 +48,24 @@ FpML Schemes (represented in XML)
  commodity-coal-quality-adjustments
  commodity-coal-transportation-equipment
  commodity-code - (The CFTC based code for Large Trader Position Reporting (Part 20) purposes)
- commodity-delivery-risk - (working-draft)
- commodity-environmental-tracking-system - (working-draft)
+ commodity-delivery-risk
+ commodity-environmental-tracking-system
  commodity-expire-relative-to-event
  commodity-frequency-type
  commodity-fx-type
- commodity-information-provider - (working-draft)
+ commodity-information-provider
  commodity-market-disruption
  commodity-market-disruption-fallback
- commodity-metal-brand-manager - (working-draft)
- commodity-metal-brand-name - (working-draft)
- commodity-metal-product-type - (working-draft)
- commodity-metal-shape - (working-draft)
- commodity-oil-product - (working-draft)
- commodity-oil-product-type - (working-draft)
+ commodity-metal-brand-manager
+ commodity-metal-brand-name
+ commodity-metal-product-type
+ commodity-metal-shape 
+ commodity-oil-product-grade
+ commodity-oil-product-type
  commodity-pay-relative-to-event
  commodity-quantity-frequency
- commodity-reference-price-1-0 - (not in use)
- commodity-reference-price - (The CFTC based code for Large Trader Position Reporting (Part 20) purposes )
+ commodity-reference-price-1-0 - (version 1-0 - not in use)
+ commodity-reference-price - (starting with version 2-0 - The CFTC based code for Large Trader Position Reporting (Part 20) purposes )
  compounding-frequency
  compression-type
  confirmation-method
@@ -80,13 +80,13 @@ FpML Schemes (represented in XML)
  credit-support-agreement-type
  cut-name
  day-count-fraction
- declear-reason - (working-draft)
+ declear-reason
  derivative-calculation-method
  designated-priority
  determination-method
- embedded-option-type (working-draft - FpML 5-5)
+ embedded-option-type
  entity-type
- esma-corporate-sector 
+ regulatory-corporate-sector (working-draft - FpML 5-5) 
  event-status
  execution-type
  execution-venue-type
@@ -128,7 +128,7 @@ FpML Schemes (represented in XML)
  query-parameter-operator
  quote-timing
  reason-code
- region (working-draft)
+ region
  regulator
  reporting-currency-type
  reporting-purpose
@@ -161,8 +161,8 @@ FpML Schemes (represented in XML)
  valuation-set-detail - (missing)
  verification-method
  verification-status
- weather-data-provider - (working-draft)
- weather-index-reference-level - (working-draft)
+ weather-data-provider
+ weather-index-reference-level
  withdrawal-reason
  
 External Schemes (represented in Specification, not in XML)
