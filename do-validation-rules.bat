@@ -44,13 +44,16 @@ goto end
 echo Gen HTML for reporting components
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-col.html src\validation\rules-english-col.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-pr.html src\validation\rules-english-pr.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 
 :recordkeeping
 echo Gen HTML for recordkeeping components
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-msg.html src\validation\rules-english-msg.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 
 :transparency
 echo Gen HTML for transparency components
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-msg.html src\validation\rules-english-msg.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 
 :end
