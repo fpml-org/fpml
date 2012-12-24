@@ -108,7 +108,7 @@
 		<xsd:sequence>
 			<xsd:element name="name" type="xsd:normalizedString" minOccurs="0"/> 
 			<xsd:choice>
-				<xsd:element name="xpath" type="xsd:normalizedString" maxOccurs="unbounded"/> 
+				<xsd:element name="xpath" type="VersionedXPath" maxOccurs="unbounded"/> 
 				<xsd:sequence>
 					<xsd:element name="operation" type="ProductCharacteristicOperationEnum"/>
 					<xsd:element name="firstCharacteristicReference" type="CharacteristicReference"/>
@@ -117,6 +117,17 @@
 			</xsd:choice>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID" use="required"/>
+	</xsd:complexType>
+	<xsd:complexType name="VersionedXPath">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An XPath reference to an FpML document, with optional version applicability ranges.  The XPath should be given with respect to the FpML "trade" element.  For example, the XPath for the tradeDate would be "tradeHeader/tradeDate".  The XPath for an an element in an FpML message header for a typical FpML message would be something like "../header/creationTimestamp".  The "minFpMLVersion" attribute indicates the first FpML version for which this XPath is applicable, and the maxFpMLVersion inducates the last (latest) FpML version for which it is applicable.  If both of these attributes are omitted, the XPath is valid for all supported FpML versions.  If the XPath is valid in the latest supported FpML version, the "maxFpMLVersion" attribute should normally be omitted.  If the XPath is valid in the earliest supported FpML version,the "minFpMLVersion" attribute should normally be omitted.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="xsd:normalizedString">
+				<xsd:attribute name="minFpMLVersion" type="FpMLVersion" use="optional"/>
+				<xsd:attribute name="maxFpMLVersion" type="FpMLVersion" use="optional"/>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="CharacteristicReference">
 		<xsd:annotation>
@@ -155,10 +166,17 @@
 			</xsd:choice>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:simpleType name="FpMLVersion">
+		<xsd:restriction base="xsd:token">
+			<xsd:pattern value="[4-5]-[0-9]+"/>
+		</xsd:restriction>
+	</xsd:simpleType>
 	<xsd:complexType name="SupportedProduct">
 		<xsd:sequence>
 			<xsd:element name="productId" type="ProductId" minOccurs="0"/> 
 			<xsd:element name="fpmlProduct" type="FpMLProductEnum" minOccurs="0"/> 
+			<xsd:element name="minFpMLVersion" type="FpMLVersion" minOccurs="0"/>
+			<xsd:element name="maxFpMLVersion" type="FpMLVersion" minOccurs="0"/>
 			<xsd:element name="productType" type="ProductType" minOccurs="0"/> 
 			<xsd:element name="constraint" type="ProductConstraint" maxOccurs="unbounded"/> 
 		</xsd:sequence>
