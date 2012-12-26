@@ -17,6 +17,7 @@ call copyXml transparency %2
 call copyXml recordkeeping %2
 call copyXml reporting %2
 call copyXml confirmation %2
+call copyXml pretrade %2
 
 goto end
 

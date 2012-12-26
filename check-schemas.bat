@@ -16,6 +16,7 @@ call check-schemas confirmation
 call check-schemas reporting
 call check-schemas recordkeeping
 call check-schemas transparency
+call check-schemas transparency
 goto end
 
 :check
