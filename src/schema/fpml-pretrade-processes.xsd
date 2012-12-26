@@ -11,4 +11,351 @@
 		</xsd:appinfo>
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-business-events.xsd"/>
+	<!-- ***************************************************************** -->
+	<!-- Request Limit Check / high-level message types                    -->
+	<!-- ***************************************************************** -->
+	<xsd:complexType name="CreditLimitResponse">
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="response" type="SetCreditLimitResponseEnum"/>
+					<xsd:element name="reason" type="Reason" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CreditLimitReport">
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="creditLimitInformation" type="CreditLimitInformation" maxOccurs="unbounded"/> 
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LimitCheckApproved">
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="creditRiskLimit" type="CreditRiskLimit"/> 
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LimitCheckRefused">
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="creditRiskLimit" type="CreditRiskLimitRefused"/> 
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="RequestLimitCheck">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="requestingPartyReference" type="PartyReference"/>
+					<xsd:element name="creditApprovalRequestType" type="CreditApprovalRequestTypeEnum"/><!-- Enum = AllOrNone, AllowPartial -->
+					<xsd:element name="creditApprovalModel" type="CreditApprovalModel"/><!-- Coding Scheme = PushToPing, PushToStop, Plus1ToStop, Plus1ToPing, Ping -->
+					<xsd:group ref="Events.model"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="OrderStatusNotification">
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="orderStatus" type="OrderStatus" maxOccurs="unbounded"/> 
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="SetCreditLimit">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="creditLimitInformation" type="CreditLimitInformationExtended" maxOccurs="unbounded"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="SuspendCredit">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:group ref="PartyAndAccountReferences.model"/>
+					<xsd:element name="reason" type="Reason" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="SuspendCreditRetracted">
+		<xsd:complexContent>
+			<xsd:extension base="NonCorrectableRequestMessage">
+				<xsd:sequence>
+					<!--<xsd:group ref="PartyAndAccountReferences.model"/>-->
+					<xsd:element name="reason" type="Reason" minOccurs="0"/>
+					<xsd:element name="creditLimitInformation" type="CreditLimitInformationExtended" minOccurs="0" maxOccurs="unbounded"/>
+					<xsd:group ref="PartiesAndAccounts.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!-- ***************************************************************** -->
+	<!-- Building blocks                                                   -->
+	<!-- ***************************************************************** -->
+	<xsd:complexType name="ApprovalId">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="ApprovalIdScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/credit-approval-identifier"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="CreditApprovalModel">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="creditApprovalModelScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/credit-approval-model"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="CreditRiskLimit">
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:element name="fullApproval" type="xsd:boolean"/>
+				<xsd:sequence>
+					<xsd:element name="requestedNotionalAmount" type="Money"  minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the fixed amount requested expressed as notional amount.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approvedNotionalAmount" type="Money">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">(partial approval) Specifies the fixed amount approved expressed as notional amount.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:sequence>
+					<xsd:element name="requestedNumberOfOptions" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">(partial approval) Specifies the fixed amount approved expressed as number of options.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approvedNumberOfOptions" type="xsd:decimal">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">(partial approval) Specifies the fixed amount approved expressed as number of options.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>					
+				</xsd:sequence>
+				<xsd:sequence>
+					<xsd:element name="requestedNumberOfUnits" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">(partial approval) Specifies the fixed amount approved expressed as number of units.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approvedNumberOfUnits" type="xsd:decimal">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">(partial approval) Specifies the fixed amount approved expressed as number of units.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>					
+				</xsd:sequence>
+			</xsd:choice>
+			<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element name="limitExpiryTimeStamp" type="xsd:dateTime"/>
+			<xsd:element name="creditLimitReference" type="CreditLimitReference" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element name="originalRequestDetails" type="OriginalRequestDetails" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CreditRiskLimitRefused">
+		<xsd:sequence>
+			<xsd:element name="limitRefused" type="xsd:boolean"/>
+			<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element name="limitExpiryTimeStamp" type="xsd:dateTime"/>
+			<xsd:element name="creditLimitReference" type="CreditLimitReference" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element name="originalRequestDetails" type="OriginalRequestDetails" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CreditLimit">
+		<xsd:sequence>
+			<xsd:element name="limitId" type="LimitId"/>
+			<xsd:group ref="Product.model"/>
+			<xsd:element name="currency" type="Currency"/>
+			<xsd:element name="tenor" type="Period"/>
+			<xsd:element name="limitApplicable" type="LimitApplicable" maxOccurs="unbounded"/>
+			<xsd:element name="expirationDate" type="xsd:dateTime" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CreditLimitInformation">
+		<xsd:sequence>
+			<xsd:element name="partyInformation" type="PartyTradeInformation"/>
+			<xsd:element name="limitModel" type="LimitModelEnum"/>
+			<xsd:element name="creditLimit" type="CreditLimit" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CreditLimitInformationExtended">
+		<xsd:sequence>
+			<xsd:element name="partyInformation" type="PartyTradeInformation"/>
+			<xsd:element name="limitModel" type="LimitModelEnum"/>
+			<xsd:element name="creditLimit" type="CreditLimitExtended" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CreditLimitExtended">
+		<xsd:complexContent>
+			<xsd:extension base="CreditLimit">
+				<xsd:sequence>
+					<xsd:element name="rfqRevalidation" type="xsd:boolean" minOccurs="0"/>
+					<xsd:element name="orderRevalidation" type="xsd:boolean" minOccurs="0"/>					
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CreditLimitReference">
+		<xsd:sequence>
+			<xsd:element name="approvingPartyReference" type="PartyReference"/>
+			<xsd:element name="approvalId" type="ApprovalId"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="LimitApplicable">
+		<xsd:sequence>
+			<xsd:element name="limitType" type="LimitType"/>
+			<xsd:element name="clipSize" type="xsd:integer"/>
+			<xsd:element name="amountUtilized" type="xsd:integer" minOccurs="0"/>
+			<xsd:element name="amountRemaining" type="xsd:integer" minOccurs="0"/>
+			<xsd:element name="currency" type="Currency" minOccurs="0"/>
+			<xsd:element name="velocity" type="Velocity" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="LimitCheckRetractionReason">
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="reasonCode" type="LimitCheckRetractionReasonCode">
+					<xsd:annotation>
+						<xsd:documentation>reason codes that specify the reason for retraction</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="pretrade" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="description" type="xsd:string" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:element name="description" type="xsd:string">
+				<xsd:annotation>
+					<xsd:documentation>free form description of the reason</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="pretrade" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:complexType>
+	<xsd:complexType name="LimitCheckRetractionReasonCode">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="collateralRetractionReasonScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/limit-check-retraction-reason"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="LimitId">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="LimitIdScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/limit-identifier"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="LimitType"><!-- e.g., Notional, maximumOrderQuantity, DV01 -->
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="limitTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/limit-type"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="OriginalRequestDetails">
+		<xsd:sequence>
+			<xsd:element name="requestingPartyReference" type="PartyReference"/>
+			<xsd:element name="creditApprovalRequestType" type="CreditApprovalRequestTypeEnum"/>
+			<xsd:element name="creditApprovalModel" type="CreditApprovalModel"/>
+			<xsd:choice>
+				<xsd:element name="originalTrade" type="Trade" >
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Fully describes the original trade (prior to the exercise).</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded"/>
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="OrderFill">
+		<xsd:sequence>
+			<xsd:element name="orderId" type="xsd:normalizedString" /> 
+			<xsd:element name="fillId" type="xsd:normalizedString" /> <!-- should be tradeID ? -->
+			<xsd:element name="size" type="xsd:decimal" />
+			<xsd:element name="price" type="xsd:decimal" />
+			<xsd:element name="executionDateTime" type="xsd:dateTime" />
+			<xsd:element name="counterpartyReference" type="PartyReference" minOccurs="0" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="OrderStatus">
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:sequence>
+					<xsd:element name="requesterOrderId" type="xsd:normalizedString" /> <!-- orderer's ID -->
+					<xsd:element name="orderId" type="xsd:normalizedString" minOccurs="0"/> <!-- SEF's order ID -->
+				</xsd:sequence>
+				<xsd:element name="orderId" type="xsd:normalizedString" /> <!-- SEF's order ID -->
+			</xsd:choice>
+			<xsd:element name="submittedTime" type="xsd:dateTime" minOccurs="0" />
+			<xsd:element name="order" type="xsd:string" minOccurs="0"/>	<!-- echo back the order / DUMMY placeholder -->
+			<xsd:element name="status" type="OrderStatusEnum" />
+			<xsd:choice minOccurs="0">
+				<xsd:sequence>
+					<xsd:element name="reason" type="Reason" minOccurs="0"/>  <!-- reason for a rejected quote -->
+					<xsd:element name="counterofferQuote" type="xsd:string" minOccurs="0"/>	<!-- supply a counter-offer quote, e.g. if order is rejected / DUMMY placeholder -->
+				</xsd:sequence>
+				<xsd:sequence>
+					<xsd:element name="totalSize" type="xsd:decimal" minOccurs="0"/> <!-- number of units of the product being ordered -->
+					<xsd:element name="fills" type="xsd:integer" minOccurs="0"/> <!-- number of fills so far -->
+					<xsd:element name="filledSize" type="xsd:decimal" minOccurs="0"/> <!-- number of units of the product filled so far -->
+					<xsd:element name="remainingSize" type="xsd:decimal" minOccurs="0"/> <!-- number of units of the product remaining to be filled -->
+					<xsd:element name="fill" type="OrderFill" minOccurs="0" maxOccurs="unbounded"/>	<!-- info about the fills -->
+					<xsd:choice minOccurs="0">
+						<xsd:element name="trade" type="Trade">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">trade description.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded"/>
+					</xsd:choice>
+					<xsd:element name="creditLimitReference" type="CreditLimitReference" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="Velocity">
+		<xsd:sequence>
+			<xsd:element name="periodMultiplier" type="xsd:integer"/>
+			<xsd:element name="period" type="PeriodTimeEnum"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!-- ***************************************************************** -->
+	<!-- Request Limit Check / Messages                                    -->
+	<!-- ***************************************************************** -->
+	<xsd:element name="requestLimitCheck" type="RequestLimitCheck"/>
+	<xsd:element name="limitCheckApproved" type="LimitCheckApproved"/>
+	<xsd:element name="limitCheckRefused" type="LimitCheckRefused"/>
+	<xsd:element name="creditLimitReport" type="CreditLimitReport"/>	
+	<xsd:element name="creditLimitException" type="Exception"/>
+	<xsd:element name="setCreditLimit" type="SetCreditLimit"/>
+	<xsd:element name="creditLimitResponse" type="CreditLimitResponse"/>
+	<xsd:element name="suspendCredit" type="SuspendCredit"/>
+	<xsd:element name="suspendCreditRetracted" type="SuspendCreditRetracted"/>
+	<xsd:element name="orderStatusNotification" type="OrderStatusNotification"/>
+	<!-- Other existing messages used: serviceNotification -->
 </xsd:schema>
