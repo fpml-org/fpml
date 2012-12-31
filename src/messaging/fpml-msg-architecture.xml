@@ -858,6 +858,14 @@
 			<paragraph>Messages related to trade negotiation and affirmation need to be capable of recording that these additional parties are being used but in later trade processing stages such ‘give-up’ trades are decomposed in a set of related back-to-back trades.</paragraph>
 			<diagram imageSource="images/messaging/TransactionLifeCycle2.png"/>
 		</section>
+		<section name="Overall Messaging Flows" view="pretrade confirmation reporting transparency recordkeeping">
+			<paragraph>With the advent of new business processes created based on regulatory reform in the OTC derivative trading space, the FpML Business Process Working Group (BPWG) created a set of diagrams to describe how FpML can be used to support the new business lifecycles around OTC derivative trading.  Following is an initial version of those diagrams.</paragraph>
+			<paragraph>
+				<diagramInfo name="OverallFlows">
+					<diagram imageSource="images/messaging/BPWG overall OTC flow diagrams.jpg"/>
+				</diagramInfo>
+			</paragraph>
+		</section>
 		<section name="Generic (Multi-Event) Flows" view="pretrade confirmation reporting transparency recordkeeping">
 			<paragraph>All the processes described in this section are applied to the following events:</paragraph>
 			<bullets>
@@ -1641,6 +1649,347 @@
 				<section name="DeClear">
 					<paragraph>The "deClear" event allows a firm to request that a trade be removed from clearing, or a clearing service to request consent for this, or to report that is has been done. </paragraph>
 				</section>
+			</section>
+		</section>
+		<section name="Product Definition Processes" view="confirmation,pretrade">
+			<paragraph>The Business Process Working Group (BPWG) identified a gap in the coverage of FpML when it created the overall flow diagrams presented above.  In particular, service providers such as execution facilities (SEFs), clearing houses (DCOs), and others need to be able to tell their clients and users about which FpML products they support.  For example, SEFs need a way to tell their users about the products that are actually traded on their service, and DCOs and others need a way to tell their participants what types of products are able to be cleared.  The product definition messages are intended to address that gap.</paragraph>
+			<paragraph>This mechanism provides two separate product definition capabilities.</paragraph>
+			<bullets>
+				<bullet><b>Tradeable instrument</b> - this provides a detailed definition of the terms of an instrument that could be traded on a SEF or similar platform, leaving only negotiable terms (such as quantity and price) open.  It would be similar to a contract definition for an exchange traded contract. </bullet>
+				<bullet><b>Supported product</b> - this defines a broader product category of similar trade types that could be supported by a service, such as a clearing service.  This is similar to the supported product lists or guidelines issues by clearing services. </bullet>
+			</bullets>
+		
+			<section name="Tradeable Product">
+				<paragraph><b>Objective</b></paragraph>
+				<paragraph>It should be possible for a SEF, DCM, or dealer offering electronic execution of an OTC derivative contract type to supply an FpML definition for that product.  That definition should be sufficient for a market participant to be able to price the contract.  The definition should be compatible with trading of standardized instruments in other standards such as FIX, so that once a tradeable product is defined in FpML, it is possible to quote on it in another standard using only price and size terms.  This would allow a SEF to say, for example, that if a participant trades a 5 year USD libor swap on its facility, the holidays will be the following, the date adjustments will be such and such, the day count fraction will be so and so, and so on. </paragraph>
+				<paragraph><b>Requirements</b></paragraph>
+				<paragraph>Following is a set of requirements that should be met by a product definition message that defines a product suitable for trading on a SEF or other electronic venue:</paragraph>
+				<bullets>
+					<bullet>It should use the existing FpML product definitions with as little alteration as possible.</bullet>
+					<bullet>It should explicitly define all the economic and legal terms of a trade with the exception of the terms to be negotiated on the facility, which would typically be:<bullets>
+							<bullet>the size term(s) </bullet>
+							<bullet>the price term(s) </bullet>
+							<bullet>possibly other terms TBD, if these are allowed to be negotiated.  (For example, the restructuring clause in a CDS might go into this category.) </bullet>
+						</bullets>
+				       	</bullet>
+					<bullet>It should define how and where within the FpML product definition the size term(s) will be applied.  For example, if the size term is a notional, it should define which notional value(s) is or are meant, and the units the notional will be expressed in (e.g. currency units vs. millions of currency units). </bullet>
+					<bullet>It should define how and where within the FpML product definition the price term(s) will be applied.  For example, if the price term is a fixed rate, it should define which fixed rate(s) is or are meant. </bullet>
+					<bullet>It should create an identifier that can be used as a shorthand for all of the other terms. </bullet>
+				</bullets>
+				<paragraph><b>Implementation Approach</b></paragraph>
+				<paragraph>This is implemented by using an existing FpML product representation that has "unit" size and price terms (for example, a notional of $1 or $1,000,000, and a fixed rate of 0.01 or 1), supplemented by new elements to indicate which FpML elements represent size and price terms (or possibly a small number of other terms that can be negotiated during the trade negotiation process).</paragraph>
+
+				<paragraph><b>Message Set</b></paragraph>
+				<bullets>
+					<bullet>defineTradableProduct allows a service or dealer to send out product descriptions for supported products. </bullet>
+					<bullet>There are the usual FpML messages for retracting this, acknowledging it, and reporting an exception. </bullet>
+				</bullets>
+			</section>
+			<section name="Supported Product">
+				<paragraph><b>Objective</b></paragraph>
+				<paragraph>It should be possible for an OTC derivative processing service, such as a clearing house, trade repository, calculation agent, or custodian, to precisely define the supported range of OTC derivative products using FpML messages.  This definition should allow a user of the service to determine in advance which trades would be eligible for processing in the service.  It should be precise enough that, for example, a user interface could be populated with valid data values and constraints. </paragraph>
+				<paragraph>For example, a clearing service may support IR swaps in a variety of currencies, but have somewhat different legal values depending on the currency and/or index.  These might include different supported maturity ranges, different required holidays, etc. </paragraph>
+				<paragraph>The following table summarizes some potential product requirements for sample products, to give an idea of the kind of information that would need to be represented. </paragraph>
+<table class="MsoNormalTable" border="0" cellspacing="0" cellpadding="0"
+ style="'margin-left:4.65pt;border-collapse:collapse'">
+ <tr style="'height:14.0pt'">
+  <td width="133" valign="top" style="'width:99.75pt;border:solid windowtext 1.0pt;
+  border-bottom:none;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p class="MsoNormal" style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><b><span style="'color:black'">Product ID</span></b></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border-top:solid windowtext 1.0pt;
+  border-left:none;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p class="MsoNormal" style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">USD-libor-vanilla</span></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border-top:solid windowtext 1.0pt;
+  border-left:none;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p class="MsoNormal" style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">DKK-vanilla</span></p>
+  </td>
+  <td width="598" valign="top" style="'width:448.15pt;border-top:solid windowtext 1.0pt;
+  border-left:none;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p class="MsoNormal" style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">SNAC</span></p>
+  </td>
+ </tr>
+ <tr style="'height:14.0pt'">
+  <td width="133" valign="top" style="'width:99.75pt;border-top:none;
+  border-left:solid windowtext 1.0pt;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p class="MsoNormal" style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><b><span style="'color:black'">FpML element</span></b></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p class="MsoNormal" style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">swap</span></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p class="MsoNormal" style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">swap</span></p>
+  </td>
+  <td width="598" valign="top" style="'width:448.15pt;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p class="MsoNormal" style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">creditDefaultSwap</span></p>
+  </td>
+ </tr>
+ <tr style="'height:42.0pt'">
+  <td width="133" valign="top" style="'width:99.75pt;border-top:none;
+  border-left:solid windowtext 1.0pt;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:42.0pt'">
+  <p class="MsoNormal" style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><b><span style="'color:black'">productType</span></b></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:42.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">InterestRate:IRSwap:FixedFloat</span></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:42.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">InterestRate:IRSwap:FixedFloat</span></p>
+  </td>
+  <td width="598" valign="top" style="'width:448.15pt;border:none;border-right:solid windowtext 1.0pt;
+  background:white;padding:0in 5.4pt 0in 5.4pt;height:42.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'">Credit:SingleName:Corporate:</p>
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'">StandardNorthAmericanCorporate</p>
+  </td>
+ </tr>
+ <tr style="'height:14.0pt'">
+  <td width="133" valign="top" style="'width:99.75pt;border-top:none;
+  border-left:solid windowtext 1.0pt;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><b><span style="'color:black'">Index</span></b></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">USD-LIBOR-BBA</span></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">DKK-CIBOR-DKNA13</span></p>
+  </td>
+  <td width="598" valign="top" style="'width:448.15pt;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'"> </span></p>
+  </td>
+ </tr>
+ <tr style="'height:14.0pt'">
+  <td width="133" valign="top" style="'width:99.75pt;border-top:none;
+  border-left:solid windowtext 1.0pt;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><b><span style="'color:black'">Min Maturity</span></b></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">3M</span></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">3M</span></p>
+  </td>
+  <td width="598" valign="top" style="'width:448.15pt;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">3M</span></p>
+  </td>
+ </tr>
+ <tr style="'height:14.0pt'">
+  <td width="133" valign="top" style="'width:99.75pt;border-top:none;
+  border-left:solid windowtext 1.0pt;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><b><span style="'color:black'">Max Maturity</span></b></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">50Y</span></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">5Y</span></p>
+  </td>
+  <td width="598" valign="top" style="'width:448.15pt;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">5Y</span></p>
+  </td>
+ </tr>
+ <tr style="'height:56.0pt'">
+  <td width="133" valign="top" style="'width:99.75pt;border-top:none;
+  border-left:solid windowtext 1.0pt;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:56.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><b><span style="'color:black'">Business Day Conventions</span></b></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:56.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">FOLLOWING, MODFOLLOWING, PRECEDING,
+  MODPRECEDING</span></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:56.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">FOLLOWING, MODFOLLOWING, PRECEDING,
+  MODPRECEDING</span></p>
+  </td>
+  <td width="598" valign="top" style="'width:448.15pt;border:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:56.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">FOLLOWING, MODFOLLOWING, </span></p>
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">PRECEDING, MODPRECEDING</span></p>
+  </td>
+ </tr>
+ <tr style="'height:51.0pt'">
+  <td width="133" valign="top" style="'width:99.75pt;border-top:none;
+  border-left:solid windowtext 1.0pt;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:51.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><b><span style="'color:black'">Business Centers - Required</span></b></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:51.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">GBLO</span></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:51.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">DKCO</span></p>
+  </td>
+  <td width="598" valign="top" style="'width:448.15pt;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:51.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">USNY</span></p>
+  </td>
+ </tr>
+ <tr style="'height:14.0pt'">
+  <td width="133" valign="top" style="'width:99.75pt;border-top:none;
+  border-left:solid windowtext 1.0pt;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><b><span style="'color:black'">Business Centers - Allowed</span></b></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">USNY, CATO, EUTA, JPTO, DKCO, SEST</span></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">USNY, CATO, EUTA, JPTO, GBLO SEST</span></p>
+  </td>
+  <td width="598" valign="top" style="'width:448.15pt;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'">CATO, EUTA, JPTO, GBLO, SEST</span></p>
+  </td>
+ </tr>
+ <tr style="'height:14.0pt'">
+  <td width="133" valign="top" style="'width:99.75pt;border-top:none;
+  border-left:solid windowtext 1.0pt;border-bottom:none;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><b><span style="'color:black'">Min fixing lag</span></b></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  align="right" style="'margin-bottom:0in;margin-bottom:.0001pt;
+  text-align:right;line-height:normal'"><span style="'color:black'">-2</span></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  align="right" style="'margin-bottom:0in;margin-bottom:.0001pt;
+  text-align:right;line-height:normal'"><span style="'color:black'">0</span></p>
+  </td>
+  <td width="598" valign="top" style="'width:448.15pt;border:none;border-right:
+  solid windowtext 1.0pt;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'"> </span></p>
+  </td>
+ </tr>
+ <tr style="'height:14.0pt'">
+  <td width="133" valign="top" style="'width:99.75pt;border:solid windowtext 1.0pt;
+  border-top:none;padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><b><span style="'color:black'">Max fixing lag</span></b></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border-top:none;
+  border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  align="right" style="'margin-bottom:0in;margin-bottom:.0001pt;
+  text-align:right;line-height:normal'"><span style="'color:black'">-2</span></p>
+  </td>
+  <td width="144" valign="top" style="'width:1.5in;border-top:none;
+  border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  align="right" style="'margin-bottom:0in;margin-bottom:.0001pt;
+  text-align:right;line-height:normal'"><span style="'color:black'">-2</span></p>
+  </td>
+  <td width="598" valign="top" style="'width:448.15pt;border-top:none;
+  border-left:none;border-bottom:solid windowtext 1.0pt;border-right:solid windowtext 1.0pt;
+  padding:0in 5.4pt 0in 5.4pt;height:14.0pt'">
+  <p  style="'margin-bottom:0in;margin-bottom:.0001pt;line-height:
+  normal'"><span style="'color:black'"> </span></p>
+  </td>
+ </tr>
+</table>
+
+
+				<paragraph><b>Requirements</b></paragraph>
+				<paragraph>Following is a set of requirements that should be met by a product definition message that defines the full range of products that may be supported by a platform or service such as a DCO or SDR.</paragraph>
+				<bullets>
+					<bullet>It should be able to be linked explicitly with the existing FpML product definitions</bullet>
+
+					<bullet>it should create an identifier that can be used to identify the product defined by the message.</bullet>
+					<bullet>It should explicitly define which economic and legal terms of a trade must be fixed for a given product, for example:<bullets>
+							<bullet>currency </bullet>
+							<bullet>floating rate index </bullet>
+							<bullet>ISDA master agreement </bullet>
+						</bullets>
+				       	</bullet>
+
+					<bullet>For all other terms, it should define the domain of values that are supported by the service.<bullets>
+							<bullet>For dates, it should specify either the supported date range or the minimum/maximum tenor </bullet>
+							<bullet>For values controlled by a coding scheme, it should specify the list of supported codes (which is likely to be a subset of the FpML codes,  </bullet>
+							<bullet>For values controlled by an enumeration, it should specify supported or unsupported values in the enumeration if not all values are supported. </bullet>
+							<bullet>For numerical values (such as currency amounts) it should specify the maximum value if any (and minimum if other than 0). </bullet>
+							<bullet>For optional structures/features, it should specify whether or not the structure/feature may be used.</bullet>
+						</bullets>
+				       	</bullet>
+
+				</bullets>
+				<paragraph><b>Implementation Approach</b></paragraph>
+				<paragraph>This is implemented by defining a set of product characteristics based on XPaths within FpML documents, and operations on these characteristics.  For example, a swap term can be defined as the difference between the termination date and the effective date, trade date, or current date.  Then for each supported product, the range of valid or required values can be defined for each characteristic. </paragraph>
+
+				<paragraph><b>Message Set</b></paragraph>
+				<bullets>
+					<bullet>defineSupportedroduct allows a service send out product constraints for supported products. </bullet>
+					<bullet>There are the usual FpML messages for retracting this, acknowledging it, and reporting an exception. </bullet>
+				</bullets>
+
 			</section>
 		</section>
 		<section name="Portfolio-type Processes" view="confirmation">
