@@ -1,7 +1,7 @@
 rem @echo off
 rem Author:  Brian Lynn, GEM LLC for ISDA
 rem May 2003, updated Jan-Aug 2007
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 rem Usage:
 rem 	copyxml [view] [all|schema|ex]
 set VIEW=%1

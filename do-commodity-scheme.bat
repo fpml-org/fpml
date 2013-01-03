@@ -1,5 +1,5 @@
 REM do-scheme-xml.bat
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 REM Generate the XML files for the schemes
 echo Do XML files for the FpML Schemes
 echo ==================================

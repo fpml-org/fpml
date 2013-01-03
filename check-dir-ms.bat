@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, GEM LLC for ISDA
 rem March. 2003
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 rem
 rem usage:
 rem   check-dir-ms [dir] [logfile_prefix]

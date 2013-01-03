@@ -1,5 +1,5 @@
 @echo off
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 REM do-example
 REM Generate the XML documentation for the schema files (to be converted to PDF)
 REM set up environment variables

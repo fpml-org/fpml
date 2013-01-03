@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, GEM LLC for ISDA
 rem July 2007
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 rem
 rem Combine validation error files for a view
 rem Usage:  combine_errors [view]

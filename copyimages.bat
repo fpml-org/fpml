@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, Global Electronic Markets LLC for ISDA
 rem March. 2003
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 rem
 echo Copy Image Files
 echo ================

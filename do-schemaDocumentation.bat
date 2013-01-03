@@ -1,4 +1,4 @@
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 rem author: Maithili
 rem date: June 21, 20
 rem description: Generate Schema Documentation from XMLSpy

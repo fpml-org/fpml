@@ -1,7 +1,7 @@
 rem @echo off
 rem Author:  Brian Lynn, GEM, for ISDA
 rem Dec 2010
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 rem
 rem convert from a "flat" xml file to a csv file
 rem

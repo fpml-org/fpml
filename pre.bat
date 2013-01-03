@@ -1,4 +1,4 @@
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 del /s src\*.*~
 rd /s /q xml\pretrade
 rem call add-schema-versions 5-1 confirmation

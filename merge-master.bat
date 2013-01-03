@@ -1,5 +1,5 @@
 REM set up environment variables
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 call env
 
 REM Merge all the schemas into one big file

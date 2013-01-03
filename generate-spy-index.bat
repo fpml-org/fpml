@@ -1,5 +1,5 @@
 @echo off
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 REM Usage:
 REM 	generate-spy-index
 

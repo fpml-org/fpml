@@ -1,5 +1,5 @@
 REM do-schema-xml.bat
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 REM Generate the XML documentation for the schema files (to be converted to PDF)
 echo Do XML version of Schema reference
 echo ==================================

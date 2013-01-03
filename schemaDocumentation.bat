@@ -1,5 +1,5 @@
 @echo off
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 rem script supplied by oXygen and slightly modified for FpML needs 
 
 echo Script file for generating XML Schema documentation

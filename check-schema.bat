@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, GEM, for ISDA
 rem Jan 2011
-rem Copyright (c) 2002-2012
+rem Copyright (c) 2002-2013
 rem
 rem Check a generated schema for conformance with FpML architecture rules.
 rem
