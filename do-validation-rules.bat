@@ -9,6 +9,7 @@ if "%VIEW%" == "confirmation" goto run
 if "%VIEW%" == "reporting" goto run
 if "%VIEW%" == "recordkeeping" goto run
 if "%VIEW%" == "transparency" goto run
+if "%VIEW%" == "pretrade" goto run
 goto end
 
 :run
@@ -24,6 +25,7 @@ java -jar extern\saxon.jar -o %TARGDIR%\rules-functions.html src\validation\rule
 if "%VIEW%" == "reporting" goto rpt
 if "%VIEW%" == "recordkeeping" goto recordkeeping
 if "%VIEW%" == "transparency" goto transparency
+if "%VIEW%" == "pretrade" goto transparency
 
 echo Gen HTML for confirmation components
 
@@ -54,6 +56,9 @@ java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\ru
 :transparency
 echo Gen HTML for transparency components
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-msg.html src\validation\rules-english-msg.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+
+:pretrade
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 
 :end
