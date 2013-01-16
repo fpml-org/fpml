@@ -93,8 +93,8 @@ FpML Schemes (represented in XML)
  exposure-type
  facility-type
  floating-rate-index
- generic-exercise-style
- governing-law  (working-draft - FpML 5-5) 
+ generic-exercise-style  (working-draft - FpML 5-5) 
+ governing-law
  index-annex-source - (missing)
  inflation-index-description
  inflation-index-source
