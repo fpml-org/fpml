@@ -2,9 +2,10 @@
 rem Author: Brian Lynn, GEM LLC, for ISDA, 
 rem Modified by Marc Gratacos, ISDA
 rem Modified by Irina Yermakova, ISDA
+rem Modified by Maithili Koli, ISDA
 rem Created:  March., 2003.
-rem Mofidified: March 2004.
-rem Last Time Mofidified: January 2008.
+rem Modified: March 2004.
+rem Last Time Modified: December 2012.
 rem Copyright (c) 2002-2013, ISDA
 rem
 rem Generate Documentation for FpML spec 
