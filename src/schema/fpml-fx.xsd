@@ -488,7 +488,7 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="FxFlexiTermExecutionPeriod">
+	<xsd:complexType name="FxFlexibleForwardExecutionPeriod">
 		<xsd:sequence>
 			<xsd:element name="startDate" type="xsd:date">
 				<xsd:annotation>
@@ -508,9 +508,9 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID" use="required"/>
 	</xsd:complexType>
-	<xsd:complexType name="FxFlexiTermForward">
+	<xsd:complexType name="FxFlexibleForward">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Product model for a flexible-term fx forward (also known as callable forward, window forward). This is a term forward transaction over a specific period, allowing the client full flexibility on the timing of the transactional flow(s). The product allows for (full or partial) execution at a predetermined forward rate, at any time between the start date and the expiry date. Although, the product is an outright, it has some option-like characteristics, leading to the use of option components in the model: (i) the BuyerSeller model expresses the roles of the parties in the overall transaction - the client "buys" the product (ii) the PutCallCurrency model expresses the buyer's perspective on the exchanged currencies  i.e.  the client may buy (call) or sell (put) the notional currency for the alternative currency.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Product model for a flexible-term fx forward (also known as callable forward, window forward). This is a term forward transaction over a specific period, allowing the client full flexibility on the timing of the transactional flow(s). The product allows for (full or partial) execution at a predetermined forward rate, at any time between the start date and the expiry date. Although, the product is an outright, it has some option-like characteristics, leading to the use of option components in the model: (i) the BuyerSeller model expresses the roles of the parties in the overall transaction - the client "buys" the product (ii) the PutCallCurrency model expresses the buyer's perspective on the exchanged currencies i.e. the client may buy (call) or sell (put) the notional currency for the alternative currency.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Product">
@@ -533,7 +533,7 @@
 							</xsd:annotation>
 						</xsd:element>
 					</xsd:sequence>
-					<xsd:element name="executionPeriodDates" type="FxFlexiTermExecutionPeriod">
+					<xsd:element name="executionPeriodDates" type="FxFlexibleForwardExecutionPeriod">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The period during which the client has the right to execute a transaction, on any business day defined by reference to the specified business centers, subject to the constraints of the minimum execution amount and aggregate total notional amount. * Period dates are inclusive i.e. the expiry date is the final date on which execution may occur.</xsd:documentation>
 						</xsd:annotation>
@@ -557,44 +557,32 @@
 					</xsd:element>
 					<xsd:element name="finalSettlementDate" type="xsd:date" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The final date for settlement. This is the date on which any residual exchange amount will be delivered. * This is an adjusted date i.e. a good business day for delivery in the location(s) specified in  executionPeriodDates /businessCenters</xsd:documentation>
+							<xsd:documentation xml:lang="en">The final date for settlement. This is the date on which any residual exchange amount will be delivered. * This is an adjusted date i.e. a good business day for delivery in the location(s) specified in executionPeriodDates /businessCenters</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="forwardRate" type="FxFlexiTermForwardRate">
+					<xsd:element name="forwardRate" type="FxFlexibleForwardRate">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Definition of the forward exchange rate for transactions executed during the execution period.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="additionalPayment" type="Payment" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Fee paid by the client at inception (analagous to an option premium). </xsd:documentation>
+                            <xsd:documentation xml:lang="en">Fee paid by the client at inception (analagous to an option premium).</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="FxFlexiTermForwardRate">
+	<xsd:complexType name="FxFlexibleForwardRate">
 		<xsd:complexContent>
 			<xsd:extension base="QuotedCurrencyPair">
 				<xsd:sequence>
-					<xsd:choice>
-						<xsd:element name="rate" type="PositiveDecimal">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Constant rate value, applicable for the duration of the execution period.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="rateAccrual" type="FxFlexiTermRateRange">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The rate is defined for the initial and final dates of the execution period. The applicable rate at intervening dates is determined by linear interpolation.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="rateSchedule" type="PositiveSchedule">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The rate is defined for the initial date of the execution period, and at a series of step dates during the period. The applicable rate is constant on the period between step dates, taking the value defined at the immediately preceding step date. Note: there may be a step defined with value date as at the final date of the execution period (the expiry date).</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:choice>
+					<xsd:element name="rate" type="PositiveDecimal">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Constant rate value, applicable for the duration of the execution period.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:element name="spotRate" type="PositiveDecimal" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The spot exchange rate for the specified currency pair as per the specified quote basis, as at the trade date.</xsd:documentation>
@@ -603,20 +591,6 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxFlexiTermRateRange">
-		<xsd:sequence>
-			<xsd:element name="initialRate" type="PositiveDecimal">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The applicable rate at the initial date of the execution period (start date).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="finalRate" type="PositiveDecimal">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The applicable rate at the final date of the execution period (expiry/maturity date).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="FxMultipleExercise">
 		<xsd:annotation>
@@ -919,7 +893,7 @@
 				<xsd:sequence>
 					<xsd:element name="tradeIdentifierReference" type="PartyTradeIdentifierReference" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A reference to a party trade ID.  This is provided in case the message creator wishes to record that the swap leg is assocatiated with a particular trade identifier; typically this is used for identifying a USI assocatied wih the leg.</xsd:documentation>
+							<xsd:documentation xml:lang="en">A reference to a party trade ID. This is provided in case the message creator wishes to record that the swap leg is assocatiated with a particular trade identifier; typically this is used for identifying a USI assocatied wih the leg.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="FxCoreDetails.model"/>
@@ -1260,7 +1234,7 @@
 		<xsd:choice>
 			<xsd:element name="tenorName">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A tenor expressed with a standard business term (i.e. Spot, TomorrowNext, etc.) </xsd:documentation>
+					<xsd:documentation xml:lang="en">A tenor expressed with a standard business term (i.e. Spot, TomorrowNext, etc.)</xsd:documentation>
 				</xsd:annotation>
 				<xsd:simpleType>
 					<xsd:restriction base="FxTenorPeriodEnum"/>
@@ -1295,7 +1269,7 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="fxFlexiTermForward" type="FxFlexiTermForward" substitutionGroup="product">
+	<xsd:element name="fxFlexibleForward" type="FxFlexibleForward" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A flexible term fx forward product definition.</xsd:documentation>
 		</xsd:annotation>
