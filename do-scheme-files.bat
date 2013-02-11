@@ -16,11 +16,15 @@ rem copy files (readme and schema) from codelist source to generated codelist di
 copy src\codelist\*.xsd codelist\
 copy src\codelist\*.txt codelist\
 
+rem CREATE NEW FOLDER
+md codelisttemp
 
 rem COPY ALL THE FILES FROM THE CODELIST FOLDER AND SORT THE CODELIST VALUES IN THEM IN A LEXICAL ORDER
 FOR %%I IN (codelist\*.xml) DO call do-sortcode-xml %%~nI
 
 
 rem REPLACE ALL THE XML FILES FROM CODELIST WITH THE FILES WITH CORRECT LEXICAL ORDER FOR CODEVALUES FORM COLDELISTTEMP.
-copy /Y codelisttemp\*.xml codelist\*.xml
+copy /Y codelisttemp\*.xml codelist\*.xml 
 
+rem DELETE THE TEMP FOLDER CREATED
+rmdir /s /q codelisttemp
