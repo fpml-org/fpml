@@ -11,9 +11,10 @@ call env
 
 rem echo %SCRIPTDIR%
 rem echo %VIEW%
-rem echo %SAXON%
+rem echo %XALAN%
 
 set FILE=%1
 
 echo %FILE%.xml
-%SAXON% -o codelisttemp\%FILE%.xml codelist\%FILE%.xml %SCRIPTDIR%\sort-codelist.xsl 
+%XALAN% -IN codelist\%FILE%.xml -XSL %SCRIPTDIR%\sort-codelist.xsl  -OUT codelisttemp\%FILE%.xml 
+
