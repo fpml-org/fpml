@@ -16,5 +16,8 @@ rem echo %XALAN%
 set FILE=%1
 
 echo %FILE%.xml
-%XALAN% -IN codelist\%FILE%.xml -XSL %SCRIPTDIR%\sort-codelist.xsl  -OUT codelisttemp\%FILE%.xml 
+rem %SAXON% -o codelisttemp\%FILE%.xml codelist\%FILE%.xml %SCRIPTDIR%\sort-codelist.xsl 
+rem %XALAN% -IN codelist\%FILE%.xml -XSL %SCRIPTDIR%\sort-codelist.xsl  -OUT codelisttemp\%FILE%.xml 
+%SAXON% -o NUL codelist\%FILE%.xml %SCRIPTDIR%\sort-codelist.xsl pwd="codelist"
+
 
