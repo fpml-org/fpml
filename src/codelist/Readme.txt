@@ -51,6 +51,7 @@ FpML Schemes (represented in XML)
  commodity-delivery-risk
  commodity-environmental-tracking-system
  commodity-expire-relative-to-event
+ commodity-floating-rate-index (working-draft - FpML 5-5)
  commodity-frequency-type
  commodity-fx-type
  commodity-information-provider
