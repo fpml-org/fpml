@@ -69,7 +69,7 @@
 		<xsd:sequence>
 			<xsd:element name="currency" type="Currency">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The currency in which the principal and interest will be repaid.</xsd:documentation>
+                    <xsd:documentation xml:lang="en">The currency in which the principal and interest will be repaid.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="fixingDate" type="xsd:date">
@@ -118,7 +118,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="ExchangeRate">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that is used for describing the exchange rate for a particular transaction.</xsd:documentation>
+            <xsd:documentation xml:lang="en">A type that is used for describing the exchange rate for a particular transaction.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="quotedCurrencyPair" type="QuotedCurrencyPair">
@@ -282,7 +282,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="FxBarrierFeature">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Describes the properties of an Fx barrier.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Describes the properties of an FX barrier.</xsd:documentation>
 			<xsd:appinfo>
 				<view:skip view="transparency" rationale="NonStandardFeature" />
 			</xsd:appinfo>
@@ -290,9 +290,10 @@
 		<xsd:sequence>
 			<xsd:element name="barrierType" type="FxBarrierTypeEnum">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">This specifies whether the option becomes effective ("knock-in") or is annulled ("knock-out") when the respective trigger event occurs.</xsd:documentation>
+					<xsd:documentation xml:lang="en">This specifies whether the option becomes effective ("knock-in") or is annulled ("knock-out") when the respective barrier event occurs.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+            <!--IY: FX refactoring work-->
 			<xsd:element name="direction" type="FxBarrierDirectionEnum">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">This specifies whether the barrier direction is "Up" or "Down"; that is, that a barrier event occurs if the spot rate is at or above the trigger rate, or at or below the trigger rate during the period of observation of an american barrier, or at the times of observation of a discrete or european barrier.</xsd:documentation>
@@ -313,18 +314,40 @@
 					<xsd:documentation xml:lang="en">The information source where a published or displayed market rate will be obtained, e.g. Telerate Page 3750.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:sequence minOccurs="0">
-				<xsd:element name="observationStartDate" type="xsd:date">
+            <!--IY: FX refactoring work add choice of new element "observationPoint" and sequence of existing observationStartDate and new element observationStartTime, and  sequence of existing observationEndDate and new element observationEndTime -->
+			<xsd:choice minOccurs="0">
+                <xsd:sequence>
+                    <xsd:sequence>
+                        <xsd:element name="observationStartDate" type="xsd:date">
+                            <xsd:annotation>
+                                <xsd:documentation xml:lang="en">The date on which the observation period for an american barrier starts. If the start date is not present, then the date and time of the start of the period is deemed to be the date and time the transaction was entered into.</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="observationStartTime" type="BusinessCenterTime" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The time on the start date at which the observation period for an american barrier starts. If the time is not present and the start date is equivalent to the transaction date, the time is deemed to be the time the transaction was entered into. If the time is not present and the start date is other than the transaction date, then the time is deemed to be the same as the expiration time.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+                    <xsd:sequence minOccurs="0">
+                        <xsd:element name="observationEndDate" type="xsd:date">
+                            <xsd:annotation>
+                                <xsd:documentation xml:lang="en">The date on which the observation period for an american barrier ends. If the end date is not present, then the date and time of the end of the period is deemed to be the date and time of expiration.</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
+						<xsd:element name="observationEndTime" type="BusinessCenterTime" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The time on the end date at which the observation period for an american barrier ends. If the time is not present, then the time is deemed to be the same as the expiration time.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+                </xsd:sequence>
+                <xsd:element name="observationPoint" type="FxBusinessCenterDateTime" minOccurs="1" maxOccurs="unbounded">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The start of the period over which observations are made to determine whether a trigger has occurred.</xsd:documentation>
+						<xsd:documentation xml:lang="en">The dates and times at which rate observations are made to determine whether a barrier event has occurred for a discrete or european barrier.  If the time is not present then the time is deemed to be the same as the expiration time.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="observationEndDate" type="xsd:date" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The end of the period over which observations are made to determine whether a trigger event has occurred.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="FxBoundary">
@@ -339,6 +362,13 @@
 			<xsd:element name="exclusive"/>
 		</xsd:choice>
 	</xsd:complexType>
+    <!--IY: FX refactoring work - new type-->
+	<xsd:complexType name="FxBusinessCenterDateTime">
+		<xsd:sequence>
+			<xsd:element name="date" type="xsd:date"/>
+			<xsd:element name="time" type="BusinessCenterTime" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="FxDigitalAmericanExercise">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Descrines the characteristics for American exercise in FX digital options.</xsd:documentation>
@@ -350,8 +380,8 @@
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The earliest date on which the option can be exercised.</xsd:documentation>
 							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="0" />
-								<view:override view="recordkeeping" minOccurs="0" />
+								<view:override view="transparency" minOccurs="0"/>
+								<view:override view="recordkeeping" minOccurs="0"/>
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
@@ -359,8 +389,8 @@
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The latest date on which the option can be exercised.</xsd:documentation>
 							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="0" />
-								<view:override view="recordkeeping" minOccurs="0" />
+								<view:override view="transparency" minOccurs="0"/>
+								<view:override view="recordkeeping" minOccurs="0"/>
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
@@ -368,7 +398,7 @@
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Time at which the option expires on the expiry date.</xsd:documentation>
 							<xsd:appinfo>
-								<view:skip view="transparency" rationale="Documentation" />
+								<view:skip view="transparency" rationale="Documentation"/>
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
@@ -376,7 +406,7 @@
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The code by which the expiry time is known in the market.</xsd:documentation>
 							<xsd:appinfo>
-								<view:skip view="transparency" rationale="Documentation" />
+								<view:skip view="transparency" rationale="Documentation"/>
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
@@ -906,9 +936,10 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+    <!--IY: FX refactoring work - added new element "direction" ofType "TriggerConditionEnum"; updated documentation-->
 	<xsd:complexType name="FxTouch">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Describes an FX touch condition.</xsd:documentation>
+			<xsd:documentation>Describes an american or discrete touch or no-touch trigger applied to an FX binary or digital option.</xsd:documentation>
 			<xsd:appinfo>
 				<view:skip view="transparency" rationale="NonStandardFeature" />
 			</xsd:appinfo>
@@ -916,7 +947,7 @@
 		<xsd:sequence>
 			<xsd:element name="touchCondition" type="TouchConditionEnum">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The binary condition that applies to an American-style trigger. There can only be two domain values for this element: "touch" or "no touch".</xsd:documentation>
+					<xsd:documentation xml:lang="en">This specifies whether the applied trigger is a touch or no touch type.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="direction" type="TriggerConditionEnum">
@@ -931,12 +962,12 @@
 			</xsd:element>
 			<xsd:element name="triggerRate" type="PositiveDecimal">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The market rate is observed relative to the trigger rate, and if it is found to be on the predefined side of (above or below) the trigger rate, a trigger event is deemed to have occurred.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The market rate is observed relative to the trigger rate, and if it is found to be on the predefined side of (above or below) the trigger rate, a barrier event is deemed to have occurred.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="spotRate" type="PositiveDecimal" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">An optional element used for FX forwards and certain types of FX OTC options. For deals consumated in the FX Forwards Market, this represents the current market rate for a particular currency pair. For barrier and digital/binary options, it can be useful to include the spot rate at the time the option was executed to make it easier to know whether the option needs to move "up" or "down" to be triggered.</xsd:documentation>
+					<xsd:documentation xml:lang="en">An optional element used for FX forwards and certain types of FX OTC options. For deals consumated in the FX Forwards Market, this represents the current market rate for a particular currency pair. For barrier and digital/binary options, it can be useful to include the spot rate at the time the option was executed to make it easier to know whether the market rate needs to move "up" or "down" to trigger a barrier event.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="informationSource" type="InformationSource" maxOccurs="unbounded">
@@ -944,23 +975,45 @@
 					<xsd:documentation xml:lang="en">The information source where a published or displayed market rate will be obtained, e.g. Telerate Page 3750.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:sequence minOccurs="0">
-				<xsd:element name="observationStartDate" type="xsd:date">
+			<xsd:choice minOccurs="0">
+                <xsd:sequence>
+                    <xsd:sequence>
+                        <xsd:element name="observationStartDate" type="xsd:date">
+                            <xsd:annotation>
+                                <xsd:documentation xml:lang="en">The date on which the observation period for an american trigger starts.  If the start date is not present, then the date and time of the start of the period is deemed to be the date and time the transaction was entered into.</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="observationStartTime" type="BusinessCenterTime" minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:documentation xml:lang="en">The time on the start date at which the observation period for an american trigger starts.  If the time is not present and the start date is equivalent to the transaction date, the time is deemed to be the time the transaction was entered into. If the time is not present and the start date is other than the transaction date, then the time is deemed to be the same as the expiration time.</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
+                    </xsd:sequence>
+                    <xsd:sequence minOccurs="0">
+                        <xsd:element name="observationEndDate" type="xsd:date">
+                            <xsd:annotation>
+                                <xsd:documentation xml:lang="en">The date on which the observation period for an american trigger ends.  If the end date is not present, then the date and time of the end of the period is deemed to be the date and time of expiration.</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="observationEndTime" type="BusinessCenterTime" minOccurs="0">
+                            <xsd:annotation>
+                                <xsd:documentation xml:lang="en">The time on the end date at which the observation period for an american trigger ends. If the time is not present, then the time is deemed to be the same as the expiration time.</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
+                    </xsd:sequence>
+                </xsd:sequence>
+                <xsd:element name="observationPoint" type="FxBusinessCenterDateTime" minOccurs="2" maxOccurs="unbounded">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The start of the period over which observations are made to determine whether a trigger has occurred.</xsd:documentation>
+						<xsd:documentation xml:lang="en">The dates and times at which rate observations are made to determine whether a barrier event has occurred for a discrete trigger.  If the time is not present then the time is deemed to be the same as the expiration time.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="observationEndDate" type="xsd:date">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The end of the period over which observations are made to determine whether a trigger event has occurred.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:complexType>
+    <!--IY: FX Refactoring: DEPRECATE: Values "Above" and "Below" are deprecated from the "triggerCondition"; documentation updated-->
 	<xsd:complexType name="FxTrigger">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Describes an FX trigger condition.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Describes a european trigger applied to an FX digtal option.</xsd:documentation>
 			<xsd:appinfo>
 				<view:skip view="transparency" rationale="NonStandardFeature" />
 			</xsd:appinfo>
@@ -968,7 +1021,7 @@
 		<xsd:sequence>
 			<xsd:element name="triggerCondition" type="TriggerConditionEnum">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The condition that applies to a European-style trigger. It determines where the rate at expiry date and time at must be relative to the triggerRate for the option to be exercisable. The allowed values are "Above" and "Below".</xsd:documentation>
+					<xsd:documentation xml:lang="en">The condition that applies to a european trigger applied to an FX digital option. It determines where the rate at expiry date and time at must be relative to the triggerRate for the option to be exercisable. The allowed values are "AtOrAbove" and "AtOrBelow".  DEPRECATE: Values "Above" and "Below" are deprecated.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="quotedCurrencyPair" type="QuotedCurrencyPair">
@@ -978,12 +1031,12 @@
 			</xsd:element>
 			<xsd:element name="triggerRate" type="PositiveDecimal">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The market rate is observed relative to the trigger rate, and if it is found to be on the predefined side of (above or below) the trigger rate, a trigger event is deemed to have occurred.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The market rate is observed relative to the trigger rate, and if it is found to be on the predefined side of (above or below) the trigger rate, a barrier event is deemed to have occurred.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="spotRate" type="PositiveDecimal" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">An optional element used for FX forwards and certain types of FX OTC options. For deals consumated in the FX Forwards Market, this represents the current market rate for a particular currency pair. For barrier and digital/binary options, it can be useful to include the spot rate at the time the option was executed to make it easier to know whether the option needs to move "up" or "down" to be triggered.</xsd:documentation>
+					<xsd:documentation xml:lang="en">An optional element used for FX forwards and certain types of FX OTC options. For deals consumated in the FX Forwards Market, this represents the current market rate for a particular currency pair. For barrier and digital/binary options, it can be useful to include the spot rate at the time the option was executed to make it easier to know whether the market rate needs to move "up" or "down" to trigger a barrier event.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="informationSource" type="InformationSource" maxOccurs="unbounded">
