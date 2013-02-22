@@ -73,6 +73,7 @@ FpML Schemes (represented in XML)
  confirmation-type  (missing)
  contractual-definitions
  contractual-supplement
+ corporate-action (working-draft - FpML 5-5) 
  coupon-type
  credit-document
  credit-matrix-transaction-type
@@ -125,6 +126,7 @@ FpML Schemes (represented in XML)
  position-update-reason-code
  price-quote-units
  pricing-input-type
+ pricing-model (working-draft - FpML 5-5) 
  product-taxonomy
  product-type-simple
  query-parameter-operator
