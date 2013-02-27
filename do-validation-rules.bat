@@ -62,7 +62,7 @@ java -jar extern\saxon.jar -o %TARGDIR%\rules-english-shared.html src\validation
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 
 :pretrade
-java -jar extern\saxon.jar -o %TARGDIR%\rules-english-shared.html src\validation\rules-english-shared.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
-java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+rem java -jar extern\saxon.jar -o %TARGDIR%\rules-english-shared.html src\validation\rules-english-shared.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+rem java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 
 :end
