@@ -236,6 +236,26 @@
 		<xsl:apply-templates mode="do.conv.schema" select="."/>
         </xsl:template>
 
+	<xsl:template match="xsd:documentation[@view:view]" mode="conv.schema" >
+		<xsl:variable name="v" select="@view:view"/>
+		<xsl:variable name="nview" select="concat('!',$view)"/>
+		<xsl:choose>
+			<xsl:when test="contains($v, $nview)"/>  <!-- skip when !view is specified and matches -->
+			<xsl:when test="contains($v, '!')">   <!-- include when !view is specified and doesn't match -->
+				<xsd:documentation>
+					<xsl:copy-of select="@xml:lang"/>
+					<xsl:copy-of select="text()"/>
+				</xsd:documentation>
+			</xsl:when>
+			<xsl:when test="contains($v, $view)"> <!-- include when view is specified and doesn't match -->
+				<xsd:documentation>
+					<xsl:copy-of select="@xml:lang"/>
+					<xsl:copy-of select="text()"/>
+				</xsd:documentation>
+			</xsl:when>
+		</xsl:choose>
+        </xsl:template>
+
 	<xsl:template match="xsd:sequence[local-name(../..) != 'schema']" mode="conv.schema" >
 		<xsl:variable name="contTF">
 			<xsl:apply-templates mode="do.conv.schema" select="."/>
