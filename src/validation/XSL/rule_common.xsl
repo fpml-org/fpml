@@ -253,7 +253,7 @@
 					</xsl:if>
 				</xsl:otherwise>
 			</xsl:choose>
-			<xsl:if test="$showTestcases=1 and count($rule/testcases)!=0">
+			<xsl:if test="$showTestcases=1 and count($rule/testcases)!=0 and ($view='confirmation' or ($view='reporting' and contains($rule/@id, 'col')))">
 				<div class="testCases">
 					<xsl:text>Test cases: </xsl:text>
 					<xsl:for-each select="$rule/testcases/valid">
