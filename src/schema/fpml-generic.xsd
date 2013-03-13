@@ -23,6 +23,103 @@
 	<!--==================================
 		GenericProduct Product elements and types
 		===============================-->
+	<xsd:complexType name="GenericCommodityDeliveryPeriod">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en"/>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="applicableDay" type="DayOfWeekEnum" minOccurs="1" maxOccurs="7">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the Applicable Day with respect to a range of Settlement Periods. </xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence minOccurs="0">
+				<xsd:element name="startTime" type="OffsetPrevailingTime">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the hour-ending Start Time with respect to a range of Settlement Periods.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="endTime" type="OffsetPrevailingTime">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the hour-ending End Time with respect to a range of Settlement Periods. If neither startTime nor endTime contain an offset element and endTime is earlier than startTime, this indicates that the time period "wraps around" midnight. For example, if startTime is 23:00 and endTime is 01:00 then Settlement Periods apply from 00:00 to 01:00 and 23:00 to 00:00 on each included day.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="GenericCommodityGrade">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A flexible description of the type or characteristics of a commodity grade</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="commodityGradeScheme" type="xsd:anyURI">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The type scheme used with this commodity grade.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:attribute>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="GenericDayCount">
+		<xsd:sequence>
+			<xsd:element name="underlyerReference" type="UnderlyerReference" minOccurs="0"/>
+			<xsd:element name="dayCountFraction" type="DayCountFraction">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="GenericExerciseStyle">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The data type used to hold the exercise style description of an option in a generic product (e.g. American, European, Bermudan).</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="exerciseStyleScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-exercise-style">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The value scheme used with this property.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:attribute>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="GenericFrequency">
+		<xsd:complexContent>
+			<xsd:extension base="Frequency">
+				<xsd:choice minOccurs="0">
+					<xsd:element name="payerPartyReference" type="PartyReference"/>
+					<xsd:element name="underlyerReference" type="UnderlyerReference"/>
+				</xsd:choice>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="GenericOptionStrike">
+		<xsd:complexContent>
+			<xsd:extension base="EquityStrike">
+				<xsd:sequence>
+					<xsd:element name="units" type="xsd:normalizedString">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The units in which an amount (not monetary) is denominated.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="GenericProduct">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Simple product representation providing key information about a variety of different products. Generic products - for use in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.</xsd:documentation>
@@ -113,16 +210,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="GenericFrequency">
-		<xsd:complexContent>
-			<xsd:extension base="Frequency">
-				<xsd:choice minOccurs="0">
-					<xsd:element name="payerPartyReference" type="PartyReference"/>
-					<xsd:element name="underlyerReference" type="UnderlyerReference"/>
-				</xsd:choice>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="GenericResetFrequency">
 		<xsd:complexContent>
 			<xsd:extension base="Frequency">
@@ -131,166 +218,6 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="GenericDayCount">
-		<xsd:sequence>
-			<xsd:element name="underlyerReference" type="UnderlyerReference" minOccurs="0"/>
-			<xsd:element name="dayCountFraction" type="DayCountFraction">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="GenericOptionStrike">
-		<xsd:complexContent>
-			<xsd:extension base="EquityStrike">
-				<xsd:sequence>
-					<xsd:element name="units" type="xsd:normalizedString">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The units in which an amount (not monetary) is denominated.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="UnderlyerReference">
-		<xsd:annotation>
-			<xsd:documentation>Reference to an underlyer</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href"/>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:group name="GenericOptionAttributes.model">
-		<xsd:sequence>
-			<xsd:element name="optionType" type="OptionType" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">For options, what type of option it is (e.g. butterfly).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="commencementDate" type="AdjustableDate2" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">For options, the earliest exercise date of the option (corresponds to the option lock-out period).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="exerciseStyle" type="GenericExerciseStyle" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">For options, whether the option is a put or call option.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="strike" type="GenericOptionStrike" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The option strike or strikes.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="GenericEquityAttributes.model">
-		<xsd:sequence>
-			<xsd:element name="optionEntitlement" type="PositiveDecimal">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The number of units of underlyer per option comprised in the option transaction.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="numberOfOptions" type="PositiveDecimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The number of options comprised in the option transaction.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="GenericCommodityAttributes.model">
-		<xsd:sequence>
-			<xsd:element name="grade" type="GenericCommodityGrade" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The grade(s) of material which can be delivered in seller's option.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="settlementPeriods" type="GenericCommodityDeliveryPeriod" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the delivery time periods (normally used for electricity swaps).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="loadType" type="LoadTypeEnum" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">LoadType is a summary of the full description of the settlement periods with respect to the region. Used for describing Electricity delivery schedules (e.g. Base, Peak, Off-Peak, Custom).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="quantity" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The periodic quantity. Used in conjunction with the quantityFrequency to define quantity per period.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="quantityFrequency" type="CommodityQuantityFrequency" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The frequency at which the Notional Quantity is deemed to apply for purposes of calculating the Total Notional Quantity.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="fixedPrice" type="FixedPrice" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Fixed price on which fixed payments are based.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="interconnectionPoint" type="InterconnectionPoint" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation>Identification of the border(s) or border point(s) of a transportation contract.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:complexType name="GenericCommodityDeliveryPeriod">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en"/>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="applicableDay" type="DayOfWeekEnum" minOccurs="1" maxOccurs="7">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the Applicable Day with respect to a range of Settlement Periods. </xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:sequence minOccurs="0">
-				<xsd:element name="startTime" type="OffsetPrevailingTime">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the hour-ending Start Time with respect to a range of Settlement Periods.</xsd:documentation>
-						<xsd:appinfo>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="endTime" type="OffsetPrevailingTime">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the hour-ending End Time with respect to a range of Settlement Periods. If neither startTime nor endTime contain an offset element and endTime is earlier than startTime, this indicates that the time period "wraps around" midnight. For example, if startTime is 23:00 and endTime is 01:00 then Settlement Periods apply from 00:00 to 01:00 and 23:00 to 00:00 on each included day.</xsd:documentation>
-						<xsd:appinfo>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="GenericCommodityGrade">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A flexible description of the type or characteristics of a commodity grade</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="commodityGradeScheme" type="xsd:anyURI">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The type scheme used with this commodity grade.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="OptionType">
 		<xsd:annotation>
@@ -368,6 +295,93 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
+	<xsd:complexType name="UnderlyerReference">
+		<xsd:annotation>
+			<xsd:documentation>Reference to an underlyer</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:group name="GenericCommodityAttributes.model">
+		<xsd:sequence>
+			<xsd:element name="grade" type="GenericCommodityGrade" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The grade(s) of material which can be delivered in seller's option.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementPeriods" type="GenericCommodityDeliveryPeriod" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the delivery time periods (normally used for electricity swaps).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="loadType" type="LoadTypeEnum" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">LoadType is a summary of the full description of the settlement periods with respect to the region. Used for describing Electricity delivery schedules (e.g. Base, Peak, Off-Peak, Custom).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="quantity" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The periodic quantity. Used in conjunction with the quantityFrequency to define quantity per period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="quantityFrequency" type="CommodityQuantityFrequency" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The frequency at which the Notional Quantity is deemed to apply for purposes of calculating the Total Notional Quantity.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="fixedPrice" type="FixedPrice" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Fixed price on which fixed payments are based.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="interconnectionPoint" type="InterconnectionPoint" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>Identification of the border(s) or border point(s) of a transportation contract.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="GenericEquityAttributes.model">
+		<xsd:sequence>
+			<xsd:element name="optionEntitlement" type="PositiveDecimal">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The number of units of underlyer per option comprised in the option transaction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="numberOfOptions" type="PositiveDecimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The number of options comprised in the option transaction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="GenericOptionAttributes.model">
+		<xsd:sequence>
+			<xsd:element name="optionType" type="OptionType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">For options, what type of option it is (e.g. butterfly).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="commencementDate" type="AdjustableDate2" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">For options, the earliest exercise date of the option (corresponds to the option lock-out period).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="exerciseStyle" type="GenericExerciseStyle" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">For options, whether the option is a put or call option.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="strike" type="GenericOptionStrike" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The option strike or strikes.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:element name="genericProduct" type="GenericProduct" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Generic products - for use in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.</xsd:documentation>
@@ -378,18 +392,4 @@
 			<xsd:documentation xml:lang="en">DEPRECATED: Generic products - for use in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:complexType name="GenericExerciseStyle">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The data type used to hold the exercise style description of an option in a generic product (e.g. American, European, Bermudan).</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="exerciseStyleScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/generic-exercise-style">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The value scheme used with this property.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
 </xsd:schema>
