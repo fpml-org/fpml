@@ -6,6 +6,14 @@
 -->
 <xsd:schema xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views" targetNamespace="http://www.fpml.org/FpML-5/master" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision$" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
 	<xsd:include schemaLocation="fpml-shared.xsd"/>
+	<xsd:simpleType name="YearType">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a year, from 2000-2999.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:normalizedString">
+			<xsd:pattern value="2[0-9][0-9][0-9]"/>
+		</xsd:restriction>
+	</xsd:simpleType>
 	<xsd:complexType name="ActualPrice">
 		<xsd:sequence>
 			<xsd:element name="currency" type="Currency" minOccurs="0">
@@ -369,6 +377,16 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="CommodityInformationProvider">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The publication in which the rate, price, index or factor is to be found. (e.g  Gas Daily, Platts Bloomberg.)</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="informationProviderScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/commodity-information-provider"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="CommodityInformationSource">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the source of a commodity rate, price or index or of a market rate or of a conversion factor (e.g. a fx conversion factor).</xsd:documentation>
@@ -390,16 +408,6 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="CommodityInformationProvider">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The publication in which the rate, price, index or factor is to be found. (e.g  Gas Daily, Platts Bloomberg.)</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="informationProviderScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/commodity-information-provider"/>
-			</xsd:extension>
-		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="ConstituentWeight">
 		<xsd:annotation>
@@ -608,6 +616,22 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="ExchangeTradedFund">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An exchange traded fund whose price depends on exchange traded constituents.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ExchangeTradedCalculatedPrice">
+				<xsd:sequence>
+					<xsd:element name="fundManager" type="xsd:string" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the fund manager that is in charge of the fund.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="ExchangeTradedOption">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An exchange traded option.</xsd:documentation>
@@ -623,22 +647,6 @@
 					<xsd:element name="optionType" type="PutCallEnum" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies whether the option allows the hodler to buy or sell tne underlying asset.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="ExchangeTradedFund">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An exchange traded fund whose price depends on exchange traded constituents.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="ExchangeTradedCalculatedPrice">
-				<xsd:sequence>
-					<xsd:element name="fundManager" type="xsd:string" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the fund manager that is in charge of the fund.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -678,7 +686,7 @@
 								<xsd:documentation xml:lang="en">The date when the future contract expires.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-									<xsd:element name="contractYearMonth" type="xsd:gYearMonth">
+						<xsd:element name="contractYearMonth" type="xsd:gYearMonth">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">The contract month of the futures contract. i.e. F13 WTI NYMEX Contract is 2013-01.</xsd:documentation>
 							</xsd:annotation>
@@ -688,14 +696,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:simpleType name="YearType">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a year, from 2000-2999.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:restriction base="xsd:normalizedString">
-			<xsd:pattern value="2[0-9][0-9][0-9]"/>
-		</xsd:restriction>
-	</xsd:simpleType>
 	<xsd:complexType name="FutureId">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining a short form unique identifier for a future contract.</xsd:documentation>
