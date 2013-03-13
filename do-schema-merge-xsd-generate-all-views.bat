@@ -8,6 +8,6 @@ call do-schema-merge-xsd reporting
 call do-schema-merge-xsd confirmation
 call do-schema-merge-xsd transparency
 call do-schema-merge-xsd recordkeeping
-
+call do-schema-merge-xsd pretrade
 :end
 @echo off
