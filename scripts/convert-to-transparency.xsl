@@ -258,7 +258,6 @@
 		<skip>floatingRateMultiplierSchedule</skip>
 		<skip>valuationDatesReference</skip>
 		<skip product="dividendSwapTransactionSupplement">valuationDate</skip>
-		<skip>settlementProvision</skip>
 		<skip>initialRate</skip>
 		<skip>swaptionAdjustedDates</skip>
 		<skip>feature</skip>
@@ -376,7 +375,9 @@
 		<skip product="varianceSwapTransactionSupplement" fail="true">relativeDate</skip>
 		<skip>settlementInformation</skip>
 		<skip>features</skip>
-		<skip>nonDeliverableSettlement</skip>
+		<skip>fixing</skip>
+		<skip product="swap">nonDeliverableSettlement</skip>
+		<skip product="capFloor">nonDeliverableSettlement</skip>
 		<skip>expiryTime</skip>
 		<skip>cutName</skip>
 		<skip>compliancePeriod</skip>
