@@ -177,13 +177,20 @@
 			<xsl:if test="$elementType='element'">
 				<xsl:variable name="documentationData">
 					<xsl:if	test="$parentName!=''">
+						<!--if parent is a complexType -->
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:complexContent/xsd:extension/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:choice/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:choice/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
-							<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:choice/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
+						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:choice/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
+						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:choice/xsd:sequence/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
+						<!--if parent is a group -->
+						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:group[@name=$parentName]/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:group[@name=$parentName]/xsd:choice/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
-									<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:choice/xsd:sequence/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
+						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:group[@name=$parentName]/xsd:sequence/xsd:choice/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
+						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:group[@name=$parentName]/xsd:sequence/xsd:choice/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
+						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:group[@name=$parentName]/xsd:sequence/xsd:choice/xsd:sequence/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
+					
 					</xsl:if>
 					<xsl:if	test="$parentName=''">
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
@@ -215,7 +222,13 @@
 					<xsl:copy-of select="$documentationData"/>
 				</xsl:if>
 			</xsl:if>
-			
+			<xsl:if test="$elementType='simpleType'">
+			<xsl:variable name="documentationData">
+					<xsl:if	test="$parentName!=''">
+						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:simpleType[@name=$EM]/xsd:annotation/xsd:documentation"/>
+					</xsl:if>
+			</xsl:variable>
+			</xsl:if>
 			
 		</xsl:for-each>
 		<xsl:text>
@@ -1585,6 +1598,9 @@
         					</xsl:if>
         					<xsl:if test="@type='complexType'">
         						<xsl:text>/complexTypes/</xsl:text> 								
+        					</xsl:if>
+        					<xsl:if test="@type='simpleType'">
+        						<xsl:text>/simpleType/</xsl:text> 	
         					</xsl:if>
         					<xsl:if test="@type='group'">
         						<xsl:text>/groups/</xsl:text> 								
