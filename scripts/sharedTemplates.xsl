@@ -179,6 +179,7 @@
 					<xsl:if	test="$parentName!=''">
 						<!--if parent is a complexType -->
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
+							<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:complexContent/xsd:extension/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:complexContent/xsd:extension/xsd:sequence/xsd:choice/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:complexContent/xsd:extension/xsd:sequence/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
@@ -186,6 +187,7 @@
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:choice/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:choice/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:sequence/xsd:choice/xsd:sequence/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
+						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:complexType[@name=$parentName]/xsd:choice/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<!--if parent is a group -->
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:group[@name=$parentName]/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
 						<xsl:value-of select="$colorLookupDoc/data/file[@name=$xsd]/xsd:schema/xsd:group[@name=$parentName]/xsd:choice/xsd:sequence/xsd:element[@name=$EM]/xsd:annotation/xsd:documentation"/>
