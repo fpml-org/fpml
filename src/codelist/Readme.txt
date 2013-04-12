@@ -88,7 +88,6 @@ FpML Schemes (represented in XML)
  determination-method
  embedded-option-type
  entity-type
- regulatory-corporate-sector (working-draft - FpML 5-5) 
  event-status
  execution-type
  execution-venue-type
@@ -134,12 +133,14 @@ FpML Schemes (represented in XML)
  reason-code
  region
  regulator
+ regulatory-corporate-sector (working-draft - FpML 5-5) 
  reporting-currency-type
  reporting-purpose
  reporting-regime
  reporting-regime-name
  reporting-role
  requested-action
+ requested-collateral-allocation-action (working-draft - FpML 5-5) 
  requested-withdrawal-action
  resource-type
  restructuring
