@@ -6,52 +6,63 @@
 	<paragraph>NOTE: Some refactoring work for SettlementPeriods are being considered for the next draft.</paragraph>
 	<section name="Introduction" view="confirmation reporting recordkeeping">
 		<paragraph>This section provides a detailed description of the product architecture for commodity derivatives. 
-			FpML provides support for commodity swaps (whether fix/float and float/float, or weather/weather) and commodity options (American, European and Asian). 
-			Physically-settled trades are also covered including swaps for Electricity, Natural Gas, Oil, Coal, and Environmental commodities. 
-			Support for Precious and Non-Precious metals Forwards is also included. 
-			A representation for a commodity underlyer has also been introduced, which is used within the commodity products but that can also be used within other products such as equity baskets.
-			A representation of Gold Interest Rate Swap (Official Name: Gold Forward Offered Rate) has also been introduced, which is used within the commodity products but that can also be used within other products such as IRS.</paragraph>
+			FpML provides support for commodity swaps (whether fixed-float and float-float, or weather/weather) and commodity options (American, European and Asian). 
+			FpML also supports contracts written on physically-settled electricity, natural gas, oil, coal, and environmental commodities. 
+			FpML provides support for physically-settled precious and non-precious metal forwards. 
+			At the core of the architecture is a representation for a commodity underlyer which is used within the commodity products, as well as, other products such as equity baskets.
+			A representation of gold interest rate swap (official name: Gold Forward Offered Rate) has also been introduced, which is used within the commodity products but that can also be used within other products such as IRS.</paragraph>
 		<paragraph>For an overview of the commodities coverage in FpML and its linking with the legal documentation see the following document: <link url="confirmations/com-coverage-matrix.pdf">FpML Commodities Coverage Matrix (pdf file)</link></paragraph>
 	</section>
 	<section name="Introduction" view="transparency">
 		<paragraph>This section provides a detailed description of the product architecture for commodity derivatives. FpML transparency view currently provides support for cash-settled commodity swaps (fix/float), cash settled commodity options, bullion forwards, and physically settled natural gas, oil, electricity, and coal swaps.  </paragraph>
 	</section>
 	<section name="Commodity Underlyer">
-		<paragraph>The 'commodity' underlyer is meant to identify the commodity 'index' which is subject to the trade and is flexible enough to support agricultural products, environmental products, freight, weather and energy. Support for other commodity types has not been fully evaluated but this does not preclude their being able to be represented. A number of global elements are already defined in the FpML schema for various asset types. The commodity underlyer follows the same model.</paragraph>
+		<paragraph>The 'commodity' underlyer identifies the market price on which the OTC contract is written. 
+			The structure of the 'commodity' underyer follows the ISDA Commodity Reference Price Framework.  
+			FpML defines a number of global elements in the FpML schema for various types of assets 
+			The 'commodity' underlyer follows the same model.</paragraph>
 		<paragraph>
 			<diagramInfo name="Commodity">
 				<diagram display="enlargeonmouseclick" name="Commodity" type="complexType" width="500"/>
 			</diagramInfo>
 		</paragraph>
 		<paragraph>The 'instrumentId' and the 'description' elements are derived from the IdentifiedAsset type, which is used by multiple underlyers. The 'instrumentId' contains the unique identifier for the asset, and is intended to hold a Commodity Reference Price in the format set out by ISDA in the 1993 or 2005 Commodity Definitions. However, a CUSIP, ISIN, or any other identifier could also be used. The 'description' contains the name of the asset.</paragraph>
-		<paragraph>The following sequence of elements is optional and they are specified only in the event that no ISDA Commodity Reference Price or other identifier for this commodity ‘index’ exists.</paragraph>
-		<bullets>
-			<bullet>The 'commodityBase' element identifies the base type of the commodity being traded, for example 'Oil'.</bullet>
-			<bullet>The 'commodityDetails' also identifies the type of commodity but it is more specific than the base, for example 'Brent'.</bullet>
-			<bullet>The 'unit' element identifies the unit in which the underlyer is denominated.</bullet>
-			<bullet>The 'currency' identifies the currency in which the Commodity Reference Price is published.</bullet>
-			<bullet>Either the 'exchange' or the 'publication' is specified. For those commodities being traded with reference to the price of a listed future, the exchange where that future is listed should be specified in the 'exchange' element. On the other hand, for those commodities being traded with reference to a price distributed by a publication, that publication should be specified in the 'publication' element.</bullet>
-		</bullets>
-		<paragraph>The 'specified Price' is not defined in the Commodity Reference Price and so needs to be stated in the underlyer definition as it will impact the calculation of the Floating Price.</paragraph>
-		<paragraph>The 'deliveryDates' element is applicable for a Commodity Transaction that references a listed future.</paragraph>
-		<paragraph view="!transparency">The 'deliveryDateRollConvention' specifies, for a Commodity Transaction that references a listed future via the 'deliveryDates' element, the day on which the specified future will roll to the next nearby month when the referenced future expires.</paragraph>
-		<paragraph view="!transparency">The 'multiplier' specifies the multiplier associated with the transaction. <diagram  display="annotation" name="multiplier" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="CommodityProduct.model"/></paragraph>
-		<!--<paragraph>The 'multiplier' specifies the multiplier associated with the transaction. This element is intended for use with freight transactions.</paragraph>-->
-	<!--	<paragraph>The ''settlementPeriod' specifies the Settlement Periods associated with an Electricity Transaction.</paragraph>-->
+		<paragraph>The following sequence of elements is optional and they are specified only in the event that no ISDA Commodity Reference Price or other standard identifier for a commodity 'index' exists.</paragraph>
+		<paragraph>
+			<diagramInfo name="CommodityReferencePriceFramework">
+				<diagram display="enlargeonmouseclick" name="CommodityReferencePriceFramework.model" type="group" width="500"/>
+				<bullets>
+					<bullet>
+						<diagram  display="annotation" name="commodityBase" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="CommodityReferencePriceFramework.model"/></bullet>
+					<bullet view="!transparency">
+						<diagram  display="annotation" name="commodityDetails" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="CommodityReferencePriceFramework.model"/></bullet>
+					<bullet view="!transparency">
+						<diagram  display="annotation" name="unit" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="CommodityReferencePriceFramework.model"/></bullet>
+					<bullet view="!transparency">Either the 'exchange' or the 'publication' is specified. 
+						<diagram  display="annotation" name="currency" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="CommodityReferencePriceFramework.model"/>  
+						<diagram  display="annotation" name="publication" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="CommodityReferencePriceFramework.model"/></bullet>
+				</bullets>
+			</diagramInfo>
+		</paragraph>
+		<paragraph><diagram  display="annotation" name="specifiedPrice" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="CommodityProduct.model"/></paragraph>
+		<paragraph><diagram  display="annotation" name="deliveryDates" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="CommodityProduct.model"/></paragraph>
+<!--		<paragraph>The 'deliveryDates' element is applicable for a Commodity Reference Price that references a listed future contract.</paragraph>-->
+		<paragraph view="!transparency"><diagram  display="annotation" name="deliveryDateRollConvention" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="CommodityProduct.model"/></paragraph>
+		<paragraph view="!transparency"><diagram  display="annotation" name="multiplier" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="CommodityProduct.model"/></paragraph>
 	</section>
 	<section name="commoditySwap">
-		<paragraph>The commodity swap product is designed to support both fixed/float swaps and float/float swaps, as well as, weather specific swaps. There is also support for describing the attributes of physical commodity delivery. Its design is fully compatible with other FpML products and reuses standard common types.</paragraph>
-		<paragraph>As with all products in FpML the commodity swaps are accessed through a global element 'commoditySwap' which can substitute the 'product' element used in the construction of trade structures. The following diagram outlines the product structure.</paragraph>
+		<paragraph><diagram  display="annotation" name="CommoditySwap" type="complexType" xsd="fpml-com-&fpml.version.file.number;.xsd"/></paragraph>
+		<paragraph>As with all products in FpML, commodity swaps are accessed through a global element, 'commoditySwap', which substitutes for the 'product' element used in trade structures. The following diagram outlines the product structure.</paragraph>
 		<paragraph>
 			<diagramInfo name="commoditySwap">
 				<diagram display="enlargeonmouseclick" name="commoditySwap" type="element" width="500"/>
 			</diagramInfo>
 		</paragraph>
-		<paragraph>The 'commoditySwap' structure only defines parameters for product-related information (e.g. dates, rates, underlying commodity, price source, etc.). Other trade-related information (e.g. trade date, identifiers, legal documentation, etc.) is held in the containing trade structure.</paragraph>
-		<paragraph>The 'commoditySwapLeg' element is placeholder within commoditySwap structure for the actual commoditySwap swap legs (e.g. fixedLeg and floatingLeg). The 'weatherLeg' is modeled as a choice to 'commoditySwapLeg' because weather index transactions are strictly financially-settled transaction and not structured with more than two legs each of which is a 'weatherLeg'.</paragraph>
-		<paragraph view="!transparency">The repeating 'fixedLeg' and 'floatingLeg' elements contain the details of any scheduled payments or exchanges during the life of the instrument and are described later. A simple commodity swap would contain two legs, typically one fixed and one floating, but the repetition allows more complex multi-legged exchanges to be described.</paragraph>
-		<paragraph view="transparency">The 'fixedLeg' and 'floatingLeg' elements contain the details of any scheduled payments or exchanges during the life of the instrument and are described later. A transparency view commodity swap contains two legs, one fixed and one floating.  More complex instruments are considered customized and are not fully covered in transparency view; for these, the "nonStandardTerms" indicator should be set to "true".</paragraph>
-		<paragraph view="!transparency">The product representation of physically-settled trades is done within 'coalPhysicalLeg', 'elecricityPhysicalLeg', 'gasPhysicalLeg', 'oilPhysicalLeg', 'environmentalPhysicalLeg' paired with  'fixedLeg' or 'floatingLeg'  - see details in the Physical Leg section.</paragraph>
+		<paragraph>The 'commoditySwap' structure defines parameters for product-related information (e.g. dates, rates, underlying commodity, price source, etc.). Other trade-related information (e.g. trade date, identifiers, legal documentation, etc.) is held in the containing 'trade' structure.</paragraph>
+		<paragraph>The 'commoditySwapLeg' element is placeholder within commoditySwap structure for the actual commoditySwap swap legs (e.g. 'fixedLeg' and 'floatingLeg'). The 'weatherLeg' is modeled as a choice to 'commoditySwapLeg' because weather index transactions are strictly financially-settled transaction and always structured with two legs, each of which is a 'weatherLeg'.</paragraph>
+		<paragraph view="!transparency">The repeating 'fixedLeg', 'floatingLeg', 'weatherLeg' elements contain the details of any scheduled cash payments or exchanges during the life of the instrument and are described later. A simple commodity swap will contain two legs, typically one fixed and one floating, but the repetition allows more complex multi-legged structures to be represented.</paragraph>
+		<paragraph view="transparency">The 'fixedLeg', 'floatingLeg', 'weatherLeg' elements contain the details of any scheduled cash payments or exchanges during the life of the instrument and are described later. A transparency view commodity swap contains two legs, one fixed and one floating, or two weather legs. More complex instruments are considered customized and are not fully covered in transparency view; for these, the "nonStandardTerms" indicator should be set to "true".</paragraph>
+		<paragraph>Physical settlement of swaps is represented using 'coalPhysicalLeg', 'electricityPhysicalLeg', 'gasPhysicalLeg', 'oilPhysicalLeg', 'environmentalPhysicalLeg' paired with 'fixedLeg' or 'floatingLeg' - see details in the Physical Leg section.</paragraph>
         <section name="commoditySwap - CommodityContent" view="!transparency">
             <paragraph><diagram  display="annotation" name="CommodityContent.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></paragraph>
 			<paragraph>
@@ -71,13 +82,13 @@
 			</paragraph>
         </section>
         <section name="fixedLeg">
-			<paragraph>A schedule of fixed payments associated with a commodity swap are defined within a 'fixedLeg' using the following structure.</paragraph>
+        	<paragraph><diagram  display="annotation" name="FixedPriceLeg" type="complexType" xsd="fpml-com-&fpml.version.file.number;.xsd"/></paragraph>
 			<paragraph>
 				<diagramInfo name="fixedLeg">
 					<diagram display="enlargeonmouseclick" name="FixedPriceLeg" type="complexType" width="500"/>
 					<paragraph>
 						<bullets>
-							<bullet view="!transparency">
+							<bullet>
 								<diagram  display="annotation" name="CommodityCalculationPeriods.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></bullet>
 							<bullet>
 								<diagram  display="annotation" name="CommodityFixedPrice.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></bullet>
@@ -85,7 +96,7 @@
 								<diagram  display="annotation" name="CommodityNotionalQuantity.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></bullet>
 							<bullet view="!transparency">
 								<diagram  display="annotation" name="CommodityPaymentDates.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></bullet>
-							<bullet view="!transparency">
+							<bullet>
 								<diagram  display="annotation" name="CommodityFreightFlatRate.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></bullet>
 						</bullets>
 					</paragraph>
@@ -106,13 +117,13 @@
 			</bullets>
 		</section>
 		<section name="floatingLeg">
-			<paragraph>Each 'floatingLeg' defines a series of financial payments for a commodity who's value is derived from a floating price source such as an exchange.</paragraph>
+			<paragraph><diagram  display="annotation" name="FloatingPriceLeg" type="complexType" xsd="fpml-com-&fpml.version.file.number;.xsd"/></paragraph>
 			<paragraph>
 				<diagramInfo name="FloatingPriceLeg">
 					<diagram display="enlargeonmouseclick" name="FloatingPriceLeg" type="complexType" width="500"/>
 					<paragraph>
 						<bullets>
-							<bullet view="!transparency">
+							<bullet>
 								<diagram  display="annotation" name="CommodityCalculationPeriods.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></bullet>
 							<bullet>
 								<diagram  display="annotation" name="commodity" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="FloatingPriceLeg"/></bullet>
@@ -323,7 +334,9 @@
 						<paragraph>
 							<bullets>
 								<bullet view="!transparency">
-									<diagram  display="annotation" name="payRelativeTo" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="CommodityRelativePaymentDates"/> or <diagram  display="annotation" name="payRelativeToEvent" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="CommodityRelativePaymentDates"/></bullet>
+									<diagram  display="annotation" name="payRelativeTo" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="CommodityRelativePaymentDates"/></bullet>
+								<bullet view="!transparency">
+									<diagram  display="annotation" name="payRelativeToEvent" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="CommodityRelativePaymentDates"/></bullet>
 								<bullet>
 									<diagram  display="annotation" name="CommodityCalculationPeriodsPointer.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></bullet>
 								<bullet>
@@ -372,7 +385,7 @@
 		</section>
 		<section name="Physical Leg">
 			<section name="Coverage">
-				<paragraph>The support for physically-settled commodities trades includes,</paragraph>
+				<paragraph>The support for physically-settled commodity swap trades includes,</paragraph>
 				<bullets>
 					<bullet>Natural Gas</bullet>
 					<bullet>Oil</bullet>
@@ -382,12 +395,12 @@
 				</bullets>
 			</section>
 			<section name="Product Representation">
-				<paragraph>The product representation of physically-settled trades is done within the commoditySwap product element by adding a family of physical legs.</paragraph>
+				<paragraph>The product representation of physically-settled commodity swap or commodity forward contracts not written on a metal underlying is done within the commoditySwap product element by adding a family of physical legs.</paragraph>
 				<bullets>
 					<bullet>Fixed price transaction = xxxPhysicalLeg + fixedLeg</bullet>
 					<bullet>Floating price transaction = xxxPhysicalLeg + floatingLeg</bullet>
 				</bullets>
-				<paragraph>Note: xxx gets replaced by oil, gas, electricity, and coal.</paragraph>
+				<paragraph>Note: xxx gets replaced by 'oil', 'gas', 'electricity', 'coal' or 'environmental'.</paragraph>
 				<paragraph>The following structures vary between all these commodities,</paragraph>
 				<bullets>
 					<bullet>Delivery periods</bullet>
@@ -396,16 +409,44 @@
 					<bullet>Quantities</bullet>
 				</bullets>
 				<section name="Gas Physical Leg">
-					<paragraph>Physically settled natural gas leg.</paragraph>
+					<paragraph><diagram  display="documentation" name="gasPhysicalLeg" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd"/></paragraph>
 					<paragraph>
 						<diagramInfo name="gasPhysicalLeg">
 							<diagram display="enlargeonmouseclick" name="GasPhysicalLeg" type="complexType" xsd="fpml-com-&fpml.version.file.number;.xsd" width="500"/>
+							<paragraph>
+								<bullets>
+									<bullet view="!transparency">
+										<diagram display="annotation" name="PayerReceiver.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></bullet>
+									<bullet view="!transparency">
+										<diagram  display="annotation" name="deliveryPeriods" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasPhysicalLeg"/></bullet>
+									<bullet>
+										<diagram  display="annotation" name="gas" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasPhysicalLeg"/></bullet>
+									<bullet>
+										<diagram  display="annotation" name="deliveryConditions" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasPhysicalLeg"/></bullet>
+									<bullet>
+										<diagram  display="annotation" name="deliveryQuantity" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasPhysicalLeg"/></bullet>
+								</bullets>
+							</paragraph>
 						</diagramInfo>
 					</paragraph>
 					<section view ="!transparency" name="gasPhysicalLeg - deliveryPeriods">
 						<paragraph>
 							<diagramInfo name="deliveryPeriods">
 								<diagram display="enlargeonmouseclick" name="deliveryPeriods" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasPhysicalLeg" width="500"/>
+								<paragraph>
+									<bullets>
+										<bullet>
+											<diagram  display="annotation" name="periods" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="CommodityDeliveryPeriods"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="periodsSchedule" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="CommodityDeliveryPeriods"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="CommodityCalculationPeriodsPointer.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="supplyStartTime" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasDeliveryPeriods"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="supplyEndTime" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasDeliveryPeriods"/></bullet>
+									</bullets>
+								</paragraph>
 							</diagramInfo>
 						</paragraph>
 					</section>
@@ -413,6 +454,16 @@
 						<paragraph>
 							<diagramInfo name="gas">
 								<diagram display="enlargeonmouseclick" name="gas" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasPhysicalLeg" width="500"/>
+								<paragraph>
+									<bullets>
+										<bullet>
+											<diagram  display="annotation" name="type" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasProduct"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="calorificValue" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasProduct"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="quality" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasProduct"/></bullet>
+									</bullets>
+								</paragraph>
 							</diagramInfo>
 						</paragraph>
 					</section>
@@ -420,6 +471,20 @@
 						<paragraph>
 							<diagramInfo name="deliveryConditions">
 								<diagram display="enlargeonmouseclick" name="deliveryConditions" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasPhysicalLeg" width="500"/>
+								<paragraph>
+									<bullets>
+										<bullet>
+											<diagram  display="annotation" name="CommodityDeliveryPoints.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="deliveryType" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasDelivery"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="interconnectionPoint" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasDelivery"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="buyerHub" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasDelivery"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="sellerHub" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasDelivery"/></bullet>
+									</bullets>
+								</paragraph>
 							</diagramInfo>
 						</paragraph>
 					</section>
@@ -427,6 +492,18 @@
 						<paragraph>
 							<diagramInfo name="deliveryQuantity">
 								<diagram display="enlargeonmouseclick" name="deliveryQuantity" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasPhysicalLeg" width="500"/>
+								<paragraph>
+									<bullets>
+										<bullet>
+											<diagram  display="annotation" name="CommodityFixedPhysicalQuantity.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="minPhysicalQuantity" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasPhysicalQuantity"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="maxPhysicalQuantity" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasPhysicalQuantity"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="electingParty" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="GasPhysicalQuantity"/></bullet>
+									</bullets>
+								</paragraph>
 							</diagramInfo>
 						</paragraph>
 					</section>
@@ -559,9 +636,9 @@
 									<bullet view="!transparency">
 										<diagram  display="annotation" name="BusinessCentersOrReference.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></bullet>
 									<bullet view="!transparency">
-										<diagram  display="annotation" name="eEPParameters" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EnvironmentalPhysicalLeg"/></bullet>
-									<bullet view="!transparency">
 										<diagram  display="annotation" name="failureToDeliverApplicable" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EnvironmentalPhysicalLeg"/></bullet>
+									<bullet view="!transparency">
+										<diagram  display="annotation" name="eEPParameters" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EnvironmentalPhysicalLeg"/></bullet>
 								</bullets>
 							</paragraph>
 						</diagramInfo>
@@ -607,29 +684,6 @@
 					<section name="environmentalPhysicalLeg - abandonmentOfScheme">
 						<paragraph><diagram  display="annotation" name="abandonmentOfScheme" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EnvironmentalPhysicalLeg"/></paragraph>
 					</section>
-					<section name="environmentalPhysicalLeg - failureToDeliverApplicable" view="!transparency">
-						<paragraph><diagram  display="annotation" name="failureToDeliverApplicable" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EnvironmentalPhysicalLeg"/></paragraph>
-					</section>
-					<section name="environmentalPhysicalLeg - EEPParameters" view="!transparency">
-						<paragraph><diagram  display="annotation" name="EEPParameters" type="complexType" xsd="fpml-com-&fpml.version.file.number;.xsd"/></paragraph>
-						<paragraph>
-							<diagramInfo name="EEPParameters">
-								<diagram  display="enlargeonmouseclick" name="EEPParameters" type="complexType" xsd="fpml-com-&fpml.version.file.number;.xsd" width="500"/>
-								<paragraph>
-									<bullets>
-										<bullet>
-											<diagram  display="annotation" name="eEPApplicable" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EEPParameters"/></bullet>
-										<bullet>
-											<diagram  display="annotation" name="riskPeriod" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EEPParameters"/></bullet>
-										<bullet>
-											<diagram  display="annotation" name="equivalentApplicable" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EEPParameters"/></bullet>
-										<bullet>
-											<diagram  display="annotation" name="penaltyApplicable" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EEPParameters"/></bullet>
-									</bullets>
-								</paragraph>
-							</diagramInfo>
-						</paragraph>
-					</section>
 					<section name="environmentalPhysicalLeg - deliveryDate" view="!transparency">
 						<paragraph><diagram  display="annotation" name="deliveryDate" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EnvironmentalPhysicalLeg"/></paragraph>
 						<paragraph>
@@ -656,6 +710,29 @@
 						<paragraph>
 							<diagramInfo name="BusinessCentersOrReference">
 								<diagram  display="enlargeonmouseclick" name="BusinessCentersOrReference.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+							</diagramInfo>
+						</paragraph>
+					</section>
+					<section name="environmentalPhysicalLeg - failureToDeliverApplicable" view="!transparency">
+						<paragraph><diagram  display="annotation" name="failureToDeliverApplicable" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EnvironmentalPhysicalLeg"/></paragraph>
+					</section>
+					<section name="environmentalPhysicalLeg - EEPParameters" view="!transparency">
+						<paragraph><diagram  display="annotation" name="EEPParameters" type="complexType" xsd="fpml-com-&fpml.version.file.number;.xsd"/></paragraph>
+						<paragraph>
+							<diagramInfo name="EEPParameters">
+								<diagram  display="enlargeonmouseclick" name="EEPParameters" type="complexType" xsd="fpml-com-&fpml.version.file.number;.xsd" width="500"/>
+								<paragraph>
+									<bullets>
+										<bullet>
+											<diagram  display="annotation" name="eEPApplicable" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EEPParameters"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="riskPeriod" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EEPParameters"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="equivalentApplicable" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EEPParameters"/></bullet>
+										<bullet>
+											<diagram  display="annotation" name="penaltyApplicable" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="EEPParameters"/></bullet>
+									</bullets>
+								</paragraph>
 							</diagramInfo>
 						</paragraph>
 					</section>
@@ -689,7 +766,7 @@
 				</paragraph>
 			</diagramInfo>
 		</paragraph>
-		<paragraph>The choice between 'CommodityFinancialOption.model', 'CommodityPhysicalOption.model' and 'CommodityWeatherOption.model' models allows to selecet the financially-settled commodity options, or physically-settled forward (preciouse and non-preciouse metal) options, or weather specific option and described below.</paragraph>
+		<paragraph>The choice between 'CommodityFinancialOption.model', 'CommodityPhysicalOption.model' and 'CommodityWeatherOption.model' models allows to select the financially-settled commodity options, or physically-settled forward (precious and non-precious metal) options, or weather specific option and described below.</paragraph>
 		<section name="commodityOption - CommodityFinancialOption">
 			<paragraph><diagram display="annotation" name="CommodityFinancialOption.model" type="group"/></paragraph>
 			<paragraph>
@@ -782,7 +859,7 @@
 									<diagram display="annotation" name="fx" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="CommodityExercise"/></bullet>
 								<bullet view="!transparency">
 									<diagram display="annotation" name="conversionFactor" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="CommodityExercise"/></bullet>
-								<bullet view="!transparency">
+								<bullet view="!transparency reporting">
 									<diagram display="annotation" name="CommodityPaymentDates.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></bullet>
 							</bullets>
 						</paragraph>
@@ -1035,7 +1112,7 @@
 		</section>
 		<section name="commodityOption - CommodityPhysicalOption">
 			<paragraph><diagram display="annotation" name="CommodityPhysicalOption.model" type="group" xsd="fpml-com-&fpml.version.file.number;.xsd"/></paragraph>
-			<paragraph>The approach is similar to that used for interest rate swaptions by embedding a physically-settled preciouse and non-preciouse metal forward transaction within the option transaction. So that the exercise of an option results in a new physically-settled forward transaction.</paragraph>
+			<paragraph>The approach is similar to that used for interest rate swaptions by embedding a physically-settled precious and non-precious metal forward transaction within the option transaction. So that the exercise of an option results in a new physically-settled forward transaction.</paragraph>
 			<paragraph>
 				<diagramInfo name="CommodityPhysicalOption">
 					<diagram display="enlargeonmouseclick" name="CommodityPhysicalOption.model" type="group" width="500"/>
@@ -1065,7 +1142,7 @@
 						<bullet>
 							<diagram display="annotation" name="CommoditySwaption" type="complexType"/></bullet>
 						<bullet view="!transparency">
-							<diagram display="annotation" name="BuyerSeller.model" type="group"></diagram></bullet>
+							<diagram display="annotation" name="BuyerSeller.model" type="group"/></bullet>
 						<bullet>
 							<diagram display="annotation" name="optionType" type="element" xsd="fpml-com-&fpml.version.file.number;.xsd" parentName="CommoditySwaption"/> e.g. a call option or a put option.</bullet>
 						<bullet>
