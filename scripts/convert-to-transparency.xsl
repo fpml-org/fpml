@@ -377,6 +377,7 @@
 		<skip>features</skip>
 		<skip>fixing</skip>
 		<skip>rateSourceFixing</skip>
+		<skip>disruption</skip>
 		<skip product="swap">nonDeliverableSettlement</skip>
 		<skip product="capFloor">nonDeliverableSettlement</skip>
 		<skip>expiryTime</skip>
