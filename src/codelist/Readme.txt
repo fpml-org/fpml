@@ -87,6 +87,7 @@ FpML Schemes (represented in XML)
  designated-priority
  determination-method
  embedded-option-type
+ entity-classification (working-draft - FpML 5-5)
  entity-type
  event-status
  execution-type
