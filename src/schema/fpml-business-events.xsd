@@ -167,6 +167,37 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="TradingEventSummary">
+		<xsd:annotation>
+			<xsd:documentation>A type that records a short form event history of a trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:exclusve view="recordkeeping" />
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="eventIdentifier" minOccurs="0" maxOccurs="unbounded" type="BusinessEventIdentifier"/>
+			<xsd:element name="eventType" type="EventType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/> 
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="AgreementAndEffectiveDates.model"/>
+			<xsd:element name="payment" type="NonNegativePayment" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A fee which compensates one of the parties for taking on a position that is off market.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="EventType">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="EventTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/event-type"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="CorporateActionType">
 		<xsd:annotation>
 			<xsd:documentation>A type that describes what type of corporate action occurred.</xsd:documentation>
@@ -1028,6 +1059,14 @@
 						<xsd:appinfo>
 							<view:override view="transparency" minOccurs="1"/>
 							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="tradingEvent" type="TradingEventSummary" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">This is provided to support snapshot reporting that requires trading history.  Some implementations are using the "trade" event to report the current snapshot of a contract.  In these cases it may also be necessary to report the most recent trading event to support regulatory reporting mandates.  For this reason the tradingEvent is provided to allow that event to be attached to the trade report.</xsd:documentation>
+						<xsd:appinfo>
+							<view:exclusive view="recordkeeping" />
 						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:element>
