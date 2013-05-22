@@ -51,7 +51,7 @@ FpML Schemes (represented in XML)
  commodity-delivery-risk
  commodity-environmental-tracking-system
  commodity-expire-relative-to-event
- commodity-floating-rate-index (working-draft - FpML 5-5)
+ commodity-floating-rate-index
  commodity-frequency-type
  commodity-fx-type
  commodity-information-provider
@@ -73,7 +73,7 @@ FpML Schemes (represented in XML)
  confirmation-type  (missing)
  contractual-definitions
  contractual-supplement
- corporate-action (working-draft - FpML 5-5) 
+ corporate-action 
  coupon-type
  credit-document
  credit-matrix-transaction-type
@@ -87,7 +87,7 @@ FpML Schemes (represented in XML)
  designated-priority
  determination-method
  embedded-option-type
- entity-classification (working-draft - FpML 5-5)
+ entity-classification
  entity-type
  event-status
  execution-type
@@ -95,8 +95,8 @@ FpML Schemes (represented in XML)
  exposure-type
  facility-type
  floating-rate-index
- fx-template-terms (working-draft - FpML 5-5) 
- generic-exercise-style  (working-draft - FpML 5-5) 
+ fx-template-terms
+ generic-exercise-style
  governing-law
  index-annex-source - (missing)
  inflation-index-description
@@ -127,7 +127,7 @@ FpML Schemes (represented in XML)
  position-update-reason-code
  price-quote-units
  pricing-input-type
- pricing-model (working-draft - FpML 5-5) 
+ pricing-model 
  product-taxonomy
  product-type-simple
  query-parameter-operator
@@ -135,14 +135,14 @@ FpML Schemes (represented in XML)
  reason-code
  region
  regulator
- regulatory-corporate-sector (working-draft - FpML 5-5) 
+ regulatory-corporate-sector
  reporting-currency-type
  reporting-purpose
  reporting-regime
  reporting-regime-name
  reporting-role
  requested-action
- requested-collateral-allocation-action (working-draft - FpML 5-5) 
+ requested-collateral-allocation-action 
  requested-withdrawal-action
  resource-type
  restructuring
