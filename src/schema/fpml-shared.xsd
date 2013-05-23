@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 
-== Copyright (c) 2002-2012. All rights reserved. 
+== Copyright (c) 2002-2013. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
@@ -369,8 +369,13 @@
 			<xsd:element name="adjustableDates" type="AdjustableDates">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A series of dates that shall be subject to adjustment if they would otherwise fall on a day that is not a business day in the specified business centers, together with the convention for adjusting the date.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="relativeDates" type="RelativeDates">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A series of dates specified as some offset to another series of dates (the anchor dates).  This element is provided to maintain consistency with prior Transparency view models of valuationDates and should not be used for other purposes.</xsd:documentation>
 					<xsd:appinfo>
-						<view:skip view="transparency" rationale="Unsupported"/>
+						<view:exclusive view="transparency"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
@@ -1001,7 +1006,7 @@
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="xsd:token">
-				<xsd:attribute name="countryScheme" type="xsd:anyURI" default="http://www.fpml.org/ext/iso3166"/>
+				<xsd:attribute name="countryScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/iso3166"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1061,7 +1066,7 @@
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="creditRatingScheme" type="xsd:anyURI" default="http://www.fpml.org/ext/moodys"/>
+				<xsd:attribute name="creditRatingScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/moodys"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1071,7 +1076,7 @@
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="currencyScheme" type="xsd:anyURI" default="http://www.fpml.org/ext/iso4217-2001-08-15"/>
+				<xsd:attribute name="currencyScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1260,7 +1265,7 @@
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="entityIdScheme" type="xsd:anyURI" default="http://www.fpml.org/spec/2003/entity-id-RED-1-0"/>
+				<xsd:attribute name="entityIdScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/entity-id-RED-1-0"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1270,7 +1275,7 @@
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="entityNameScheme" type="xsd:anyURI" default="http://www.fpml.org/spec/2003/entity-name-RED-1-0"/>
+				<xsd:attribute name="entityNameScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/entity-name-RED-1-0"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1342,7 +1347,7 @@
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="exchangeIdScheme" type="xsd:anyURI" default="http://www.fpml.org/spec/2002/exchange-id-MIC-1-0"/>
+				<xsd:attribute name="exchangeIdScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/exchange-id-MIC-1-0"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1445,6 +1450,9 @@
 	<xsd:complexType name="ExerciseProcedure">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing how notice of exercise should be given. This can be either manual or automatic.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="Unsupported"/>
+			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:choice>
@@ -2633,7 +2641,7 @@
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="partyIdScheme" type="xsd:anyURI" default="http://www.fpml.org/ext/iso9362"/>
+				<xsd:attribute name="partyIdScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/iso9362"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -3375,9 +3383,6 @@
 	</xsd:complexType>
 	<xsd:complexType name="RelatedBusinessUnit">
 		<xsd:sequence>
-			<!--
-			<xsd:choice>
--->
 			<xsd:element name="businessUnitReference" type="BusinessUnitReference">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The unit that is related to this.</xsd:documentation>
@@ -3387,21 +3392,6 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<!--
-				<xsd:sequence>
-					<xsd:element name="businessUnitId" type="Unit" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The unit that is related to this.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="country" type="CountryCode" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The location that the unit does business.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:choice>
--->
 			<xsd:element name="role" type="BusinessUnitRole">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The category of the relationship. The related unit performs the role specified in this field for the base party. For example, if the role is "Trader", the related unit acts acts or acted as the base party's trading unit.</xsd:documentation>
@@ -3456,8 +3446,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="RelativeDateOffset">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a date (referred to as the derived date) as a relative offset from another date (referred to as the anchor date). If the anchor date is itself an adjustable date then the offset is assumed to be calculated from the adjusted anchor date. A number of different scenarios can be supported, namely; 1) the derived date may simply be a number of calendar periods (days, weeks, months or years) preceding or following the anchor date; 2) the unadjusted derived date may be a number of calendar periods (days, weeks, months or years) preceding or following the anchor date with the resulting unadjusted derived date subject to adjustment in accordance with a specified business day convention, i.e. the derived date must fall on a good business day; 3) the derived date may be a number of business days preceding or following the anchor date. Note that the businessDayConvention specifies any required adjustment to the unadjusted derived date. A
-				negative or positive value in the periodMultiplier indicates whether the unadjusted derived precedes or follows the anchor date. The businessDayConvention should contain a value NONE if the day type element contains a value of Business (since specifying a negative or positive business days offset would already guarantee that the derived date would fall on a good business day in the specified business centers).</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining a date (referred to as the derived date) as a relative offset from another date (referred to as the anchor date). If the anchor date is itself an adjustable date then the offset is assumed to be calculated from the adjusted anchor date. A number of different scenarios can be supported, namely; 1) the derived date may simply be a number of calendar periods (days, weeks, months or years) preceding or following the anchor date; 2) the unadjusted derived date may be a number of calendar periods (days, weeks, months or years) preceding or following the anchor date with the resulting unadjusted derived date subject to adjustment in accordance with a specified business day convention, i.e. the derived date must fall on a good business day; 3) the derived date may be a number of business days preceding or following the anchor date. Note that the businessDayConvention specifies any required adjustment to the unadjusted derived date. A negative or positive value in the periodMultiplier indicates whether the unadjusted derived precedes or follows the anchor date. The businessDayConvention should contain a value NONE if the day type element contains a value of Business (since specifying a negative or positive business days offset would already guarantee that the derived date would fall on a good business day in the specified business centers).</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Offset">
@@ -3582,7 +3571,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="Resource">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Describes the resource that contains the media representation of a business event (i.e used for stating the Publicly Available Information). For example, can describe a file or a URL that represents the event. This type is an extended version of a type defined by RIXML (www.rixml.org). </xsd:documentation>
+			<xsd:documentation xml:lang="en">Describes the resource that contains the media representation of a business event (i.e used for stating the Publicly Available Information). For example, can describe a file or a URL that represents the event. This type is an extended version of a type defined by RIXML (www.rixml.org).</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="resourceId" type="ResourceId">
@@ -3735,7 +3724,7 @@
 	<xsd:complexType name="RoutingId">
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
-				<xsd:attribute name="routingIdCodeScheme" type="xsd:anyURI" default="http://www.fpml.org/ext/iso9362"/>
+				<xsd:attribute name="routingIdCodeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/iso9362"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -3915,7 +3904,6 @@
 							<xsd:documentation xml:lang="en">The first day of the exercise period for an American style option.</xsd:documentation>
 							<xsd:appinfo>
 								<view:override view="confirmation" minOccurs="1"/>
-								<view:override view="transparency" minOccurs="1"/>
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
@@ -4144,8 +4132,7 @@
 		<xsd:choice>
 			<xsd:element name="floatingRate" type="FloatingRate" maxOccurs="2">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The rates to be applied to the initial or final stub may be the linear interpolation of two different rates. While the majority of the time, the rate indices will be the same as that specified in the stream and only the tenor itself will be different, it is possible to specift two different rates. For example, a 2 month stub period may use the linear interpolation of a 1 month and 3 month rate. The different rates would be specified in this component. Note that a maximum of two rates can be specified. If a stub period uses the same floating rate index, including tenor, as the regular calculation periods then this should not be specified again within this component, i.e. the stub calculation period amount component may not need to be specified even if there is an initial or final stub period. If a stub period uses a different floating rate index compared to the regular calculation periods then this should be specified within this
-						component. If specified here, they are likely to have id attributes, allowing them to be referenced from within the cashflows component.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The rates to be applied to the initial or final stub may be the linear interpolation of two different rates. While the majority of the time, the rate indices will be the same as that specified in the stream and only the tenor itself will be different, it is possible to specift two different rates. For example, a 2 month stub period may use the linear interpolation of a 1 month and 3 month rate. The different rates would be specified in this component. Note that a maximum of two rates can be specified. If a stub period uses the same floating rate index, including tenor, as the regular calculation periods then this should not be specified again within this component, i.e. the stub calculation period amount component may not need to be specified even if there is an initial or final stub period. If a stub period uses a different floating rate index compared to the regular calculation periods then this should be specified within this component. If specified here, they are likely to have id attributes, allowing them to be referenced from within the cashflows component.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="stubRate" type="xsd:decimal">
@@ -4272,10 +4259,10 @@
 			</xsd:element>
 			<xsd:element name="buyerAccountReference" type="AccountReference" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference to the account that buys this instrument.</xsd:documentation>
-        			<xsd:appinfo>
-        				<view:skip view="transparency" rationale="PartySpecific"/>
-        			</xsd:appinfo>
+                    <xsd:documentation xml:lang="en">A reference to the account that buys this instrument.</xsd:documentation>
+                    <xsd:appinfo>
+                        <view:skip view="transparency" rationale="PartySpecific"/>
+                    </xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="sellerPartyReference" type="PartyReference">
@@ -4286,10 +4273,10 @@
 			<xsd:element name="sellerAccountReference" type="AccountReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the account that sells this instrument.</xsd:documentation>
-        			<xsd:appinfo>
-        				<view:skip view="transparency" rationale="PartySpecific"/>
-        			</xsd:appinfo>
-				</xsd:annotation>
+                    <xsd:appinfo>
+                        <view:skip view="transparency" rationale="PartySpecific"/>
+                    </xsd:appinfo>
+                </xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
