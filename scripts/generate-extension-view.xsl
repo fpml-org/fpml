@@ -39,6 +39,11 @@
 		<namespace ver="5-5" view="transparency">http://www.abc.com/extension-1-5/transparency</namespace>
 		<namespace ver="5-5" view="recordkeeping">http://www.abc.com/extension-1-5/recordkeeping</namespace>
 		<namespace ver="5-5" view="pretrade">http://www.abc.com/extension-1-5/pretrade</namespace>
+		<namespace ver="5-6" view="confirmation">http://www.abc.com/extension-1-5/confirmation</namespace>
+		<namespace ver="5-6" view="reporting">http://www.abc.com/extension-1-5/reporting</namespace>
+		<namespace ver="5-6" view="transparency">http://www.abc.com/extension-1-5/transparency</namespace>
+		<namespace ver="5-6" view="recordkeeping">http://www.abc.com/extension-1-5/recordkeeping</namespace>
+		<namespace ver="5-6" view="pretrade">http://www.abc.com/extension-1-5/pretrade</namespace>
 	</xsl:variable>
 	<xsl:variable name="ABC.namespaces" select="common:node-set($ABC.namespaces.TF)"/>
 	<xsl:variable name="ABC.ns" select="$ABC.namespaces/namespace[@ver=$version and @view=$view]/text()"/>
