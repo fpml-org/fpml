@@ -75,7 +75,9 @@ FpML Schemes (represented in XML)
  contractual-supplement
  corporate-action 
  coupon-type
+ credit-approval-model
  credit-document
+ credit-limit-type
  credit-matrix-transaction-type
  credit-seniority
  credit-seniority-trading
