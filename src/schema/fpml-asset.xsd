@@ -492,6 +492,24 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="DeliveryNearby">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defines nearest Delivery Date of the underlying Commodity of expiration of the futures contract.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="deliveryNearbyMultiplier" type="xsd:positiveInteger">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A time multiplier, e.g. 1, 2 or 3 etc. used in defining Delivery Nearby date.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="deliveryNearbyType" type="DeliveryNearbyTypeEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines a type of the delivery nearby qualifier, expect to be used in conjunction with a delivery nearby multiplier, e.g. 1NearByMonth, 1NearbyWeek, etc. If 'CalculationPeriod' is used, the delivery nearby multiplier is expected to be '0'. To represent 'Spot', the value of the delivery nearby type should be 'NearbyMonth' and the delivery period multiplier should be set to '0' (zero).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
 	<xsd:complexType name="Deposit">
 		<xsd:complexContent>
 			<xsd:extension base="UnderlyingAsset">
@@ -1482,11 +1500,18 @@
 			</xsd:element>
 			<xsd:sequence minOccurs="0">
 				<xsd:choice>
-					<xsd:element name="deliveryDates" type="DeliveryDatesEnum">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The 'deliveryDates' element is applicable for a Commodity Reference Price that references a listed future contract (e.g. The Delivery Date is a NearbyMonth).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:choice>
+						<xsd:element name="deliveryDates" type="DeliveryDatesEnum" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Enumerated representation of deliveryDates is deprecate in favor of a parametric representation. Rationale: There is a need to track all the possible nearby contracts used for pricing. The 'DeliveryDatesEnum' list can grow significantly. Use instead 'deliveryNearby' component that contain a deliveryNearbyMultiplier (e.g. 0, 1, 2, 3, ...) and a deliveryNearbyType (e.g. NearByMonth, NearByWeek, etc.).">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Deprecated: The 'deliveryDates' element is applicable for a Commodity Reference Price that references a listed future contract (e.g. The Delivery Date is a NearbyMonth).</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					<xsd:element name="deliveryNearby" type="DeliveryNearby">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">A container for the parametric representation of nearby contracts.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
 					<xsd:element name="deliveryDate" type="AdjustableDate">
 						<xsd:annotation>
 							<xsd:documentation>The Delivery Date is a fixed, single day.</xsd:documentation>
