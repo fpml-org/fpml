@@ -35,15 +35,16 @@ rem if exist tmp del /s /q tmp\*.*
 if exist tmp rd /s /q tmp
 md tmp
 
-call do-all reporting  %GENTYPE%
-call do-all confirmation %GENTYPE%
-call do-all transparency %GENTYPE%
-call do-all recordkeeping %GENTYPE%
+rem do-all reporting  %GENTYPE%
+do-all confirmation %GENTYPE%
+rem call do-all transparency %GENTYPE%
+rem call do-all recordkeeping %GENTYPE%
 call do-all pretrade %GENTYPE%
 rem **** The generation of Master or Pre-trade schemas have been disabled as they are not currently being distributed. 
 rem **** You can re-enable the following commands if  you need to generate your own extensions based on these views.
 rem call do-all master
 rem call do-all pretrade
+call do-all pretrade %GENTYPE%
 
 goto end
 
@@ -66,7 +67,7 @@ rem copy examples and schema files
 echo  --------------------------------------------------------------------
 echo Generating schemas and examples for %GENVIEW%
 echo ---------------------
-call copyXml %GENVIEW%
+REM Lyteck call copyXml %GENVIEW%
 
 if /i "%GENTYPE%" == "nocopy" goto xref
 if /i not "%GENTYPE%" == "ALL"  goto end
@@ -115,7 +116,7 @@ if /i not "%GENTYPE%" == "ALL"  goto end
 :schema
 echo  --------------------------------------------------------------------
 echo Generate schema documentation using XMLSpy  for %GENVIEW%
-call do-schemaDocumentation.bat %GENVIEW%
+REM Lyteck call do-schemaDocumentation.bat %GENVIEW%
 echo  --------------------------------------------------------------------
 if /i "%GENTYPE%" == "nocopy" goto misc
 if /i not "%GENTYPE%" == "ALL"  goto end
@@ -123,7 +124,7 @@ if /i not "%GENTYPE%" == "ALL"  goto end
 echo  --------------------------------------------------------------------
 rem Generate pdf paper confirmations for confirmation view only
 echo Generate pdf-confirmations for confirmation only
-call do-all-pdf-confirmations.bat %GENVIEW%
+REM Lyteck call do-all-pdf-confirmations.bat %GENVIEW%
 rem echo  --------------------------------------------------------------------
 rem Generate individual files for coding Schemes
 rem echo Generating coding scheme documentation for %GENVIEW%
