@@ -12,12 +12,12 @@ if "%SCOPE%" == "" set SCOPE=all
 if  "%VIEW%" == "master" goto end
 
 if /i not "%VIEW%" == "ALL" goto xref
-rem call copyXml confirmation %2
 call copyXml pretrade %2
-rem call copyXml transparency %2
-rem call copyXml recordkeeping %2
-rem call copyXml reporting %2
-
+call copyXml transparency %2
+call copyXml recordkeeping %2
+call copyXml reporting %2
+call copyXml confirmation %2
+call copyXml pretrade %2
 
 goto end
 
