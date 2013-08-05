@@ -5,7 +5,6 @@
   == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
 <xsd:schema targetNamespace="http://www.fpml.org/FpML-5/master" xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision$" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views">
-    <!--IY: ETTF pretrade IRS and CDS-->
 	<xsd:annotation>
 		<xsd:appinfo>
 			<view:exclusive view="confirmation"/>
@@ -567,6 +566,172 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<!--Basket Option-->
+	<xsd:complexType name="CommodityBasketBase" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Abstract base class for all underlying assets.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<!--Basket Option-->
+	<xsd:complexType name="CommodityBasketByNotional">
+		<xsd:complexContent>
+			<xsd:extension base="CommodityBasketBase">
+				<xsd:sequence>
+					<xsd:element name="underlying" type="CommodityBasketUnderlyingByNotional" minOccurs="2" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation>Indicates the role of the option buyer with regard to this underlyer.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!--Basket Option-->
+	<xsd:complexType name="CommodityBasketByPercentage">
+		<xsd:complexContent>
+			<xsd:extension base="CommodityBasketBase">
+				<xsd:sequence>
+					<xsd:element name="underlying" type="CommodityBasketUnderlyingByPercentage" minOccurs="2" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation>Indicates the role of the option buyer with regard to this underlyer.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="notionalAmount" type="NotionalAmount"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!--Basket Option-->
+	<xsd:complexType name="CommodityBasketOption">
+		<xsd:complexContent>
+			<xsd:extension base="Option">
+				<xsd:sequence>
+					<xsd:element name="optionType" type="PutCallEnum">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The type of option transaction.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="CommodityOptionFeaturesBasket.model" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Describes additional features within the option.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:choice>
+						<xsd:element name="notionalQuantityBasket" type="CommodityBasketByNotional"/>
+						<xsd:element name="notionalAmountBasket" type="CommodityBasketByPercentage"/>  
+					</xsd:choice>
+					<xsd:sequence>
+						<xsd:choice>
+							<xsd:element name="strikePriceUnderlyingReference" type="StrikePriceUnderlyingReference"/>
+							<xsd:element name="strikePriceBasketReference" type="StrikePriceBasketReference"/>
+						</xsd:choice>
+						<xsd:choice>
+							<xsd:group ref="CommodityStrikePrice.model">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">The different options for specifying the Strike price per unit. This will consists of a single strike price of a strike price schedule.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:group>
+							<xsd:group ref="CommodityFloatingStrikePrice.model"/>
+						</xsd:choice>
+					</xsd:sequence>
+					<xsd:element name="exercise" type="CommodityExerciseBasket">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The parameters for defining how the commodity option can be exercised and how it is settled.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="premium" type="CommodityPremium" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The option premium payable by the buyer to the seller.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="CommodityContent.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!--Basket Option-->
+	<xsd:complexType name="CommodityBasketUnderlyingBase">
+		<xsd:sequence>
+			<xsd:element name="direction" type="PayerReceiverEnum">
+				<xsd:annotation>
+					<xsd:documentation>Indicates the role of the option buyer with regard to this underlyer.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="commodity" type="Commodity">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the underlying component. At the time of the initial schema design, only underlyers of type Commodity are supported; the choice group in the future could offer the possibility of adding other types later.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="pricingDates" type="CommodityPricingDates" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The dates on which the option will price.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="averagingMethod" type="AveragingMethodEnum" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Method of Averaging if there is more than one Pricing Date.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID" use="optional"/>
+	</xsd:complexType>
+	<!--Basket Option-->
+	<xsd:complexType name="CommodityBasketUnderlyingByNotional">
+		<xsd:complexContent>
+			<xsd:extension base="CommodityBasketUnderlyingBase">
+				<xsd:sequence>
+					<xsd:element name="fx" type="CommodityFx" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">FX observations to be used to convert the observed Commodity Reference Price to the Settlement Currency.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="conversionFactor" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">If the Notional Quantity is specified in a unit that does not match the unit in which the Commodity Reference Price is quoted, the scaling or conversion factor used to convert the Commodity Reference Price unit into the Notional Quantity unit should be stated here. If there is no conversion, this element is not intended to be used.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="CommodityNotionalQuantity.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!--Basket Option-->
+	<xsd:complexType name="CommodityBasketUnderlyingByPercentage">
+		<xsd:complexContent>
+			<xsd:extension base="CommodityBasketUnderlyingBase">
+				<xsd:sequence>
+					<xsd:element name="constituentWeight" type="NonNegativeDecimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">If the Notional Quantity is specified in a unit that does not match the unit in which the Commodity Reference Price is quoted, the scaling or conversion factor used to convert the Commodity Reference Price unit into the Notional Quantity unit should be stated here. If there is no conversion, this element is not intended to be used.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!--Commodity Barrier-->
+	<xsd:complexType name="CommodityBarrier">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip rationale="NonStandardFeature" view="transparency"/>
+				<view:skip rationale="Unsupported" view="pretrade"/>
+			</xsd:appinfo>
+			<xsd:documentation xml:lang="en">As per ISDA 2005 Commoditity Definitions</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:sequence>
+				<xsd:element name="knock" type="CommodityKnockEnum"/>
+				<xsd:element name="featurePaymentAmount" type="PositiveMoney" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Rebate amount - when the option automatically expires if the underlying asset reaches a certain price - "knock-out", the option holder would be refunded a certain portion of any premium paid.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="direction" type="CommodityBarrierDirectionEnum"/>
+			<xsd:element name="trigger" type="CommodityTrigger"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="CommodityCalculationPeriodsSchedule">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A parametric representation of the Calculation Periods for on Asian option or a leg of a swap. In case the calculation frequency is of value T (term), the period is defined by the commoditySwap\effectiveDate and the commoditySwap\terminationDate.</xsd:documentation>
@@ -636,6 +801,133 @@
                 <xsd:attribute name="deliveryRiskScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/commodity-delivery-risk"/>
             </xsd:extension>
 		</xsd:simpleContent>
+	</xsd:complexType>
+	<!--Digital Option-->
+	<xsd:complexType name="CommodityDigitalExercise">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The parameters for defining how the commodity option can be exercised, how it is priced and how it is settled.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:element name="americanExercise" type="CommodityAmericanExercise">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The parameters for defining the expiration date for an American option.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="europeanExercise" type="CommodityEuropeanExercise">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The parameters for defining the expiration date and time for a European or Asian style option. For an Asian style option the expiration date is equivalent to the termination date.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="automaticExercise" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies whether or not Automatic Exercise applies to a Commodity Option Transaction.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Documentation"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="writtenConfirmation" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies whether or not Written Confirmation applies to a Commodity Option Transaction.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Documentation"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="CommodityPaymentDates.model">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="NonStandardFeature"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:group>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!--Digital Option-->
+	<xsd:complexType name="CommodityDigital">
+		<xsd:sequence>
+			<xsd:element name="trigger" type="CommodityTrigger"/>
+			<xsd:element name="featurePaymentAmount" type="PositiveMoney"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!--Digital Option-->
+	<xsd:complexType name="CommodityDigitalOption">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a commodity option product type. The product support for financially-settled exercises or exercise into physical forward contracts written on precious and non-precious metals. options in FpML is based on the creation of a 'commodityOption' product. The product references the 'commodity' underlyer in order to support the underlying asset of the option.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Option">
+				<xsd:sequence>
+					<xsd:element name="optionType" type="PutCallEnum">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The type of option transaction.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="commodity" type="Commodity">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the underlying instrument. Usual content is an ISDA Commodity Reference Price Name. The 'commodity' underlyer component is specified using a reference to the 'commodity' asset (see description above at the Commodity Underlyer section).</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="reporting" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="CommodityDigitalOptionFeatures.model" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Describes additional features within the option.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="0"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:choice>
+						<xsd:element name="notionalAmount" type="NotionalAmount" minOccurs="1"/>
+						<xsd:element name="notionalQuantity" type="CommodityNotionalQuantity"/>
+					</xsd:choice>
+					<xsd:element name="exercise" type="CommodityDigitalExercise">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The parameters for defining how the commodity option can be exercised and how it is settled.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="premium" type="CommodityPremium" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The option premium payable by the buyer to the seller.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="CommodityContent.model" minOccurs="0">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Documentation"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="CommodityEuropeanExercise">
 		<xsd:annotation>
@@ -765,6 +1057,42 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:group>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!--Basket Option-->
+	<xsd:complexType name="CommodityExerciseBasket">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The parameters for defining how the commodity option can be exercised, how it is priced and how it is settled.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:element name="americanExercise" type="CommodityAmericanExercise">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The parameters for defining the exercise period for an American style option together with the rules governing the quantity of the commodity that can be exercised on any given exercise date.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="europeanExercise" type="CommodityEuropeanExercise">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The parameters for defining the expiration date and time for a European or Asian style option. For an Asian style option the expiration date is equivalent to the termination date.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="automaticExercise" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies whether or not Automatic Exercise applies to a Commodity Option Transaction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="writtenConfirmation" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies whether or not Written Confirmation applies to a Commodity Option Transaction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementCurrency" type="IdentifiedCurrency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency into which the Commodity Option Transaction will settle. If this is not the same as the currency in which the Commodity Reference Price is quoted, then an FX determination method should also be specified.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="CommodityPaymentDates.model"/>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="CommodityExercisePeriods">
@@ -1923,6 +2251,39 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:group>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!--Barrier and Digital Option-->
+	<xsd:complexType name="CommodityTrigger">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Trigger point at which feature is effective.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:sequence>
+					<xsd:element name="levelQuantity" type="xsd:decimal">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The trigger level.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="levelUnit" type="QuantityUnit"/>
+				</xsd:sequence>
+				<xsd:element name="levelPercentage" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The trigger level percentage.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+                <xsd:element name="levelPrice" type="FixedPrice">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Supports representation of barriers that are expressed as price levels.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element minOccurs="0" name="triggerType" type="TriggerTypeEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The triggering condition.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="DataProvider">
@@ -3679,6 +4040,28 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!--Basket Option-->
+	<xsd:complexType name="StrikePriceBasketReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A pointer style reference to a basket in the document</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CommodityBasket"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!--Basket Option-->
+	<xsd:complexType name="StrikePriceUnderlyingReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A pointer style reference to a product leg in the document</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CommodityBasketUnderlying"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="UnitQuantity">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A quantity and associated unit.</xsd:documentation>
@@ -4059,6 +4442,17 @@
 			<xsd:documentation xml:lang="en">Physically settled coal leg.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<!--Basket Option-->
+	<xsd:element name="commodityBasketOption" type="CommodityBasketOption" substitutionGroup="product">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a commodity basket option product.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="commodityDigitalOption" type="CommodityDigitalOption" substitutionGroup="product">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a commodity digital option product.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
 	<xsd:element name="commodityForward" type="CommodityForward" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Defines a commodity forward product.</xsd:documentation>
@@ -4210,6 +4604,39 @@
 				</xsd:element>
 			</xsd:sequence>
 		</xsd:choice>
+	</xsd:group>
+	<!--Digital Option-->
+	<xsd:group name="CommodityDigitalOptionFeatures.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Describes additional features within the option.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<!--Made the effective date optional to be used with other commodity features like floating strike price-->
+			<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The effective date of the Commodity Option Transaction. Note that the Termination/Expiration Date should be specified in expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type, as applicable.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="terminationDate" type="AdjustableOrRelativeDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the termination date of the Commodity Option Transaction. In some confirmations this will be indicated as the second date in "Option Term" or "Term". Note: If provided, terminationDate should not be before specified expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="0"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence>
+				<xsd:group ref="CommodityAsian.model" minOccurs="0"/>
+				<xsd:element name="digital" type="CommodityDigital" minOccurs="1">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Defines a commodity option digital product feature.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="CommodityCalculationPeriods.model">
 		<xsd:annotation>
@@ -4712,7 +5139,59 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:group ref="CommodityAsian.model" minOccurs="0"/>
+			<xsd:choice minOccurs="0">
+				<xsd:sequence>
+					<xsd:group ref="CommodityAsian.model"/>
+					<!--Barrier Option-->
+					<xsd:element name="barrier" type="CommodityBarrier" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines a commodity option barrier product feature.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:element name="barrier" type="CommodityBarrier">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Defines a commodity option barrier product feature.</xsd:documentation>
+						<xsd:appinfo>
+							<view:skip view="pretrade" rationale="Technical"/>
+							<view:skip view="recordkeeping" rationale="Technical"/>
+							<view:skip view="reporting" rationale="Technical"/>
+							<view:skip view="transparency" rationale="Technical"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:group>
+	<!--Basket Option-->
+	<xsd:group name="CommodityOptionFeaturesBasket.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Describes additional features within the option.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<!--Made the effective date optional to be used with other commodity features like floating strike price-->
+			<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The effective date of the Commodity Option Transaction. Note that the Termination/Expiration Date should be specified in expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type, as applicable.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="terminationDate" type="AdjustableOrRelativeDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the termination date of the Commodity Option Transaction. In some confirmations this will be indicated as the second date in "Option Term" or "Term". Note: If provided, terminationDate should not be before specified expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:choice>
+				<xsd:element name="calculationPeriodsSchedule" type="CommodityCalculationPeriodsSchedule">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A parametric representation of the Calculation Periods of the Commodity Option Transaction.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="calculationPeriods" type="AdjustableDates">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An absolute representation of the Calculation Period start dates of the Commodity Option Transaction.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="CommodityPaymentDates.model">
@@ -5050,7 +5529,12 @@
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:choice>
-		</xsd:sequence>
+			<xsd:element name="businessDayConvention" type="BusinessDayConventionEnum" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The convention for adjusting a date if it would otherwise fall on a day that is not a business day.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+        </xsd:sequence>
 	</xsd:group>
 	<xsd:group name="WeatherCalculationPeriod.model">
 		<xsd:annotation>
