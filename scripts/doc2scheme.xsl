@@ -258,6 +258,17 @@
 	</xsl:template>
 	<xsl:template match="schemeValue">
 		<Row>
+			<xsl:if test="codeDescription">
+						<Annotation>
+							<Description>
+								<doc:description>
+										<doc:paragraph>
+													<xsl:value-of select="*"/>
+										</doc:paragraph>
+								</doc:description>
+							</Description>
+				</Annotation>
+			</xsl:if>
 			<Value>
 				<SimpleValue>
 					<xsl:value-of select="@name"/>
