@@ -251,6 +251,16 @@
 			</xsl:for-each>
 		</doc:description>
 	</xsl:template>
+		<xsl:template match="codeDescription">
+		<doc:description>
+					<xsl:for-each select="paragraph">
+				<doc:paragraph>
+					<xsl:value-of select="*"/>
+					<xsl:value-of select="."/>
+				</doc:paragraph>
+			</xsl:for-each>
+		</doc:description>
+	</xsl:template>
 	<xsl:template match="schemeValues">
 		<SimpleCodeList>
 			<xsl:apply-templates select="schemeValue"/>
@@ -259,15 +269,11 @@
 	<xsl:template match="schemeValue">
 		<Row>
 			<xsl:if test="codeDescription">
-						<Annotation>
-							<Description>
-								<doc:description>
-										<doc:paragraph>
-													<xsl:value-of select="*"/>
-										</doc:paragraph>
-								</doc:description>
-							</Description>
-				</Annotation>
+				<Annotation>
+						<Description>
+									<xsl:apply-templates select="codeDescription"/>
+						</Description>
+			</Annotation>
 			</xsl:if>
 			<Value>
 				<SimpleValue>
