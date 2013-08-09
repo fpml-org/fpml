@@ -612,7 +612,7 @@
 							<xsd:documentation xml:lang="en">The type of option transaction.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:group ref="CommodityOptionFeaturesBasket.model" minOccurs="0">
+					<xsd:group ref="CommodityBasketOptionFeatures.model" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Describes additional features within the option.</xsd:documentation>
 						</xsd:annotation>
@@ -717,18 +717,26 @@
 				<view:skip rationale="NonStandardFeature" view="transparency"/>
 				<view:skip rationale="Unsupported" view="pretrade"/>
 			</xsd:appinfo>
-			<xsd:documentation xml:lang="en">As per ISDA 2005 Commoditity Definitions</xsd:documentation>
+			<xsd:documentation xml:lang="en">The specification of whether a barrier option would trigger (that is, knock-in or knock-out) or expire depending on the position of the spot rate relative to trigger level.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:sequence>
-				<xsd:element name="knock" type="CommodityKnockEnum"/>
+				<xsd:element name="knock" type="CommodityKnockEnum">
+					<xsd:annotation>
+						<xsd:documentation>The knock feature of a commodity barrier option.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
 				<xsd:element name="featurePaymentAmount" type="PositiveMoney" minOccurs="0">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Rebate amount - when the option automatically expires if the underlying asset reaches a certain price - "knock-out", the option holder would be refunded a certain portion of any premium paid.</xsd:documentation>
+						<xsd:documentation xml:lang="en">In the case of barrier options where the option automatically expires and the barrier is breached in such a way to to result in a "knock-out" vent, this amount is paid to the the option holder so as to refund or rebate a portion of any premium paid.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:sequence>
-			<xsd:element name="direction" type="CommodityBarrierDirectionEnum"/>
+			<xsd:element name="direction" type="CommodityBarrierDirectionEnum">
+				<xsd:annotation>
+					<xsd:documentation>The direction from which the barrier must be breached to trigger the barrier option.  Barrier options are "path-dependent".  Breach the barrier is insufficient to trigger the option.  It must be breache from a particular dirction.  In many cases the direction is not specified but is, rather, implied by the relationship between the trigger level and the strike price.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="trigger" type="CommodityTrigger"/>
 		</xsd:sequence>
 	</xsd:complexType>
@@ -805,7 +813,7 @@
 	<!--Digital Option-->
 	<xsd:complexType name="CommodityDigitalExercise">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The parameters for defining how the commodity option can be exercised, how it is priced and how it is settled.</xsd:documentation>
+			<xsd:documentation xml:lang="en">The parameters for defining how the commodity digital option can be exercised.  I differs from the CommodityExercise type in that it lacks a specification of Settlement Currency.  The Settlement Currency is specified in the 'featurePayment' element.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:choice>
@@ -858,15 +866,22 @@
 	</xsd:complexType>
 	<!--Digital Option-->
 	<xsd:complexType name="CommodityDigital">
+		<xsd:annotation>
+			<xsd:documentation>Defined the conditions under which the digital option can triggers and, if triggered, what payment results.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="trigger" type="CommodityTrigger"/>
-			<xsd:element name="featurePaymentAmount" type="PositiveMoney"/>
+			<xsd:element name="featurePaymentAmount" type="PositiveMoney">
+				<xsd:annotation>
+					<xsd:documentation>The cash payment that is made when the digital barrier is breached.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<!--Digital Option-->
 	<xsd:complexType name="CommodityDigitalOption">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a commodity option product type. The product support for financially-settled exercises or exercise into physical forward contracts written on precious and non-precious metals. options in FpML is based on the creation of a 'commodityOption' product. The product references the 'commodity' underlyer in order to support the underlying asset of the option.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Defines the digital commodity option product type. Digital options exercise when a barrier is breached and are financially settled.  The 'commodityDigitalOption' type is an extension of the 'commodityOption' product.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Option">
@@ -891,7 +906,7 @@
 					</xsd:element>
 					<xsd:group ref="CommodityDigitalOptionFeatures.model" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Describes additional features within the option.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Describes additional features within the digital option.</xsd:documentation>
 							<xsd:appinfo>
 								<view:override view="transparency" minOccurs="0"/>
 								<view:override view="recordkeeping" minOccurs="1"/>
@@ -899,8 +914,16 @@
 						</xsd:annotation>
 					</xsd:group>
 					<xsd:choice>
-						<xsd:element name="notionalAmount" type="NotionalAmount" minOccurs="1"/>
-						<xsd:element name="notionalQuantity" type="CommodityNotionalQuantity"/>
+						<xsd:element name="notionalAmount" type="NotionalAmount" minOccurs="1">
+							<xsd:annotation>
+								<xsd:documentation>Volume contracted when volume is specified as a currency-denominated amount.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="notionalQuantity" type="CommodityNotionalQuantity">
+							<xsd:annotation>
+								<xsd:documentation>The volume contracted when the volumen is specified as a quantity of commodity.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
 					</xsd:choice>
 					<xsd:element name="exercise" type="CommodityDigitalExercise">
 						<xsd:annotation>
@@ -2256,32 +2279,36 @@
 	<!--Barrier and Digital Option-->
 	<xsd:complexType name="CommodityTrigger">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Trigger point at which feature is effective.</xsd:documentation>
+			<xsd:documentation xml:lang="en">The barrier which, when breached, triggers the knock-in or knock-out of the barrier option.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:choice>
 				<xsd:sequence>
 					<xsd:element name="levelQuantity" type="xsd:decimal">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The trigger level.</xsd:documentation>
+							<xsd:documentation xml:lang="en">The amount used the specify the digital barrier in terms of an quantity of commodity or a change in the quantity of commodity.  In confirmations this is often described as the "Strike Volume" or "Strike Quantity".</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="levelUnit" type="QuantityUnit"/>
+					<xsd:element name="levelUnit" type="QuantityUnit">
+						<xsd:annotation>
+							<xsd:documentation>The units (e.g. BCF) used to specify the digital barrier in terms of an quantity of commodity or change in the quantity of commodity.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
-				<xsd:element name="levelPercentage" type="xsd:decimal">
+				<xsd:element name="levelPercentage" type="LevelPercentage">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The trigger level percentage.</xsd:documentation>
+						<xsd:documentation xml:lang="en">A digital barrier expressed as a percentage of notional quantity or commodity price level.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
                 <xsd:element name="levelPrice" type="FixedPrice">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Supports representation of barriers that are expressed as price levels.</xsd:documentation>
+						<xsd:documentation xml:lang="en">A digital barrier expressed as a price level.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
 			<xsd:element minOccurs="0" name="triggerType" type="TriggerTypeEnum">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The triggering condition.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The specification of whether an option would trigger or expire depending upon position of the spot rate relative to the trigger level.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -3361,6 +3388,35 @@
 		<xsd:complexContent>
 			<xsd:extension base="Reference">
 				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="Lag"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!--Barrier and Digital Option-->
+	<xsd:complexType name="LevelPercentage">
+		<xsd:sequence>
+			<xsd:element name="percentageReference" type="LevelPercentageReference">
+				<xsd:annotation>
+					<xsd:documentation>The notional quantity or commodity price to which the percentage applies.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="percentage" type="xsd:decimal">
+				<xsd:annotation>
+					<xsd:documentation>The percentage value used to specify the digital barrier in terms of a percentage of the notional quantity or commodity price that, when breached triggers the feature payment.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!--Barrier and Digital Option-->
+	<xsd:complexType name="LevelPercentageReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A pointer style reference to a calculation periods schedule defined elsewhere - note that this schedule consists of a series of actual dates in a calculationPeriods container.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="Reference"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="AdjustableDates"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -4520,7 +4576,7 @@
 	</xsd:element>
 	<xsd:group name="CommodityAsian.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Model group containing features specific to asian/averaging commodity options.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Model group containing features specific to Asian/averaging commodity options.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:choice>
@@ -4553,89 +4609,35 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
-	<xsd:group name="CommodityDeliveryPeriodsPointer.model">
+	<!--Basket Option-->
+	<xsd:group name="CommodityBasketOptionFeatures.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Model group to enable users to reference a Delivery Periods schedule in the form of a series of actual dates in a deliveryPeriods container or in the form of a parameterised schedule in a deliveryPeriodsSchedule container.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="deliveryPeriodsReference" type="CalculationPeriodsReference">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A pointer style reference to the Delivery Periods defined elsewhere.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="deliveryPeriodsScheduleReference" type="CalculationPeriodsScheduleReference">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A pointer style reference to the Calculation Periods Schedule defined elsewhere.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:choice>
-	</xsd:group>
-	<xsd:group name="CommodityDeliveryPoints.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A Delivery Point, applicable to physically settled commodity transactions.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="deliveryPoint" type="GasDeliveryPoint">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The physical or virtual point at which the commodity will be delivered.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:sequence>
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:skip view="transparency" rationale="NonStandardFeature"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-				<xsd:element name="entryPoint" type="CommodityDeliveryPoint">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The physical or virtual point at which the commodity enters a transportation system.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="withdrawalPoint" type="CommodityDeliveryPoint">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The physical or virtual point at which the commodity is withdrawn from a transportation system.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-		</xsd:choice>
-	</xsd:group>
-	<!--Digital Option-->
-	<xsd:group name="CommodityDigitalOptionFeatures.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Describes additional features within the option.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Describes the features a commodity basket option.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<!--Made the effective date optional to be used with other commodity features like floating strike price-->
-			<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate" minOccurs="0">
+			<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The effective date of the Commodity Option Transaction. Note that the Termination/Expiration Date should be specified in expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type, as applicable.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="terminationDate" type="AdjustableOrRelativeDate" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the termination date of the Commodity Option Transaction. In some confirmations this will be indicated as the second date in "Option Term" or "Term". Note: If provided, terminationDate should not be before specified expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="0"/>
-					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:sequence>
-				<xsd:group ref="CommodityAsian.model" minOccurs="0"/>
-				<xsd:element name="digital" type="CommodityDigital" minOccurs="1">
+			<xsd:choice>
+				<xsd:element name="calculationPeriodsSchedule" type="CommodityCalculationPeriodsSchedule">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Defines a commodity option digital product feature.</xsd:documentation>
+						<xsd:documentation xml:lang="en">A parametric representation of the Calculation Periods of the Commodity Option Transaction.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-			</xsd:sequence>
+				<xsd:element name="calculationPeriods" type="AdjustableDates">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An absolute representation of the Calculation Period start dates of the Commodity Option Transaction.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="CommodityCalculationPeriods.model">
@@ -4828,6 +4830,91 @@
 					<xsd:documentation xml:lang="en">Rounding direction and precision for amounts.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="CommodityDeliveryPeriodsPointer.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Model group to enable users to reference a Delivery Periods schedule in the form of a series of actual dates in a deliveryPeriods container or in the form of a parameterised schedule in a deliveryPeriodsSchedule container.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="deliveryPeriodsReference" type="CalculationPeriodsReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A pointer style reference to the Delivery Periods defined elsewhere.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="deliveryPeriodsScheduleReference" type="CalculationPeriodsScheduleReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A pointer style reference to the Calculation Periods Schedule defined elsewhere.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:group name="CommodityDeliveryPoints.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A Delivery Point, applicable to physically settled commodity transactions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="deliveryPoint" type="GasDeliveryPoint">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The physical or virtual point at which the commodity will be delivered.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence>
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="NonStandardFeature"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:element name="entryPoint" type="CommodityDeliveryPoint">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The physical or virtual point at which the commodity enters a transportation system.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="withdrawalPoint" type="CommodityDeliveryPoint">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The physical or virtual point at which the commodity is withdrawn from a transportation system.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:choice>
+	</xsd:group>
+	<!--Digital Option-->
+	<xsd:group name="CommodityDigitalOptionFeatures.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Describes features of the digital option.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<!--Made the effective date optional to be used with other commodity features like floating strike price-->
+			<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The effective date of the Commodity Option Transaction. Note that the Termination/Expiration Date should be specified in expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type, as applicable.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="terminationDate" type="AdjustableOrRelativeDate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the termination date of the Commodity Option Transaction. In some confirmations this will be indicated as the second date in "Option Term" or "Term". Note: If provided, terminationDate should not be before specified expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="0"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence>
+				<xsd:group ref="CommodityAsian.model" minOccurs="0"/>
+				<xsd:element name="digital" type="CommodityDigital" minOccurs="1">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The barrier and cash payout features of the digital option.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="CommodityFinancialOption.model">
@@ -5163,37 +5250,6 @@
 			</xsd:choice>
 		</xsd:sequence>
 	</xsd:group>
-	<!--Basket Option-->
-	<xsd:group name="CommodityOptionFeaturesBasket.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Describes additional features within the option.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<!--Made the effective date optional to be used with other commodity features like floating strike price-->
-			<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The effective date of the Commodity Option Transaction. Note that the Termination/Expiration Date should be specified in expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type, as applicable.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="terminationDate" type="AdjustableOrRelativeDate" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the termination date of the Commodity Option Transaction. In some confirmations this will be indicated as the second date in "Option Term" or "Term". Note: If provided, terminationDate should not be before specified expirationDate within the CommodityAmericanExercise type or the CommodityEuropeanExercise type.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:choice>
-				<xsd:element name="calculationPeriodsSchedule" type="CommodityCalculationPeriodsSchedule">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">A parametric representation of the Calculation Periods of the Commodity Option Transaction.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="calculationPeriods" type="AdjustableDates">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">An absolute representation of the Calculation Period start dates of the Commodity Option Transaction.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-		</xsd:sequence>
-	</xsd:group>
 	<xsd:group name="CommodityPaymentDates.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The different options for specifying the Payment Date. This will consist of either a set of Payment Dates or else a Payment Date schedule.</xsd:documentation>
@@ -5445,7 +5501,7 @@
 		<xsd:sequence>
 			<xsd:element name="priceCurrency" type="Currency">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Currency of the fixed price.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The currency used to specify the digital barrier in terms of a price per unit of commodity.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="transparency" minOccurs="1"/>
 						<view:override view="recordkeeping" minOccurs="1"/>
@@ -5454,7 +5510,7 @@
 			</xsd:element>
 			<xsd:element name="priceUnit" type="QuantityUnit">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The unit of measure used to calculate the Fixed Price.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The unit of measure used to specify the digital barrier in terms of a price per unit of commodity.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="transparency" minOccurs="1"/>
 						<view:override view="recordkeeping" minOccurs="1"/>
