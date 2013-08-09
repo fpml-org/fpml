@@ -340,48 +340,14 @@
 						</xsd:element>
 						<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
 					</xsd:choice>
-					<xsd:element name="exerciseDate" type="xsd:date" minOccurs="0"/>
-					<xsd:element name="exerciseTime" type="xsd:time" minOccurs="0"/>
 					<xsd:choice>
-						<xsd:element name="expiry" type="xsd:boolean"/>
-						<xsd:element name="fullExercise" type="xsd:boolean"/>
 						<xsd:sequence>
-							<xsd:element name="exerciseInNotionalAmount" type="Money">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as notional amount.</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-							<xsd:element name="outstandingNotionalAmount" type="Money">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">Specifies the Notional amount after the Change</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
+							<xsd:element name="exerciseDate" type="xsd:date" minOccurs="0"/>
+							<xsd:element name="exerciseTime" type="xsd:time" minOccurs="0"/>
 						</xsd:sequence>
-						<xsd:sequence>
-							<xsd:element name="exerciseInNumberOfOptions" type="xsd:decimal">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as number of options.</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-							<xsd:element name="outstandingNumberOfOptions" type="xsd:decimal">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">Specifies the Number of Options after the Change.</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-						</xsd:sequence>
-						<xsd:sequence>
-							<xsd:element name="exerciseInNumberOfUnits" type="xsd:decimal">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised express as number of units.</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-							<xsd:element name="outstandingNumberOfUnits" type="xsd:decimal">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">Specifies the Number of Units</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-						</xsd:sequence>
+						<xsd:element name="exerciseTiming" type="ExerciseTimingEnum" />
 					</xsd:choice>
+					<xsd:group ref="OptionExerciseAmount.model" />
 					<xsd:choice minOccurs="0">
 						<xsd:element name="settlementType" type="SettlementTypeEnum"/>
 						<xsd:element name="cashSettlement" type="SimplePayment">
@@ -409,6 +375,69 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:simpleType name="ExerciseTimingEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org" xml:lang="en">When a requested option exercise event is desired to be performed.</xsd:documentation>
+			<xsd:appinfo>
+				<!--IY: ETTF pretrade IRS and CDS-->
+				<view:exclusive view="confirmation" />
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Immediate">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Perform the requested exercise behavior immediately on receipt of the request.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="OnExpiration">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Perform the requested exercise behavior at the expiration of the option.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:group name="OptionExerciseAmount.model">
+		<xsd:choice>
+			<xsd:element name="expiry" type="xsd:boolean"/>
+			<xsd:element name="fullExercise" type="xsd:boolean"/>
+			<xsd:sequence>
+				<xsd:element name="exerciseInNotionalAmount" type="Money">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as notional amount.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="outstandingNotionalAmount" type="Money">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the Notional amount after the Change</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:sequence>
+				<xsd:element name="exerciseInNumberOfOptions" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as number of options.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="outstandingNumberOfOptions" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the Number of Options after the Change.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:sequence>
+				<xsd:element name="exerciseInNumberOfUnits" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised express as number of units.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="outstandingNumberOfUnits" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the Number of Units</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:choice>
+	</xsd:group>
 	<xsd:complexType name="ClearingInstructions">
 		<xsd:sequence>
 			<xsd:element name="requestedClearingAction" type="RequestedClearingAction" minOccurs="0"/>
@@ -438,9 +467,15 @@
 					<xsd:element name="date" type="xsd:date"/>
 					<xsd:element name="time" type="xsd:time"/>
 					<xsd:element name="exerciseProcedure" type="ExerciseProcedureOption" minOccurs="0"/>
+					<xsd:element name="automaticExerciseIntent" type="AutomaticExerciseIntent" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="AutomaticExerciseIntent">
+		<xsd:sequence>
+			<xsd:group ref="OptionExerciseAmount.model" />
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="OptionExpiryBase">
 		<xsd:annotation>
