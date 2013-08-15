@@ -12,29 +12,35 @@
 		</xsd:appinfo>
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-business-events.xsd"/>
-<!-- clearing eligibility -->
-	<xsd:complexType name="RequestClearingEligibility">
-		<xsd:complexContent>
-			<xsd:extension base="CorrectableRequestMessage">
-				<xsd:sequence>
-					<xsd:element name="requestingPartyReference" type="PartyReference"/>
-					<xsd:group ref="Events.model"/>
-					<xsd:group ref="PartiesAndAccounts.model"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="ClearingEligibility">
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
 					<xsd:choice minOccurs="0">
-						<xsd:group ref="Events.model" />
+                        <xsd:group ref="Events.model">
+                        	<xsd:annotation>
+                        		<xsd:appinfo>
+                        			<view:override view="pretrade" minOccurs="1"/>
+                        		</xsd:appinfo>
+                        	</xsd:annotation>
+                        </xsd:group>
 						<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier"/>
 					</xsd:choice>
-					<xsd:element name="eligibleForClearing" type="xsd:boolean"/>
+					<xsd:element name="eligibleForClearing" type="xsd:boolean">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:element name="clearingRequirements" type="ClearingRequirements" minOccurs="0" maxOccurs="unbounded"/>
-					<xsd:group ref="PartiesAndAccounts.model"/>
+					<xsd:group ref="PartiesAndAccounts.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="0"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -44,11 +50,17 @@
 			<xsd:element name="supervisoryBody" type="SupervisoryBody">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The regulator or other supervisory body to which the clearing requirements apply.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="pretrade" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="mandatorilyClearable" type="xsd:boolean">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Whether the particular trade type in question is required by this regulator to be cleared.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="pretrade" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
@@ -56,6 +68,188 @@
 					<xsd:documentation xml:lang="en">Indicates a reason supporting why the trade is mandatorily clearable or not.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="Margins">
+		<xsd:annotation>
+			<xsd:documentation>A type capturing margin information.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="margin" type="BasicQuotation" minOccurs="1" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="MarketData">
+		<xsd:annotation>
+			<xsd:documentation>A type capturing fxRate information.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="fxRate" type="FxRate" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="MarginQuote">
+		<xsd:annotation>
+			<xsd:documentation>A message indicating that the margin quote has been acted upon.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="valueDate" type="xsd:date"/>
+			<xsd:element name="valueTime" type="xsd:time"/>
+			<xsd:element name="tradeIdentifier" type="TradeIdentifier"/>
+			<xsd:element name="valuations" type="Valuations2" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element name="margins" type="Margins" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element name="marketData" type="MarketData" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="MarginQuoteAcknowledgement">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines the structure for a message acknowledging an event request.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:element name="originalMessage" type="UnprocessedElementWrapper" minOccurs="0"/>
+					<xsd:group ref="TradeReferenceInformation.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="0"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="MarginQuoteConfirmed">
+		<xsd:annotation>
+			<xsd:documentation>A message indicating that the margin quote has been acted upon.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ResponseMessage">
+				<xsd:sequence>
+					<xsd:choice minOccurs="0">
+						<xsd:group ref="Events.model" />
+						<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier"/>
+					</xsd:choice>
+					<xsd:element name="marginQuote" type="MarginQuote" minOccurs="0" maxOccurs="unbounded"/>
+					<xsd:group ref="PartiesAndAccounts.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="0"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="MarginQuoteRefused">
+		<xsd:annotation>
+			<xsd:documentation>A message indicating that the margin quote has been refused.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:group ref="Events.model" minOccurs="0"/>
+					<xsd:group ref="EventValuation.model" minOccurs="0"/>
+					<xsd:group ref="PartiesAndAccounts.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="0"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="MarginQuoteType">
+		<xsd:annotation>
+			<xsd:documentation>Allows the requestor to specify if they want this trade/trade set margining with an associated portfolio with the CCP or not. Proposed values are: TradeOnly and TradeAndPortfolio</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="marginQuoteTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/margin-quote"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="RequestClearingEligibility">
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="requestingPartyReference" type="PartyReference" minOccurs="0" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Deprecated in favor of existing onBehalfOf element."/>
+					<xsd:group ref="Events.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:group ref="PartiesAndAccounts.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="0"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="RequestMarginQuote">
+		<xsd:annotation>
+			<xsd:documentation>A message requesting clearing eligibility of a trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="portfolioReference" type="PortfolioReference"/>
+					<xsd:element name="marginQuoteType" type="MarginQuoteType"/>
+					<xsd:group ref="Events.model"/>
+					<xsd:group ref="PartiesAndAccounts.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="0"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="Valuations2">
+		<xsd:annotation>
+			<xsd:documentation>A type capturing valuation information.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="valuation" type="BasicQuotation" minOccurs="1" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:complexType>
 	<!-- ***************************************************************** -->
@@ -66,4 +260,42 @@
 	<xsd:element name="clearingEligibilityException" type="Exception"/>
 	<xsd:element name="clearingEligibilityAcknowledgement" type="Acknowledgement"/>
 	<!-- Other existing messages used: serviceNotification -->
+	<!-- ***************************************************************** -->
+	<!-- Margin Quote Messages                             -->
+	<!-- ***************************************************************** -->
+	<xsd:element name="requestMarginQuote" type="RequestMarginQuote">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="marginQuoteAcknowledgement" type="MarginQuoteAcknowledgement">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="marginQuoteConfirmed" type="MarginQuoteConfirmed">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="marginQuoteRefused" type="MarginQuoteRefused">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="marginQuoteException" type="Exception">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="confirmation" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+	</xsd:element>
 </xsd:schema>
