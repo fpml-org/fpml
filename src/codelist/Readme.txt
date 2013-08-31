@@ -108,6 +108,7 @@ FpML Schemes (represented in XML)
  interpolation-method
  local-jurisdiction
  loan-type - missing
+ margin-quote-type - (working-draft status)
  market-disruption
  master-agreement-type
  master-agreement-version
@@ -185,9 +186,11 @@ External Schemes (represented in Specification, not in XML)
  floatingRateIndexScheme - allows floating rate index code definitions - (represented in xml)
  industryClassificationScheme - Contains a code representing the party's industry sector classification
  instrumentIdScheme - specifies a set of instrument identifiers
+ interconnectionPointScheme - Identification of the border(s) or border point(s) of a transportation contract. Use the list of EIC codes for timelines for electricity (T Codes) or the list of EIC codes for measurement points for gas (Z Codes).
  issuerIdScheme - provides code for identifying issuers of Unique Swap IDs (USIs), also known as Unique Transaction Identifiers.  This code follows the CFTC's 10 character issuer identification system, which begins with 102 or 103 to identify CFTC vs. NFA issued organization identifiers.
  partyIdScheme - provides codes for identification of parties
  routingIdCodeScheme - The specification of the routing id code, which can be used to determine the coding convention for the settlement
+ timezoneLocationScheme - Specific geographic location codes for which the time number is the prevailing time.
  weatherStationAirportScheme - A code identifying a Weather Station Airport (based on the the IATA standard) in ftp://ftp.ncdc.noaa.gov/pub/data/inventories/COOP.TXT
  weatherStationWBANScheme - A code identifying a Weather Station WBAN in ftp://ftp.ncdc.noaa.gov/pub/data/inventories/COOP.TXT
  weatherStationWMOScheme - A code identifying a Weather Index WMO in ftp://ftp.ncdc.noaa.gov/pub/data/inventories/COOP.TXT
