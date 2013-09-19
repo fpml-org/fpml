@@ -121,6 +121,12 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="ClearingInstructions">
+		<xsd:sequence>
+			<xsd:element name="requestedClearingAction" type="RequestedClearingAction" minOccurs="0"/>
+			<xsd:element name="requestedClearingOrganizationPartyReference" type="PartyReference" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="CompressionActivity">
 		<xsd:annotation>
 			<xsd:documentation>A type that shows how multiple trades have been combined into a result.</xsd:documentation>
@@ -377,6 +383,7 @@
 	</xsd:complexType>
 	<xsd:group name="OptionExerciseAmount.model">
 		<xsd:choice>
+			<xsd:element name="exerciseAction" type="ExerciseActionEnum"/>
 			<xsd:element name="expiry" type="xsd:boolean"/>
 			<xsd:element name="fullExercise" type="xsd:boolean"/>
 			<xsd:sequence>
@@ -417,12 +424,6 @@
 			</xsd:sequence>
 		</xsd:choice>
 	</xsd:group>
-	<xsd:complexType name="ClearingInstructions">
-		<xsd:sequence>
-			<xsd:element name="requestedClearingAction" type="RequestedClearingAction" minOccurs="0"/>
-			<xsd:element name="requestedClearingOrganization" type="SpecifiedClearingOrganization" minOccurs="0"/>
-		</xsd:sequence>
-	</xsd:complexType>
 	<xsd:complexType name="OptionExpiry">
 		<xsd:annotation>
 			<xsd:documentation>A structure describing an option expiring (i.e. passing its last exercise time and becoming worthless.)</xsd:documentation>
@@ -446,12 +447,12 @@
 					<xsd:element name="date" type="xsd:date"/>
 					<xsd:element name="time" type="xsd:time"/>
 					<xsd:element name="exerciseProcedure" type="ExerciseProcedureOption" minOccurs="0"/>
-					<xsd:element name="automaticExerciseIntent" type="AutomaticExerciseIntent" minOccurs="0"/>
+					<xsd:element name="actionOnExpiration" type="ActionOnExpiration" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="AutomaticExerciseIntent">
+	<xsd:complexType name="ActionOnExpiration">
 		<xsd:sequence>
 			<xsd:group ref="OptionExerciseAmount.model" />
 		</xsd:sequence>
@@ -965,6 +966,45 @@
 			<xsd:element name="effectiveDate" type="xsd:date"/>
 			<xsd:element name="requestedAction" type="RequestedWithdrawalAction" minOccurs="0"/>
 			<xsd:element name="reason" type="WithdrawalReason" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element name="reportingRegime" type="ReportingRegimeIdentifier" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The supervisor/regulator to which this withdrawal applies</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ReportingRegimeIdentifier">
+		<xsd:annotation>
+			<xsd:documentation>A type that provides identification for reporting regimes.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="name" type="ReportingRegimeName">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies the reporting regime under which this data is reported.  For example, Dodd-Frank, MiFID, HongKongOTCDRepository, ODRF</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="supervisorRegistration" type="SupervisorRegistrationIdentification" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies the specific regulator or other supervisory body for which this data is produced. For example, CFTC, SEC, UKFSA, ODRF, SFC, ESMA.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="SupervisorRegistrationIdentification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Provides identification information about a regulator or other supervisory body that an organization is registered with.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="supervisoryBody" type="SupervisoryBody">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The regulator or other supervisory body the organization is registered with (e.g. SEC).</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="reporting" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="WithdrawalReason">
