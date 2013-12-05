@@ -7,7 +7,7 @@ echo =====================================
 REM set up environment variables
 call env
 set VIEW=%1
-if "%VIEW%" == "" set VIEW=master
+if "%VIEW%" == "" set VIEW=reporting
 set TARGET=%HTMLDIR%\%VIEW%\schemaRef
 set XMLVIEWDIR=%XMLDIR%\%VIEW%
 
