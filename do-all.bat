@@ -121,6 +121,15 @@ if /i "%GENTYPE%" == "nocopy" goto misc
 if /i not "%GENTYPE%" == "ALL"  goto end
 :misc
 echo  --------------------------------------------------------------------
+--------------------------------------------------------------------
+echo Check Orphan Elements for %GENVIEW% view
+call check-orphans.bat %GENVIEW%
+echo  --------------------------------------------------------------------
+if /i "%GENTYPE%" == "nocopy" goto misc
+if /i not "%GENTYPE%" == "ALL"  goto end
+:misc
+echo  --------------------------------------------------------------------
+
 rem Generate pdf paper confirmations for confirmation view only
 echo Generate pdf-confirmations for confirmation only
 call do-all-pdf-confirmations.bat %GENVIEW%
