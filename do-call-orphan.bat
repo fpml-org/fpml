@@ -1,0 +1,13 @@
+REM Merge subschemas into one master schema
+rem Copyright (c) 2002-2013
+REM This is a test batch file, not part of the overall process, that will generate merged schema for each view
+echo This is a test batch file, not part of the overall process, that will generate merged schema for each view
+
+rem call check-orphans pretrade
+call check-orphans reporting
+call check-orphans confirmation
+call check-orphans transparency
+call check-orphans recordkeeping
+call check-orphans pretrade
+:end
+@echo off
