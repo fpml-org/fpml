@@ -179,18 +179,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="EventType">
-		<xsd:annotation>
-			<xsd:appinfo>
-				<view:exclusve view="recordkeeping" />
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="eventTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/event-type"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
 	<xsd:complexType name="CorporateActionType">
 		<xsd:annotation>
 			<xsd:documentation>A type that describes what type of corporate action occurred.</xsd:documentation>
@@ -246,6 +234,18 @@
 			<xsd:group ref="Events.model"/>
 			<xsd:group ref="ProposedMatch.model"/>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="EventType">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:exclusve view="recordkeeping" />
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="eventTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/event-type"/>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="EventsChoice">
 		<xsd:annotation>
@@ -607,6 +607,19 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="TradeLegSizeChange">
+		<xsd:annotation>
+			<xsd:documentation>A structure describing a change to the size of a single leg or stream of a trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:group ref="TradeLegNotionalChange.model"/>
+			<xsd:group ref="TradeLegNumberOfOptionsChange.model"/>
+			<xsd:group ref="TradeLegNumberOfUnitsChange.model"/>
+		</xsd:choice>
+	</xsd:complexType>
 	<xsd:complexType name="TradeMaturity">
 		<xsd:annotation>
 			<xsd:documentation>A structure describing a trade maturing.</xsd:documentation>
@@ -636,17 +649,12 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="TradeLegSizeChange">
-		<xsd:annotation>
-			<xsd:documentation>A structure describing a change to the size of a single leg or stream of a trade.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:group ref="TradeLegNotionalChange.model"/>
-			<xsd:group ref="TradeLegNumberOfOptionsChange.model"/>
-			<xsd:group ref="TradeLegNumberOfUnitsChange.model"/>
-		</xsd:choice>
-	</xsd:complexType>
 	<xsd:group name="TradeLegNotionalChange.model">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="notionalReference" type="NotionalReference"/>
 			<!-- in the future perhaps this should allow a notional schedule to be put in here instead of a single value -->
@@ -713,6 +721,9 @@
 	<xsd:group name="TradeNotionalChange.model" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="The model could not provide support for linking notionals with product legs. Also, there was limitation in the existing increase and termination events which don’t allow the reporting of both change of units or change of notional amount as required for dividend swaps, for example. Instead, sizeChange, should be used.">
 		<xsd:annotation>
 			<xsd:documentation>DEPRECATED. A structure describing a change to the trade notional.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:choice>
 			<xsd:annotation>
@@ -1002,14 +1013,14 @@
 			<xsd:documentation xml:lang="en">The additionalEvent element is an extension/substitution point to customize FpML and add additional events.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="changeEvent" type="ChangeEvent">
-		<xsd:annotation>
-			<xsd:documentation>Abstract substitutable place holder for specific change details.</xsd:documentation>
-		</xsd:annotation>
-	</xsd:element>
 	<xsd:element name="basketChange" type="BasketChangeEvent" substitutionGroup="changeEvent">
 		<xsd:annotation>
 			<xsd:documentation>Describes a change due to change in composition of basket underlyer</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="changeEvent" type="ChangeEvent">
+		<xsd:annotation>
+			<xsd:documentation>Abstract substitutable place holder for specific change details.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="corporateAction" type="CorporateActionEvent" substitutionGroup="changeEvent">
@@ -1286,6 +1297,11 @@
 		</xsd:choice>
 	</xsd:group>
 	<xsd:group name="NovationAmounts.model">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
 		<xsd:choice>
 			<xsd:group ref="NovationAmountsOld.model"/>
 			<xsd:element name="novationAmount" type="TradeLegSizeChange" maxOccurs="unbounded"/>
@@ -1623,6 +1639,9 @@
 	<xsd:group name="TradeAlterationPayment.model">
 		<xsd:annotation>
 			<xsd:documentation>A model group defining a payment structure.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="payment" type="Payment" minOccurs="0" maxOccurs="unbounded">
