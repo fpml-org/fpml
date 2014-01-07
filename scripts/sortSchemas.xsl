@@ -3,7 +3,7 @@
         <xsl:output method="xml" indent="yes"></xsl:output>
         <xsl:template match="/">
 <xsl:comment> 
-== Copyright (c) 2002-2006. All rights reserved. 
+== Copyright (c) 2002-2014. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/documents/license
 </xsl:comment>
