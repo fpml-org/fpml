@@ -19,6 +19,7 @@ FpML Schemes (represented in XML)
 ================================
  account-type
  allocation-reporting-status
+ approval-type
  asset-class 
  asset-measure
  broker-confirmation-type
@@ -26,7 +27,7 @@ FpML Schemes (represented in XML)
  business-center
  business-process
  cashflow-type
- category
+ category (missing)
  cdx-index-annex-source
  clearance-system
  clearing-status
@@ -35,7 +36,7 @@ FpML Schemes (represented in XML)
  collateral-dispute-resolution-reason - (missing)
  collateral-interest-response-reason
  collateral-margin-call-response-reason
- collateral-margin-call-response-reason-code - missing
+ collateral-margin-call-response-reason-code - (missing)
  collateral-response-reason
  collateral-response-reason-code - (missing)
  collateral-retraction-reason
@@ -91,6 +92,7 @@ FpML Schemes (represented in XML)
  embedded-option-type
  entity-classification
  entity-type
+ esma-corporate-sector
  event-status
  execution-type
  execution-venue-type
@@ -108,7 +110,7 @@ FpML Schemes (represented in XML)
  interpolation-method
  local-jurisdiction
  loan-type - missing
- margin-quote-type - (working-draft status)
+ margin-quote-type
  market-disruption
  master-agreement-type
  master-agreement-version
@@ -137,12 +139,12 @@ FpML Schemes (represented in XML)
  quote-timing
  reason-code
  region
- regulator
+ regulator (missing)
  regulatory-corporate-sector
  reporting-currency-type
  reporting-purpose
  reporting-regime
- reporting-regime-name
+ reporting-regime-name (missing)
  reporting-role
  requested-action
  requested-collateral-allocation-action 
@@ -156,7 +158,7 @@ FpML Schemes (represented in XML)
  service-processing-event
  service-processing-step
  service-status
- set-of-schemes
+ set-of-schemes (catalog of all schemes)
  settled-entity-matrix-source
  settlement-method
  settlement-price-default-election
