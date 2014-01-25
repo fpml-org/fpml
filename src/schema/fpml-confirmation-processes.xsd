@@ -68,6 +68,7 @@
 					<xsd:group ref="PortfolioReference.model" minOccurs="0"/>
 					<xsd:group ref="ClearingResults.model" minOccurs="0"/>
 					<xsd:group ref="EventValuation.model" minOccurs="0"/>
+					<xsd:element name="creditLimitInformation" type="CreditLimitInformation" minOccurs="0" maxOccurs="unbounded"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -188,8 +189,29 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
+					<xsd:element name="type" type="ApprovalType" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The type of approval (e.g. "pre-clearing credit").</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approver" type="PersonId" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The full name or identifiying ID of the relevant approver.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approvingPartyReference" type="PartyReference" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A pointer style reference to a party defined elsewhere in the document. The party referenced needs to approve the specified item (e.g. trade or allocation).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approvalId" type="ApprovalId" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An identifer for a specific appoval, to allow the approval to be identified and tracked.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:group ref="PortfolioReferenceBase.model" minOccurs="0"/>
 					<xsd:group ref="EventsOrInfo.model" minOccurs="0"/>
+					<xsd:element name="creditLimitInformation" type="CreditLimitInformation" minOccurs="0" maxOccurs="unbounded"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -202,7 +224,24 @@
 		<xsd:complexContent>
 			<xsd:extension base="ResponseMessage">
 				<xsd:sequence>
+					<xsd:element name="type" type="ApprovalType" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The type of approval (e.g. "pre-clearing credit").</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approver" type="PersonId" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The full name or identifiying ID of the relevant approver.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approvingPartyReference" type="PartyReference" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A pointer style reference to a party defined elsewhere in the document. The party referenced needs to approve the specified item (e.g. trade or allocation).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="PortfolioReferenceBase.model" minOccurs="0"/>
 					<xsd:group ref="EventsOrInfo.model" minOccurs="0"/>
+					<xsd:element name="creditLimitInformation" type="CreditLimitInformation" maxOccurs="unbounded"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 					<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded"/>
 				</xsd:sequence>
@@ -304,6 +343,28 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="ApprovalStatusNotification">
+		<xsd:annotation>
+			<xsd:documentation>A message describing the approvals currently applied to the trade and their status (e.g. pending, approved, refused).</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:choice>
+						<xsd:element name="trade" type="Trade"/>
+						<xsd:element name="tradeIdentifier" type="TradeIdentifier"/>
+					</xsd:choice>
+					<xsd:element name="approvals" type="Approvals">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">All of the approvals for a specific trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+<!-- allocations -->
 	<xsd:complexType name="RequestAllocation">
 		<xsd:annotation>
 			<xsd:documentation>A message requesting that a trade be split among several accounts.</xsd:documentation>
@@ -390,6 +451,21 @@
 							<xsd:documentation>The reason the consent was requested.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+					<xsd:element name="type" type="ApprovalType" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The type of approval (e.g. "pre-clearing credit").</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approver" type="PersonId" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The full name or identifiying ID of the relevant approver.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approvingPartyReference" type="PartyReference" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A pointer style reference to a party defined elsewhere in the document. The party referenced needs to approve the specified item (e.g. trade or allocation).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:group ref="PortfolioReference.model" minOccurs="0"/>
 					<xsd:group ref="Compression.model" minOccurs="0"/>
 					<xsd:group ref="Events.model"/>
@@ -406,6 +482,21 @@
 		<xsd:complexContent>
 			<xsd:extension base="NonCorrectableRequestMessage">
 				<xsd:sequence>
+					<xsd:element name="type" type="ApprovalType" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The type of approval (e.g. "pre-clearing credit").</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approver" type="PersonId" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The full name or identifiying ID of the relevant approver.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="approvingPartyReference" type="PartyReference" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A pointer style reference to a party defined elsewhere in the document. The party referenced needs to approve the specified item (e.g. trade or allocation).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:group ref="Events.model" minOccurs="0"/>
 					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
 				</xsd:sequence>
@@ -620,6 +711,7 @@
 	<xsd:element name="consentException" type="Exception"/>
 	<xsd:element name="consentGranted" type="ConsentGranted"/>
 	<xsd:element name="consentRefused" type="ConsentRefused"/>
+	<xsd:element name="approvalStatusNotification" type="ApprovalStatusNotification"/>
 	<!-- Confirmation -->
 	<xsd:element name="requestConfirmation" type="RequestConfirmation">
 		<xsd:annotation>

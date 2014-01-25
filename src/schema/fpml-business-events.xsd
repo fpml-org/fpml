@@ -4,12 +4,13 @@
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
-<xsd:schema xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:dsig="http://www.w3.org/2000/09/xmldsig#" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views" targetNamespace="http://www.fpml.org/FpML-5/master" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision$" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
+<xsd:schema xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:dsig="http://www.w3.org/2000/09/xmldsig#" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views" xmlns:xml="http://www.w3.org/XML/1998/namespace" targetNamespace="http://www.fpml.org/FpML-5/master" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision$" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML">
 	<xsd:include schemaLocation="fpml-msg.xsd"/>
 	<xsd:include schemaLocation="fpml-asset.xsd"/>
 	<xsd:include schemaLocation="fpml-com.xsd">
 		<xsd:annotation>
 			<xsd:appinfo>
+				<!--IY: ETTF pretrade IRS and CDS-->
 				<view:skip view="pretrade" rationale="Unsupported"/>
 			</xsd:appinfo>
 		</xsd:annotation>
@@ -22,17 +23,6 @@
 			<xsd:element name="eventIdentifier" type="BusinessEventIdentifier" minOccurs="0" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="ActionOnExpiration">
-		<xsd:annotation>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="Unsupported"/>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="OptionExerciseAmount.model"/>
-		</xsd:sequence>
-	</xsd:complexType>
 	<xsd:complexType name="AdditionalEvent" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation>Abstract base type for an extension/substitution point to customize FpML and add additional events.</xsd:documentation>
@@ -41,6 +31,7 @@
 			<xsd:extension base="AbstractEvent"/>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<!-- APP added for EQS PSA CFD proposal -->
 	<xsd:complexType name="BasketChangeEvent">
 		<xsd:annotation>
 			<xsd:documentation>A structure indicating that the basket underlyer of the trade has changed due to client trading activity</xsd:documentation>
@@ -98,9 +89,9 @@
 						<xsd:documentation>Identifier(s) for the trade which is the subject of the clearing request to which this status relates.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-                <xsd:group ref="TradeReferenceInformation.model">
-                    <xsd:annotation>
-                        <xsd:documentation>Identifying information for the trade which is the subject of the clearing request to which this status relates.</xsd:documentation>
+				<xsd:group ref="TradeReferenceInformation.model">
+					<xsd:annotation>
+						<xsd:documentation>Identifying information for the trade which is the subject of the clearing request to which this status relates.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:group>
 				<xsd:element name="trade" type="Trade">
@@ -119,7 +110,7 @@
 					<xsd:documentation>When the clearing status changed to the current value.  This is mostly useful if the clearing status messages could be delayed from when the status actually changes; this could be important if the status date is used as the basis of any settlement calculations.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-            <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation>Supporting information which may be produced to explain the clearing process status. This may be a business reason e.g. failed eligibility criteria for a trade in Rejected status.</xsd:documentation>
 				</xsd:annotation>
@@ -185,6 +176,7 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<!-- APP added for EQS PSA CFD proposal -->
 	<xsd:complexType name="CorporateActionEvent">
 		<xsd:annotation>
 			<xsd:documentation>A structure indicating that a trade has changed due to a corporate action</xsd:documentation>
@@ -197,6 +189,30 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="TradingEventSummary">
+		<xsd:annotation>
+			<xsd:documentation>A type that records a short form event history of a trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:exclusive view="recordkeeping"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="eventIdentifier" type="BusinessEventIdentifier" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element name="eventType" type="EventType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="AgreementAndEffectiveDates.model"/>
+			<xsd:element name="payment" type="NonNegativePayment" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A fee which compensates one of the parties for taking on a position that is off market.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="CorporateActionType">
 		<xsd:annotation>
 			<xsd:documentation>A type that describes what type of corporate action occurred.</xsd:documentation>
@@ -206,6 +222,37 @@
 				<xsd:attribute name="corporateActionScheme" type="xsd:anyURI"/>
 			</xsd:extension>
 		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="Deal" >
+		<xsd:annotation>
+			<xsd:documentation>A bundle of trades collected together into a single unit for reporting.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="dealHeader" type="DealHeader" minOccurs="0" />
+			<xsd:element name="trade" type="Trade" maxOccurs="unbounded"/>
+			<xsd:element name="allocations" type="Allocations" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">"Short-form" representation of allocations in which the key block economics are stated once within the deal structure, and the allocation data is contained in this allocations structure.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="PartySpecific"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="approvals" type="Approvals" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A container for approval states in the workflow.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="DealHeader" >
+		<xsd:annotation>
+			<xsd:documentation>Identifying information for a deal (a bundle of trades).</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="dealId" type="PartyTradeIdentifier" minOccurs="0" maxOccurs="unbounded" />
+			<xsd:element name="dealDate" type="xsd:date" />
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="DeClear">
 		<xsd:annotation>
@@ -271,6 +318,7 @@
 	<xsd:complexType name="EventsChoice">
 		<xsd:annotation>
 			<xsd:appinfo>
+				<!--IY: ETTF pretrade IRS and CDS-->
 				<view:skip view="pretrade" rationale="Unsupported"/>
 				<view:skip view="recordkeeping" rationale="Unsupported"/>
 				<view:skip view="reporting" rationale="Unsupported"/>
@@ -298,6 +346,7 @@
 		<xsd:annotation>
 			<xsd:documentation>A structure describing an option exercise. The OptionExercise type supports partial exercise (specify the number of options or amount to exercise), full exercise (use fullExercise flag), as well as the option to request options not to be exercised.</xsd:documentation>
 			<xsd:appinfo>
+				<!--IY: ETTF pretrade IRS and CDS-->
 				<view:skip view="pretrade" rationale="Unsupported"/>
 				<view:skip view="transparency" rationale="Unsupported"/>
 			</xsd:appinfo>
@@ -320,9 +369,9 @@
 							<xsd:element name="exerciseDate" type="xsd:date" minOccurs="0"/>
 							<xsd:element name="exerciseTime" type="xsd:time" minOccurs="0"/>
 						</xsd:sequence>
-						<xsd:element name="exerciseTiming" type="ExerciseTimingEnum"/>
+						<xsd:element name="exerciseTiming" type="ExerciseTimingEnum" />
 					</xsd:choice>
-					<xsd:group ref="OptionExerciseAmount.model"/>
+					<xsd:group ref="OptionExerciseAmount.model" />
 					<xsd:choice minOccurs="0">
 						<xsd:element name="settlementType" type="SettlementTypeEnum"/>
 						<xsd:element name="cashSettlement" type="SimplePayment">
@@ -350,6 +399,123 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:group name="OptionExerciseAmount.model">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+				<view:skip view="transparency" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="exerciseAction" type="ExerciseActionEnum"/>
+			<xsd:element name="expiry" type="xsd:boolean"/>
+			<xsd:element name="fullExercise" type="xsd:boolean"/>
+			<xsd:sequence>
+				<xsd:element name="exerciseInNotionalAmount" type="Money">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as notional amount.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="outstandingNotionalAmount" type="Money">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the Notional amount after the Change</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:sequence>
+				<xsd:element name="exerciseInNumberOfOptions" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as number of options.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="outstandingNumberOfOptions" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the Number of Options after the Change.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:sequence>
+				<xsd:element name="exerciseInNumberOfUnits" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised express as number of units.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="outstandingNumberOfUnits" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the Number of Units</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="specifiedExercise" type="OptionExerciseAmounts" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the Number of Units</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:group>
+
+	<xsd:complexType name="OptionExerciseAmounts">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+				<view:skip view="transparency" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="notionalReference" type="NotionalReference" minOccurs="0"/>
+				<xsd:element name="exerciseInNotionalAmount" type="Money">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as notional amount.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="outstandingNotionalAmount" type="Money" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the Notional amount after the Change</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:sequence>
+				<xsd:element name="notionalScheduleReference" type="NotionalReference" minOccurs="0"/>
+				<xsd:element name="exerciseInNotionalSchedule" type="NonNegativeAmountSchedule">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the amount by which the option should be exercised expressed as notional schedule.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="outstandingNotionalSchedule" type="NonNegativeAmountSchedule" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the Notional schedule after the Change</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:sequence>
+				<xsd:element name="numberOfOptionsReference" type="NumberOfOptionsReference" minOccurs="0"/>
+				<xsd:element name="exerciseInNumberOfOptions" type="xsd:decimal" >
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as number of options.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="outstandingNumberOfOptions" type="xsd:decimal" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the Number of Options after the Change.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:sequence>
+				<xsd:element name="numberOfUnitsReference" type="NumberOfUnitsReference" minOccurs="0"/>
+				<xsd:element name="exerciseInNumberOfUnits" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised express as number of units.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="outstandingNumberOfUnits" type="xsd:decimal" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the Number of Units</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:choice>
+	</xsd:complexType>
 	<xsd:complexType name="OptionExpiry">
 		<xsd:annotation>
 			<xsd:documentation>A structure describing an option expiring (i.e. passing its last exercise time and becoming worthless.)</xsd:documentation>
@@ -361,14 +527,14 @@
 		<xsd:complexContent>
 			<xsd:extension base="AbstractEvent">
 				<xsd:sequence>
-				    <xsd:choice>
+				<xsd:choice>
 						<xsd:element name="originalTrade" type="Trade">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">Fully describes the original trade (prior to the exercise).</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
 						<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
-				    </xsd:choice>
+				</xsd:choice>
 					<xsd:element name="date" type="xsd:date"/>
 					<xsd:element name="time" type="xsd:time"/>
 					<xsd:element name="exerciseProcedure" type="ExerciseProcedureOption" minOccurs="0"/>
@@ -377,14 +543,20 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="OptionExpiryBase">
+	<xsd:complexType name="ActionOnExpiration">
 		<xsd:annotation>
-			<xsd:documentation>A structure describing an option expiring.</xsd:documentation>
 			<xsd:appinfo>
 				<view:skip view="pretrade" rationale="Unsupported"/>
 				<view:skip view="transparency" rationale="Unsupported"/>
-				<view:skip view="recordkeeping" rationale="Unsupported"/>
 			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="OptionExerciseAmount.model" />
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="OptionExpiryBase">
+		<xsd:annotation>
+			<xsd:documentation>A structure describing an option expiring.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
@@ -450,37 +622,12 @@
 	<xsd:complexType name="RequestedWithdrawalAction">
 		<xsd:annotation>
 			<xsd:documentation>A type that describes what the requester would like to see done to implement the withdrawal, e.g. ExpungeRecords, RetainRecords.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-				<view:skip view="transparency" rationale="Unsupported"/>
-			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
 				<xsd:attribute name="requestedWithdrawalActionScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/requested-withdrawal-action"/>
 			</xsd:extension>
 		</xsd:simpleContent>
-	</xsd:complexType>
-	<xsd:complexType name="SupervisorRegistrationIdentification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Provides identification information about a regulator or other supervisory body that an organization is registered with.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-				<view:skip view="transparency" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="supervisoryBody" type="SupervisoryBody">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The regulator or other supervisory body the organization is registered with (e.g. SEC).</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="reporting" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="TerminatingEvent">
 		<xsd:annotation>
@@ -504,19 +651,19 @@
 				<xsd:sequence>
 					<xsd:element name="trade" type="Trade">
 						<xsd:annotation>
-                            <xsd:documentation>A fulll descriptio of the amended trade (i.e. the trade after the amendment).</xsd:documentation>
-                            <xsd:appinfo>
-                                <view:override view="transparency" minOccurs="1"/>
-                                <view:override view="recordkeeping" minOccurs="1"/>
-                            </xsd:appinfo>
-                        </xsd:annotation>
+							<xsd:documentation>A fulll description of the amended trade (i.e. the trade after the amendment).</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="AgreementAndEffectiveDates.model">
 						<xsd:annotation>
-                            <xsd:appinfo>
-                                <view:override view="transparency" minOccurs="1"/>
-                                <view:override view="recordkeeping" minOccurs="1"/>
-                            </xsd:appinfo>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:group>
 					<xsd:group ref="TradeAlterationPayment.model"/>
@@ -545,6 +692,7 @@
 							</xsd:annotation>
 						</xsd:element>
 					</xsd:choice>
+					<xsd:element name="resultingTrade" type="Trade" minOccurs="0"/>
 					<xsd:group ref="AgreementAndEffectiveDates.model"/>
 					<xsd:group ref="TradeAlterationPayment.model"/>
 				</xsd:sequence>
@@ -555,7 +703,9 @@
 		<xsd:annotation>
 			<xsd:documentation>A structure describing a non-negotiated trade resulting from a market event.</xsd:documentation>
 			<xsd:appinfo>
+<!--
 				<view:skip view="pretrade" rationale="Unsupported"/>
+-->
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
@@ -593,19 +743,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="TradeLegSizeChange">
-		<xsd:annotation>
-			<xsd:documentation>A structure describing a change to the size of a single leg or stream of a trade.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:group ref="TradeLegNotionalChange.model"/>
-			<xsd:group ref="TradeLegNumberOfOptionsChange.model"/>
-			<xsd:group ref="TradeLegNumberOfUnitsChange.model"/>
-		</xsd:choice>
-	</xsd:complexType>
 	<xsd:complexType name="TradeMaturity">
 		<xsd:annotation>
 			<xsd:documentation>A structure describing a trade maturing.</xsd:documentation>
@@ -629,21 +766,44 @@
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="TradeChangeBase">
-				<xsd:choice>
-					<xsd:group ref="TradeNotionalChange.model" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="The model could not provide support for linking notionals with product legs. Also, there was limitation in the existing increase and termination events which don’t allow the reporting of both change of units or change of notional amount as required for dividend swaps, for example. Instead, sizeChange, should be used."/>
-					<xsd:element name="sizeChange" type="TradeLegSizeChange" maxOccurs="unbounded"/>
-				</xsd:choice>
+				<xsd:sequence>
+					<xsd:choice>
+						<xsd:group ref="TradeNotionalChange.model" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="The model could not provide support for linking notionals with product legs. Also, there was limitation in the existing increase and termination events which don’t allow the reporting of both change of units or change of notional amount as required for dividend swaps, for example. Instead, sizeChange, should be used."/>
+						<xsd:element name="sizeChange" type="TradeLegSizeChange" maxOccurs="unbounded"/>
+					</xsd:choice>
+					<xsd:element name="priceChange" type="TradeLegPriceChange" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:group name="TradeLegNotionalChange.model">
+	<xsd:complexType name="TradeLegPriceChange">
 		<xsd:annotation>
+			<xsd:documentation>A structure describing a change to the size of a single leg or stream of a trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<!-- there should be a price reference, but there are no IDs yet on the target price elements -->
+			<xsd:element name="priceChangeAmount" type="xsd:decimal"/>
+			<xsd:element name="newPrice" type="xsd:decimal"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="TradeLegSizeChange">
+		<xsd:annotation>
+			<xsd:documentation>A structure describing a change to the size of a single leg or stream of a trade.</xsd:documentation>
 			<xsd:appinfo>
 				<view:skip view="pretrade" rationale="Unsupported"/>
 			</xsd:appinfo>
 		</xsd:annotation>
+		<xsd:choice>
+			<xsd:group ref="TradeLegNotionalChange.model"/>
+			<xsd:group ref="TradeLegNumberOfOptionsChange.model"/>
+			<xsd:group ref="TradeLegNumberOfUnitsChange.model"/>
+			<xsd:group ref="TradeLegNotionalScheduleChange.model"/>
+			<xsd:group ref="TradeLegFixedAmountChange.model"/>
+		</xsd:choice>
+	</xsd:complexType>
+	<xsd:group name="TradeLegNotionalChange.model">
 		<xsd:sequence>
-			<xsd:element name="notionalReference" type="NotionalReference"/>
+			<xsd:element name="notionalReference" type="NotionalReference" minOccurs="0"/>
 			<xsd:element name="changeInNotionalAmount" type="NonNegativeMoney">
 				<xsd:annotation>
 					<xsd:appinfo>
@@ -662,6 +822,33 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
+	<xsd:group name="TradeLegFixedAmountChange.model">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="knownAmountReference" type="AmountReference" minOccurs="0"/>
+			<!-- in the future perhaps this should allow a notional schedule to be put in here instead of a single value -->
+			<xsd:element name="changeInKnownAmount" type="NonNegativeMoney">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="outstandingKnownAmount" type="NonNegativeMoney">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:group name="TradeLegNumberOfOptionsChange.model">
 		<xsd:annotation>
 			<xsd:appinfo>
@@ -669,7 +856,7 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="numberOfOptionsReference" type="NumberOfOptionsReference"/>
+			<xsd:element name="numberOfOptionsReference" type="NumberOfOptionsReference" minOccurs="0"/>
 			<xsd:element name="changeInNumberOfOptions" type="xsd:decimal">
 				<xsd:annotation>
 					<xsd:appinfo>
@@ -695,7 +882,7 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="numberOfUnitsReference" type="NumberOfUnitsReference"/>
+			<xsd:element name="numberOfUnitsReference" type="NumberOfUnitsReference" minOccurs="0"/>
 			<xsd:element name="changeInNumberOfUnits" type="xsd:decimal">
 				<xsd:annotation>
 					<xsd:appinfo>
@@ -705,6 +892,28 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="outstandingNumberOfUnits" type="xsd:decimal">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="TradeLegNotionalScheduleChange.model">
+		<xsd:sequence>
+			<xsd:element name="notionalScheduleReference" type="NotionalReference" minOccurs="0"/>
+			<!-- in the future perhaps this should allow a notional schedule to be put in here instead of a single value -->
+			<xsd:element name="changeInNotionalSchedule" type="NonNegativeAmountSchedule">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="outstandingNotionalSchedule" type="NonNegativeAmountSchedule">
 				<xsd:annotation>
 					<xsd:appinfo>
 						<view:override view="transparency" minOccurs="1"/>
@@ -914,7 +1123,6 @@
 			<xsd:documentation xml:lang="en">Defines a type that allows trade identifiers and/or trade information to be represented for a trade.</xsd:documentation>
 			<xsd:appinfo>
 				<view:skip view="transparency" rationale="PartySpecific"/>
-				<view:skip view="recordkeeping" rationale="Unsupported"/>
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
@@ -929,7 +1137,7 @@
 						<xsd:documentation xml:lang="en">This may be used to describe why a trade was terminated.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-            </xsd:choice>
+			</xsd:choice>
 			<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" minOccurs="1" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">This allows the acknowledging party to supply additional trade identifiers for a trade underlying a request relating to a business event.</xsd:documentation>
@@ -948,30 +1156,6 @@
 			<xsd:element name="productId" type="ProductId" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="TradingEventSummary">
-		<xsd:annotation>
-			<xsd:documentation>A type that records a short form event history of a trade.</xsd:documentation>
-			<xsd:appinfo>
-				<view:exclusive view="recordkeeping"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="eventIdentifier" type="BusinessEventIdentifier" minOccurs="0" maxOccurs="unbounded"/>
-			<xsd:element name="eventType" type="EventType" minOccurs="0">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:group ref="AgreementAndEffectiveDates.model"/>
-			<xsd:element name="payment" type="NonNegativePayment" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A fee which compensates one of the parties for taking on a position that is off market.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
 	<xsd:complexType name="Withdrawal">
 		<xsd:annotation>
 			<xsd:documentation>A structure describing the removal of a trade from a service, such as a reporting service.</xsd:documentation>
@@ -988,6 +1172,23 @@
 			<xsd:element name="reportingRegime" type="ReportingRegimeIdentifier" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The supervisor/regulator to which this withdrawal applies</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="SupervisorRegistrationIdentification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Provides identification information about a regulator or other supervisory body that an organization is registered with.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="supervisoryBody" type="SupervisoryBody">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The regulator or other supervisory body the organization is registered with (e.g. SEC).</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="reporting" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -1021,6 +1222,7 @@
 			<xsd:documentation>Abstract substitutable place holder for specific change details.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<!-- APP added for EQS PSA CFD proposal -->
 	<xsd:element name="corporateAction" type="CorporateActionEvent" substitutionGroup="changeEvent">
 		<xsd:annotation>
 			<xsd:documentation>Describes a change due to a corporate action</xsd:documentation>
@@ -1085,6 +1287,15 @@
 			<xsd:documentation xml:lang="en">Choice between a trade and a post-trade event.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:choice>
+			<xsd:element name="deal" type="Deal" >
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:skip view="transparency" />
+						<view:skip view="recordkeeping" />
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+
 			<xsd:sequence>
 				<xsd:annotation>
 					<xsd:appinfo>
@@ -1096,7 +1307,7 @@
 				<xsd:element name="originatingEvent" type="OriginatingEvent" minOccurs="0">
 					<xsd:annotation>
 						<xsd:appinfo>
-							<view:skip view="pretrade" rationale="Unsupported"/>
+							<view:skip view="pretrade" minOccurs="1"/>
 						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:element>
@@ -1113,7 +1324,7 @@
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">This is provided to support snapshot reporting that requires trading history.  Some implementations are using the "trade" event to report the current snapshot of a contract.  In these cases it may also be necessary to report the most recent trading event to support regulatory reporting mandates.  For this reason the tradingEvent is provided to allow that event to be attached to the trade report.</xsd:documentation>
 						<xsd:appinfo>
-							<view:exclusive view="recordkeeping" />
+							<view:exclusive view="recordkeeping"/>
 						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:element>
@@ -1133,11 +1344,6 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:sequence>
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:skip view="pretrade" rationale="Unsupported"/>
-					</xsd:appinfo>
-				</xsd:annotation>
 				<xsd:element name="terminatingEvent" type="TerminatingEvent" minOccurs="0">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">This may be used to describe why a trade was terminated.</xsd:documentation>
@@ -1170,9 +1376,9 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-            <xsd:element name="optionExercise" type="OptionExercise">
-                <xsd:annotation>
-                    <xsd:appinfo>
+			<xsd:element name="optionExercise" type="OptionExercise">
+				<xsd:annotation>
+					<xsd:appinfo>
 						<view:skip view="pretrade" rationale="Unsupported"/>
 						<view:skip view="transparency" rationale="Unsupported"/>
 					</xsd:appinfo>
@@ -1189,8 +1395,8 @@
 			<xsd:element name="deClear" type="DeClear">
 				<xsd:annotation>
 					<xsd:appinfo>
-						<view:skip view="pretrade" rationale="Unsupported"/>
 						<view:skip view="transparency" rationale="Unsupported"/>
+						<view:skip view="pretrade" rationale="Unsupported"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
@@ -1203,9 +1409,9 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element ref="additionalEvent">
-                <xsd:annotation>
-                    <xsd:documentation xml:lang="en">The additionalEvent element is an extension/substitution point to customize FpML and add additional events.</xsd:documentation>
-                    <xsd:appinfo>
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The additionalEvent element is an extension/substitution point to customize FpML and add additional events.</xsd:documentation>
+					<xsd:appinfo>
 						<view:skip view="pretrade" rationale="Unsupported"/>
 						<view:skip view="transparency" rationale="Unsupported"/>
 					</xsd:appinfo>
@@ -1216,6 +1422,11 @@
 	<xsd:group name="EventValuation.model">
 		<xsd:annotation>
 			<xsd:documentation>A model group holding valuation information for an event.</xsd:documentation>
+			<xsd:appinfo>
+<!--
+				<view:skip view="pretrade" rationale="Unsupported"/>
+-->
+			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="quote" type="BasicQuotation" maxOccurs="unbounded">
@@ -1556,11 +1767,6 @@
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="OldTrade.model">
-		<xsd:annotation>
-			<xsd:appinfo>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
 		<xsd:choice>
 			<xsd:annotation>
 				<xsd:appinfo>
@@ -1589,55 +1795,6 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-		</xsd:choice>
-	</xsd:group>
-	<xsd:group name="OptionExerciseAmount.model">
-		<xsd:annotation>
-			<xsd:appinfo>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-				<view:skip view="transparency" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="exerciseAction" type="ExerciseActionEnum"/>
-			<xsd:element name="expiry" type="xsd:boolean"/>
-			<xsd:element name="fullExercise" type="xsd:boolean"/>
-			<xsd:sequence>
-				<xsd:element name="exerciseInNotionalAmount" type="Money">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as notional amount.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="outstandingNotionalAmount" type="Money">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the Notional amount after the Change</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-			<xsd:sequence>
-				<xsd:element name="exerciseInNumberOfOptions" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised expressed as number of options.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="outstandingNumberOfOptions" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the Number of Options after the Change.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-			<xsd:sequence>
-				<xsd:element name="exerciseInNumberOfUnits" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the fixed amount by which the option should be exercised express as number of units.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="outstandingNumberOfUnits" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the Number of Units</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
 		</xsd:choice>
 	</xsd:group>
 	<xsd:group name="ProposedMatch.model">
@@ -1686,7 +1843,7 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Defines a model group that allows either details of an event or information about a trade to be provided.  Typically this will be used in a response to a request.</xsd:documentation>
 			<xsd:appinfo>
-				<view:exclusive view="confirmation"/>
+				<view:exclusive view="confirmation" />
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:choice>
@@ -1706,7 +1863,6 @@
 			<xsd:documentation xml:lang="en">Defines a model group that allows information about a trade to be represented.</xsd:documentation>
 			<xsd:appinfo>
 				<view:skip view="transparency" rationale="PartySpecific"/>
-				<view:skip view="recordkeeping" rationale="Unsupported"/>
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
@@ -1717,4 +1873,90 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
+<!-- moved from pretrade-processes -->
+	<xsd:complexType name="CreditLimitReference">
+		<xsd:sequence>
+			<xsd:element name="approvingPartyReference" type="PartyReference"/>
+			<xsd:element name="approvalId" type="ApprovalId"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CreditLimitInformation">
+		<xsd:annotation>
+			<xsd:documentation></xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale=" Unsupported "/>
+				<view:skip view="recordkeeping" rationale=" Unsupported "/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="partyInformation" type="PartyTradeInformation"/>
+			<xsd:element name="limitModel" type="LimitModelEnum"/>
+			<xsd:element name="creditLimit" type="CreditLimit" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CreditLimit">
+		<xsd:annotation>
+			<xsd:documentation></xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale=" Unsupported "/>
+				<view:skip view="recordkeeping" rationale=" Unsupported "/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="limitId" type="LimitId"/>
+			<xsd:group ref="Product.model"/>
+			<xsd:element name="currency" type="Currency"/>
+			<xsd:element name="tenor" type="Period"/>
+			<xsd:element name="limitApplicable" type="LimitApplicable" maxOccurs="unbounded"/>
+			<xsd:element name="expirationDate" type="xsd:dateTime" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="LimitId">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="creditLimitIdScheme" type="xsd:anyURI"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="LimitType">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="creditLimitTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/credit-limit-type"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="LimitApplicable">
+		<xsd:annotation>
+			<xsd:documentation></xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale=" Unsupported "/>
+				<view:skip view="recordkeeping" rationale=" Unsupported "/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="limitType" type="LimitType">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Standard code to indicate which type of credit line is being referred to - i.e. IM, DV01, PV01, CS01, Notional, Clip Size, Notional, maximumOrderQuantity</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="clipSize" type="xsd:integer"/>
+			<xsd:element name="amountUtilized" type="xsd:integer" minOccurs="0"/>
+			<xsd:element name="amountRemaining" type="xsd:integer" minOccurs="0"/>
+			<xsd:element name="currency" type="Currency" minOccurs="0"/>
+			<xsd:element name="velocity" type="Velocity" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="Velocity">
+		<xsd:annotation>
+			<xsd:documentation></xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale=" Unsupported "/>
+				<view:skip view="recordkeeping" rationale=" Unsupported "/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="periodMultiplier" type="xsd:integer"/>
+			<xsd:element name="period" type="PeriodTimeEnum"/>
+		</xsd:sequence>
+	</xsd:complexType>
 </xsd:schema>
