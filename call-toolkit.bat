@@ -1,7 +1,7 @@
 rem Copyright (c) 2002-2013
-rem author: Jordi Barceló
+rem author: Jordi Barcelo
 rem date: December 16, 2013
-rem description: Check Orphan Elements for each Generated View Schema
+rem description: Launch FpML Toolkit Validation for FpML generated examples
 
 echo =====================================
 REM set up environment variables
