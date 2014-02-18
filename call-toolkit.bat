@@ -1,6 +1,6 @@
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2014
 rem author: Jordi Barcelo
-rem date: December 16, 2013
+rem date: February 18, 2014
 rem description: Launch FpML Toolkit Validation for FpML generated examples
 
 echo =====================================
