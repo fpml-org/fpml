@@ -566,6 +566,63 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="CommodityBarrier">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip rationale="Unsupported" view="pretrade"/>
+			</xsd:appinfo>
+			<xsd:documentation xml:lang="en">The specification of how a barrier option will trigger (that is, knock-in or knock-out) or expire based on the position of the spot rate relative to trigger level.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:annotation>
+				<xsd:appinfo>
+					<view:override view="transparency" minOccurs="1"/>
+					<view:override view="recordkeeping" minOccurs="1"/>
+				</xsd:appinfo>
+			</xsd:annotation>
+			<xsd:sequence>
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:element name="knock" type="CommodityKnockEnum">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The knock feature of a commodity barrier option.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="featurePaymentAmount" type="PositiveMoney" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">In the case of barrier options where the option automatically expires and the barrier is breached in such a way to to result in a "knock-out" vent, this amount is paid to the the option holder so as to refund or rebate a portion of any premium paid.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="trigger" type="CommodityTrigger">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!--CommodityReturnSwap proposal-->
+	<xsd:complexType name="CommodityBasket">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Describes the swap's underlyer when it has multiple asset components.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="BasketIdentifier.model"/>
+			<xsd:group ref="CommodityBasket.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!---->
 	<xsd:complexType name="CommodityBasketBase" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Abstract base class for all underlying assets.</xsd:documentation>
@@ -635,6 +692,8 @@
 							<xsd:documentation xml:lang="en">Describes additional features within the option.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:group>
+					<xsd:group ref="CommodityBasket.model"/>
+					<!-- Replaced by ref="CommodityBasket" to be reused in "CommodityBasket" type as well	
 					<xsd:choice>
 						<xsd:annotation>
 							<xsd:appinfo>
@@ -655,7 +714,7 @@
 								</xsd:appinfo>
 							</xsd:annotation>
 						</xsd:element>  
-					</xsd:choice>
+					</xsd:choice>-->
 					<xsd:sequence>
 						<xsd:annotation>
 							<xsd:appinfo>
@@ -801,52 +860,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="CommodityBarrier">
-		<xsd:annotation>
-			<xsd:appinfo>
-				<view:skip rationale="Unsupported" view="pretrade"/>
-			</xsd:appinfo>
-			<xsd:documentation xml:lang="en">The specification of how a barrier option will trigger (that is, knock-in or knock-out) or expire based on the position of the spot rate relative to trigger level.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:annotation>
-				<xsd:appinfo>
-					<view:override view="transparency" minOccurs="1"/>
-					<view:override view="recordkeeping" minOccurs="1"/>
-				</xsd:appinfo>
-			</xsd:annotation>
-			<xsd:sequence>
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-				<xsd:element name="knock" type="CommodityKnockEnum">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The knock feature of a commodity barrier option.</xsd:documentation>
-						<xsd:appinfo>
-							<view:override view="transparency" minOccurs="1"/>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="featurePaymentAmount" type="PositiveMoney" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">In the case of barrier options where the option automatically expires and the barrier is breached in such a way to to result in a "knock-out" vent, this amount is paid to the the option holder so as to refund or rebate a portion of any premium paid.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-			<xsd:element name="trigger" type="CommodityTrigger">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
 	<xsd:complexType name="CommodityCalculationPeriodsSchedule">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A parametric representation of the Calculation Periods for on Asian option or a leg of a swap. In case the calculation frequency is of value T (term), the period is defined by the commoditySwap\effectiveDate and the commoditySwap\terminationDate.</xsd:documentation>
@@ -920,6 +933,28 @@
             </xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="CommodityDigital">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defined the conditions under which the digital option can triggers and, if triggered, what payment results.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="trigger" type="CommodityTrigger">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="featurePaymentAmount" type="PositiveMoney">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The cash payment that is made when the digital barrier is breached.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="CommodityDigitalExercise">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The parameters for defining how the commodity digital option can be exercised.  I differs from the CommodityExercise type in that it lacks a specification of Settlement Currency.  The Settlement Currency is specified in the 'featurePayment' element.</xsd:documentation>
@@ -971,28 +1006,6 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:group>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="CommodityDigital">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defined the conditions under which the digital option can triggers and, if triggered, what payment results.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="trigger" type="CommodityTrigger">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="featurePaymentAmount" type="PositiveMoney">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The cash payment that is made when the digital barrier is breached.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="CommodityDigitalOption">
@@ -1498,7 +1511,8 @@
 						</xsd:element>
 						<xsd:sequence>
 							<xsd:sequence minOccurs="0">
-								<xsd:group ref="PricingDays.model">
+								<!--Renamed from <xsd:group ref="PricingDays.model"> to be re-used -->
+								<xsd:group ref="Days.model">
 									<xsd:annotation>
 										<xsd:documentation xml:lang="en">The parties may specify the rules for FX observation when averaging of the FX rate is applicable.</xsd:documentation>
 									</xsd:annotation>
@@ -1558,6 +1572,71 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<!--Commodity ReturnSwap proposal-->
+	<xsd:complexType name="CommodityInterestLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing the fixed income leg of the commodity return swap.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CommodityReturnSwapLeg">
+				<xsd:sequence>
+					<xsd:group ref="PayerReceiver.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The specification of the payer and receiver parties of the return leg is similarl to the approach used in other types of swaps: through the 'payerPartyReference' and the 'receiverPartyReference' data elements.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:group ref="CommodityCalculationPeriods.model"/>
+					<xsd:element name="notional" type="CommodityNotional">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the notional amount of a commodity performance type swap. It is a currency-denominated value (i.e. price-times-quantity). In confirmations is also referred to as the Notional Quantity (sic, expressed in currency units), Notional Amount, Equity Notional Amount and, in the case of reinvesting swaps, Initial Notional Amount.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="interestCalculation" type="CommodityInterestLegCalculation ">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the fixed payment amount on a return swap. This amount may be referred to as the interest amount or the fee amount.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="CommodityPaymentDates.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Documentation"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityInterestLegCalculation ">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Specifies the fixed payment amount on a return swap. This amount may be referred to as the interest amount or the fee amount.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="rate" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The percentage that, when multiplied by the Notional Amount and the number of calendar days in the Calculation Period divided by the calendar days basis, is the fixed amount payed per Calculation Period.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="dayCountFraction" type="DayCountFraction">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the number of calendar days in the Calculation Period divided by the calendar days basis e.g. actual number of days in the Calculation Period divided by 365.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<!--<xsd:element name="formula" type="Formula">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies a formula, with its description and components.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="encodedDescription" type="xsd:base64Binary">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Description of the leg amount when represented through an encoded image.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>-->
+		</xsd:choice>
+	</xsd:complexType>
+	<!---->
 	<xsd:complexType name="CommodityMarketDisruption">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">ISDA 1993 or 2005 commodity market disruption elements.</xsd:documentation>
@@ -1707,6 +1786,58 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!--CommodityReturnSwap proposal-->
+	<xsd:complexType name="CommodityNotional">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Specifies the notional amount of a return type swap. The notional amount may be specified in the return leg or a pointer may be used to refer to a specification in another leg of the return swap.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="notionalAmountReference" type="CommodityNotionalAmountReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A reference to the Return swap notional amount defined in another leg of the return swap.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="notionalAmount" type="CommodityNotionalAmount">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates whether the notional amount (or equivalent) is constant across each Calculation Periods ('false') or whether the notional amount in each Calculation Period is the notional amount in the previous period multiplied by 1 + commodity index return in the current period ('true'). In cases where 'reinvestmentFeature' = 'true' the 'amount' element is the Initial Notional Amount (or equivalent).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityNotionalAmount">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A complex type to specify the notional amount.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip rationale="Unsupported" view="pretrade"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="NonNegativeMoney">
+				<xsd:sequence>
+					<xsd:element name="reinvestmentFeature" type="xsd:boolean">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">This element indicates whether the notional amount (or equivalent) is constant across each Calculation Period or whether the notional amount in each Calculation Period ("false") is the notional amount in the previous period multiplied by 1 + commodity index return in the current period ("true").  In cases where reinstementFeature = true the 'amount' element is the Initial Notional Amount (or equivalent).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityNotionalAmountReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A reference to the return swap notional amount.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CommodityNotionalAmount"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!---->
 	<xsd:complexType name="CommodityNotionalQuantity">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Commodity Notional.</xsd:documentation>
@@ -2130,7 +2261,8 @@
 					</xsd:element>
 					<xsd:choice>
 						<xsd:sequence>
-							<xsd:group ref="PricingDays.model">
+							<!--Renamed from <xsd:group ref="PricingDays.model"> to be re-used -->
+							<xsd:group ref="Days.model">
 								<xsd:annotation>
 									<xsd:appinfo>
 										<view:override view="transparency" minOccurs="1"/>
@@ -2262,6 +2394,160 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
+	<!--CommodityReturnSwap proposal-->
+	<xsd:complexType name="CommodityReturnCalculation">
+		<xsd:sequence>
+			<xsd:element name="pricingDates" type="CommodityPricingDates"  minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Describes which dates are valid dates on which to observe a price or index level</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="valuationDates" type="CommodityValuationDates" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines when a price or index level will be observed that will figure in the return calculation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:choice>
+				<xsd:element name="simpleReturnOnNotional" type="xsd:boolean">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The value is "true" when the cash settlement amount is the simple formula:  Notional Amount * ((Index Level sub d / Index Level sub d-1) - 1). That is, when the cash settlement amount is the Notional Amount for the calculation period multiplied by the ratio of the index level on the reset date/valuation date divided by the index level on the immediately preceding reset date/valuation date minus one.  The value is "false" otherwise.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="referenceAmount" type="ReferenceAmount">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the reference Amount when this term either corresponds to the standard ISDA Definition (either the 2002 Equity Definition for the Equity Amount, or the 2000 Definition for the Interest Amount), or points to a term defined elsewhere in the swap document.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<!--<xsd:element name="formula" type="Formula">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies a formula, with its description and components.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="encodedDescription" type="xsd:base64Binary">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Description of the leg amount when represented through an encoded image.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>-->
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityReturnLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing the return leg of a commodity return swap.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CommodityReturnSwapLeg">
+				<xsd:sequence>
+					<!--<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate"/>
+					<xsd:element name="terminationDate" type="AdjustableOrRelativeDate"/>-->
+					<xsd:group ref="PayerReceiver.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The specification of the payer and receiver parties of the return leg is similarl to the approach used in other types of swaps: through the 'payerPartyReference' and the 'receiverPartyReference' data elements.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:element name="strikeDate" type="AdjustableOrRelativeDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the starting date of this leg of the swap for forward starting swaps. When defined in relation to a date specified somewhere else in the document (through the 'relativeDate' component), this element will typically by relative to the trade date of the swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="CommodityCalculationPeriods.model"/>
+					<xsd:element name="underlyer" type="CommodityUnderlyer">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the type of asset underlying the swap: a commodity reference price or a basket.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:sequence>
+						<xsd:element name="notional" type="CommodityNotional">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies the notional amount of a commodity performance type swap. It is a currency-denominated value (i.e. price-times-quantity). In confirmations is also referred to as the Notional Quantity (sic, expressed in currency units), Notional Amount, Equity Notional Amount and, in the case of reinvesting swaps, Initial Notional Amount.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="returnCalculation" type="CommodityReturnCalculation">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies, in relation to each Payment Date, the return percentage which, when multiplied times the notional amount is the amount to which the Payment Date relates.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:group ref="CommodityPaymentDates.model">
+							<xsd:annotation>
+								<xsd:appinfo>
+									<view:skip view="transparency" rationale="NonStandardFeature"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:group>
+					</xsd:sequence>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityReturnSwap">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing a commodity swap in which one leg pays out based on the return on a reference commodity index or commodity reference price.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CommodityReturnSwapBase">
+				<xsd:sequence>
+					<xsd:element name="earlyTermination" type="CommodityReturnSwapEarlyTermination" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies, for one or for both the parties to the trade, the date prior to the Termination Date from which the contract can be terminated.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityReturnSwapBase" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A product with which to represent return swaps, total return swaps and excess return swaps swaps.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Product">
+				<xsd:sequence>
+					<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the Eeffective Date of the swap. It is an optional element because not all confirmations of total return swaps specify an Effective Date. In these cases the Term of the contract begins on the Trade Date.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="terminationDate" type="AdjustableOrRelativeDate">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the Termination Date of the swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="settlementCurrency" type="IdentifiedCurrency" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The currency in which the commodity swap transaction will settle. It is an optional element because not all confirmations of total return swaps specify a Settlement Currency.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element ref="commodityReturnSwapLeg" maxOccurs="2">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An placeholder for the actual Return swap leg definitions.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="CommodityContent.model" minOccurs="0">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Documentation"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityReturnSwapEarlyTermination">
+		<xsd:sequence>
+			<xsd:element name="partyReference" type="PartyReference" minOccurs="0"/>
+			<xsd:element name="startingDate" type="CommodityStartingDate" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityReturnSwapLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Abstract base class for all commodity swap legs</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Leg"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!---->
 	<xsd:complexType name="CommoditySettlementPeriodsNotionalQuantity">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The notional quantity of electricity that applies to one or more groups of Settlement Periods.</xsd:documentation>
@@ -2363,6 +2649,25 @@
 			</xsd:group>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!--CommodityRetuenSwap proposal-->
+	<xsd:complexType name="CommodityStartingDate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type specifying the date from which the early termination clause can be exercised.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="dateRelativeTo" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to a party defined elsewhere in this document which may be allowed to terminate the trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="adjustableDate" type="AdjustableDate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Date from which early termination clause can be exercised.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:complexType>
+	<!---->
 	<xsd:complexType name="CommodityStrikeSchedule">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The Strike Price per Unit per Calculation Period. There must be a Strike Price per Unit step specified for each Calculation Period, regardless of whether the Strike changes or remains the same between periods.</xsd:documentation>
@@ -2550,6 +2855,103 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!--CommodityReturnSwap proposal-->
+	<xsd:complexType name="CommodityUnderlyer">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing the type of underlyer: a single commodity or a basket of commodities.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="commodity" type="Commodity">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Describes the swap's underlyer when it has only one asset component.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="commodityBasket" type="CommodityBasket">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Describes the swap's underlyer when it has multiple asset components.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityValuationDates">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The dates on which prices are observed for the underlyer.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="CommodityCalculationPeriodsPointer.model">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Documentation"/>
+						<view:override view="reporting" minOccurs="0"/>
+						<view:override view="recordkeeping" minOccurs="0"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:group>
+			<xsd:choice>
+				<xsd:sequence>
+					<xsd:element name="lag" type="Lag" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The pricing period per calculation period if the pricing days do not wholly fall within the respective calculation period.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Standardized"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:choice>
+						<xsd:sequence>
+							<xsd:group ref="Days.model">
+								<xsd:annotation>
+									<xsd:appinfo>
+										<view:override view="transparency" minOccurs="1"/>
+										<view:override view="recordkeeping" minOccurs="1"/>
+									</xsd:appinfo>
+								</xsd:annotation>
+							</xsd:group>
+							<xsd:element name="businessCalendar" type="CommodityBusinessCalendar" minOccurs="0">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Identifies a commodity business day calendar from which the pricing dates will be determined.</xsd:documentation>
+									<xsd:appinfo>
+										<view:skip view="transparency" rationale="DateAdjustments"/>
+									</xsd:appinfo>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="calendarSource" type="CalendarSourceEnum" minOccurs="0">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Used in conjunction with an exchange-based pricing source. Identifies a date source calendar from which the pricing dates and thus roll to the next contract will be based off (e.g. pricing is based on the NYMEX WTI First Nearby Futures Contract, if “Future” is chosen, the pricing will roll to the next futures contract on expiration, if “ListedOption” is chosen, the pricing will roll to the next futures contract on the Option expiration date which is three business days before the expiration of the NYMEX WTI futures contract.) Omitting this element will result in the default behavior expected with the pricing source described within the commodity element.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+						<xsd:element name="settlementPeriods" type="SettlementPeriods" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies a set of Settlement Periods associated with an Electricity Transaction for delivery on an Applicable Day or for a series of Applicable Days.</xsd:documentation>
+								<xsd:appinfo>
+									<view:skip view="transparency" rationale="Documentation"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="settlementPeriodsReference" type="SettlementPeriodsReference" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Allows a set of Settlement Periods to reference one already defined elsewhere in the trade structure.</xsd:documentation>
+								<xsd:appinfo>
+									<view:skip view="transparency" rationale="Documentation"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+				</xsd:sequence>
+				<xsd:element name="valuationDates" type="AdjustableDates" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A list of adjustable dates on which the trade will price. Each date will price for the Calculation Period within which it falls.</xsd:documentation>
+						<xsd:appinfo>
+							<view:skip view="transparency" rationale="Documentation"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<!---->
 	<xsd:complexType name="DataProvider">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Specify as applicable. Parties may wish to refer to the state meteorological authority in a particular location or to an exchange or other third party data provider. Parties may find the definitions in the Commodity Definitions useful as a means of identifying potential Data Providers.</xsd:documentation>
@@ -4723,11 +5125,35 @@
 			<xsd:documentation xml:lang="en">Defines the substitutable commodity forward leg.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<!--Commodity Return Swap proposal-->
+	<xsd:element name="commodityInterestLeg" type="CommodityInterestLeg" substitutionGroup="commodityReturnSwapLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The fixed payment amounts of a commodity return swap. Sometimes also referred to as the 'Fee Leg'.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<!---->
 	<xsd:element name="commodityOption" type="CommodityOption" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Defines a commodity option product. The product support for financially-settled exercises or exercise into physical forward contracts written on precious and non-precious metals. options in FpML is based on the creation of a 'commodityOption' product. The product references the 'commodity' underlyer in order to support the underlying asset of the option.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<!--Commodity Return Swap proposal-->
+	<xsd:element name="commodityReturnLeg" type="CommodityReturnLeg" substitutionGroup="commodityReturnSwapLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Specifies the terms of the return or total return amounts of a commodity return swap. There can be one or two return legs. In simple total return swaps there is either a return leg and an interest (a.k.a. 'fee') leg or a single return leg in which the payout formula nets interest/fee cash flows. In the case of a outperformance swap there are two return legs: the total return performance of two commodity underlyers are swapped. In the case of a fully-funded return swap there is no financing component and, therefore, only a single return leg is specified.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="commodityReturnSwap" type="CommodityReturnSwap" substitutionGroup="product">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A swap the payoff of which is linked to Return of the underlying asset.  Examples of potential Return features are return, correlation, covariance, variance and volatility.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="commodityReturnSwapLeg" type="CommodityReturnSwapLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A placeholder within 'commodityReturnSwap' structure for the actual commodity swap legs (e.g. 'commodityReturnLeg' and 'commodityInterestLeg').</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<!---->
 	<xsd:element name="commoditySwap" type="CommoditySwap" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Defines a commodity swap product.</xsd:documentation>
@@ -4813,6 +5239,30 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
+	<!-- "CommodityBasket" groups elements used in "CommodityBasketOption" to be reused in "CommodityBasket" type as well-->
+	<xsd:group name="CommodityBasket.model">
+		<xsd:choice>
+			<xsd:annotation>
+				<xsd:appinfo>
+					<view:override view="transparency" minOccurs="1"/>
+				</xsd:appinfo>
+			</xsd:annotation>
+			<xsd:element name="notionalQuantityBasket" type="CommodityBasketByNotional">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="notionalAmountBasket" type="CommodityBasketByPercentage">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>  
+		</xsd:choice>
+	</xsd:group>
 	<xsd:group name="CommodityBasketOptionFeatures.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Describes the features a commodity basket option.</xsd:documentation>
@@ -4849,7 +5299,8 @@
 		<xsd:choice>
 			<xsd:element name="calculationDates" type="AdjustableDates">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The Calculation Period dates for this leg of the trade where the Calculation Periods are all one day long, typically a physically-settled emissions or metals trade. Only dates explicitly included determine the Calculation Periods and there is a Calculation Period for each date specified.</xsd:documentation>
+                    <!--Updated annotation-->
+					<xsd:documentation xml:lang="en">The Calculation Period dates for this leg of the trade where the Calculation Periods are all one day long. Only dates explicitly included determine the Calculation Periods and there is a Calculation Period for each date specified. As such one-day Calculation Period are typical a physically-settled emissions or metals trades it is expected that this element will not be used in performance swaps.</xsd:documentation>
 					<xsd:appinfo>
 						<view:skip view="transparency" rationale="Unsupported"/>
 					</xsd:appinfo>
@@ -5687,52 +6138,8 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
-	<xsd:group name="LagOrReference.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Allows a Lag or a LagReference to be specified.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="Standardized"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="lag" type="Lag">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The pricing period per calculation period if the pricing days do not wholly fall within the respective calculation period.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="lagReference" type="LagReference">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Allows a lag to reference one already defined elsewhere in the trade.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:choice>
-	</xsd:group>
-	<xsd:group name="Price.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Price model group.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="priceCurrency" type="Currency">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The currency used to specify the digital barrier in terms of a price per unit of commodity.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="priceUnit" type="QuantityUnit">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The unit of measure used to specify the digital barrier in terms of a price per unit of commodity.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
-	<xsd:group name="PricingDays.model">
+	<!--Renamed from <xsd:group name="PricingDays.model"> -->
+	<xsd:group name="Days.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The different options for specifying which days are pricing days within a pricing period. Unless a lag element is present, the pricing period will be contained within the calculation period.</xsd:documentation>
 		</xsd:annotation>
@@ -5803,7 +6210,53 @@
 					<xsd:documentation xml:lang="en">The convention for adjusting a date if it would otherwise fall on a day that is not a business day.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-        </xsd:sequence>
+		</xsd:sequence>
+	</xsd:group>
+	<!---->
+	<xsd:group name="LagOrReference.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Allows a Lag or a LagReference to be specified.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="Standardized"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="lag" type="Lag">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The pricing period per calculation period if the pricing days do not wholly fall within the respective calculation period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="lagReference" type="LagReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Allows a lag to reference one already defined elsewhere in the trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:group>
+	<xsd:group name="Price.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Price model group.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="priceCurrency" type="Currency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency used to specify the digital barrier in terms of a price per unit of commodity.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="priceUnit" type="QuantityUnit">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The unit of measure used to specify the digital barrier in terms of a price per unit of commodity.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="WeatherCalculationPeriod.model">
 		<xsd:annotation>
