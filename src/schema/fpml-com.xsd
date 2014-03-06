@@ -1572,28 +1572,28 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-	<!--Commodity ReturnSwap proposal-->
+	<!--Commodity Performance Swap proposal-->
 	<xsd:complexType name="CommodityInterestLeg">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type describing the fixed income leg of the commodity return swap.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type describing the fixed rate leg (a.k.a fee leg) of the commodity performance swap.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="CommodityReturnSwapLeg">
+			<xsd:extension base="CommodityPerformanceSwapLeg">
 				<xsd:sequence>
 					<xsd:group ref="PayerReceiver.model">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The specification of the payer and receiver parties of the return leg is similarl to the approach used in other types of swaps: through the 'payerPartyReference' and the 'receiverPartyReference' data elements.</xsd:documentation>
+                            <xsd:documentation xml:lang="en">The specification of the payer and receiver parties of the interest leg.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:group>
 					<xsd:group ref="CommodityCalculationPeriods.model"/>
 					<xsd:element name="notional" type="CommodityNotional">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the notional amount of a commodity performance type swap. It is a currency-denominated value (i.e. price-times-quantity). In confirmations is also referred to as the Notional Quantity (sic, expressed in currency units), Notional Amount, Equity Notional Amount and, in the case of reinvesting swaps, Initial Notional Amount.</xsd:documentation>
+                            <xsd:documentation xml:lang="en">Specifies the notional amount of a commodity performance swap. It is a currency-denominated value (i.e. price-times-quantity). In confirmations is also referred to as the Notional Quantity (sic, expressed in currency units), Notional Amount, Equity Notional Amount and, in the case of reinvesting swaps, Initial Notional Amount.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="interestCalculation" type="CommodityInterestLegCalculation ">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the fixed payment amount on a return swap. This amount may be referred to as the interest amount or the fee amount.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Specifies the fixed rate calculation on a performance swap. This amount may be referred to as the interest rate or the fee.  The result of this calculation is a number that is multiplied times the notional amount yielding the fixed payment amount or fee amount.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="CommodityPaymentDates.model">
@@ -1624,16 +1624,6 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:sequence>
-			<!--<xsd:element name="formula" type="Formula">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies a formula, with its description and components.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="encodedDescription" type="xsd:base64Binary">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Description of the leg amount when represented through an encoded image.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>-->
 		</xsd:choice>
 	</xsd:complexType>
 	<!---->
@@ -1990,6 +1980,76 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<!--Commodity Performance Swap proposal-->
+	<xsd:complexType name="CommodityPerformanceSwap">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing a commodity performance swap in which one leg pays out based on the return on a reference commodity index or commodity reference price.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CommodityPerformanceSwapBase">
+				<xsd:sequence>
+					<xsd:element name="earlyTermination" type="CommodityPerformanceSwapEarlyTermination" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies, for one or for both the parties to the trade, the date prior to the Termination Date from which the contract can be terminated.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityPerformanceSwapBase" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A product with which to represent return swaps, total return swaps and excess return swaps.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Product">
+				<xsd:sequence>
+					<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the Eeffective Date of the swap. It is an optional element because not all confirmations of total return swaps specify an Effective Date. In these cases the Term of the contract begins on the Trade Date.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="terminationDate" type="AdjustableOrRelativeDate">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the Termination Date of the swap.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="settlementCurrency" type="IdentifiedCurrency" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The currency in which the commodity performance swap transaction will settle. It is an optional element because not all confirmations of performance swaps specify a Settlement Currency.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element ref="commodityPerformanceSwapLeg" maxOccurs="2">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An placeholder for the actual performance swap leg definitions.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="CommodityContent.model" minOccurs="0">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Documentation"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityPerformanceSwapEarlyTermination">
+		<xsd:sequence>
+			<xsd:element name="partyReference" type="PartyReference" minOccurs="0"/>
+			<xsd:element name="startingDate" type="CommodityStartingDate" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityPerformanceSwapLeg" abstract="true">
+		<xsd:annotation>
+            <xsd:documentation xml:lang="en">Abstract base class for all commodity performance swap legs.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Leg"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!---->
 	<xsd:complexType name="CommodityPhysicalAmericanExercise">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The parameters for defining the expiration date(s) and time(s) for an American style option.</xsd:documentation>
@@ -2421,16 +2481,6 @@
 						<xsd:documentation xml:lang="en">Specifies the reference Amount when this term either corresponds to the standard ISDA Definition (either the 2002 Equity Definition for the Equity Amount, or the 2000 Definition for the Interest Amount), or points to a term defined elsewhere in the swap document.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<!--<xsd:element name="formula" type="Formula">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies a formula, with its description and components.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="encodedDescription" type="xsd:base64Binary">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Description of the leg amount when represented through an encoded image.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>-->
 			</xsd:choice>
 		</xsd:sequence>
 	</xsd:complexType>
@@ -2439,20 +2489,13 @@
 			<xsd:documentation xml:lang="en">A type describing the return leg of a commodity return swap.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="CommodityReturnSwapLeg">
+			<xsd:extension base="CommodityPerformanceSwapLeg">
 				<xsd:sequence>
-					<!--<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate"/>
-					<xsd:element name="terminationDate" type="AdjustableOrRelativeDate"/>-->
 					<xsd:group ref="PayerReceiver.model">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The specification of the payer and receiver parties of the return leg is similarl to the approach used in other types of swaps: through the 'payerPartyReference' and the 'receiverPartyReference' data elements.</xsd:documentation>
+							<xsd:documentation xml:lang="en">The specification of the payer and receiver parties of the return leg.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:group>
-					<xsd:element name="strikeDate" type="AdjustableOrRelativeDate" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the starting date of this leg of the swap for forward starting swaps. When defined in relation to a date specified somewhere else in the document (through the 'relativeDate' component), this element will typically by relative to the trade date of the swap.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
 					<xsd:group ref="CommodityCalculationPeriods.model"/>
 					<xsd:element name="underlyer" type="CommodityUnderlyer">
 						<xsd:annotation>
@@ -2480,74 +2523,6 @@
 					</xsd:sequence>
 				</xsd:sequence>
 			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="CommodityReturnSwap">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type describing a commodity swap in which one leg pays out based on the return on a reference commodity index or commodity reference price.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="CommodityReturnSwapBase">
-				<xsd:sequence>
-					<xsd:element name="earlyTermination" type="CommodityReturnSwapEarlyTermination" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies, for one or for both the parties to the trade, the date prior to the Termination Date from which the contract can be terminated.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="CommodityReturnSwapBase" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A product with which to represent return swaps, total return swaps and excess return swaps swaps.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Product">
-				<xsd:sequence>
-					<xsd:element name="effectiveDate" type="AdjustableOrRelativeDate" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the Eeffective Date of the swap. It is an optional element because not all confirmations of total return swaps specify an Effective Date. In these cases the Term of the contract begins on the Trade Date.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="terminationDate" type="AdjustableOrRelativeDate">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the Termination Date of the swap.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="settlementCurrency" type="IdentifiedCurrency" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The currency in which the commodity swap transaction will settle. It is an optional element because not all confirmations of total return swaps specify a Settlement Currency.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element ref="commodityReturnSwapLeg" maxOccurs="2">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">An placeholder for the actual Return swap leg definitions.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:group ref="CommodityContent.model" minOccurs="0">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:skip view="transparency" rationale="Documentation"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:group>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="CommodityReturnSwapEarlyTermination">
-		<xsd:sequence>
-			<xsd:element name="partyReference" type="PartyReference" minOccurs="0"/>
-			<xsd:element name="startingDate" type="CommodityStartingDate" minOccurs="0"/>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="CommodityReturnSwapLeg" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Abstract base class for all commodity swap legs</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Leg"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<!---->
@@ -2953,6 +2928,83 @@
 			</xsd:choice>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityVarianceLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type describing the variance leg of a commodity variance swap.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CommodityPerformanceSwapLeg">
+				<xsd:sequence>
+					<xsd:group ref="PayerReceiver.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The specification of the payer and receiver parties of the interest leg.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:group ref="CommodityCalculationPeriods.model"/>
+					<xsd:element name="underlyer" type="CommodityUnderlyer">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the type of asset underlying the swap: a commodity reference price or a basket.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:sequence>
+						<xsd:element name="notional" type="CommodityNotional">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies the notional amount of a commodity performance type swap. It is a currency-denominated value (i.e. price-times-quantity). In confirmations is also referred to as the Notional Quantity (sic, expressed in currency units), Notional Amount, Equity Notional Amount and, in the case of reinvesting swaps, Initial Notional Amount.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:choice>
+							<xsd:element name="varianceStrikePrice" type="xsd:decimal">
+								<xsd:annotation>
+									<xsd:documentation>Specifies the variance strike price when this strike is expressed in variance units. Payments on the variance leg are equal to the national amount multiplied by the realized variance minus this variance strike price: notional amount * (realized variance - variance strike price).</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="volatilityStrikePrice" type="xsd:decimal">
+								<xsd:annotation>
+									<xsd:documentation>Specifies the volatility strike price when this strike is expressed in standard deviation units. Payments on the variance leg are equal to the national amount multiplied by the realized volatility squared minus the volatility strike price squared. Notional amount * (realized volatility^2 - volatility strike^2). Squaring the volatility strike price converts the volatility strike price into a variance strike price. Squaring the realized volatility converts realized volatility to realized variance.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:choice>
+						<xsd:element name="varianceCalculation" type="CommodityVarianceCalculation">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies, in relation to each Payment Date, the variance percentage which, when multiplied times the notional amount is the amount to which the Payment Date relates. For purposes of this representation the realized variance is: (annualizationFactor / N) * signma from i = 1 to N (ln (S sub (i+1)) / (S sub i)), where: ln is the natural logarithm, N is the number of pricing dates, S sub i is the relevant price on the observation date i. If nAdjustment is 'true' then the denominator of the annualization factor is (N - 1) rather than N. If realized volatility is the performance metric in a variance swap rather than realized variance then the square root of the formula above will appear in the confirmation.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:group ref="CommodityPaymentDates.model">
+							<xsd:annotation>
+								<xsd:appinfo>
+									<view:skip view="transparency" rationale="NonStandardFeature"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:group>
+					</xsd:sequence>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="CommodityVarianceCalculation">
+		<xsd:sequence>
+			<xsd:element name="pricingDates" type="CommodityPricingDates" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Describes which dates are valid dates on which to observe a price or index level.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="valuationDates" type="CommodityValuationDates" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines when a price or index level will be observed that will figure in the return calculation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="annualizationFactor" type="xsd:decimal">
+				<xsd:annotation>
+					<xsd:documentation>This specifies the numerator of an annualization factor. Frequently this number is equal to the number of observations of prices in a year e.g. 252.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="nAdjustment" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation>Specifies whether denominator of the annualization factor is N ("false") or N - 1 ("true").</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<!---->
 	<xsd:complexType name="DataProvider">
@@ -5142,10 +5194,10 @@
 			<xsd:documentation xml:lang="en">Defines the substitutable commodity forward leg.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<!--Commodity Return Swap proposal-->
-	<xsd:element name="commodityInterestLeg" type="CommodityInterestLeg" substitutionGroup="commodityReturnSwapLeg">
+	<!--Commodity Performance Swap proposal-->
+	<xsd:element name="commodityInterestLeg" type="CommodityInterestLeg" substitutionGroup="commodityPerformanceSwapLeg">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The fixed payment amounts of a commodity return swap. Sometimes also referred to as the 'Fee Leg'.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Specifies the fixed payments of a commodity performance swap. Sometimes also referred to as the fee.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<!---->
@@ -5154,20 +5206,20 @@
 			<xsd:documentation xml:lang="en">Defines a commodity option product. The product support for financially-settled exercises or exercise into physical forward contracts written on precious and non-precious metals. options in FpML is based on the creation of a 'commodityOption' product. The product references the 'commodity' underlyer in order to support the underlying asset of the option.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<!--Commodity Return Swap proposal-->
-	<xsd:element name="commodityReturnLeg" type="CommodityReturnLeg" substitutionGroup="commodityReturnSwapLeg">
+	<!--Commodity Performance Swap proposal-->
+	<xsd:element name="commodityPerformanceSwap" type="CommodityPerformanceSwap" substitutionGroup="product">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Specifies the terms of the return or total return amounts of a commodity return swap. There can be one or two return legs. In simple total return swaps there is either a return leg and an interest (a.k.a. 'fee') leg or a single return leg in which the payout formula nets interest/fee cash flows. In the case of a outperformance swap there are two return legs: the total return performance of two commodity underlyers are swapped. In the case of a fully-funded return swap there is no financing component and, therefore, only a single return leg is specified.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A swap the payoff of which is linked to the performance of the underlying asset.  Examples of potential performance features are return, correlation, covariance, variance and volatility.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="commodityReturnSwap" type="CommodityReturnSwap" substitutionGroup="product">
+	<xsd:element name="commodityPerformanceSwapLeg" type="CommodityPerformanceSwapLeg" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A swap the payoff of which is linked to Return of the underlying asset.  Examples of potential Return features are return, correlation, covariance, variance and volatility.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A placeholder within 'commodityPerformanceSwap' structure for the actual commodity swap legs (e.g. 'commodityReturnLeg' and 'commodityInterestLeg').</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<xsd:element name="commodityReturnSwapLeg" type="CommodityReturnSwapLeg" abstract="true">
+	<xsd:element name="commodityReturnLeg" type="CommodityReturnLeg" substitutionGroup="commodityPerformanceSwapLeg">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A placeholder within 'commodityReturnSwap' structure for the actual commodity swap legs (e.g. 'commodityReturnLeg' and 'commodityInterestLeg').</xsd:documentation>
+			<xsd:documentation xml:lang="en">Specifies the return payments of a commodity return swap. There can be one or two return legs. In simple return swaps there is a return leg and an interest (a.k.a. 'fee') leg. In the case of a outperformance swap there are two return legs: the  return performance of two commodity underlyers are swapped. In the case of a fully-funded return swap there is no financing component and, therefore, only a single return leg is specified.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
 	<!---->
@@ -5186,6 +5238,13 @@
 			<xsd:documentation xml:lang="en">Defines a commodity swaption product</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<!--Commodity Performance Swap proposal-->
+	<xsd:element name="commodityVarianceLeg" type="CommodityVarianceLeg" substitutionGroup="commodityPerformanceSwapLeg">
+		<xsd:annotation>
+			<xsd:documentation>Specifies the variance payments of a commodity variance swap.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<!---->
 	<xsd:element name="electricityPhysicalLeg" type="ElectricityPhysicalLeg" substitutionGroup="commoditySwapLeg">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Physically settled electricity leg.</xsd:documentation>
@@ -5276,9 +5335,9 @@
 					<xsd:appinfo>
 						<view:override view="transparency" minOccurs="1"/>
 					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>  
-		</xsd:choice>
+                </xsd:annotation>
+            </xsd:element>
+        </xsd:choice>
 	</xsd:group>
 	<xsd:group name="CommodityBasketOptionFeatures.model">
 		<xsd:annotation>
