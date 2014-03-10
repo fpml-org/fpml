@@ -18,6 +18,7 @@ call copyXml recordkeeping %2
 call copyXml reporting %2
 call copyXml confirmation %2
 call copyXml pretrade %2
+call copyXml legal %2
 
 goto end
 

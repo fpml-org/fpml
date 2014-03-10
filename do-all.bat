@@ -40,6 +40,7 @@ call do-all confirmation %GENTYPE%
 call do-all transparency %GENTYPE%
 call do-all recordkeeping %GENTYPE%
 call do-all pretrade %GENTYPE%
+call do-all legal %GENTYPE%
 rem **** The generation of Master or Pre-trade schemas have been disabled as they are not currently being distributed. 
 rem **** You can re-enable the following commands if  you need to generate your own extensions based on these views.
 rem call do-all master
