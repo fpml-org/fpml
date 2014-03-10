@@ -736,9 +736,6 @@
 	<xsd:complexType name="BusinessCentersReference">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A pointer style reference to a set of business day calendar defined elsewhere in the document.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Reference">
@@ -3080,6 +3077,72 @@
 			<xsd:documentation xml:lang="en">A type defining a legal entity or a subdivision of a legal entity.</xsd:documentation>
 			<xsd:documentation xml:lang="en">Parties can perform multiple roles in a trade lifecycle. For example, the principal parties obligated to make payments from time to time during the term of the trade, but may include other parties involved in, or incidental to, the trade, such as parties acting in the role of novation transferor/transferee, broker, calculation agent, etc. In FpML roles are defined in multiple places within a document.</xsd:documentation>
 		</xsd:annotation>
+		<xsd:choice>
+			<xsd:group ref="Party.model"/>
+			<xsd:sequence>
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A group of parties acting as a single party (e.g. joint and several).</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="reporting" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:element name="groupType" type="PartyGroupType" >
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Party Group Type, e.g. JointAndSeveralLiability</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+							<view:override view="transparency" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="partyReference" type="PartyReference" minOccurs="2" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Reference to the depository of the settlement.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="reporting" minOccurs="2"/>
+								<view:override view="recordkeeping" minOccurs="2"/>
+								<view:override view="transparency" minOccurs="2"/>
+								<view:override view="confirmation" minOccurs="2"/>
+							</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:choice>
+		<xsd:attribute name="id" type="xsd:ID" use="required">
+			<xsd:annotation>
+				<xsd:documentation xml:lang="en">The id uniquely identifying the Party within the document.</xsd:documentation>
+			</xsd:annotation>
+		</xsd:attribute>
+	</xsd:complexType>
+	<xsd:complexType name="PartyGroup">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a legal entity or a subdivision of a legal entity.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Parties can perform multiple roles in a trade lifecycle. For example, the principal parties obligated to make payments from time to time during the term of the trade, but may include other parties involved in, or incidental to, the trade, such as parties acting in the role of novation transferor/transferee, broker, calculation agent, etc. In FpML roles are defined in multiple places within a document.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="groupType" type="PartyGroupType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Party Group Type, e.g. JointAndSeveralLiability</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="relatedParty" type="PartyReference" minOccurs="2" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to the depository of the settlement.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="reporting" minOccurs="2"/>
+							<view:override view="recordkeeping" minOccurs="2"/>
+							<view:override view="transparency" minOccurs="2"/>
+						</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:group name="Party.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A model group with the content model of a party.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="partyId" type="PartyId" maxOccurs="unbounded">
 				<xsd:annotation>
@@ -3120,11 +3183,16 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="id" type="xsd:ID" use="required">
-			<xsd:annotation>
-				<xsd:documentation xml:lang="en">The id uniquely identifying the Party within the document.</xsd:documentation>
-			</xsd:annotation>
-		</xsd:attribute>
+	</xsd:group>
+	<xsd:complexType name="PartyGroupType">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The data type used for party group classification.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="partyGroupTypeScheme" type="xsd:anyURI" />
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="PartyId">
 		<xsd:annotation>
@@ -4865,6 +4933,23 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="TradeId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A trade reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="tradeIdScheme" type="xsd:anyURI">
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="confirmation" use="required"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:attribute>
+				<xsd:attribute name="id" type="xsd:ID"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
 	<xsd:complexType name="UnderlyerInterestLeg">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing interest payments associated with and underlyer, such as financing</xsd:documentation>
@@ -4965,9 +5050,6 @@
 			<xsd:element name="businessCentersReference" type="BusinessCentersReference">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A pointer style reference to a set of financial business centers defined elsewhere in the document. This set of business centers is used to determine whether a particular day is a business day or not.</xsd:documentation>
-					<xsd:appinfo>
-						<view:skip view="pretrade" rationale="DateAdjustments"/>
-					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="businessCenters" type="BusinessCenters"/>
@@ -5152,11 +5234,6 @@
 			<xsd:element name="organizationType" type="OrganizationType" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The type of an organization's participantion in the OTC derivatives market.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="jointAndSeveralLiability" type="xsd:boolean" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether this party has multiple legal entities with joint and several liability.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -5428,6 +5505,52 @@
 			<xsd:element name="initialStockLoanRate" type="RestrictedPercentage" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies the initial stock loan rate for Increased Cost of Stock Borrow.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:complexType name="IssuerId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The data type used for issuer identifiers.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="issuerIdScheme" type="xsd:anyURI"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="IssuerTradeId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A complex type for a two part identifier such as a USI.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="IssuerTradeId.model"/>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:group name="IssuerTradeId.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A model group for a two part identifier such as a USI.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="issuer" type="IssuerId">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="reporting" minOccurs="1"/>
+						<view:override view="pretrade" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="tradeId" type="TradeId">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="reporting" minOccurs="1"/>
+						<view:override view="pretrade" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
