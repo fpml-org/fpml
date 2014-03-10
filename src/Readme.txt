@@ -6,7 +6,8 @@ There are two sets of documentation for each view published in FpML:
 * reporting - contains the reporting view of FpML
 * recordkeeping - contains the recordkeeping view of FpML
 * transparency- contains the transparency view of FpML
-
+* pretrade - contains the pretrade view of FpML
+* legal - contains the legal view of FpML
 
 For each of these views, there are schema files and example sub-directories.
 
@@ -261,6 +262,19 @@ Transparency - Schemas:
 	transparency/
 	 * messages
 	 * products
+
+
+
+Legal Schemas:
+* fpml-main.xsd - Root definitions.
+* fpml-doc.xsd - Trade and contract definitions and definitions relating to validation.
+* fpml-legal.xsd - Legal Definitions.
+TBD
+
+  Plus, the Legal view directory contains subdirectories for each group of FpML examples, namely:
+
+	legal/legal-document
+	 * Standard CSA
 
 
 
