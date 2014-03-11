@@ -54,7 +54,7 @@
 		</xsl:element>
 	</xsl:template>
 
-	<xsl:template match="*:FpML|*:dataDocument|*[@fpmlVersion]" mode="go">
+	<xsl:template match="*:FpML|*:dataDocument|*:legalDocument|*[@fpmlVersion]" mode="go">
 		<!--
 		<xsl:call-template name="intro.comment"/>
 		<xsl:variable name="ns-node">
@@ -72,7 +72,7 @@
 				<xsl:value-of select="$version"/>
 			</xsl:attribute>
 			<xsl:apply-templates mode="schema-loc" select="."/>
-			<xsl:if test="not($rootName='dataDocument') and not(*:header) and $view != 'reporting'">
+			<xsl:if test="not($rootName='dataDocument') and not($rootName='legalDocument') and not(*:header) and $view != 'reporting'">
 				<xsl:call-template name="msg.header"/>
 			</xsl:if>
 			<xsl:apply-templates mode="apply-view"/>
