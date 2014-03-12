@@ -266,15 +266,17 @@ Transparency - Schemas:
 
 
 Legal Schemas:
-* fpml-main.xsd - Root definitions.
+* fpml-asset.xsd - Underlyer definitions plus some types used by them (e.g. ones relating to commissions or dividend payouts).
 * fpml-doc.xsd - Trade and contract definitions and definitions relating to validation.
+* fpml-enum.xsd - Shared enumeration definitions. These definitions list the values that enumerated types may take.
 * fpml-legal.xsd - Legal Definitions.
-TBD
+* fpml-main.xsd - Root definitions.
+* fpml-shared.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
 
   Plus, the Legal view directory contains subdirectories for each group of FpML examples, namely:
 
-	legal/legal-document
-	 * Standard CSA
+	legal
+	 * legal-document
 
 
 
