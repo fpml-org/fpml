@@ -371,6 +371,7 @@
 		<skip product="commodityOption" fail="true">oilPhysicalLeg</skip>
 		<skip product="commodityOption" fail="true">coalPhysicalLeg</skip>
 		<skip fail="true">versionedTradeId</skip>
+		<skip fail="true">futureValueNotional</skip>
 		<skip product="equitySwapTransactionSupplement" fail="true">relativeDateSequence</skip>
 		<skip product="equitySwapTransactionSupplement" fail="true">relativeDates</skip>
 		<skip product="varianceSwapTransactionSupplement" fail="true">relativeDate</skip>
