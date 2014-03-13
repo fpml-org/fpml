@@ -9,6 +9,8 @@ call call-toolkit reporting
 call call-toolkit pretrade
 call call-toolkit transparency
 call call-toolkit recordkeeping
+call call-toolkit legal
+
 
 :end
 @echo off
