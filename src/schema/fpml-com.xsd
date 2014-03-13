@@ -1580,34 +1580,36 @@
 		<xsd:complexContent>
 			<xsd:extension base="CommodityPerformanceSwapLeg">
 				<xsd:sequence>
-					<xsd:group ref="PayerReceiver.model">
+					<xsd:group ref="CommodityCalculationPeriods.model"/>
+					<xsd:group ref="CommodityPaymentDates.model">
 						<xsd:annotation>
-                            <xsd:documentation xml:lang="en">The specification of the payer and receiver parties of the interest leg.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="NonStandardFeature"/>
+							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:group>
-					<xsd:group ref="CommodityCalculationPeriods.model"/>
-					<xsd:element name="notional" type="CommodityNotional">
-						<xsd:annotation>
-                            <xsd:documentation xml:lang="en">Specifies the notional amount of a commodity performance swap. It is a currency-denominated value (i.e. price-times-quantity). In confirmations is also referred to as the Notional Quantity (sic, expressed in currency units), Notional Amount, Equity Notional Amount and, in the case of reinvesting swaps, Initial Notional Amount.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="interestCalculation" type="CommodityInterestLegCalculation ">
+					<xsd:choice>
+						<xsd:element name="notionalAmount" type="CommodityNotionalAmount">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies the notional amount of a commodity performance type swap. It is a currency-denominated value (i.e. price-times-quantity). In confirmations is also referred to as the Notional Quantity (sic, expressed in currency units), Notional Amount, Equity Notional Amount and, in the case of reinvesting swaps, Initial Notional Amount.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="notionalAmountReference" type="CommodityNotionalAmountReference">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">A reference to the Return swap notional amount defined in another leg of the return swap.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:element name="interestCalculation" type="CommodityInterestCalculation ">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies the fixed rate calculation on a performance swap. This amount may be referred to as the interest rate or the fee.  The result of this calculation is a number that is multiplied times the notional amount yielding the fixed payment amount or fee amount.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:group ref="CommodityPaymentDates.model">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:skip view="transparency" rationale="Documentation"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:group>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="CommodityInterestLegCalculation ">
+	<xsd:complexType name="CommodityInterestCalculation ">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Specifies the fixed payment amount on a return swap. This amount may be referred to as the interest amount or the fee amount.</xsd:documentation>
 		</xsd:annotation>
@@ -1777,24 +1779,7 @@
 		</xsd:sequence>
 	</xsd:complexType>
 	<!--CommodityReturnSwap proposal-->
-	<xsd:complexType name="CommodityNotional">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Specifies the notional amount of a return type swap. The notional amount may be specified in the return leg or a pointer may be used to refer to a specification in another leg of the return swap.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:element name="notionalAmountReference" type="CommodityNotionalAmountReference">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference to the Return swap notional amount defined in another leg of the return swap.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="notionalAmount" type="CommodityNotionalAmount">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Indicates whether the notional amount (or equivalent) is constant across each Calculation Periods ('false') or whether the notional amount in each Calculation Period is the notional amount in the previous period multiplied by 1 + commodity index return in the current period ('true'). In cases where 'reinvestmentFeature' = 'true' the 'amount' element is the Initial Notional Amount (or equivalent).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:choice>
-		<xsd:attribute name="id" type="xsd:ID"/>
-	</xsd:complexType>
+	
 	<xsd:complexType name="CommodityNotionalAmount">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A complex type to specify the notional amount.</xsd:documentation>
@@ -2046,7 +2031,15 @@
             <xsd:documentation xml:lang="en">Abstract base class for all commodity performance swap legs.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Leg"/>
+			<xsd:extension base="Leg">
+				<xsd:sequence>
+					<xsd:group ref="PayerReceiver.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The specification of the payer and receiver parties of the return leg.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<!---->
@@ -2470,18 +2463,11 @@
 					<xsd:documentation xml:lang="en">Defines when a price or index level will be observed that will figure in the return calculation.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:choice>
-				<xsd:element name="simpleReturnOnNotional" type="xsd:boolean">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The value is "true" when the cash settlement amount is the simple formula:  Notional Amount * ((Index Level sub d / Index Level sub d-1) - 1). That is, when the cash settlement amount is the Notional Amount for the calculation period multiplied by the ratio of the index level on the reset date/valuation date divided by the index level on the immediately preceding reset date/valuation date minus one.  The value is "false" otherwise.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="referenceAmount" type="ReferenceAmount">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the reference Amount when this term either corresponds to the standard ISDA Definition (either the 2002 Equity Definition for the Equity Amount, or the 2000 Definition for the Interest Amount), or points to a term defined elsewhere in the swap document.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
+			<xsd:element name="simpleReturnOnNotional" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The value is "true" when the cash settlement amount is the simple formula:  Notional Amount * ((Index Level sub d / Index Level sub d-1) - 1). That is, when the cash settlement amount is the Notional Amount for the calculation period multiplied by the ratio of the index level on the reset date/valuation date divided by the index level on the immediately preceding reset date/valuation date minus one.  The value is "false" otherwise.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="CommodityReturnLeg">
@@ -2491,36 +2477,36 @@
 		<xsd:complexContent>
 			<xsd:extension base="CommodityPerformanceSwapLeg">
 				<xsd:sequence>
-					<xsd:group ref="PayerReceiver.model">
+					<xsd:group ref="CommodityCalculationPeriods.model"/>
+					<xsd:group ref="CommodityPaymentDates.model">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The specification of the payer and receiver parties of the return leg.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="NonStandardFeature"/>
+							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:group>
-					<xsd:group ref="CommodityCalculationPeriods.model"/>
-					<xsd:element name="underlyer" type="CommodityUnderlyer">
+					<xsd:group ref="CommodityUnderlyerChoice.model">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies the type of asset underlying the swap: a commodity reference price or a basket.</xsd:documentation>
 						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:element name="notional" type="CommodityNotional">
+					</xsd:group>
+					<xsd:choice>
+						<xsd:element name="notionalAmount" type="CommodityNotionalAmount">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">Specifies the notional amount of a commodity performance type swap. It is a currency-denominated value (i.e. price-times-quantity). In confirmations is also referred to as the Notional Quantity (sic, expressed in currency units), Notional Amount, Equity Notional Amount and, in the case of reinvesting swaps, Initial Notional Amount.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:element name="returnCalculation" type="CommodityReturnCalculation">
+						<xsd:element name="notionalAmountReference" type="CommodityNotionalAmountReference">
 							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Specifies, in relation to each Payment Date, the return percentage which, when multiplied times the notional amount is the amount to which the Payment Date relates.</xsd:documentation>
+								<xsd:documentation xml:lang="en">A reference to the Return swap notional amount defined in another leg of the return swap.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:group ref="CommodityPaymentDates.model">
-							<xsd:annotation>
-								<xsd:appinfo>
-									<view:skip view="transparency" rationale="NonStandardFeature"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:group>
-					</xsd:sequence>
+					</xsd:choice>
+					<xsd:element name="returnCalculation" type="CommodityReturnCalculation">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies, in relation to each Payment Date, the return percentage which, when multiplied times the notional amount is the amount to which the Payment Date relates.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -2834,7 +2820,7 @@
 		</xsd:sequence>
 	</xsd:complexType>
 	<!--CommodityReturnSwap proposal-->
-	<xsd:complexType name="CommodityUnderlyer">
+	<xsd:group name="CommodityUnderlyerChoice.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type describing the type of underlyer: a single commodity or a basket of commodities.</xsd:documentation>
 		</xsd:annotation>
@@ -2850,7 +2836,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:choice>
-	</xsd:complexType>
+	</xsd:group>
 	<xsd:complexType name="CommodityValuationDates">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The dates on which prices are observed for the underlyer.</xsd:documentation>
@@ -2936,48 +2922,48 @@
 		<xsd:complexContent>
 			<xsd:extension base="CommodityPerformanceSwapLeg">
 				<xsd:sequence>
-					<xsd:group ref="PayerReceiver.model">
+					<xsd:group ref="CommodityCalculationPeriods.model"/>
+					<xsd:group ref="CommodityPaymentDates.model">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The specification of the payer and receiver parties of the interest leg.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="NonStandardFeature"/>
+							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:group>
-					<xsd:group ref="CommodityCalculationPeriods.model"/>
-					<xsd:element name="underlyer" type="CommodityUnderlyer">
+					<xsd:group ref="CommodityUnderlyerChoice.model">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies the type of asset underlying the swap: a commodity reference price or a basket.</xsd:documentation>
 						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:element name="notional" type="CommodityNotional">
+					</xsd:group>
+					<xsd:choice>
+						<xsd:element name="notionalAmount" type="CommodityNotionalAmount">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">Specifies the notional amount of a commodity performance type swap. It is a currency-denominated value (i.e. price-times-quantity). In confirmations is also referred to as the Notional Quantity (sic, expressed in currency units), Notional Amount, Equity Notional Amount and, in the case of reinvesting swaps, Initial Notional Amount.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:choice>
-							<xsd:element name="varianceStrikePrice" type="xsd:decimal">
-								<xsd:annotation>
-									<xsd:documentation>Specifies the variance strike price when this strike is expressed in variance units. Payments on the variance leg are equal to the national amount multiplied by the realized variance minus this variance strike price: notional amount * (realized variance - variance strike price).</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-							<xsd:element name="volatilityStrikePrice" type="xsd:decimal">
-								<xsd:annotation>
-									<xsd:documentation>Specifies the volatility strike price when this strike is expressed in standard deviation units. Payments on the variance leg are equal to the national amount multiplied by the realized volatility squared minus the volatility strike price squared. Notional amount * (realized volatility^2 - volatility strike^2). Squaring the volatility strike price converts the volatility strike price into a variance strike price. Squaring the realized volatility converts realized volatility to realized variance.</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-						</xsd:choice>
-						<xsd:element name="varianceCalculation" type="CommodityVarianceCalculation">
+						<xsd:element name="notionalAmountReference" type="CommodityNotionalAmountReference">
 							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Specifies, in relation to each Payment Date, the variance percentage which, when multiplied times the notional amount is the amount to which the Payment Date relates. For purposes of this representation the realized variance is: (annualizationFactor / N) * signma from i = 1 to N (ln (S sub (i+1)) / (S sub i)), where: ln is the natural logarithm, N is the number of pricing dates, S sub i is the relevant price on the observation date i. If nAdjustment is 'true' then the denominator of the annualization factor is (N - 1) rather than N. If realized volatility is the performance metric in a variance swap rather than realized variance then the square root of the formula above will appear in the confirmation.</xsd:documentation>
+								<xsd:documentation xml:lang="en">A reference to the Return swap notional amount defined in another leg of the return swap.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:group ref="CommodityPaymentDates.model">
+					</xsd:choice>
+					<xsd:choice>
+						<xsd:element name="varianceStrikePrice" type="xsd:decimal">
 							<xsd:annotation>
-								<xsd:appinfo>
-									<view:skip view="transparency" rationale="NonStandardFeature"/>
-								</xsd:appinfo>
+								<xsd:documentation>Specifies the variance strike price when this strike is expressed in variance units. Payments on the variance leg are equal to the national amount multiplied by the realized variance minus this variance strike price: notional amount * (realized variance - variance strike price).</xsd:documentation>
 							</xsd:annotation>
-						</xsd:group>
-					</xsd:sequence>
+						</xsd:element>
+						<xsd:element name="volatilityStrikePrice" type="xsd:decimal">
+							<xsd:annotation>
+								<xsd:documentation>Specifies the volatility strike price when this strike is expressed in standard deviation units. Payments on the variance leg are equal to the national amount multiplied by the realized volatility squared minus the volatility strike price squared. Notional amount * (realized volatility^2 - volatility strike^2). Squaring the volatility strike price converts the volatility strike price into a variance strike price. Squaring the realized volatility converts realized volatility to realized variance.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:element name="varianceCalculation" type="CommodityVarianceCalculation">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies, in relation to each Payment Date, the variance percentage which, when multiplied times the notional amount is the amount to which the Payment Date relates. For purposes of this representation the realized variance is: (annualizationFactor / N) * signma from i = 1 to N (ln (S sub (i+1)) / (S sub i)), where: ln is the natural logarithm, N is the number of pricing dates, S sub i is the relevant price on the observation date i. If nAdjustment is 'true' then the denominator of the annualization factor is (N - 1) rather than N. If realized volatility is the performance metric in a variance swap rather than realized variance then the square root of the formula above will appear in the confirmation.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
