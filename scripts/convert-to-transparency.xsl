@@ -338,6 +338,7 @@
 		<skip product="commodityOption">paymentDates</skip>
 		<skip product="commodityOption">masterAgreementPaymentDates</skip>
 		<skip product="swap">averagingMethod</skip>
+		<skip product="swap">futureValueNotional</skip>
 		<skip>conversionFactor</skip>
 		<skip>deliveryDateRollConvention</skip>
 		<skip>rounding</skip>
