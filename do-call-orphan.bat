@@ -1,7 +1,9 @@
-REM Merge subschemas into one master schema
+REM Generates Orphan report
 rem Copyright (c) 2002-2013
-REM This is a test batch file, not part of the overall process, that will generate merged schema for each view
-echo This is a test batch file, not part of the overall process, that will generate merged schema for each view
+REM This is a test batch file, not part of the overall process, that will generate orphan report for each view
+echo This is a test batch file, not part of the overall process, that will generate orphan report for each view
+
+rd /S /Q orphans-report
 
 rem call check-orphans pretrade
 call check-orphans reporting
