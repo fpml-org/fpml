@@ -1,3 +1,6 @@
+Copyright © 2014 International Swaps and Derivatives Association. All rights reserved.
+--------------------------------------------------------------------------------------
+
 FpML 5.x - Readme file
 ===========================================
 
@@ -5,13 +8,13 @@ There are two sets of documentation for each view published in FpML:
 * confirmation - contains the confirmation view of FpML
 * reporting - contains the reporting view of FpML
 * recordkeeping - contains the recordkeeping view of FpML
-* transparency- contains the transparency view of FpML
+* transparency- contains the transparency view of FpMLFpML
 * pretrade - contains the pretrade view of FpML
 * legal - contains the legal view of FpML
 
 For each of these views, there are schema files and example sub-directories.
 
-The schema files are labelled fpml-XXX-MajorVersion-MinorVersion.xsd (e.g. fpml-main-5-7.xsd), for better readability the version number is omitted from the schema names below.
+The schema files are labelled fpml-XXX-MajorVersion-MinorVersion.xsd (e.g. fpml-main-5-6.xsd), for better readability the version number is omitted from the schema names below.
 
 Confirmation Schemas:
 
@@ -264,7 +267,6 @@ Transparency - Schemas:
 	 * products
 
 
-
 Legal Schemas:
 * fpml-asset.xsd - Underlyer definitions plus some types used by them (e.g. ones relating to commissions or dividend payouts).
 * fpml-doc.xsd - Trade and contract definitions and definitions relating to validation.
@@ -277,7 +279,6 @@ Legal Schemas:
 
 	legal
 	 * legal-document
-
 
 
 Each subdirectory contains a number of example files.  These files are named as follows:
