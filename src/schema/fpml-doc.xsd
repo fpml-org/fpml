@@ -857,12 +857,7 @@
 					<xsd:documentation xml:lang="en">Used to describe how the trade was confirmed, e.g via a confirmation facility, via private electronic service, or via written documentation.  This affects the process flow for confirmation messages.  This field is provisional pending detailed confirmation of the data requirements, and may not be included in subsequent working drafts.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="intragroup" type="xsd:boolean" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether this trade is between affiliated organizations.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="isCompressedTrade" type="xsd:boolean" minOccurs="0">
+			<xsd:element name="compressedTrade" type="xsd:boolean" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies whether this trade is a result of compression activity.</xsd:documentation>
 				</xsd:annotation>
@@ -1039,7 +1034,7 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="supervisorRegistration" type="SupervisorRegistration" maxOccurs="unbounded">
+					<xsd:element name="supervisorRegistration" type="SupervisorRegistration" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Identifies the specific regulator or other supervisory body for which this data is produced. For example, CFTC, SEC, UKFSA, ODRF, SFC, ESMA.</xsd:documentation>
 						</xsd:annotation>
@@ -1097,12 +1092,60 @@
 					<xsd:documentation xml:lang="en">Indicates whether the counterparty exceeds the volume threshold above which trades are required to be cleared.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="entityClassification" type="EntityClassification" minOccurs="0">
+			<xsd:choice minOccurs="0">
+				<xsd:element name="entityClassification" type="EntityClassification" >
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Indicates the category or classification or business role of the organization referenced by the partyTradeInformation with respect to this reporting regime, for example Financial, NonFinancial etc.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="partyEntityClassification" type="PartyEntityClassification"  maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Indicates the category or classification or business role of a trade party with respect to this reporting regime, for example Financial, NonFinancial, Dealer, Non-Dealer, LocalParty, etc.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="tradePartyRelationshipType" type="PartyRelationshipType" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Indicates the category or classification or business role of the organization referenced by the partyTradeInformation with respect to this reporting regime, for example Financial, NonFinancial etc.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Indicates how the parties to the trade (the counterparties) are related to each other with respect to this reporting regime, e.g. Affiliated, Intragroup, etc..</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PartyEntityClassification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that specifies the classification of a party.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="partyReference" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A pointer style reference to a party identifier defined elsewhere in the document. The party referenced has the classification in the associated "entityClassification" element below.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="entityClassification" type="EntityClassification" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates the category or classification or business role of the organization referenced by the partyTradeInformation with respect to this reporting regime, for example Financial, NonFinancial etc.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PartyRelationshipType">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type containing a code representing how two parties are related, e.g. Affiliated, Intragroup, None. </xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="partyRelationshipTypeScheme" type="xsd:anyURI" use="optional" default="http://www.fpml.org/coding-scheme/party-relationship-type"/>
+				<xsd:attribute name="id" type="xsd:ID"/>
+			</xsd:extension>
+		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="ReportingRole">
 		<xsd:annotation>
