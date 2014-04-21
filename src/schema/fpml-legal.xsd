@@ -97,7 +97,11 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:sequence>
-				<xsd:element name="condition" type="QuantifierEnum"/>
+				<xsd:element name="condition" type="QuantifierEnum">
+					<xsd:annotation>
+						<xsd:documentation>An enumerated element, to qualify whether All or Any credit notation applies.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
 				<xsd:element name="creditNotation" type="CreditNotation" minOccurs="2" maxOccurs="unbounded">
 					<xsd:annotation>
 						<xsd:documentation>The 'all' signifies that all of the specified credit notations are applicable; equivalent to a logical 'and' expression.</xsd:documentation>
@@ -127,7 +131,11 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:sequence>
-				<xsd:element name="condition" type="QuantifierEnum"/>
+				<xsd:element name="condition" type="QuantifierEnum">
+					<xsd:annotation>
+						<xsd:documentation>An enumerated element, to qualify whether All or Any debt type applies.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
 				<xsd:element name="debtType" type="DebtType" minOccurs="2" maxOccurs="unbounded">
 					<xsd:annotation>
 						<xsd:documentation>The set condition specifies whether all or any of the specified debt types are applicable.</xsd:documentation>
@@ -280,7 +288,7 @@
 			</xsd:element>
 			<xsd:element name="valuationPercentage" type="RestrictedPercentage" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation>Specifies the haircut associated to each of the collateral assets.</xsd:documentation>
+					<xsd:documentation>Specifies the haircut associated to the collateral asset, expressed as a percentage.  A value of 90% means that 90% of the value of the applicable asset is considered as collateral.  Absence of this element implies that the valuation percentage is 100%.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -290,7 +298,11 @@
 			<xsd:documentation>The conditions under which a party and its custodians are entitled to hold collateral.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="holdingPostedCollateral" type="HoldingPostedCollateral" maxOccurs="unbounded"/>
+			<xsd:element name="holdingPostedCollateral" type="HoldingPostedCollateral" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>The baseline condition required by a party from the other party to hold its posted collateral.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="custodianTerms" type="CustodianTerms" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation>Specifies conditions related to the cusdody agent.</xsd:documentation>
@@ -325,9 +337,12 @@
 					<xsd:documentation>The recognizable attributes of the particular legal document.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="legalDocumentId" type="LegalDocumentId" minOccurs="0"/>
-			<xsd:element name="documentVersion" type="xsd:token" minOccurs="0"/>
-		</xsd:sequence>
+			<xsd:element name="partyDocumentIdentifier" type="PartyDocumentIdentifier" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation>The legal document identifier. Several identifiers can be specified.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="HoldingAndUsingPostedCollateral">
 		<xsd:annotation>
@@ -710,35 +725,11 @@
 							<xsd:documentation>The day count is the denominator for accrual calculation. If no currency is specified, the value applies to all currencies. If some currencies are specified</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="independentAmountEligibleCreditSupport" type="IndependentAmountEligibleCollateral" maxOccurs="2">
-						<xsd:annotation>
-							<xsd:documentation>Specifies the assets that qualify as Independent Amount Eligible Credit Support.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
 					<xsd:element name="independentAmountInterestRate" type="IndependentAmountInterestRate">
 						<xsd:annotation>
 							<xsd:documentation>The interest rate applicable to the cash held/posted as Independent Amount when expressed in currencies other than the Transport Currencies. (In the case of Transport Currencies, the SCSA states that the interest rate is OIS flat.)</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="exchangeDate" type="ExchangeDate" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation>Specifies the date on which the Transferor will be obliged to transfer Equivalent Credit Support in accordance with Paragraph 3 (d) in the case where such date is different from the one specified in Paragraph 3(d)(ii).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="StandardCreditSupportAnnex2014EnglishLaw">
-		<xsd:annotation>
-			<xsd:documentation>The English Law 2014 SCSA implementation, which extends StandardCreditSupportAnnexBase.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="StandardCreditSupportAnnexBase">
-				<xsd:sequence>
-					<xsd:annotation>
-						<xsd:documentation>Provisions that are specific to the English Law document.</xsd:documentation>
-					</xsd:annotation>
 					<xsd:element name="independentAmountEligibleCreditSupport" type="IndependentAmountEligibleCollateral" maxOccurs="2">
 						<xsd:annotation>
 							<xsd:documentation>Specifies the assets that qualify as Independent Amount Eligible Credit Support.</xsd:documentation>
@@ -763,12 +754,6 @@
 					<xsd:annotation>
 						<xsd:documentation>Provisions that are specific to the New York Law document.</xsd:documentation>
 					</xsd:annotation>
-					<!-- Lyteck: removed securityInterestForObligations from schema -->
-					<!--<xsd:element name="securityInterestForObligations" type="SecurityInterestForObligations">
-                                                <xsd:annotation>
-                                                        <xsd:documentation>Specifies the obligations that are not defined under the master agreement, which might be added to the scope of the ISDA Standard CSA (New York Law) as part of the Paragraph 13 Elections and Variables.</xsd:documentation>
-                                                </xsd:annotation>
-                                        </xsd:element>-->
 					<xsd:element name="transportCurrency" type="TransportCurrency" maxOccurs="2">
 						<xsd:annotation>
 							<xsd:documentation>The Transport Currency to be used by the respective parties to the agreement.</xsd:documentation>
@@ -776,12 +761,7 @@
 					</xsd:element>
 					<xsd:element name="dayCount" type="DayCount">
 						<xsd:annotation>
-							<xsd:documentation>The day count is the denominator for accrual calculation. If no currency is specified, the value applies to all currencies. If some currencies are specified</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="independentAmountEligibleCollateral" type="IndependentAmountEligibleCollateral" maxOccurs="2">
-						<xsd:annotation>
-							<xsd:documentation>Assets that qualify as eligible collateral for the purpose of initial margin.</xsd:documentation>
+							<xsd:documentation>The day count is the denominator for accrual calculation. If no currency is specified, the value applies to all currencies. If some currencies are specified, it only applies to those currencies.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="independentAmountInterestRate" type="IndependentAmountInterestRate">
@@ -789,36 +769,6 @@
 							<xsd:documentation>The interest rate applicable to the cash held/posted as Independent Amount when expressed in currencies other than the Transport Currencies. (In the case of Transport Currencies, the SCSA states that the interest rate is OIS flat.)</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="holdingAndUsingPostedCollateral" type="HoldingAndUsingPostedCollateral" maxOccurs="2">
-						<xsd:annotation>
-							<xsd:documentation>Criteria under which the parties (and their custodians, if applicable) can hold posted collateral, and determination as to whether rehypothecation is permitted.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="substitutionDate" type="SubstitutionDate" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation>Specifies the date on which the Secured Party will transfer items of IA Posted Credit Support in accordance with Paragraph 4 (e) in the case where such date is different from the one specified in Paragraph 4(e)(ii).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="StandardCreditSupportAnnex2014NewYorkLaw">
-		<xsd:annotation>
-			<xsd:documentation>The New York Law 2014 SCSA implementation, which extends StandardCreditSupportAnnexBase.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="StandardCreditSupportAnnexBase">
-				<xsd:sequence>
-					<xsd:annotation>
-						<xsd:documentation>Provisions that are specific to the New York Law document.</xsd:documentation>
-					</xsd:annotation>
-					<!-- Lyteck: removed securityInterestForObligations from schema -->
-					<!--<xsd:element name="securityInterestForObligations" type="SecurityInterestForObligations">
-                                                <xsd:annotation>
-                                                        <xsd:documentation>Specifies the obligations that are not defined under the master agreement, which might be added to the scope of the ISDA Standard CSA (New York Law) as part of the Paragraph 13 Elections and Variables.</xsd:documentation>
-                                                </xsd:annotation>
-                                        </xsd:element>-->
 					<xsd:element name="independentAmountEligibleCollateral" type="IndependentAmountEligibleCollateral" maxOccurs="2">
 						<xsd:annotation>
 							<xsd:documentation>Assets that qualify as eligible collateral for the purpose of initial margin.</xsd:documentation>
@@ -829,12 +779,7 @@
 							<xsd:documentation>Criteria under which the parties (and their custodians, if applicable) can hold posted collateral, and determination as to whether rehypothecation is permitted.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="substitutionDate" type="SubstitutionDate" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation>Specifies the date on which the Secured Party will transfer items of IA Posted Credit Support in accordance with Paragraph 4 (e) in the case where such date is different from the one specified in Paragraph 4(e)(ii).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
+					</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -871,24 +816,6 @@
 			<xsd:documentation>An abstract element used as a placeholder for the substituting legal document elements.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<!-- LL: dummy implementation of masterAgreement legalDocument (To be removed by 5.7 TR)
-        <xsd:element name="masterAgreement" type="MasterAgreementBase" substitutionGroup="contractualDocument">
-                <xsd:annotation>
-                        <xsd:documentation>Dummy placeholder to illustrate additional types of legal documents.</xsd:documentation>
-                </xsd:annotation>
-        </xsd:element>
-        <xsd:complexType name="MasterAgreementBase">
-                <xsd:annotation>
-                        <xsd:documentation>Dummy base implementation for the master agreement.</xsd:documentation>
-                </xsd:annotation>
-                <xsd:complexContent>
-                        <xsd:extension base="ContractualDocument">
-                                <xsd:sequence>
-                                        <xsd:element name="masterDocumentTerms"/>
-                                </xsd:sequence>
-                        </xsd:extension>
-                </xsd:complexContent>
-        </xsd:complexType>-->
 	<xsd:element name="standardCsa" type="StandardCreditSupportAnnexBase" abstract="true" substitutionGroup="contractualDocument">
 		<xsd:annotation>
 			<xsd:documentation>An abstract element used as a placeholder for the substituting SCSA elements.</xsd:documentation>
