@@ -80,24 +80,6 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-	<xsd:complexType name="GenericProductFeature">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A flexible description a special feature or characteristic of a complex product not otherwise modeled, such as digital payout.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="NonStandardFeature"/>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="featureScheme" type="xsd:anyURI">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">A feature included as part of this product.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
 	<xsd:complexType name="GenericFrequency">
 		<xsd:complexContent>
 			<xsd:extension base="Frequency">
@@ -105,19 +87,6 @@
 					<xsd:element name="payerPartyReference" type="PartyReference"/>
 					<xsd:element name="underlyerReference" type="UnderlyerReference"/>
 				</xsd:choice>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="GenericOptionStrike">
-		<xsd:complexContent>
-			<xsd:extension base="EquityStrike">
-				<xsd:sequence>
-					<xsd:element name="units" type="xsd:normalizedString">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The units in which an amount (not monetary) is denominated.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -186,6 +155,116 @@
 					<xsd:element name="settlementType" type="SettlementTypeEnum" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">How the trade settles (cash or physical).  This element is also used for CFTC the "Delivery Type" field.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="GenericProductExchangeRate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that is used for describing the exchange rate for a particular transaction.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="quotedCurrencyPair" type="GenericProductQuotedCurrencyPair">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines the two currencies for an FX trade and the quotation relationship between the two currencies.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="rate" type="PositiveDecimal">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The rate of exchange between the two currencies of the leg of a deal. Must be specified with a quote basis.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence minOccurs="0">
+				<xsd:element name="spotRate" type="PositiveDecimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An element used for FX forwards and certain types of FX OTC options. For deals consumated in the FX Forwards Market, this represents the current market rate for a particular currency pair. For barrier and digital/binary options, it can be useful to include the spot rate at the time the option was executed to make it easier to know whether the option needs to move "up" or "down" to be triggered.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:sequence minOccurs="0">
+					<xsd:element name="forwardPoints" type="xsd:decimal">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An optional element used for deals consumated in the FX Forwards market. Forward points represent the interest rate differential between the two currencies traded and are quoted as a preminum or a discount. Forward points are added to, or subtracted from, the spot rate to create the rate of the forward trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="pointValue" type="PointValue" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An optional element that documents the size of point (pip) in which a rate was quoted (or in this case, forwardPoints are calculated). Point (pip) size varies by currency pair: major currencies are all traded in points of 0.0001, with the exception of JPY which has a point size of 0.01.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:sequence>
+			<xsd:element name="crossRate" type="CrossRate" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An optional element that allow for definition of the currency exchange rates used to cross between the traded currencies for non-base currency FX contracts.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="GenericProductFeature">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A flexible description a special feature or characteristic of a complex product not otherwise modeled, such as digital payout.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="NonStandardFeature"/>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="featureScheme" type="xsd:anyURI">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A feature included as part of this product.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:attribute>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="GenericProductQuotedCurrencyPair">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that describes the composition of a rate that has been quoted or is to be quoted. This includes the two currencies and the quotation relationship between the two currencies and is used as a building block throughout the FX specification.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="currency1" type="Currency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The first currency specified when a pair of currencies is to be evaluated.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="currency2" type="Currency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The second currency specified when a pair of currencies is to be evaluated.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="quoteBasis" type="QuoteBasisEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The method by which the exchange rate is quoted.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="GenericOptionStrike">
+		<xsd:complexContent>
+			<xsd:extension base="EquityStrike">
+				<xsd:sequence>
+					<xsd:element name="units" type="xsd:normalizedString">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The units in which an amount (not monetary) is denominated.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -277,85 +356,6 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
-	<xsd:complexType name="GenericProductQuotedCurrencyPair">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that describes the composition of a rate that has been quoted or is to be quoted. This includes the two currencies and the quotation relationship between the two currencies and is used as a building block throughout the FX specification.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="currency1" type="Currency">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The first currency specified when a pair of currencies is to be evaluated.</xsd:documentation>
-						<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="currency2" type="Currency">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The second currency specified when a pair of currencies is to be evaluated.</xsd:documentation>
-						<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="quoteBasis" type="QuoteBasisEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The method by which the exchange rate is quoted.</xsd:documentation>
-						<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="GenericProductExchangeRate">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that is used for describing the exchange rate for a particular transaction.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="quotedCurrencyPair" type="GenericProductQuotedCurrencyPair">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines the two currencies for an FX trade and the quotation relationship between the two currencies.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="rate" type="PositiveDecimal">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The rate of exchange between the two currencies of the leg of a deal. Must be specified with a quote basis.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:sequence minOccurs="0">
-				<xsd:element name="spotRate" type="PositiveDecimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">An element used for FX forwards and certain types of FX OTC options. For deals consumated in the FX Forwards Market, this represents the current market rate for a particular currency pair. For barrier and digital/binary options, it can be useful to include the spot rate at the time the option was executed to make it easier to know whether the option needs to move "up" or "down" to be triggered.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:sequence minOccurs="0">
-					<xsd:element name="forwardPoints" type="xsd:decimal">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">An optional element used for deals consumated in the FX Forwards market. Forward points represent the interest rate differential between the two currencies traded and are quoted as a preminum or a discount. Forward points are added to, or subtracted from, the spot rate to create the rate of the forward trade.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="pointValue" type="PointValue" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">An optional element that documents the size of point (pip) in which a rate was quoted (or in this case, forwardPoints are calculated). Point (pip) size varies by currency pair: major currencies are all traded in points of 0.0001, with the exception of JPY which has a point size of 0.01.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:sequence>
-			<xsd:element name="crossRate" type="CrossRate" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">An optional element that allow for definition of the currency exchange rates used to cross between the traded currencies for non-base currency FX contracts.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
 	<xsd:complexType name="UnderlyerReference">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Reference to an underlyer</xsd:documentation>
@@ -444,7 +444,7 @@
 			<!-- DTCC proposal 2013-10-23 -->
 			<xsd:element name="feature" type="GenericProductFeature" minOccurs="0" maxOccurs="unbounded" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Special features that the option may have, such as Asian averaging, Barriers, Digital payout, etc. .</xsd:documentation>
+					<xsd:documentation xml:lang="en">Special features that the option may have, such as Asian averaging, Barriers, Digital payout, etc.</xsd:documentation>
 					<xsd:appinfo>
 						<view:skip view="transparency" rationale="NonStandardFeature"/>
 						<view:skip view="pretrade" rationale="Unsupported"/>
