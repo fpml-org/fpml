@@ -22,6 +22,7 @@ FpML Schemes (represented in XML)
  approval-type
  asset-class 
  asset-measure
+ asset-type (working-draft for 5-7)
  broker-confirmation-type
  bullion-delivery-location
  business-center
@@ -80,10 +81,12 @@ FpML Schemes (represented in XML)
  credit-document
  credit-limit-type
  credit-matrix-transaction-type
+ credit-rating-agency (working-draft for 5-7)
  credit-seniority
  credit-seniority-trading
  credit-support-agreement-type
  cut-name
+ day-count (working-draft for 5-7)
  day-count-fraction
  declear-reason
  derivative-calculation-method
@@ -94,6 +97,7 @@ FpML Schemes (represented in XML)
  entity-type
  esma-corporate-sector
  event-status
+ exchange-date (working-draft for 5-7)
  execution-type
  execution-venue-type
  exposure-type
@@ -102,12 +106,19 @@ FpML Schemes (represented in XML)
  fx-template-terms
  generic-exercise-style
  governing-law
+ holding-posted-collateral (working-draft for 5-7)
+ independent-amount-determination (working-draft for 5-7)
+ independent-amount-eligibility (working-draft for 5-7)
  index-annex-source - (missing)
  inflation-index-description
  inflation-index-source
  inflation-main-publication
  information-provider
+ initial-margin-interest-rate-terms (working-draft for 5-7)
  interpolation-method
+ legal-document-name (working-draft for 5-7)
+ legal-document-publisher (working-draft for 5-7)
+ legal-document-style (working-draft for 5-7)
  local-jurisdiction
  loan-type - missing
  margin-quote-type
@@ -169,6 +180,7 @@ FpML Schemes (represented in XML)
  terminating-event
  trade-cashflows-status
  transaction-characteristic
+ transport-currency (working-draft for 5-7)
  unit-role
  valuation-set-detail - (missing)
  verification-method
@@ -181,11 +193,14 @@ External Schemes (represented in Specification, not in XML)
 ===========================================================
  countryScheme - provides codes for country
  creditRatingScheme - Contains a code representing the credit rating agencies
+ creditRatingNotationScheme - A qualifier for the credit rating notation
  currencyScheme - provides codes for currency
+ debtTypeScheme - A qualifier for the type of debt
  entityIdScheme - qualifier for using entity identifiers
  entityNameScheme - specifies entity names used
  exchangeIdScheme - specifies a set of exchange identifiers
  floatingRateIndexScheme - allows floating rate index code definitions - (represented in xml)
+ creditRatingScaleScheme - A qualifier for the credit rating scale 
  industryClassificationScheme - Contains a code representing the party's industry sector classification
  instrumentIdScheme - specifies a set of instrument identifiers
  interconnectionPointScheme - Identification of the border(s) or border point(s) of a transportation contract. Use the list of EIC codes for timelines for electricity (T Codes) or the list of EIC codes for measurement points for gas (Z Codes).
