@@ -1345,6 +1345,22 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<!--Commodity Performance Swap-->
+	<xsd:complexType name="CommodityFixedInterest">
+		<xsd:sequence>
+			<xsd:element name="fixedRate" type="IdentifiedRate">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The calculation period fixed rate or "fee" rate. A per annum rate, expressed as a decimal. A fixed rate of 5% would be represented as 0.05.  When multiplied by the Notional Amount and the number of calendar days in the Calculation Period divided by the calendar days basis, is the fixed amount payed per Calculation Period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="dayCountFraction" type="DayCountFraction">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the basis for the adjustment of a rate from an annual rate to a rate appropriate for the Calculation Period:  e.g. the number of calendar days in the Calculation Period divided by the calendar days basis e.g. actual number of days in the Calculation Period divided by 365.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!---->
 	<xsd:complexType name="CommodityFixedPriceSchedule">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The Fixed Price for a given Calculation Period during the life of the trade. There must be a Fixed Price step specified for each Calculation Period, regardless of whether the Fixed Price changes or remains the same between periods.</xsd:documentation>
@@ -1575,7 +1591,7 @@
 	<!--Commodity Performance Swap proposal-->
 	<xsd:complexType name="CommodityInterestLeg">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type describing the fixed rate leg (a.k.a fee leg) of the commodity performance swap.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type describing the interest rate leg (a.k.a fee leg) of the commodity performance swap.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="CommodityPerformanceSwapLeg">
@@ -1600,33 +1616,15 @@
 							</xsd:annotation>
 						</xsd:element>
 					</xsd:choice>
-					<xsd:element name="interestCalculation" type="CommodityInterestCalculation ">
+					<!--In the future this part would be converted into a substitution group with the commodityInterestCalculation as a head of a substitution group. It will be substituted by the commodityFixedInterestCalculation element for fixed interest calculation of the return swap and by other methods of interest calculations, e.g. compounding interest calculation and floating interest calculation -->
+					<xsd:element name="commodityFixedInterestCalculation" type="CommodityFixedInterest">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies the fixed rate calculation on a performance swap. This amount may be referred to as the interest rate or the fee.  The result of this calculation is a number that is multiplied times the notional amount yielding the fixed payment amount or fee amount.</xsd:documentation>
+							<xsd:documentation>Specifies the interest payment amount on a return swap. This amount may be referred to as the interest amount or the fee amount. Used when the interest (a.k.a. "Fee") is calculated very simply:  notional amount * (rate * (number of days in Calculation Period / number of days assumed in the the year)).</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="CommodityInterestCalculation ">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Specifies the fixed payment amount on a return swap. This amount may be referred to as the interest amount or the fee amount.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:choice>
-			<xsd:sequence>
-				<xsd:element name="rate" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The percentage that, when multiplied by the Notional Amount and the number of calendar days in the Calculation Period divided by the calendar days basis, is the fixed amount payed per Calculation Period.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="dayCountFraction" type="DayCountFraction">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies the number of calendar days in the Calculation Period divided by the calendar days basis e.g. actual number of days in the Calculation Period divided by 365.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-		</xsd:choice>
 	</xsd:complexType>
 	<!---->
 	<xsd:complexType name="CommodityMarketDisruption">
@@ -1779,7 +1777,6 @@
 		</xsd:sequence>
 	</xsd:complexType>
 	<!--CommodityReturnSwap proposal-->
-	
 	<xsd:complexType name="CommodityNotionalAmount">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A complex type to specify the notional amount.</xsd:documentation>
@@ -2453,6 +2450,11 @@
 	<!--CommodityReturnSwap proposal-->
 	<xsd:complexType name="CommodityReturnCalculation">
 		<xsd:sequence>
+			<xsd:element name="formula" type="CommodityReturnCalculationFormulaEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines the value of the commodity return calculation formula as simple or compound.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="pricingDates" type="CommodityPricingDates"  minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Describes which dates are valid dates on which to observe a price or index level</xsd:documentation>
@@ -2463,12 +2465,12 @@
 					<xsd:documentation xml:lang="en">Defines when a price or index level will be observed that will figure in the return calculation.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="simpleReturnOnNotional" type="xsd:boolean">
+			<xsd:element minOccurs="0" name="initialPrice" type="xsd:decimal">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The value is "true" when the cash settlement amount is the simple formula:  Notional Amount * ((Index Level sub d / Index Level sub d-1) - 1). That is, when the cash settlement amount is the Notional Amount for the calculation period multiplied by the ratio of the index level on the reset date/valuation date divided by the index level on the immediately preceding reset date/valuation date minus one.  The value is "false" otherwise.</xsd:documentation>
+					<xsd:documentation>If specified in the confirmation, the price or index level at the beginning of the initial Calculation Period.  For example, if the return calculation is [(Index End / Index Begin) - 1] and Index Begin is defined as equal to Index End for the immediately preceeding Calculation Period, then the value of Index Begin in the very first Calculation Period is not defined and is usually specified in the confirmation.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-		</xsd:sequence>
+        </xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="CommodityReturnLeg">
 		<xsd:annotation>
@@ -2502,7 +2504,7 @@
 							</xsd:annotation>
 						</xsd:element>
 					</xsd:choice>
-					<xsd:element name="returnCalculation" type="CommodityReturnCalculation">
+					<xsd:element name="commodityReturnCalculation" type="CommodityReturnCalculation">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies, in relation to each Payment Date, the return percentage which, when multiplied times the notional amount is the amount to which the Payment Date relates.</xsd:documentation>
 						</xsd:annotation>
