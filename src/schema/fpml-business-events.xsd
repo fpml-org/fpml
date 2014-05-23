@@ -114,6 +114,7 @@
 						<xsd:documentation xml:lang="en">Complete economics of the trade</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
+				<xsd:element name="tradePackage" type="TradePackage"/>
 			</xsd:choice>
 			<xsd:element name="clearingStatusValue" type="ClearingStatusValue">
 				<xsd:annotation>
@@ -978,13 +979,11 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="packageHeader" type="TradePackageHeader" minOccurs="0"/>
-			<xsd:element name="trade" type="Trade" minOccurs="2" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="pretrade" minOccurs="2"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
+			<xsd:choice>
+				<xsd:element name="trade" type="Trade" maxOccurs="unbounded"/>
+				<xsd:group ref="TradeReferenceInformation.model" maxOccurs="unbounded"/>
+				<xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded"/>
+			</xsd:choice>
 			<xsd:element name="allocations" type="Allocations" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">"Short-form" representation of allocations in which the key block economics are stated once within the trade structure, and the allocation data is contained in this allocations structure.  This will normally be expressed in percentage terms and used prior to execution to authorize credit.</xsd:documentation>
@@ -1010,7 +1009,7 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="packageIdentifier" type="IssuerTradeId" minOccurs="0" />
-			<xsd:element name="orderIdentifier" type="IssuerTradeId" minOccurs="0" />
+			<xsd:element name="orderIdentifier" type="OrderIdentifier" minOccurs="0" />
 			<xsd:element name="packageType" type="PackageType" minOccurs="0" maxOccurs="unbounded" />
 			<xsd:element name="size" type="PositiveDecimal" minOccurs="0" />
 			<xsd:element name="originatingEvent" type="OriginatingEvent" minOccurs="0">
@@ -1782,6 +1781,24 @@
 			</xsd:element>
 		</xsd:choice>
 	</xsd:group>
+	<xsd:complexType name="OrderId">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that an identifier for an order.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="orderIdScheme" type="xsd:anyURI"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="OrderIdentifier">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that an order's identifier(s).</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="orderId" type="OrderId"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:group name="ProposedMatch.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A structure that describes a potential match for a trade or event, together with descriptors of that match (quality, etc.).</xsd:documentation>
@@ -2049,6 +2066,7 @@
 				<xsd:element name="trade" type="Trade"/>
 			</xsd:sequence>
 			<xsd:group ref="TradeReferenceInformation.model"/>
+			<xsd:element name="tradePackage" type="TradePackage"/>
 		</xsd:choice>
 	</xsd:group>
 	<xsd:group name="TradeReferenceInformation.model">
