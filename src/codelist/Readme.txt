@@ -22,7 +22,6 @@ FpML Schemes (represented in XML)
  approval-type
  asset-class 
  asset-measure
- asset-type (working-draft for 5-7)
  broker-confirmation-type
  bullion-delivery-location
  business-center
@@ -193,14 +192,11 @@ External Schemes (represented in Specification, not in XML)
 ===========================================================
  countryScheme - provides codes for country
  creditRatingScheme - Contains a code representing the credit rating agencies
- creditRatingNotationScheme - A qualifier for the credit rating notation
  currencyScheme - provides codes for currency
- debtTypeScheme - A qualifier for the type of debt
  entityIdScheme - qualifier for using entity identifiers
  entityNameScheme - specifies entity names used
  exchangeIdScheme - specifies a set of exchange identifiers
  floatingRateIndexScheme - allows floating rate index code definitions - (represented in xml)
- creditRatingScaleScheme - A qualifier for the credit rating scale 
  industryClassificationScheme - Contains a code representing the party's industry sector classification
  instrumentIdScheme - specifies a set of instrument identifiers
  interconnectionPointScheme - Identification of the border(s) or border point(s) of a transportation contract. Use the list of EIC codes for timelines for electricity (T Codes) or the list of EIC codes for measurement points for gas (Z Codes).
