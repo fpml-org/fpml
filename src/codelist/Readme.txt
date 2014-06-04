@@ -133,6 +133,7 @@ FpML Schemes (represented in XML)
  organization-type
  org-type-category
  originating-event
+ package-type (working-draft for 5-7)
  party-role
  party-role-type
  person-role
