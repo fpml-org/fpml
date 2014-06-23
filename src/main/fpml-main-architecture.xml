@@ -436,6 +436,7 @@
 			</paragraph>
 			<section name="tradeHeader">
 				<paragraph>The information within tradeHeader is common across all types of trade regardless of product. In &fpml.version.string; this element contains the trade date and party trade identifiers, as well as party-specific trade information.</paragraph>
+				<paragraph>The originatingPackage structure was introduced in version 5.7 to trace back the original package transaction (tradePackage) from which this trade came from e.g., package identifier, package type, size, sequenc number.</paragraph>
 				<paragraph>
 					<diagramInfo name="TradeHeader">
 						<diagram display="inline" name="TradeHeader" type="complexType" />
@@ -667,6 +668,58 @@ credit-matrix-transaction-type-1-0">NorthAmericanCorporate</matrixTerm>
 	</party>
                     ...
                                         ]]></programlisting>
+			
+			<paragraph>Example (using LEI):</paragraph>
+			<programlisting><![CDATA[
+                    ...
+	<party id="bankA">
+		<partyId partyIdScheme="http://www.fpml.org/coding-scheme/external/iso17442">549300O5MFEP1XJ40B46</partyId>
+		<partyName>Bank A, Inc.</partyName>
+	</party>
+                    ...
+                                        ]]></programlisting>
+			
+			<section name="Joint and Several Liability">
+				<paragraph>FpML 5.7 introduces a representation for Jointly and Severally liable counterparties.</paragraph>
+				<paragraph>The party is enhanced with a new groupType (only added for the purpose of defining JointAndSeveralLiability group so far) followed by a series of two or more relatedPartyReference to define the collection of Joint and Several parties</paragraph>
+				<paragraph>In the schema, we agreed not to include any partyId to represent the Joint and Several group. If there was the need for a partyId it would instead be called a groupId. That said, for a group Id to exist, a legal company or special purpose vehicle would need to exist, and thus far, there has been no evidence supporting the existence of a legal entity that could be identified through e.g., an LEI. The idea of a group identifier is therefore superfluous at this point.</paragraph>
+				<paragraph>FpML gathered full legal confirmations to better understand the requirements. The FpML representation is aligned with information provided by firms.</paragraph>
+
+
+				<paragraph>Within the trade and product, business as usual in terms of party referencing (e.g., reference to party1)</paragraph>
+				
+				<paragraph>Party 1 is actually a “Joint and Several” group of parties, represented as:</paragraph>
+
+				<programlisting><![CDATA[
+                    ...
+	<party id="js_party1">
+		<groupType>JointAndSeveralLiability</groupType>
+		<partyReference href="js_party1"/>
+		<partyReference href="js_party2"/>
+	</party>
+                    ...
+                                        ]]></programlisting>
+
+				<paragraph>The Joint and Several parties are defined normally, as any other party in FpML:</paragraph>
+				
+				<programlisting><![CDATA[
+                    ...
+	<party id="js_party1">
+		<partyId partyIdScheme="http://www.fpml.org/coding-scheme/external/iso17442">549300O5MFEP1XJ40B46</partyId>
+		<partyName>Bank A, Inc.</partyName>
+	</party>
+	<party id="js_party2">
+		<partyId partyIdScheme="http://www.fpml.org/coding-scheme/external/iso17442">549300IB5Q45JGNPND58</partyId>
+		<partyName>XYZ Corp</partyName>
+	</party>
+                    ...
+                                        ]]></programlisting>
+				
+				
+			</section>
+			
+			
+			
 		</section>
 		<section name="The Account Component" view="!transparency">
 			<paragraph>The Account component holds information about an account that represents any party's account at another party. Parties may be identified by the account at another party.</paragraph>
