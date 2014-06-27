@@ -80,12 +80,12 @@ FpML Schemes (represented in XML)
  credit-document
  credit-limit-type
  credit-matrix-transaction-type
- credit-rating-agency (working-draft for 5-7)
+ credit-rating-agency
  credit-seniority
  credit-seniority-trading
  credit-support-agreement-type
  cut-name
- day-count (working-draft for 5-7)
+ day-count
  day-count-fraction
  declear-reason
  derivative-calculation-method
@@ -96,7 +96,7 @@ FpML Schemes (represented in XML)
  entity-type
  esma-corporate-sector
  event-status
- exchange-date (working-draft for 5-7)
+ exchange-date
  execution-type
  execution-venue-type
  exposure-type
@@ -105,19 +105,19 @@ FpML Schemes (represented in XML)
  fx-template-terms
  generic-exercise-style
  governing-law
- holding-posted-collateral (working-draft for 5-7)
- independent-amount-determination (working-draft for 5-7)
- independent-amount-eligibility (working-draft for 5-7)
+ holding-posted-collateral
+ independent-amount-determination
+ independent-amount-eligibility
  index-annex-source - (missing)
  inflation-index-description
  inflation-index-source
  inflation-main-publication
  information-provider
- initial-margin-interest-rate-terms (working-draft for 5-7)
+ initial-margin-interest-rate-terms
  interpolation-method
- legal-document-name (working-draft for 5-7)
- legal-document-publisher (working-draft for 5-7)
- legal-document-style (working-draft for 5-7)
+ legal-document-name
+ legal-document-publisher
+ legal-document-style
  local-jurisdiction
  loan-type - missing
  margin-quote-type
@@ -180,7 +180,7 @@ FpML Schemes (represented in XML)
  terminating-event
  trade-cashflows-status
  transaction-characteristic
- transport-currency (working-draft for 5-7)
+ transport-currency
  unit-role
  valuation-set-detail - (missing)
  verification-method
@@ -193,7 +193,10 @@ External Schemes (represented in Specification, not in XML)
 ===========================================================
  countryScheme - provides codes for country
  creditRatingScheme - Contains a code representing the credit rating agencies
+ creditRatingNotationScheme - Contains a code representing the credit rating i.e., an evaluation of the credit worthiness of a debtor.
+ creditRatingScaleScheme - The scale, which can be used to qualify the exposure duration, e.g., long term, short term, ...
  currencyScheme - provides codes for currency
+ debtTypeScheme - The debt, which provides the ability to distinguish between the type of debt, e.g., high yield, deposit, ...
  entityIdScheme - qualifier for using entity identifiers
  entityNameScheme - specifies entity names used
  exchangeIdScheme - specifies a set of exchange identifiers
