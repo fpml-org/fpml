@@ -78,6 +78,7 @@ FpML Schemes (represented in XML)
  coupon-type
  credit-approval-model
  credit-document
+ credit-limit-check-reason
  credit-limit-type
  credit-matrix-transaction-type
  credit-rating-agency
