@@ -540,7 +540,6 @@
 					<!--<xsd:group ref="Events.model"/> BPWG2014 Replaced by the below -->
 					<xsd:choice>
 						<xsd:group ref="TradingAndPostTradeEvents.model"/>
-						<!--<xsd:group ref="ChangeEvents.model"/> Lyteck Q - there is a ??? in the spreadsheet so not sure whether include. I think we exclude changeEvents, please double check -->
 						<xsd:element name="optionExercise" type="OptionExercise">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">A structure describing an option exercise event. The optionExercise event supports partial exercise (specify the number of options or amount to exercise), full exercise (use fullExercise flag), as well as the option to request options not to be exercised.</xsd:documentation>
@@ -837,15 +836,30 @@
 		<xsd:choice>
 			<!--<xsd:group ref="Events.model"/> BPWG2014 the below -->
 			<xsd:group ref="TradingEvents.model"/>
-			<xsd:element name="termination" type="TradeNotionalChange">
+			<xsd:sequence>
 				<xsd:annotation>
 					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
 						<view:skip view="pretrade" rationale="Unsupported"/>
 					</xsd:appinfo>
 				</xsd:annotation>
-			</xsd:element>
+				<xsd:element name="terminatingEvent" type="TerminatingEvent" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">This may be used to describe why a trade was terminated.</xsd:documentation>
+						<xsd:appinfo>
+							<view:skip view="pretrade" rationale="Unsupported"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="termination" type="TradeNotionalChange">
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+							<view:skip view="pretrade" rationale="Unsupported"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
 			<xsd:element name="deClear" type="DeClear">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A structure describing a declear event. The deClear event allows a firm to request that a trade be removed from clearing, or a clearing service to request consent for this, or to report that it has been done.</xsd:documentation>
