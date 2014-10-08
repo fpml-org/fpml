@@ -31,7 +31,7 @@
 		<xsl:variable name="back" select="substring-after($temp, ' ')"/>
 		<xsl:comment>
 			<xsl:value-of select="$front"/>
-			<xsl:text>Copyright (c) 2002-</xsl:text>
+			<xsl:text>Copyright (c) 2014-</xsl:text>
 			<xsl:value-of select="$current.year"/>
 			<xsl:text> </xsl:text>
 			<xsl:value-of select="$back"/>
