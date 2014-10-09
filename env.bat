@@ -1,12 +1,12 @@
 @echo off
 rem Author:  Brian Lynn, Gem Soup LLC for ISDA
 rem May 2003
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2014
 rem
 rem Set environment variables for your environment
 rem You may need to adjust your java path if you have multiple versions installed
 
-set TARGET_VER=5-7
+set TARGET_VER=5-8
 
 :setdirs
 rem Directories containing jars, sources, etc.
