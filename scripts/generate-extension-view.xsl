@@ -39,11 +39,23 @@
 		<namespace ver="5-5" view="transparency">http://www.abc.com/extension-1-5/transparency</namespace>
 		<namespace ver="5-5" view="recordkeeping">http://www.abc.com/extension-1-5/recordkeeping</namespace>
 		<namespace ver="5-5" view="pretrade">http://www.abc.com/extension-1-5/pretrade</namespace>
-		<namespace ver="5-6" view="confirmation">http://www.abc.com/extension-1-5/confirmation</namespace>
-		<namespace ver="5-6" view="reporting">http://www.abc.com/extension-1-5/reporting</namespace>
-		<namespace ver="5-6" view="transparency">http://www.abc.com/extension-1-5/transparency</namespace>
-		<namespace ver="5-6" view="recordkeeping">http://www.abc.com/extension-1-5/recordkeeping</namespace>
-		<namespace ver="5-6" view="pretrade">http://www.abc.com/extension-1-5/pretrade</namespace>
+		<namespace ver="5-6" view="confirmation">http://www.abc.com/extension-1-6/confirmation</namespace>
+		<namespace ver="5-6" view="reporting">http://www.abc.com/extension-1-6/reporting</namespace>
+		<namespace ver="5-6" view="transparency">http://www.abc.com/extension-1-6/transparency</namespace>
+		<namespace ver="5-6" view="recordkeeping">http://www.abc.com/extension-1-6/recordkeeping</namespace>
+		<namespace ver="5-6" view="pretrade">http://www.abc.com/extension-1-6/pretrade</namespace>
+		<namespace ver="5-7" view="confirmation">http://www.abc.com/extension-1-7/confirmation</namespace>
+		<namespace ver="5-7" view="reporting">http://www.abc.com/extension-1-7/reporting</namespace>
+		<namespace ver="5-7" view="transparency">http://www.abc.com/extension-1-7/transparency</namespace>
+		<namespace ver="5-7" view="recordkeeping">http://www.abc.com/extension-1-7/recordkeeping</namespace>
+		<namespace ver="5-7" view="pretrade">http://www.abc.com/extension-1-7/pretrade</namespace>
+		<namespace ver="5-7" view="legal">http://www.abc.com/extension-1-7/legal</namespace>
+		<namespace ver="5-8" view="confirmation">http://www.abc.com/extension-1-8/confirmation</namespace>
+		<namespace ver="5-8" view="reporting">http://www.abc.com/extension-1-8/reporting</namespace>
+		<namespace ver="5-8" view="transparency">http://www.abc.com/extension-1-8/transparency</namespace>
+		<namespace ver="5-8" view="recordkeeping">http://www.abc.com/extension-1-8/recordkeeping</namespace>
+		<namespace ver="5-8" view="pretrade">http://www.abc.com/extension-1-8/pretrade</namespace>
+		<namespace ver="5-8" view="legal">http://www.abc.com/extension-1-8/legal</namespace>
 	</xsl:variable>
 	<xsl:variable name="ABC.namespaces" select="common:node-set($ABC.namespaces.TF)"/>
 	<xsl:variable name="ABC.ns" select="$ABC.namespaces/namespace[@ver=$version and @view=$view]/text()"/>
