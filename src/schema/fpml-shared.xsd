@@ -2072,6 +2072,53 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!--10-17-2014: Added new simplified FxCashSettlementSimple model to support Volatility products-->
+	<xsd:complexType name="FxCashSettlementSimple">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that is used for describing cash settlement of a variance or volatility swap n option. It includes the currency to settle into together with the fixings required to calculate the currency amount.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="legal" rationale="Unsupported"/>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="settlementCurrency" type="Currency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency in which cash settlement occurs for non-deliverable forwards and cash-settled options (non-deliverable or otherwise).</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="pretrade" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="referenceCurrency" type="Currency" minOccurs="0">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:skip view="pretrade" rationale="Unsupported"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:choice minOccurs="0">
+				<xsd:element name="fixing" type="FxFixing" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the source for and timing of a fixing of an exchange rate. This is used in the agreement of non-deliverable forward trades as well as various types of FX OTC options that require observations against a particular rate. This element is optional, permitting it to be omitted where fixing details are unavailable at the point of message creation. It has multiple occurrence to support the case where fixing details must be specified for more than one currency pair e.g. on an option settled into a third currency (that is not one of the option currencies).</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="pretrade" minOccurs="0"/>
+							<view:skip view="transparency" rationale="Unsupported"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="rateSourceFixing" type="FxRateSourceFixing" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Specifies the source for and timing of a fixing of an exchange rate. This is used in the agreement of non-deliverable forward trades as well as various types of FX OTC options that require observations against a particular rate. This element is optional, permitting it to be omitted where fixing details are unavailable at the point of message creation. It has multiple occurrence to support the case where fixing details must be specified for more than one currency pair e.g. on an option settled into a third currency (that is not one of the option currencies).</xsd:documentation>
+						<xsd:appinfo>
+							<view:skip view="pretrade" rationale="Unsupported"/>
+							<view:skip view="transparency" rationale="Unsupported"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="FxInformationSource">
 		<xsd:annotation>
 			<xsd:appinfo>
@@ -3262,51 +3309,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:group name="Party.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A model group with the content model of a party.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="partyId" type="PartyId" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A party identifier, e.g. a S.W.I.F.T. bank identifier code (BIC).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="partyName" type="PartyName" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The legal name of the organization. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:group ref="PartyInformation.model" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Descriptive/categorization information for a party.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:group>
-			<xsd:element name="relatedParty" type="PartyRelationship" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Identifies a party that is related to this party, such as a parent, guarantor, or counterparty.</xsd:documentation>
-					<xsd:appinfo>
-						<view:exclusive view="reporting"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="contactInfo" type="ContactInformation" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Information on how to contact the party using various means.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="businessUnit" type="BusinessUnit" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Optional organization unit information used to describe the organization units (e.g. trading desks) involved in a transaction or business process .</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="person" type="Person" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Optional information about people involved in a transaction or busines process. (These are eomployees of the party).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
 	<xsd:complexType name="PartyGroupType">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The data type used for party group classification.</xsd:documentation>
@@ -5398,6 +5400,51 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
+	<xsd:group name="Party.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A model group with the content model of a party.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="partyId" type="PartyId" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A party identifier, e.g. a S.W.I.F.T. bank identifier code (BIC).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="partyName" type="PartyName" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The legal name of the organization. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="PartyInformation.model" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Descriptive/categorization information for a party.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:group>
+			<xsd:element name="relatedParty" type="PartyRelationship" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies a party that is related to this party, such as a parent, guarantor, or counterparty.</xsd:documentation>
+					<xsd:appinfo>
+						<view:exclusive view="reporting"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="contactInfo" type="ContactInformation" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Information on how to contact the party using various means.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="businessUnit" type="BusinessUnit" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Optional organization unit information used to describe the organization units (e.g. trading desks) involved in a transaction or business process .</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="person" type="Person" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Optional information about people involved in a transaction or busines process. (These are eomployees of the party).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:group name="PartyAndAccountReferences.model">
 		<xsd:sequence>
 			<xsd:element name="partyReference" type="PartyReference">
@@ -5456,7 +5503,8 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
-	<xsd:group name="PayerReceiver.model">
+	<!--10-17-2014: Volatility Variance Swap/Volatility Swap - refactored PayerReceiver.model into Payer.model and Receiver.model to be used when Receiver is optional-->
+	<xsd:group name="Payer.model">
 		<xsd:sequence>
 			<xsd:element name="payerPartyReference" type="PartyReference">
 				<xsd:annotation>
@@ -5471,22 +5519,24 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="receiverPartyReference" type="PartyReference">
+		</xsd:sequence>
+	</xsd:group>
+	<!--10-17-2014: Volatility Variance Swap/Volatility Swap - refactored PayerReceiver.model into Payer.model and Receiver.model to be used when Receiver is optional-->
+	<xsd:group name="PayerReceiver.model">
+		<xsd:sequence>
+			<xsd:group ref="Payer.model">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A reference to the party responsible for making the payments defined by this structure.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:group>
+			<xsd:group ref="Receiver.model">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the party that receives the payments corresponding to this structure.</xsd:documentation>
 					<xsd:appinfo>
 						<view:skip view="transparency" rationale="PartySpecific"/>
 					</xsd:appinfo>
 				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="receiverAccountReference" type="AccountReference" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference to the account that receives the payments corresponding to this structure.</xsd:documentation>
-					<xsd:appinfo>
-						<view:skip view="transparency" rationale="PartySpecific"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
+			</xsd:group>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="PaymentDetails.model">
@@ -5624,6 +5674,27 @@
 					<xsd:appinfo>
 						<view:skip view="confirmation" rationale="Unsupported"/>
 						<view:skip view="pretrade" rationale="Unsupported"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
+	<!--10-17-2014: Volatility Variance Swap/Volatility Swap - refactored PayerReceiver.model into Payer.model and Receiver.model to be used when Receiver is optional-->
+	<xsd:group name="Receiver.model">
+		<xsd:sequence>
+			<xsd:element name="receiverPartyReference" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A reference to the party that receives the payments corresponding to this structure.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="PartySpecific"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="receiverAccountReference" type="AccountReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A reference to the account that receives the payments corresponding to this structure.</xsd:documentation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="PartySpecific"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>

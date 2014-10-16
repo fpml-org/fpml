@@ -294,6 +294,7 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!--10-17-2014: TBD: refactor to use Volatility - base class "FxObservationScheduleBase" which includes the below sequence [startDate and endDate] but would also include a choice of just endDate where the start date is a tradeDate-->
 	<xsd:complexType name="FxAverageRateObservationSchedule">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type that describes average rate options rate observations. This is used to describe a parametric frequency of rate observations against a particular rate. Typical frequencies might include daily, every Friday, etc.</xsd:documentation>
@@ -683,6 +684,36 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+    <!--10-17-2014: Added Volatility - Variance Swap/ Volatility Swap - FxFixingScheduleSimple to simplify the FX fixing for this products-->
+    <xsd:complexType name="FxFixingScheduleSimple">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Descibes the FX fixing schedule, a single continuous observation period which is based on business days for the quoted rate</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="NonStandardFeature"/>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FxSpotRateSource">
+				<xsd:sequence>
+					<!--Q?- can you specified dayType without BusinessCenters or vice versa? -->
+					<xsd:sequence minOccurs="0">
+						<xsd:element name="dayType" type="DayTypeEnum" minOccurs="1">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">In the case of an offset specified as a number of days, this element defines whether consideration is given as to whether a day is a good business day or not. If a day type of business days is specified then non-business days are ignored when calculating the offset. The financial business centers to use for determination of business days are implied by the context in which this element is used. This element must only be included when the offset is specified as a number of days. If the offset is zero days then the dayType element should not be included.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:group ref="BusinessCentersOrReference.model"/>
+					</xsd:sequence>
+					<xsd:element name="observationSchedule" type="FxObservationScheduleBase">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Parametric schedule of rate observations.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="FxFlexibleForward">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Product model for a flexible-term fx forward (also known as callable forward, window forward). This is a term forward transaction over a specific period, allowing the client full flexibility on the timing of the transactional flow(s). The product allows for (full or partial) execution at a predetermined forward rate, at any time between the start date and the expiry date. Although, the product is an outright, it has some option-like characteristics, leading to the use of option components in the model: (i) the BuyerSeller model expresses the roles of the parties in the overall transaction - the client "buys" the product (ii) the PutCallCurrency model expresses the buyer's perspective on the exchanged currencies i.e. the client may buy (call) or sell (put) the notional currency for the alternative currency.</xsd:documentation>
@@ -805,6 +836,66 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+    <!--10-17-2014: Added Volatility - FVA-->
+	<xsd:complexType name="FxForwardVolatilityAgreement">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Describes a contract on future levels of implied volatility. The main characteristic of these products is that the underlying asset is not a currency pair (or other asset), but the realized volatility (or variance) of this currency during the life of the trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Product">
+				<xsd:sequence>
+					<!--               The parameters of the FVA               -->
+					<xsd:group ref="BuyerSeller.model"/><!--mandatory field. buyer/seller of the FVA-->
+					<xsd:element name="quotedCurrencyPair" type="QuotedCurrencyPair">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Currency Pair.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="fixingDate" type="xsd:date">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The date on which the fx spot rate is compared against the strike rate, in order to determine the delivery currency. This is the expiry date of a put option on the Deposit/Alternate currency couple. Also known as "valuation date" or "reference date".</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="fixingTime" type="BusinessCenterTime" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The time at which the fx spot rate observation is made i.e. the option cut off time on the expiry date. Also known as "valuation time".</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="forwardVolatilityStrikePrice" type="PositiveDecimal"><!--mandatory, positive decimal-->
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Forward Volatility Rate.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<!--                 The details of the straddle              -->
+					<!--10-09-2014: FpMLFXWG: Renamed from underlyingStraddle to straddle-->
+					<xsd:element name="straddle" type="FxStraddle">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Details of the straddle.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<!--Does it need to be "ClassifiedPayment" type? Does it need to be "unbounded"-->
+					<xsd:element name="additionalPayment" type="Payment" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Additional Payment means, in respect of an FX Transaction, where such fee is required, and a Transaction Fee Payment Date, the amount, if any, that is specified or otherwise determined as provided in the related Confirmation and, subject to any applicable condition precedent, is payable by one party to the other as further specified or otherwise determined as provided in the related Confirmation on the Transaction Fee Payment Date or on each Transaction Fee Payment Date if more than one is specified, for value on such date.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="transparency" maxOccurs="1"/>
+								<view:override view="recordkeeping" maxOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="FxMultipleExercise">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Describes the limits on the size of notional when multiple exercise is allowed.</xsd:documentation>
@@ -824,6 +915,49 @@
 					<xsd:documentation xml:lang="en">The maximum amount of notiional that can be exercised.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!--10-17-2014: Added Volatility - Variance Swap/ Volatility Swap - FxObservationScheduleBase to create FxFixingScheduleSimple for these products. Could be used to refactor FxAverageRateObservationSchedule -->
+	<xsd:complexType name="FxObservationScheduleBase">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that describes a single continuous observation period.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="Unsupported"/>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<!--TBD: startDate/endDate refactored, adding a choice of specifying an endDate only to the existing sequence of startDate and endDate-->
+			<xsd:choice>
+				<xsd:annotation> 
+					<xsd:documentation xml:lang="en">A choice of both startDate and endDate or endDate.</xsd:documentation> 
+					<xsd:appinfo>
+						<view:override view="reporting" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation> 
+				<xsd:sequence>
+					<xsd:element name="startDate" type="xsd:date">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The start of the period over which observations are made to determine whether a trigger has occurred.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="endDate" type="xsd:date">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The end of the period over which observations are made to determine whether a trigger event has occurred.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:element name="endDate" type="xsd:date">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The end of the period over which observations are made to determine whether a trigger event has occurred.</xsd:documentation>
+						<xsd:appinfo>
+							<view:skip view="reporting" rationale="Technical"/>
+							<view:skip view="recordkeeping" rationale="Technical"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="FxOption">
@@ -1058,6 +1192,194 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+    <!--10-17-2014: Added Volatility Variance Swap/Volatility Swap-->
+    <xsd:complexType name="FxPerformanceFixedLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">FX Performance Fixed Leg describes Fixed FX Rate Payer and Fixed Rate.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FxPerformanceLeg">
+				<xsd:sequence>
+					<xsd:element name="fixedRate" type="PositiveDecimal">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Fixed Rate means a rate, expressed as a decimal, equal to the per annum rate specified as such in the Confirmation for the Non-Deliverable Swap FX Transaction or that party (i.e., a per annum rate of 15.10% as specified in a Confirmation shall be expressed as 0.1510 for calculation purposes).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+    <!--10-17-2014: Added Volatility Variance Swap/Volatility Swap-->
+    <xsd:complexType name="FxPerformanceFloatingLeg">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Fx Performance Floating Leg describes Flaoting FX Rate Payer</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FxPerformanceLeg"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+    <!--10-17-2014: Added Volatility Variance Swap/Volatility Swap-->
+    <xsd:complexType name="FxPerformanceLeg" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Floating FX Rate describes Fixed FX Rate Payer and Fixed Rate</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<!--Payer required Receiver is optional -->
+			<xsd:group ref="Payer.model">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A pointer style reference to a servicingParty or accountBeneficiary identifier defined elsewhere in the document. Floating FX Rate Payer means in respect of an Non-Deliverable Swap FX Transaction, the party specified as such in the related Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:group>
+			<xsd:group ref="Receiver.model" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A pointer style reference to a servicingParty or accountBeneficiary identifier defined elsewhere in the document. Floating FX Rate Receiver means in respect of an Non-Deliverable Swap FX Transaction, the party specified as such in the related Confirmation.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:group>
+		</xsd:sequence>
+	</xsd:complexType>
+    <!--10-17-2014: Added Volatility Variance Swap/Volatility Swap-->
+    <xsd:complexType name="FxPerformanceSwap">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Describes an FX volatility and variance swap.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Product">
+				<xsd:sequence>
+					<!--Oct-02-2014 FpMLWG: Moved quotedCurrencyPair to the top-->
+					<xsd:element name="quotedCurrencyPair" type="QuotedCurrencyPair">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Currency Pair means, (a) in respect of a Deliverable FX Transaction, the currencies specified as being deliverable for a Transaction in the related Confirmation, (b) in respect of a Non-Deliverable FX Transaction, the Reference Currency and the Settlement Currency.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="vegaNotional" type="NonNegativeMoney">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Vega Notional Amount means the currency and amount specified as such in the related Confirmation or, in the case of Transaction Type Variance Swap, may be calculated in accordance with the following: Vega Notional Amount = Notional Amount x 0.02 x Fixed FX Rate.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="notional" type="NonNegativeMoney" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Notional Amount means, in the case of Transaction Type Variance Swap, the currency and amount specified as such in the related Confirmation or an amount calculated in accordance with the following: Notional Amount = Vega Notional Amount / (0.02 x Fixed FX Rate). This element is mandatory in case of Variance Swap transaction.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<!--Oct-02-2014 FpMLWG: renamed fixedFxRate to fixedLeg-->
+					<xsd:element name="fixedLeg" type="FxPerformanceFixedLeg">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Fixed FX Rate component describes the Fixed FX Rate and Fixed FX Rate Payer as such in the Confirmation for the Non-Deliverable Swap FX Transaction.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<!--Oct-02-2014 FpMLWG: renamed floatingFxRate to floatingLeg-->	
+					<!--is this required in the reg reporting?-->
+					<xsd:element name="floatingLeg" type="FxPerformanceFloatingLeg">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Floating FX Rate component describes the Flaoting FX Rate Payer of the rate determined in accordance with the Floating FX Rate Option specified in the Confirmation.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="fixingSchedule" type="FxFixingScheduleSimple">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Parametric schedule of rate observations.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Unsupported"/>
+								<view:skip view="pretrade" rationale="Unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:choice minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Valuation Date is the rate calculation date. Unless otherwise specified in the related Confirmation, the Valuation Date will be, in respect of a Non-Deliverable Swap FX Transaction, the Final Observation Date. The valuation date can be: [date] [Final Observation Date][The first Business Day following the Final Observation Date].</xsd:documentation>
+						</xsd:annotation>
+						<xsd:element name="valuationDate" type="xsd:date">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Rate calculation date.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="valuationDateOffset" type="FxValuationDateOffset">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Valuation date offset always relative to the Final Observation Date and can be: [Final Observation Date][The first Business Day following the Final Observation Date]</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:element name="settlementDate" type="AdjustableOrAdjustedDate">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Documentation"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<!--Confirm with the group: use FxCashSettlement type and create Business rules or recreate a new type to make fixing and settlementDate - required -->
+					<xsd:element name="cashSettlement" type="FxCashSettlementSimple" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the currency and fixing details for cash settlement.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="numberOfReturns" type="xsd:nonNegativeInteger" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Number of Returns is the number of Observation Dates in the Observation Period, excluding the Initial Observation Date (where the Observation Rate on the Initial Observation Date shall equal S0).</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Unsupported"/>
+								<view:skip view="recordkeeping" rationale="Unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="annualizationFactor" type="xsd:decimal">
+						<xsd:annotation>
+							<xsd:documentation>This specifies the numerator of an annualization factor. Frequently this number is equal to the number of observations of prices in a year e.g. 252.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="meanAdjustment" type="xsd:boolean">
+						<xsd:annotation>
+							<xsd:documentation>Specifies whether "Mean Adjustment" is applicable or not in calculation of the Realized Volatility.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<!--Does it need to be "ClassifiedPayment" type? Does it need to be "unbounded"-->
+					<xsd:element name="additionalPayment" type="Payment" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Additional Payment means, in respect of an FX Transaction, where such fee is required, and a Transaction Fee Payment Date, the amount, if any, that is specified or otherwise determined as provided in the related Confirmation and, subject to any applicable condition precedent, is payable by one party to the other as further specified or otherwise determined as provided in the related Confirmation on the Transaction Fee Payment Date or on each Transaction Fee Payment Date if more than one is specified, for value on such date.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="transparency" maxOccurs="1"/>
+								<view:override view="recordkeeping" maxOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="FxSingleLeg">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining either a spot or forward FX transactions.</xsd:documentation>
@@ -1066,6 +1388,127 @@
 			<xsd:extension base="Product">
 				<xsd:sequence>
 					<xsd:group ref="FxCoreDetails.model"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+    <!--10-17-2014: Added Volatility - FVA - FxStraddle - based on FxOption-->
+    <xsd:complexType name="FxStraddle">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="straddleType" type="FxStraddleTypeEnum">
+				<xsd:annotation>
+					<xsd:documentation>Forward Volatility Agreement Straddle Type, e.g. at the money forward straddle, or delta neutral straddle.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="tenorPeriod" type="Period" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A tenor expressed as a period type and multiplier (e.g. 1D, 1Y, etc.)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence>
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines the parameters for straddle exercise.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:element name="europeanExercise" type="FxEuropeanExercise">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The parameters for defining the exercise period for an European style option.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="exerciseProcedure" type="ExerciseProcedure" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A set of parameters defining procedures associated with the exercise.</xsd:documentation>
+						<xsd:appinfo>
+							<view:skip view="transparency" rationale="Documentation"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:sequence>
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines the underlying FX transaction.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:element name="notional" type="NonNegativeMoney">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The currency amount that the option gives the right to sell.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="counterCurrency" type="Currency">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An opposing currency. The Counter Currency Amount is converted at the Strike Price.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="premium" type="FxStraddlePremium" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Premium amount or premium installment amount for an option.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="transparency" maxOccurs="1"/>
+						<view:override view="recordkeeping" maxOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementDate" type="AdjustableOrAdjustedDate">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:skip view="transparency" rationale="Documentation"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="cashSettlement" type="FxCashSettlementSimple" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the currency and fixing details for cash settlement.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!--10-17-2014: added Volatility - FVA - FxStraddlePremium - based on FxOptionPremium-->
+	<xsd:complexType name="FxStraddlePremium">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type specifies the straddle premium. The straddle premium is calculated on the Fixing Date using the Forward Volatility Agreement parameters.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="PaymentBaseExtended">
+				<xsd:sequence>
+					<xsd:element name="paymentCurrency" type="IdentifiedCurrency"/>
+					<xsd:element name="settlementInformation" type="SettlementInformation" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The information required to settle a currency payment that results from a trade.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Documentation"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<!--10-09-2014:FpMLFXWG:Removed quote - is not needed in the FVA product-->
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -1298,6 +1741,28 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+    <!--10-17-2014: Added Volatility - Varinace Swap/ Volatility Swap - FxValuationDateOffset. The name might need to be revisited if could be globaly used-->
+	<xsd:complexType name="FxValuationDateOffset">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Valuation date offset is used in FX Variance Swap and Volatility Swap to always relate the Final Observation Date and can be: [Final Observation Date][The first Business Day following the Final Observation Date]</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Offset">
+				<xsd:sequence>
+					<xsd:group ref="BusinessCentersOrReference.model" minOccurs="0">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="DateAdjustments"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="NonDeliverableSubstitute">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Describes a currency which may be delivered instead</xsd:documentation>
@@ -1464,6 +1929,15 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 	</xsd:element>
+    <!--10-17-2014: Added Volatility - FVA-->
+	<xsd:element name="fxForwardVolatilityAgreement" type="FxForwardVolatilityAgreement" substitutionGroup="product">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An FX Forward Volatility Agreement transaction definition.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+	</xsd:element>
 	<xsd:element name="fxSingleLeg" type="FxSingleLeg" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A simple FX spot or forward transaction definition.</xsd:documentation>
@@ -1480,6 +1954,24 @@
 	<xsd:element name="fxOption" type="FxOption" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An FX option transaction definition.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+	</xsd:element>
+    <!--10-17-2014: Added Volatility - Variance Swap-->
+	<xsd:element name="fxVarianceSwap" type="FxPerformanceSwap" substitutionGroup="product">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An FX variance swap transaction definition.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+	</xsd:element>
+    <!--10-17-2014: Added Volatility - Volatility Swap-->
+	<xsd:element name="fxVolatilitySwap" type="FxPerformanceSwap" substitutionGroup="product">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An FX volatility swap transaction definition.</xsd:documentation>
 			<xsd:appinfo>
 				<view:skip view="pretrade" rationale="Unsupported"/>
 			</xsd:appinfo>
