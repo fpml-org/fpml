@@ -97,6 +97,7 @@ FpML Schemes (represented in XML)
  entity-type
  esma-corporate-sector
  event-status
+ event-type
  exchange-date
  execution-type
  execution-venue-type
@@ -134,7 +135,8 @@ FpML Schemes (represented in XML)
  organization-type
  org-type-category
  originating-event
- package-type (working-draft for 5-7)
+ package-type
+ party-relationship-type
  party-role
  party-role-type
  person-role
