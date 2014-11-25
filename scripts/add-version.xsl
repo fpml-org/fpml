@@ -15,8 +15,8 @@
 
 	<xsl:param name="view" select="'confirmation'"/>
 	<xsl:param name="bump.level" select="0"/>
-	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
-	<xsl:param name ="current.year" select="substring($current.date,11)"/>
+	<xsl:param name="current.date" select="'Mon 11/24/2014'"/>
+	<xsl:param name ="current.year" select="substring($current.date,14)"/>
 
 	<xsl:variable name="prefix">
 		<xsl:if test="$bump.level &gt; 0">../</xsl:if>
@@ -30,7 +30,7 @@
 		<namespace ver="4-7" view="confirmation">http://www.fpml.org/2009/FpML-4-7</namespace>
 		<namespace ver="4-8" view="confirmation">http://www.fpml.org/2010/FpML-4-8</namespace>
 		<namespace ver="4-9" view="confirmation">http://www.fpml.org/2010/FpML-4-9</namespace>
-		<namespace ver="4-10" view="confirmation">http://www.fpml.org/2011/FpML-4-10</namespace>
+		<namespace ver="4-10" view="confirmation">http://www.fpml.org/2014/FpML-4-10</namespace>
 		<namespace ver="5-0" view="confirmation">http://www.fpml.org/FpML-5-0/confirmation</namespace>
 		<namespace ver="5-0" view="reporting">http://www.fpml.org/FpML-5-0/reporting</namespace>
 	</xsl:variable>
