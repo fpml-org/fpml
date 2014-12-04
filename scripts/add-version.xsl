@@ -15,8 +15,8 @@
 
 	<xsl:param name="view" select="'confirmation'"/>
 	<xsl:param name="bump.level" select="0"/>
-	<xsl:param name="current.date" select="'Mon 11/24/2014'"/>
-	<xsl:param name ="current.year" select="substring($current.date,14)"/>
+	<xsl:param name="current.date" select="'Mon 01/05/2014'"/>
+	<xsl:param name ="current.year" select="substring($current.date,11)"/>
 
 	<xsl:variable name="prefix">
 		<xsl:if test="$bump.level &gt; 0">../</xsl:if>
