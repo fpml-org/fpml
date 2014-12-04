@@ -15,7 +15,7 @@
 
 	<xsl:param name="view" select="'confirmation'"/>
 	<xsl:param name="bump.level" select="0"/>
-	<xsl:param name="current.date" select="'Mon 01/05/2014'"/>
+	<xsl:param name="current.date" select="'Mon 01/05/2015'"/>
 	<xsl:param name ="current.year" select="substring($current.date,11)"/>
 
 	<xsl:variable name="prefix">
@@ -76,9 +76,9 @@
 				<xsl:copy-of select="common:node-set($fpml-ns-node)/*/namespace::*[local-name()='fpml']"/>
 			</xsl:if>
 			<xsl:copy-of select="./namespace::*[local-name()='dsig']"/>
-			<!--
+			
 			<xsl:copy-of select="./namespace::*[local-name()='fpml']"/>
-			-->
+			
 			<xsl:copy-of select="./namespace::*[local-name()='ecore']"/>
 			<xsl:copy-of select="./namespace::*[local-name()='fpml-annotation']"/>
 			<!--
