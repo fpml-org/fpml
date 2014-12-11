@@ -153,7 +153,7 @@
 							<xsd:documentation xml:lang="en">In the determination of a cash settlement amount, if weighted average quotations are to be obtained, the minimum quotation amount specifies a minimum intended threshold amount of outstanding principal balance of the reference obligation for which the quote should be obtained. If not specified, the ISDA definitions provide for a fallback amount of the lower of either USD 1,000,000 (or its equivalent in the relevant obligation currency) or the quotation amount. ISDA 2003 Term: Minimum Quotation Amount</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="dealer" type="xsd:string" minOccurs="0" maxOccurs="unbounded">
+					<xsd:element name="dealer" type="String" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A dealer from whom quotations are obtained by the calculation agent on the reference obligation for purposes of cash settlement. ISDA 2003 Term: Dealer</xsd:documentation>
 						</xsd:annotation>
@@ -418,12 +418,12 @@
 					<xsd:documentation xml:lang="en">ISDA 1999 Term: Indirect Loan Participation. NOTE: Only applicable as a deliverable obligation under ISDA Credit 1999.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="excluded" type="xsd:string" minOccurs="0">
+			<xsd:element name="excluded" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A free format string to specify any excluded obligations or deliverable obligations, as the case may be, of the reference entity or excluded types of obligations or deliverable obligations. ISDA 2003 Term: Excluded Obligations/Excluded Deliverable Obligations</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="othReferenceEntityObligations" type="xsd:string" minOccurs="0">
+			<xsd:element name="othReferenceEntityObligations" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">This element is used to specify any other obligations of a reference entity in both obligations and deliverable obligations. The obligations can be specified free-form. ISDA 2003 Term: Other Obligations of a Reference Entity</xsd:documentation>
 				</xsd:annotation>
@@ -444,24 +444,74 @@
 		<xsd:complexContent>
 			<xsd:extension base="Leg">
 				<xsd:sequence>
-					<xsd:element name="initialPayment" type="InitialPayment" minOccurs="0">
+					<xsd:choice>
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies a single fixed payment that is payable by the payer to the receiver on the initial payment date. The fixed payment to be paid is specified in terms of a known currency amount. This element should be used for CDS Index trades and can be used for CDS trades where it is necessary to represent a payment from Seller to Buyer. For CDS trades where a payment is to be made from Buyer to Seller the feeLeg/singlePayment structure must be used.</xsd:documentation>
 							<xsd:appinfo>
-                                <view:skip view="pretrade" rationale="Unsupported"/>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
 							</xsd:appinfo>
 						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="singlePayment" type="SinglePayment" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies a single fixed amount that is payable by the buyer to the seller on the fixed rate payer payment date. The fixed amount to be paid is specified in terms of a known currency amount.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="periodicPayment" type="PeriodicPayment" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies a periodic schedule of fixed amounts that are payable by the buyer to the seller on the fixed rate payer payment dates. The fixed amount to be paid on each payment date can be specified in terms of a known currency amount or as an amount calculated on a formula basis by reference to a per annum fixed rate. The applicable business day convention and business day for adjusting any fixed rate payer payment date if it would otherwise fall on a day that is not a business day are those specified in the dateAdjustments element within the generalTerms component. ISDA 2003 Term:</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+						<xsd:choice>
+							<xsd:annotation>
+								<xsd:appinfo>
+									<view:override view="transparency" minOccurs="1"/>
+									<view:override view="recordkeeping" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+							<xsd:sequence>
+								<xsd:annotation>
+									<xsd:appinfo>
+										<view:override view="transparency" minOccurs="1"/>
+										<view:override view="recordkeeping" minOccurs="1"/>
+									</xsd:appinfo>
+								</xsd:annotation>
+								<xsd:element name="initialPayment" type="InitialPayment">
+									<xsd:annotation>
+										<xsd:documentation xml:lang="en">Specifies a single fixed payment that is payable by the payer to the receiver on the initial payment date. The fixed payment to be paid is specified in terms of a known currency amount. This element should be used for CDS Index trades and can be used for CDS trades where it is necessary to represent a payment from Seller to Buyer. For CDS trades where a payment is to be made from Buyer to Seller the feeLeg/singlePayment structure must be used.</xsd:documentation>
+										<xsd:appinfo>
+											<view:skip view="pretrade" rationale="Unsupported"/>
+											<view:override view="transparency" minOccurs="1"/>
+											<view:override view="recordkeeping" minOccurs="1"/>
+										</xsd:appinfo>
+									</xsd:annotation>
+								</xsd:element>
+								<xsd:element name="periodicPayment" type="PeriodicPayment" minOccurs="0">
+									<xsd:annotation>
+										<xsd:documentation xml:lang="en">Specifies a periodic schedule of fixed amounts that are payable by the buyer to the seller on the fixed rate payer payment dates. The fixed amount to be paid on each payment date can be specified in terms of a known currency amount or as an amount calculated on a formula basis by reference to a per annum fixed rate. The applicable business day convention and business day for adjusting any fixed rate payer payment date if it would otherwise fall on a day that is not a business day are those specified in the dateAdjustments element within the generalTerms component. ISDA 2003 Term:</xsd:documentation>
+									</xsd:annotation>
+								</xsd:element>
+							</xsd:sequence>
+							<xsd:sequence>
+								<xsd:element name="singlePayment" type="SinglePayment" maxOccurs="unbounded">
+									<xsd:annotation>
+										<xsd:documentation xml:lang="en">Specifies a single fixed amount that is payable by the buyer to the seller on the fixed rate payer payment date. The fixed amount to be paid is specified in terms of a known currency amount.</xsd:documentation>
+										<xsd:appinfo>
+											<view:override view="transparency" minOccurs="1"/>
+											<view:override view="recordkeeping" minOccurs="1"/>
+											<view:override view="pretrade" minOccurs="1"/>
+											<view:override view="reporting" minOccurs="1"/>
+										</xsd:appinfo>
+									</xsd:annotation>
+								</xsd:element>
+								<xsd:element name="periodicPayment" type="PeriodicPayment" minOccurs="0">
+									<xsd:annotation>
+										<xsd:documentation xml:lang="en">Specifies a periodic schedule of fixed amounts that are payable by the buyer to the seller on the fixed rate payer payment dates. The fixed amount to be paid on each payment date can be specified in terms of a known currency amount or as an amount calculated on a formula basis by reference to a per annum fixed rate. The applicable business day convention and business day for adjusting any fixed rate payer payment date if it would otherwise fall on a day that is not a business day are those specified in the dateAdjustments element within the generalTerms component. ISDA 2003 Term:</xsd:documentation>
+									</xsd:annotation>
+								</xsd:element>
+							</xsd:sequence>
+						</xsd:choice>
+						<xsd:element name="periodicPayment" type="PeriodicPayment">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies a periodic schedule of fixed amounts that are payable by the buyer to the seller on the fixed rate payer payment dates. The fixed amount to be paid on each payment date can be specified in terms of a known currency amount or as an amount calculated on a formula basis by reference to a per annum fixed rate. The applicable business day convention and business day for adjusting any fixed rate payer payment date if it would otherwise fall on a day that is not a business day are those specified in the dateAdjustments element within the generalTerms component. ISDA 2003 Term:</xsd:documentation>
+								<xsd:appinfo>
+									<view:skip view="pretrade" rationale="Technical"/>
+									<view:skip view="reporting" rationale="Technical"/>
+									<view:override view="transparency" minOccurs="1"/>
+									<view:override view="recordkeeping" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
 					<xsd:element name="marketFixedRate" type="xsd:decimal" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">An optional element that only has meaning in a credit index trade. This element contains the credit spread ("fair value") at which the trade was executed. Unlike the fixedRate of an index, the marketFixedRate varies over the life of the index depending on market conditions. The marketFixedRate is the price of the index as quoted by trading desks.</xsd:documentation>
@@ -958,7 +1008,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="PCDeliverableObligationCharac">
 				<xsd:sequence>
-					<xsd:element name="qualifyingParticipationSeller" type="xsd:string" minOccurs="0">
+					<xsd:element name="qualifyingParticipationSeller" type="String" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">If Direct Loan Participation is specified as a deliverable obligation characteristic, this specifies any requirements for the Qualifying Participation Seller. The requirements may be listed free-form. ISDA 2003 Term: Qualifying Participation Seller</xsd:documentation>
 						</xsd:annotation>
@@ -1090,12 +1140,12 @@
 					<xsd:documentation xml:lang="en">NOTE: Only allowed as an obligation charcteristic under ISDA Credit 1999. In essence Not Contingent means the repayment of principal cannot be dependant on a formula/index, i.e. to prevent the risk of being delivered an instrument that may never pay any element of principal, and to ensure that the obligation is interest bearing (on a regular schedule). ISDA 2003 Term: Not Contingent</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="excluded" type="xsd:string" minOccurs="0">
+			<xsd:element name="excluded" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A free format string to specify any excluded obligations or deliverable obligations, as the case may be, of the reference entity or excluded types of obligations or deliverable obligations. ISDA 2003 Term: Excluded Obligations/Excluded Deliverable Obligations</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="othReferenceEntityObligations" type="xsd:string" minOccurs="0">
+			<xsd:element name="othReferenceEntityObligations" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">This element is used to specify any other obligations of a reference entity in both obligations and deliverable obligations. The obligations can be specified free-form. ISDA 2003 Term: Other Obligations of a Reference Entity</xsd:documentation>
 				</xsd:annotation>
@@ -1387,6 +1437,12 @@
 	<xsd:complexType name="ReferenceObligation">
 		<xsd:sequence>
 			<xsd:choice>
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
 				<xsd:element ref="bond"/>
 				<xsd:element ref="convertibleBond"/>
 				<xsd:element ref="mortgage"/>

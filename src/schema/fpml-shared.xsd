@@ -59,10 +59,65 @@
 	</xsd:simpleType>
 	<xsd:simpleType name="Scheme">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The base class for all types which define coding schemes.</xsd:documentation>
+			<xsd:documentation xml:lang="en">The base class for all types which define coding schemes that are allowed to be empty.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="NormalizedString">
+			<xsd:minLength value="0">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" value="1"/>
+						<view:override view="recordkeeping" value="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:minLength>
+			<xsd:maxLength value="255"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="NonEmptyScheme">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The base class for all types which define coding schemes that must be populated.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="NormalizedString">
+			<xsd:minLength value="0">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" value="1"/>
+						<view:override view="recordkeeping" value="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:minLength>
+			<xsd:maxLength value="255"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="String">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A string that may not be empty</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:string">
+			<xsd:maxLength value="255"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="NormalizedString">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A normalized string that may not be empty</xsd:documentation>
 		</xsd:annotation>
 		<xsd:restriction base="xsd:normalizedString">
-			<xsd:maxLength value="255"/>
+			<xsd:minLength value="0"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="Token">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A token that may not be empty</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:minLength value="0">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" value="1"/>
+						<view:override view="recordkeeping" value="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:minLength>
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="Token60">
@@ -72,7 +127,7 @@
 				<view:skip view="pretrade" rationale="Unsupported"/>
 			</xsd:appinfo>
 		</xsd:annotation>
-		<xsd:restriction base="xsd:token">
+		<xsd:restriction base="Token">
 			<xsd:minLength value="1"/>
 			<xsd:maxLength value="60"/>
 		</xsd:restriction>
@@ -191,12 +246,12 @@
 					<xsd:documentation xml:lang="en">The set of street and building number information that identifies a postal address within a city.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="city" type="xsd:string" minOccurs="0">
+			<xsd:element name="city" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The city component of a postal address.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="state" type="xsd:string" minOccurs="0">
+			<xsd:element name="state" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A country subdivision used in postal addresses in some countries. For example, US states, Canadian provinces, Swiss cantons.</xsd:documentation>
 				</xsd:annotation>
@@ -206,7 +261,7 @@
 					<xsd:documentation xml:lang="en">The ISO 3166 standard code for the country within which the postal address is located.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="postalCode" type="xsd:string" minOccurs="0">
+			<xsd:element name="postalCode" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The code, required for computerised mail sorting systems, that is allocated to a physical address by a national postal authority.</xsd:documentation>
 				</xsd:annotation>
@@ -501,12 +556,18 @@
 							<xsd:documentation xml:lang="en">The first day of the exercise period for an American style option.</xsd:documentation>
 							<xsd:appinfo>
 								<view:override view="confirmation" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="transparency" minOccurs="1"/>
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="expirationDate" type="AdjustableOrRelativeDate">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The last day within an exercise period for an American style option. For a European style option it is the only day within the exercise period.</xsd:documentation>
+						<xsd:appinfo>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="relevantUnderlyingDate" type="AdjustableOrRelativeDates" minOccurs="0">
@@ -657,6 +718,8 @@
 							<xsd:documentation xml:lang="en">The dates the define the Bermuda option exercise dates and the expiration date. The last specified date is assumed to be the expiration date. The dates can either be specified as a series of explicit dates and associated adjustments or as a series of dates defined relative to another schedule of dates, for example, the calculation period start dates. Where a relative series of dates are defined the first and last possible exercise dates can be separately specified.</xsd:documentation>
 							<xsd:appinfo>
 								<view:override view="confirmation" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="transparency" minOccurs="1"/>
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
@@ -830,7 +893,7 @@
 			<xsd:documentation xml:lang="en">A type that represents information about a unit within an organization.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="name" type="xsd:string" minOccurs="0">
+			<xsd:element name="name" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A name used to describe the organization unit</xsd:documentation>
 				</xsd:annotation>
@@ -954,7 +1017,7 @@
 						<xsd:documentation xml:lang="en">The currency in which an amount is denominated.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="units" type="xsd:normalizedString">
+				<xsd:element name="units" type="NormalizedString">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">The units in which an amount (not monetary) is denominated.</xsd:documentation>
 					</xsd:annotation>
@@ -1070,7 +1133,7 @@
 					<xsd:documentation xml:lang="en">A telephonic contact.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="email" type="xsd:normalizedString" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="email" type="NormalizedString" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">An address on an electronic mail or messaging sysem .</xsd:documentation>
 				</xsd:annotation>
@@ -1182,7 +1245,7 @@
 			<xsd:documentation xml:lang="en">The code representation of a country or an area of special sovereignty. By default it is a valid 2 character country code as defined by the ISO standard 3166-1 alpha-2 - Codes for representation of countries http://www.niso.org/standards/resources/3166.html.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
-			<xsd:extension base="xsd:token">
+			<xsd:extension base="Token">
 				<xsd:attribute name="countryScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/iso3166"/>
 			</xsd:extension>
 		</xsd:simpleContent>
@@ -1525,7 +1588,7 @@
 			<xsd:documentation xml:lang="en">A legal entity identifier (e.g. RED entity code).</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
+			<xsd:extension base="NonEmptyScheme">
 				<xsd:attribute name="entityIdScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/entity-id-RED-1-0"/>
 			</xsd:extension>
 		</xsd:simpleContent>
@@ -1929,7 +1992,7 @@
 			<xsd:documentation xml:lang="en">A type describing a financial formula, with its description and components.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="formulaDescription" type="xsd:string" minOccurs="0">
+			<xsd:element name="formulaDescription" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Text description of the formula</xsd:documentation>
 				</xsd:annotation>
@@ -1951,7 +2014,7 @@
 			<xsd:documentation xml:lang="en">Elements describing the components of the formula. The name attribute points to a value used in the math element. The href attribute points to a numeric value defined elsewhere in the document that is used by the formula component.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="componentDescription" type="xsd:string">
+			<xsd:element name="componentDescription" type="String">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Text description of the component</xsd:documentation>
 				</xsd:annotation>
@@ -1962,7 +2025,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="name" type="xsd:normalizedString"/>
+		<xsd:attribute name="name" type="NormalizedString"/>
 	</xsd:complexType>
 	<xsd:complexType name="Frequency">
 		<xsd:annotation>
@@ -2024,6 +2087,8 @@
 					<xsd:documentation xml:lang="en">The currency in which cash settlement occurs for non-deliverable forwards and cash-settled options (non-deliverable or otherwise).</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="pretrade" minOccurs="1"/>
+					    <view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
@@ -2448,7 +2513,7 @@
 					<xsd:documentation xml:lang="en">A specific page for the rate source for obtaining a market rate.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="rateSourcePageHeading" type="xsd:string" minOccurs="0">
+			<xsd:element name="rateSourcePageHeading" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The heading for the rate source on a given rate source page.</xsd:documentation>
 				</xsd:annotation>
@@ -2615,6 +2680,10 @@
 				<xsd:element name="entityName" type="EntityName">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">The name of the reference entity. A free format string. FpML does not define usage rules for this element.</xsd:documentation>
+					    <xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+							<view:override view="transparency" minOccurs="1"/>
+						</xsd:appinfo>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="entityId" type="EntityId" minOccurs="0" maxOccurs="unbounded">
@@ -2627,9 +2696,9 @@
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A legal entity identifier (e.g. RED entity code)..</xsd:documentation>
 					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:skip view="transparency" minOccurs="1"/>
 						<view:skip view="reporting" rationale="Technical"/>
-						<view:skip view="recordkeeping" rationale="Technical"/>
-						<view:skip view="transparency" rationale="Technical"/>
 						<view:skip view="pretrade" rationale="Technical"/>
 					</xsd:appinfo>
 				</xsd:annotation>
@@ -3211,7 +3280,7 @@
 			<xsd:documentation xml:lang="en">A code that describes what type of role an organization plays, for example a SwapsDealer, a Major Swaps Participant, or Other</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
-			<xsd:extension base="xsd:token">
+			<xsd:extension base="Token">
 				<xsd:attribute name="organizationTypeScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/organization-type"/>
 			</xsd:extension>
 		</xsd:simpleContent>
@@ -3324,7 +3393,7 @@
 			<xsd:documentation xml:lang="en">The data type used for party identifiers.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
+			<xsd:extension base="NonEmptyScheme">
 				<xsd:attribute name="partyIdScheme" type="xsd:anyURI" default="http://www.fpml.org/coding-scheme/external/iso9362"/>
 			</xsd:extension>
 		</xsd:simpleContent>
@@ -3753,26 +3822,26 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:sequence minOccurs="0">
-				<xsd:element name="honorific" type="xsd:normalizedString" minOccurs="0">
+				<xsd:element name="honorific" type="NormalizedString" minOccurs="0">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">An honorific title, such as Mr., Ms., Dr. etc.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="firstName" type="xsd:normalizedString">
+				<xsd:element name="firstName" type="NormalizedString">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">Given name, such as John or Mary.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:choice minOccurs="0">
-					<xsd:element name="middleName" type="xsd:normalizedString" maxOccurs="unbounded"/>
+					<xsd:element name="middleName" type="NormalizedString" maxOccurs="unbounded"/>
 					<xsd:element name="initial" type="Initial" maxOccurs="unbounded"/>
 				</xsd:choice>
-				<xsd:element name="surname" type="xsd:normalizedString">
+				<xsd:element name="surname" type="NormalizedString">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">Family name, such as Smith or Jones.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="suffix" type="xsd:normalizedString" minOccurs="0">
+				<xsd:element name="suffix" type="NormalizedString" minOccurs="0">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">Name suffix, such as Jr., III, etc.</xsd:documentation>
 					</xsd:annotation>
@@ -3879,7 +3948,7 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="name" type="xsd:normalizedString" minOccurs="0">
+			<xsd:element name="name" type="NormalizedString" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The name of the structure, e.g "USDLIBOR-3M EOD Curve".</xsd:documentation>
 				</xsd:annotation>
@@ -4131,7 +4200,7 @@
 					<xsd:documentation xml:lang="en">An institution (party) identifier, e.g. a bank identifier code (BIC).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="referenceBankName" type="xsd:string" minOccurs="0">
+			<xsd:element name="referenceBankName" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The name of the institution (party). A free format string. FpML does not define usage rules for the element.</xsd:documentation>
 				</xsd:annotation>
@@ -4429,18 +4498,18 @@
 					<xsd:documentation xml:lang="en">Indicates the type of media used to store the content. mimeType is used to determine the software product(s) that can read the content. MIME Types are described in RFC 2046.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="name" type="xsd:normalizedString" minOccurs="0">
+			<xsd:element name="name" type="NormalizedString" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The name of the resource.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="comments" type="xsd:string" minOccurs="0">
+			<xsd:element name="comments" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Any additional comments that are deemed necessary. For example, which software version is required to open the document? Or, how does this resource relate to the others for this event?</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:choice minOccurs="0">
-				<xsd:element name="string" type="xsd:string">
+				<xsd:element name="string" type="String">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">Provides extra information as string. In case the extra information is in XML format, a CDATA section must be placed around the source message to prevent its interpretation as XML content.</xsd:documentation>
 					</xsd:annotation>
@@ -4981,7 +5050,7 @@
 			<xsd:documentation xml:lang="en">A type that describes the set of street and building number information that identifies a postal address within a city.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="streetLine" type="xsd:string" maxOccurs="unbounded">
+			<xsd:element name="streetLine" type="String" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">An individual line of street and building number information, forming part of a postal address.</xsd:documentation>
 				</xsd:annotation>
@@ -5121,7 +5190,7 @@
 					<xsd:documentation xml:lang="en">The type of telephone number (work, personal, mobile).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="number" type="xsd:string">
+			<xsd:element name="number" type="String">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A telephonic contact.</xsd:documentation>
 				</xsd:annotation>
@@ -5147,7 +5216,7 @@
 			<xsd:documentation xml:lang="en">A trade reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
+			<xsd:extension base="NonEmptyScheme">
 				<xsd:attribute name="tradeIdScheme" type="xsd:anyURI">
 					<xsd:annotation>
 						<xsd:appinfo>
@@ -5269,6 +5338,9 @@
 			<xsd:element name="buyerPartyReference" type="PartyReference">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the party that buys this instrument, ie. pays for this instrument and receives the rights defined by it. See 2000 ISDA definitions Article 11.1 (b). In the case of FRAs this the fixed rate payer.</xsd:documentation>
+				    <xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="buyerAccountReference" type="AccountReference" minOccurs="0">
@@ -5282,6 +5354,9 @@
 			<xsd:element name="sellerPartyReference" type="PartyReference">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the party that sells ("writes") this instrument, i.e. that grants the rights defined by this instrument and in return receives a payment for it. See 2000 ISDA definitions Article 11.1 (a). In the case of FRAs this is the floating rate payer.</xsd:documentation>
+				    <xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="sellerAccountReference" type="AccountReference" minOccurs="0">
@@ -5509,6 +5584,9 @@
 			<xsd:element name="payerPartyReference" type="PartyReference">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the party responsible for making the payments defined by this structure.</xsd:documentation>
+				    <xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="payerAccountReference" type="AccountReference" minOccurs="0">
@@ -5527,6 +5605,9 @@
 			<xsd:group ref="Payer.model">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the party responsible for making the payments defined by this structure.</xsd:documentation>
+				    <xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:group>
 			<xsd:group ref="Receiver.model">
@@ -5638,6 +5719,9 @@
 			<xsd:element name="primaryAssetClass" type="AssetClass" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A classification of the most important risk class of the trade. FpML defines a simple asset class categorization using a coding scheme.</xsd:documentation>
+				    <xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="secondaryAssetClass" type="AssetClass" minOccurs="0" maxOccurs="unbounded">
@@ -5648,16 +5732,38 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="productType" type="ProductType" minOccurs="0" maxOccurs="unbounded">
+			<xsd:choice>
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A classification of the type of product. FpML defines a simple product categorization using a coding scheme.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="productId" type="ProductId" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A product reference identifier. The product ID is an identifier that describes the key economic characteristics of the trade type, with the exception of concepts such as size (notional, quantity, number of units) and price (fixed rate, strike, etc.) that are negotiated for each transaction. It can be used to hold identifiers such as the "UPI" (universal product identifier) required by certain regulatory reporting rules. It can also be used to hold identifiers of benchmark products or product temnplates used by certain trading systems or facilities. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
+				<xsd:sequence>
+					<xsd:element name="productType" type="ProductType" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A classification of the type of product. FpML defines a simple product categorization using a coding scheme.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="confirmation" minOccurs="0"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="productId" type="ProductId" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A product reference identifier. The product ID is an identifier that describes the key economic characteristics of the trade type, with the exception of concepts such as size (notional, quantity, number of units) and price (fixed rate, strike, etc.) that are negotiated for each transaction. It can be used to hold identifiers such as the "UPI" (universal product identifier) required by certain regulatory reporting rules. It can also be used to hold identifiers of benchmark products or product temnplates used by certain trading systems or facilities. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:element name="productId" type="ProductId" minOccurs="1" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A product reference identifier. The product ID is an identifier that describes the key economic characteristics of the trade type, with the exception of concepts such as size (notional, quantity, number of units) and price (fixed rate, strike, etc.) that are negotiated for each transaction. It can be used to hold identifiers such as the "UPI" (universal product identifier) required by certain regulatory reporting rules. It can also be used to hold identifiers of benchmark products or product temnplates used by certain trading systems or facilities. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
+						<xsd:appinfo>
+							<view:exclusive view="recordkeeping"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 			<xsd:element name="assetClass" type="AssetClass" minOccurs="0" maxOccurs="unbounded" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="This element has been moved to before productType">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A classification of the risk class of the trade. FpML defines a simple asset class categorization using a coding scheme.</xsd:documentation>
@@ -5709,7 +5815,7 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="routingName" type="xsd:string">
+			<xsd:element name="routingName" type="String">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A real name that is used to identify a party involved in the routing of a payment.</xsd:documentation>
 				</xsd:annotation>
@@ -5719,12 +5825,12 @@
 					<xsd:documentation xml:lang="en">A physical postal address via which a payment can be routed.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="routingAccountNumber" type="xsd:string" minOccurs="0">
+			<xsd:element name="routingAccountNumber" type="String" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">An account number via which a payment can be routed.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="routingReferenceText" type="xsd:string" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="routingReferenceText" type="String" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A piece of free-format text used to assist the identification of a party involved in the routing of a payment.</xsd:documentation>
 				</xsd:annotation>
@@ -5813,6 +5919,12 @@
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" base="xsd:normalizedString"/>  <!-- allow 0 length issuer IDs -->
+						<view:override view="recordkeeping" base="xsd:normalizedString"/>
+					</xsd:appinfo>
+				</xsd:annotation>
 				<xsd:attribute name="issuerIdScheme" type="xsd:anyURI"/>
 			</xsd:extension>
 		</xsd:simpleContent>
