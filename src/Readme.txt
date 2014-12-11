@@ -34,6 +34,7 @@ Confirmation Schemas:
 * fpml-eqd.xsd - Equity Option and Equity Forward Product Definitions.
 * fpml-eq-shared.xsd - Definitions shared by types with Equity Underlyers.
 * fpml-fx.xsd - Foreign Exchange Product Definitions.
+* fpml-fx-complex.xsd - Complex Foreign Exchange Product Definitions such as Targets products.
 * fpml-generic-5-3 - Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
 * fpml-ird.xsd - Interest rate derivative product definitions.
 * fpml-main.xsd - Root definitions.
@@ -133,6 +134,7 @@ Reporting Schemas:
 * fpml-eqd.xsd - Equity Option and Equity Forward Product Definitions.
 * fpml-eq-shared.xsd - Definitions shared by types with Equity Underlyers.
 * fpml-fx.xsd - Foreign Exchange Product Definitions.	
+* fpml-fx-complex.xsd - Complex Foreign Exchange Product Definitions such as Targets products.
 * fpml-generic.xsd – Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
 * fpml-ird.xsd - Interest rate derivative product definitions.
 * fpml-main.xsd - Root definitions.
@@ -190,6 +192,7 @@ Recordkeeping Schemas:
 * fpml-eqd.xsd - Equity Option and Equity Forward Product Definitions.
 * fpml-eq-shared.xsd - Definitions shared by types with Equity Underlyers.
 * fpml-fx.xsd - Foreign Exchange Product Definitions.
+* fpml-fx-complex.xsd - Complex Foreign Exchange Product Definitions such as Targets products.
 * fpml-generic.xsd – Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
 * fpml-ird.xsd - Interest rate derivative product definitions.
 * fpml-main.xsd - Root definitions.
@@ -233,6 +236,7 @@ Transparency - Schemas:
 * fpml-eqd.xsd - Equity Option and Equity Forward Product Definitions.
 * fpml-eq-shared.xsd - Definitions shared by types with Equity Underlyers.
 * fpml-fx.xsd - Foreign Exchange Product Definitions.
+* fpml-fx-complex.xsd - Complex Foreign Exchange Product Definitions such as Targets products.
 * fpml-generic.xsd – Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
 * fpml-ird.xsd - Interest rate derivative product definitions.
 * fpml-main.xsd - Root definitions.
