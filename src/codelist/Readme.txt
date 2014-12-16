@@ -174,6 +174,7 @@ FpML Schemes (represented in XML)
  service-status
  set-of-schemes (catalog of all schemes)
  settled-entity-matrix-source
+ settlement-day
  settlement-method
  settlement-price-default-election
  settlement-price-source
