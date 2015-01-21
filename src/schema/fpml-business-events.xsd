@@ -276,6 +276,57 @@
 			<xsd:element name="approvalId" type="ApprovalId"/>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="CreditLimitUtilization">
+		<xsd:annotation>
+			<xsd:documentation/>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale=" Unsupported "/>
+				<view:skip view="recordkeeping" rationale=" Unsupported "/>
+				<view:skip view="reporting" rationale=" Unsupported "/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="executed" type="CreditLimitUtilizationPosition">
+				<xsd:annotation>
+					<xsd:documentation>Credit limit utilization attributable to executed trades.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="pending" type="CreditLimitUtilizationPosition">
+				<xsd:annotation>
+					<xsd:documentation>Credit limit utilization attributable to pending unexecuted orders.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CreditLimitUtilizationPosition">
+		<xsd:annotation>
+			<xsd:documentation/>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale=" Unsupported "/>
+				<view:skip view="recordkeeping" rationale=" Unsupported "/>
+				<view:skip view="reporting" rationale=" Unsupported "/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="short" type="NonNegativeDecimal">
+					<xsd:annotation>
+						<xsd:documentation>Credit limit utilization attributable to short positions.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="long" type="NonNegativeDecimal">
+					<xsd:annotation>
+						<xsd:documentation>Credit limit utilization attributable to long positions.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="global" type="NonNegativeDecimal">
+				<xsd:annotation>
+					<xsd:documentation>Global credit limit utilization amount, agnostic of long/short position direction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:complexType>
 	<xsd:complexType name="DeClear">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A structure describing a declear event. The deClear event allows a firm to request that a trade be removed from clearing, or a clearing service to request consent for this, or to report that is has been done.</xsd:documentation>
@@ -351,7 +402,6 @@
 				<view:skip view="transparency" rationale="Unsupported"/>
 			</xsd:appinfo>
 		</xsd:annotation>
-		<!--<xsd:group ref="Events.model"/> BPWG2014 Replaced by the below - comment to be deleted before 5.8LCWD  -->
 		<xsd:choice>
 			<xsd:group ref="TradingAndPostTradeEvents.model"/>
 			<xsd:group ref="ChangeEvents.model"/>
@@ -365,6 +415,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:choice>
+		<!--<xsd:group ref="Events.model"/> BPWG2014 Replaced by the below - comment to be deleted before 5.8LCWD  -->
 	</xsd:complexType>
 	<xsd:complexType name="EventType">
 		<xsd:annotation>
@@ -407,7 +458,14 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="clipSize" type="xsd:integer"/>
-			<xsd:element name="amountUtilized" type="xsd:integer" minOccurs="0"/>
+			<xsd:choice minOccurs="0">
+				<xsd:element name="amountUtilized" type="xsd:integer"/>
+				<xsd:element name="utilization" type="CreditLimitUtilization">
+					<xsd:annotation>
+						<xsd:documentation>Credit limit utilization breakdown by executed trades and pending orders.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 			<xsd:element name="amountRemaining" type="xsd:integer" minOccurs="0"/>
 			<xsd:element name="currency" type="Currency" minOccurs="0"/>
 			<xsd:element name="velocity" type="Velocity" minOccurs="0"/>
@@ -1400,7 +1458,7 @@
 		</xsd:choice>
 	</xsd:group>
 	<!-- Lyteck: this group is not used, deleted before 5.8WD2. just here to show how the Events.model would be represented. -->
-<!--	<xsd:group name="Events-alternate.model">
+	<!--	<xsd:group name="Events-alternate.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Alternate Events.model representation.</xsd:documentation>
 		</xsd:annotation>
@@ -1421,7 +1479,7 @@
 			</xsd:element>
 		</xsd:choice>
 	</xsd:group>
--->	
+-->
 	<xsd:group name="OptionsEvents.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Choice between options related events.</xsd:documentation>
@@ -1456,7 +1514,7 @@
 			<xsd:documentation xml:lang="en">Choice between amendment, increase, termination, and novation events.</xsd:documentation>
 			<xsd:appinfo>
 				<view:skip view="pretrade" rationale="Unsupported"/>
-			</xsd:appinfo>			
+			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:choice>
 			<xsd:element name="amendment" type="TradeAmendmentContent">
