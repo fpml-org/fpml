@@ -30,6 +30,7 @@ FpML Schemes (represented in XML)
  category (missing)
  cdx-index-annex-source
  clearance-system
+ clearing-exception-reason - (status: working-draft)
  clearing-status
  collateral-dispute-resolution-method-code
  collateral-dispute-resolution-method-reason
@@ -89,6 +90,8 @@ FpML Schemes (represented in XML)
  day-count
  day-count-fraction
  declear-reason
+ delivery-method - (status: working-draft)
+ delivery-risk
  derivative-calculation-method
  designated-priority
  determination-method
@@ -135,7 +138,7 @@ FpML Schemes (represented in XML)
  organization-type
  org-type-category
  originating-event
- package-type
+ package-type - (status: working-draft)
  party-relationship-type
  party-role
  party-role-type
