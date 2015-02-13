@@ -1,4 +1,4 @@
-Copyright © 2014 International Swaps and Derivatives Association. All rights reserved.
+Copyright © 2015 International Swaps and Derivatives Association. All rights reserved.
 --------------------------------------------------------------------------------------
 
 FpML 5.x - Readme file
@@ -35,12 +35,14 @@ Confirmation Schemas:
 * fpml-eq-shared.xsd - Definitions shared by types with Equity Underlyers.
 * fpml-fx.xsd - Foreign Exchange Product Definitions.
 * fpml-fx-complex.xsd - Complex Foreign Exchange Product Definitions such as Targets products.
-* fpml-generic-5-3 - Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
+* fpml-generic - Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
 * fpml-ird.xsd - Interest rate derivative product definitions.
+* fpml-loan.xsd - Commercial Loans product definitions.
 * fpml-main.xsd - Root definitions.
 * fpml-mktenv.xsd – Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
 * fpml-msg.xsd - High level definitions related to messaging.
 * fpml-option-shared.xsd - Shared option definitions used for defining the common features of options.
+* fpml-repo.xsd - Repo definitions.
 * fpml-return-swaps.xsd - Return Swaps Product Definitions.
 * fpml-riskdef.xsd – Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
 * fpml-shared.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
@@ -78,6 +80,8 @@ Confirmation Schemas:
 	 * fx-derivatives
 	 * inflation-swaps
 	 * interest-rate-derivatives
+	 * loan
+	 * repo
 	 * securities
 	 * variance-swaps
 
