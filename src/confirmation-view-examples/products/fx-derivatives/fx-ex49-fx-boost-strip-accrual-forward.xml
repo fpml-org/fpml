@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+see template: fx-ex52-fx-boost-strip-accrual-forward.pdf
+
+  	
+
+-->
+<executionNotification xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" fpmlVersion="5-8" xsi:schemaLocation="http://www.fpml.org/FpML-5/master ../../../schema/fpml-main.xsd http://www.w3.org/2000/09/xmldsig# ../../../schema/xmldsig-core-schema.xsd">
+    <header>
+        <messageId messageIdScheme="http://www.executionnotificationservice.com/coding-scheme/messageId">FX456a789b</messageId>
+        <sentBy messageAddressScheme="http://www.executionnotificationservice.com/partyId">EXECSRV</sentBy>
+        <sendTo messageAddressScheme="http://www.executionnotificationservice.com/partyId">PARTYA</sendTo>
+        <creationTimestamp>2010-10-15T08:57:00Z</creationTimestamp>
+    </header>
+    <isCorrection>false</isCorrection>
+    <trade>
+        <tradeHeader>
+            <partyTradeIdentifier>
+                <partyReference href="partyA"/>
+                <tradeId tradeIdScheme="#partyA">12345</tradeId>
+            </partyTradeIdentifier>
+            <tradeDate>2010-10-15</tradeDate>
+        </tradeHeader>
+        <fxAccrualForward>
+            <!--extands "Product" base calss -->
+            <productType>FxAccrualForward</productType>
+            <!--USD Notional Amount / Accumulation Dates) * Accumulation Factor
+                  Steps - define the breaks similar to strips in Targets  
+                  A1 - USD 440,000.00 - Oct 15 2010
+                  A2 - USD 440,000.00 - Nov 16 2010
+                  A3 - USD 460,000.00 - Dec 16 2010
+                  A4 - USD 420,000.00 - Jan 18 2011
+                  -->
+            <notionalAmount>
+                <initialValue>440000.00</initialValue>
+                <step>
+                    <stepDate>2010-12-16</stepDate>
+                    <stepValue>460000.00</stepValue>
+                </step>
+                <step>
+                    <stepDate>2011-01-18</stepDate>
+                    <stepValue>420000.00</stepValue>
+                </step>
+                <currency>USD</currency>
+            </notionalAmount>
+            <counterCurrencyAmount>
+                <initialValue>49280000.00</initialValue>
+                <step>
+                    <stepDate>2010-12-16</stepDate>
+                    <stepValue>51520000.00</stepValue>
+                </step>
+                <step>
+                    <stepDate>2011-01-18</stepDate>
+                    <stepValue>47040000</stepValue>
+                </step>
+                <currency>JPY</currency>
+            </counterCurrencyAmount>
+            <expirySchedule>
+                <adjustedDate>2010-11-15</adjustedDate>
+                <adjustedDate>2010-12-15</adjustedDate>
+                <adjustedDate>2011-01-17</adjustedDate>
+                <adjustedDate>2011-02-15</adjustedDate>
+                <finalExpiryDate>2011-02-15</finalExpiryDate>
+            </expirySchedule>
+            <settlementSchedule>
+                <dateAdjustments>
+                    <businessDayConvention>FOLLOWING</businessDayConvention>
+                    <businessCenters>
+                        <businessCenter>USNY</businessCenter>
+                        <businessCenter>JPTO</businessCenter>
+                    </businessCenters>
+                </dateAdjustments>
+                <adjustedDate>2010-11-17</adjustedDate>
+                <adjustedDate>2010-12-17</adjustedDate>
+                <adjustedDate>2011-01-19</adjustedDate>
+                <adjustedDate>2011-02-17</adjustedDate>
+                <finalSettlementDate>2011-02-17</finalSettlementDate>
+            </settlementSchedule>
+            <!--Vanilla Payoff Region - describes the payoff process-->
+            <vanillaPayoffRegion>
+                <exchangedCurrency1>
+                    <payerPartyReference href="partyB"/>
+                    <receiverPartyReference href="partyA"/>
+                    <currency>USD</currency>
+                </exchangedCurrency1>
+                <exchangedCurrency2>
+                    <payerPartyReference href="partyA"/>
+                    <receiverPartyReference href="partyB"/>
+                    <currency>JPY</currency>
+                </exchangedCurrency2>
+                <strike>
+                    <rate>112</rate>
+                    <quoteBasis>Currency2PerCurrency1</quoteBasis>
+                </strike>
+            </vanillaPayoffRegion>
+            <!--Accrual Process - describes the accrual process-->
+            <accrualProcess>
+                <observable id="ob1">
+                    <quotedCurrencyPair>
+                        <!--what it is you are measuring. -->
+                        <currency1>USD</currency1>
+                        <currency2>JPY</currency2>
+                        <quoteBasis>Currency2PerCurrency1</quoteBasis>
+                    </quotedCurrencyPair>
+                    <fixingInformationSource>
+                        <!--Describes the source the accrual event based on-->
+                        <rateSource>WM Reuters</rateSource>
+                        <rateSourcePage>JPY1</rateSourcePage>
+                        <fixingTime>
+                            <hourMinuteTime>10:00:00</hourMinuteTime>
+                            <businessCenter>USNY</businessCenter>
+                        </fixingTime>
+                    </fixingInformationSource>
+                </observable>
+                <accrualRegion>
+                    <observableReference href="ob1"/>
+                    <upperBound>
+                        <condition>Below</condition>
+                        <level>112.00</level>
+                    </upperBound>
+                    <accrualFactor>
+                        <initialValue>2</initialValue>
+                    </accrualFactor>
+                </accrualRegion>
+                <accrualRegion>
+                    <observableReference href="ob1"/>
+                    <lowerBound>
+                        <condition>AtOrAbove</condition>
+                        <level>112.00</level>
+                    </lowerBound>
+                    <upperBound>
+                        <condition>Below</condition>
+                        <level>120.00</level>
+                    </upperBound>
+                </accrualRegion>
+                <fixingSchedule>
+                    <!--the dates when you are measuring-->
+                    <startDate>2010-10-15</startDate>
+                    <endDate>2011-02-15</endDate>
+                    <observationFrequency>
+                        <periodMultiplier>1</periodMultiplier>
+                        <period>D</period>
+                    </observationFrequency>
+                    <dateAdjustments>
+                        <businessDayConvention>FOLLOWING</businessDayConvention>
+                        <businessCenters>
+                            <businessCenter>USNY</businessCenter>
+                            <businessCenter>JPTO</businessCenter>
+                        </businessCenters>
+                    </dateAdjustments>
+                    <numberOfFixings>21</numberOfFixings>
+                </fixingSchedule>
+            </accrualProcess>
+            <additionalPayment>
+                <payerPartyReference href="partyB"/>
+                <receiverPartyReference href="partyA"/>
+                <paymentAmount>
+                    <currency>USD</currency>
+                    <amount>10000.00</amount>
+                </paymentAmount>
+                <paymentDate>
+                    <adjustableDate>
+                        <unadjustedDate>2012-12-10</unadjustedDate>
+                        <dateAdjustments>
+                            <businessDayConvention>FOLLOWING</businessDayConvention>
+                            <businessCenters>
+                                <businessCenter>USNY</businessCenter>
+                            </businessCenters>
+                        </dateAdjustments>
+                    </adjustableDate>
+                </paymentDate>
+            </additionalPayment>
+        </fxAccrualForward>
+        <calculationAgent>
+            <calculationAgentPartyReference href="partyA"/>
+        </calculationAgent>
+    </trade>
+    <party id="partyA">
+        <partyId>123</partyId>
+    </party>
+    <party id="partyB">
+        <partyId>456</partyId>
+    </party>
+</executionNotification>

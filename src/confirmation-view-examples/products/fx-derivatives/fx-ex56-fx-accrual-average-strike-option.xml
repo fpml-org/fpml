@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+see template: fx-ex55-fx-(accrual)-average-strike-option.docx. Note: the template does not cover accrualProcess
+
+
+  	
+  	
+-->
+<executionNotification xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" fpmlVersion="5-8" xsi:schemaLocation="http://www.fpml.org/FpML-5/master ../../../schema/fpml-main.xsd http://www.w3.org/2000/09/xmldsig# ../../../schema/xmldsig-core-schema.xsd">
+    <header>
+        <messageId messageIdScheme="http://www.executionnotificationservice.com/coding-scheme/messageId">FX456a789b</messageId>
+        <sentBy messageAddressScheme="http://www.executionnotificationservice.com/partyId">EXECSRV</sentBy>
+        <sendTo messageAddressScheme="http://www.executionnotificationservice.com/partyId">PARTYA</sendTo>
+        <creationTimestamp>2014-06-24T08:57:00Z</creationTimestamp>
+    </header>
+    <isCorrection>false</isCorrection>
+    <trade>
+        <tradeHeader>
+            <partyTradeIdentifier>
+                <partyReference href="partyA"/>
+                <tradeId tradeIdScheme="#partyA">12345</tradeId>
+            </partyTradeIdentifier>
+            <tradeDate>2005-10-03</tradeDate>
+        </tradeHeader>
+        <fxAccrualOption>
+            <productType>FxAccrualOption</productType>
+            <buyerPartyReference href="partyB"/>
+            <sellerPartyReference href="partyA"/>
+            <!--Quoted currency pair - informs you of what the value of the underlying payment and what the number in the strike means.-->
+            <putCurrency>JPY</putCurrency>
+            <callCurrency>GPB</callCurrency>
+            <notionalAmount>
+                <initialValue>4000000</initialValue>
+                <currency>GBP</currency>
+            </notionalAmount>
+            <!-- ### Average Strike ### -->
+            <!--counterCurrencyAmount/amount is optional. 
+            A JPY amount determined as follows: Reference Currency Notional Amount * (Average Strike Forward + Strike Adjustment) -->
+            <expiryDate>
+                <adjustedDate>2005-10-31</adjustedDate>
+                <expiryTime>
+                    <hourMinuteTime>15:00:00</hourMinuteTime>
+                    <businessCenter>JPTO</businessCenter>
+                </expiryTime>
+            </expiryDate>
+            <settlementDate>
+                <dateAdjustments>
+                    <!--optional component-->
+                    <businessDayConvention>FOLLOWING</businessDayConvention>
+                    <businessCenters>
+                        <businessCenter>JPTO</businessCenter>
+                        <businessCenter>GBLO</businessCenter>
+                    </businessCenters>
+                </dateAdjustments>
+                <adjustedDate>2005-11-02</adjustedDate>
+            </settlementDate>
+            <!-- ### Average Strike ### -->
+            <averageStrike id="averageStrike">
+                <!--naming and order is similar to accrualProcess. if in accrualProcess's "observable" and "fixingSchedule" were together, these two components could share the type-->
+                <observable>
+                    <!--what the rate we are observing and  -->
+                    <quotedCurrencyPair>
+                        <!--what it is you are measuring. -->
+                        <currency1>USD</currency1>
+                        <currency2>JPY</currency2>
+                        <quoteBasis>Currency2PerCurrency1</quoteBasis>
+                    </quotedCurrencyPair>
+                    <fixingInformationSource>
+                        <!--Describes the source the observation is based on-->
+                        <rateSource>Reuters</rateSource>
+                        <rateSourcePage>BTMFIX</rateSourcePage>
+                        <fixingTime>
+                            <hourMinuteTime>15:00:00</hourMinuteTime>
+                            <businessCenter>JPTO</businessCenter>
+                        </fixingTime>
+                    </fixingInformationSource>
+                </observable>
+                <fixingSchedule>
+                    <!--the dates when you are measuring-->
+                    <startDate>2005-10-03</startDate>
+                    <endDate>2005-10-31</endDate>
+                    <observationFrequency>
+                        <periodMultiplier>1</periodMultiplier>
+                        <period>D</period>
+                    </observationFrequency>
+                    <observationDayType>Business</observationDayType>
+                    <dateAdjustments>
+                        <businessDayConvention>FOLLOWING</businessDayConvention>
+                        <businessCenters>
+                            <businessCenter>JPTO</businessCenter>
+                        </businessCenters>
+                    </dateAdjustments>
+                </fixingSchedule>
+                <averagingMethod>Arithmetic</averagingMethod>
+                <!--e.g. Arithmetic/Harmonic -->
+                <precision>4</precision>
+                <!-- ### Average Strike ### -->
+                <!--The Average Strike is the average of the fixings across the schedule and then layer an Adjustment on the top of it. Only applicable to Average Strike examples -->
+                <strikeAdjustment>-0.44</strikeAdjustment>
+            </averageStrike>
+            <accrualProcess>
+                <!--Describes accrual process -->
+                <observable id="ob1">
+                    <quotedCurrencyPair>
+                        <!--what it is you are measuring. -->
+                        <currency1>USD</currency1>
+                        <currency2>JPY</currency2>
+                        <quoteBasis>Currency2PerCurrency1</quoteBasis>
+                    </quotedCurrencyPair>
+                    <fixingInformationSource>
+                        <!--Describes the source the accrual event based on-->
+                        <rateSource>Reuters</rateSource>
+                        <rateSourcePage>BTMFIX</rateSourcePage>
+                        <fixingTime>
+                            <hourMinuteTime>15:00:00</hourMinuteTime>
+                            <businessCenter>JPTO</businessCenter>
+                        </fixingTime>
+                    </fixingInformationSource>
+                </observable>
+                <accrualRegion>
+                    <observableReference href="ob1"/>
+                    <upperBound>
+                        <condition>Below</condition>
+                        <averageStrikeReference href="averageStrike"/>
+                    </upperBound>
+                    <accrualFactor>
+                        <initialValue>2</initialValue>
+                    </accrualFactor>
+                </accrualRegion>
+                <accrualRegion>
+                    <observableReference href="ob1"/>
+                    <lowerBound>
+                        <condition>AtOrAbove</condition>
+                        <averageStrikeReference href="averageStrike"/>
+                    </lowerBound>
+                    <upperBound>
+                        <condition>Below</condition>
+                        <level>120.00</level>
+                    </upperBound>
+                </accrualRegion>
+                <fixingSchedule>
+                    <!--the dates when you are mesuaring-->
+                    <startDate>2005-10-03</startDate>
+                    <endDate>2005-10-31</endDate>
+                    <observationFrequency>
+                        <periodMultiplier>1</periodMultiplier>
+                        <period>D</period>
+                    </observationFrequency>
+                    <dateAdjustments>
+                        <businessDayConvention>FOLLOWING</businessDayConvention>
+                        <businessCenters>
+                            <businessCenter>JPTO</businessCenter>
+                        </businessCenters>
+                    </dateAdjustments>
+                    <numberOfFixings>20</numberOfFixings>
+                </fixingSchedule>
+            </accrualProcess>
+            <!--optional Payment-->
+            <premium>
+                <payerPartyReference href="partyB"/>
+                <receiverPartyReference href="partyA"/>
+                <paymentDate>
+                    <adjustableDate>
+                        <unadjustedDate>2005-10-05</unadjustedDate>
+                        <dateAdjustments>
+                            <businessDayConvention>NONE</businessDayConvention>
+                        </dateAdjustments>
+                    </adjustableDate>
+                </paymentDate>
+                <paymentAmount>
+                    <currency>JPY</currency>
+                    <amount>40000000</amount>
+                </paymentAmount>
+            </premium>
+        </fxAccrualOption>
+        <calculationAgent>
+            <calculationAgentPartyReference href="partyA"/>
+        </calculationAgent>
+        <governingLaw>GBEN</governingLaw>
+    </trade>
+    <party id="partyA">
+        <partyId>123</partyId>
+    </party>
+    <party id="partyB">
+        <partyId>456</partyId>
+    </party>
+</executionNotification>

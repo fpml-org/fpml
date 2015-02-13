@@ -91,7 +91,6 @@ FpML Schemes (represented in XML)
  day-count-fraction
  declear-reason
  delivery-method - (status: working-draft)
- delivery-risk
  derivative-calculation-method
  designated-priority
  determination-method

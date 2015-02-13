@@ -12,12 +12,11 @@
 		</xsd:appinfo>
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-fx.xsd"/>
-
 	<!--
-================
-    complexTypes    
-================
--->
+    ================
+        complexTypes    
+    ================
+    -->
 	<xsd:complexType name="FxTargetAccumulationRegion">
 		<xsd:sequence>
 			<xsd:group ref="FxRegionBound.model">
@@ -108,14 +107,14 @@
 		<xsd:complexContent>
 			<xsd:extension base="FxSchedule">
 				<xsd:sequence>
-					<xsd:element name="expiryTime" type="BusinessCenterTime" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Time of expiration of each expiry date.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
 					<xsd:element name="finalExpiryDate" type="xsd:date" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The final expiry date facilitates informing the final date without having to process all expiry dates in the schedule.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="expiryTime" type="BusinessCenterTime" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Time of expiration of each expiry date.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -132,18 +131,16 @@
 					<xsd:documentation xml:lang="en">The FX Offset Convention can be FxSpot or FxForward.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:sequence minOccurs="0">
-				<xsd:element name="offset" type="Period">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The settlement offset to the expiry schedule or the expiry offset to the settlement schedule. It is only specified when the settlement convention is FxForward.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="relativeTo" type="FxScheduleReference">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Indicates whether the settlement schedule is relative to the expiry schedule or the expiry schedule is relative to the settlement schedule.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
+			<xsd:element name="offset" type="Period" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The settlement offset to the expiry schedule or the expiry offset to the settlement schedule. It is only specified when the settlement convention is FxForward.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="relativeTo" type="FxScheduleReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates whether the settlement schedule is relative to the expiry schedule or the expiry schedule is relative to the settlement schedule.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="FxTargetKnockoutForwardStrip">
@@ -205,7 +202,8 @@
 								</xsd:appinfo>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:element name="initialSpotRate" type="NonNegativeDecimal" minOccurs="0">
+						<!--2015-02-05: renamed from "initialSpotRate" to spotRate to align all FX products-->
+						<xsd:element name="spotRate" type="NonNegativeDecimal" minOccurs="0">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">Spot rate </xsd:documentation>
 							</xsd:annotation>
@@ -273,7 +271,8 @@
 								</xsd:appinfo>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:element name="globalKnockout" type="FxGlobalKnockout" minOccurs="0" maxOccurs="unbounded">
+						<!--2015-02-05:FpML FX WG: agreed to rename "globalKnockout" to "knockoutBarrier" -->
+						<xsd:element name="knockoutBarrier" type="FxGlobalKnockout" minOccurs="0" maxOccurs="unbounded">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">A TARF with a full knock out feature i.e. it applies to the trade as a whole; If spot settles Above/below the Barrier, the product terminates. The Global Knockout barrier may be American (i.e. continuous) or European (i.e. applying only at the settlement fixing dates). There is a variation where a rebate is payable on the KO.</xsd:documentation>
 							</xsd:annotation>
@@ -380,11 +379,19 @@
 						<xsd:documentation xml:lang="en">Leverage rate with optional steps. Format is 2 for 200%.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="notionalAmount" type="NonNegativeAmountSchedule">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Leveraged notional expressed as amount with optional steps. </xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
+				<!--2015-01-22: FpML FX WG: added "counterCurrencyAmount"-->
+				<xsd:sequence>
+					<xsd:element name="notionalAmount" type="NonNegativeAmountSchedule">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Leveraged notional expressed as amount with optional steps. </xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="counterCurrencyAmount" type="FxCounterCurrencyAmount" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The opposite currency amount of the Target.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
 			</xsd:choice>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
@@ -543,26 +550,21 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!--FpML FX WG: corrected an error - within "FxVanillaPayoffRegion", removed "fixingAdjustment" -->
 	<xsd:complexType name="FxVanillaPayoffRegion">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A region in which a vanilla payoff occurs.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:group ref="FxExchangedCurrency.model"/>
-			<xsd:choice>
-				<xsd:element name="strike" type="FxStrike">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Strike price of the Target.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="fixingAdjustment" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Fixing adjustment or also called Bonus Forward Rate to support the representation of Bonus Targets.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
+			<xsd:element name="strike" type="FxStrike">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Strike price of the Target.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:group ref="FlexibleFxRegionBound.model"/>
-			<xsd:element name="leverage" type="FxLeverage" minOccurs="0">
+			<!--2015-02-02: Renamed to align with Accruals-->
+			<xsd:element name="payoffLeverage" type="FxLeverage" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Notional leverage.</xsd:documentation>
 				</xsd:annotation>
@@ -740,9 +742,9 @@
 			<xsd:documentation xml:lang="en">Conditions can be expressed in different ways: as a specific level, as strike, pivot, or barrier.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:choice>
-			<xsd:element name="level" type="FxLevel">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Level expressed as a level with optional steps different from strike, pivot, or barrier.</xsd:documentation>
+            <xsd:element name="level" type="FxLevel">
+                <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Level expressed as a level with optional steps different from strike, pivot, or barrier.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="strikeReference" type="FxStrikeReference">
@@ -846,11 +848,16 @@
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="calculationPeriodFrequency" type="CalculationPeriodFrequency">
+			<xsd:element name="observationFrequency" type="ObservationFrequency">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">It defines the frequency at which calculation period end dates occur within the period schedule and thier roll date convention.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<!--2015-01-06: GFXD: agreed that for the parametric form of fixing schedule, the existing FpML mechanism to specify day type is sufficient. 
+							FpML: DayTypeEnum: 
+ 									- Business - typical situation 
+ 									- Calendar - understood implicitly as a Friday carries over for Saturday and Sunday (Friday observation will be used 3 times)-->
+			<xsd:element name="observationDayType" type="DayTypeEnum" minOccurs="0"/>
 			<xsd:element name="dateAdjustments" type="BusinessDayAdjustments">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Date adjustments applied to the schedule including the business day convention and the business centers.</xsd:documentation>

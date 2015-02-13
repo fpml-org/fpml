@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+see template: European Accrual Example -anonymized.docx
+
+2. Settlement terms:
+On the Expiration Date at the Expiration Time, the Buyer shall have the right to enter into the following transaction to be settled on the Settlement Date:
+  	Buyer Buys: 	EUR Notional Amount x Number of Accrual Days / Total Number of Fixing Dates
+  	Buyer Sells: 	HKD Notional Amount x Number of Accrual Days / Total Number of Fixing Dates
+  	
+
+-->
+<executionNotification xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" fpmlVersion="5-8" xsi:schemaLocation="http://www.fpml.org/FpML-5/master ../../../schema/fpml-main.xsd http://www.w3.org/2000/09/xmldsig# ../../../schema/xmldsig-core-schema.xsd">
+    <header>
+        <messageId messageIdScheme="http://www.executionnotificationservice.com/coding-scheme/messageId">FX456a789b</messageId>
+        <sentBy messageAddressScheme="http://www.executionnotificationservice.com/partyId">EXECSRV</sentBy>
+        <sendTo messageAddressScheme="http://www.executionnotificationservice.com/partyId">PARTYA</sendTo>
+        <creationTimestamp>2014-06-24T08:57:00Z</creationTimestamp>
+    </header>
+    <isCorrection>false</isCorrection>
+    <trade>
+        <tradeHeader>
+            <partyTradeIdentifier>
+                <partyReference href="partyA"/>
+                <tradeId tradeIdScheme="#partyA">12345</tradeId>
+            </partyTradeIdentifier>
+            <tradeDate>2014-04-24</tradeDate>
+        </tradeHeader>
+        <!--2014-01-06: GFXD:agreed that the product model for accrual forward should be distinct from accrual option because the content of the types will be different -->
+        <fxAccrualForward>
+            <!--extands "Product" base calss ("Forward" type could be created )-->
+            <productType>FxAccrualForward</productType>
+            <!--What defines the underlying product that is going to be paid-->
+            <!--The accruals are be based on the notional, e.g. you might accrue 75% of notional-->
+            <notionalAmount>
+                <initialValue>14018691.59</initialValue>
+                <currency>EUR</currency>
+            </notionalAmount>
+            <!--counterCurrencyAmount is optional. the amount of the other currency not always deterministic -->
+            <counterCurrencyAmount>
+                <initialValue>150000000.00</initialValue>
+                <currency>HKD</currency>
+            </counterCurrencyAmount>
+            <!--2015-01-06: GFXD: Does forward have expiryDate.  It is a final observation date.  
+                2015-01-08: FpML FX WG: agreed to keep. We should add expiryDate to the forward product. The language of the “expiry” might not work for the accrual forward, but you need the same structure to know the end point of the accrual period. Consult the GFXD group on the naming -->
+            <expiryDate>
+                <dateAdjustments>
+                    <!--optional component-->
+                    <businessDayConvention>FOLLOWING</businessDayConvention>
+                    <businessCenters>
+                        <businessCenter>FRPA</businessCenter>
+                        <businessCenter>GBLO</businessCenter>
+                    </businessCenters>
+                </dateAdjustments>
+                <adjustedDate>2014-09-30</adjustedDate>
+                <!--                <expiryTime>
+                    <hourMinuteTime>10:00:00</hourMinuteTime>
+                    <businessCenter>USNY</businessCenter>
+                </expiryTime>-->
+            </expiryDate>
+            <settlementDate>
+                <dateAdjustments>
+                    <businessDayConvention>FOLLOWING</businessDayConvention>
+                    <businessCenters>
+                        <businessCenter>EUTA</businessCenter>
+                        <businessCenter>HKHK</businessCenter>
+                    </businessCenters>
+                </dateAdjustments>
+                <adjustedDate>2014-10-06</adjustedDate>
+            </settlementDate>
+            <vanillaPayoffRegion>
+                <exchangedCurrency1>
+                    <payerPartyReference href="partyB"/>
+                    <receiverPartyReference href="partyA"/>
+                    <currency>EUR</currency>
+                </exchangedCurrency1>
+                <exchangedCurrency2>
+                    <payerPartyReference href="partyA"/>
+                    <receiverPartyReference href="partyB"/>
+                    <currency>HKD</currency>
+                </exchangedCurrency2>
+                <strike>
+                    <!--of type "FxForwardStrikePrice"-->
+                    <rate>10.7000</rate>
+                    <quoteBasis>Currency2PerCurrency1</quoteBasis>
+                </strike>
+            </vanillaPayoffRegion>
+            <!--Accrual Process - describes the accrual process-->
+            <accrualProcess>
+                <!--2015-08: FpML FX WG: added container "observable" that can be repeated many times with [quotedCurrencyPair + fixingInformationSource] + 1 to many "crossRate" (needed two currency pair for two crosses)-->
+                <observable id="ob1">
+
+                    <quotedCurrencyPair>
+                        <!--what it is you are measuring. Optional component. We assume here that observable could be based on some completely different currency pair, and define it again which applies to an accrual process, but 99% is going to be the same as at the top-->
+                        <currency1>EUR</currency1>
+                        <currency2>HKD</currency2>
+                        <quoteBasis>Currency2PerCurrency1</quoteBasis>
+                    </quotedCurrencyPair>
+
+                    <fixingInformationSource>
+                        <!--Describes the source the accrual event based on-->
+                        <rateSource>Reuters</rateSource>
+                        <rateSourcePage>ECB37</rateSourcePage>
+                        <fixingTime>
+                            <hourMinuteTime>14:15:00</hourMinuteTime>
+                            <businessCenter>DEFR</businessCenter>
+                        </fixingTime>
+                    </fixingInformationSource>
+                </observable>
+                <accrualRegion>
+                    <!--2015-01-08: FpML FX WG: Added an observableReference inside the accrualRegion -->
+                    <observableReference href="ob1"/>
+                    <lowerBound>
+                        <condition>Above</condition>
+                        <!--lowerBound has only AtOrAbove/Above; upperBound has AtOrBelow/Below-->
+                        <!-- This is EURmart -->
+                        <level>10.7500</level>
+                        <!--will trigger an accrual and indicates where you are-->
+                    </lowerBound>
+                </accrualRegion>
+                <fixingSchedule>
+                    <startDate>2014-06-25</startDate>
+                    <endDate>2014-09-30</endDate>
+                    <observationFrequency>
+                        <!--Note: Not to re-use "CalculationPeriodFrequency" since roll convention doesn’t apply here. "Period" type or new "FxPerformanceSwap"->"FxFixingScheduleSimple" (it includes - rateSource and fixingTime)?-->
+                        <periodMultiplier>1</periodMultiplier>
+                        <period>D</period>
+                        <!--D/W/M-->
+                        <!--<rollConvention>WED</rollConvention>-->
+                    </observationFrequency>
+                    <dateAdjustments>
+                        <businessDayConvention>FOLLOWING</businessDayConvention>
+                        <businessCenters>
+                            <businessCenter>EUTA</businessCenter>
+                            <businessCenter>HKHK</businessCenter>
+                        </businessCenters>
+                    </dateAdjustments>
+                    <!--Will discuss whether it is better to have rateSource and fixingTime here or separately, in the fixingInformationSource above-->
+                    <numberOfFixings>70</numberOfFixings>
+                </fixingSchedule>
+            </accrualProcess>
+            <!-- Defines a knockout barrier level beyond which either the accrual process is terminated or the option is terminated. -->
+            <knockoutBarrier>
+                <!--type is European or American.
+                    - European means notional will cease accruing if spot fixes across the barrier as defined by the direction, but will resume if later fixings fall back within the accrual region.
+                    - American means notional will cease accruing if spot fixes across the barrier as defined by the direction, for the remaining life of the trade. -->
+                <style>American</style>
+                <!--European keep?-->
+                <!-- The type values: "Keep" means the buyer retains a vanilla option with the currently accrued notional, "Lose" means the option is terminated entirely.  -->
+                <type>Keep</type>
+                <!--keep/loose-->
+                <!-- Direction:  "AtOrAbove" means the knockout event occurs if EURspot crossed the trigger rate. -->
+                <condition>Below</condition>
+                <!--e.g. AtOrAbove-->
+                <triggerRate>
+                    <initialValue>10.7700</initialValue>
+                </triggerRate>
+                <!--This is EURspot - The knockout uses always the Spot information source. Should we say it is implied or should we provide ability to state the source, e.g. "source"=EURspot ?-->
+            </knockoutBarrier>
+            <!--Premium - Not Applicable-->
+        </fxAccrualForward>
+        <calculationAgent>
+            <calculationAgentPartyReference href="partyA"/>
+        </calculationAgent>
+    </trade>
+    <party id="partyA">
+        <partyId>123</partyId>
+    </party>
+    <party id="partyB">
+        <partyId>456</partyId>
+    </party>
+</executionNotification>
