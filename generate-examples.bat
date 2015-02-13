@@ -28,7 +28,7 @@ set PREFIX=%4\
 if "%PREFIX%" == "\" set PREFIX=
 
 rem echo ***** Moving the loan examples only to the reporting view
-if "%GROUP%" == "loan" if not "%VIEW%" == "reporting" goto skip
+rem if "%GROUP%" == "loan" if not "%VIEW%" == "reporting" goto skip    201502 LL Commented out, the loan stuff is in confirmation
 
 :generate
 
