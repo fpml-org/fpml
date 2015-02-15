@@ -1,5 +1,5 @@
 @echo off
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 rem
 rem Generate PDF confirmations for confirmation view of FpML spec
 set VIEW=%1
@@ -37,8 +37,12 @@ echo Done
 rem copy confirmations into PDF dir
 xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations %TARGDIR%
 xcopy /q /s /y /i %SOURCEDIR%\commodity-derivatives\confirmations %TARGDIR%
+xcopy /q /s /y /i %SOURCEDIR%\fx-derivatives\confirmations %TARGDIR%
+xcopy /q /s /y /i %SOURCEDIR%\repo\confirmations %TARGDIR%
 rem copy confirmations into HTML dir
 xcopy /q /s /y /i %SOURCEDIR%\credit-derivatives\confirmations %HTMLDIR%\%VIEW%\confirmations
 xcopy /q /s /y /i %SOURCEDIR%\commodity-derivatives\confirmations %HTMLDIR%\%VIEW%\confirmations
+xcopy /q /s /y /i %SOURCEDIR%\fx-derivatives\confirmations %HTMLDIR%\%VIEW%\confirmations
+xcopy /q /s /y /i %SOURCEDIR%\repo\confirmations %HTMLDIR%\%VIEW%\confirmations
 
 :end

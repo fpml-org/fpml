@@ -33,7 +33,7 @@ java -jar extern\saxon.jar -o %TARGDIR%\rules-english-cd.html src\validation\rul
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-eqd.html src\validation\rules-english-eqd.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-fx.html src\validation\rules-english-fx.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ird.html src\validation\rules-english-ird.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
-rem java -jar extern\saxon.jar -o %TARGDIR%\rules-english-repo.html src\validation\rules-english-repo.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+java -jar extern\saxon.jar -o %TARGDIR%\rules-english-repo.html src\validation\rules-english-repo.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-bp.html src\validation\rules-english-bp.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-shared.html src\validation\rules-english-shared.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"

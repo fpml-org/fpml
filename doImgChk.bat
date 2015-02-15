@@ -191,29 +191,29 @@ IF NOT EXIST html\images\bond-options\OptionBaseExtended.jpg ECHO Missing file h
 IF NOT EXIST html\images\bond-options\premium.jpg ECHO Missing file html\images\bond-options\premium.jpg
 IF NOT EXIST html\images\bond-options\strike.jpg ECHO Missing file html\images\bond-options\strike.jpg
 IF NOT EXIST html\images\bond-options\SwapCurveReference.jpg ECHO Missing file html\images\bond-options\SwapCurveReference.jpg
-rem IF NOT EXIST html\images\repo\spotLeg.jpg ECHO Missing file html\images\repo\spotLeg.jpg
-rem IF NOT EXIST html\images\repo\Repo.jpg ECHO Missing file html\images\repo\Repo.jpg
-rem IF NOT EXIST html\images\repo\rateObservation.jpg ECHO Missing file html\images\repo\rateObservation.jpg
-rem IF NOT EXIST html\images\repo\rateChange.jpg ECHO Missing file html\images\repo\rateChange.jpg
-rem IF NOT EXIST html\images\repo\principalExchanges.jpg ECHO Missing file html\images\repo\principalExchanges.jpg
-rem IF NOT EXIST html\images\repo\noticePeriod.jpg ECHO Missing file html\images\repo\noticePeriod.jpg
-rem IF NOT EXIST html\images\repo\midLifeEvent.jpg ECHO Missing file html\images\repo\midLifeEvent.jpg
-rem IF NOT EXIST html\images\repo\markToMarketEvent.jpg ECHO Missing file html\images\repo\markToMarketEvent.jpg
-rem IF NOT EXIST html\images\repo\margin.jpg ECHO Missing file html\images\repo\margin.jpg
-rem IF NOT EXIST html\images\repo\interestPayout.jpg ECHO Missing file html\images\repo\interestPayout.jpg
-rem IF NOT EXIST html\images\repo\forwardLeg.jpg ECHO Missing file html\images\repo\forwardLeg.jpg
-rem IF NOT EXIST html\images\repo\floatingRateCalculation.jpg ECHO Missing file html\images\repo\floatingRateCalculation.jpg
-rem IF NOT EXIST html\images\repo\fixedRateSchedule.jpg ECHO Missing file html\images\repo\fixedRateSchedule.jpg
-rem IF NOT EXIST html\images\repo\equity.jpg ECHO Missing file html\images\repo\equity.jpg
-rem IF NOT EXIST html\images\repo\duration.jpg ECHO Missing file html\images\repo\duration.jpg
-rem IF NOT EXIST html\images\repo\dayCountFraction.jpg ECHO Missing file html\images\repo\dayCountFraction.jpg
-rem IF NOT EXIST html\images\repo\couponEvent.jpg ECHO Missing file html\images\repo\couponEvent.jpg
-rem IF NOT EXIST html\images\repo\convertibleBond.jpg ECHO Missing file html\images\repo\convertibleBond.jpg
-rem IF NOT EXIST html\images\repo\collateralSubstitution.jpg ECHO Missing file html\images\repo\collateralSubstitution.jpg
-rem IF NOT EXIST html\images\repo\collateralInTrade.jpg ECHO Missing file html\images\repo\collateralInTrade.jpg
-rem IF NOT EXIST html\images\repo\cashRepricing.jpg ECHO Missing file html\images\repo\cashRepricing.jpg
-rem IF NOT EXIST html\images\repo\BondEquityModel.jpg ECHO Missing file html\images\repo\BondEquityModel.jpg
-rem IF NOT EXIST html\images\repo\bond.jpg ECHO Missing file html\images\repo\bond.jpg
+IF NOT EXIST html\images\repo\spotLeg.jpg ECHO Missing file html\images\repo\spotLeg.jpg
+IF NOT EXIST html\images\repo\Repo.jpg ECHO Missing file html\images\repo\Repo.jpg
+IF NOT EXIST html\images\repo\rateObservation.jpg ECHO Missing file html\images\repo\rateObservation.jpg
+IF NOT EXIST html\images\repo\rateChange.jpg ECHO Missing file html\images\repo\rateChange.jpg
+IF NOT EXIST html\images\repo\principalExchanges.jpg ECHO Missing file html\images\repo\principalExchanges.jpg
+IF NOT EXIST html\images\repo\noticePeriod.jpg ECHO Missing file html\images\repo\noticePeriod.jpg
+IF NOT EXIST html\images\repo\midLifeEvent.jpg ECHO Missing file html\images\repo\midLifeEvent.jpg
+IF NOT EXIST html\images\repo\markToMarketEvent.jpg ECHO Missing file html\images\repo\markToMarketEvent.jpg
+IF NOT EXIST html\images\repo\margin.jpg ECHO Missing file html\images\repo\margin.jpg
+IF NOT EXIST html\images\repo\interestPayout.jpg ECHO Missing file html\images\repo\interestPayout.jpg
+IF NOT EXIST html\images\repo\forwardLeg.jpg ECHO Missing file html\images\repo\forwardLeg.jpg
+IF NOT EXIST html\images\repo\floatingRateCalculation.jpg ECHO Missing file html\images\repo\floatingRateCalculation.jpg
+IF NOT EXIST html\images\repo\fixedRateSchedule.jpg ECHO Missing file html\images\repo\fixedRateSchedule.jpg
+IF NOT EXIST html\images\repo\equity.jpg ECHO Missing file html\images\repo\equity.jpg
+IF NOT EXIST html\images\repo\duration.jpg ECHO Missing file html\images\repo\duration.jpg
+IF NOT EXIST html\images\repo\dayCountFraction.jpg ECHO Missing file html\images\repo\dayCountFraction.jpg
+IF NOT EXIST html\images\repo\couponEvent.jpg ECHO Missing file html\images\repo\couponEvent.jpg
+IF NOT EXIST html\images\repo\convertibleBond.jpg ECHO Missing file html\images\repo\convertibleBond.jpg
+IF NOT EXIST html\images\repo\collateralSubstitution.jpg ECHO Missing file html\images\repo\collateralSubstitution.jpg
+IF NOT EXIST html\images\repo\collateralInTrade.jpg ECHO Missing file html\images\repo\collateralInTrade.jpg
+IF NOT EXIST html\images\repo\cashRepricing.jpg ECHO Missing file html\images\repo\cashRepricing.jpg
+IF NOT EXIST html\images\repo\BondEquityModel.jpg ECHO Missing file html\images\repo\BondEquityModel.jpg
+IF NOT EXIST html\images\repo\bond.jpg ECHO Missing file html\images\repo\bond.jpg
 IF NOT EXIST html\images\loan\DealIdentifier.jpg ECHO Missing file html\images\loan\DealIdentifier.jpg
 IF NOT EXIST html\images\loan\DrawdownNotice.jpg ECHO Missing file html\images\loan\DrawdownNotice.jpg
 IF NOT EXIST html\images\loan\FacilityCommitmentPosition.jpg ECHO Missing file html\images\loan\FacilityCommitmentPosition.jpg

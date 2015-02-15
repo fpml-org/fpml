@@ -37,8 +37,7 @@ xcopy /i /q /y  src\dividend-swaps\images %TARGET%\dividend-swaps
 xcopy /i /q /y  src\variance-swaps\images %TARGET%\variance-swaps
 xcopy /i /q /y  src\main\images %TARGET%\main
 rem xcopy /i /q /y  src\architecture\images %TARGET%\architecture
-xcopy /i /q /y  src\messaging\images %TARGET%\messaging
-rem xcopy /i /q /y  src\repo\images %TARGET%\repo
+xcopy /i /q /y  src\messaging\images %TARGET%\messagingxcopy /i /q /y  src\repo\images %TARGET%\repo
 xcopy /i /q /y  src\bond-options\images %TARGET%\bond-options
 xcopy /i /q /y  src\loan\images %TARGET%\loan
 xcopy /i /q /y  src\validation\images %TARGET%\validation

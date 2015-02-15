@@ -40,7 +40,7 @@ call generate-examples inflation-swaps %VERSION% %VIEW%
 call generate-examples interest-rate-derivatives %VERSION% %VIEW%
 call generate-examples loan %VERSION% %VIEW%
 call generate-examples messaging %VERSION% %VIEW%
-rem call generate-examples repo %VERSION% %VIEW%
+call generate-examples repo %VERSION% %VIEW%
 call generate-examples total-return-swaps %VERSION% %VIEW%
 call generate-examples validation %VERSION% %VIEW%
 call generate-examples variance-swaps %VERSION% %VIEW%
