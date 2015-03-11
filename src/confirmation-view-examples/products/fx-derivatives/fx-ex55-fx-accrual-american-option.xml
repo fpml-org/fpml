@@ -98,20 +98,19 @@ On the Expiration Date at the Expiration Time, the Buyer shall have the right to
                         <quoteBasis>Currency2PerCurrency1</quoteBasis>
                     </quotedCurrencyPair>
                     
-                    <fixingInformationSource> <!--Describes the source the accrual event based on-->
+                    <informationSource> <!--Describes the source the accrual event based on-->
                         <rateSource>Reuters</rateSource>
                         <rateSourcePage>ECB37</rateSourcePage>
                         <fixingTime>
                             <hourMinuteTime>14:15:00</hourMinuteTime>
                             <businessCenter>DEFR</businessCenter>
                         </fixingTime>
-                    </fixingInformationSource>
+                    </informationSource>
                     
                 </observable>
                 <!--  There is no intend to have accrual regions as many as expiries necessarily -->
                 <accrualRegion>
-                    <!--2015-01-08: FpML FX WG: Added an observableReference inside the accrualRegion -->
-                    <observableReference href="ob1"/>
+                     <observableReference href="ob1"/>
                     <!-- We do not need a type = European within accrual region barriers, they are implicitly European. 
                             - European means notional will cease accruing if spot fixes across the barrier as defined by the direction, but will resume if later fixings fall back within the accrual region.-->
                       <lowerBound><!--Defines the boundaries of an accrual region. Need at least one barrier. -->
@@ -126,21 +125,10 @@ On the Expiration Date at the Expiration Time, the Buyer shall have the right to
                 <fixingSchedule> <!--the dates when you are mesuaring-->
                     <startDate>2014-06-25</startDate>
                     <endDate>2014-09-30</endDate>
-                    <!--2015-01-08: FpML FX WG: renamed to ObservationFrequency-->
-                    <observationFrequency><!--renamed from calculationPeriodFrequency-->
-                        <periodMultiplier>1</periodMultiplier>
-                        <period>D</period><!--D/W/M. With "Weekly" you need to say - your measurement is going to be every Tue, etc. and you accrue a week worth. There is no weighting here, you either accumulate or do not. Then on settlement you settle what you accumulated. The total number of the accumulation dates is the number of Tuesdays.  Similar with "Monthly" -->
-                        <!--2015-01-08:FpML FX WG: Need to specify something like roll convention. One of the use cases’ example: EOM for monthly frequency. It is also clearer when day of the week specified for weekly frequency rather than inferring it from the start date.-->
-                        <!-- need to define the language for  <rollConvention>WED</rollConvention>-->
-                    </observationFrequency>
-                    <dateAdjustments>
-                        <businessDayConvention>FOLLOWING</businessDayConvention>
-                        <businessCenters>
-                            <businessCenter>EUTA</businessCenter>
-                            <businessCenter>HKHK</businessCenter>
-                        </businessCenters>
-                    </dateAdjustments>
-                    <!--Will discuss whether it is better to have rateSource and fixingTime here or separately, in the fixingInformationSource above--> 
+                    <dayType>Business</dayType>
+                    <businessCenters>
+                        <businessCenter>EUTA</businessCenter>
+                    </businessCenters>
                     <numberOfFixings>70</numberOfFixings>
                 </fixingSchedule>
             </accrualProcess>
@@ -151,13 +139,13 @@ On the Expiration Date at the Expiration Time, the Buyer shall have the right to
                     - European means notional will cease accruing if spot fixes across the barrier as defined by the direction, but will resume if later fixings fall back within the accrual region.
                     - American means notional will cease accruing if spot fixes across the barrier as defined by the direction, for the remaining life of the trade. -->
                 <style>American</style><!--European keep?-->
-                <!-- The type values: "Keep" means the buyer retains a vanilla option with the currently accrued notional, "Lose" means the option is terminated entirely.  -->
-                <type>Keep</type><!--keep/loose-->
                 <!-- Direction:  "AtOrAbove" means the knockout event occurs if EURspot crossed the trigger rate. -->
                 <condition>Below</condition><!--e.g. AtOrAbove-->
                 <triggerRate>
                     <initialValue>10.7700</initialValue> <!--This is EURspot - The knockout uses always the Spot information source. Should we say it is implied or should we provide ability to state the source, e.g. "source"=EURspot ?-->
                 </triggerRate>
+                <!-- The type values: "Keep" means the buyer retains a vanilla option with the currently accrued notional, "Lose" means the option is terminated entirely.  -->
+                <type>Keep</type><!--keep/loose-->
                 <!-- WE COULD ADD AN OPTIONAL CHOICE BETWEEN INFORMATION SOURCE AND AN observableReference -->
             </knockoutBarrier>
             
