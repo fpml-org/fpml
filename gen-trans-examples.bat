@@ -22,6 +22,8 @@ if "%VERSION%" == "" set VERSION=%TARGET_VER%
 
 set SRCVIEW=confirmation
 
+if "%1" == "loan" goto skip
+
 set GENGROUP=%1\
 if "%GENGROUP%" == "\" set GENGROUP=
 
