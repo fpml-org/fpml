@@ -229,9 +229,16 @@
 								</xsd:appinfo>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:element name="counterCurrencyAmount" type="FxCounterCurrencyAmount" minOccurs="0" maxOccurs="unbounded">
+						<!--2015-03-12: FpML FX WG: moved counterCurrencyAmount to VanillaPayoffRegion-->
+						<!--2015-03-12:FpML FX WG: Moved Target to the top -->
+						<xsd:element name="target" type="FxTarget">
 							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The opposite currency amount of the Target.</xsd:documentation>
+								<xsd:documentation xml:lang="en">It defines the target level of gain. Once the accumulated gain exceeds the target level, the product terminates and there are no further settlements.</xsd:documentation>
+								<xsd:appinfo>
+									<view:override view="recordkeeping" minOccurs="1"/>
+									<view:override view="transparency" minOccurs="1"/>
+									<view:override view="reporting" minOccurs="1"/>
+								</xsd:appinfo>
 							</xsd:annotation>
 						</xsd:element>
 						<xsd:element name="expirySchedule" type="FxExpirySchedule">
@@ -323,16 +330,7 @@
 								<xsd:documentation xml:lang="en">It defines zero settlement region. There is no exchange of currencies. A zero payoff must not be represented using the digital payoff structure with zero amount.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:element name="target" type="FxTarget">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">It defines the target level of gain. Once the accumulated gain exceeds the target level, the product terminates and there are no further settlements.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="recordkeeping" minOccurs="1"/>
-									<view:override view="transparency" minOccurs="1"/>
-									<view:override view="reporting" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
+						<!--2015-03-12: FpML FX WG: moved target to the top-->
 						<!--2015-02-26: Agreed to rename the type to "FxTargetKnockoutBarrier" from "FxGlobalKnockout"-->
 						<!--2015-02-05:FpML FX WG: agreed to rename "globalKnockout" to "knockoutBarrier" -->
 						<xsd:element name="knockoutBarrier" type="FxTargetKnockoutBarrier" minOccurs="0" maxOccurs="unbounded">
@@ -361,6 +359,7 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<!--2015-03-12: FpML FX WG: removed this type since the counterCurrencyAmount was moved closer to strike and strikeReference is no longer needed.-->
 	<xsd:complexType name="FxCounterCurrencyAmount">
 		<xsd:complexContent>
 			<xsd:extension base="NonNegativeAmountSchedule">
@@ -509,8 +508,9 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<!--2015-03-12: FpML FX WG: renamed to FxTargetLeverage from FxTaregtPayoffLeverage-->
 	<!--2015-02-26: Agreed to rename the type to "FxTargetPayoffLeverage" from "FxLeverage"-->
-	<xsd:complexType name="FxTargetPayoffLeverage">
+	<xsd:complexType name="FxTargetLeverage">
 		<xsd:sequence>
 			<xsd:element name="condition" type="ConditionEnum">
 				<xsd:annotation>
@@ -661,7 +661,8 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
-			<xsd:group ref="FlexibleFxRegionBound.model"/>
+			<!--2015-03-12: FpML FX WG: changed to FxTargetRegionBound.model from FlexibleFxRegionBound.model. Rationale: all use cases include the bound -->
+			<xsd:group ref="FxTargetRegionBound.model"/>
 			<!--2015-02-26: Agreed to rename the type to "FxTargetPhysicalSettlement" from "FxPhysicalSettlement"-->
 			<xsd:element name="physicalSettlement" type="FxTargetPhysicalSettlement" minOccurs="0"/>
 		</xsd:sequence>
@@ -721,10 +722,29 @@
 					<xsd:documentation xml:lang="en">Strike price of the Target.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:group ref="FlexibleFxRegionBound.model"/>
+			<!--2015-03-12: FpML FX WG: moved counterCurrencyAmount to VanillaPayoffRegion from the top of the product; Changed type to NonNegativeAmountSchedule from FxCounterCurrencyAmount since strikeReference is no longer needed-->
+			<xsd:element name="counterCurrencyAmount" type="NonNegativeAmountSchedule" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The opposite currency amount of the Target.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<!--2015-03-12: FpML FX WG: added bounds from FlexibleFxRegionBound.model directly to FxTargetVannilaPayoffRegion-->
+			<!--2015-02-26: Agreed to rename the type to "FxTargetRegionLowerBound" from "FxRegionLowerBound"-->
+			<xsd:element name="lowerBound" type="FxTargetRegionLowerBound" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines the lower bound of a payoff region.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<!--2015-02-26: Agreed to rename the type to "FxTargetRegionUpperBound" from "FxRegionUpperBound"-->
+			<xsd:element name="upperBound" type="FxTargetRegionUpperBound" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines the upper bound of a payoff region.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<!--2015-03-12: FpML FX WG: renamed to 'leverage' from 'payoffleverage'-->
 			<!--2015-02-26: Agreed to rename the type to "FxTargetPayoffLeverage" from "FxLeverage"-->
 			<!--2015-02-02: Renamed to align with Accruals-->
-			<xsd:element name="payoffLeverage" type="FxTargetPayoffLeverage" minOccurs="0">
+			<xsd:element name="leverage" type="FxTargetLeverage" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Notional leverage.</xsd:documentation>
 				</xsd:annotation>
@@ -934,22 +954,23 @@
 			</xsd:sequence>
 		</xsd:choice>
 	</xsd:group>
-	<xsd:group name="FlexibleFxRegionBound.model">
+	<!--2015-03-12: FpML FX WG: added bounds from FlexibleFxRegionBound.model directly to FxTargetVannilaPayoffRegion-->
+	<!--<xsd:group name="FlexibleFxRegionBound.model">
 		<xsd:sequence>
-			<!--2015-02-26: Agreed to rename the type to "FxTargetRegionLowerBound" from "FxRegionLowerBound"-->
+			<!-\-2015-02-26: Agreed to rename the type to "FxTargetRegionLowerBound" from "FxRegionLowerBound"-\->
 			<xsd:element name="lowerBound" type="FxTargetRegionLowerBound" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Defines the lower bound of a payoff region.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<!--2015-02-26: Agreed to rename the type to "FxTargetRegionUpperBound" from "FxRegionUpperBound"-->
+			<!-\-2015-02-26: Agreed to rename the type to "FxTargetRegionUpperBound" from "FxRegionUpperBound"-\->
 			<xsd:element name="upperBound" type="FxTargetRegionUpperBound" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Defines the upper bound of a payoff region.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:group>
+	</xsd:group>-->
 	<xsd:group name="ParametricSchedule.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The schedule defined by the set of parameters to be able to calculate the schedule of adjusted date. The combination of the [start/endDate + dayType + businessCenters] will be used only to represent a daily schedule and the combination of [start/endDate + observationFrequency  + dateAdjustments] for parametric representation of the schedules other than daily schedule.</xsd:documentation>
