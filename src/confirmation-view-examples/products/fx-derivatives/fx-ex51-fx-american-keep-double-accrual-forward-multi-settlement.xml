@@ -28,11 +28,69 @@ see template: fx-ex54-fx-american-keep-double-accrual-forward-multi-settlement.p
                 <initialValue>253125.00</initialValue>
                 <currency>USD</currency>
             </notionalAmount>
-            <!--Sum of all 13 periods = GBP 1950000.00-->
-            <counterCurrencyAmount>
-                <initialValue>150000.00</initialValue>
-                <currency>GBP</currency>
-            </counterCurrencyAmount>
+            <!--Accrual Process - describes the accrual process-->
+            <accrual>
+                <observable id="ob1">
+                    <quotedCurrencyPair>
+                        <!--what it is you are measuring. -->
+                        <currency1>GBP</currency1>
+                        <currency2>USD</currency2>
+                        <quoteBasis>Currency2PerCurrency1</quoteBasis>
+                    </quotedCurrencyPair>
+                    
+                    <informationSource><!--Describes the source the accrual event based on-->
+                        <rateSource>Reuters</rateSource>
+                        <rateSourcePage>ECB37</rateSourcePage>
+                        <fixingTime>
+                            <hourMinuteTime>14:15:00</hourMinuteTime>
+                            <businessCenter>DEFR</businessCenter>
+                        </fixingTime>
+                    </informationSource>
+                </observable>
+                <!--Party A Buys:	a). Party A Bought Currency and Amount 1 * (the total number of Accrual Days 1 / Total Number of Fixing Days in the Observation Period); and
+                    Party B Buys: 	a). Party A Sold Currency and Amount 1 * (the total number of Accrual Days 1 / Total Number of Fixing Days in the Observation Period); -->
+                <!--"Accrual Days 1" means a Fixing Day during the relevant Accrual Period where GBPmat fixes at or above the Forward Rate, 
+                    and where GBPspot trades below the Knock Out Rate at all times from the Trade Time on the Trade Date to 02:15pm Frankfurt Time on that Euro Settlement Date -->
+                <accrualRegion>
+                    <observableReference href="ob1"/>
+                    <lowerBound>
+                        <condition>AtOrAbove</condition>
+                        <level>1.6875</level>
+                        <!--Forward Rate-->
+                    </lowerBound>
+                </accrualRegion>
+                <!--Party A Buys:	b). Party A Bought Currency and Amount 2 * (the total number of Accrual Days 2 / Total Number of Fixing Days in the Observation Period) 
+                    Party B Buys: 	b). Party A Sold Currency and Amount 2 * (the total number of Accrual Days 2 / Total Number of Fixing Days in the Observation Period)-->
+                <!--"Accrual Days 2" means a Fixing Day during the relevant Accrual Period where GBPmat fixes below the Forward Rate, 
+                    and where GBPspot trades below the Knock Out Rate at all times from the Trade Time on the Trade Date to 02:15pm Frankfurt Time on that Euro Settlement Date.-->
+                <accrualRegion>
+                    <observableReference href="ob1"/>
+                    <upperBound>
+                        <condition>Below</condition>
+                        <level>1.6875</level>
+                        <!--Forward Rate-->
+                    </upperBound>
+                    <accrualFactor>
+                        <initialValue>2</initialValue>
+                    </accrualFactor>
+                </accrualRegion>
+                <fixingSchedule><!--the dates when you are mesuaring-->
+                    <startDate>2014-07-15</startDate>
+                    <endDate>2014-12-30</endDate>
+                    <observationFrequency>
+                        <periodMultiplier>2</periodMultiplier>
+                        <period>W</period>
+                        <periodConvention>TUE</periodConvention>
+                    </observationFrequency>
+                    <dateAdjustments>
+                        <businessDayConvention>NONE</businessDayConvention>
+                        <businessCenters>
+                            <businessCenter>EUTA</businessCenter>
+                        </businessCenters>
+                    </dateAdjustments>
+                    <numberOfFixings>13</numberOfFixings>
+                </fixingSchedule>
+            </accrual>
             <expirySchedule id="expSch">
                 <adjustedDate>2014-07-15</adjustedDate>
                 <adjustedDate>2014-07-29</adjustedDate>
@@ -88,70 +146,12 @@ see template: fx-ex54-fx-american-keep-double-accrual-forward-multi-settlement.p
                     <rate>1.6875</rate>
                     <quoteBasis>Currency2PerCurrency1</quoteBasis>
                 </strike>
+                <!--Sum of all 13 periods = GBP 1950000.00-->
+                <counterCurrencyAmount>
+                    <initialValue>150000.00</initialValue>
+                    <currency>GBP</currency>
+                </counterCurrencyAmount>
             </vanillaPayoffRegion>
-            <!--Accrual Process - describes the accrual process-->
-            <accrualProcess>
-                <observable id="ob1">
-                    <quotedCurrencyPair>
-                        <!--what it is you are measuring. -->
-                        <currency1>GBP</currency1>
-                        <currency2>USD</currency2>
-                        <quoteBasis>Currency2PerCurrency1</quoteBasis>
-                    </quotedCurrencyPair>
-
-                    <informationSource><!--Describes the source the accrual event based on-->
-                        <rateSource>Reuters</rateSource>
-                        <rateSourcePage>ECB37</rateSourcePage>
-                        <fixingTime>
-                            <hourMinuteTime>14:15:00</hourMinuteTime>
-                            <businessCenter>DEFR</businessCenter>
-                        </fixingTime>
-                    </informationSource>
-                </observable>
-                <!--Party A Buys:	a). Party A Bought Currency and Amount 1 * (the total number of Accrual Days 1 / Total Number of Fixing Days in the Observation Period); and
-                    Party B Buys: 	a). Party A Sold Currency and Amount 1 * (the total number of Accrual Days 1 / Total Number of Fixing Days in the Observation Period); -->
-                <!--"Accrual Days 1" means a Fixing Day during the relevant Accrual Period where GBPmat fixes at or above the Forward Rate, 
-                    and where GBPspot trades below the Knock Out Rate at all times from the Trade Time on the Trade Date to 02:15pm Frankfurt Time on that Euro Settlement Date -->
-                <accrualRegion>
-                    <observableReference href="ob1"/>
-                    <lowerBound>
-                        <condition>AtOrAbove</condition>
-                        <level>1.6875</level>
-                        <!--Forward Rate-->
-                    </lowerBound>
-                </accrualRegion>
-                <!--Party A Buys:	b). Party A Bought Currency and Amount 2 * (the total number of Accrual Days 2 / Total Number of Fixing Days in the Observation Period) 
-                    Party B Buys: 	b). Party A Sold Currency and Amount 2 * (the total number of Accrual Days 2 / Total Number of Fixing Days in the Observation Period)-->
-                <!--"Accrual Days 2" means a Fixing Day during the relevant Accrual Period where GBPmat fixes below the Forward Rate, 
-                    and where GBPspot trades below the Knock Out Rate at all times from the Trade Time on the Trade Date to 02:15pm Frankfurt Time on that Euro Settlement Date.-->
-                <accrualRegion>
-                    <observableReference href="ob1"/>
-                    <upperBound>
-                        <condition>Below</condition>
-                        <level>1.6875</level>
-                        <!--Forward Rate-->
-                    </upperBound>
-                    <accrualFactor>
-                        <initialValue>2</initialValue>
-                    </accrualFactor>
-                </accrualRegion>
-                <fixingSchedule><!--the dates when you are mesuaring-->
-                    <startDate>2014-07-15</startDate>
-                    <endDate>2014-12-30</endDate>
-                    <observationFrequency>
-                        <periodMultiplier>2</periodMultiplier>
-                        <period>W</period>
-                        <periodConvention>TUE</periodConvention>
-                    </observationFrequency>
-                    <dateAdjustments>
-                        <businessDayConvention>NONE</businessDayConvention>
-                        <businessCenters>
-                            <businessCenter>EUTA</businessCenter>
-                        </businessCenters>
-                    </dateAdjustments>
-                    <numberOfFixings>13</numberOfFixings>
-                </fixingSchedule>
-            </accrualProcess>
             <!-- Defines a knockout barrier level beyond which either the accrual process is terminated -->
             <knockoutBarrier>
                 <style>American</style><!--American - should imply that it is spot-->

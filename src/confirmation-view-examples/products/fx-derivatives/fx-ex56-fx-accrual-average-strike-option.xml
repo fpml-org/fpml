@@ -33,9 +33,57 @@ see template: fx-ex55-fx-(accrual)-average-strike-option.docx. Note: the templat
                 <initialValue>4000000</initialValue>
                 <currency>GBP</currency>
             </notionalAmount>
-            <!-- ### Average Strike ### -->
-            <!--counterCurrencyAmount/amount is optional. 
-            A JPY amount determined as follows: Reference Currency Notional Amount * (Average Strike Forward + Strike Adjustment) -->
+            <accrual>
+                <!--Describes accrual process -->
+                <observable id="ob1">
+                    <quotedCurrencyPair>
+                        <!--what it is you are measuring. -->
+                        <currency1>USD</currency1>
+                        <currency2>JPY</currency2>
+                        <quoteBasis>Currency2PerCurrency1</quoteBasis>
+                    </quotedCurrencyPair>
+                    <informationSource>
+                        <!--Describes the source the accrual event based on-->
+                        <rateSource>Reuters</rateSource>
+                        <rateSourcePage>BTMFIX</rateSourcePage>
+                        <fixingTime>
+                            <hourMinuteTime>15:00:00</hourMinuteTime>
+                            <businessCenter>JPTO</businessCenter>
+                        </fixingTime>
+                    </informationSource>
+                </observable>
+                <accrualRegion>
+                    <observableReference href="ob1"/>
+                    <upperBound>
+                        <condition>Below</condition>
+                        <averageStrikeReference href="averageStrike"/>
+                    </upperBound>
+                    <accrualFactor>
+                        <initialValue>2</initialValue>
+                    </accrualFactor>
+                </accrualRegion>
+                <accrualRegion>
+                    <observableReference href="ob1"/>
+                    <lowerBound>
+                        <condition>AtOrAbove</condition>
+                        <averageStrikeReference href="averageStrike"/>
+                    </lowerBound>
+                    <upperBound>
+                        <condition>Below</condition>
+                        <level>120.00</level>
+                    </upperBound>
+                </accrualRegion>
+                <fixingSchedule>
+                    <!--the dates when you are mesuaring-->
+                    <startDate>2005-10-03</startDate>
+                    <endDate>2005-10-31</endDate>
+                    <dayType>Business</dayType>
+                    <businessCenters>
+                        <businessCenter>JPTO</businessCenter>
+                    </businessCenters>
+                    <numberOfFixings>20</numberOfFixings>
+                </fixingSchedule>
+            </accrual>
             <expiryDate>
                 <adjustedDate>2005-10-31</adjustedDate>
                 <expiryTime>
@@ -89,58 +137,9 @@ see template: fx-ex55-fx-(accrual)-average-strike-option.docx. Note: the templat
                 <!--The Average Strike is the average of the fixings across the schedule and then layer an Adjustment on the top of it. Only applicable to Average Strike examples -->
                 <strikeAdjustment>-0.44</strikeAdjustment>
             </averageStrike>
-            <accrualProcess>
-                <!--Describes accrual process -->
-                <observable id="ob1">
-                    <quotedCurrencyPair>
-                        <!--what it is you are measuring. -->
-                        <currency1>USD</currency1>
-                        <currency2>JPY</currency2>
-                        <quoteBasis>Currency2PerCurrency1</quoteBasis>
-                    </quotedCurrencyPair>
-                    <informationSource>
-                        <!--Describes the source the accrual event based on-->
-                        <rateSource>Reuters</rateSource>
-                        <rateSourcePage>BTMFIX</rateSourcePage>
-                        <fixingTime>
-                            <hourMinuteTime>15:00:00</hourMinuteTime>
-                            <businessCenter>JPTO</businessCenter>
-                        </fixingTime>
-                    </informationSource>
-                </observable>
-                <accrualRegion>
-                    <observableReference href="ob1"/>
-                    <upperBound>
-                        <condition>Below</condition>
-                        <averageStrikeReference href="averageStrike"/>
-                    </upperBound>
-                    <accrualFactor>
-                        <initialValue>2</initialValue>
-                    </accrualFactor>
-                </accrualRegion>
-                <accrualRegion>
-                    <observableReference href="ob1"/>
-                    <lowerBound>
-                        <condition>AtOrAbove</condition>
-                        <averageStrikeReference href="averageStrike"/>
-                    </lowerBound>
-                    <upperBound>
-                        <condition>Below</condition>
-                        <level>120.00</level>
-                    </upperBound>
-                </accrualRegion>
-                <fixingSchedule>
-                    <!--the dates when you are mesuaring-->
-                    <startDate>2005-10-03</startDate>
-                    <endDate>2005-10-31</endDate>
-                    <dayType>Business</dayType>
-                    <businessCenters>
-                        <businessCenter>JPTO</businessCenter>
-                    </businessCenters>
-                    <numberOfFixings>20</numberOfFixings>
-                </fixingSchedule>
-            </accrualProcess>
-            <!--optional Payment-->
+            <!-- ### Average Strike ### -->
+            <!--counterCurrencyAmount/amount is optional. 
+            A JPY amount determined as follows: Reference Currency Notional Amount * (Average Strike Forward + Strike Adjustment) -->
             <premium>
                 <payerPartyReference href="partyB"/>
                 <receiverPartyReference href="partyA"/>
