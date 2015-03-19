@@ -8,7 +8,8 @@
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
 	xmlns:view="http://www.fpml.org/views" 
 	xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
-	exclude-result-prefixes="common xsd xsi view"
+	xmlns:fpml-annotation="http://www.fpml.org/annotation" 
+	exclude-result-prefixes="common xsd xsi view fpml-annotation"
 	>
 
 	<xsl:param name="version" select="'4-2'"/>
@@ -334,21 +335,94 @@
 			</xsl:when>
 			<xsl:when test="not($excluded) and not($skip) and not ($retain)"> <!-- if not skipped or retained -->
 				<!-- generate an element in the right namespace with the appropriate attributes -->
-				<xsl:element name="xsd:{local-name(.)}" namespace="{namespace-uri(.)}">
-					<!-- convert the attributes based on the overrides -->
-					<xsl:apply-templates mode="conv.attrs" select="@*">
-						<xsl:with-param name="overrides" select="$overrides"/>
-					</xsl:apply-templates>
-					<!-- copy override attributes, other than the view name -->
-					<xsl:apply-templates mode="copy.override.attrs" select="$overrides/@*[local-name(.)!='view']"/>
-					<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
-					<xsl:apply-templates mode="do.all.optional" select=".">
-						<xsl:with-param name="overrides" select="$overrides"/>
-					</xsl:apply-templates>
-					<!-- BAL 2009-07-06 end addition -->
-					<!-- recurse to do children  -->
-					<xsl:apply-templates mode="conv.schema" select="*|comment()|text()"/>
-				</xsl:element>
+				<xsl:variable name = "tmp">
+
+					<xsl:element name="xsd:{local-name(.)}" namespace="{namespace-uri(.)}">
+						<!-- convert the attributes based on the overrides -->
+						<xsl:apply-templates mode="conv.attrs" select="@*">
+							<xsl:with-param name="overrides" select="$overrides"/>
+						</xsl:apply-templates>
+						<!-- copy override attributes, other than the view name -->
+						<xsl:apply-templates mode="copy.override.attrs" select="$overrides/@*[local-name(.)!='view']"/>
+						<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
+						<xsl:apply-templates mode="do.all.optional" select=".">
+							<xsl:with-param name="overrides" select="$overrides"/>
+						</xsl:apply-templates>
+						<!-- BAL 2009-07-06 end addition -->
+						<!-- recurse to do children  -->
+						<xsl:if test="*[not(xsd:annotation) or (xsd:annotation/xsd:documentation) or (xsd:annotation/xsd:appinfo/view:usage)] or comment() or text()">
+							<xsl:apply-templates mode="conv.schema" select="*|comment()|text()"/>
+						</xsl:if>
+					</xsl:element>
+
+				</xsl:variable>
+				<xsl:variable name="temp" select="common:node-set($tmp)/*[1]"/>
+				<!-- hack to try to create empty elements in a single, closed tag -->
+				<xsl:choose>
+					<xsl:when test="count($temp/*) &gt; 0">
+						<!--
+						<xsl:copy-of select="$temp"/>
+						-->
+
+						<xsl:for-each select="$temp">
+							<xsl:copy>
+								<xsl:copy-of select="@*[local-name(.) != 'maxOccurs' and not(local-name(.) = 'minOccurs' and (.='1')) and not(starts-with(name(),'fpml-annotation:'))]"/>
+								<xsl:copy-of select="@maxOccurs"/>
+								<xsl:copy-of select="@fpml-annotation:*"/>
+								<xsl:copy-of select="*|comment()|text()"/>
+							</xsl:copy>
+						</xsl:for-each>
+					</xsl:when>
+					<xsl:when test="local-name(.) = 'group' and count($temp/@*) = 1 and $temp/@ref">
+						<xsd:group ref="{$temp/@ref}"/>
+					</xsl:when>
+					<xsl:when test="local-name(.) = 'group' and count($temp/@*) = 2 and $temp/@ref and $temp/@maxOccurs">
+						<xsd:group ref="{$temp/@ref}" maxOccurs="{$temp/@maxOccurs}"/>
+					</xsl:when>
+					<xsl:when test="local-name(.) = 'element' and count($temp/@*) = 1 and $temp/@ref ">
+						<xsd:element ref="{$temp/@ref}"/>
+					</xsl:when>
+					<xsl:when test="local-name(.) = 'element' and count($temp/@*) = 2 and $temp/@ref and $temp/@minOccurs">
+						<xsd:element ref="{$temp/@ref}" minOccurs="{$temp/@minOccurs}"/>
+					</xsl:when>
+					<xsl:when test="local-name(.) = 'element' and count($temp/@*) = 2 and $temp/@ref and $temp/@maxOccurs">
+						<xsd:element ref="{$temp/@ref}" maxOccurs="{$temp/@maxOccurs}"/>
+					</xsl:when>
+					<xsl:when test="local-name(.) = 'element' and count($temp/@*) = 3 and $temp/@ref and $temp/@minOccurs and $temp/@maxOccurs">
+						<xsd:element ref="{$temp/@ref}" minOccurs="{$temp/@minOccurs}" maxOccurs="{$temp/@maxOccurs}"/>
+					</xsl:when>
+					<xsl:when test="local-name(.) = 'element' and count($temp/@*) = 2 and $temp/@name and $temp/@type">
+						<xsd:element name="{$temp/@name}" type="{$temp/@type}"/>
+					</xsl:when>
+					<xsl:when test="local-name(.) = 'element' and count($temp/@*) = 3 and $temp/@name and $temp/@type and $temp/@maxOccurs">
+						<xsd:element name="{$temp/@name}" type="{$temp/@type}" maxOccurs="{$temp/@maxOccurs}"/>
+					</xsl:when>
+					<xsl:when test="local-name(.) = 'element' and count($temp/@*) = 3 and $temp/@name and $temp/@type and $temp/@minOccurs">
+						<xsd:element name="{$temp/@name}" type="{$temp/@type}" minOccurs="{$temp/@minOccurs}"/>
+					</xsl:when>
+
+					<xsl:when test="local-name(.) = 'element' and count($temp/@*) = 4 and $temp/@name and $temp/@type and $temp/@minOccurs and $temp/@maxOccurs">
+						<xsd:element name="{$temp/@name}" type="{$temp/@type}" minOccurs="{$temp/@minOccurs}" maxOccurs="{$temp/@maxOccurs}"/>
+					</xsl:when>
+
+					<xsl:when test="local-name(.) = 'element' and count($temp/@*) = 3 and $temp/@name and $temp/@type and $temp/@substitutionGroup">
+						<xsd:element name="{$temp/@name}" type="{$temp/@type}" substitutionGroup="{$temp/@substitutionGroup}"/>
+					</xsl:when>
+
+					<xsl:otherwise>
+						<!--
+						<xsl:copy-of select="$temp"/>
+						-->
+						<xsl:for-each select="$temp">
+							<xsl:copy>
+								<xsl:copy-of select="@*[local-name(.) != 'maxOccurs' and not(local-name(.) = 'minOccurs' and (.='1')) and not(starts-with(name(),'fpml-annotation:'))]"/>
+								<xsl:copy-of select="@maxOccurs"/>
+								<xsl:copy-of select="@fpml-annotation:*"/>
+								<xsl:copy-of select="*|comment()|text()"/>
+							</xsl:copy>
+						</xsl:for-each>
+					</xsl:otherwise>
+				</xsl:choose>
 			</xsl:when>
 		</xsl:choose>
 		<xsl:if test="($skip) and $rationale">
@@ -421,13 +495,16 @@
 		<xsl:choose>
 			<xsl:when test="$override">
 				<xsl:variable name="isDefaulted" select="$atname='minOccurs' or $atname = 'maxOccurs'"/>
-				<xsl:variable name="isDefault" select="$override = 1 and $isDefaulted"/>
+				<xsl:variable name="isDefault" select="$override and $isDefaulted"/>
 				<!-- when attribute is overridden, adjust -->
 				<xsl:if test="not($isDefault = 'true')">
 					<xsl:attribute name="{$atname}">
 						<xsl:value-of select="$override"/>
 					</xsl:attribute>
 				</xsl:if>
+			</xsl:when>
+			<xsl:when test="local-name(..)='group'">
+				<xsl:apply-templates mode="copy.attr" select="."/>
 			</xsl:when>
 			<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
 			<xsl:when test="$atname = 'minOccurs' and $all.optional and not($override)">
