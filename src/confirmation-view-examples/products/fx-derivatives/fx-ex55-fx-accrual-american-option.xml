@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-see template: American Accrual example-anonymized.docx
+  == Copyright (c) 2002-2015 All rights reserved.
+  == Financial Products Markup Language is subject to the FpML public license.
+  == A copy of this license is available at http://www.fpml.org/license/license.html
+  -->
+<!--
+fx-ex55-fx-accrual-american-option
 
 2. Settlement terms:
 On the Expiration Date at the Expiration Time, the Buyer shall have the right to enter into the following transaction to be settled on the Settlement Date:
   	Buyer Buys: 	EUR Notional Amount x Number of Accrual Days / Total Number of Fixing Dates
   	Buyer Sells: 	HKD Notional Amount x Number of Accrual Days / Total Number of Fixing Dates
-  	
-
 -->
 <executionNotification xmlns="http://www.fpml.org/FpML-5/master" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" fpmlVersion="5-8" xsi:schemaLocation="http://www.fpml.org/FpML-5/master ../../../schema/fpml-main.xsd http://www.w3.org/2000/09/xmldsig# ../../../schema/xmldsig-core-schema.xsd">
     <header>
@@ -44,13 +47,48 @@ On the Expiration Date at the Expiration Time, the Buyer shall have the right to
                 <initialValue>14018691.59</initialValue>
                 <currency>EUR</currency>
             </notionalAmount>
-            
-            <!--counterCurrencyAmount is optional. the amount of the other currency not always deterministic -->
-            <counterCurrencyAmount>
-                <initialValue>150000000.00</initialValue>
-                <currency>HKD</currency>
-            </counterCurrencyAmount>
-            
+            <!--Accrual Process - describes the accrual process-->
+            <accrual> 
+                <!--2015-08: FpML FX WG: added container "observable" that can be repeated many times with [quotedCurrencyPair + fixingInformationSource] + 1 to many "crossRate" (needed two currency pair for two crosses)-->
+                <observable id="ob1">
+                    <quotedCurrencyPair> <!--what it is you are measuring. Optional component. We assume here that observable could be based on some completely different currency pair, and define it again which applies to an accrual process, but 99% is going to be the same as at the top-->
+                        <currency1>EUR</currency1>
+                        <currency2>HKD</currency2>
+                        <quoteBasis>Currency2PerCurrency1</quoteBasis>
+                    </quotedCurrencyPair>
+                    <informationSource> <!--Describes the source the accrual event based on-->
+                        <rateSource>Reuters</rateSource>
+                        <rateSourcePage>ECB37</rateSourcePage>
+                        <fixingTime>
+                            <hourMinuteTime>14:15:00</hourMinuteTime>
+                            <businessCenter>DEFR</businessCenter>
+                        </fixingTime>
+                    </informationSource>
+                </observable>
+                <!--  There is no intend to have accrual regions as many as expiries necessarily -->
+                <accrualRegion>
+                    <observableReference href="ob1"/>
+                    <!-- We do not need a type = European within accrual region barriers, they are implicitly European. 
+                            - European means notional will cease accruing if spot fixes across the barrier as defined by the direction, but will resume if later fixings fall back within the accrual region.-->
+                    <lowerBound><!--Defines the boundaries of an accrual region. Need at least one barrier. -->
+                        <!-- Defines a barrier boundary to the accrual region. -->
+                        <!-- direction:  AtOrAbove means the barrier event occurs if the fixing is at or above the trigger rate. -->
+                        <condition>Above</condition><!--lowerBound has only AtOrAbove/Above; upperBound has AtOrBelow/Below-->
+                        <!-- This is EURmart -->
+                        <level>10.7500</level> <!--will trigger an accrual and indicates where you are-->
+                    </lowerBound>
+                </accrualRegion>
+                <!--(Fixing Dates:	Every Euro Settlement Date during the Accrual Period) Fixing schedule – primarily parametric or can be explicit list of dates, or both -->
+                <fixingSchedule> <!--the dates when you are mesuaring-->
+                    <startDate>2014-06-25</startDate>
+                    <endDate>2014-09-30</endDate>
+                    <dayType>Business</dayType>
+                    <businessCenters>
+                        <businessCenter>EUTA</businessCenter>
+                    </businessCenters>
+                    <numberOfFixings>70</numberOfFixings>
+                </fixingSchedule>
+            </accrual>
             <!--2015-01-06: GFXD: agreed to keep date adjustments optional in both expiryDate and settlementDate, because the definitions cover it. Usually expiry and settlement dates are agreed upfront and not adjusted-->
             <!-- (Choice: expiryDate or parametric or list of dates + time) -->
             <expiryDate>
@@ -67,7 +105,6 @@ On the Expiration Date at the Expiration Time, the Buyer shall have the right to
                     <businessCenter>USNY</businessCenter>
                 </expiryTime>
              </expiryDate>
-
             <!--List of dates-->
             <settlementDate>
                 <dateAdjustments><!--optional component-->
@@ -79,60 +116,16 @@ On the Expiration Date at the Expiration Time, the Buyer shall have the right to
                 </dateAdjustments>
                 <adjustedDate>2014-10-06</adjustedDate>
             </settlementDate>
-            
-  
             <!--2015-01-06: GFXD: agreed that the type of the strike is different between forward and option. TBD at FpML FX WG -->
             <strike><!--of type "FxStrikePrice"-->
                 <rate>10.7000</rate>
                 <strikeQuoteBasis>PutCurrencyPerCallCurrency</strikeQuoteBasis><!--always needed to describe the rate-->
             </strike>
-            
-            <!--Accrual Process - describes the accrual process-->
-
-            <accrualProcess> 
-                <!--2015-08: FpML FX WG: added container "observable" that can be repeated many times with [quotedCurrencyPair + fixingInformationSource] + 1 to many "crossRate" (needed two currency pair for two crosses)-->
-                <observable id="ob1">
-                    <quotedCurrencyPair> <!--what it is you are measuring. Optional component. We assume here that observable could be based on some completely different currency pair, and define it again which applies to an accrual process, but 99% is going to be the same as at the top-->
-                        <currency1>EUR</currency1>
-                        <currency2>HKD</currency2>
-                        <quoteBasis>Currency2PerCurrency1</quoteBasis>
-                    </quotedCurrencyPair>
-                    
-                    <informationSource> <!--Describes the source the accrual event based on-->
-                        <rateSource>Reuters</rateSource>
-                        <rateSourcePage>ECB37</rateSourcePage>
-                        <fixingTime>
-                            <hourMinuteTime>14:15:00</hourMinuteTime>
-                            <businessCenter>DEFR</businessCenter>
-                        </fixingTime>
-                    </informationSource>
-                    
-                </observable>
-                <!--  There is no intend to have accrual regions as many as expiries necessarily -->
-                <accrualRegion>
-                     <observableReference href="ob1"/>
-                    <!-- We do not need a type = European within accrual region barriers, they are implicitly European. 
-                            - European means notional will cease accruing if spot fixes across the barrier as defined by the direction, but will resume if later fixings fall back within the accrual region.-->
-                      <lowerBound><!--Defines the boundaries of an accrual region. Need at least one barrier. -->
-                        <!-- Defines a barrier boundary to the accrual region. -->
-                        <!-- direction:  AtOrAbove means the barrier event occurs if the fixing is at or above the trigger rate. -->
-                          <condition>Above</condition><!--lowerBound has only AtOrAbove/Above; upperBound has AtOrBelow/Below-->
-                        <!-- This is EURmart -->
-                       <level>10.7500</level> <!--will trigger an accrual and indicates where you are-->
-                    </lowerBound>
-                </accrualRegion>
-                <!--(Fixing Dates:	Every Euro Settlement Date during the Accrual Period) Fixing schedule – primarily parametric or can be explicit list of dates, or both -->
-                <fixingSchedule> <!--the dates when you are mesuaring-->
-                    <startDate>2014-06-25</startDate>
-                    <endDate>2014-09-30</endDate>
-                    <dayType>Business</dayType>
-                    <businessCenters>
-                        <businessCenter>EUTA</businessCenter>
-                    </businessCenters>
-                    <numberOfFixings>70</numberOfFixings>
-                </fixingSchedule>
-            </accrualProcess>
-            
+            <!--counterCurrencyAmount is optional. the amount of the other currency not always deterministic -->
+            <counterCurrencyAmount>
+                <initialValue>150000000.00</initialValue>
+                <currency>HKD</currency>
+            </counterCurrencyAmount>
             <!-- Defines a knockout barrier level beyond which either the accrual process is terminated or the option is terminated. -->
             <knockoutBarrier>
                 <!--type is European or American.
@@ -148,10 +141,8 @@ On the Expiration Date at the Expiration Time, the Buyer shall have the right to
                 <type>Keep</type><!--keep/loose-->
                 <!-- WE COULD ADD AN OPTIONAL CHOICE BETWEEN INFORMATION SOURCE AND AN observableReference -->
             </knockoutBarrier>
-            
             <!--Premium - Not Applicable-->	
-
-         </fxAccrualOption>
+        </fxAccrualOption>
         <!-- LOOK AT MULTIPLE PERIOD ACCRUAL FORWARD : "RANGE ACCRUAL OPTION STRIP" -->
         <!-- ON THE FORWARD WE NEED TO LOOK AT LEVERAGE ON THE UNDERLYING. NOT LEVERAGE ON HOW IT ACCRUES. -->
         <!-- HOW TO COVER BOOST AND FADE PROCESSES. -->
