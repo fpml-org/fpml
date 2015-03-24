@@ -483,6 +483,7 @@
 	<xsl:template match="*:quantity[local-name(..) != 'totalPhysicalQuantity' and local-name(../../..) != 'oilPhysicalLeg' and (local-name(..) != 'numberOfAllowances') and local-name(..) !='weatherIndexStrikeLevel' and local-name(..) != 'weatherIndexLevel']" mode="conv-info"/>
 
 	<xsl:template match="*:fixedAmountCalculation/*:calculationAmount" mode="conv-info"/>
+	<xsl:template match="*:floatingAmountCalculation/*:calculationAmount" mode="conv-info"/>
 
 	<xsl:template match="*:pricingDates/*:pricingDates" mode="conv-info"/>
 	<xsl:template match="*:commodityOption/*:pricingDates[not(*:dayDistribution)]" mode="conv-info"/>
