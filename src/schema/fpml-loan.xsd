@@ -515,18 +515,6 @@
 			<xsd:extension base="IdentifiedAsset"/>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<!--
-	<xsd:complexType name="DealReference">
-		<xsd:annotation>
-			<xsd:documentation>A reference to a deal.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required"/>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	-->
 	<xsd:complexType name="DealSummary">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A short form of a deal.</xsd:documentation>
@@ -1525,9 +1513,9 @@
 		<xsd:complexContent>
 			<xsd:extension base="LcEvent">
 				<xsd:sequence>
-					<xsd:element name="letterOfCredit" type="LetterOfCredit">
+					<xsd:element name="amount" type="MoneyWithParticipantShare">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A full definition of the letter of credit being issued.</xsd:documentation>
+							<xsd:documentation xml:lang="en">The letter of credit notional amount.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -1898,50 +1886,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
-	<!--
-	<xsd:group name="FacilityRestrictions.model">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A model which contains all facility-level restrictions that may apply.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="assignmentOnly" type="xsd:boolean">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines whether this facility must be traded by assignment.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="minimumAssignmentRule" type="MinimumAmountRule" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines the minimum assignment amount of the facility that can be traded in the secondary markets.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="minimumHoldRule" type="MinimumAmountRule" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines the minimum hold amount of the facility that a lender of record must maintain.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="primaryLenderConsentRule" type="PrimaryLenderConsentRule" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A structure which defines the types of consents required before new lenders invest into the facility.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="secondaryLenderConsentRule" type="SecondaryLenderConsentRule" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A structure which defines the types of consents required before new lenders invest into the facility.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="restrictedJurisdiction" type="GoverningLaw" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation>Defines a set of restricted jurisdictions that cannot lend against the facility.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="restrictedPartyReference" type="PartyReference" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference to any parties that are prohibited against investing into this facility.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
--->
 	<xsd:group name="FacilityRoles.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A model which contains all roles played within a given facility.</xsd:documentation>
@@ -1996,6 +1940,11 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="letterOfCreditSummary" type="LetterOfCreditSummary">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A facility summary structure.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="letterOfCredit" type="LetterOfCredit">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A facility summary structure.</xsd:documentation>
 				</xsd:annotation>
@@ -2608,82 +2557,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="LenderConsentException">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A complex type which defines the exceptions to lender consent.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="scope" type="RuleScope">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines whether the consent exceptions apply to a single facility or all facilities within a deal.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="type" type="RuleException" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines circumstances when consent is not required.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="LenderConsentRuleId">
-		<xsd:annotation>
-			<xsd:documentation>A type defining a lender consent identifier and qualifying scheme.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="xsd:normalizedString">
-				<xsd:attribute name="lenderConsentIdScheme" type="NonEmptyURI" use="required"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-	<xsd:complexType name="LenderConsentRule">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Used to model secondary market consent rules for new lenders.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="ruleId" type="LenderConsentRuleId">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A unique identifier for a lender consent, as stated within the facility.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="consenterRole" type="LoanPartyRole">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Determines who is required to grant consent for this consent type.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="MinimumAmountRule">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A generic rule describing minimum amounts associated to a particular facility.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="amount" type="NonNegativeMoney">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount associated with the rule (expressed in facility currency).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="assignmentLevel" type="AssignmentLevelEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines whether the minimum rule applies at the overall trade or allocation level.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="tradeOrSettlementDateAmount" type="TradeSettlementDateEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines whether the minimum rule applies as of trade or settlement date amount.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="agentCanOverride" type="xsd:boolean">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A flag to determine whether an agent can override the minimum rule.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="exception" type="RuleException" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Exceptions describing the situations when the minimum rule does NOT apply.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
 	<xsd:complexType name="MultiCurrency">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Defines whether mutliple currencies may apply to a given instrument. Optionally allows one to defines the set of currencies.</xsd:documentation>
@@ -2696,22 +2569,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="PrimaryLenderConsentRule">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Used to model primary syndication consent rules for new lenders.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="LenderConsentRule">
-				<xsd:sequence>
-					<xsd:element name="type" type="PrimaryConsentType">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The type of consent required on primary transactions for this facility.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="ProRataFacilities">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Defines a restriction pertaining to which facilities (optionally by party type) must be transferred on a pro-rata basis</xsd:documentation>
@@ -2719,23 +2576,6 @@
 		<xsd:sequence>
 			<xsd:element name="facilityReference" type="FacilityReference" minOccurs="2" maxOccurs="unbounded"/>
 		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="SecondaryLenderConsentRule">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Used to model secondary market consent rules for new lenders.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="LenderConsentRule">
-				<xsd:sequence>
-					<xsd:element name="borrowerDeemedConsentDays" type="xsd:decimal" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The number of days after the date on which a consent request was made, that an agent would deem that consent is implicitly provided by the borrower.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="exception" type="LenderConsentException" minOccurs="0"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
 	</xsd:complexType>
 	<!--**** FACILITY POSITION ****-->
 	<xsd:complexType name="FacilityCommitment">
@@ -2787,14 +2627,6 @@
 		</xsd:sequence>
 	</xsd:complexType>
 	<!--**** LOAN CONTRACT ****-->
-	<!--
-	<xsd:complexType name="ContractDetails">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A rollover event summary which defines the pre- and post- conditions of all outstanding loan contracts.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence/>
-	</xsd:complexType>
-	-->
 	<xsd:complexType name="FacilityContractIdentifier">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Defines the different types of on-going fees applicable to a facility.</xsd:documentation>
@@ -3033,16 +2865,6 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-	<xsd:complexType name="LoanPartyRole">
-		<xsd:annotation>
-			<xsd:documentation>A scheme containing all roles played by organizations within a bank loan deal.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="loanPartyRoleScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/loan-party-role"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
 	<xsd:complexType name="NonRecurringMiscFeeType">
 		<xsd:annotation>
 			<xsd:documentation>A scheme containing all non-recurring (one-off) fee types.</xsd:documentation>
@@ -3053,31 +2875,10 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
-	<xsd:complexType name="PrimaryConsentType">
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="primaryConsentTypeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/primary-consent-type"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
 	<xsd:complexType name="ReferenceAmountType">
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
 				<xsd:attribute name="ReferenceAmountTypeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/pik-reference-amount"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-	<xsd:complexType name="RuleException">
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="ruleExceptionScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/rule-exception"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-	<xsd:complexType name="RuleScope">
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="ruleScopeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/rule-scope"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
