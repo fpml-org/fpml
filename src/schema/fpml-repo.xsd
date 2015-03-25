@@ -13,56 +13,6 @@
 		</xsd:appinfo>
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-business-events.xsd"/>
-	<!--Dec-08-2014L SecWG agreed to rename electingParty/ElectingPartyEnum to callingParty/CallingPartyEnum-->
-	<!--Sep-15-2015: SecWG agreed -->
-	<xsd:simpleType name="CallingPartyEnum">
-		<xsd:annotation>
-			<xsd:documentation source="http://www.FpML.org" xml:lang="en">Identifies a party to the on-demand repo transaction that has a right to demand for termination of the repo transaction.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-				<view:skip view="legal" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:restriction base="xsd:token">
-			<xsd:enumeration value="InitialBuyer">
-				<xsd:annotation>
-					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Initial buyer to the repo transaction.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:enumeration>
-			<xsd:enumeration value="InitialSeller">
-				<xsd:annotation>
-					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Initial seller to the repo transaction.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:enumeration>
-			<xsd:enumeration value="Either">
-				<xsd:annotation>
-					<xsd:documentation source="http://www.FpML.org" xml:lang="en">Either, Buyer or Seller to the repo transaction.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:enumeration>
-			<xsd:enumeration value="AsDefinedInMasterAgreement">
-				<xsd:annotation>
-					<xsd:documentation source="http://www.FpML.org" xml:lang="en">As defined in Master Agreement.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:enumeration>
-		</xsd:restriction>
-	</xsd:simpleType>
-	<!--12-08-2014: SecWG agreed to convert DeliveryMethodEnum into deliveryMethodScheme coding scheme-->
-	<xsd:complexType name="DeliveryMethod">
-		<xsd:annotation>
-			<!--<xsd:documentation xml:lang="en">This enumeration defines the possible delivery methods for securities.</xsd:documentation>-->
-			<xsd:documentation xml:lang="en">Specifies delivery methods for securities transactions. This coding-scheme defines the possible delivery methods for securities.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="deliveryMethodScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/delivery-method"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-		<!--Create deliveryMethodScheme coding scheme with values: 
-			"DeliveryVersusPayment" - "Indicates that a securities delivery must be made against payment in simultaneous transmissions and stipulate each other."
-			"FreeOfPayment" - "Indicates that a securities delivery can be made without a simultaneous cash payment in exchange and not depending on if payment obligations are fulfilled or not and vice versa."
-			"PreDelivery" - Indicates that a payment in full amount must be made before the securities delivery; fulfillment of securities delivery obligations depends on payment obligations fulfillment."
-			"PrePayment" - Indicates that a securities delivery must be made in full before the payment for the securities; fulfillment of payment obligations depends on securities delivery obligations fulfillment.-->
-    </xsd:complexType>
     <xsd:complexType name="AdjustableOffset">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An adjustable offset can be used to specify a number of days, business or calendar, for example in a notice period.</xsd:documentation>
@@ -124,104 +74,22 @@
 		</xsd:sequence>
 		<!--2015-02-23: Sec WG: agreed to remove element "cash" of type “Money" used for security Lending. Rationale: sec lending is not currently in scope -->
 	</xsd:complexType>
-	<xsd:complexType name="FarRepoTransactionLeg">
-        <xsd:annotation>
-            <xsd:documentation xml:lang="en">A transaction leg for a repo is equivalent to a single cash transaction. It is augmented here to carry some values that are of interest for the repo. Also note that the BuyerSeller model in this transaction must be the exact opposite of the one found in the near leg.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<!--2015-02-23: Sec WG: extends "leg" type-->
-			<!--2015-02-23: Sec WG: agreed to remove attribute "id", instead extension from base class "Leg" which already includes attribute "id"-->
-			<xsd:extension base="Leg">
-				<xsd:sequence>
-					<!--2015-02-23: Sec WG: agreed to remove element "id" of type “RepoLegId" until we have requirement for identifying the leg -->
-					<!--<xsd:element name="id" type="RepoLegId" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A reference to a party transaction ID. This is provided in case the message creator wishes to record that the repo leg is associated with a particular trade identifier; typically this can be used for identifying a UTI associated with the leg.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>-->
-					<xsd:group ref="BuyerSeller.model">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">References to the buyer and the seller of this leg of the repo contract.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:group>
-					<xsd:sequence>
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A group which has cash settlement elements.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-						<xsd:element name="settlementDate" type="AdjustableOrRelativeDate">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Settlement or Payment Date for the transaction.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="deliveryMethod" type="DeliveryMethod">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Specifies a delivery method for the security transaction.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="deliveryDate" type="AdjustableOrRelativeDate" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Delivery Date for the transaction. Delivery Date can be populated when it is not equal to the Settlement Date.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<!--2015-03-23:FpML SecWG: Within FarRepoTransactionLeg, settlementAmount to have Relaxed content of Money-->
-						<xsd:element name="settlementAmount" type="RelaxedMoney">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Settlement Amount</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-						<!--2015-01-21:SecWG proposal: TBD-->
-						<xsd:element name="fxRate" type="FxRate" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Indicates the rate of a currency conversion that is used to compute settlement amount for cross-currency transactions.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-					<!--2015-03-23: Added a choice of TriPartyService or isGeneralCollateral proposal to 'collateral'-->
-					<xsd:element name="collateral" type="CollateralValuation" minOccurs="1" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Collateral element is used to carry the quantity and price details that are required to ensure that a repo contract is executed at fair value, with the value of the collateral matching the cash amount of the repo. Collateral is declared as optional here, with multiple cardinalities, since there can be a repo "Multi", with multiple instruments specified, or a "Cash Borrow/Loan" and “TriPartyRepo” with no collateral. In general cases, however it should be specified. This element can be omitted in farLeg.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="repoInterest" type="xsd:decimal" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The repo interest is basically the difference between the settlement amounts at spot and forward date. It is a fully figured amount, but it does not have to be specified in the message. It is not a 'Money' amount as it is implicitly expressed in the settlement currency.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<!--2015-03-23:FpML SecWG: Added Relaxed content of Money type to be used within FarRepoTransactionLeg-->
-	<xsd:complexType name="RelaxedMoney">
+	<!--12-08-2014: SecWG agreed to convert DeliveryMethodEnum into deliveryMethodScheme coding scheme-->
+	<xsd:complexType name="DeliveryMethod">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a currency amount.</xsd:documentation>
+			<!--<xsd:documentation xml:lang="en">This enumeration defines the possible delivery methods for securities.</xsd:documentation>-->
+			<xsd:documentation xml:lang="en">Specifies delivery methods for securities transactions. This coding-scheme defines the possible delivery methods for securities.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="MoneyBase">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-				<xsd:sequence>
-					<xsd:element name="amount" type="xsd:decimal" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The monetary quantity in currency units.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="deliveryMethodScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/delivery-method"/>
 			</xsd:extension>
-		</xsd:complexContent>
+		</xsd:simpleContent>
+		<!--Create deliveryMethodScheme coding scheme with values: 
+			"DeliveryVersusPayment" - "Indicates that a securities delivery must be made against payment in simultaneous transmissions and stipulate each other."
+			"FreeOfPayment" - "Indicates that a securities delivery can be made without a simultaneous cash payment in exchange and not depending on if payment obligations are fulfilled or not and vice versa."
+			"PreDelivery" - Indicates that a payment in full amount must be made before the securities delivery; fulfillment of securities delivery obligations depends on payment obligations fulfillment."
+			"PrePayment" - Indicates that a securities delivery must be made in full before the payment for the securities; fulfillment of payment obligations depends on securities delivery obligations fulfillment.-->
 	</xsd:complexType>
 	<xsd:complexType name="InitialMargin">
 		<xsd:annotation>
@@ -323,6 +191,29 @@
 			</xsd:group>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!--2015-03-23:FpML SecWG: Added Relaxed content of Money type to be used within FarRepoTransactionLeg-->
+	<xsd:complexType name="RelaxedMoney">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a currency amount.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="MoneyBase">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:sequence>
+					<xsd:element name="amount" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The monetary quantity in currency units.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="Repo">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A Repo, modeled as an FpML:Product. Note: this Repo model is a candidate model for further industry input.</xsd:documentation>
@@ -405,7 +296,7 @@
 						</xsd:annotation>
 					</xsd:element>
 					<!--SecWG agreed to rename spotLeg to nearLeg on May-19-->
-					<xsd:element name="nearLeg" type="NearRepoTransactionLeg">
+					<xsd:element name="nearLeg" type="RepoTransactionNearLeg">
 						<xsd:annotation>
                             <xsd:documentation xml:lang="en">A repo contract is modeled as two purchase/repurchase transactions which are called legs. This is the near leg, i.e. the transaction that will be executed on the near settlement date of the contract.</xsd:documentation>
                             <xsd:appinfo>
@@ -414,7 +305,7 @@
 						</xsd:annotation>
 					</xsd:element>
 					<!--SecWG agreed to rename forwardLeg to farLeg on May-19-->
-					<xsd:element name="farLeg" type="FarRepoTransactionLeg" minOccurs="0">
+					<xsd:element name="farLeg" type="RepoTransactionFarLeg" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The far leg of the repo contract, i.e. the repurchase transaction. The BuyerSeller model in the far leg must be the exact opposite of the one found in the near leg.</xsd:documentation>
 						</xsd:annotation>
@@ -430,22 +321,86 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-    <!--2015-03-23: Removed RepoDeliveryMethod place holder -->
-	<!--2015-03-16:FpML Sec WG: Agreed to move repoDeliveryMethod from Repo level to the leg level; removed "repoLeg" and type "RepoLegEnum" -->
-	<!--<xsd:complexType name="RepoDeliveryMethod">
+	<!--2015-02-25: Sec WG: Renamed to RepoTransactionFarLeg from FarRepoTransactionLeg-->
+	<xsd:complexType name="RepoTransactionFarLeg">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type to specify the delivery method for repo transaction. Includes the list of delivery methods for repo near or far leg transactions. Delivery method is defined on per leg basis.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A transaction leg for a repo is equivalent to a single cash transaction. It is augmented here to carry some values that are of interest for the repo. Also note that the BuyerSeller model in this transaction must be the exact opposite of the one found in the near leg.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="deliveryMethod" type="DeliveryMethod">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the delivery method in securities transactions. Includes the list of possible delivery methods for securities.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>-->
+		<xsd:complexContent>
+			<!--2015-02-23: Sec WG: extends "leg" type-->
+			<!--2015-02-23: Sec WG: agreed to remove attribute "id", instead extension from base class "Leg" which already includes attribute "id"-->
+			<xsd:extension base="Leg">
+				<xsd:sequence>
+					<!--2015-02-23: Sec WG: agreed to remove element "id" of type “RepoLegId" until we have requirement for identifying the leg -->
+					<!--<xsd:element name="id" type="RepoLegId" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A reference to a party transaction ID. This is provided in case the message creator wishes to record that the repo leg is associated with a particular trade identifier; typically this can be used for identifying a UTI associated with the leg.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>-->
+					<xsd:group ref="BuyerSeller.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">References to the buyer and the seller of this leg of the repo contract.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:sequence>
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A group which has cash settlement elements.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+						<xsd:element name="settlementDate" type="AdjustableOrRelativeDate">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Settlement or Payment Date for the transaction.</xsd:documentation>
+								<xsd:appinfo>
+									<view:override view="recordkeeping" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="deliveryMethod" type="DeliveryMethod">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specifies a delivery method for the security transaction.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="deliveryDate" type="AdjustableOrRelativeDate" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Delivery Date for the transaction. Delivery Date can be populated when it is not equal to the Settlement Date.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<!--2015-03-23:FpML SecWG: Within FarRepoTransactionLeg, settlementAmount to have Relaxed content of Money-->
+						<xsd:element name="settlementAmount" type="RelaxedMoney">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Settlement Amount</xsd:documentation>
+								<xsd:appinfo>
+									<view:override view="recordkeeping" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<!--2015-01-21:SecWG proposal: TBD-->
+						<xsd:element name="fxRate" type="FxRate" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Indicates the rate of a currency conversion that is used to compute settlement amount for cross-currency transactions.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+					<!--2015-03-23: Added a choice of TriPartyService or isGeneralCollateral proposal to 'collateral'-->
+					<xsd:element name="collateral" type="CollateralValuation" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Collateral element is used to carry the quantity and price details that are required to ensure that a repo contract is executed at fair value, with the value of the collateral matching the cash amount of the repo. Collateral is declared as optional here, with multiple cardinalities, since there can be a repo "Multi", with multiple instruments specified, or a "Cash Borrow/Loan" and “TriPartyRepo” with no collateral. In general cases, however it should be specified. This element can be omitted in farLeg.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="repoInterest" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The repo interest is basically the difference between the settlement amounts at spot and forward date. It is a fully figured amount, but it does not have to be specified in the message. It is not a 'Money' amount as it is implicitly expressed in the settlement currency.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!--2015-02-25: Sec WG: Renamed to RepoTransactionNearLeg from NearRepoTransactionLeg-->
 	<!--2015-02-23: Sec WG: agreed to remove element "id" of type “RepoLegId" until we have requirement for identifying the leg -->
-	<xsd:complexType name="NearRepoTransactionLeg">
+	<xsd:complexType name="RepoTransactionNearLeg">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A transaction leg for a repo is equivalent to a single cash transaction.</xsd:documentation>
 		</xsd:annotation>
@@ -525,7 +480,7 @@
 							</xsd:annotation>
 						</xsd:element>
 					</xsd:sequence>
-					<xsd:element name="collateral" type="CollateralValuation" minOccurs="1" maxOccurs="unbounded">
+					<xsd:element name="collateral" type="CollateralValuation" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Collateral element is used to carry the quantity and price details that are required to ensure that a repo contract is executed at fair value, with the value of the collateral matching the cash amount of the repo. Collateral is declared as optional here, with multiple cardinalities, since there can be a repo "Multi", with multiple instruments specified, or a "Cash Borrow/Loan" and “TriPartyRepo” with no collateral. In general cases, however it should be specified. This element can be omitted in farLeg.</xsd:documentation>
 						</xsd:annotation>
@@ -534,6 +489,20 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<!--2015-03-23: Removed RepoDeliveryMethod place holder -->
+	<!--2015-03-16:FpML Sec WG: Agreed to move repoDeliveryMethod from Repo level to the leg level; removed "repoLeg" and type "RepoLegEnum" -->
+	<!--<xsd:complexType name="RepoDeliveryMethod">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type to specify the delivery method for repo transaction. Includes the list of delivery methods for repo near or far leg transactions. Delivery method is defined on per leg basis.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="deliveryMethod" type="DeliveryMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the delivery method in securities transactions. Includes the list of possible delivery methods for securities.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>-->
 	<xsd:element name="repo" type="Repo" substitutionGroup="product">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Global element representing a Repo.</xsd:documentation>
