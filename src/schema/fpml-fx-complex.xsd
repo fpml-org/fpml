@@ -17,6 +17,43 @@
         complexTypes    
     ================
     -->
+	<xsd:complexType name="FxAccrualSettlementPeriod">
+		<xsd:complexContent>
+			<xsd:extension base="SettlementPeriod">
+				<xsd:sequence>
+					<xsd:element name="payoff" type="SettlementPeriodPayoff" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Payoff Region within the settlement period to link strike with the relevant payoff components.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="knockoutBarrier" type="SettlementPeriodBarrier" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The trigger rate of the Global Knockout Barrier for the settlement period.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="fixingDates" type="SettlementPeriodFixingDates" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Actual fixing dates within the fixing period.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="numberOfFixings" type="xsd:integer" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Number of fixings between the fixing start and end date.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxAccrualSettlementPeriodSchedule">
+		<xsd:sequence>
+			<xsd:element name="settlementPeriod" type="FxAccrualSettlementPeriod" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines each settlement period in the tabular/matrix representation of the product.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<!--2015-02-26: Proposal as per discussed on the FpML FX WG-->
 	<xsd:complexType name="FxBarrierBase">
 		<xsd:complexContent>
@@ -231,7 +268,7 @@
 						</xsd:element>
 						<!--2015-03-12: FpML FX WG: moved counterCurrencyAmount to VanillaPayoffRegion-->
 						<!--2015-03-12:FpML FX WG: Moved Target to the top -->
-						<xsd:element name="target" type="FxTarget">
+						<xsd:element name="target" type="FxTarget" maxOccurs="2">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">It defines the target level of gain. Once the accumulated gain exceeds the target level, the product terminates and there are no further settlements.</xsd:documentation>
 								<xsd:appinfo>
@@ -343,11 +380,6 @@
 								<xsd:documentation xml:lang="en">TARF with a European KI Barrier. Each settlement has a european KI barrier on the client side or the firm side.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:element name="settlementPeriodSchedule" type="SettlementPeriodSchedule" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">It supports the representation of a matrix/tabular approach of the product by defining a set of settlement periods.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
 						<xsd:element name="additionalPayment" type="SimplePayment" minOccurs="0" maxOccurs="unbounded">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">It supports the representation of premiums, fees, etc.</xsd:documentation>
@@ -359,10 +391,24 @@
 								<xsd:documentation xml:lang="en">Cash settlement currency.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
+						<xsd:element name="settlementPeriodSchedule" type="FxTargetSettlementPeriodSchedule" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">It supports the representation of a matrix/tabular approach of the product by defining a set of settlement periods.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
 					</xsd:sequence>
 				
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxTargetSettlementPeriodSchedule">
+		<xsd:sequence>
+			<xsd:element name="settlementPeriod" type="FxTargetSettlementPeriod" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines each settlement period in the tabular/matrix representation of the product.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<!--2015-03-12: FpML FX WG: removed this type since the counterCurrencyAmount was moved closer to strike and strikeReference is no longer needed.-->
 	<xsd:complexType name="FxCounterCurrencyAmount">
@@ -573,7 +619,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="FxTarget">
 		<xsd:sequence>
-			<xsd:element name="accumulationRegion" type="FxTargetAccumulationRegion" maxOccurs="unbounded"/>
+			<xsd:element name="accumulationRegion" type="FxTargetAccumulationRegion" maxOccurs="2"/>
 			<xsd:choice>
 				<xsd:element name="knockoutLevel" type="FxKnockoutLevel"/>
 				<xsd:element name="knockoutCount" type="FxKnockoutCount"/>
@@ -713,6 +759,34 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="FxTargetSettlementPeriod">
+		<xsd:complexContent>
+			<xsd:extension base="SettlementPeriod">
+				<xsd:sequence>
+					<xsd:element name="payoff" type="SettlementPeriodPayoff" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Payoff Region within the settlement period to link strike with the relevant payoff components.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="pivot" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Pivot for the settlement period.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="perExpiryBarrier" type="SettlementPeriodBarrier" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The trigger rate of the Per Expiry Barrier for the settlement period.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="knockoutBarrier" type="SettlementPeriodBarrier" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The trigger rate of the Global Knockout Barrier for the settlement period.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<!--2015-02-26: Agreed to rename the type to "FxTargetVanillaPayoffRegion" from "FxVanillaPayoffRegion"-->
 	<!--FpML FX WG: corrected an error - within "FxVanillaPayoffRegion", removed "fixingAdjustment" -->
@@ -878,7 +952,7 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="SettlementPeriod">
+	<xsd:complexType name="SettlementPeriod" abstract="true">
 		<xsd:sequence>
 			<xsd:element name="expiryDate" type="xsd:date">
 				<xsd:annotation>
@@ -895,36 +969,6 @@
 					<xsd:documentation xml:lang="en">Notional Amount for the settlement period.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="payoff" type="SettlementPeriodPayoff" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Payoff Region within the settlement period to link strike with the relevant payoff components.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="pivot" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Pivot for the settlement period.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="perExpiryBarrier" type="SettlementPeriodBarrier" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The trigger rate of the Per Expiry Barrier for the settlement period.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="knockoutBarrier" type="SettlementPeriodBarrier" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The trigger rate of the Global Knockout Barrier for the settlement period.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="fixingDates" type="SettlementPeriodFixingDates" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Actual fixing dates within the fixing period.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="numberOfFixings" type="xsd:integer" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Number of fixings between the fixing start and end date.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="SettlementPeriodBarrier">
@@ -937,15 +981,6 @@
 			<xsd:element name="triggerRate" type="xsd:decimal">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Barrier trigger rate.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="SettlementPeriodSchedule">
-		<xsd:sequence>
-			<xsd:element name="settlementPeriod" type="SettlementPeriod" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines each settlement period in the tabular/matrix representation of the product.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -998,6 +1033,16 @@
 			<xsd:element name="counterCurrencyAmount" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Counter Currency Amount for the settlement period. Multiple Counter Currency Amount elements may appear if there are more than one strike in the settlement period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="lowerBound" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Lower bound to the region.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="upperBound" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Upper bound to the region.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="leverage" type="SettlementPeriodLeverage" minOccurs="0">
