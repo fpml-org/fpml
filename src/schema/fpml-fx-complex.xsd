@@ -17,11 +17,21 @@
         complexTypes    
     ================
     -->
+	<xsd:complexType name="FxAccrualPayoffRegionReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to a FX Accrual Payoff Region.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxAccrualPayoffRegion"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="FxAccrualSettlementPeriod">
 		<xsd:complexContent>
 			<xsd:extension base="SettlementPeriod">
 				<xsd:sequence>
-					<xsd:element name="payoff" type="SettlementPeriodPayoff" minOccurs="0" maxOccurs="unbounded">
+					<xsd:element name="payoff" type="FxAccrualSettlementPeriodPayoff" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Payoff Region within the settlement period to link strike with the relevant payoff components.</xsd:documentation>
 						</xsd:annotation>
@@ -44,6 +54,48 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxAccrualSettlementPeriodPayoff">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Payoff region</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="regionReference" type="FxAccrualPayoffRegionReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Optional reference to the Payoff Region in the parametric representation of the product.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="accrualFactor" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Accrual factor for the settlement period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="counterCurrencyAmount" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Counter Currency Amount for the settlement period. Multiple Counter Currency Amount elements may appear if there are more than one strike in the settlement period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="lowerBound" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Lower bound to the region.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="upperBound" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Upper bound to the region.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="leverage" type="SettlementPeriodLeverage" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Leverage within the period expressed as either an amount or ratio.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="payoffCap" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of gain on the client upside or firm upside is limited. If spot settles above the cap, or below the floor, the payout is adjusted to limit the gain. The adjustment may be made by varying the strike, or by maintaining the strike, but varying the payout notionals.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="FxAccrualSettlementPeriodSchedule">
 		<xsd:sequence>
@@ -771,37 +823,45 @@
 	</xsd:complexType>
 	<!--2015-02-26: Agreed to rename the type to "FxTargetDigitalPayoffRegion" from "FxDigitalPayoffRegion"-->
 	<xsd:complexType name="FxTargetDigitalPayoffRegion">
-		<xsd:sequence>
-			<xsd:group ref="PayerReceiver.model"/>
-			<xsd:choice>
-				<xsd:element name="payoff" type="NonNegativeMoney">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Digital amount.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="fixingAdjustment" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The fixing adjustment expresses the bonus.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-			<!--2015-03-12: FpML FX WG: changed to FxTargetRegionBound.model from FlexibleFxRegionBound.model. Rationale: all use cases include the bound -->
-			<xsd:group ref="FxTargetRegionBound.model"/>
-			<!--2015-02-26: Agreed to rename the type to "FxTargetPhysicalSettlement" from "FxPhysicalSettlement"-->
-			<xsd:element name="physicalSettlement" type="FxTargetPhysicalSettlement" minOccurs="0"/>
-		</xsd:sequence>
+		<xsd:complexContent>
+			<xsd:extension base="FxTargetPayoffRegion">
+				<xsd:sequence>
+					<xsd:group ref="PayerReceiver.model"/>
+					<xsd:choice>
+						<xsd:element name="payoff" type="NonNegativeMoney">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Digital amount.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="fixingAdjustment" type="xsd:decimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The fixing adjustment expresses the bonus.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<!--2015-03-12: FpML FX WG: changed to FxTargetRegionBound.model from FlexibleFxRegionBound.model. Rationale: all use cases include the bound -->
+					<xsd:group ref="FxTargetRegionBound.model"/>
+					<!--2015-02-26: Agreed to rename the type to "FxTargetPhysicalSettlement" from "FxPhysicalSettlement"-->
+					<xsd:element name="physicalSettlement" type="FxTargetPhysicalSettlement" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<!--2015-02-26: Agreed to rename the type to "FxTargetZeroPayoffRegion" from "FxZeroPayoffRegion"-->
 	<xsd:complexType name="FxTargetZeroPayoffRegion">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Region to explicitly specify a zero payoff region.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<!--2015-02-26: Agreed to rename the type to "FxTargetRegionBound.model" from "FxRegionBound.model"-->
-			<xsd:group ref="FxTargetRegionBound.model"/>
-			<!--2015-02-26: Agreed to rename the type to "FxTargetPhysicalSettlement" from "FxPhysicalSettlement"-->
-			<xsd:element name="physicalSettlement" type="FxTargetPhysicalSettlement" minOccurs="0"/>
-		</xsd:sequence>
+		<xsd:complexContent>
+			<xsd:extension base="FxTargetPayoffRegion">
+				<xsd:sequence>
+					<!--2015-02-26: Agreed to rename the type to "FxTargetRegionBound.model" from "FxRegionBound.model"-->
+					<xsd:group ref="FxTargetRegionBound.model"/>
+					<!--2015-02-26: Agreed to rename the type to "FxTargetPhysicalSettlement" from "FxPhysicalSettlement"-->
+					<xsd:element name="physicalSettlement" type="FxTargetPhysicalSettlement" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>	
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="FxKnockoutLevel">
 		<xsd:annotation>
@@ -833,11 +893,14 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="FxTargetPayoffRegion" abstract="true">
+		<xsd:attribute name="id" type="xsd:ID" use="optional"/>
+	</xsd:complexType>
 	<xsd:complexType name="FxTargetSettlementPeriod">
 		<xsd:complexContent>
 			<xsd:extension base="SettlementPeriod">
 				<xsd:sequence>
-					<xsd:element name="payoff" type="SettlementPeriodPayoff" minOccurs="0" maxOccurs="unbounded">
+					<xsd:element name="payoff" type="FxTargetSettlementPeriodPayoff" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Payoff Region within the settlement period to link strike with the relevant payoff components.</xsd:documentation>
 						</xsd:annotation>
@@ -867,56 +930,59 @@
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A region in which a vanilla payoff occurs.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="FxExchangedCurrency.model"/>
-			<xsd:element name="strike" type="FxStrike">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Strike price of the Target.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<!--2015-03-12: FpML FX WG: moved counterCurrencyAmount to VanillaPayoffRegion from the top of the product; Changed type to NonNegativeAmountSchedule from FxCounterCurrencyAmount since strikeReference is no longer needed-->
-			<xsd:element name="counterCurrencyAmount" type="NonNegativeAmountSchedule" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The opposite currency amount of the Target.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<!--2015-03-12: FpML FX WG: added bounds from FlexibleFxRegionBound.model directly to FxTargetVannilaPayoffRegion-->
-			<!--2015-02-26: Agreed to rename the type to "FxTargetRegionLowerBound" from "FxRegionLowerBound"-->
-			<xsd:element name="lowerBound" type="FxTargetRegionLowerBound" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines the lower bound of a payoff region.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<!--2015-02-26: Agreed to rename the type to "FxTargetRegionUpperBound" from "FxRegionUpperBound"-->
-			<xsd:element name="upperBound" type="FxTargetRegionUpperBound" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines the upper bound of a payoff region.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<!--2015-03-12: FpML FX WG: renamed to 'leverage' from 'payoffleverage'-->
-			<!--2015-02-26: Agreed to rename the type to "FxTargetPayoffLeverage" from "FxLeverage"-->
-			<!--2015-02-02: Renamed to align with Accruals-->
-			<xsd:element name="leverage" type="FxTargetLeverage" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Notional leverage.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<!--2017-02-17:Moved cashSettlement to the product level, applies to the whole product-->
-			<xsd:element name="payoffCap" type="FxPayoffCap" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount of gain on the client upside or firm upside is limited. If spot settles above the cap, or below the floor, the payout is adjusted to limit the gain. The adjustment may be made by varying the strike, or by maintaining the strike, but varying the payout notionals.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-		<xsd:attribute name="id" type="xsd:ID" use="optional"/>
+		<xsd:complexContent>
+			<xsd:extension base="FxTargetPayoffRegion">
+				<xsd:sequence>
+					<xsd:group ref="FxExchangedCurrency.model"/>
+					<xsd:element name="strike" type="FxStrike">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Strike price of the Target.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<!--2015-03-12: FpML FX WG: moved counterCurrencyAmount to VanillaPayoffRegion from the top of the product; Changed type to NonNegativeAmountSchedule from FxCounterCurrencyAmount since strikeReference is no longer needed-->
+					<xsd:element name="counterCurrencyAmount" type="NonNegativeAmountSchedule" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The opposite currency amount of the Target.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<!--2015-03-12: FpML FX WG: added bounds from FlexibleFxRegionBound.model directly to FxTargetVannilaPayoffRegion-->
+					<!--2015-02-26: Agreed to rename the type to "FxTargetRegionLowerBound" from "FxRegionLowerBound"-->
+					<xsd:element name="lowerBound" type="FxTargetRegionLowerBound" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines the lower bound of a payoff region.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<!--2015-02-26: Agreed to rename the type to "FxTargetRegionUpperBound" from "FxRegionUpperBound"-->
+					<xsd:element name="upperBound" type="FxTargetRegionUpperBound" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines the upper bound of a payoff region.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<!--2015-03-12: FpML FX WG: renamed to 'leverage' from 'payoffleverage'-->
+					<!--2015-02-26: Agreed to rename the type to "FxTargetPayoffLeverage" from "FxLeverage"-->
+					<!--2015-02-02: Renamed to align with Accruals-->
+					<xsd:element name="leverage" type="FxTargetLeverage" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Notional leverage.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<!--2017-02-17:Moved cashSettlement to the product level, applies to the whole product-->
+					<xsd:element name="payoffCap" type="FxPayoffCap" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The amount of gain on the client upside or firm upside is limited. If spot settles above the cap, or below the floor, the payout is adjusted to limit the gain. The adjustment may be made by varying the strike, or by maintaining the strike, but varying the payout notionals.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="FxTargetVanillaPayoffRegionReference">
+	<xsd:complexType name="FxTargetPayoffRegionReference">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a FX Vanilla Payoff Region.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Reference to a FX Target Payoff Region.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxTargetVanillaPayoffRegion"/>
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxTargetPayoffRegion"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -1118,12 +1184,12 @@
 			</xsd:sequence>
 		</xsd:choice>
 	</xsd:complexType>
-	<xsd:complexType name="SettlementPeriodPayoff">
+	<xsd:complexType name="FxTargetSettlementPeriodPayoff">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Payoff region</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="regionReference" type="FxTargetVanillaPayoffRegionReference" minOccurs="0">
+			<xsd:element name="regionReference" type="FxTargetPayoffRegionReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Optional reference to the Payoff Region in the parametric representation of the product.</xsd:documentation>
 				</xsd:annotation>
@@ -1151,6 +1217,11 @@
 			<xsd:element name="leverage" type="SettlementPeriodLeverage" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Leverage within the period expressed as either an amount or ratio.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="payoffCap" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of gain on the client upside or firm upside is limited. If spot settles above the cap, or below the floor, the payout is adjusted to limit the gain. The adjustment may be made by varying the strike, or by maintaining the strike, but varying the payout notionals.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
