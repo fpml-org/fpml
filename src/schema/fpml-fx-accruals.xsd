@@ -71,7 +71,17 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-		<xsd:attribute name="id" type="xsd:ID" use="optional"/>
+		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<xsd:complexType name="FxAccrualAverageStrikeReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to an average rate structure in FxAccrualForward or FxAccrualOption products.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxAccrualStrike"/>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="FxAccrualDigitalOption">
 		<xsd:annotation>
@@ -265,7 +275,7 @@
 						</xsd:sequence>
 						<xsd:element name="variableStrikePayoffRegion" type="FxAccrualVariableStrikePayoffRegion" maxOccurs="unbounded">
 							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A region in which a vanilla payoff occurs.</xsd:documentation>
+								<xsd:documentation xml:lang="en">A region in which a variable effective strike payoff occurs. The accrual region defines what we accrue in each of the two notional amounts. Both notionalAmount and countercurrencyAmount needs to be supplied in the accual region, where each of those two values accrue separately.</xsd:documentation>
 								<xsd:appinfo>
 									<view:override view="recordkeeping" minOccurs="1"/>
 									<view:override view="transparency" minOccurs="1"/>
@@ -578,7 +588,7 @@
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="FxAccrualPayoffRegion" abstract="true">
-		<xsd:attribute name="id" type="xsd:ID" use="optional"/>
+		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
 	<xsd:complexType name="FxAccrualRegion">
 		<xsd:annotation>
@@ -649,7 +659,8 @@
 				</xsd:element>
 				<xsd:sequence>
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The 'notionalAmount' and 'counterCurrencyAmount' are only applicable if the contract has a variable strike (element 'variableStrikePayoffRegion' is present)</xsd:documentation>
+						<xsd:documentation xml:lang="en">The elements describe which notional amounts are accrued.  If 'notionalAmount' is supplied, we accrue notional and then convert through strike to find the settled 'counterCurrencyNotional'. If both 'notionalAmount' and 'countercurrencyAmount' are supplied, then each of those two values accrue separately. In the case the product has more than one accrual region, this can result in a product with a variable effective strike.
+							.</xsd:documentation>
 					</xsd:annotation>
 					<xsd:element name="notionalAmount" type="NonNegativeAmountSchedule">
 						<xsd:annotation>
@@ -664,7 +675,7 @@
 					<!--2015-01-29: FpML FX WG: made element optional to support Average Strike Accrual Option-->
 					<xsd:element name="counterCurrencyAmount" type="FxCounterCurrencyAmount" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The opposite currency amount. The counterCurrencyAmount element is only optional if averageStrike component is present, in all other cases this element must be populated.</xsd:documentation>
+							<xsd:documentation xml:lang="en">The opposite currency amount. The 'counterCurrencyAmount' element is supplied if the accrual process operates on specific amounts of both notional and counter currency within this accrual region.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -711,6 +722,29 @@
 			</xsd:group>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!--2015-03-26:FpML FXWG: added accrual strike base class - a shared type between accrual forwards and options where the FX accrual strike reference can point to-->
+	<xsd:complexType name="FxAccrualStrike">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A shared type between accrual forwards and options where the FX accrual strike reference can point to.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+				<view:skip view="legal" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Schedule"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxAccrualStrikeReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to a strike structure in FxAccrualForward or FxAccrualOption products.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxAccrualStrike"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="FxAccrualTrigger">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Describes a european trigger applied to an FX digtal option.</xsd:documentation>
@@ -730,6 +764,22 @@
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
+				<!--2015-04-02:FpML FXWG:added references between the FX accrual triger and accrual region-->
+				<xsd:attribute name="id" type="xsd:ID">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An anchor to be referenced from the accrual region bound.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:attribute>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxAccrualTriggerReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to a trigger structure in FxAccrualDigitalOption product.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxAccrualTrigger"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -817,7 +867,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="FxAccrualVariableStrikePayoffRegion">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A region in which a vanilla payoff occurs.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A region in which a variable payoff occurs.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="FxAccrualPayoffRegion">
@@ -911,16 +961,6 @@
 		</xsd:complexContent>
 	</xsd:complexType>
 	<!--2015-01-29:FpML FX WG: added suport for AverageRate/Strike -->
-	<xsd:complexType name="FxAverageStrikeReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to an average rate structure.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxAverageStrike"/>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="FxAveragingProcess">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Accrual calculation process.</xsd:documentation>
@@ -1183,30 +1223,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<!--2015-03-26:FpML FXWG: added accrual strike base class - a shared type between accrual forwards and options where the FX accrual strike reference can point to-->
-	<xsd:complexType name="FxAccrualStrike">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A shared type between accrual forwards and options where the FX accrual strike reference can point to.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-				<view:skip view="legal" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Schedule">
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxAccrualStrikeReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a strike structure in FX accrual products.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxAccrualStrike"/>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="FxRangeAccrual">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An FX Range Accrual product. A strip of Digital Options product The product defines a list of fixing (or observation) dates. There are m total fixings. On the relevant Settlement Date, the Option Seller shall pay to the Option Buyer an amount, in the Settlement Currency, calculated according to the following formula: Accrual Currency and Notional Amount x (the total number of Accrual Days / Total Number of Calendar Days in the Accrual Period). Payout can be cash.</xsd:documentation>
@@ -1375,7 +1391,7 @@
 	<!--2015-01-29:FpML FX WG: added FxAccrualConditionLevel.model to segregate from Target references that ae not applicable to Accruals   -->
 	<xsd:group name="FxAccrualConditionLevel.model">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Conditions can be expressed in different ways: as a specific level, as strike, pivot, or barrier.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Conditions can be expressed in different ways: as a specific level, or a reference to a strike, or a reference to an average strike in FxAccrualForward and FxAccrualOption, or a reference to a trigger in FxDigitalOption.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:choice>
 			<xsd:annotation>
@@ -1406,15 +1422,23 @@
 			</xsd:sequence>
 			<xsd:element name="strikeReference" type="FxAccrualStrikeReference">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Reference to a strike defined within the FX accrual products.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Reference to a strike defined within the FxAccrualForward and FxAccrualOption products.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="recordkeeping" minOccurs="1"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="averageStrikeReference" type="FxAverageStrikeReference">
+			<xsd:element name="averageStrikeReference" type="FxAccrualAverageStrikeReference">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Reference to an average rate defined within the FX accrual option and forward products.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Reference to an average rate defined within the FxAccrualForward and FxAccrualOption products.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="triggerReference" type="FxAccrualTriggerReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to a trigger defined within the FxAccrualDigitalOption product.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="recordkeeping" minOccurs="1"/>
 					</xsd:appinfo>
