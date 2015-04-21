@@ -87,92 +87,160 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<!--2015-04-20:Replaced "FxComplexBarrier.model" with base type FxComplexBarrierBase with the same set of elements  -->
+	<!--2015-04-16:FpML FX WG: Agreed to rename to FxAccrualBarrier from FxAccrualKnockoutBarrier and refactored to be in sync with refactored Knockout Barrier for Target-->
+	<xsd:complexType name="FxAccrualBarrier">
+		<xsd:complexContent>
+			<xsd:extension base="FxComplexBarrierBase">
+				<xsd:sequence>
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+					<!--2015-04-16: renamed "type"/FxAccrualKnockoutBarrierTypeEnum to "accrualRetention"/FxAccrualKnockoutBarrierRetentionEnum -->
+					<!--2015-04-16:FpML Eqd WG: agreed to make it optional to work with a new element barrierType. This element is mandatory only in case of knockout-->
+					<xsd:element name="accrualRetention" type="FxAccrualKnockoutBarrierRetentionEnum" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies the behaviour with respect to settlement rights for the accrual period in which a global knockout event occurs (the "knockout period"). "Keep" means that the parties retain settlement rights at the end of the knckout period, fixed at the prevailing accrued notional, and settlement rights for all future accrual periods are extinguished. "Lose" means that settlement rights for the knockout period and all future accrual periods are extinguished, and the product is effectively extinguished. This element should be produced in case of a global knockout barrier (barrierType= "Knockout", scope="Global"), and omitted otherwise.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:choice minOccurs="0">
+						<xsd:element name="observableReference" type="FxRateObservableReference">
+							<xsd:annotation>
+								<xsd:appinfo>
+									<view:override view="transparency" minOccurs="1"/>
+									<view:override view="recordkeeping" minOccurs="1"/>
+									<view:override view="reporting" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:sequence>
+							<xsd:annotation>
+								<xsd:appinfo>
+									<view:override view="transparency" minOccurs="1"/>
+									<view:override view="recordkeeping" minOccurs="1"/>
+									<view:override view="reporting" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+							<!--2015-01-06:GFXD: Added for Accruals (TBD with FpML FX WG)-->
+							<xsd:element name="quotedCurrencyPair" type="QuotedCurrencyPair">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Defines the two currencies for an FX trade and the quotation relationship between the two currencies.</xsd:documentation>
+									<xsd:appinfo>
+										<view:override view="transparency" minOccurs="1"/>
+										<view:override view="recordkeeping" minOccurs="1"/>
+										<view:override view="reporting" minOccurs="1"/>
+									</xsd:appinfo>
+								</xsd:annotation>
+							</xsd:element>
+							<!--2015-01-06:GFXD: Added for Accruals (TBD with FpML FX WG)-->
+							<xsd:element name="informationSource" type="InformationSource" minOccurs="0" maxOccurs="unbounded">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">The information source where a published or displayed market rate will be obtained, e.g. Telerate Page 3750.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+					</xsd:choice>
+					<!--<xsd:group ref="FxAccrualKnockoutBarrier.model">
+					<xsd:annotation>
+						<xsd:documentation>Defines a knockout barrier where if a barrier event occurs, the accrual process is terminated for the duration of all remainin accrual periods. Settlement rights for the next settlement are either retained or extinguished.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="transparency" minOccurs="1"/>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:group>-->
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="FxAccrualDigitalOption">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An FX Accrual Digital Option product The product defines a list of fixing (or observation) dates. There are m total fixings. At the expiry date of the product, the buyer of the option has the right to an FX settlement with n/m * Notional. Payout can be cash or physical.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Option">
+				<!--2015-04-20:Removed extra sequence-->
 				<xsd:sequence>
-					<xsd:sequence>
-						<!--2015-2-05: FpML FX WG: agreed to remove "effectiveDate" of type "AdjustableOrRelativeDate" and  "tenorPeriod" of type "Period". Rationale: it is not clear where you need this information. We could always add it back when we see the requirements.-->
-						<!--2015-2-05: FpML FX WG: agreed to replace "notionalAmount" type with "NonNegativeAmountSchedule" type to support Strips, contract with multiple notionals -->
-						<xsd:element name="notionalAmount" type="NonNegativeAmountSchedule">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Notional amount Schedule. The notional value of the product. This number divided by the total number of fixings in the fixing schedule is the amount that is accrued at each fixing if the accrual factor is one.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="transparency" minOccurs="1"/>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-						<!--2015-03-12:FpML FX WG: Moved accrualProcess to the top. Renamed accrualProcess to 'accrual' to be in sync with Target model process such as 'target'-->
-						<xsd:element name="accrual" type="FxAccrual">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Describes accrual features within the product.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="transparency" minOccurs="1"/>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:group ref="FxExpiryDateOrSchedule.model">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Defines the expiry/observation date or schedule of the accrual product. The default dates' adjustments are as specified in the definitions.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="transparency" minOccurs="1"/>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:group>
-						<xsd:group ref="FxSettlementDateOrSchedule.model">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Defines the settlement/payment date or schedule of the accrual product. The default dates' adjustments are as specified in the definitions.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="recordkeeping" minOccurs="1"/>
-									<view:skip view="transparency" rationale="Unsupported"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:group>
-						<xsd:element name="exerciseProcedure" type="ExerciseProcedure" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A set of parameters defining procedures associated with the exercise.</xsd:documentation>
-								<xsd:appinfo>
-									<view:skip view="transparency" rationale="Documentation"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="trigger" type="FxAccrualTrigger">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Defines one or more conditions under which the option will payout if exercisable.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="transparency" minOccurs="1"/>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-						<!--2015-04-16:FpML FX WG: Agreed rename from knockoutBarrier to barrier and refactor FxAccrual(Knockout)Barrier to be in sync with refactored Knockout Barrier for Target-->
-						<!--2015-03-12:FpML FX WG: Moved accrualProcess to the top. Renamed accrualProcess to 'accrual' to be in sync with Target model process such as 'target'-->
-						<!--2015-02-05:FpML FX WG: agreed to rename "accrualKnockoutBarrier" to "knockoutBarrier" -->
-						<xsd:element name="barrier" type="FxAccrualBarrier" minOccurs="0" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Defines a knockout barrier conditions where if a barrier event occurs, the accrual process is terminated for the duration of all remaining accrual periods. Settlement rights for the next settlement are either retained or extinguished.</xsd:documentation>
-								<xsd:appinfo>
-									<view:skip view="transparency" rationale="unsupported"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="premium" type="FxOptionPremium" minOccurs="0" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Premium amount or premium installment amount for an option.</xsd:documentation>
-								<xsd:appinfo>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
+					<!--2015-2-05: FpML FX WG: agreed to remove "effectiveDate" of type "AdjustableOrRelativeDate" and  "tenorPeriod" of type "Period". Rationale: it is not clear where you need this information. We could always add it back when we see the requirements.-->
+					<!--2015-2-05: FpML FX WG: agreed to replace "notionalAmount" type with "NonNegativeAmountSchedule" type to support Strips, contract with multiple notionals -->
+					<xsd:element name="notionalAmount" type="NonNegativeAmountSchedule">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Notional amount Schedule. The notional value of the product. This number divided by the total number of fixings in the fixing schedule is the amount that is accrued at each fixing if the accrual factor is one.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<!--2015-03-12:FpML FX WG: Moved accrualProcess to the top. Renamed accrualProcess to 'accrual' to be in sync with Target model process such as 'target'-->
+					<xsd:element name="accrual" type="FxAccrual">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Describes accrual features within the product.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="FxExpiryDateOrSchedule.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines the expiry/observation date or schedule of the accrual product. The default dates' adjustments are as specified in the definitions.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:group ref="FxSettlementDateOrSchedule.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines the settlement/payment date or schedule of the accrual product. The default dates' adjustments are as specified in the definitions.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:skip view="transparency" rationale="Unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:element name="exerciseProcedure" type="ExerciseProcedure" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A set of parameters defining procedures associated with the exercise.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Documentation"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="trigger" type="FxAccrualTrigger">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines one or more conditions under which the option will payout if exercisable.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<!--2015-04-16:FpML FX WG: Agreed rename from knockoutBarrier to barrier and refactor FxAccrual(Knockout)Barrier to be in sync with refactored Knockout Barrier for Target-->
+					<!--2015-03-12:FpML FX WG: Moved accrualProcess to the top. Renamed accrualProcess to 'accrual' to be in sync with Target model process such as 'target'-->
+					<!--2015-02-05:FpML FX WG: agreed to rename "accrualKnockoutBarrier" to "knockoutBarrier" -->
+					<xsd:element name="barrier" type="FxAccrualBarrier" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines a knockout barrier conditions where if a barrier event occurs, the accrual process is terminated for the duration of all remaining accrual periods. Settlement rights for the next settlement are either retained or extinguished.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="premium" type="FxOptionPremium" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Premium amount or premium installment amount for an option.</xsd:documentation>
+							<xsd:appinfo>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
+		</xsd:extension>
+	</xsd:complexContent>
 	</xsd:complexType>
 	<!--2015-01-08: FpML FX WG added FxCurrencyPayment component for FX Accrual Forward product-->
 	<xsd:complexType name="FxAccrualForward">
@@ -299,77 +367,6 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
-	</xsd:complexType>
-	<!--2015-04-16:FpML FX WG: Agreed to rename to FxAccrualBarrier from FxAccrualKnockoutBarrier and refactored to be in sync with refactored Knockout Barrier for Target-->
-	<xsd:complexType name="FxAccrualBarrier">
-		<xsd:sequence>
-			<xsd:annotation>
-				<xsd:appinfo>
-					<view:override view="transparency" minOccurs="1"/>
-					<view:override view="recordkeeping" minOccurs="1"/>
-				</xsd:appinfo>
-			</xsd:annotation>
-			<xsd:group ref="FxComplexBarrier.model">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-						<view:override view="reporting" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:group>
-			<!--2015-04-26:FpML Eqd WG: agreed to make it optional to work with a new element barrierType. This element is mandatory only in case of knockout-->
-			<xsd:element name="type" type="FxAccrualKnockoutBarrierTypeEnum" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">"Keep" means that the parties retain settlement rights at the end of the current accrual period fixed at the prevailing accrued notional and settlement rights for all other accrual periods are extinguished. "Lose" means settlement rights for all accrual periods are extinguished and the product is effectively extinguished.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:choice minOccurs="0">
-				<xsd:element name="observableReference" type="FxRateObservableReference">
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:override view="transparency" minOccurs="1"/>
-							<view:override view="recordkeeping" minOccurs="1"/>
-							<view:override view="reporting" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:sequence>
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:override view="transparency" minOccurs="1"/>
-							<view:override view="recordkeeping" minOccurs="1"/>
-							<view:override view="reporting" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-					<!--2015-01-06:GFXD: Added for Accruals (TBD with FpML FX WG)-->
-					<xsd:element name="quotedCurrencyPair" type="QuotedCurrencyPair">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Defines the two currencies for an FX trade and the quotation relationship between the two currencies.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="transparency" minOccurs="1"/>
-								<view:override view="recordkeeping" minOccurs="1"/>
-								<view:override view="reporting" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<!--2015-01-06:GFXD: Added for Accruals (TBD with FpML FX WG)-->
-					<xsd:element name="informationSource" type="InformationSource" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The information source where a published or displayed market rate will be obtained, e.g. Telerate Page 3750.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:choice>
-			<!--<xsd:group ref="FxAccrualKnockoutBarrier.model">
-				<xsd:annotation>
-					<xsd:documentation>Defines a knockout barrier where if a barrier event occurs, the accrual process is terminated for the duration of all remainin accrual periods. Settlement rights for the next settlement are either retained or extinguished.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:group>-->
-		</xsd:sequence>
 	</xsd:complexType>
 	<!--2015-03-12: FpML FX WG: renamed to FxAccrualLeverage from FxAccrualPayoffLeverage-->
 	<!--2015-01-15: FpML FX WG: Add leverage - Condition, Level, Choice of ratio or notionalAmount-->
@@ -950,9 +947,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="FxAverageRate">
 		<xsd:complexContent>
-			<xsd:extension base="FxAveragingProcess">
-				<!--<xsd:attribute name="id" type="xsd:ID" use="optional"/>-->
-			</xsd:extension>
+			<xsd:extension base="FxAveragingProcess"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<!--2015-01-29:FpML FX WG: added suport for AverageRate/Strike -->
@@ -1249,78 +1244,76 @@
 		<xsd:complexContent>
 			<xsd:extension base="Product">
 				<xsd:sequence>
-					<xsd:sequence>
-						<xsd:group ref="PayerReceiver.model">
-							<xsd:annotation>
-								<xsd:appinfo>
-									<view:skip view="transparency" rationale="Unsupported"/>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:group>
-						<!--2015-2-05: FpML FX WG: agreed to remove "effectiveDate" of type "AdjustableOrRelativeDate" and  "tenorPeriod" of type "Period". Rationale: it is not clear where you need this information. We could always add it back when we see the requirements.-->
-						<!--2015-2-05: FpML FX WG: agreed to replace "notionalAmount" type with "NonNegativeAmountSchedule" type to support Strips, contract with multiple notionals -->
-						<xsd:element name="notionalAmount" type="NonNegativeAmountSchedule">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Notional amount Schedule. The notional value of the product. This number divided by the total number of fixings in the fixing schedule is the amount that is accrued at each fixing if the accrual factor is one.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="transparency" minOccurs="1"/>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-						<!--2015-03-12:FpML FX WG: Moved accrualProcess to the top. Renamed accrualProcess to 'accrual' to be in sync with Target model process such as 'target'-->
-						<xsd:element name="accrual" type="FxAccrual">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Describes accrual features within the product.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="transparency" minOccurs="1"/>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:group ref="FxExpiryDateOrSchedule.model">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Defines the expiry/observation date or schedule of the accrual product.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="transparency" minOccurs="1"/>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:group>
-						<xsd:group ref="FxSettlementDateOrSchedule.model">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Defines the settlement/payment date or schedule of the accrual product.</xsd:documentation>
-								<xsd:appinfo>
-									<view:skip view="transparency" rationale="Unsupported"/>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:group>
-						<!--2015-04-16:FpML FX WG: Agreed rename from knockoutBarrier to barrier and refactor FxAccrual(Knockout)Barrier to be in sync with refactored Knockout Barrier for Target-->
-						<!--2015-03-12:FpML FX WG: Moved accrualProcess to the top. Renamed accrualProcess to 'accrual' to be in sync with Target model process such as 'target'-->
-						<!--2015-02-05:FpML FX WG: agreed to rename "accrualKnockoutBarrier" to "knockoutBarrier" -->
-						<xsd:element name="barrier" type="FxAccrualBarrier" minOccurs="0" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Defines a knockout barrier conditions where if a barrier event occurs, the accrual process is terminated for the duration of all remaining accrual periods. Settlement rights for the next settlement are either retained or extinguished.</xsd:documentation>
-								<xsd:appinfo>
-									<view:skip view="transparency" rationale="unsupported"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="premium" type="FxOptionPremium" minOccurs="0" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Premium amount or premium installment amount for an option.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="transparency" minOccurs="1"/>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
+					<xsd:group ref="PayerReceiver.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Unsupported"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<!--2015-2-05: FpML FX WG: agreed to remove "effectiveDate" of type "AdjustableOrRelativeDate" and  "tenorPeriod" of type "Period". Rationale: it is not clear where you need this information. We could always add it back when we see the requirements.-->
+					<!--2015-2-05: FpML FX WG: agreed to replace "notionalAmount" type with "NonNegativeAmountSchedule" type to support Strips, contract with multiple notionals -->
+					<xsd:element name="notionalAmount" type="NonNegativeAmountSchedule">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Notional amount Schedule. The notional value of the product. This number divided by the total number of fixings in the fixing schedule is the amount that is accrued at each fixing if the accrual factor is one.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<!--2015-03-12:FpML FX WG: Moved accrualProcess to the top. Renamed accrualProcess to 'accrual' to be in sync with Target model process such as 'target'-->
+					<xsd:element name="accrual" type="FxAccrual">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Describes accrual features within the product.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="FxExpiryDateOrSchedule.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines the expiry/observation date or schedule of the accrual product.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:group ref="FxSettlementDateOrSchedule.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines the settlement/payment date or schedule of the accrual product.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Unsupported"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<!--2015-04-16:FpML FX WG: Agreed rename from knockoutBarrier to barrier and refactor FxAccrual(Knockout)Barrier to be in sync with refactored Knockout Barrier for Target-->
+					<!--2015-03-12:FpML FX WG: Moved accrualProcess to the top. Renamed accrualProcess to 'accrual' to be in sync with Target model process such as 'target'-->
+					<!--2015-02-05:FpML FX WG: agreed to rename "accrualKnockoutBarrier" to "knockoutBarrier" -->
+					<xsd:element name="barrier" type="FxAccrualBarrier" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines a knockout barrier conditions where if a barrier event occurs, the accrual process is terminated for the duration of all remaining accrual periods. Settlement rights for the next settlement are either retained or extinguished.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="premium" type="FxOptionPremium" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Premium amount or premium installment amount for an option.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
+		</xsd:extension>
+	</xsd:complexContent>
 	</xsd:complexType>
 	<!--2015-02-19:TBD refactored FxRateObservable to include the ability to specify Cross Rate component for Observable-->
 	<xsd:complexType name="FxRateObservable">
