@@ -44,7 +44,7 @@
 							<xsd:documentation xml:lang="en">Accrual factor for the settlement period.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="knockoutBarrier" type="SettlementPeriodBarrier" minOccurs="0">
+					<xsd:element name="barrier" type="FxAccrualSettlementPeriodBarrier" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The trigger rate of the Global Knockout Barrier for the settlement period.</xsd:documentation>
 						</xsd:annotation>
@@ -60,6 +60,28 @@
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxAccrualSettlementPeriodBarrier">
+		<xsd:sequence>
+			<xsd:annotation>
+				<xsd:appinfo>
+					<view:override view="recordkeeping" minOccurs="1"/>
+				</xsd:appinfo>
+			</xsd:annotation>
+			<xsd:element name="barrierReference" type="FxBarrierReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to the barrier defined at the parametric representation of the product.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="triggerRate" type="xsd:decimal">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Barrier trigger rate.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="FxAccrualSettlementPeriodPayoff">
 		<xsd:annotation>
@@ -1032,14 +1054,9 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="perExpiryBarrier" type="SettlementPeriodBarrier" minOccurs="0">
+					<xsd:element name="barrier" type="FxTargetSettlementPeriodBarrier" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The trigger rate of the Per Expiry Barrier for the settlement period.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="knockoutBarrier" type="SettlementPeriodBarrier" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The trigger rate of the Global Knockout Barrier for the settlement period.</xsd:documentation>
+							<xsd:documentation xml:lang="en">The trigger rate of the barrier (Per Expiry or Global Knockout) for the settlement period.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -1277,7 +1294,7 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="SettlementPeriodBarrier">
+	<xsd:complexType name="FxTargetSettlementPeriodBarrier">
 		<xsd:sequence>
 			<xsd:annotation>
 				<xsd:appinfo>
@@ -1287,6 +1304,14 @@
 			<xsd:element name="barrierReference" type="FxBarrierReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Leverage expressed as ratio.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="scope" type="FxBarrierScopeEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The scope of the barrier  (PerExpiry|Global). Specifies whether the barrier has effect for the current expiry period (in the case of a multi-phase product), or for the product as a whole.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="triggerRate" type="xsd:decimal">
