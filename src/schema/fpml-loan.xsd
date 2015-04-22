@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- edited with XMLSpy v2014 rel. 2 sp1 (x64) (http://www.altova.com) by Bhavik Katira (TenDelta) -->
 <!-- 
 == Copyright (c) 2002-2015. All rights reserved. 
 == Financial Products Markup Language is subject to the FpML public license. 
@@ -29,6 +30,11 @@
 					<xsd:element name="noticeDate" type="xsd:date">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The business date on which the notice is valid (and was communicated).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="isGlobalOnly" type="xsd:boolean">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Indicates whether the embedded business events 'global', i.e. NOT lender specific.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="paymentDetails" type="Payment" minOccurs="0" maxOccurs="unbounded">
@@ -712,6 +718,16 @@
 					<xsd:documentation xml:lang="en">A unique identifier for a letter of credit.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="type" type="LcType">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The letter of credit type for which a fee rate is being provided.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="effectiveDate" type="xsd:date">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Effective date of the letter of credit.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:group ref="LetterOfCreditRoles.model">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A definition of all parties playing specific roles within the letter of credit.</xsd:documentation>
@@ -719,7 +735,7 @@
 			</xsd:group>
 			<xsd:element name="amount" type="MoneyWithParticipantShare">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The letter of credit notional amount. The amount is represented at the global and (optionally) atthe lender-specific level.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The letter of credit notional amount. The amount is represented at the global and (optionally) at the lender-specific level.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -744,11 +760,23 @@
 					<xsd:documentation xml:lang="en">A unique identifier for a loan contract.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="borrowerPartyReference" type="PartyReference">
+			<xsd:element name="effectiveDate" type="xsd:date">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference to the borrower against a loan contract.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The effective date of the loan contract. This is the date on which the funds are passed to the borrower. It is an actual (adjusted) date.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:sequence>
+				<xsd:element name="borrowerPartyReference" type="PartyReference">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A reference to the borrower against a loan contract.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="guarantorPartyReference" type="PartyReference" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Party references to any guarantors associated with the facility borrower.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
 			<xsd:element name="amount" type="MoneyWithParticipantShare"/>
 		</xsd:sequence>
 	</xsd:complexType>
@@ -882,6 +910,18 @@
 		<xsd:complexContent>
 			<xsd:extension base="LetterOfCreditSummary">
 				<xsd:sequence>
+					<xsd:sequence>
+						<xsd:element name="expiryDate" type="xsd:date">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Expiry date of the letter of credit.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="finalExpiryDate" type="xsd:date" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Final expiry date of the letter of credit, once the evergreen option has been exercised.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
 					<xsd:element name="lcAccrual" type="LcAccrual">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The letter of credit fee rate details.</xsd:documentation>
@@ -892,6 +932,7 @@
 							<xsd:documentation xml:lang="en">Defines the purpose of a letter of credit.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
+					<xsd:group ref="LetterOfCreditFeatures.model"/>
 					<xsd:element name="facilityFxRate" type="FxTerms" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Defines exchange rate between the letter of credit and facility.</xsd:documentation>
@@ -909,11 +950,6 @@
 			<xsd:extension base="LoanContractSummary">
 				<xsd:sequence>
 					<xsd:sequence>
-						<xsd:element name="effectiveDate" type="xsd:date">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The effective date of the loan contract. This is the date on which the funds are passed to the borrower. It is an actual (adjusted) date.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
 						<xsd:element name="repricingDate" type="xsd:date" minOccurs="0">
 							<xsd:annotation>
 								<xsd:documentation xml:lang="en">The maturity date of the loan contract. In the case of a PRIME-based loan, this field should be set to the maturity date of the facility.</xsd:documentation>
@@ -1072,18 +1108,25 @@
 							<xsd:documentation xml:lang="en">A unique id associated with the loan accrual type.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:group ref="PeriodWithDays.model">
+					<xsd:group ref="Period.model">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The period against which the accrual fee is due. This is a period of actual (adjusted) dates.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:group>
 					<xsd:sequence>
 						<xsd:element name="amount" type="MoneyWithParticipantShare"/>
-						<xsd:element name="accrualSchedule" type="AccrualPeriod" minOccurs="0" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A schedule that incorporates all sub-periods of an accrual calculation.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
+						<xsd:sequence minOccurs="0">
+							<xsd:element name="accrualSchedule" type="AccrualPeriod" minOccurs="0" maxOccurs="unbounded">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">A schedule that incorporates all sub-periods of an accrual calculation.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="projection" type="PaymentProjection" minOccurs="0">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">Projected interest payment details.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
 					</xsd:sequence>
 				</xsd:sequence>
 			</xsd:extension>
@@ -1575,7 +1618,7 @@
 	<!--**** LETTER OF CREDIT EVENTS ****-->
 	<xsd:complexType name="LcAdjustment">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event representing a change in the notional amount associated with an outstanding Letter of Credit.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event representing a change in the notional amount associated with an outstanding letter of credit.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="LcEvent">
@@ -1599,22 +1642,21 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="LcFeePayment">
+	<xsd:complexType name="LcFxRevaluation">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event representing a letter of credit (accruing) fee payment.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event representing a change in either the [L/C -> Facility] or [Accrual -> L/C] FX rates (or both) on an outstanding letter of credit.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="LcEvent">
 				<xsd:sequence>
-					<xsd:group ref="Period.model">
+					<xsd:element name="lcFxRate" type="FxTerms" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The period against which the letter of credit fee is due. This is a period of actual (adjusted) dates.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Defines exchange rate between the letter of credit accrual and letter of credit currencies.</xsd:documentation>
 						</xsd:annotation>
-					</xsd:group>
-					<xsd:element name="amount" type="MoneyWithParticipantShare"/>
-					<xsd:element name="accrualSchedule" type="AccrualPeriod" minOccurs="0" maxOccurs="unbounded">
+					</xsd:element>
+					<xsd:element name="facilityFxRate" type="FxTerms" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A schedule that incorporates all sub-periods of an accrual calculation.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Defines exchange rate between the letter of credit and facility.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -1623,7 +1665,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="LcIssuance">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event representing the issuance of a new Letter of Credit under an existing facility.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event representing the issuance of a new letter of credit under an existing facility.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="LcEvent">
@@ -1639,19 +1681,36 @@
 	</xsd:complexType>
 	<xsd:complexType name="LcIssuanceFeePayment" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A flat fee paid to the Issuing Bank for a new Letter of Credit.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event representing a letter of credit issuance fee payment.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="LcEvent">
 				<xsd:sequence>
-					<xsd:element name="amount" type="MoneyWithParticipantShare"/>
+					<xsd:element name="id" type="AccrualTypeId">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A unique id associated with the loan accrual type.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:group ref="Period.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The period against which the accrual fee is due. This is a period of actual (adjusted) dates.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:sequence>
+						<xsd:element name="amount" type="MoneyWithParticipantShare"/>
+						<xsd:element name="accrualSchedule" type="AccrualPeriod" minOccurs="0" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">A schedule that incorporates all sub-periods of an accrual calculation.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="LcRateChange">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event representing a change in the rate on a single outstanding letter of credit contract.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event representing a change in the rate on an outstanding letter of credit.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="LcEvent">
@@ -1663,7 +1722,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="LcRenewal">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event representing a change in the maturity date on one or more outstanding letter of credit contracts.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event representing a change in the maturity date on an outstanding letter of credit.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="LcEvent">
@@ -1684,7 +1743,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="LcTermination">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event representing either the expiry or cancellation of a Letter of Credit</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event representing either the expiry or cancellation of a letter of credit</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="LcEvent">
@@ -1704,7 +1763,7 @@
 		</xsd:annotation>
 	</xsd:element>
 	<xsd:element name="lcAdjustment" type="LcAdjustment" substitutionGroup="lcEventGroup"/>
-	<xsd:element name="lcFeePayment" type="LcFeePayment" substitutionGroup="lcEventGroup"/>
+	<xsd:element name="lcFxRevaluation" type="LcFxRevaluation" substitutionGroup="lcEventGroup"/>
 	<xsd:element name="lcIssuance" type="LcIssuance" substitutionGroup="lcEventGroup"/>
 	<xsd:element name="lcIssuanceFeePayment" type="LcIssuanceFeePayment" substitutionGroup="lcEventGroup"/>
 	<xsd:element name="lcRateChange" type="LcRateChange" substitutionGroup="lcEventGroup"/>
@@ -1713,7 +1772,7 @@
 	<!--**** ACCRUAL OPTION CHANGE EVENTS ****-->
 	<xsd:complexType name="AccruingPikOptionChange">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A business event representing a change in a PIK accrual option. In real terms - an example of this would be a margin rate change.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event representing a change in a PIK accrual option. In real terms - an example of this would be a margin rate change.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="FacilityEvent">
@@ -1729,7 +1788,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="FixedRateOptionChange">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A business event representing a change in a fixed rate accrual option. In real terms - an example of this would be a margin rate change.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event representing a change in a fixed rate accrual option. In real terms - an example of this would be a margin rate change.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="FacilityEvent">
@@ -1745,7 +1804,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="FloatingRateOptionChange">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A business event describing a change in a floating rate accrual option. In real terms - an example of this would be a margin rate change associated with the 3-Month LIBOR accrual option.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event describing a change in a floating rate accrual option. In real terms - an example of this would be a margin rate change associated with the 3-Month LIBOR accrual option.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="FacilityEvent">
@@ -1761,7 +1820,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="LcOptionChange">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A business event representing a change in an L/C accrual option. In real terms - an example of this would be an L/C margin rate change.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event representing a change in an L/C accrual option. In real terms - an example of this would be an L/C margin rate change.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="FacilityEvent">
@@ -2029,14 +2088,19 @@
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:sequence>
-			<xsd:element name="guarantorPartyReference" type="PartyReference" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="agentPartyReference" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A party reference to the agent bank. Each facility (within a single deal) can have specific/different agent banks, especially if there are jurisdictional boundaries being crossed.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="lcIssuingBankPartyReference" type="PartyReference" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Party references to any guarantors associated with the facility borrower.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="agentPartyReference" type="PartyReference" minOccurs="0">
+			<xsd:element name="guarantorPartyReference" type="PartyReference" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A party reference to the agent bank. Each facility (within a single deal) can have specific/different agent banks, especially if there are jurisdictional boundaries being crossed.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Party references to any guarantors associated with the facility borrower.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -2080,6 +2144,28 @@
 			</xsd:element>
 		</xsd:choice>
 	</xsd:group>
+	<xsd:group name="LetterOfCreditFeatures.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The additional features associated with a letter of credit.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="evergreenOption" type="EvergreenOption" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An option allowing the borrower to extend the letter of credit tenor.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="lcAutoAdjust" type="LcAutoAdjustEnum" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines the purpose of a letter of credit.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="minLcIssuanceFeeAmount" type="MoneyWithParticipantShare" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The letter of credit notional amount. The amount is represented at the global and (optionally) atthe lender-specific level.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:group name="LetterOfCreditRoles.model">
 		<xsd:annotation>
 			<xsd:documentation>Parties that are playing various roles within a given letter of credit.</xsd:documentation>
@@ -2090,7 +2176,12 @@
 					<xsd:documentation xml:lang="en">Main borrower.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="beneficiaryPartyReference" type="PartyReference">
+			<xsd:element name="issuingBankPartyReference" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Party references to any guarantors associated with the facility borrower.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="beneficiaryPartyReference" type="PartyReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A party reference of the beneficiary.</xsd:documentation>
 				</xsd:annotation>
@@ -2228,6 +2319,19 @@
 			<xsd:element name="paymentFrequency" type="Period" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!--**** TYPE-SPECIFIC ACCRUAL TYPES ****-->
+	<xsd:complexType name="FeeRateOptionBase" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation>Specifies the abstract type underlying a fixed rate cash accrual option.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AccrualOptionBase">
+				<xsd:sequence>
+					<xsd:element name="rate" type="xsd:decimal"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="FixedRateOptionBase" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation>Specifies the abstract type underlying a fixed rate cash accrual option.</xsd:documentation>
@@ -2259,36 +2363,14 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="LcOptionBase" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Specifies the abstract type underlying a letter of credit option.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="FixedRateOptionBase">
-				<xsd:sequence>
-					<xsd:element name="type" type="LcType">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The letter of credit type for which a fee rate is being provided.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="evergreenOption" type="EvergreenOption" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">An option allowing the borrower to extend the letter of credit tenor.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<!--**** ACCRUALS & OPTIONS ****-->
 	<xsd:complexType name="AccruingFeeOption">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Represents the accruing fee option associated within a facility.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AccrualOptionBase">
+			<xsd:extension base="FeeRateOptionBase">
 				<xsd:sequence>
-					<xsd:element name="rate" type="xsd:decimal"/>
 					<xsd:element name="type" type="AccruingFeeType">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The accruing fee type for which a rate is being provided.</xsd:documentation>
@@ -2309,9 +2391,8 @@
 			<xsd:documentation>Represents the accruing PIK option associated within a facility.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AccrualOptionBase">
+			<xsd:extension base="FeeRateOptionBase">
 				<xsd:sequence>
-					<xsd:element name="rate" type="xsd:decimal"/>
 					<xsd:group ref="Period.model">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A period during which the accrual type is applicable.</xsd:documentation>
@@ -2506,24 +2587,24 @@
 	</xsd:complexType>
 	<xsd:complexType name="LcAccrual">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A full definition of the accrual characteristics of a letter of credit. This structure defines both the underlying L/C rate as well as any additional margins and costs associated with the letter of credit.</xsd:documentation>
+			<xsd:documentation xml:lang="en">A full definition of the accrual characteristics of a letter of credit. This structure defines both the underlying letter of credit issuance fee rate as well as any FX rates applied.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="LcOptionBase">
-				<xsd:sequence>
-					<xsd:element name="effectiveDate" type="xsd:date">
+			<xsd:extension base="FeeRateOptionBase">
+				<xsd:sequence minOccurs="0">
+					<xsd:element name="currency" type="Currency">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Effective date of the letter of credit.</xsd:documentation>
+							<xsd:documentation xml:lang="en" view:view="!pretrade">The currency in which the letter of credit accrual is denominated. This field should ONLY be populated when the accrual currency is different to the base letter of credit currency.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="1"/>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="expiryDate" type="xsd:date">
+					<xsd:element name="lcFxRate" type="FxTerms">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Expiry date of the letter of credit.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="finalExpiryDate" type="xsd:date" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Final expiry date of the letter of credit, once the evergreen option has been exercised.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Defines exchange rate between the letter of credit accrual and letter of credit currencies.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -2535,13 +2616,25 @@
 			<xsd:documentation xml:lang="en">Represents the accruing L/C rate option associated within a facility.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="LcOptionBase">
+			<xsd:extension base="FeeRateOptionBase">
 				<xsd:sequence>
 					<xsd:group ref="Period.model">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A period during which the accrual option is applicable.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:group>
+					<xsd:sequence>
+						<xsd:element name="type" type="LcType">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The letter of credit type for which a fee rate is being provided.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="minLcIssuanceFeeAmount" type="MoneyWithParticipantShare" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The letter of credit notional amount. The amount is represented at the global and (optionally) atthe lender-specific level.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -2765,12 +2858,12 @@
 			<xsd:documentation xml:lang="en">Represents an evergreen option that is available within a letter of credit instrument.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="nonRenewalNoticePeriod" type="xsd:decimal" minOccurs="0">
+			<xsd:element name="nonRenewalNoticePeriod" type="Period" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The number of calendar days before the expiry of the letter of credit, that the borrower must declare an intention to extend the letter of credit.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="extensionPeriod" type="xsd:decimal">
+			<xsd:element name="extensionPeriod" type="Period">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The number of calendar days defining the extension period.</xsd:documentation>
 				</xsd:annotation>
@@ -2794,7 +2887,7 @@
 						<xsd:documentation xml:lang="en">Global and lender share amounts.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="referenceAmountType" type="ReferenceAmountType" minOccurs="0">
+				<xsd:element name="referenceAmountType" type="AccrualReferenceAmountTypeEnum" minOccurs="0">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">The rate applied to this period.</xsd:documentation>
 					</xsd:annotation>
@@ -2873,7 +2966,7 @@
 					<xsd:documentation xml:lang="en">The next payment for the associated event type is due on this date. This is an actual (adjusted) date.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="projectedAmount" type="MoneyWithParticipantShare">
+			<xsd:element name="projectedAmount" type="MoneyWithParticipantShare" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Projected amount payable on the next payment date.</xsd:documentation>
 				</xsd:annotation>
