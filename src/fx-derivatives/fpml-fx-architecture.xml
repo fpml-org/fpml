@@ -940,9 +940,9 @@
 	</section>
 	<section name="Foreign Exchange Target Redemption Forward" view="!transparency !pretrade !legal !reporting">
 		<section name="Product Definitions">
-			<paragraph>Since FX Targets don't have standardized legal documentation, the GFXD Working Group created a set of product descriptions to align product understanding and definitions.</paragraph>
+			<paragraph>Since FX Targets don't have standardized legal documentation, the GFXD FpML Working Group created a set of product descriptions to align product understanding and definitions. The work included compiling and analyzing paper confirmations from various institutions in order to define a common set of data fields to describe the product.</paragraph>
 			<section name="Target Redemption Forward">
-				<paragraph>A structured forward product which consists of a strip of forwards. Each forward may be settled as an exchange of currencies or cash settled.  At each settlement, the amount of gain that one party achieves is measured. The product has a target level of gain. Once the accumulated gain exceeds the target level, the product terminates and there are no further settlements.</paragraph>
+				<paragraph>A structured forward product which consists of a strip of forwards. Each forward may be settled as an exchange of currencies or cash settled.  At each settlement, the amount of gain that one party achieves is measured. The product has a target level of gain. Once the accumulated gain exceeds the target level, the product terminates/knocks out and there are no further settlements.</paragraph>
 				<paragraph>There are four different TARFs types. The first three count amounts of gain, and behave differently on the settlement at when the target level is exceeded:</paragraph>
 				<bullets>
 					<bullet>Full Gain: The Full settlement amount is paid. (i.e. the party with the target gain gets more gain than the target level).</bullet>
@@ -1003,10 +1003,10 @@
 				<diagram imageSource="images/fx-derivatives/fx-accelerated-target-payoff.jpg"/>
 			</section>
 		</section>
-		<section name="The fxTargetForward Product">
-			<paragraph>The fxTargetForward product is of type FxTargetKnockoutForwardStrip. The type indicates what the product is but the name of the product was simplified.</paragraph>
-			<diagramInfo name="FxTargetKnockoutForwardStrip">
-				<diagram display="enlargeonmouseclick" name="FxTargetKnockoutForwardStrip" type="complexType" xsd="fpml-fx-complex-&fpml.version.file.number;.xsd" width="500"/>
+		<section name="The fxTargetKnockoutForward Product">
+			<paragraph>The fxTargetKnockoutForward product supports all different Target Redemption Forward (TARF) product variations described in the section above.</paragraph>
+			<diagramInfo name="FxTargetKnockoutForward">
+				<diagram display="enlargeonmouseclick" name="FxTargetKnockoutForward" type="complexType" xsd="fpml-fx-complex-&fpml.version.file.number;.xsd" width="500"/>
 			</diagramInfo>
 			<bullets>
 				<bullet>The quotedCurrencyPair indicates the currency pair that is used accross the product.</bullet>
@@ -1014,7 +1014,7 @@
 			</bullets>
 		</section>
 		<section name="Expiry and Settlement Schedules" view="!transparency">
-			<paragraph>The Expiry and Settlement schedules may be expressed as explicit adjusted dates, or a parametric representation plus optional adjusted dates, or as an offset plus optional adusted dates.</paragraph>
+			<paragraph>The Expiry and Settlement schedules may be expressed as explicit adjusted dates, or a parametric representation plus optional adjusted dates, or as an offset plus optional adusted dates. This flexibility is consequence of different ways firms represent expiry and settlement information.</paragraph>
 			<diagramInfo name="FxExpirySchedule">
 				<diagram display="enlargeonmouseclick" name="FxExpirySchedule" type="complexType" xsd="fpml-fx-complex-&fpml.version.file.number;.xsd" width="500"/>
 			</diagramInfo>
@@ -1022,7 +1022,7 @@
 				<diagram display="enlargeonmouseclick" name="FxSettlementSchedule" type="complexType" xsd="fpml-fx-complex-&fpml.version.file.number;.xsd" width="500"/>
 			</diagramInfo>
 		</section>
-		<section name="FX TRF -> Payoff Regions">
+		<section name="FX TARF -> Payoff Regions">
 			<paragraph>The Target product contains three types of payoffs:</paragraph>
 			<bullets>
 				<bullet>vanillaPayoffRegion</bullet>
@@ -1046,17 +1046,14 @@
 		<section name="Barriers">
 			<paragraph>There are two types of barriers in FX Targets:</paragraph>
 			<bullets>
-				<bullet>knockoutBarrier</bullet>
-				<bullet>perExpiryBarrier</bullet>
+				<bullet>Knockout Barrier: The barrier represents a TARF with a full knock out feature so it applies to the trade as a whole. If spot settles Above/below the barrier, the product terminates.</bullet>
+				<bullet>Per Expiry Barrier: The barrier represents a TARF in which each expiry period has a barrier on the client side or the firm side.</bullet>
 			</bullets>
-			<paragraph>The knockoutBarrier represents a TARF with a full knock out feature so it applies to the trade as a whole. If spot settles Above/below the Barrier, the product terminates.</paragraph>
-			<diagramInfo name="FxTargetKnockoutBarrier">
-				<diagram display="enlargeonmouseclick" name="FxTargetKnockoutBarrier" type="complexType" xsd="fpml-fx-complex-&fpml.version.file.number;.xsd" width="500"/>
+			<paragraph>However, they are represented using a single barrier element within the FX Target model.</paragraph>
+			<diagramInfo name="FxTargetBarrier">
+				<diagram display="enlargeonmouseclick" name="FxTargetBarrier" type="complexType" xsd="fpml-fx-complex-&fpml.version.file.number;.xsd" width="500"/>
 			</diagramInfo>
-			<paragraph>The perExpiryBarrier represents a TARF in which each expiry period has a barrier on the client side or the firm side.</paragraph>
-			<diagramInfo name="FxPerExpiryBarrier">
-				<diagram display="enlargeonmouseclick" name="FxPerExpiryBarrier" type="complexType" xsd="fpml-fx-complex-&fpml.version.file.number;.xsd" width="500"/>
-			</diagramInfo>
+			<paragraph>The scope element defines whether the barrier is a Knockout or a Per Epiry barrier.</paragraph>
 		</section>
 		<section name="Settlement Period Schedule">
 			<paragraph>The settlementPeriodSchedule allows the representation of the different settlement periods in a tabular/matrix structure.</paragraph>
@@ -1070,13 +1067,13 @@
 				<bullet>Notional Amount</bullet>
 				<bullet>Payoff</bullet>
 				<bullet>Pivot</bullet>
-				<bullet>Barriers: Per Expiry and Global Knockout</bullet>
+				<bullet>Barriers</bullet>
 				<bullet>Fixings</bullet>
 			</bullets>
 			<diagramInfo name="SettlementPeriod">
 				<diagram display="enlargeonmouseclick" name="SettlementPeriod" type="complexType" xsd="fpml-fx-complex-&fpml.version.file.number;.xsd" width="500"/>
 			</diagramInfo>
-			<paragraph>The Payoff and Barriers structures contain optional references to the vanillaPayoffRegion and barriers within the parametric representation. This should help understand the behavior of these structures. These references may appear once in the first settlementPeriod without having to repeat the references in each settlementPeriod.</paragraph>
+			<paragraph>The Payoff and Barrier structures contain optional references to the vanillaPayoffRegion and barriers within the parametric representation. This should help understand the behavior of these structures at the settlementPeriod. These references may appear once in the first settlementPeriod without having to repeat the references in each settlementPeriod.</paragraph>
 		</section>
 	</section>
 	<section name="Foreign Exchange Accruals">
