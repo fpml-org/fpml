@@ -166,5 +166,5 @@ function reDisplay(currentNumber,tocChange,noLink,e) {
 		if (theTarget=="top") top.location.href = theHref;
 		else if (theTarget=="parent") parent.location.href = theHref;
 		else if (theTarget=="blank") open(theHref,"");
-		else content.location.href = theHref;
+		else content.location = theHref;
 }
