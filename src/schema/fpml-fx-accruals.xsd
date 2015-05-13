@@ -206,7 +206,7 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="FxAccrualFixingObservation">
+	<xsd:complexType name="FxFixingObservation">
 		<xsd:annotation>
 			<xsd:appinfo>
 				<view:skip view="transparency" rationale="Unsupported"/>
@@ -1025,41 +1025,16 @@
 							<view:override view="reporting" minOccurs="1"/>
 						</xsd:appinfo>
 					</xsd:annotation>
-					<xsd:choice>
+					<xsd:element name="fixingSchedule" type="FxWeightedFixingSchedule">
 						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Describes a parametric schedule of fixing dates.</xsd:documentation>
 							<xsd:appinfo>
 								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:skip view="transparency" rationale="Unsupported"/>
 								<view:override view="reporting" minOccurs="1"/>
 							</xsd:appinfo>
 						</xsd:annotation>
-						<xsd:sequence>
-							<xsd:annotation>
-								<xsd:appinfo>
-									<view:override view="recordkeeping" minOccurs="1"/>
-									<view:skip view="transparency" rationale="Unsupported"/>
-									<view:override view="reporting" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-							<xsd:element name="fixingSchedule" type="FxFixingSchedule">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">Describes a parametric schedule of fixing dates.</xsd:documentation>
-									<xsd:appinfo>
-										<view:override view="recordkeeping" minOccurs="1"/>
-										<view:override view="reporting" minOccurs="1"/>
-									</xsd:appinfo>
-								</xsd:annotation>
-							</xsd:element>
-							<xsd:element name="fixingObservation" type="FxAccrualFixingObservation" minOccurs="0" maxOccurs="unbounded"/>
-						</xsd:sequence>
-						<xsd:element name="fixingObservation" type="FxAccrualFixingObservation" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:appinfo>
-									<view:override view="recordkeeping" minOccurs="1"/>
-									<view:override view="reporting" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:choice>
+					</xsd:element>
 					<xsd:element name="averagingMethod" type="FxAveragingMethodEnum">
 						<xsd:annotation>
 							<xsd:appinfo>
@@ -1124,25 +1099,83 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="FxFixingSchedule">
+	<xsd:complexType name="FxWeightedFixingSchedule">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Describes a parametric schedule of fixing dates.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Describes a schedule of fixing dates as a parametric description, an explicit list of dates or both.</xsd:documentation>
 			<xsd:appinfo>
 				<view:skip view="transparency" rationale="Unsupported"/>
 			</xsd:appinfo>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:group ref="ParametricSchedule.model">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A parametric description of a schedule of fixing dates.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:group>
-			<xsd:element name="numberOfFixings" type="xsd:nonNegativeInteger" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The number of fixing points in the fixing schedule.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="dateAdjustments" type="BusinessDayAdjustments" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Date adjustments applied to the adjusted dates including the business day convention and the business centers.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="fixingObservation" type="FxFixingObservation" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">List of schedule dates. These dates have been subject to adjustments based on the dateAdjustments structure.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:sequence>
+				<xsd:group ref="ParametricSchedule.model">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A parametric description of a schedule of fixing dates.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:group>
+				<xsd:element name="numberOfFixings" type="xsd:nonNegativeInteger" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The number of fixing points in the fixing schedule.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="fixingObservation" type="FxFixingObservation" minOccurs="0" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An explicit list of dates in the schedule. Where a conflict every existed between parametric and explicit dates, the explicit list of dates would takes precedence.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:choice>
+	</xsd:complexType>
+	<xsd:complexType name="FxFixingSchedule">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Describes a schedule of fixing dates as a parametric description, an explicit list of dates or both.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="dateAdjustments" type="BusinessDayAdjustments" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Date adjustments applied to the adjusted dates including the business day convention and the business centers.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="fixingDate" type="xsd:date" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">List of schedule dates. These dates have been subject to adjustments based on the dateAdjustments structure.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:sequence>
+				<xsd:group ref="ParametricSchedule.model">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A parametric description of a schedule of fixing dates.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:group>
+				<xsd:element name="numberOfFixings" type="xsd:nonNegativeInteger" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The number of fixing points in the fixing schedule.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="fixingDate" type="xsd:date" minOccurs="0" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">An explicit list of dates in the schedule. Where a conflict every existed between parametric and explicit dates, the explicit list of dates would takes precedence.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:choice>
 	</xsd:complexType>
 	<xsd:complexType name="FxForwardStrikePrice">
 		<xsd:annotation>
