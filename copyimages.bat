@@ -45,3 +45,5 @@ xcopy /i /q /y  src\validation\images %TARGET%\validation
 xcopy /i /q /y  src\valuation\images %TARGET%\valuation
 xcopy /i /q /y  src\images %TARGET%
 xcopy /i /q /y  src\images %HTMLDIR%\svg
+xcopy /i /q /y  src\messaging\images %TARGET%\messaging
+
