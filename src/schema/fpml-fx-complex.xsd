@@ -17,9 +17,6 @@
         complexTypes    
     ================
     -->
-	<!--2015-04-20: proposal to convert it to a base type-->
-	<!--2015-02-26:FpML FX WG: agreed to converted into a model group and to consolidate Global and PerSettlement Fx Complex Barrier -->
-	<!--2015-02-26: Proposal as per discussed on the FpML FX WG-->
 	<xsd:complexType name="FxComplexBarrierBase">
 		<xsd:sequence>
 			<xsd:annotation>
@@ -98,25 +95,63 @@
 			</xsd:annotation>
 		</xsd:attribute>
 	</xsd:complexType>
-	<xsd:complexType name="FxTargetAccumulationRegion">
+	<xsd:complexType name="FxComplexBarrierBaseReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to a barrier structure defined within the parametric representation.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxComplexBarrierBase"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxCounterCurrencyAmount">
+		<xsd:complexContent>
+			<xsd:extension base="NonNegativeAmountSchedule">
+				<xsd:sequence>
+					<xsd:element name="strikeReference" type="FxStrikeReference" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">In case of multiple counter currency notionals, a strike reference to the appropriate strike may be provided.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxDateOffset">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The representation of the schedule as an offset relative to another schedule. For example, the settlement schedule may be relative to the expiry schedule by an FxForward offset.</xsd:documentation>
+		</xsd:annotation>
 		<xsd:sequence>
-			<!--2015-02-26: Agreed to rename the type to "FxTargetRegionBound.model" from "FxRegionBound.model"-->
-			<xsd:group ref="FxTargetRegionBound.model">
+			<xsd:annotation>
+				<xsd:appinfo>
+					<view:override view="recordkeeping" minOccurs="1"/>
+				</xsd:appinfo>
+			</xsd:annotation>
+			<xsd:element name="convention" type="FxOffsetConventionEnum">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines the lower/upper bound in which the target accumulation applies.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The FX Offset Convention can be FxSpot or FxForward.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="recordkeeping" minOccurs="1"/>
 					</xsd:appinfo>
 				</xsd:annotation>
-			</xsd:group>
-			<xsd:element name="multiplier" type="xsd:decimal" minOccurs="0">
+			</xsd:element>
+			<xsd:element name="offset" type="Period" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">This is the factor that increases gain, not notional. Used to support Accelerated TARFs.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The settlement offset to the expiry schedule or the expiry offset to the settlement schedule. It is only specified when the settlement convention is FxForward.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="relativeTo" type="FxScheduleReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates whether the settlement schedule is relative to the expiry schedule or the expiry schedule is relative to the settlement schedule.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="ExchangedCurrency">
+	<xsd:complexType name="FxExchangedCurrency">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Indicates the direction who pays and receives a specific currency without specifying the amount.</xsd:documentation>
 		</xsd:annotation>
@@ -139,6 +174,188 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="FxExpirySchedule">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines the expiry/observation schedule of the target.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FxSchedule">
+				<xsd:sequence>
+					<xsd:element name="finalExpiryDate" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The final expiry date facilitates informing the final date without having to process all expiry dates in the schedule.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="expiryTime" type="BusinessCenterTime" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Time of expiration of each expiry date.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxKnockoutCount">
+		<xsd:sequence>
+			<xsd:element name="conditionalFixings" type="xsd:integer">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Number of fixings that are in the money. No accumulation process.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementAtKnockout" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Whether there is settlement at knockout.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="FxKnockoutLevel">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines the Target level of gain.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:element name="amount" type="NonNegativeMoney">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Target level expressed as a cash amount.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="intrinsicValue" type="xsd:decimal">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Target level expressed as intrinsic value (cumulative benefit over the prevailing spot rate at each observation point).</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="targetStyle" type="FxTargetStyleEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Target style when it settles, whether it is Inclusive, Exclusive, or Exact. Exclusive: the gain for the knockout period is adjusted to zero i.e. the target yields zero value in the final period. Exact: the gain for the knockout period is adjusted to yield a final accumulated value equal to the target level. Inclusive:  the gain for the knockout period is equal to the whole benefit of the final fixing over spot i.e. the final accumulated value may exceed the target level.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementAdjustmentStyle" type="FxSettlementAdjustmentMethodEnum" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the calculation method by which  the final accumulated value is adjusted equal to the target value, in the case where the target style is "Exact". This element must be produced (only) where the target style is "Exact", and should be omitted otherwise.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="FxLevel">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Level is expressed as Schedule, with an initial value and optional steps.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Schedule"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxLevelReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to a level structure.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxLevel"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxOutstandingGain">
+		<xsd:sequence>
+			<xsd:element name="targetReference" type="FxTargetReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reference to a target structure within the product.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<!--2015-02-26: Agreed to rename the type to "FxSettlementAdjustmentMethodEnum" from "FxTargetSettlementAdjustmentMethodEnum". The type is used both in Targets and Accruals-->
+			<xsd:element name="settlementAdjustmentStyle" type="FxSettlementAdjustmentMethodEnum" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Settlement Adjustment Style can be VariedStrike or VariedNotional.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="FxPayoffCap">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The amount of gain on the client upside or firm upside is limited. If spot settles above the cap, or below the floor, the payout is adjusted to limit the gain. The adjustment may be made by varying the strike, or by maintaining the strike, but varying the payout notionals.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="condition" type="ConditionEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Condition in which Cap or Floor applies.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="rate" type="Schedule">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Cap/Floor rate.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementAdjustmentStyle" type="FxSettlementAdjustmentMethodEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Settlement Adjustment Style can be VariedStrike or VariedNotional.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="FxPivot">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Pivot is expressed as Schedule, with an initial value and optional steps.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Schedule"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxPivotReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to a pivot structure.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxPivot"/>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="FxSchedule">
 		<xsd:annotation>
@@ -214,60 +431,31 @@
 		</xsd:choice>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
-	<xsd:complexType name="FxExpirySchedule">
+	<xsd:complexType name="FxScheduleReference">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the expiry/observation schedule of the target.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Reference to a FX Schedule structure.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="FxSchedule">
-				<xsd:sequence>
-					<xsd:element name="finalExpiryDate" type="xsd:date" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The final expiry date facilitates informing the final date without having to process all expiry dates in the schedule.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-								<view:override view="transparency" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="expiryTime" type="BusinessCenterTime" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Time of expiration of each expiry date.</xsd:documentation>
-							<xsd:appinfo>
-								<view:skip view="transparency" rationale="unsupported"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxTarget"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="FxDateOffset">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The representation of the schedule as an offset relative to another schedule. For example, the settlement schedule may be relative to the expiry schedule by an FxForward offset.</xsd:documentation>
-		</xsd:annotation>
+	<xsd:complexType name="FxSettlementPeriodBarrier">
 		<xsd:sequence>
 			<xsd:annotation>
 				<xsd:appinfo>
 					<view:override view="recordkeeping" minOccurs="1"/>
 				</xsd:appinfo>
 			</xsd:annotation>
-			<xsd:element name="convention" type="FxOffsetConventionEnum">
+			<xsd:element name="barrierReference" type="FxComplexBarrierBaseReference" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The FX Offset Convention can be FxSpot or FxForward.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
+					<xsd:documentation xml:lang="en">Reference to the barrier structure within the parametric representation of the product.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="offset" type="Period" minOccurs="0">
+			<xsd:element name="triggerRate" type="xsd:decimal">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The settlement offset to the expiry schedule or the expiry offset to the settlement schedule. It is only specified when the settlement convention is FxForward.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="relativeTo" type="FxScheduleReference">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Indicates whether the settlement schedule is relative to the expiry schedule or the expiry schedule is relative to the settlement schedule.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Barrier trigger rate.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="recordkeeping" minOccurs="1"/>
 					</xsd:appinfo>
@@ -275,7 +463,158 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<!--2015-04-16:FpML FX WG agreed to rename "fxTargetForward" of type "FxTargetKnockoutForwardStrip" to "fxTargetKnockoutForward" of type "FxTargetKnockoutForward" to align element’s and type’s names-->
+	<xsd:complexType name="FxSettlementSchedule">
+		<xsd:complexContent>
+			<xsd:extension base="FxSchedule">
+				<xsd:sequence>
+					<xsd:element name="finalSettlementDate" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The final settlement date facilitates informing the final date without having to process all settlement dates in the schedule.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxStrike">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Strike is expressed as Schedule, with an initial value and optional steps.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Schedule"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxStrikeReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to a strike structure.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxStrike"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxTarget">
+		<xsd:sequence>
+			<xsd:element name="accumulationRegion" type="FxTargetAccumulationRegion" maxOccurs="2">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:choice>
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:element name="knockoutLevel" type="FxKnockoutLevel">
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="knockoutCount" type="FxKnockoutCount">
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+		</xsd:sequence>
+		<xsd:attribute name="id" type="xsd:ID" use="optional"/>
+	</xsd:complexType>
+	<xsd:complexType name="FxTargetAccumulationRegion">
+		<xsd:sequence>
+			<xsd:group ref="FxTargetRegionBound.model">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines the lower/upper bound in which the target accumulation applies.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:group>
+			<xsd:element name="multiplier" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This is the factor that increases gain, not notional. Used to support Accelerated TARFs.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="FxTargetBarrier">
+		<xsd:complexContent>
+			<xsd:extension base="FxComplexBarrierBase">
+				<xsd:sequence>
+					<xsd:element name="rebate" type="FxTargetRebate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A rebate payable in the event of knockout. This element may be produced in conjunction with a Global Knockout barrier (barrierType = "Knockout" scope = "Global"), and must be omitted otherwise.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxTargetConstantPayoff">
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:group ref="PayerReceiver.model">
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:group>
+				<xsd:element name="payment" type="PositiveMoney">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Cash payment.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="fixingAdjustment" type="xsd:decimal">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Payoff (gain) expressed as a fixing adjustment. This style is used in the "bonus collar" TARF.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:complexType>
+	<xsd:complexType name="FxTargetConstantPayoffRegion">
+		<xsd:annotation>
+			<xsd:documentation>A fixing region in which the payoff is a constant value (a binary|digital payoff, or zero).</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FxTargetPayoffRegion">
+				<xsd:sequence>
+					<xsd:group ref="FxTargetRegionBound.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:element name="payoff" type="FxTargetConstantPayoff" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>A binary|digital payoff, expressed either as a cash payment, or a (non-zero) fixing adjustment.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="physicalSettlement" type="FxTargetPhysicalSettlement" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="FxTargetKnockoutForward">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A structured forward product which consists of a strip of forwards. Each forward may be settled as an exchange of currencies or cash settled. At each settlement, the amount of gain that one party achieves is measured. The product has a target level of gain. Once the accumulated gain exceeds the target level, the product terminates and there are no further settlements.</xsd:documentation>
@@ -341,7 +680,6 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<!--2015-02-05: renamed from "initialSpotRate" to spotRate to align all FX products-->
 					<xsd:element name="spotRate" type="NonNegativeDecimal" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Spot rate </xsd:documentation>
@@ -350,7 +688,7 @@
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:choice>
+					<xsd:sequence>
 						<xsd:annotation>
 							<xsd:appinfo>
 								<view:override view="recordkeeping" minOccurs="1"/>
@@ -358,12 +696,7 @@
 								<view:override view="reporting" minOccurs="1"/>
 							</xsd:appinfo>
 						</xsd:annotation>
-						<xsd:sequence>
-							<xsd:annotation>
-								<xsd:appinfo>
-									<view:skip view="transparency" rationale="Unsupported"/>
-								</xsd:appinfo>
-							</xsd:annotation>
+						<xsd:sequence minOccurs="0">
 							<xsd:element name="pivot" type="FxPivot">
 								<xsd:annotation>
 									<xsd:documentation xml:lang="en">The boundary where the contract flips from being long and short is the pivot point. So the pivot indicates the level in which there is a change in direction of the currencies exchanged by the parties.</xsd:documentation>
@@ -374,15 +707,18 @@
 									</xsd:appinfo>
 								</xsd:annotation>
 							</xsd:element>
-							<!--2015-04-20: vanillaPayoffRegion - changed to  maxOccurs="2" from  maxOccurs="unbounded" -->
-							<!--2015-02-26: Agreed to rename the type to "FxTargetVanillaPayoffRegion" from "FxVanillaPayoffRegion"-->
-							<xsd:element name="vanillaPayoffRegion" type="FxTargetVanillaPayoffRegion" minOccurs="2" maxOccurs="2">
+							<xsd:element name="constantPayoffRegion" type="FxTargetConstantPayoffRegion" minOccurs="0" maxOccurs="unbounded">
 								<xsd:annotation>
-									<xsd:documentation xml:lang="en">A region in which a vanilla payoff occurs. In case of a Pivot Target, at least two vanilla payoff regions are provided, each one with a specific direction of the currencies exchanged by the parties.</xsd:documentation>
+									<xsd:documentation xml:lang="en">A region in which constant payoff applies i.e. the payoff is defined as a contant currency amount or fixing adjustment, unrelated to the fixing. In absence of the "payoff" element, zero payoff is assumed (note: zero payoff does not necessarily imply that no settlement occurs).</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="linearPayoffRegion" type="FxTargetLinearPayoffRegion">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">A region in which linear payoff applies i.e. the payoff bears a linear relationship to the fixing value (increases/decreases linearly with the fixing).</xsd:documentation>
 									<xsd:appinfo>
-										<view:override view="recordkeeping" minOccurs="2"/>
-										<view:override view="transparency" minOccurs="2"/>
-										<view:override view="reporting" minOccurs="2"/>
+										<view:override view="recordkeeping" minOccurs="1"/>
+										<view:override view="transparency" minOccurs="1"/>
+										<view:override view="reporting" minOccurs="1"/>
 									</xsd:appinfo>
 								</xsd:annotation>
 							</xsd:element>
@@ -395,39 +731,14 @@
 									<view:override view="reporting" minOccurs="1"/>
 								</xsd:appinfo>
 							</xsd:annotation>
-							<xsd:choice minOccurs="0" maxOccurs="unbounded">
+							<xsd:element name="constantPayoffRegion" type="FxTargetConstantPayoffRegion" minOccurs="0" maxOccurs="unbounded">
 								<xsd:annotation>
-									<xsd:documentation xml:lang="en">Choice permitting digital- and zero- PayoffRegions to be combined arbitrarily.</xsd:documentation>
-									<xsd:appinfo>
-										<view:skip view="transparency" rationale="unsupported"/>
-									</xsd:appinfo>
+									<xsd:documentation xml:lang="en">It defines a region in which a digital payment occurs.</xsd:documentation>
 								</xsd:annotation>
-								<xsd:element name="digitalPayoffRegion" type="FxTargetDigitalPayoffRegion">
-									<xsd:annotation>
-										<xsd:documentation xml:lang="en">It defines a region in which a digital payment occurs.</xsd:documentation>
-										<xsd:appinfo>
-											<view:skip view="transparency" rationale="unsupported"/>
-											<view:override view="recordkeeping" minOccurs="1"/>
-											<view:override view="reporting" minOccurs="1"/>
-										</xsd:appinfo>
-									</xsd:annotation>
-								</xsd:element>
-								<xsd:element name="zeroPayoffRegion" type="FxTargetZeroPayoffRegion">
-									<xsd:annotation>
-										<xsd:documentation xml:lang="en">It defines zero settlement region. There is no exchange of currencies. A zero payoff must not be represented using the digital payoff structure with zero amount.</xsd:documentation>
-										<xsd:appinfo>
-											<view:skip view="transparency" rationale="unsupported"/>
-											<view:override view="recordkeeping" minOccurs="1"/>
-											<view:override view="reporting" minOccurs="1"/>
-										</xsd:appinfo>
-									</xsd:annotation>
-								</xsd:element>
-							</xsd:choice>
-							<!--2015-04-20: vanillaPayoffRegion - changed to  maxOccurs="1" from  maxOccurs="unbounded" -->
-							<!--2015-02-26: Agreed to rename the type to "FxTargetVanillaPayoffRegion" from "FxVanillaPayoffRegion"-->
-							<xsd:element name="vanillaPayoffRegion" type="FxTargetVanillaPayoffRegion">
+							</xsd:element>
+							<xsd:element name="linearPayoffRegion" type="FxTargetLinearPayoffRegion">
 								<xsd:annotation>
-									<xsd:documentation xml:lang="en">A region in which a vanilla payoff occurs.</xsd:documentation>
+									<xsd:documentation xml:lang="en">A region in which linear payoff applies i.e. the payoff bears a linear relationship to the fixing value (increases/decreases linearly with the fixing).</xsd:documentation>
 									<xsd:appinfo>
 										<view:override view="recordkeeping" minOccurs="1"/>
 										<view:override view="transparency" minOccurs="1"/>
@@ -436,39 +747,22 @@
 								</xsd:annotation>
 							</xsd:element>
 						</xsd:sequence>
-					</xsd:choice>
-					<xsd:choice minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Choice permitting digital-, vanilla- and zero- PayoffRegions to be combined arbitrarily.</xsd:documentation>
-						</xsd:annotation>
-						<!--2015-02-26: Agreed to rename the type to "FxTargetDigitalPayoffRegion" from "FxDigitalPayoffRegion"-->
-						<xsd:element name="digitalPayoffRegion" type="FxTargetDigitalPayoffRegion">
+						<xsd:choice minOccurs="0" maxOccurs="unbounded">
 							<xsd:annotation>
-								<xsd:documentation xml:lang="en">It defines a region in which a digital payment occurs.</xsd:documentation>
-								<xsd:appinfo>
-									<view:skip view="transparency" rationale="unsupported"/>
-								</xsd:appinfo>
+								<xsd:documentation xml:lang="en">Choice permitting digital-, vanilla- and zero- PayoffRegions to be combined arbitrarily.</xsd:documentation>
 							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="vanillaPayoffRegion" type="FxTargetVanillaPayoffRegion">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A region in which a vanilla payoff occurs.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<!--2015-02-26: Agreed to rename the type to "FxTargetZeroPayoffRegion" from "FxZeroPayoffRegion"-->
-						<xsd:element name="zeroPayoffRegion" type="FxTargetZeroPayoffRegion">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">It defines zero settlement region. There is no exchange of currencies. A zero payoff must not be represented using the digital payoff structure with zero amount.</xsd:documentation>
-								<xsd:appinfo>
-									<view:skip view="transparency" rationale="unsupported"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:choice>
-					<!--2015-04-16:FpML FX WG: Agreed rename from knockoutBarrier to barrier and refactor FxTarget(Knockout)Barrier-->
-					<!--2015-03-12: FpML FX WG: moved target to the top-->
-					<!--2015-02-26: Agreed to rename the type to "FxTargetKnockoutBarrier" from "FxGlobalKnockout"-->
-					<!--2015-02-05:FpML FX WG: agreed to rename "globalKnockout" to "knockoutBarrier" -->
+							<xsd:element name="constantPayoffRegion" type="FxTargetConstantPayoffRegion">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">It defines a region in which a digital payment occurs.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="linearPayoffRegion" type="FxTargetLinearPayoffRegion">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">A region in which linear payoff applies i.e. the payoff bears a linear relationship to the fixing value (increases/decreases linearly with the fixing).</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:choice>
+					</xsd:sequence>
 					<xsd:element name="barrier" type="FxTargetBarrier" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Generic FxTarget barrier. Element "scope" specifies whether the barrier has effect for the expiry period in which it is observed, or globally for whole product. Optional element "rebate" may be produced in conjunction with a Global Knockout barrier, to specify a rebate payable in the event of knockout.</xsd:documentation>
@@ -501,83 +795,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="FxTargetSettlementPeriodSchedule">
-		<xsd:sequence>
-			<xsd:element name="settlementPeriod" type="FxTargetSettlementPeriod" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Defines each settlement period in the tabular/matrix representation of the product.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<!--2015-03-12: FpML FX WG: removed this type since the counterCurrencyAmount was moved closer to strike and strikeReference is no longer needed.-->
-	<xsd:complexType name="FxCounterCurrencyAmount">
-		<xsd:complexContent>
-			<xsd:extension base="NonNegativeAmountSchedule">
-				<xsd:sequence>
-					<xsd:element name="strikeReference" type="FxStrikeReference" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">In case of multiple counter currency notionals, a strike reference to the appropriate strike may be provided.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxSettlementSchedule">
-		<xsd:complexContent>
-			<xsd:extension base="FxSchedule">
-				<xsd:sequence>
-					<xsd:element name="finalSettlementDate" type="xsd:date" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The final settlement date facilitates informing the final date without having to process all settlement dates in the schedule.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<!--2015-04-20: replaced FxComplexBarrier.model with base type FxComplexBarrierBase which the same set of elements-->
-	<!--2015-04-16:FpML FX WG: Agreed to rename to FxTargetBarrier from FxTargetKnockoutBarrier and refactored to be in sync with refactored Knockout Barrier for Target-->
-	<!--2015-02-26: Agreed to rename the type to "FxTargetKnockoutBarrier" from "FxGlobalKnockout"-->
-	<xsd:complexType name="FxTargetBarrier">
-		<xsd:complexContent>
-			<xsd:extension base="FxComplexBarrierBase">
-				<xsd:sequence>
-					<xsd:element name="rebate" type="FxTargetRebate" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A rebate payable in the event of knockout. This element may be produced in conjunction with a Global Knockout barrier (barrierType = "Knockout" scope = "Global"), and must be omitted otherwise.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<!--2015-04-16:FpML FX WG: Agreed to consolidate PerExpiry and Global FxTargetBarrier -->
-<!--	<xsd:complexType name="FxPerExpiryBarrier">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Each settlement has a KI or KO barrier on the client side or the firm side.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="FxBarrierBase">
-				<xsd:sequence>
-					<xsd:element name="barrierType" type="FxBarrierTypeEnum">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">It defines whether it is Knockin or Knockout barrier.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>-->
-	<!--2015-03-12: FpML FX WG: renamed to FxTargetLeverage from FxTaregtPayoffLeverage-->
-	<!--2015-02-26: Agreed to rename the type to "FxTargetPayoffLeverage" from "FxLeverage"-->
 	<xsd:complexType name="FxTargetLeverage">
 		<xsd:annotation>
 			<xsd:appinfo>
@@ -635,7 +852,114 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
-	<!--2015-02-26: Agreed to rename the type to "FxTargetRegionLowerBound" from "FxRegionLowerBound"-->
+	<xsd:complexType name="FxTargetLinearPayoffRegion">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A fixing region in which the payoff varies linearly with the fixing value.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FxTargetPayoffRegion">
+				<xsd:sequence>
+					<xsd:group ref="FxExchangedCurrency.model">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:skip view="transparency" rationale="Unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:element name="strike" type="FxStrike">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Strike price of the Target.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="counterCurrencyAmount" type="NonNegativeAmountSchedule" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The opposite currency amount of the Target.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="lowerBound" type="FxTargetRegionLowerBound" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines the lower bound of a payoff region.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="upperBound" type="FxTargetRegionUpperBound" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines the upper bound of a payoff region.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="leverage" type="FxTargetLeverage" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Notional leverage.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="payoffCap" type="FxPayoffCap" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The amount of gain on the client upside or firm upside is limited. If spot settles above the cap, or below the floor, the payout is adjusted to limit the gain. The adjustment may be made by varying the strike, or by maintaining the strike, but varying the payout notionals.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="unsupported"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxTargetPayoffRegion" abstract="true">
+		<xsd:attribute name="id" type="xsd:ID" use="optional"/>
+	</xsd:complexType>
+	<xsd:complexType name="FxTargetPayoffRegionReference">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Reference to a FX Target Payoff Region.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Reference">
+				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxTargetPayoffRegion"/>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="FxTargetRebate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A rebate can be expressed as a payment amount or as amount of outstanding gain.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:annotation>
+				<xsd:appinfo>
+					<view:override view="recordkeeping" minOccurs="1"/>
+				</xsd:appinfo>
+			</xsd:annotation>
+			<xsd:element name="payment" type="SimplePayment">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Rebate amount expressed as a payment between the two parties.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="outstandingGain" type="FxOutstandingGain">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Rebate expressed as amount of outstanding gain.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:complexType>
 	<xsd:complexType name="FxTargetRegionLowerBound">
 		<xsd:sequence>
 			<xsd:element name="condition" type="FxRegionLowerBoundDirectionEnum">
@@ -677,285 +1001,67 @@
 			</xsd:group>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="FxTarget">
-		<xsd:sequence>
-			<xsd:element name="accumulationRegion" type="FxTargetAccumulationRegion" maxOccurs="2">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:choice>
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-				<xsd:element name="knockoutLevel" type="FxKnockoutLevel">
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="knockoutCount" type="FxKnockoutCount">
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-		</xsd:sequence>
-		<xsd:attribute name="id" type="xsd:ID" use="optional"/>
-	</xsd:complexType>
-	<xsd:complexType name="FxTargetRebate">
+	<xsd:complexType name="FxTargetSettlementPeriodPayoff">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A rebate can be expressed as a payment amount or as amount of outstanding gain.</xsd:documentation>
+			<xsd:documentation xml:lang="en">Payoff region</xsd:documentation>
 		</xsd:annotation>
-		<xsd:choice>
-			<xsd:annotation>
-				<xsd:appinfo>
-					<view:override view="recordkeeping" minOccurs="1"/>
-				</xsd:appinfo>
-			</xsd:annotation>
-			<xsd:element name="payment" type="SimplePayment">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Rebate amount expressed as a payment between the two parties.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="outstandingGain" type="FxOutstandingGain">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Rebate expressed as amount of outstanding gain.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:choice>
-	</xsd:complexType>
-	<xsd:complexType name="FxOutstandingGain">
-		<xsd:sequence>
-			<xsd:element name="targetReference" type="FxTargetReference">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Reference to a target structure within the product.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<!--2015-02-26: Agreed to rename the type to "FxSettlementAdjustmentMethodEnum" from "FxTargetSettlementAdjustmentMethodEnum". The type is used both in Targets and Accruals-->
-			<xsd:element name="settlementAdjustmentStyle" type="FxSettlementAdjustmentMethodEnum" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The Settlement Adjustment Style can be VariedStrike or VariedNotional.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="FxKnockoutCount">
-		<xsd:sequence>
-			<xsd:element name="conditionalFixings" type="xsd:integer">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Number of fixings that are in the money. No accumulation process.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="settlementAtKnockout" type="xsd:boolean">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Whether there is settlement at knockout.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="FxPayoffCap">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The amount of gain on the client upside or firm upside is limited. If spot settles above the cap, or below the floor, the payout is adjusted to limit the gain. The adjustment may be made by varying the strike, or by maintaining the strike, but varying the payout notionals.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="condition" type="ConditionEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Condition in which Cap or Floor applies.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="rate" type="Schedule">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Cap/Floor rate.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<!--2015-02-26: Agreed to rename the type to "FxSettlementAdjustmentMethodEnum" from "FxTargetSettlementAdjustmentMethodEnum". The type is used both in Targets and Accruals-->
-			<xsd:element name="settlementAdjustmentStyle" type="FxSettlementAdjustmentMethodEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The Settlement Adjustment Style can be VariedStrike or VariedNotional.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<!--2015-02-26: Agreed to rename the type to "FxTargetDigitalPayoffRegion" from "FxDigitalPayoffRegion"-->
-	<xsd:complexType name="FxTargetDigitalPayoffRegion">
-		<xsd:complexContent>
-			<xsd:extension base="FxTargetPayoffRegion">
-				<xsd:sequence>
-					<xsd:group ref="PayerReceiver.model">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:group>
-					<xsd:choice>
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-						<xsd:element name="payoff" type="NonNegativeMoney">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Digital amount.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="fixingAdjustment" type="xsd:decimal">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The fixing adjustment expresses the bonus.</xsd:documentation>
-								<xsd:appinfo>
-									<view:override view="recordkeeping" minOccurs="1"/>
-								</xsd:appinfo>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:choice>
-					<!--2015-03-12: FpML FX WG: changed to FxTargetRegionBound.model from FlexibleFxRegionBound.model. Rationale: all use cases include the bound -->
-					<xsd:group ref="FxTargetRegionBound.model">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:group>
-					<!--2015-02-26: Agreed to rename the type to "FxTargetPhysicalSettlement" from "FxPhysicalSettlement"-->
-					<xsd:element name="physicalSettlement" type="FxTargetPhysicalSettlement" minOccurs="0"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<!--2015-02-26: Agreed to rename the type to "FxTargetZeroPayoffRegion" from "FxZeroPayoffRegion"-->
-	<xsd:complexType name="FxTargetZeroPayoffRegion">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Region to explicitly specify a zero payoff region.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="FxTargetPayoffRegion">
-				<xsd:sequence>
-					<!--2015-02-26: Agreed to rename the type to "FxTargetRegionBound.model" from "FxRegionBound.model"-->
-					<xsd:group ref="FxTargetRegionBound.model">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:group>
-					<!--2015-02-26: Agreed to rename the type to "FxTargetPhysicalSettlement" from "FxPhysicalSettlement"-->
-					<xsd:element name="physicalSettlement" type="FxTargetPhysicalSettlement" minOccurs="0"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxKnockoutLevel">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines the Target level of gain.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:choice>
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-				<xsd:element name="amount" type="NonNegativeMoney">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Target level expressed as a cash amount.</xsd:documentation>
-						<xsd:appinfo>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="intrinsicValue" type="xsd:decimal">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Target level expressed as intrinsic value (cumulative benefit over the prevailing spot rate at each observation point).</xsd:documentation>
-						<xsd:appinfo>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-			<xsd:element name="targetStyle" type="FxTargetStyleEnum">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Target style when it settles, whether it is Inclusive, Exclusive, or Exact. Exclusive: the gain for the knockout period is adjusted to zero i.e. the target yields zero value in the final period. Exact: the gain for the knockout period is adjusted to yield a final accumulated value equal to the target level. Inclusive:  the gain for the knockout period is equal to the whole benefit of the final fixing over spot i.e. the final accumulated value may exceed the target level.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<!--2015-02-26: Agreed to rename the type to "FxSettlementAdjustmentMethodEnum" from "FxTargetSettlementAdjustmentMethodEnum". The type is used both in Targets and Accruals-->
-			<xsd:element name="settlementAdjustmentStyle" type="FxSettlementAdjustmentMethodEnum" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the calculation method by which  the final accumulated value is adjusted equal to the target value, in the case where the target style is "Exact". This element must be produced (only) where the target style is "Exact", and should be omitted otherwise.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="FxSettlementPeriodBarrier">
 		<xsd:sequence>
 			<xsd:annotation>
 				<xsd:appinfo>
 					<view:override view="recordkeeping" minOccurs="1"/>
 				</xsd:appinfo>
 			</xsd:annotation>
-			<xsd:element name="barrierReference" type="FxComplexBarrierBaseReference" minOccurs="0">
+			<xsd:element name="payoffRegionReference" type="FxTargetPayoffRegionReference" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Reference to the barrier structure within the parametric representation of the product.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Optional reference to the Payoff Region in the parametric representation of the product.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="triggerRate" type="xsd:decimal">
+			<xsd:element name="strike" type="xsd:decimal">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Barrier trigger rate.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Strike for the settlement period.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="counterCurrencyAmount" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Counter Currency Amount for the settlement period. Multiple Counter Currency Amount elements may appear if there are more than one strike in the settlement period.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="lowerBound" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Lower bound to the region.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="upperBound" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Upper bound to the region.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="leverage" type="SettlementPeriodLeverage" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Leverage within the period expressed as either an amount or ratio.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="payoffCap" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The amount of gain on the client upside or firm upside is limited. If spot settles above the cap, or below the floor, the payout is adjusted to limit the gain. The adjustment may be made by varying the strike, or by maintaining the strike, but varying the payout notionals.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="FxTargetSettlementPeriodSchedule">
+		<xsd:sequence>
+			<xsd:element name="settlementPeriod" type="FxTargetSettlementPeriod" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Defines each settlement period in the tabular/matrix representation of the product.</xsd:documentation>
 					<xsd:appinfo>
 						<view:override view="recordkeeping" minOccurs="1"/>
 					</xsd:appinfo>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="FxTargetPayoffRegion" abstract="true">
-		<xsd:attribute name="id" type="xsd:ID" use="optional"/>
 	</xsd:complexType>
 	<xsd:complexType name="FxTargetSettlementPeriod">
 		<xsd:complexContent>
@@ -980,93 +1086,6 @@
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<!--2015-02-26: Agreed to rename the type to "FxTargetVanillaPayoffRegion" from "FxVanillaPayoffRegion"-->
-	<!--FpML FX WG: corrected an error - within "FxVanillaPayoffRegion", removed "fixingAdjustment" -->
-	<xsd:complexType name="FxTargetVanillaPayoffRegion">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A region in which a vanilla payoff occurs.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="FxTargetPayoffRegion">
-				<xsd:sequence>
-					<xsd:group ref="FxExchangedCurrency.model">
-						<xsd:annotation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-								<view:skip view="transparency" rationale="Unsupported"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:group>
-					<xsd:element name="strike" type="FxStrike">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Strike price of the Target.</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<!--2015-03-12: FpML FX WG: moved counterCurrencyAmount to VanillaPayoffRegion from the top of the product; Changed type to NonNegativeAmountSchedule from FxCounterCurrencyAmount since strikeReference is no longer needed-->
-					<xsd:element name="counterCurrencyAmount" type="NonNegativeAmountSchedule" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The opposite currency amount of the Target.</xsd:documentation>
-							<xsd:appinfo>
-								<view:skip view="transparency" rationale="unsupported"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<!--2015-03-12: FpML FX WG: added bounds from FlexibleFxRegionBound.model directly to FxTargetVannilaPayoffRegion-->
-					<!--2015-02-26: Agreed to rename the type to "FxTargetRegionLowerBound" from "FxRegionLowerBound"-->
-					<xsd:element name="lowerBound" type="FxTargetRegionLowerBound" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Defines the lower bound of a payoff region.</xsd:documentation>
-							<xsd:appinfo>
-								<view:skip view="transparency" rationale="unsupported"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<!--2015-02-26: Agreed to rename the type to "FxTargetRegionUpperBound" from "FxRegionUpperBound"-->
-					<xsd:element name="upperBound" type="FxTargetRegionUpperBound" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Defines the upper bound of a payoff region.</xsd:documentation>
-							<xsd:appinfo>
-								<view:skip view="transparency" rationale="unsupported"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<!--2015-03-12: FpML FX WG: renamed to 'leverage' from 'payoffleverage'-->
-					<!--2015-02-26: Agreed to rename the type to "FxTargetPayoffLeverage" from "FxLeverage"-->
-					<!--2015-02-02: Renamed to align with Accruals-->
-					<xsd:element name="leverage" type="FxTargetLeverage" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Notional leverage.</xsd:documentation>
-							<xsd:appinfo>
-								<view:skip view="transparency" rationale="unsupported"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<!--2017-02-17:Moved cashSettlement to the product level, applies to the whole product-->
-					<xsd:element name="payoffCap" type="FxPayoffCap" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The amount of gain on the client upside or firm upside is limited. If spot settles above the cap, or below the floor, the payout is adjusted to limit the gain. The adjustment may be made by varying the strike, or by maintaining the strike, but varying the payout notionals.</xsd:documentation>
-							<xsd:appinfo>
-								<view:skip view="transparency" rationale="unsupported"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxTargetPayoffRegionReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a FX Target Payoff Region.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxTargetPayoffRegion"/>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -1096,80 +1115,6 @@
 				</xsd:annotation>
 			</xsd:group>
 		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="FxPivot">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Pivot is expressed as Schedule, with an initial value and optional steps.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Schedule"/>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxStrike">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Strike is expressed as Schedule, with an initial value and optional steps.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Schedule"/>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxLevel">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Level is expressed as Schedule, with an initial value and optional steps.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Schedule"/>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxComplexBarrierBaseReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a barrier structure defined within the parametric representation.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxComplexBarrierBase"/>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxLevelReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a level structure.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxLevel"/>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxPivotReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a pivot structure.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxPivot"/>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxScheduleReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a FX Schedule structure.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxTarget"/>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FxStrikeReference">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Reference to a strike structure.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Reference">
-				<xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="FxStrike"/>
-			</xsd:extension>
-		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="FxTargetReference">
 		<xsd:annotation>
@@ -1290,57 +1235,7 @@
 			</xsd:sequence>
 		</xsd:choice>
 	</xsd:complexType>
-	<xsd:complexType name="FxTargetSettlementPeriodPayoff">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Payoff region</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:annotation>
-				<xsd:appinfo>
-					<view:override view="recordkeeping" minOccurs="1"/>
-				</xsd:appinfo>
-			</xsd:annotation>
-			<xsd:element name="payoffRegionReference" type="FxTargetPayoffRegionReference" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Optional reference to the Payoff Region in the parametric representation of the product.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="strike" type="xsd:decimal">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Strike for the settlement period.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="counterCurrencyAmount" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Counter Currency Amount for the settlement period. Multiple Counter Currency Amount elements may appear if there are more than one strike in the settlement period.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="lowerBound" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Lower bound to the region.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="upperBound" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Upper bound to the region.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="leverage" type="SettlementPeriodLeverage" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Leverage within the period expressed as either an amount or ratio.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="payoffCap" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The amount of gain on the client upside or firm upside is limited. If spot settles above the cap, or below the floor, the payout is adjusted to limit the gain. The adjustment may be made by varying the strike, or by maintaining the strike, but varying the payout notionals.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<!--
+<!--
 ================
     elements    
 ================
@@ -1356,7 +1251,37 @@
     groups    
 ================
 -->
-	<!--2015-02-26: Agreed to rename the type to "FxTargetConditionLevel.model" from "FxConditionLevel.model"-->
+	<xsd:group name="FxExchangedCurrency.model">
+		<xsd:sequence>
+			<xsd:annotation>
+				<xsd:appinfo>
+					<view:override view="recordkeeping" minOccurs="1"/>
+					<view:override view="transparency" minOccurs="1"/>
+					<view:override view="reporting" minOccurs="1"/>
+				</xsd:appinfo>
+			</xsd:annotation>
+			<xsd:element name="exchangedCurrency1" type="FxExchangedCurrency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates the first direction of who pays and receives a specific currency without specifying the amount.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="reporting" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="exchangedCurrency2" type="FxExchangedCurrency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates the second direction of who pays and receives a specific currency without specifying the amount.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="reporting" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:group name="FxTargetConditionLevel.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Conditions can be expressed in different ways: as a specific level, as strike, pivot, or barrier.</xsd:documentation>
@@ -1409,38 +1334,6 @@
 			</xsd:element>
 		</xsd:choice>
 	</xsd:group>
-	<xsd:group name="FxExchangedCurrency.model">
-		<xsd:sequence>
-			<xsd:annotation>
-				<xsd:appinfo>
-					<view:override view="recordkeeping" minOccurs="1"/>
-					<view:override view="transparency" minOccurs="1"/>
-					<view:override view="reporting" minOccurs="1"/>
-				</xsd:appinfo>
-			</xsd:annotation>
-			<xsd:element name="exchangedCurrency1" type="ExchangedCurrency">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Indicates the first direction of who pays and receives a specific currency without specifying the amount.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="reporting" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="exchangedCurrency2" type="ExchangedCurrency">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Indicates the second direction of who pays and receives a specific currency without specifying the amount.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="reporting" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:group>
-	<!--2015-02-26: Agreed to rename the type to "FxTargetRegionBound.model" from "FxRegionBound.model"-->
 	<xsd:group name="FxTargetRegionBound.model">
 		<xsd:choice>
 			<xsd:annotation>
