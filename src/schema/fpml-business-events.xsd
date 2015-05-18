@@ -732,6 +732,16 @@
 					<xsd:documentation xml:lang="en">Identifies the specific regulator or other supervisory body for which this data is produced. For example, CFTC, SEC, UKFSA, ODRF, SFC, ESMA.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade for this regulator; roles could include ReportingParty and Voluntary reporting.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="actionType" type="ActionType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reports a regulator-specific code for the action associated with this submission.  Used, for example, to report the ESMA action type.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="RequestedClearingAction">
@@ -1194,17 +1204,44 @@
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded"/>
+			<xsd:element name="effectiveDate" type="xsd:date"/>
+			<xsd:element name="requestedAction" type="RequestedWithdrawalAction" minOccurs="0"/>
+			<xsd:element name="reason" type="WithdrawalReason" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:choice>
+				<xsd:element name="reportingRegime" type="ReportingRegimeIdentifier" minOccurs="0" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The supervisor/regulator to which this withdrawal applies</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="partyTradeInformation" type="WithdrawalPartyTradeInformation" minOccurs="0" maxOccurs="2">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Holds party-specific information about the trade that is being withdrawn from.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="WithdrawalPartyTradeInformation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining party-specific additional information that may be recorded against a trade, for withdrawal purposes.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="PartyAndAccountReferences.model">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies that party that has ownership of this information.  For shared trade information, this will reference the originator of the date (for example, an execution facility or clearinghouse). </xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="0"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:group>
 			<xsd:element name="relatedParty" type="RelatedParty" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">This may be used to identify one or more parties that perform a role within the transaction.  If this is within a partyTradeInformation block, the related party performs the role with respect to the party identifie by the "partyReference" in the partyTradeInformation block.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="effectiveDate" type="xsd:date"/>
-			<xsd:element name="requestedAction" type="RequestedWithdrawalAction" minOccurs="0"/>
-			<xsd:element name="reason" type="WithdrawalReason" minOccurs="0" maxOccurs="unbounded"/>
 			<xsd:element name="reportingRegime" type="ReportingRegimeIdentifier" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The supervisor/regulator to which this withdrawal applies</xsd:documentation>
+					<xsd:documentation xml:lang="en">Allows the organization to specify which if any relevant regulators or other supervisory bodies this is relevant for, and what reporting rules apply.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
