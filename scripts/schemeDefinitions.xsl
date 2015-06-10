@@ -133,6 +133,7 @@
                                         <a id="s{$extschemeSectionNumber}">
                                                 <xsl:value-of select="$extschemeDefinitions"/>
                                         </a>
+                                       
                                 </h2>                                
                                 
                                 <xsl:for-each select="scheme">
@@ -185,10 +186,12 @@
                 <h4>Scheme Definition:</h4>
                 <p>
                         <xsl:value-of select="schemeDefinition"/>
+                                
                 </p>               
                 <h4>Scheme Identification:</h4>
                 <ul>
                         <li><strong>URI:</strong>&#160;<xsl:value-of select="@uri"/></li>
+                        <li><strong>Location URL:</strong>&#160;<a href="{@url}"><xsl:value-of select="@url"/></a></li>
                 <xsl:if test="schemeValues">
                         <li><strong>Canonical URI:</strong>&#160;<xsl:value-of select="@canUri"/><br/></li>
                         <li><strong>Version:</strong>&#160;<xsl:value-of select="@version"/></li>  
@@ -206,7 +209,7 @@
                 </xsl:if>
                 <xsl:apply-templates select="schemeValues"/>
                 <xsl:if test="alternateURI">
-                        <h4>Alternate URIs:</h4>
+                        <h4>Alternate Scheme Identification:</h4>
                         <xsl:for-each select="alternateURI">
                                  <xsl:apply-templates select="."/>                                
                         </xsl:for-each>
@@ -215,10 +218,10 @@
         </xsl:template>
         
         <xsl:template match="alternateURI">
-                <h5>URI:</h5>
-                <p>
-                        <xsl:value-of select="@uri"/>
-                </p>
+                <ul>
+                <li><strong>URI:</strong>&#160;<xsl:value-of select="@uri"/></li>              
+                <li><strong>Location URL:</strong>&#160;<a href="{@url}"><xsl:value-of select="@url"/></a></li>
+                </ul>
                 <xsl:if test="schemeDescription">
                         <xsl:apply-templates select="schemeDescription" mode="alternate"/>
                 </xsl:if>
