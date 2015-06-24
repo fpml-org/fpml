@@ -18,6 +18,7 @@ The "codelist.zip" file contains the following coding Scheme XML files:
 FpML Schemes (represented in XML)
 ================================
  account-type
+ action-type (status: working-draft)
  allocation-reporting-status
  approval-type
  asset-class 
@@ -30,7 +31,7 @@ FpML Schemes (represented in XML)
  category (missing)
  cdx-index-annex-source
  clearance-system
- clearing-exception-reason - (status: working-draft)
+ clearing-exception-reason
  clearing-status
  collateral-dispute-resolution-method-code
  collateral-dispute-resolution-method-reason
