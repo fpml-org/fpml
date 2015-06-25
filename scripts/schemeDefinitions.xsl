@@ -209,7 +209,7 @@
                 <xsl:if test="schemeDescription">
                         <xsl:apply-templates select="schemeDescription"/>
                 </xsl:if>
-
+                </ul>
                 <xsl:apply-templates select="schemeValues"/>
                 <xsl:if test="alternateURI">
                         <h4>Alternate Scheme Identification:</h4>
@@ -217,7 +217,7 @@
                                  <xsl:apply-templates select="."/>                                
                         </xsl:for-each>
                 </xsl:if>
-                </ul>
+               
                 <br/>
         </xsl:template>
         
