@@ -27,7 +27,7 @@
                                         decimal} ol.ualpha {list-style-type: upper-alpha} ol.uroman
                                         {list-style-type: upper-roman} ol.lalpha {list-style-type:
                                         lower-alpha} ol.lroman {list-style-type: lower-roman}
-                                        ol.ftnote {list-style-type: decimal}</style>
+                                        ol.ftnote {list-style-type: decimal} p {display:inline}</style>
                                 <link rel="stylesheet" type="text/css" href="fpml.css"/>
                         </head>
                         <body>
@@ -191,7 +191,9 @@
                 <h4>Scheme Identification:</h4>
                 <ul>
                         <li><strong>URI:</strong>&#160;<xsl:value-of select="@uri"/></li>
+                        <xsl:if test="@url">
                         <li><strong>Location URL:</strong>&#160;<a href="{@url}"><xsl:value-of select="@url"/></a></li>
+                        </xsl:if>
                 <xsl:if test="schemeValues">
                         <li><strong>Canonical URI:</strong>&#160;<xsl:value-of select="@canUri"/><br/></li>
                         <li><strong>Version:</strong>&#160;<xsl:value-of select="@version"/></li>  
@@ -201,12 +203,13 @@
 			<xsl:if test="@status">
 				<li><strong>Status:</strong>&#160;<xsl:value-of select="@status"/></li>  
 			</xsl:if>
-                        <li><strong>Location URL:</strong>&#160;<a href="{@url}"><xsl:value-of select="@url"/></a></li>
+                        <!--<li><strong>Location URL:</strong>&#160;<a href="{@url}"><xsl:value-of select="@url"/></a></li>-->
                 </xsl:if>
-                </ul>
+                
                 <xsl:if test="schemeDescription">
                         <xsl:apply-templates select="schemeDescription"/>
                 </xsl:if>
+
                 <xsl:apply-templates select="schemeValues"/>
                 <xsl:if test="alternateURI">
                         <h4>Alternate Scheme Identification:</h4>
@@ -214,6 +217,7 @@
                                  <xsl:apply-templates select="."/>                                
                         </xsl:for-each>
                 </xsl:if>
+                </ul>
                 <br/>
         </xsl:template>
         
@@ -221,11 +225,12 @@
                 <ul>
                 <li><strong>URI:</strong>&#160;<xsl:value-of select="@uri"/></li>              
                 <li><strong>Location URL:</strong>&#160;<a href="{@url}"><xsl:value-of select="@url"/></a></li>
-                </ul>
+              
                 <xsl:if test="schemeDescription">
                         <xsl:apply-templates select="schemeDescription" mode="alternate"/>
                 </xsl:if>
                 <xsl:apply-templates select="schemeValues"/>
+                </ul>
         </xsl:template>
         <xsl:template match="schemeValues">
                 <xsl:if test="schemeValue">
@@ -276,13 +281,19 @@
                 </xsl:if>
         </xsl:template>
         <xsl:template match="schemeDescription">
-                <h4>Description:</h4>
-                <xsl:apply-templates/><br/>
+                <!--<h4>Description:</h4>-->
+                
+                <li><strong>Description:</strong><xsl:apply-templates/><br/><br/></li>
+                
+               
+                
         </xsl:template>
         <!--mode alternate gives the output for the description for each Alternate URI element-->
         <xsl:template match="schemeDescription" mode="alternate">
-                <h5>Description:</h5>
-                <xsl:apply-templates/><br/>
+                <!--<h5>Description:</h5>-->
+              
+                <li><strong>Description:</strong><xsl:apply-templates/><br/><br/></li>
+             
         </xsl:template>
         <xsl:template match="scheme" mode="toc">
                 <xsl:param name="sectionNumber"/>
