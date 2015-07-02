@@ -35,20 +35,20 @@ Confirmation Schemas:
 * fpml-eq-shared.xsd - Definitions shared by types with Equity Underlyers.
 * fpml-fx.xsd - Foreign Exchange Product Definitions.
 * fpml-fx-accruals.xsd - Foreign Exchange Accruals Family Products Definitions.
-* fpml-fx-complex.xsd - Foreign Exchange Targets Family Product Definitions.
+* fpml-fx-targets.xsd - Foreign Exchange Targets Family Products Definitions.
 * fpml-generic - Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
 * fpml-ird.xsd - Interest rate derivative product definitions.
 * fpml-loan.xsd - Commercial Loans product definitions.
 * fpml-main.xsd - Root definitions.
-* fpml-mktenv.xsd – Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
+* fpml-mktenv.xsd - Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
 * fpml-msg.xsd - High level definitions related to messaging.
 * fpml-option-shared.xsd - Shared option definitions used for defining the common features of options.
 * fpml-repo.xsd - Repo definitions.
 * fpml-return-swaps.xsd - Return Swaps Product Definitions.
-* fpml-riskdef.xsd – Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
+* fpml-riskdef.xsd - Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
 * fpml-shared.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
-* fpml-standard-5-3 - Used in Transparency reporting to define a product that represents a standardized OTC derivative transaction whose economics do not need to be fully described using an FpML schema because they are implied by the product ID. In other views, standard products are present for convenience to support internal messaging and workflows that are cross-product. Standard products are not full trade representations as such they are not intended to be used for confirming trades.
-* fpml-valuation.xsd – Valuation result sets and related definitions.
+* fpml-standard - Used in Transparency reporting to define a product that represents a standardized OTC derivative transaction whose economics do not need to be fully described using an FpML schema because they are implied by the product ID. In other views, standard products are present for convenience to support internal messaging and workflows that are cross-product. Standard products are not full trade representations as such they are not intended to be used for confirming trades.
+* fpml-valuation.xsd - Valuation result sets and related definitions.
 * fpml-variance-swap.xsd - Variance Swap Product Definitions.
 * xmldsig-core-schema.xsd - W3C Digital Signature Schema
   
@@ -140,23 +140,23 @@ Reporting Schemas:
 * fpml-eq-shared.xsd - Definitions shared by types with Equity Underlyers.
 * fpml-fx.xsd - Foreign Exchange Product Definitions.	
 * fpml-fx-accruals.xsd - Foreign Exchange Accruals Family Products Definitions.
-* fpml-fx-complex.xsd - Foreign Exchange Targets Family Product Definitions.
-* fpml-generic.xsd – Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
+* fpml-fx-targets.xsd - Foreign Exchange Targets Family Products Definitions.
+* fpml-generic.xsd - sed in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
 * fpml-ird.xsd - Interest rate derivative product definitions.
 * fpml-main.xsd - Root definitions.
-* fpml-mktenv.xsd – Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
+* fpml-mktenv.xsd - Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
 * fpml-msg.xsd - Definitions related to messaging and workflow.
 * fpml-option-shared.xsd - Shared option definitions used for defining the common features of options.
 * fpml-repo.xsd - Repo definitions.
 * fpml-reconciliation.xsd - Cash flow matching and Portfolio Reconciliation messaging components    
 * fpml-recordkeeping-processes.xsd - Recordkeeping process messages (for internal use only).
-* fpml-reporting.xsd – Messages used for requesting and providing valuation reporting results.
+* fpml-reporting.xsd - Messages used for requesting and providing valuation reporting results.
 * fpml-return-swaps.xsd - Return Swaps Product Definitions.
-* fpml-riskdef.xsd – Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
+* fpml-riskdef.xsd - Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
 * fpml-shared.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
 * fpml-standard.xsd - Used in Transparency reporting to define a product that represents a standardized OTC derivative transaction whose economics do not need to be fully described using an FpML schema because they are implied by the product ID. In other views, standard products are present for convenience to support internal messaging and workflows that are cross-product. Standard products are not full trade representations as such they are not intended to be used for confirming trades.
-* fpml-valuation.xsd – Valuation result sets and related definitions.
-* fpml-valuation-reporting – Valuation Reporting result sets and related definitions.
+* fpml-valuation.xsd - Valuation result sets and related definitions.
+* fpml-valuation-reporting - Valuation Reporting result sets and related definitions.
 * fpml-variance-swap.xsd - Variance Swap Product Definitions.
 * xmldsig-core-schema.xsd - W3C Digital Signature Schema
 
@@ -200,21 +200,21 @@ Recordkeeping Schemas:
 * fpml-eq-shared.xsd - Definitions shared by types with Equity Underlyers.
 * fpml-fx.xsd - Foreign Exchange Product Definitions.
 * fpml-fx-accruals.xsd - Foreign Exchange Accruals Family Products Definitions.
-* fpml-fx-complex.xsd - Foreign Exchange Targets Family Product Definitions.
-* fpml-generic.xsd – Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
+* fpml-fx-targets.xsd - Foreign Exchange Targets Family Products Definitions.
+* fpml-generic.xsd - Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
 * fpml-ird.xsd - Interest rate derivative product definitions.
 * fpml-main.xsd - Root definitions.
-* fpml-mktenv.xsd – Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
+* fpml-mktenv.xsd - Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
 * fpml-msg.xsd - High level definitions related to messaging.
 * fpml-option-shared.xsd - Shared option definitions used for defining the common features of options.
 * fpml-repo.xsd - Repo definitions.
 * fpml-recordkeeping -processes.xsd - Recordkeeping process messages.
 * fpml-return-swaps.xsd - Return Swaps Product Definitions.
-* fpml-riskdef.xsd – Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
+* fpml-riskdef.xsd - Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
 * fpml-shared.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
 * fpml-standard.xsd - Used in Transparency reporting to define a product that represents a standardized OTC derivative transaction whose economics do not need to be fully described using an FpML schema because they are implied by the product ID. In other views, standard products are present for convenience to support internal messaging and workflows that are cross-product. Standard products are not full trade representations as such they are not intended to be used for confirming trades.
-* fpml-valuation.xsd – Valuation result sets and related definitions.
-* fpml-valuation-reporting – Valuation Reporting result sets and related definitions.
+* fpml-valuation.xsd - Valuation result sets and related definitions.
+* fpml-valuation-reporting - Valuation Reporting result sets and related definitions.
 * fpml-variance-swap.xsd - Variance Swap Product Definitions.
 * xmldsig-core-schema.xsd - W3C Digital Signature Schema
 
@@ -246,8 +246,8 @@ Transparency - Schemas:
 * fpml-eq-shared.xsd - Definitions shared by types with Equity Underlyers.
 * fpml-fx.xsd - Foreign Exchange Product Definitions.
 * fpml-fx-accruals.xsd - Foreign Exchange Accruals Family Products Definitions.
-* fpml-fx-complex.xsd - Foreign Exchange Targets Family Product Definitions.
-* fpml-generic.xsd – Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
+* fpml-fx-targets.xsd - Foreign Exchange Targets Family Products Definitions.
+* fpml-generic.xsd - Used in Transparency reporting to define a product that represents an OTC derivative transaction whose economics are not fully described using an FpML schema. In other views, generic products are present for convenience to support internal messaging and workflows that are cross-product. Generic products are not full trade representations as such they are not intended to be used for confirming trades.
 * fpml-ird.xsd - Interest rate derivative product definitions.
 * fpml-main.xsd - Root definitions.
 * fpml-msg.xsd - High level definitions related to messaging.
