@@ -18,7 +18,7 @@ The "codelist.zip" file contains the following coding Scheme XML files:
 FpML Schemes (represented in XML)
 ================================
  account-type
- action-type (status: working-draft)
+ action-type
  allocation-reporting-status
  approval-type
  asset-class 
@@ -91,7 +91,7 @@ FpML Schemes (represented in XML)
  day-count
  day-count-fraction
  declear-reason
- delivery-method - (status: working-draft)
+ delivery-method
  derivative-calculation-method
  designated-priority
  determination-method
@@ -138,7 +138,7 @@ FpML Schemes (represented in XML)
  organization-type
  org-type-category
  originating-event
- package-type - (status: working-draft)
+ package-type
  party-relationship-type
  party-role
  party-role-type
