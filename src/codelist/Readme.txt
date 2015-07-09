@@ -18,11 +18,13 @@ The "codelist.zip" file contains the following coding Scheme XML files:
 FpML Schemes (represented in XML)
 ================================
  account-type
+ accruing-fee-type
  action-type
  allocation-reporting-status
  approval-type
  asset-class 
  asset-measure
+ assignment-fee-rule
  broker-confirmation-type
  bullion-delivery-location
  business-center
@@ -105,8 +107,10 @@ FpML Schemes (represented in XML)
  execution-type
  execution-venue-type
  exposure-type
+ facility-feature
  facility-type
  floating-rate-index
+ floating-rate-index-loan
  fx-template-terms
  generic-exercise-style
  governing-law
@@ -120,9 +124,12 @@ FpML Schemes (represented in XML)
  information-provider
  initial-margin-interest-rate-terms
  interpolation-method
+ lc-purpose
+ lc-type
  legal-document-name
  legal-document-publisher
  legal-document-style
+ lender-classification
  local-jurisdiction
  loan-type - missing
  margin-quote-type
@@ -195,6 +202,7 @@ FpML Schemes (represented in XML)
  weather-data-provider
  weather-index-reference-level
  withdrawal-reason
+ withholding-tax-reason
  
 External Schemes (represented in Specification, not in XML)
 ===========================================================
