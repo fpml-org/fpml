@@ -1,6 +1,6 @@
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 rem author: Maithili
-rem date: June 21, 20
+rem date: July 2015
 rem description: Generate Schema Documentation from XMLSpy
 echo Generate Schema Documentation from XMLSpy - START
 echo =====================================

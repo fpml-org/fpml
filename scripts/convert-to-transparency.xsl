@@ -64,7 +64,7 @@
 	</xsl:template>	
 
 	<xsl:template match="*" mode="gen-transparency-message">
-		<publicExecutionReport fpmlVersion="5-8" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-5-8.xsd" >
+		<publicExecutionReport fpmlVersion="5-9" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-5-9.xsd" >
 			<xsl:apply-templates mode="conv-header" select="."/>
 			<isCorrection>false</isCorrection>
 			<correlationId correlationIdScheme="{$sender.corr.id.scheme}">

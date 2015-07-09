@@ -1,7 +1,7 @@
 @echo off
 rem Author: Brian Lynn, Gem Soup LLC, for ISDA, 
 rem Created:  Aug., 2003.
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 rem
 rem Check scheme contents
 rem usage: 

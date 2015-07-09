@@ -1,5 +1,5 @@
 REM sort-schemas.bat
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 REM Sort all content of Schemas
 echo Sort Schemas
 echo ==================================
@@ -45,6 +45,14 @@ if exist %FILE% del %FILE%
 set FILE=%SOURCEDIR%\schema\sorted\fpml-fx-%TARGET_VER%.xsd
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\schema\fpml-fx-%TARGET_VER%.xsd %SCRIPTDIR%\sortSchemas.xsl
+
+set FILE=%SOURCEDIR%\schema\sorted\fpml-fx-accruals-%TARGET_VER%.xsd
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\schema\fpml-fx-accruals-%TARGET_VER%.xsd %SCRIPTDIR%\sortSchemas.xsl
+
+set FILE=%SOURCEDIR%\schema\sorted\fpml-fx-targets-%TARGET_VER%.xsd
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\schema\fpml-fx-targets-%TARGET_VER%.xsd %SCRIPTDIR%\sortSchemas.xsl
 
 set FILE=%SOURCEDIR%\schema\sorted\fpml-ird-%TARGET_VER%.xsd
 if exist %FILE% del %FILE%
@@ -97,6 +105,10 @@ if exist %FILE% del %FILE%
 set FILE=%SOURCEDIR%\schema\sorted\fpml-variance-swaps-%TARGET_VER%.xsd
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\schema\fpml-variance-swaps-%TARGET_VER%.xsd %SCRIPTDIR%\sortSchemas.xsl
+
+set FILE=%SOURCEDIR%\schema\sorted\fpml-volatility-swaps-%TARGET_VER%.xsd
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %SOURCEDIR%\schema\fpml-volatility-swaps-%TARGET_VER%.xsd %SCRIPTDIR%\sortSchemas.xsl
 
 set FILE=%SOURCEDIR%\schema\sorted\fpml-correlation-swaps-%TARGET_VER%.xsd
 if exist %FILE% del %FILE%

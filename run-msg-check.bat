@@ -1,5 +1,5 @@
 @echo off
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 REM run-msg-check
 REM Runs a check that the appropriate message rules/documentation is present in h the master
 REM Usage:

@@ -1,7 +1,7 @@
 rem @echo off
 rem Author:  Brian Lynn, GEM LLC for ISDA
 rem May 2003, updated Jan-Aug 2007
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 rem Usage:
 rem 	copyxml [view] [all|schema|ex]
 set VIEW=%1
@@ -17,7 +17,6 @@ call copyXml transparency %2
 call copyXml recordkeeping %2
 call copyXml reporting %2
 call copyXml confirmation %2
-call copyXml pretrade %2
 call copyXml legal %2
 
 goto end

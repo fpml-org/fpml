@@ -1,4 +1,4 @@
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 @echo off
 rem
 echo Do HTML for Scheme descriptions

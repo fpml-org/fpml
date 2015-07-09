@@ -2,7 +2,7 @@
 rem Author: Brian Lynn, GEM LLC, for ISDA, 
 rem Created:  Jan., 2003.
 rem Updated:  July., 2007.
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 rem
 rem Generate PDF version of FpML spec 
 rem

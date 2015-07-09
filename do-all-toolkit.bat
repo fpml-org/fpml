@@ -1,5 +1,5 @@
 rem FpML toolkit Integration
-rem Copyright (c) 2002-2014
+rem Copyright (c) 2002-2015
 
 
 
@@ -9,6 +9,7 @@ call call-toolkit reporting
 call call-toolkit pretrade
 call call-toolkit transparency
 call call-toolkit recordkeeping
+call call-toolkit loan
 
 :end
 @echo off

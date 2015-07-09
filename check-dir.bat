@@ -1,8 +1,8 @@
 @echo off
 rem Author:  Brian Lynn, GEM LLC for ISDA
-rem Modified by Marc Gratacos, ISDA
-rem March. 2004
-rem copyright ISDA, 2004-2012
+rem Modified by Irina Yermakova, ISDA
+rem July 2015
+rem copyright ISDA, 2004-2015
 rem
 rem parameter ... directory (asset class) to check
 rem eg.  check-dir eqd [ALL|SCHEMA|CODES] [logfile]

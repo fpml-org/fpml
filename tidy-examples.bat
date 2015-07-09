@@ -1,5 +1,5 @@
 @echo off
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 set CURDIR="%~dp0"
 
 echo TIDY %1 FROM %CURDIR%

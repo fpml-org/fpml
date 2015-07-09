@@ -1,4 +1,4 @@
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 del /s src\*.*~
 rd /s /q xml\confirmation
 rem call add-schema-versions 5-1 confirmation

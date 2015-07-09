@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, Gem Soup LLC for ISDA
-rem May. 2003
-rem Copyright (c) 2002-2013
+rem July 2015
+rem Copyright (c) 2002-2015
 rem
 rem Usage:
 rem checkImages [view]
@@ -15,6 +15,8 @@ call checkimages confirmation
 call checkimages reporting
 call checkimages recordkeeping
 call checkimages transparency
+call checkimages legal
+call checkimages pretrade
 
 goto end
 

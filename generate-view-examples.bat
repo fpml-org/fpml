@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, GEM, for ISDA
 rem Jan 2006, updated 2009
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 rem
 rem Generate all example files with updated version numbers
 rem
@@ -44,6 +44,7 @@ call generate-examples repo %VERSION% %VIEW%
 call generate-examples total-return-swaps %VERSION% %VIEW%
 call generate-examples validation %VERSION% %VIEW%
 call generate-examples variance-swaps %VERSION% %VIEW%
+call generate-examples volatility-swaps %VERSION% %VIEW%
 call generate-examples valuation %VERSION% %VIEW%
 
 :end

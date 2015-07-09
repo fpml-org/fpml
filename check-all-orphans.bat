@@ -1,6 +1,6 @@
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 rem author: Jordi Barcelo
-rem date: December 16, 2013
+rem date: July 09, 2015
 rem description: Check Orphan Elements for each Generated View Schema
 echo Orphan Remover Tool - START
 echo =====================================

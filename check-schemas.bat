@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, GEM, for ISDA
 rem Jan 2011
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 rem
 rem Check a directory of schema files
 rem
@@ -16,7 +16,8 @@ call check-schemas confirmation
 call check-schemas reporting
 call check-schemas recordkeeping
 call check-schemas transparency
-call check-schemas transparency
+call check-schemas pretrade
+call check-schemas legal
 goto end
 
 :check

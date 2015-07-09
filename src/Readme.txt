@@ -50,6 +50,7 @@ Confirmation Schemas:
 * fpml-standard - Used in Transparency reporting to define a product that represents a standardized OTC derivative transaction whose economics do not need to be fully described using an FpML schema because they are implied by the product ID. In other views, standard products are present for convenience to support internal messaging and workflows that are cross-product. Standard products are not full trade representations as such they are not intended to be used for confirming trades.
 * fpml-valuation.xsd - Valuation result sets and related definitions.
 * fpml-variance-swap.xsd - Variance Swap Product Definitions.
+* fpml-volatility-swap.xsd - Volatility Swap Product Definitions.
 * xmldsig-core-schema.xsd - W3C Digital Signature Schema
   
   Plus, the Confirmation view directory contains subdirectories for each group of FpML examples, namely:
@@ -84,7 +85,8 @@ Confirmation Schemas:
 	 * loan
 	 * repo
 	 * securities
-	 * variance-swaps
+	 * variance-swaps	 
+	 * volatility-swaps
 
 	confirmation/validation/
 	 * invalid-testcases
@@ -158,6 +160,7 @@ Reporting Schemas:
 * fpml-valuation.xsd - Valuation result sets and related definitions.
 * fpml-valuation-reporting - Valuation Reporting result sets and related definitions.
 * fpml-variance-swap.xsd - Variance Swap Product Definitions.
+* fpml-volatility-swap.xsd - Volatility Swap Product Definitions.
 * xmldsig-core-schema.xsd - W3C Digital Signature Schema
 
 
@@ -216,6 +219,7 @@ Recordkeeping Schemas:
 * fpml-valuation.xsd - Valuation result sets and related definitions.
 * fpml-valuation-reporting - Valuation Reporting result sets and related definitions.
 * fpml-variance-swap.xsd - Variance Swap Product Definitions.
+* fpml-volatility-swap.xsd - Volatility Swap Product Definitions.
 * xmldsig-core-schema.xsd - W3C Digital Signature Schema
 
 
@@ -257,6 +261,7 @@ Transparency - Schemas:
 * fpml-standard.xsd - Used in Transparency reporting to define a product that represents a standardized OTC derivative transaction whose economics do not need to be fully described using an FpML schema because they are implied by the product ID. In other views, standard products are present for convenience to support internal messaging and workflows that are cross-product. Standard products are not full trade representations as such they are not intended to be used for confirming trades.
 * fpml-transparency-processes.xsd - Transparency process messages.
 * fpml-variance-swap.xsd - Variance Swap Product Definitions.
+* fpml-volatility-swap.xsd - Volatility Swap Product Definitions.
 * xmldsig-core-schema.xsd - W3C Digital Signature Schema
 
   Plus, the Transparency view directory contains subdirectories for each group of FpML examples, namely:
@@ -275,6 +280,7 @@ Transparency - Schemas:
 	 * interest-rate-derivatives
 	 * securities
 	 * variance-swaps
+	 * volatility-swaps
 	
 	transparency/
 	 * messages

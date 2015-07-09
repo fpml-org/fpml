@@ -1,5 +1,5 @@
 @echo off
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 rem Author: Marc Gratacos, ISDA, 
 rem Created:  May, 2005
 rem

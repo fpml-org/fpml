@@ -1,5 +1,5 @@
 REM do-sortcode-xml.bat
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 REM Generate the XML files for the schemes
 rem file created by Maithili Koli ISDA January 2013
 rem SORTS THE CODELIST IN A LEXICAL ODERER IN A FOLDER CALLED CODELISTTEMP

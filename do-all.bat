@@ -5,8 +5,8 @@ rem Modified by Irina Yermakova, ISDA
 rem Modified by Maithili Koli, ISDA
 rem Created:  March., 2003.
 rem Modified: March 2004.
-rem Last Time Modified: December 2012.
-rem Copyright (c) 2002-2013, ISDA
+rem Last Time Modified: July 2015.
+rem Copyright (c) 2002-2015, ISDA
 rem
 rem Generate Documentation for FpML spec 
 rem Usage:

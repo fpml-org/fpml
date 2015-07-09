@@ -1,5 +1,5 @@
 @echo off
-rem Copyright (c) 2002-2013
+rem Copyright (c) 2002-2015
 set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
 rem Creates the individual validation rule HTML files and directory
