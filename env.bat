@@ -40,7 +40,7 @@ set JAVAEXE="%JAVA_HOME%\bin\java"
 set JAVA_VER=1.4
 
 :xerces
-set XERCESPATH=%LIBDIR%\xercesImpl-2.2.1.jar;%LIBDIR%\xercesSamples.jar;%LIBDIR%\xml-apis.jar
+set XERCESPATH=%LIBDIR%\xercesImpl-2.11.0.jar;%LIBDIR%\xercesSamples.jar;%LIBDIR%\xml-apis.jar
 
 :saxon
 rem Saxon
@@ -53,7 +53,7 @@ rem echo "JAVAEXE is %JAVAEXE%
 rem Xalan
 rem we use Xalan for things requiring Andrew Jacobs' extension functions, which Saxon doesn't like
 set XALANDIR=extern/fop/lib
-set XALANPATH=%XALANDIR%/xalan-2.4.1.jar;%XALANDIR%/xml-apis.jar;%XALANDIR%/xercesImpl-2.2.1.jar
+set XALANPATH=%XALANDIR%/xalan-2.4.1.jar;%XALANDIR%/xml-apis.jar;%XALANDIR%/xercesImpl-2.11.0.jar
 rem set XALANPATH=%XALANDIR%\xalan.jar;%XERCESDIR%\xerces.jar
 
 if "%JAVA_VER%" == "1.3" set XALAN=%JAVAEXE% -cp %XALANPATH%;ibmext.jar org.apache.xalan.xslt.Process -DIAG
@@ -66,7 +66,7 @@ rem echo Saxon: %SAXON%
 rem FOP
 
 rem Class path for FOP ... FOP, hacked version of Batik, Xalan/Xerces, logging stuff
-set FOPCLASSPATH=%FOPBASEDIR%\build\fop.jar;%LIBDIR%\batik-fixed.jar;%LIBDIR%\xalan-2.4.1.jar;%LIBDIR%\xercesImpl-2.2.1.jar;%LIBDIR%\xml-apis.jar;%LIBDIR%\avalon-framework-cvs-20020806.jar;%LIBDIR%\jimi-1.0.jar
+set FOPCLASSPATH=%FOPBASEDIR%\build\fop.jar;%LIBDIR%\batik-fixed.jar;%LIBDIR%\xalan-2.4.1.jar;%LIBDIR%\xercesImpl-2.11.0.jar;%LIBDIR%\xml-apis.jar;%LIBDIR%\avalon-framework-cvs-20020806.jar;%LIBDIR%\jimi-1.0.jar
 
 rem Max memory to be used by FOP ... adjust if necessary
 rem Too little -> lots of garbage collection & may run out; too much -> thrashing
