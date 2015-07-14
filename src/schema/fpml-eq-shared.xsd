@@ -151,7 +151,7 @@
 			</xsd:element>
 			<xsd:element name="observationStartDate" type="AdjustableOrRelativeDate" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The start of the period over which observations are made which are used in the calculation Used when the observation start date differs from the trade date such as for forward starting swaps.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The start of the period over which observations are made which are used in the calculation Used when the observation start date differs from the trade date such as for forward starting swaps. Observation Start Date in accordance with the ISDA 2002 Equity Derivatives Definitions. Observation Period Start Date in accordance with the ISDA 2011 Equity Derivatives Definitions.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:group ref="Dividends.model">
@@ -168,32 +168,43 @@
 			<xsd:documentation xml:lang="en">Abstract base class for all calculation from observed values.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
+			<xsd:annotation>
+				<xsd:appinfo>
+					<view:override view="transparency" minOccurs="1"/>
+					<view:override view="recordkeeping" minOccurs="1"/>
+				</xsd:appinfo>
+			</xsd:annotation>
 			<xsd:choice>
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-				<xsd:sequence minOccurs="1">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies whether the Initial Index Level should be the Closing Price Level, the Expiring Contract Level, VWAPPrice, TWAPPrice, NAV or Open Price and/or a specified Initial Index Level.</xsd:documentation>
-						<xsd:appinfo>
-							<view:override view="transparency" minOccurs="1"/>
-							<view:override view="recordkeeping" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-					<xsd:element name="initialLevel" type="xsd:decimal" minOccurs="0">
+				<xsd:choice>
+					<xsd:sequence>
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Contract will strike off this initial level.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Specifies whether the Initial Index Level should be the Closing Price Level, the Expiring Contract Level, VWAPPrice, TWAPPrice, NAV or Open Price and/or a specified Initial Index Level.</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+						<xsd:element name="initialLevel" type="xsd:decimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Contract will strike off this initial level. Providing just the initialLevel without initialLevelSource, infers that this is AgreedInitialPrice - a specified Initial Index Level.</xsd:documentation>
+								<xsd:appinfo>
+									<view:override view="transparency" minOccurs="1"/>
+									<view:override view="recordkeeping" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="initialLevelSource" type="DeterminationMethod" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">In this context, this is AgreedInitialPrice - a specified Initial Index Level. Note: No other values from the DeterminationMethodScheme should not be provided.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+					<xsd:element name="initialLevelSource" type="DeterminationMethod">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Specifies whether the Initial Index Level determination method should be the Closing Price Level, the Expiring Contract Level, VWAPPrice, TWAPPrice, NAV or Open Price. Note: the AgreedInitialPrice value is not allowed here.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="initialLevelSource" type="DeterminationMethod" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies whether the Initial Index Level should be the Closing Price Level, the Expiring Contract Level, VWAPPrice, TWAPPrice, NAV or Open Price.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
+				</xsd:choice>
 				<xsd:element name="closingLevel" type="xsd:boolean" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="The value is added to the determinationMethod coding Scheme list. Element 'closingLevel' is deprecated and will be removed in the next major FpML version. Element 'initialLevelSource' with value 'ClosingPrice' should be used instead.">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">If true this contract will strike off the closing level of the default exchange traded contract.</xsd:documentation>
@@ -654,7 +665,7 @@
 			<xsd:choice minOccurs="0">
 				<xsd:element name="valuationDate" type="AdjustableDateOrRelativeDateSequence">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The term "Valuation Date" is assumed to have the meaning as defined in the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
+                        <xsd:documentation xml:lang="en">The term "Valuation Date" is assumed to have the meaning as defined in the ISDA 2002 Equity Derivatives Definitions. Cash Settlement Payment Date in accordance with the ISDA 2002 Equity Derivatives Definitions. SettlementCycle in accordance with the ISDA 2011 Equity Derivatives Definitions.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="valuationDates" type="AdjustableRelativeOrPeriodicDates">
@@ -670,22 +681,24 @@
 			</xsd:element>
 			<xsd:element name="valuationTime" type="BusinessCenterTime" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The specific time of day at which the calculation agent values the underlying.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The specific time of day at which the calculation agent values the underlying. The SpecificTime is the only case when the valuationTime (time + business center location – e.g. 10:00:00 USNY) should be provided. You should be able to provide just the valuationTime without valuationTimeType, which infer that this is a specific time.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="futuresPriceValuation" type="xsd:boolean" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The official settlement price as announced by the related exchange is applicable, in accordance with the ISDA 2002 definitions.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="optionsPriceValuation" type="xsd:boolean" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The official settlement price as announced by the related exchange is applicable, in accordance with the ISDA 2002 definitions.</xsd:documentation>
-					<xsd:appinfo>
-						<view:skip view="transparency" rationale="Documentation"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
+			<xsd:choice minOccurs="0">
+				<xsd:element name="futuresPriceValuation" type="xsd:boolean">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The official settlement price as announced by the related exchange is applicable, in accordance with the ISDA 2002 definitions.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="optionsPriceValuation" type="xsd:boolean">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The official settlement price as announced by the related exchange is applicable, in accordance with the ISDA 2002 definitions.</xsd:documentation>
+						<xsd:appinfo>
+							<view:skip view="transparency" rationale="Documentation"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
 			<xsd:element name="numberOfValuationDates" type="xsd:nonNegativeInteger" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The number of valuation dates between valuation start date and valuation end date.</xsd:documentation>
@@ -726,9 +739,9 @@
 					<xsd:documentation xml:lang="en">Occurs when the underlying ceases to exist following a merger between the Issuer and another company.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="tenderOffer" type="xsd:boolean" minOccurs="0">
+			<xsd:element name="tenderOffer" type="xsd:boolean" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Providing tenderOfferEvents with these three mandatory components means the tender offer is applicable, so there is no need to say that tenderOffer = true.  It would also be in sync with how mergerEvents is specified in FpML." minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">If present and true, then tender offer is applicable.</xsd:documentation>
+					<xsd:documentation xml:lang="en">DEPRECATED. If present and true, then tender offer is applicable.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="tenderOfferEvents" type="EquityCorporateEvents" minOccurs="0">
@@ -1035,7 +1048,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="Product">
 				<xsd:sequence>
-					<xsd:element name="additionalPayment" type="ClassifiedPayment" minOccurs="0" maxOccurs="unbounded">
+					<xsd:element name="additionalPayment" type="ClassifiablePayment" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies additional payment(s) between the principal parties to the netted swap.</xsd:documentation>
 						</xsd:annotation>
@@ -1710,7 +1723,7 @@
 			</xsd:element>
 			<xsd:element name="allDividends" type="xsd:boolean" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Represents the European Master Confirmation value of 'All Dividends' which, when applicable, signifies that, for a given Ex-Date, the daily observed Share Price for that day is adjusted (reduced) by the cash dividend and/or the cash value of any non cash dividend per Share (including Extraordinary Dividends) declared by the Issuer.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Represents the European Master Confirmation value of 'All Dividends' which, when applicable, signifies that, for a given Ex-Date, the daily observed Share Price for that day is adjusted (reduced) by the cash dividend and/or the cash value of any non cash dividend per Share (including Extraordinary Dividends) declared by the Issuer. All Dividends in accordance with the ISDA 2002 Equity Derivatives Definitions.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
