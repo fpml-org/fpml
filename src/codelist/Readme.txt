@@ -100,6 +100,7 @@ FpML Schemes (represented in XML)
  embedded-option-type
  entity-classification
  entity-type
+ equity-matrix-transaction-type (working-draft)
  esma-corporate-sector
  event-status
  event-type
