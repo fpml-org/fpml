@@ -259,6 +259,10 @@
                                                   <br/>
                                                   </xsl:for-each>
                                                   -->
+                                                        <xsl:value-of select="substring-after(substring-after(codeDescription/paragraph, '&quot;'),'&quot;')"/>
+                                                              <!--  <xsl:apply-templates/>-->
+                                                               <!-- <br/>-->
+                                                     
                                                   <xsl:for-each select="paragraph">
                                                   <xsl:apply-templates/>
                                                   <br/>
