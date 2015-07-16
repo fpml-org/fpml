@@ -419,6 +419,15 @@
 		<product tag="fxSingleLeg" assetClass="ForeignExchange" productType="FX Forward"/>
 		<product tag="fxSwap" assetClass="ForeignExchange" productType="FX Swap"/>
 		<product tag="fxOption" assetClass="ForeignExchange" productType="FX Option"/>
+		<product tag="fxDigitalOption" assetClass="ForeignExchange" productType="FX Digital Option"/>
+		<product tag="fxVolatilitySwap" assetClass="ForeignExchange" productType="FX Volatility Swap"/>
+		<product tag="fxVarianceSwap" assetClass="ForeignExchange" productType="FX Variance Swap"/>
+		<product tag="fxForwardVolatilityAgreement" assetClass="ForeignExchange" productType="FX Forward Volatility Agreement"/>
+		<product tag="fxTargetForward" assetClass="ForeignExchange" productType="FX Target Forward"/>
+		<product tag="fxAccrualForward" assetClass="ForeignExchange" productType="FX Accrual Forward"/>
+		<product tag="fxAccrualOption" assetClass="ForeignExchange" productType="FX Accrual Option"/>
+		<product tag="fxAccrualDigitalOption" assetClass="ForeignExchange" productType="FX Accrual Digital Option"/>
+		<product tag="fxRangeAccrual" assetClass="ForeignExchange" productType="FX Range Accrual"/>
 	</xsl:variable>
 
 	<xsl:variable name="product.info" select="common:node-set($product.info.tf)"/>

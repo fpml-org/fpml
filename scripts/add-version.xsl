@@ -432,7 +432,7 @@
 			</xsl:when>
 		</xsl:choose>
 		<xsl:if test="($skip) and $rationale">
-			<xsl:comment>View Generation: SKIPPED <xsl:value-of select="@name"/> - <xsl:value-of select="$rationale"/></xsl:comment>
+			<xsl:comment>View Generation: SKIPPED <xsl:value-of select="@name"/> - <xsl:value-of select="concat(normalize-space($rationale), ' ')"/></xsl:comment>
 		</xsl:if>
         </xsl:template>
 
