@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="CROSS-ASSET PRODUCT ARCHITECTURE" view="pretrade">
+	<paragraph>The CROSS-ASSET PRODUCTS are out of the scope of the Pretrade view at this stage. For more information, please see the <link url="http://www.fpml.org/roadmap/roadmap.pdf">FpML Roadmap</link>.</paragraph>
+</section>
+<section name="CROSS-ASSET PRODUCT ARCHITECTURE" view="!pretrade !legal">
+	<!-- the content of the scope section is from the xasset-scope.xml file--> &xasset.scope; 
+	<section name="Overall Architecture">
+		<paragraph>There are several special, cross-asset products in FpML.</paragraph>
+		<bullets>
+			<bullet view="!transparency">strategy</bullet>
+			<bullet view="!transparency">instrumentTradeDetails</bullet>
+			<bullet view="!confirmation">genericProduct</bullet>
+			<bullet view="!confirmation">standardProduct</bullet>
+		</bullets>
+	</section>
+	<section name="The Strategy Component" view="!transparency">
+		<paragraph>This component defines a special kind of product that allows the structuring of trade by combining any number of products within a strategy. A trade can be of a strategy rather than of a base product; this strategy can then in turn contain other products, such as multiple options. For example, you could define a strategy consisting of an FX call and an FX put to create a straddle or strangle, and then create a trade of that strategy.</paragraph>
+		<paragraph>This component also defines the simple strategies of strike spread and calendar spread for Equity Options</paragraph>
+		<paragraph>The Strategy component makes use of a composition pattern since strategy itself is a product. This means that strategies can themselves contain strategies.</paragraph>
+		<paragraph>In a strategy, in addition to sub-products, there may be a "premiumProductReference" reference element.  Thisreferences a product (for example a bullet payment) within the strategy that can be considered a premium for the whole strategy.</paragraph>
+		<paragraph>
+			<diagramInfo name="Strategy">
+				<diagram display="enlargeonmouseclick" name="Strategy" type="complexType" width="500"/>
+			</diagramInfo>
+		</paragraph>
+	</section>
+	<section name="The InstrumentTrade Details Component" view="!transparency">
+		<paragraph>FpML is a standard that supports OTC derivative products.  However, sometimes as a result of settling an OTC derivative, a trade in a non-derivative security must be performed.  For example, in an OTC equity option that is physically settled, exercising the option results in a trade in the underlying equity security.  For this reason, FpML has added limited coverage for representing trades in non-OTC assets.  This coverage includes based information about the security that was traded, the amount that was traded, and the price at which it was traded.  It does not provide full details of settlement calculations, such as fees, commissions, or taxes.</paragraph>
+		<paragraph>
+			<diagramInfo name="InstrumentTradeDetails">
+				<diagram display="enlargeonmouseclick" name="InstrumentTradeDetails" type="complexType" xsd="fpml-doc-&fpml.version.file.number;.xsd" width="500"/>
+			</diagramInfo>
+		</paragraph>
+		<paragraph>The instrumentTradeDetails component may be included in an FpML trade object in place of an OTC product.  It may include several types of information.</paragraph>
+		<bullets>
+			<bullet>Information about the buyer and seller of the instrument (and optionally their accounts).</bullet>
+			<bullet>The security that was traded.</bullet>
+			<bullet>The amount that was traded.</bullet>
+			<bullet>The price at which the instrument was traded, net and/or gross of fees and commissions</bullet>
+			<bullet>The equivalent principal amount, net and/or gross of fees and commissions</bullet>
+		</bullets>
+		<paragraph>The quantity of the trade indicates the number of securities that were traded, or the nominal (face value) amount.</paragraph>
+		<paragraph>
+			<diagramInfo name="InstrumentTradeQuantity">
+				<diagram display="enlargeonmouseclick" name="InstrumentTradeQuantity" type="complexType" xsd="fpml-doc-&fpml.version.file.number;.xsd" width="500"/>
+			</diagramInfo>
+		</paragraph>
+		<paragraph>
+			<diagramInfo name="nominal">
+				<diagram display="enlargeonmouseclick" name="nominal" type="element" xsd="fpml-doc-&fpml.version.file.number;.xsd" parentName="InstrumentTradeQuantity" width="500"/>
+			</diagramInfo>
+		</paragraph>
+		
+		<paragraph>The pricing of  trade represents the gross price (price before fees and commissions) and/or the net price (pricing including fees and commissions).</paragraph>
+		<paragraph>
+			<diagramInfo name="InstrumentTradePricing">
+				<diagram display="enlargeonmouseclick" name="InstrumentTradePricing" type="complexType" width="500"/>
+			</diagramInfo>
+		</paragraph>
+		<paragraph>
+			<diagramInfo name="quote">
+				<diagram display="enlargeonmouseclick" name="quote" type="element" xsd="fpml-doc-&fpml.version.file.number;.xsd" parentName="InstrumentTradePricing" width="500"/>
+			</diagramInfo>
+		</paragraph>
+		<paragraph>The principal of  trade represents the net and/or gross value that was traded, that is to say the quantity times the net and/or gross price.</paragraph>
+		<paragraph>
+			<diagramInfo name="InstrumentTradePrincipal">
+				<diagram display="enlargeonmouseclick" name="InstrumentTradePrincipal" type="complexType" width="500"/>
+			</diagramInfo>
+		</paragraph>
+		<paragraph>
+			<diagramInfo name="principalAmount">
+				<diagram display="inline" name="principalAmount" type="element" parentName="InstrumentTradePrincipal" xsd="fpml-doc-&fpml.version.file.number;.xsd" width="500"/>
+			</diagramInfo>
+		</paragraph>
+	</section>
+	<section name="genericProduct"  view="!pretrade">
+		<paragraph >The Generic product provides a placeholder representation with a few key identifying details to allow reporting of products that aren't otherwise able to be represented in FpML.</paragraph>
+		<paragraph view="!confirmation,!recordkeeping,!reporting">
+			The approach is to keep a very lightweight generic product to represent the key economics of the complex and bespoke products, which would also include imbedded searchable/electronically readable
+			term sheet in PDF format including any remaining terms.<br/>
+			The generic product representation has been enhanced in FpML 5.5 to include all of the fields specifically listed in the CFTC part 43 and 45 regulations.           
+			
+		</paragraph>
+		<bullet><diagram  display="annotation" name="genericProduct" type="element" xsd="fpml-generic-&fpml.version.file.number;.xsd"/></bullet>
+		<paragraph>
+			<diagramInfo name="genericProduct">
+				<diagram display="enlargeonmouseclick" name="genericProduct" type="element" width="500" />
+				<paragraph><diagram display="documentation" type="element" name="genericProduct"/>specifies the structure of the generic product.
+					<bullets>
+						<bullet>productType - A classification of the type of product. FpML defines a simple product categorization using a coding scheme.</bullet>
+						<bullet>productId - A product reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</bullet>
+						<bullet>assetClass - asset class to which the product belongs, e.g. Credit.</bullet>
+						<bullet views="!transparency">BuyerSeller.model - holds references to the buyer and seller of the product.</bullet>
+						<bullet>effectiveDate - when the product starts accruing, or in the case of an option, its first exercise date.</bullet>
+						<bullet>expirationDate - for an option, the final valid exercise date.</bullet>
+						<bullet>terminationDate - the final accrual date of the product or of the underlying of a product.</bullet>
+						<bullet>underlyer - one or more underlying assets upon which the product is based. </bullet>
+						<bullet>notional - the size/quantity of the product.</bullet>
+						<bullet>settlementPeriods - Specifies the delivery time periods</bullet>
+						<bullet>loadtype - LoadType is a summary of the full description of the settlement periods with respect to the region. Used for describing Electricity delivery schedules.</bullet>
+						<bullet>optionType - for options, whether it is a call or put.</bullet>
+						<bullet>paymentFrequency - The frequency at which payments from one party to another occur.</bullet>
+						<bullet>resetFrequency - The frequency at which reset dates occur.</bullet>
+						<bullet>settlementCurrency - the currency in which the buyer settles.</bullet>
+						<!--<bullet>priceNotation - price at which the product was transacted.</bullet>-->
+					</bullets>
+				</paragraph>
+			</diagramInfo>
+		</paragraph>
+	</section>
+	<section name="standardProduct" view="!confirmation">
+		<bullet><diagram  display="annotation" name="standardProduct" type="element" xsd="fpml-standard-&fpml.version.file.number;.xsd"/></bullet>
+		<paragraph view="transparency">The Standard product provides a way to report on products that are fully represented by a standardized set of reference data, and therefore do not need a complete representation for activity or position reporting.  For trades on standard products, typically only the size and price needs to be represented in addition to the product identifier.</paragraph>
+		<paragraph>
+			<diagramInfo name="standardProduct">
+				<diagram display="enlargeonmouseclick" name="standardProduct" type="element" width="500"/>
+			</diagramInfo>
+			<paragraph>
+				<diagram display="documentation" type="element" name="standardProduct"/> - specifies the structure of a standard product.
+				<bullets>
+					<bullet>productType - A classification of the type of product. FpML defines a simple product categorization using a coding scheme.</bullet>
+					<bullet>productId - A product reference identifier typically allocated by a trading facility or reference data repository.  For the Standard product, this will link to a precise product definition supported by FpML reference data.</bullet>
+					<bullet>assetClass - asset class to which the product belongs, e.g. Credit.</bullet>
+					<bullet>notional - quantity of the product that was traded.</bullet>
+					<bullet>priceNotation - price at which the product was transacted.</bullet>
+				</bullets>
+			</paragraph>
+		</paragraph>
+	</section>
+</section>

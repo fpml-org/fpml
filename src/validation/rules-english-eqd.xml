@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="XSL/rule_grouped.xsl"?>
+<!DOCTYPE version [
+
+<!-- version definitions (in XML entities) -->
+<!ENTITY % fpml.version.entities SYSTEM "../fpml-version-entities.ent">
+%fpml.version.entities;
+
+]>
+<rules status="Released" name="Rules for Equity Derivatives (EQD)" shortname="EQD rules" testCaseBase="testcases/">
+	<introduction>
+		<para> This is the Equity Derivatives part of the validation rule set accompanying the &fpml.spec.title;. The introductory section in the draft contains background information and documentation for this page. </para>
+		<para> The rules contained on this page contain links to cut down versions of valid and invalid test cases. These test cases have been analysed using Systemwire's xlinkit rule engine to highlight relevant document portions accessed by a rule. The cut down test cases are <emph>non-normative</emph> and are provided for the purpose of documentation only. </para>
+		<!--Commented out references and links to XQuery, as 5.x does not implement XQuery-->
+		<!--<para> Additionally, an XQuery implementation of the validation rules is also provided. See the <link url="../fpml-&fpml.version.file.number;-intro-4.html#s4.2.4">Reference Implementations</link> section for details. </para>-->
+	</introduction>
+	<namespace>
+		<para>default element namespace = &fpml.version.uri;</para>
+		<para>namespace xs = http://www.w3.org/2001/XMLSchema</para>
+	</namespace>
+	<rule id="eqd-1" version-min="4.1" version-max="4.3" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Trade, Contract; Description: <el>//americanExercise/commencementDate/adjustableDate/unadjustedDate</el> must be equal to <el>tradeHeader/tradeDate</el>.</paragraph>
+			<paragraph>Rationale for removal: incorrect from business perspective.</paragraph>
+		</removed>
+		<!--context datatype="yes">Trade</context>
+			<description>
+			<el>//equityExercise/equityAmericanExercise/commencementDate/adjustableDate/unadjustedDate</el> must be equal to <el>tradeHeader/tradeDate</el>.</description>
+			-->
+	</rule>
+	<rule id="eqd-2" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">Trade<xpath>//element(*, Trade)</xpath></context>
+		<englishDescription>If <el>equityOption/equityExercise/equityAmericanExercise</el> exists, then <el>equityOption/equityExercise/equityAmericanExercise/expirationDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>tradeHeader/tradeDate</el></englishDescription>
+		<condition>exists(<el>equityOption/equityExercise/equityAmericanExercise</el>)</condition>
+		<description><el>equityOption/equityExercise/equityAmericanExercise/expirationDate/adjustableDate/unadjustedDate</el> ge <el>tradeHeader/tradeDate</el></description>
+		<testcases>
+			<invalid href="invalid-eqd-2-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-2b" version-min="4.1" version-max="5.0" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Contract; Description: If <el>equityOption/equityExercise/equityAmericanExercise</el> exists, then <el>equityOption/equityExercise/equityAmericanExercise/expirationDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: Use rule eqd-2.</paragraph>
+		</removed>
+		<!--<context datatype="yes">Contract</context>
+		<englishDescription>If <el>equityOption/equityExercise/equityAmericanExercise</el> exists, then <el>equityOption/equityExercise/equityAmericanExercise/expirationDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>header/contractDate</el></englishDescription>
+		<condition>exists(<el>equityOption/equityExercise/equityAmericanExercise</el>)</condition>
+		<description>
+			<el>equityOption/equityExercise/equityAmericanExercise/expirationDate/adjustableDate/unadjustedDate</el> ge <el>header/contractDate</el></description>
+		<comment>The option expiry date in a contract cannot be before the contract is agreed. This rule is the equivalent of eqd-12b and eqd-4b, but for American Exercise. When the equity options are refactored this rule should merge with eqd-12b, eqd-4b.</comment>
+		-->
+	</rule>
+	<rule id="eqd-3" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityAmericanExercise</context>
+		<englishDescription>If <el>latestExerciseTimeType</el> is equal to <value type="string">SpecificTime</value>, then <el>latestExerciseTime</el> exists</englishDescription>
+		<condition><el>latestExerciseTimeType</el> eq <value type="string">SpecificTime</value></condition>
+		<description>exists(<el>latestExerciseTime</el>)</description>
+		<comment>When the latest time an option can be exercised is a value, that value must be provided. This rule is equivalent to eqd-6, except for American Exercise. When equity options are refactored this rule can be merged with eqd-6.</comment>
+		<testcases>
+			<invalid href="invalid-eqd-3-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-4" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<englishDescription>If <el>equityOption/equityExercise/equityBermudaExercise</el> exists, then <el>equityOption/equityExercise/equityBermudaExercise/commencementDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>tradeHeader/tradeDate</el></englishDescription>
+		<context datatype="yes">Trade</context>
+		<condition>exists(<el>equityOption/equityExercise/equityBermudaExercise</el>)</condition>
+		<description>
+			<el>equityOption/equityExercise/equityBermudaExercise/commencementDate/adjustableDate/unadjustedDate</el> ge <el>tradeHeader/tradeDate</el></description>
+		<comment>When traded, a contractual option expiry date must be after the trade date. This rule is the equivalent of eqd-2 and eqd-12, but for Bermuda Exercise. When the equity options are refactored this rule should merge with eqd-2, eqd-12.</comment>
+		<testcases>
+			<invalid href="invalid-eqd-4-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-4b" version-min="4.1" version-max="5.0" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Contract; Description: If <el>equityOption/bermudaExercise</el> exists, then <el>equityOption/bermudaExercise/commencementDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: Use rule eqd-4.</paragraph>
+		</removed>
+		<!--<context datatype="yes">Contract<xpath>element(*, Contract)</xpath></context>
+		<englishDescription>If <el>equityOption/bermudaExercise</el> exists, then <el>equityOption/bermudaExercise/commencementDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>header/contractDate</el></englishDescription>
+		<condition>exists(<el>equityOption/bermudaExercise</el>)</condition>
+		<description>
+			<el>equityOption/bermudaExercise/commencementDate/adjustableDate/unadjustedDate</el> ge <el>header/contractDate</el></description>
+		<comment>The option expiry date in a contract cannot be before the contract is agreed. This rule is the equivalent of eqd-2b and eqd-12b, but for Bermuda Exercise. When the equity rules are reviewed this rule should merge with eqd-2b, eqd-12b.</comment>
+		-->
+	</rule>
+	<rule id="eqd-5" version-min="4.1" version-max="4.3" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Trade, Contract; Description: <el>//equityExercise/equityBermudaExercise/expirationDate/adjustableDate/unadjustedDate</el> must be greater than or equal to <el>tradeHeader/tradeDate</el>.</paragraph>
+			<paragraph>Rationale for removal: eqd-5 is redundant. The effect of eqd-5 is available by entailment on eqd-4, eqd-8, eqd-9.</paragraph>
+		</removed>
+		<!--context datatype="yes">Trade</context>
+		<description>
+			<el>//bermudaExercise/commencementDate/adjustableDate/unadjustedDate</el> must be greater than or equal to <el>tradeHeader/tradeDate</el></description>
+		-->
+	</rule>
+	<rule id="eqd-6" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityBermudaExercise</context>
+		<englishDescription>If <el>latestExerciseTimeType</el> is equal to <value type="string">SpecificTime</value>, then <el>latestExerciseTime</el> exists</englishDescription>
+		<condition><el>latestExerciseTimeType</el> eq <value type="string">SpecificTime</value></condition>
+		<description>exists(<el>latestExerciseTime</el>)</description>
+		<testcases>
+			<invalid href="invalid-eqd-6-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-7" version-min="4.1" version-max="4.2" severity="Mandatory">
+		<removed>
+			<paragraph>Context: equityBermudaExercise; Description: The elements in <el>bermudaExerciseDates/date</el> should be in order, earliest date first.</paragraph>
+			<paragraph>Rationale for removal: Enforcing that data should be in specific order is not permitted.</paragraph>
+		</removed>
+		<!--context datatype="yes">EquityBermudaExercise</context>
+		<description> The elements in <el>bermudaExerciseDates/date</el> should be in order, earliest date first</description>
+		-->
+	</rule>
+	<rule id="eqd-8" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityBermudaExercise</context>
+		<englishDescription> All dates in <el>bermudaExerciseDates/date</el> must be after <el>commencementDate/adjustableDate/unadjustedDate</el></englishDescription>
+		<description> every <el>$date</el> in <el>.//bermudaExerciseDates/date</el> satisfies <el>$date</el> gt <el>commencementDate/adjustableDate/unadjustedDate</el></description>
+		<comment>Every Bermuda Exercise date must be after the commencementDate.</comment>
+		<testcases>
+			<invalid href="invalid-eqd-8-01.xml"/>
+			<invalid href="invalid-eqd-8-02.xml"/>
+			<invalid href="invalid-eqd-8-03.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-9" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityBermudaExercise</context>
+		<englishDescription> All dates in <el>bermudaExerciseDates/date</el> must be before or equal to <el>expirationDate/adjustableDate/unadjustedDate</el></englishDescription>
+		<description>every <el>$date</el> in <el>.//bermudaExerciseDates/date</el> satisfies <el>$date</el> le <el>expirationDate/adjustableDate/unadjustedDate</el></description>
+		<comment>Every exercise date must be before option expiry date.</comment>
+		<testcases>
+			<invalid href="invalid-eqd-9-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-10" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityBermudaExercise</context>
+		<englishDescription> The dates in <el>bermudaExerciseDates/date</el> must be unique</englishDescription>
+		<description>count(distinct-values(<el>bermudaExerciseDates/date</el>)) eq count(<el>bermudaExerciseDates/date</el>)</description>
+		<comment>Each exercise date must be listed only once.</comment>
+		<testcases>
+			<invalid href="invalid-eqd-10-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-11" version-min="4.1" version-max="4.1" severity="Mandatory">
+		<removed>
+			<paragraph>Context: EquityBermudanExercise; Description: <el>latestExerciseTime/hourMinuteTime</el> must be before or equal to <el>equityExpirationTime/hourMinuteTime</el>.</paragraph>
+			<!--paragraph>Rationale for deprecation: </paragraph-->
+		</removed>
+		<!--context datatype="yes">EquityBermudanExercise</context>
+		<description>
+			<el>latestExerciseTime/hourMinuteTime</el> must be before or equal to
+			<el>equityExpirationTime/hourMinuteTime</el>.
+		</description>
+		<comment>This needs to be double checked by the EQD WG. No conclusion reached.</comment-->
+	</rule>
+	<rule id="eqd-12" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">Trade</context>
+		<englishDescription>If <el>equityOption/equityExercise/equityEuropeanExercise</el> exists, then <el>equityOption/equityExercise/equityEuropeanExercise/expirationDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>tradeHeader/tradeDate</el></englishDescription>
+		<condition>exists(<el>equityOption/equityExercise/equityEuropeanExercise</el>)</condition>
+		<description>
+			<el>equityOption/equityExercise/equityEuropeanExercise/expirationDate/adjustableDate/unadjustedDate</el> ge <el>tradeHeader/tradeDate</el></description>
+		<comment>When traded, a contractual option expiry date must be after the trade date. This rule is the equivalent of eqd-2 and eqd-4, but for European Exercise. When the equity options are refactored this rule should merge with eqd-2, eqd-4.</comment>
+		<testcases>
+			<invalid href="invalid-eqd-12-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-12b" version-min="4.1" version-max="5.0" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Contract; Description: If <el>equityOption/europeanExercise</el> exists, then  <el>equityOption/europeanExercise/expirationDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: Use rule eqd-12.</paragraph>
+		</removed>
+		<!--<context datatype="yes">Contract<xpath>element(*, Contract)</xpath></context>
+		<englishDescription>If <el>equityOption/europeanExercise</el> exists, then  <el>equityOption/europeanExercise/expirationDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>header/contractDate</el></englishDescription>
+		<condition>exists(<el>equityOption/europeanExercise</el>)</condition>
+		<description>
+			<el>equityOption/europeanExercise/expirationDate/adjustableDate/unadjustedDate</el> ge <el>header/contractDate</el></description>
+		<comment>The option expiry date in a contract cannot be before the contract is agreed. This rule is the equivalent of eqd-2b and eqd-4b, but for European Exercise.When the equity rules are reviewed this rule should merge with eqd-2b, eqd-4b.</comment>
+		-->
+	</rule>
+	<rule id="eqd-13" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">Trade</context>
+		<englishDescription>If <el>equityOption/equityPremium/paymentDate/unadjustedDate</el> exists, then <el>equityOption/equityPremium/paymentDate/unadjustedDate</el> must be after or equal to <el>tradeHeader/tradeDate</el></englishDescription>
+		<condition>exists(<el>equityOption/equityPremium/paymentDate/unadjustedDate</el>)</condition>
+		<description> <el>equityOption/equityPremium/paymentDate/unadjustedDate</el> ge <el>tradeHeader/tradeDate</el></description>
+		<comment>When traded, a contractual option premium payment date must be after the trade date.</comment>
+		<testcases>
+			<invalid href="invalid-eqd-13-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-13b" version-min="4.1" version-max="5.0" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Contract; Description: If <el>equityOption/premium/paymentDate/adjustableDate/unadjustedDate</el> exists, then <el>equityOption/premium/paymentDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: Use rule eqd-12.</paragraph>
+		</removed>
+		<!--		<context datatype="yes">Contract<xpath>element(*, Contract)</xpath></context>
+		<englishDescription>If <el>equityOption/premium/paymentDate/adjustableDate/unadjustedDate</el> exists, then <el>equityOption/premium/paymentDate/adjustableDate/unadjustedDate</el> must be after or equal to <el>header/contractDate</el></englishDescription>
+		<condition>exists(<el>equityOption/premium/paymentDate/adjustableDate/unadjustedDate</el>)</condition>
+		<description><el>equityOption/premium/paymentDate/adjustableDate/unadjustedDate</el> ge <el>header/contractDate</el></description>
+		<comment>The option premium payment date in a contract cannot be before the contract is agreed.</comment>
+		-->
+	</rule>
+	<rule id="eqd-14" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">Trade</context>
+		<englishDescription>If <el>brokerEquityOption/equityPremium/paymentDate/unadjustedDate</el> exists, then <el>brokerEquityOption/equityPremium/paymentDate/unadjustedDate</el> must be after or equal to <el>tradeHeader/tradeDate</el></englishDescription>
+		<condition>exists(<el>brokerEquityOption/equityPremium/paymentDate/unadjustedDate</el>)</condition>
+		<description> <el>brokerEquityOption/equityPremium/paymentDate/unadjustedDate</el> ge <el>tradeHeader/tradeDate</el></description>
+		<comment>When traded, a contractual option premium payment date must be after the trade date. This is the equivalent of eqd-13 for brokerEquityOption.</comment>
+		<testcases>
+			<invalid href="invalid-eqd-14-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-14b" version-min="4.1" version-max="5.0" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Contract; Description: If <el>brokerEquityOption/equityPremium/paymentDate/unadjustedDate</el> exists, then <el>brokerEquityOption/equityPremium/paymentDate/unadjustedDate</el> must be after or equal to <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: Use rule eqd-14.</paragraph>
+		</removed>
+		<!--context datatype="yes">Contract</context>
+		<englishDescription>If <el>brokerEquityOption/equityPremium/paymentDate/unadjustedDate</el> exists, then <el>brokerEquityOption/equityPremium/paymentDate/unadjustedDate</el> must be after or equal to <el>header/contractDate</el> </englishDescription>
+		<condition>exists(<el>brokerEquityOption/equityPremium/paymentDate/unadjustedDate</el>)</condition>
+		<description><el>brokerEquityOption/equityPremium/paymentDate/unadjustedDate</el> ge <el>header/contractDate</el> </description>
+		<comment>The option premium payment date in a contract cannot be before the contract is agreed. This is the equivalent of eqd-13b. for brokerEquityOption.</comment>
+		-->
+	</rule>
+	<rule id="eqd-15" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityExerciseValuationSettlement</context>
+		<englishDescription>If <el>equityValuation/valuationDate/adjustableDate</el> exists, and if <el>equityEuropeanExercise</el> exists, then <el>equityValuation/valuationDate/adjustableDate/unadjustedDate</el> must be equal to  <el>equityEuropeanExercise/expirationDate/adjustableDate/unadjustedDate</el></englishDescription>
+		<condition>exists(<el>equityValuation/valuationDate/adjustableDate</el>)</condition>
+		<condition>exists(<el>equityEuropeanExercise</el>)</condition>
+		<description> <el>equityValuation/valuationDate/adjustableDate/unadjustedDate</el> eq <el>equityEuropeanExercise/expirationDate/adjustableDate/unadjustedDate</el></description>
+		<comment>For European exercise, the valuation date and expiration date are the same date.</comment>
+		<testcases>
+			<invalid href="invalid-eqd-15-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-16" version-min="4.1" version-max="4.3" severity="Mandatory">
+		<removed>
+			<paragraph>Context: EquityMultipleExercise; Description: <el>minimumNumberOfOptions</el> lt <el>maximumNumberOfOptions</el>.</paragraph>
+			<paragraph>Rationale for removal: inconsistent with rule eqd-27</paragraph>
+		</removed>
+		<!--context datatype="yes">EquityMultipleExercise</context>
+			<description>
+			<el>minimumNumberOfOptions</el> lt <el>maximumNumberOfOptions</el></description>
+			-->
+	</rule>
+	<rule id="eqd-17" version-min="4.1" version-max="4.9" severity="Mandatory">
+		<removed>
+			<paragraph>Context: EquityOption, EquityDerivativeShortFormBase; Description: If <el>numberOfOptions</el> exists, and if <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, and if <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el>exists, then <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> multiplied by <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el> must be less than or equal to the <el>numberOfOptions</el>.</paragraph>
+			<paragraph>Rationale for removal: rule eqd-17 is incorrect. The usage of the integralMultipleExercise is covered under the rule eqd-28. (Reference:http://www.fpml.org/documents/groupdocs/MultipleExerciseAmountExplanatoryNotes_v1.0.doc)</paragraph>
+		</removed>
+		<!--context datatype="yes">EquityOption</context>
+		<context datatype="yes">EquityDerivativeShortFormBase</context>
+		<englishDescription>If <el>numberOfOptions</el> exists, and if <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, and if <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el>exists, then <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> multiplied by <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el> must be less than or equal to the <el>numberOfOptions</el></englishDescription>
+		<condition>exists(<el>numberOfOptions</el>)</condition>
+		<condition>exists(<el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el>)</condition>
+		<condition>exists(<el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el>)</condition>
+		<description> <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> * <el>equityExercise/equityAmericanExercise/equityMultipleExercise/integralMultipleExercise</el> le <el>numberOfOptions</el></description>
+		<comment>Issue: The integralMultipleExercise is not applicable for the last exercise ( automatic or manual ).</comment>
+		<testcases>
+			<invalid href="invalid-eqd-17-01.xml"/>
+			<invalid href="invalid-eqd-17-02.xml"/>
+		</testcases-->
+	</rule>
+	<rule id="eqd-18" version-min="4.1" version-max="4.9" severity="Mandatory">
+		<removed>
+			<paragraph>Context: EquityOption, EquityDerivativeShortFormBase; Description: If <el>numberOfOptions</el> exists, and if <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, and if  <el>equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise</el> exists, then <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> multiplied by <el>equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise</el> must be less than or equal to the <el>numberOfOptions</el>.</paragraph>
+			<paragraph>Rationale for removal: rule eqd-18 is incorrect. The usage of the integralMultipleExercise is covered under the rule eqd-28. (Reference:http://www.fpml.org/documents/groupdocs/MultipleExerciseAmountExplanatoryNotes_v1.0.doc)</paragraph>
+		</removed>
+		<!--context datatype="yes">EquityOption</context>
+		<context datatype="yes">EquityDerivativeShortFormBase</context>
+		<englishDescription>If <el>numberOfOptions</el> exists, and if <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, and if  <el>equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise</el> exists, then <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> multiplied by <el>equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise</el> must be less than or equal to the <el>numberOfOptions</el></englishDescription>
+		<condition>exists(<el>numberOfOptions</el>)</condition>
+		<condition>exists(<el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el>)</condition>
+		<condition>exists(<el>equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise</el>)</condition>
+		<description><el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> * <el>equityExercise/equityBermudaExercise/equityMultipleExercise/integralMultipleExercise</el> le <el>numberOfOptions</el></description>
+		<comment>Issue: The integralMultipleExercise is not applicable for the last exercise ( automatic or manual ).</comment>
+		<testcases>
+			<invalid href="invalid-eqd-18-01.xml"/>
+			<invalid href="invalid-eqd-18-02.xml"/>
+			<invalid href="invalid-eqd-18-03.xml"/>
+		</testcases-->
+	</rule>
+	<rule id="eqd-19" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityOption</context>
+		<context datatype="yes">EquityDerivativeShortFormBase</context>
+		<englishDescription>If <el>notional</el>, <el>equityPremium/percentageOfNotional</el> and <el>equityPremium/paymentAmount</el> exist, and if <el>equityPremium/paymentAmount</el> and <el>notional</el> have the <function href="same-currency"/>, then <el>equityPremium/paymentAmount/amount</el> is equal to <el>notional/amount</el> multiplied by <el>equityPremium/percentageOfNotional</el></englishDescription>
+		<condition>exists(<el>notional</el>)</condition>
+		<condition>exists(<el>equityPremium/percentageOfNotional</el>)</condition>
+		<condition>exists(<el>equityPremium/paymentAmount</el>)</condition>
+		<condition><function href="same-currency"/>((<el>equityPremium/paymentAmount</el>,<el>notional</el>))</condition>
+		<description> <el>equityPremium/paymentAmount/amount</el> eq <el>notional/amount</el> * <el>equityPremium/percentageOfNotional</el></description>
+		<testcases>
+			<invalid href="invalid-eqd-19-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-20" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityOption</context>
+		<context datatype="yes">EquityOptionTransactionSupplement</context>
+		<englishDescription>If <el>numberOfOptions</el> exists, and if <el>optionEntitlement</el> exists, and if <el>equityPremium/paymentAmount</el> exists, and if <el>equityPremium/pricePerOption</el> exists, and if <el>equityPremium/paymentAmount</el> and <el>equityPremium/pricePerOption</el> have the <function href="same-currency"/>, then <el>equityPremium/pricePerOption/amount</el> multiplied by <el>numberOfOptions</el> multiplied by <el>optionEntitlement</el> is equal to <el>equityPremium/paymentAmount/amount</el></englishDescription>
+		<condition>exists(<el>numberOfOptions</el>)</condition>
+		<condition>exists(<el>optionEntitlement</el>)</condition>
+		<condition>exists(<el>equityPremium/paymentAmount</el>)</condition>
+		<condition>exists(<el>equityPremium/pricePerOption</el>)</condition>
+		<condition><function href="same-currency"/>((<el>equityPremium/paymentAmount</el>,<el>equityPremium/pricePerOption</el>))</condition>
+		<description> <el>equityPremium/pricePerOption/amount</el> * <el>numberOfOptions</el> * <el>optionEntitlement</el> eq <el>equityPremium/paymentAmount/amount</el></description>
+		<testcases>
+			<invalid href="invalid-eqd-20-01.xml"/>
+			<invalid href="invalid-eqd-20-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-21" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<removed>
+			<paragraph>Context: CalculationAgent; Description: <el>calculationAgentPartyReference</el> must exist.</paragraph>
+			<paragraph>Rationale for removal: EQDWG 2007-11-30; agreed that this rule doesn't make any business sense since the calculation agent may be specified in the master confirmation or the master agreement.</paragraph>
+		</removed>
+		<!--context datatype="yes">CalculationAgent</context>
+		<description>
+			<el>calculationAgentPartyReference</el> must exist</description>
+		<testcases>
+			<valid href="valid-eqd-21-01.xml"/>
+			<invalid href="invalid-eqd-21-01.xml"/>
+		</testcases-->
+	</rule>
+	<rule id="eqd-22" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<removed>
+				<paragraph>Context: EquityDerivativeBase; Description: <el>buyerPartyReference/@href</el> and <el>sellerPartyReference/@href</el> must be different</paragraph>
+			<paragraph>Rationale for deprecation: the rule is made redundant by shared-29.</paragraph>
+	</removed>
+<!--		<context datatype="yes">EquityDerivativeBase</context>
+		<englishDescription>
+			<el>buyerPartyReference/@href</el> and <el>sellerPartyReference/@href</el> must be different
+		</englishDescription>
+		<description>
+			<el>buyerPartyReference/@href</el> ne <el>sellerPartyReference/@href</el>
+		</description>
+		<testcases>
+			<invalid href="invalid-eqd-22-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="eqd-23" version-min="4.1" version-max="4.5" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Trade; Description: If <el>equityOption/equityEffectiveDate</el> exists, then <el>equityOption/equityEffectiveDate</el> must be after or equal to <el>tradeHeader/tradeDate</el>.</paragraph>
+			<paragraph>Rationale for removal: eqd-23 is redundant. The effect of eqd-23 is available by entailment of a more generic rule eqd-31.</paragraph>
+		</removed>
+		<!--context datatype="yes">Trade</context>
+		<englishDescription>If <el>equityOption/equityEffectiveDate</el> exists, then <el>equityOption/equityEffectiveDate</el> must be after or equal to <el>tradeHeader/tradeDate</el></englishDescription>
+		<condition>exists(<el>equityOption/equityEffectiveDate</el>)</condition>
+		<description> <el>equityOption/equityEffectiveDate</el> ge <el>tradeHeader/tradeDate</el></description>
+		<comment> The equityEffectiveDate exists only in the case of a forward starting option.</comment>
+		-->
+	</rule>
+	<rule id="eqd-24" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">AveragingSchedule</context>
+		<englishDescription>
+			<el>startDate</el> must be before or equal to <el>endDate</el>
+		</englishDescription>
+		<description>
+			<el>startDate</el> le <el>endDate</el>
+		</description>
+		<testcases>
+			<invalid href="invalid-eqd-24-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-25" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">BrokerEquityOption</context>
+		<englishDescription>If <el>numberOfOptions</el> exists, and if <el>equityPremium/paymentAmount</el> exists, and if <el>equityPremium/pricePerOption</el> exists, and if <el>equityPremium/paymentAmount</el> and <el>equityPremium/pricePerOption</el> have the <function href="same-currency"/>, then <el>equityPremium/pricePerOption/amount</el> multiplied by <el>numberOfOptions</el> is equal to <el>equityPremium/paymentAmount/amount</el></englishDescription>
+		<condition>exists(<el>numberOfOptions</el>)</condition>
+		<condition>exists(<el>equityPremium/paymentAmount</el>)</condition>
+		<condition>exists(<el>equityPremium/pricePerOption</el>)</condition>
+		<condition><function href="same-currency"/>((<el>equityPremium/paymentAmount</el>,<el>equityPremium/pricePerOption</el>))</condition>
+		<description> <el>equityPremium/pricePerOption/amount</el> * <el>numberOfOptions</el> eq <el>equityPremium/paymentAmount/amount</el></description>
+		<comment> This is equivalent to eqd-20, but for brokerEquityOption, where there is no optionEntitlement. (Reference: http://www.fpml.org/documents/groupdocs/MultipleExerciseAmountExplanatoryNotes_v1.0.doc)</comment>
+		<testcases>
+			<invalid href="invalid-eqd-25-01.xml"/>
+		</testcases>
+	</rule>
+	<!--Issue with this rule - collides with eqd-17 - Needs to have an additional guard "if americanExercise/multipleExercise/integralMultipleAmount does not exist"-->
+	<rule id="eqd-26" version-min="4.4" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityOption<xpath>element(*, EquityOption)</xpath></context>
+		<context datatype="yes">EquityDerivativeShortFormBase<xpath>element(*, EquityDerivativeShortFormBase)</xpath></context>
+		<englishDescription>
+			<paragraph>You cannot exercise more than the number of options you have.</paragraph>
+			<paragraph>If <el>numberOfOptions</el> exists, and if <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, then <el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> must be less than or equal to <el>numberOfOptions</el></paragraph>
+		</englishDescription>
+		<condition>exists(<el>numberOfOptions</el>)</condition>
+		<condition>exists(<el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el>)</condition>
+		<description><el>equityExercise/equityAmericanExercise/equityMultipleExercise/maximumNumberOfOptions</el> le <el>numberOfOptions</el></description>
+		<comment>Reference: http://www.fpml.org/documents/groupdocs/MultipleExerciseAmountExplanatoryNotes_v1.0.doc</comment>
+		<testcases>
+			<invalid href="invalid-eqd-26-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-26b" version-min="4.4" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityOption</context>
+		<context datatype="yes">EquityDerivativeShortFormBase</context>
+		<englishDescription>
+			<paragraph>You cannot exercise more than the number of options you have.</paragraph>
+			<paragraph>If <el>numberOfOptions</el> exists, and if <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> exists, then <el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> must be less than or equal to <el>numberOfOptions</el></paragraph></englishDescription>
+		<condition>exists(<el>numberOfOptions</el>)</condition>
+		<condition>exists(<el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el>)</condition>
+		<description><el>equityExercise/equityBermudaExercise/equityMultipleExercise/maximumNumberOfOptions</el> le <el>numberOfOptions</el></description>
+		<comment>Reference: http://www.fpml.org/documents/groupdocs/MultipleExerciseAmountExplanatoryNotes_v1.0.doc</comment>
+		<testcases>
+			<invalid href="invalid-eqd-26b-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-27" version-min="4.4" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityMultipleExercise</context>
+		<englishDescription>Maximum number of options to exercise must be greater than or equal to minimum number of options to exercise</englishDescription>
+		<description><el>minimumNumberOfOptions</el> le <el>maximumNumberOfOptions</el></description>
+		<comment>Reference: http://www.fpml.org/documents/groupdocs/MultipleExerciseAmountExplanatoryNotes_v1.0.doc</comment>
+		<testcases>
+			<invalid href="invalid-eqd-27-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-28" version-min="4.4" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityMultipleExercise</context>
+		<englishDescription>When integral multiple exercise exists, the minimum number of options (<el>minimumNumberOfOptions</el>) exercised must be a positive integer multiple of integral multiple exercise (<el>integralMultipleExercise</el>)</englishDescription>
+		<condition>exists(<el>integralMultipleExercise</el>)</condition>
+		<description><el>minimumNumberOfOptions</el> mod <el>integralMultipleExercise</el> eq 0</description>
+		<comment>Reference: http://www.fpml.org/documents/technote/MultipleExerciseAmountExplanatoryNotes_v1.0.doc</comment>
+		<testcases>
+			<invalid href="invalid-eqd-28-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-29" version-min="4.4" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">EquityMultipleExercise</context>
+		<englishDescription>When integral multiple exercise exists, the maximum number of options (<el>maximumNumberOfOptions</el>) exercised must be a positive integer multiple of integral multiple exercise (<el>integralMultipleExercise</el>).</englishDescription>
+		<condition>exists(<el>integralMultipleExercise</el>)</condition>
+		<description><el>maximumNumberOfOptions</el> mod <el>integralMultipleExercise</el> eq 0</description>
+		<comment>Reference: http://www.fpml.org/documents/technote/MultipleExerciseAmountExplanatoryNotes_v1.0.doc</comment>
+		<testcases>
+			<invalid href="invalid-eqd-29-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-30" version-min="4.1" version-max="4.5" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Contract; Description: If <el>equityOption/equityEffectiveDate</el> exists, then <el>equityOption/equityEffectiveDate</el> must be after or equal to <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: eqd-30 is redundant. The effect of eqd-30 is available by entailment of a more generic rule eqd-32.</paragraph>
+		</removed>
+		<!--context datatype="yes">Contract</context>
+			<englishDescription>If <el>equityOption/equityEffectiveDate</el> exists, then <el>equityOption/equityEffectiveDate</el> must be after or equal to <el>header/contractDate</el></englishDescription>
+			<condition>exists(<el>equityOption/equityEffectiveDate</el>)</condition>
+			<description> <el>equityOption/equityEffectiveDate</el> ge <el>header/contractDate</el></description>
+			<comment> The equityEffectiveDate exists only in the case of a forward starting option.</comment>
+			-->
+	</rule>
+	<rule id="eqd-31" version-min="4.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">Trade</context>
+		<englishDescription>If <el>equityEffectiveDate</el> exists, then the <el>equityEffectiveDate</el> of an equity option must be strictly after the <el>tradeDate</el>.</englishDescription>
+		<condition>//element(*, EquityDerivativeBase)/equityEffectiveDate)</condition>
+		<description> every <el>$equityDerivativeBase</el> in <el>//element(*, EquityDerivativeBase)[exists(equityEffectiveDate)]</el> satisfies <el>$equityDerivativeBase/equityEffectiveDate</el> gt <el>tradeHeader/tradeDate</el></description>
+		<comment> The equityEffectiveDate exists only in the case of a forward starting option.</comment>
+		<testcases>
+			<invalid href="invalid-eqd-31-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="eqd-32" version-min="4.1" version-max="5.0" severity="Mandatory">
+		<removed>
+			<paragraph>Context: Contract; Description: The starting date of an equity option must be after the contract date.</paragraph>
+			<paragraph>Rationale for removal: Use rule eqd-31.</paragraph>
+		</removed>
+		<!--<context datatype="yes">Contract</context>
+		<englishDescription>The starting date of an equity option must be after the contract date</englishDescription>
+		<condition>//element(*, EquityDerivativeBase)/equityEffectiveDate)</condition>
+		<description> every <el>$equityDerivativeBase</el> in <el>//element(*, EquityDerivativeBase)[exists(equityEffectiveDate)]</el> satisfies <el>$equityDerivativeBase/equityEffectiveDate</el> ge <el>header/contractDate</el></description>
+		-->
+	</rule>
+</rules>

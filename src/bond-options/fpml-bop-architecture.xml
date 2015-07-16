@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="BOND OPTIONS PRODUCT ARCHITECTURE" view="pretrade">
+    <paragraph>The BOND OPTIONS PRODUCTS are out of the scope of the Pretrade view at this stage. For more information, please see the <link url="http://www.fpml.org/roadmap/roadmap.pdf">FpML Roadmap</link>.</paragraph>
+</section>
+<section name="BOND OPTIONS PRODUCT ARCHITECTURE" view="!pretrade !legal">
+    <section name="Introduction">
+        <paragraph>This section provides an in-depth review of the product architecture of &fpml.version.string; regarding Bond and Convertible Bond Options. It also covers the set of shared option constructs that are used by other types of options, not only Bond or CB options.</paragraph>
+        <section name="bondOption">
+            <paragraph>The bondOption product element provides support for Bond and Convertible Bond options. Like all other derivative products supported by FpML, the BondOption type is an extension of Product and the bondOption element belongs to the FpML product substitution group.</paragraph>
+            <paragraph>
+                <paragraph>
+                    <diagramInfo name="bondOption">
+                        <diagram display="enlargeonmouseclick" name="bondOption" type="element" width="500"/>
+                    </diagramInfo>
+                </paragraph>
+            </paragraph>
+        </section>
+    </section>
+    <section name="Shared Option Components">
+        <section name="OptionBase">
+            <paragraph>
+                <paragraph>
+                    <diagramInfo name="OptionBase">
+                        <diagram display="enlargeonmouseclick" name="OptionBase" type="complexType" width="500"/>
+                    </diagramInfo>
+                </paragraph>
+            </paragraph>
+            <paragraph>The OptionBase type defines the schema structure associated with optionType: The type of option transaction. From a usage standpoint, put/call is the default option type, while payer/receiver indicator is used for options index credit default swaps as well as the swaptions. Straddle is used for the case of straddle strategy, which combines a call and a put with the same strike. The optionType is to be used if the underlyer does not carry any mention of the resulting trade direction as well as in the case of a straddle.</paragraph>
+        </section>
+        <section name="OptionBaseExtended">
+            <paragraph>Incorporates features that are not underlyer-specific and cannot be integrated as part of the OptionBase because of backward compatibility reasons with the eqd schema.</paragraph>
+            <paragraph>
+                <paragraph>
+                    <diagramInfo name="OptionBaseExtended">
+                        <diagram display="enlargeonmouseclick" name="OptionBaseExtended" type="complexType" width="500"/>
+                    </diagramInfo>
+                </paragraph>
+            </paragraph>
+            <section name="Premium">
+                <paragraph>The premium construct has a similar approach than the swaption (i.e. premium based upon a premium construct), but introduces a simplified payment that does not incorporate the settlement features. In order to make this construct forward applicable to the equity options, this new SimplePayment is then extended to incorporate some premium-specific concepts that currently exist as part of the eqd schema.</paragraph>
+                <paragraph>
+                    <paragraph>
+                        <diagramInfo name="Premium">
+                            <diagram display="enlargeonmouseclick" name="Premium" type="complexType" xsd="fpml-option-shared-&fpml.version.file.number;.xsd" width="500" />
+                        </diagramInfo>
+                    </paragraph>
+                </paragraph>
+            </section>
+            <section name="Exercise">
+                <paragraph>The overall approach is to leverage the swaption constructs, both for the Exercise and the ExerciseProcedure, with a couple of backward compatible extensions to tackle some specific features.</paragraph>
+                <paragraph>The proposed extension is for the multiple exercise, where the existing Multiple Exercise only support notional amounts, while the template for convertible bonds refers to number of options:</paragraph>
+                <table>
+                    <tr>
+                        <td>Multiple Exercise:</td>
+                        <td>Applicable</td>
+                    </tr>
+                    <tr>
+                        <td>Minimum Number of Options:</td>
+                        <td>The lesser of (i) [         ]  and (ii) the unexercised number of Options</td>
+                    </tr>
+                    <tr>
+                        <td>Maximum Number of Options:</td>
+                        <td>The unexercised number of Options</td>
+                    </tr>
+                    <tr>
+                        <td>Integral Multiple:</td>
+                        <td>1</td>
+                    </tr>
+                </table>
+                <paragraph>As a result, the new schema introduces choice nodes to provide the ability to express the minimum/maximum levels either in terms of notional amounts (swaptions) or number of options (bond and CB options).</paragraph>
+                <paragraph>In addition, the notionalReference node is made optional, as this reference is not used in the case of options on securities.</paragraph>
+                <paragraph>
+                    <diagramInfo name="MultipleExercise">
+                        <diagram display="enlargeonmouseclick" name="MultipleExercise" type="complexType" width="500"/>
+                     </diagramInfo>
+                </paragraph>
+            </section>
+            <section name="The ExerciseProcedure construct" view="!transparency">
+                <paragraph>The extensions to the ExerciseProcedure relate to features that are needed to support the bond and CB options:</paragraph>
+                <bullets>
+                    <bullet><b>splitTicket</b>.  Schema definition: This element typically applies to bond options.  If Split Ticket is applicable,  the party required to deliver bonds will divide the bonds to be delivered as notifying party desires to facilitate delivery obligations.</bullet>
+                    <bullet><b>limitedRightToConfirm</b>. Schema definition: Has the meaning defined as part of the 1997 ISDA Government Bond Option Definitions, section 4.5 Limited Right to Confirm Exercise.  If present, (i) the Seller may request the Buyer to confirm its intent if not done on or before the expiration time on the Expiration date (ii) specific rules will apply in relation to the settlement mode.</bullet>
+                </bullets>
+                <paragraph>
+                    <diagramInfo name="ExerciseProcedure">
+                        <diagram display="enlargeonmouseclick" name="ExerciseProcedure" type="complexType" width="500"/>
+                    </diagramInfo>
+                </paragraph>
+            </section>
+            <section name="The Notional construct">
+                <paragraph>This provides the ability to support the notional for CDS option as expressed in the ISDA template, i.e. as a reference to the notional of the underlyer swap or as an explicit amount.</paragraph>
+            </section>
+            <section name="The Denomination construct">
+                <paragraph>This requirement was identified in the case of bond and CB option.  Not CDS options.  The structure positions an explicit construct as part of the base type, so that it can be applied over time to the equity options.  The currency has been added, as it is present as part of the bond and CB option confirmations.</paragraph>
+		          <paragraph>
+		              <diagramInfo name="OptionBaseExtended">
+		                  <diagram display="enlargeonmouseclick" name="OptionBaseExtended" type="complexType" width="500"/>
+		              </diagramInfo>
+                </paragraph>
+            </section>
+        </section>
+    </section>
+    <section name="The Option on Bond and Convertible Bond">
+        <section name="The strike">
+            <paragraph>The market practice consists in pricing convertible bond options based upon a swap curve, while also to include 'standard penalty' (called Make Whole Amount) in the case where the option is exercised early one. Conversely, the bond options are priced using a price reference.</paragraph>
+            <paragraph>As a result, the BondOptionStrike provides a choice between a swap curve reference and a price.</paragraph>
+            <paragraph>
+                <diagramInfo name="strike">
+                    <diagram display="enlargeonmouseclick" name="strike" type="element" parentName="BondOption"  xsd="fpml-bond-option-&fpml.version.file.number;.xsd" width="500"/>
+                </diagramInfo>
+            </paragraph>
+            <paragraph>
+                <diagramInfo name="ReferenceSwapCurve">
+                    <diagram display="enlargeonmouseclick" name="ReferenceSwapCurve" type="complexType" width="500"/>
+                </diagramInfo>
+            </paragraph>
+            <paragraph> 
+                <diagramInfo name="swapUnwindValue">
+                    <diagram display="enlargeonmouseclick" name="swapUnwindValue" type="element" parentName="ReferenceSwapCurve" xsd="fpml-bond-option-&fpml.version.file.number;.xsd" width="500"/>
+                </diagramInfo>
+            </paragraph>
+            <paragraph>
+                <diagramInfo name="MakeWholeAmount">
+                    <diagram display="enlargeonmouseclick" name="MakeWholeAmount" type="complexType" width="500"/>
+                </diagramInfo>
+            </paragraph>
+        </section>
+        <section name="The convertible bond underlyer">
+            <paragraph>Two changes have been added to the convertible bond underlyer in order to support options on convertible bonds:</paragraph>
+            <bullets>
+                <bullet>Added the redemption date (defined as "Earlier date between put dates and maturity date."), as it is specified as part of the CB option template;</bullet>
+                <bullet>Made the underlyingEquity optional, for consistently with the guideline for underlying assets (internal systems just reference the instrumentId).</bullet>
+            </bullets>
+            <paragraph>
+                <diagramInfo name="convertibleBond">
+                    <diagram display="enlargeonmouseclick" name="convertibleBond" type="element" width="500"/>
+                </diagramInfo>
+            </paragraph>
+        </section>
+    </section>
+</section>
