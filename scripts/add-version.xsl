@@ -308,7 +308,20 @@
 			<xsl:when test="(count($cont/xsd:choice/*) - count($cont/xsd:choice/xsd:annotation)) = 1">
 				<xsl:message>Removed a degenerate choice.</xsl:message>
 				<xsl:comment>View Generation: Removed a degenerate choice.</xsl:comment>
-				<xsl:copy-of select="$cont/xsd:choice/*[local-name(.)!='annotation']"/>
+				<xsl:choose>
+					<xsl:when test="@minOccurs=0">
+						<xsl:for-each select="$cont/xsd:choice/*[local-name(.)!='annotation']">
+							<xsl:copy>
+								<xsl:copy-of select="@*[local-name(.) != 'minOccurs']"/>
+								<xsl:attribute name="minOccurs">0</xsl:attribute>
+								<xsl:copy-of select="*|text()|comment()"/>
+							</xsl:copy>
+						</xsl:for-each>
+					</xsl:when>
+					<xsl:otherwise>
+						<xsl:copy-of select="$cont/xsd:choice/*[local-name(.)!='annotation']"/>
+					</xsl:otherwise>
+				</xsl:choose>
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:message>Skipped an empty choice.</xsl:message>
