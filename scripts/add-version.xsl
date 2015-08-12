@@ -291,7 +291,7 @@
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:message>Skipped an empty sequence.</xsl:message>
-				<xsl:comment>View Generation: Skipped an empty sequence.</xsl:comment>
+				<!--<xsl:comment>View Generation: Skipped an empty sequence.</xsl:comment>-->
 			</xsl:otherwise>
 		</xsl:choose>
         </xsl:template>
@@ -307,7 +307,7 @@
 			</xsl:when>
 			<xsl:when test="(count($cont/xsd:choice/*) - count($cont/xsd:choice/xsd:annotation)) = 1">
 				<xsl:message>Removed a degenerate choice.</xsl:message>
-				<xsl:comment>View Generation: Removed a degenerate choice.</xsl:comment>
+				<!--<xsl:comment>View Generation: Removed a degenerate choice.</xsl:comment>-->
 				<xsl:choose>
 					<xsl:when test="@minOccurs=0">
 						<xsl:for-each select="$cont/xsd:choice/*[local-name(.)!='annotation']">
@@ -325,7 +325,7 @@
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:message>Skipped an empty choice.</xsl:message>
-				<xsl:comment>View Generation: Skipped an empty choice.</xsl:comment>
+				<!--<xsl:comment>View Generation: Skipped an empty choice.</xsl:comment>-->
 			</xsl:otherwise>
 		</xsl:choose>
         </xsl:template>
@@ -445,7 +445,7 @@
 			</xsl:when>
 		</xsl:choose>
 		<xsl:if test="($skip) and $rationale">
-			<xsl:comment>View Generation: SKIPPED <xsl:value-of select="@name"/> - <xsl:value-of select="concat(normalize-space($rationale), ' ')"/></xsl:comment>
+			<!--<xsl:comment>View Generation: SKIPPED <xsl:value-of select="@name"/> - <xsl:value-of select="concat(normalize-space($rationale), ' ')"/></xsl:comment>-->
 		</xsl:if>
         </xsl:template>
 
