@@ -37,13 +37,17 @@ del /q %TARGET%\*.xsd
 rem generate schema files from source to xml directory 
 set VERSION=%TARGET_VER%
 call add-schema-versions %VERSION% %VIEW%
+
 call tidy-schemas xml\%VIEW%
 
 :ex
 if /i "%SCOPE%" == "schema" goto end
 del /s /q %TARGET%\*.xml
 call generate-view-examples %VERSION% %VIEW%
+if "%VIEW%" == "legal" goto gen
 call tidy-examples xml\%VIEW%
+
+:gen
 if "%VIEW%" == "transparency" call gen-trans-examples
 
 rem call update-all-example-versions

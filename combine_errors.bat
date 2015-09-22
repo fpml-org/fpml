@@ -16,3 +16,7 @@ find /v "dsig" schema_errors\%VIEW%_*_errors.txt  >> schema_errors\%VIEW%_schema
 Rem delete the result if size = 0
 for %%A in (schema_errors\%VIEW%_schema_errs.txt) do if %%~zA == 0 del schema_errors\%VIEW%_schema_errs.txt
 del /q schema_errors\%VIEW%_*_errors.txt
+
+copy schema_errors\%VIEW%_*_err.txt schema_errors\%VIEW%_ms_schema.txt
+del /q schema_errors\%VIEW%_*_err.txt
+rem copy schema_errors\%VIEW%_*_errors.txt schema_errors\%VIEW%_schema_errs.txt

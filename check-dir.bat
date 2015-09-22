@@ -45,8 +45,8 @@ type %LOGFILE%
 :ms_val
 set LOGP=schema_errors\%LOG:\=_%
 
-if "%CHECK%" == "SCHEMA" goto recurse
 call check-dir-ms %1 %LOGP%
+if "%CHECK%" == "SCHEMA" goto recurse
 
 :codes
 call check-schemes %1 %LOGP%
