@@ -12,12 +12,21 @@ if not exist %TIDY%.exe set TIDY=..\%TIDY%
 if not exist %TIDY%.exe set TIDY=..\%TIDY%
 if not exist %TIDY%.exe set TIDY=..\%TIDY%
 if not exist %TIDY%.exe goto notfound
+
+find  "<style>" %1 > NUL
+if %ERRORLEVEL% == 0 goto style
 %TIDY% -wrap 4096  -xml -utf8 < %1 > _%1 2> tidy.log
 rem ren %1 $%1
 del %1 
 ren _%1 %1
 
 goto end
+
+
+:style
+echo style found, skipping
+goto end
+
 
 :notfound
 echo TIDY not found
