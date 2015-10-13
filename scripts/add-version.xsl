@@ -12,10 +12,10 @@
 	exclude-result-prefixes="common xsd xsi view fpml-annotation"
 	>
 
-	<xsl:param name="version" select="'4-2'"/>
+	<xsl:param name="version" select="'5-9'"/>
 	<xsl:param name="view" select="'confirmation'"/>
 	<xsl:param name="bump.level" select="0"/>
-	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
+	<xsl:param name="current.date" select="'Fri 10/20/2015'"/>
 	<xsl:param name ="current.year" select="substring($current.date,11)"/>
 
 	<xsl:variable name="prefix">
@@ -291,7 +291,7 @@
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:message>Skipped an empty sequence.</xsl:message>
-				<!--<xsl:comment>View Generation: Skipped an empty sequence.</xsl:comment>-->
+				<!--	<xsl:comment>View Generation: Skipped an empty sequence.</xsl:comment> -->
 			</xsl:otherwise>
 		</xsl:choose>
         </xsl:template>
@@ -307,8 +307,11 @@
 			</xsl:when>
 			<xsl:when test="(count($cont/xsd:choice/*) - count($cont/xsd:choice/xsd:annotation)) = 1">
 				<xsl:message>Removed a degenerate choice.</xsl:message>
-				<!--<xsl:comment>View Generation: Removed a degenerate choice.</xsl:comment>-->
+				<!-- <xsl:comment>View Generation: Removed a degenerate choice.</xsl:comment> -->
 				<xsl:choose>
+					<xsl:when test="xsd:annotation/xsd:appinfo/view:override[@view=$view]/@minOccurs = 1">
+						<xsl:copy-of select="$cont/xsd:choice/*[local-name(.)!='annotation']"/>
+					</xsl:when>
 					<xsl:when test="@minOccurs=0">
 						<xsl:for-each select="$cont/xsd:choice/*[local-name(.)!='annotation']">
 							<xsl:copy>
@@ -325,7 +328,7 @@
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:message>Skipped an empty choice.</xsl:message>
-				<!--<xsl:comment>View Generation: Skipped an empty choice.</xsl:comment>-->
+				<!-- <xsl:comment>View Generation: Skipped an empty choice.</xsl:comment> -->
 			</xsl:otherwise>
 		</xsl:choose>
         </xsl:template>
@@ -445,7 +448,7 @@
 			</xsl:when>
 		</xsl:choose>
 		<xsl:if test="($skip) and $rationale">
-			<!--<xsl:comment>View Generation: SKIPPED <xsl:value-of select="@name"/> - <xsl:value-of select="concat(normalize-space($rationale), ' ')"/></xsl:comment>-->
+			<!-- <xsl:comment>View Generation: SKIPPED <xsl:value-of select="@name"/> - <xsl:value-of select="concat(normalize-space($rationale), ' ')"/></xsl:comment> -->
 		</xsl:if>
         </xsl:template>
 
