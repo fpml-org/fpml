@@ -3,7 +3,7 @@ rem Copyright (c) 2002-2015
 
 
 
-MD toolkit
+MD validation-results
 call call-toolkit confirmation
 call call-toolkit reporting
 call call-toolkit pretrade

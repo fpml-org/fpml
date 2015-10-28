@@ -13,4 +13,4 @@ set XMLVIEWDIR=%XMLDIR%\%VIEW%
 echo Launch FpML-toolkit for %VIEW%  - START
 
 
-java -jar validation/toolkit.jar  -catalog  validation/files-fpml/catalog-fpml-%TARGET_VER%.xml %XMLVIEWDIR% > toolkit/log_%VIEW%.txt
+java -jar validation/toolkit.jar  -catalog  validation/files-fpml/catalog-fpml-%TARGET_VER%.xml %XMLVIEWDIR% > validation-results/log_%VIEW%.txt
