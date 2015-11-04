@@ -147,6 +147,7 @@ FpML Schemes (represented in XML)
  org-type-category
  originating-event
  package-type
+ party-group-type
  party-relationship-type
  party-role
  party-role-type
@@ -156,6 +157,7 @@ FpML Schemes (represented in XML)
  position-status
  position-update-reason-code
  price-quote-units
+ pricing-context (working-draft)
  pricing-input-type
  pricing-model 
  product-taxonomy
