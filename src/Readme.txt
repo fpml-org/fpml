@@ -1,4 +1,4 @@
-Copyright © 2015 International Swaps and Derivatives Association. All rights reserved.
+Copyright © 2016 International Swaps and Derivatives Association. All rights reserved.
 --------------------------------------------------------------------------------------
 
 FpML 5.x - Readme file
