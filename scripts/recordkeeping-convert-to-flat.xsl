@@ -37,6 +37,8 @@
 
 	<xsl:template match="quote" />
 
+	<xsl:template match="tradingEvent" />
+
 	<xsl:template match="trade" >
 		<xsl:apply-templates mode="transaction-identification" select="."/>
 		<xsl:apply-templates mode="reporting-regime" select="."/>

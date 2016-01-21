@@ -14,7 +14,6 @@
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" standalone="yes"/>
 
 
-	
 	<xsl:variable name="ns" select="'http://www.fpml.org/FpML-5/recordkeeping'"/>
 
 	<xsl:template match="@*" priority="-2">
@@ -33,39 +32,39 @@
 		</xsl:element>
 	</xsl:template>	
 
-	<xsl:template match="master:amendment" priority="10">
+	<xsl:template match="amendment" priority="10">
 		<xsl:apply-templates select="trade"/>
 		<tradingEvent>
 			<eventType>Amendment</eventType>
-			<xsl:apply-templates select="master:agreementDate|master:executionDateTime|master:effectiveDate"/>
+			<xsl:apply-templates select="agreementDate|executionDateTime|effectiveDate"/>
 		</tradingEvent>
 	</xsl:template>	
 
-	<xsl:template match="master:termination" priority="10">
-		<xsl:apply-templates select="master:originalTrade"/>
+	<xsl:template match="termination" priority="10">
+		<xsl:apply-templates select="originalTrade"/>
 		<tradingEvent>
 			<eventType>Termination</eventType>
-			<xsl:apply-templates select="master:agreementDate|master:executionDateTime|master:effectiveDate"/>
+			<xsl:apply-templates select="agreementDate|executionDateTime|effectiveDate"/>
 		</tradingEvent>
 	</xsl:template>	
 
-	<xsl:template match="master:increase" priority="10">
-		<xsl:apply-templates select="master:originalTrade"/>
+	<xsl:template match="increase" priority="10">
+		<xsl:apply-templates select="originalTrade"/>
 		<tradingEvent>
 			<eventType>Increase</eventType>
-			<xsl:apply-templates select="master:agreementDate|master:executionDateTime|master:effectiveDate"/>
+			<xsl:apply-templates select="agreementDate|executionDateTime|effectiveDate"/>
 		</tradingEvent>
 	</xsl:template>	
 
-	<xsl:template match="master:novation" priority="10">
-		<xsl:apply-templates select="master:originalTrade"/>
+	<xsl:template match="novation" priority="10">
+		<xsl:apply-templates select="oldTrade"/>
 		<tradingEvent>
 			<eventType>Novation</eventType>
-			<xsl:apply-templates select="master:agreementDate|master:executionDateTime|master:effectiveDate"/>
+			<xsl:apply-templates select="agreementDate|executionDateTime|effectiveDate"/>
 		</tradingEvent>
 	</xsl:template>	
 
-	<xsl:template match="master:trade|master:oldTrade|master:newTrade|master:feeTrade|master:originalTrade|master:resultingTrade" priority="10">
+	<xsl:template match="trade|oldTrade|newTrade|feeTrade|originalTrade|resultingTrade" priority="10">
 		<xsl:variable name="reportingParty">
 			<xsl:apply-templates mode="get-reporting-party" select="."/>
 		</xsl:variable>
@@ -87,48 +86,48 @@
 		</trade>
 	</xsl:template>
 
-	<xsl:template match="master:termination/master:originalTrade//master:notionalStepSchedule/master:initialValue" priority="10">
-		<xsl:copy>
-			<xsl:value-of select="//master:termination/master:outstandingNotionalAmount/master:amount"/>
-		</xsl:copy>
+	<xsl:template match="termination/originalTrade//notionalStepSchedule/initialValue" priority="10">
+		<initialValue>
+			<xsl:value-of select="//termination/outstandingNotionalAmount/amount"/>
+		</initialValue>
 	</xsl:template>
 
-	<xsl:template match="master:increase/master:originalTrade//master:notionalStepSchedule/master:initialValue" priority="10">
-		<xsl:copy>
-			<xsl:value-of select="//master:increase/master:outstandingNotionalAmount/master:amount"/>
-		</xsl:copy>
+	<xsl:template match="increase/originalTrade//notionalStepSchedule/initialValue" priority="10">
+		<initialValue>
+			<xsl:value-of select="//increase/outstandingNotionalAmount/amount"/>
+		</initialValue>
 	</xsl:template>
 
 
 	<xsl:template mode="get-reporting-party" match="*">
-		<xsl:apply-templates mode="get-reporting-party" select="master:tradeHeader/master:partyTradeInformation"/>
+		<xsl:apply-templates mode="get-reporting-party" select="tradeHeader/partyTradeInformation"/>
 	</xsl:template>
 
 	<xsl:template mode="get-reporting-party" match="node()" priority="-1"/>
 
-	<xsl:template mode="get-reporting-party" match="master:partyTradeInformation[master:reportingRegime/master:reportingRole = 'ReportingParty'][1]">
-		<reportingPartyReference href="{master:partyReference/@href}"/>
+	<xsl:template mode="get-reporting-party" match="partyTradeInformation[reportingRegime/reportingRole = 'ReportingParty'][1]">
+		<reportingPartyReference href="{partyReference/@href}"/>
 	</xsl:template>
 
 
 	<xsl:template mode="get-counter-party" match="*">
-		<xsl:apply-templates mode="get-counter-party" select="master:tradeHeader/master:partyTradeInformation"/>
+		<xsl:apply-templates mode="get-counter-party" select="tradeHeader/partyTradeInformation"/>
 	</xsl:template>
 
 	<xsl:template mode="get-counter-party" match="node()" priority="-1"/>
 
-	<xsl:template mode="get-counter-party" match="master:partyTradeInformation">
-		<xsl:apply-templates mode="get-counter-party" select="master:relatedParty"/>
+	<xsl:template mode="get-counter-party" match="partyTradeInformation">
+		<xsl:apply-templates mode="get-counter-party" select="relatedParty"/>
 	</xsl:template>
 
-	<xsl:template mode="get-counter-party" match="master:partyTradeInformation/master:relatedParty[role= 'Counterparty'][1]">
+	<xsl:template mode="get-counter-party" match="partyTradeInformation/relatedParty[role= 'Counterparty'][1]">
 		<counterPartyReference>
-			<xsl:copy-of select="master:partyReference/@href"/>
+			<xsl:copy-of select="partyReference/@href"/>
 		</counterPartyReference>
 	</xsl:template>
 
 	<xsl:template mode="get-clearing-service" match="*">
-		<xsl:variable name="dco" select="master:tradeHeader/master:partyTradeInformation/master:relatedParty[master:role = 'ClearingOrganization'][1]/master:partyReference/@href"/>
+		<xsl:variable name="dco" select="tradeHeader/partyTradeInformation/relatedParty[role = 'ClearingOrganization'][1]/partyReference/@href"/>
 		<xsl:if test="$dco">
 			<clearingOrganizationPartyReference href="{$dco}"/>
 		</xsl:if>
@@ -137,13 +136,13 @@
 	<xsl:template mode="get-related-parties" match="*">
 		<xsl:param name="reportingParty"/>
 		<!-- allocation agent (in reporting party's partyTradeInfo block) -->
-		<xsl:variable name="allocAgent" select="master:tradeHeader/master:partyTradeInformation[master:partyReference/@href= $reportingParty]/master:relatedParty[master:role='AllocationAgent']/master:partyReference/@href"/>
+		<xsl:variable name="allocAgent" select="tradeHeader/partyTradeInformation[partyReference/@href= $reportingParty]/relatedParty[role='AllocationAgent']/partyReference/@href"/>
 		<xsl:if test="$allocAgent">
 			<allocationAgentReference href="{$allocAgent}"/>
 		</xsl:if>
 
 		<!-- execution facility (first in any party trade info block) -->
-		<xsl:variable name="executionFacility" select="(master:tradeHeader/master:partyTradeInformation/master:relatedParty[role='ExecutionFacility'])[1]/master:partyReference/@href"/>
+		<xsl:variable name="executionFacility" select="(tradeHeader/partyTradeInformation/relatedParty[role='ExecutionFacility'])[1]/partyReference/@href"/>
 		<xsl:if test="$executionFacility">
 			<executionFacilityReference href="{$executionFacility}"/>
 		</xsl:if>
@@ -155,7 +154,7 @@
 		</xsl:if>
 
 		<!-- arranging broker (first in any party trade info block) -->
-		<xsl:variable name="arrangingBroker" select="(master:tradeHeader/master:partyTradeInformation/master:relatedParty[master:role='ArrangingBroker'])[1]/master:partyReference/@href"/>
+		<xsl:variable name="arrangingBroker" select="(tradeHeader/partyTradeInformation/relatedParty[role='ArrangingBroker'])[1]/partyReference/@href"/>
 		<xsl:if test="$arrangingBroker">
 			<arrangingBrokerReference href="{$arrangingBroker}"/>
 		</xsl:if>
@@ -166,22 +165,22 @@
 	<xsl:template mode="get-units-and-people" match="*">
 		<xsl:param name="reportingParty"/>
 		<!-- units -->
-		<xsl:variable name="branch" select="master:tradeHeader/master:partyTradeInformation[master:partyReference/@href= $reportingParty]/master:relatedBusinessUnit[master:role='RegisteredBranch']/master:businessUnitReference/@href"/>
+		<xsl:variable name="branch" select="tradeHeader/partyTradeInformation[partyReference/@href= $reportingParty]/relatedBusinessUnit[role='RegisteredBranch']/businessUnitReference/@href"/>
 		<xsl:if test="$branch">
 			<branchReference href="{$branch}"/>
 		</xsl:if>
 
-		<xsl:variable name="desk" select="master:tradeHeader/master:partyTradeInformation[master:partyReference/@href= $reportingParty]/master:relatedBusinessUnit[master:role='TradingDesk']/master:businessUnitReference/@href"/>
+		<xsl:variable name="desk" select="tradeHeader/partyTradeInformation[partyReference/@href= $reportingParty]/relatedBusinessUnit[role='TradingDesk']/businessUnitReference/@href"/>
 		<xsl:if test="$desk">
 			<deskReference href="{$desk}"/>
 		</xsl:if>
 
 		<!-- people -->
-		<xsl:variable name="trader" select="master:tradeHeader/master:partyTradeInformation[master:partyReference/@href= $reportingParty]/master:relatedPerson[role='Trader']/master:personReference/@href"/>
+		<xsl:variable name="trader" select="tradeHeader/partyTradeInformation[partyReference/@href= $reportingParty]/relatedPerson[role='Trader']/personReference/@href"/>
 		<xsl:if test="$trader">
 			<traderReference href="{$trader}"/>
 		</xsl:if>
-		<xsl:variable name="broker" select="master:tradeHeader/master:partyTradeInformation[master:partyReference/@href= $reportingParty]/master:relatedPerson[master:role='SalesBroker']/master:personReference/@href"/>
+		<xsl:variable name="broker" select="tradeHeader/partyTradeInformation[partyReference/@href= $reportingParty]/relatedPerson[role='SalesBroker']/personReference/@href"/>
 		<xsl:if test="$broker">
 			<salesBrokerReference href="{$broker}"/>
 		</xsl:if>
