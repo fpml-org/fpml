@@ -808,6 +808,16 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
+  <xsd:complexType name="OtcClassification">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">Indicator as to the type of transaction in accordance with Articles 20(3)(a) and 21(5)(a) of Regulation (EU) 600/2014.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="otcClassificationScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/mifir/otc-classification"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
   <xsd:complexType name="PackageInformation">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining additional information that may be recorded against a package of trades.</xsd:documentation>
@@ -1249,6 +1259,11 @@
           <xsd:documentation xml:lang="en">Specifies whether this trade is a result of compression activity.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
+      <xsd:group ref="TransactionClassification.model" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation>Provides classification of the transaction being reported</xsd:documentation>
+        </xsd:annotation>
+      </xsd:group>
     </xsd:sequence>
   </xsd:complexType>
 <!--Do not delete this orphan. This is used as an example for defining a different content model for a calculation rule-->
@@ -1335,6 +1350,19 @@
       <xsd:extension base="NonEmptyScheme">
         <xsd:attribute name="id" type="xsd:ID" />
         <xsd:attribute name="portfolioNameScheme" type="NonEmptyURI" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="PricingContext">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The reason a trade's price does not reflect the current market price.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="PricingContextScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/pricing-context" />
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
@@ -1611,6 +1639,16 @@
       <xsd:extension base="Scheme">
         <xsd:attribute name="reportingRoleScheme" type="NonEmptyURI" use="optional" default="http://www.fpml.org/coding-scheme/reporting-role" />
         <xsd:attribute name="id" type="xsd:ID" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="ShortSale">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A short sale concluded by an investment firm on its own behalf or on behalf of a client, as described in Article 11.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="shortSaleScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/mifir/short-sale"/>
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
@@ -2386,6 +2424,16 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
+  <xsd:complexType name="TradingWaiver">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">Indication as to whether the transaction was executed under a pre-trade waiver in accordance with Articles 4 and 9 of Regulation (EU) 600/2014.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="tradingWaiverScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/mifir/trading-waiver"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
   <xsd:complexType name="TransactionCharacteristic">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A characteristic of a transaction used in declaring an end-user exception.</xsd:documentation>
@@ -2649,6 +2697,50 @@
       </xsd:element>
     </xsd:choice>
   </xsd:group>
+  <xsd:group name="TransactionClassification.model">
+    <xsd:sequence>
+      <xsd:element name="isSecuritiesFinancing" type="xsd:boolean">
+        <xsd:annotation>
+          <xsd:documentation>Whether the transaction falls within the scope of activity but is exempted from reporting under [Securities Financing Transactions Regulation] </xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="notionalChange" type="NotionalChangeEnum" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation>Indication as to whether the transaction is an increase or decrease of notional of a derivative contract.
+            Only applies when there is change in notional for a derivative contract</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="otcClassification" type="OtcClassification" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation>Classification of the OTC transaction.
+            Note: Coding scheme definition to encapsulate: Articles 20(3)(a) and 21(5)(a) of Regulation (EU) 600/2014.
+            e.g. default="http://www.fpml.org/coding-scheme/mifir/otc-classification"
+          </xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="tradingWaiver" type="TradingWaiver" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation>Classification of the pre-trade waiver, if any, that the transaction was executed under.
+            Note: Coding scheme to encapsulate: Articles 4 and 9 of Regulation (EU) 600/2014.
+            e.g. default="http://www.fpml.org/coding-scheme/mifir/trading-waiver"
+          </xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="shortSale" type="ShortSale" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation>Classification of the transaction as a short sale or not and, if short, of the type of transaction.
+            Note: Coding scheme to encapsulate: Article 11 of Regulation (EU) 600/2014.
+            e.g. default="http://www.fpml.org/coding-scheme/mifir/short-sale"
+          </xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="isCommodityHedge" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation>Whether the transaction reduces risk in an objectively measurable way. Only applicable for commodity derivative transactions.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
   <xsd:group name="Validation.model" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Replaced by Implementation Specification in msg header">
     <xsd:annotation>
       <xsd:appinfo>
@@ -2664,18 +2756,5 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
-  <xsd:complexType name="PricingContext">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">The reason a trade's price does not reflect the current market price.</xsd:documentation>
-      <xsd:appinfo>
-        <view:skip view="legal" rationale="Unsupported" />
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="Scheme">
-        <xsd:attribute name="PricingContextScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/pricing-context" />
-      </xsd:extension>
-    </xsd:simpleContent>
-  </xsd:complexType>
 </xsd:schema>
 
