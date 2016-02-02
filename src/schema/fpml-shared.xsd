@@ -5794,7 +5794,7 @@
       </xsd:appinfo>
     </xsd:annotation>
     <xsd:choice>
-      <xsd:element name="floatingRate" type="FloatingRate" maxOccurs="2">
+      <xsd:element name="floatingRate" type="StubFloatingRate" maxOccurs="2">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">The rates to be applied to the initial or final stub may be the linear interpolation of two different rates. While the majority of the time, the rate indices will be the same as that specified in the stream and only the tenor itself will be different, it is possible to specift two different rates. For example, a 2 month stub period may use the linear interpolation of a 1 month and 3 month rate. The different rates would be specified in this component. Note that a maximum of two rates can be specified. If a stub period uses the same floating rate index, including tenor, as the regular calculation periods then this should not be specified again within this component, i.e. the stub calculation period amount component may not need to be specified even if there is an initial or final stub period. If a stub period uses a different floating rate index compared to the regular calculation periods then this should be specified within this component. If specified here, they are likely to have id attributes, allowing them to be referenced from within the cashflows component.</xsd:documentation>
         </xsd:annotation>
@@ -5816,6 +5816,69 @@
         </xsd:annotation>
       </xsd:element>
     </xsd:choice>
+  </xsd:complexType>
+  <xsd:complexType name="StubFloatingRate">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type defining a floating rate.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="Rate">
+        <xsd:sequence>
+          <xsd:group ref="StubFloatingRateIndex.model">
+          </xsd:group>
+          <xsd:element name="floatingRateMultiplierSchedule" type="Schedule" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">A rate multiplier or multiplier schedule to apply to the floating rate. A multiplier schedule is expressed as explicit multipliers and dates. In the case of a schedule, the step dates may be subject to adjustment in accordance with any adjustments specified in the calculationPeriodDatesAdjustments. The multiplier can be a positive or negative decimal. This element should only be included if the multiplier is not equal to 1 (one) for the term of the stream.</xsd:documentation>
+              <xsd:appinfo>
+                <view:skip view="transparency" rationale="Unsupported" />
+                <view:skip view="pretrade" rationale="Unsupported" />
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="spreadSchedule" type="SpreadSchedule" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The ISDA Spread or a Spread schedule expressed as explicit spreads and dates. In the case of a schedule, the step dates may be subject to adjustment in accordance with any adjustments specified in calculationPeriodDatesAdjustments. The spread is a per annum rate, expressed as a decimal. For purposes of determining a calculation period amount, if positive the spread will be added to the floating rate and if negative the spread will be subtracted from the floating rate. A positive 10 basis point (0.1%) spread would be represented as 0.001.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="rateTreatment" type="RateTreatmentEnum" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The specification of any rate conversion which needs to be applied to the observed rate before being used in any calculations. The two common conversions are for securities quoted on a bank discount basis which will need to be converted to either a Money Market Yield or Bond Equivalent Yield. See the Annex to the 2000 ISDA Definitions, Section 7.3. Certain General Definitions Relating to Floating Rate Options, paragraphs (g) and (h) for definitions of these terms.</xsd:documentation>
+              <xsd:appinfo>
+                <view:skip view="transparency" rationale="Documentation" />
+                <view:skip view="pretrade" rationale="Unsupported" />
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="capRateSchedule" type="StrikeSchedule" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The cap rate or cap rate schedule, if any, which applies to the floating rate. The cap rate (strike) is only required where the floating rate on a swap stream is capped at a certain level. A cap rate schedule is expressed as explicit cap rates and dates and the step dates may be subject to adjustment in accordance with any adjustments specified in calculationPeriodDatesAdjustments. The cap rate is assumed to be exclusive of any spread and is a per annum rate, expressed as a decimal. A cap rate of 5% would be represented as 0.05.</xsd:documentation>
+              <xsd:appinfo>
+                <view:skip view="pretrade" rationale="Unsupported" />
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="floorRateSchedule" type="StrikeSchedule" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The floor rate or floor rate schedule, if any, which applies to the floating rate. The floor rate (strike) is only required where the floating rate on a swap stream is floored at a certain strike level. A floor rate schedule is expressed as explicit floor rates and dates and the step dates may be subject to adjustment in accordance with any adjustments specified in calculationPeriodDatesAdjustments. The floor rate is assumed to be exclusive of any spread and is a per annum rate, expressed as a decimal. A floor rate of 5% would be represented as 0.05.</xsd:documentation>
+              <xsd:appinfo>
+                <view:skip view="pretrade" rationale="Unsupported" />
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="capFloorStraddle" type="xsd:boolean" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">This element is applicable in Transparency view (only) if both a capRateSchedule and a floorRateSchedule are set. If this is true, the buyer of both the cap and the floor protection is the same, and the structure is a cap/floor straddle. If this is false, the buyer of the cap is the seller of the floor, and the structure is a collar. This is needed because explicit information about the buyer and seller of the protection is not available in Transparnecy view.</xsd:documentation>
+              <xsd:appinfo>
+                <view:exclusive view="transparency" />
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
   </xsd:complexType>
   <xsd:complexType name="SupervisoryBody">
     <xsd:annotation>
@@ -6646,6 +6709,32 @@
       <xsd:element name="initialStockLoanRate" type="RestrictedPercentage" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Specifies the initial stock loan rate for Increased Cost of Stock Borrow.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
+  <xsd:group name="StubFloatingRateIndex.model">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="floatingRateIndex" type="FloatingRateIndex" minOccurs="0">
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:override view="transparency" minOccurs="1" />
+            <view:override view="recordkeeping" minOccurs="1" />
+            <view:override view="confirmation" minOccurs="1" />
+            <view:override view="legal" minOccurs="1" />
+            <!-- Made floatingRateIndex optional for stubs. -->
+            <view:override view="pretrade" minOccurs="0" />
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="indexTenor" type="Period" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The ISDA Designated Maturity, i.e. the tenor of the floating rate.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
