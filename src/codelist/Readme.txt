@@ -32,6 +32,7 @@ FpML Schemes (represented in XML)
  cashflow-type
  category (missing)
  cdx-index-annex-source
+ cftc-commodity-reference-price  - (The CFTC based code for Large Trader Position Reporting (Part 20) purposes )
  clearance-system
  clearing-exception-reason
  clearing-status
@@ -71,7 +72,7 @@ FpML Schemes (represented in XML)
  commodity-pay-relative-to-event
  commodity-quantity-frequency
  commodity-reference-price-1-0 - (version 1-0 - not in use)
- commodity-reference-price - (starting with version 2-0 - The CFTC based code for Large Trader Position Reporting (Part 20) purposes )
+ commodity-reference-price-2-0 - (Deprecated. Replaced by cftc-commodity-reference-price) 
  compounding-frequency
  compression-type
  confirmation-method
