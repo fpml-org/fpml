@@ -1013,6 +1013,16 @@
               <xsd:documentation xml:lang="en">The trade id of the trade(s) upon which this was based, for example the ID of the trade that was submitted for clearing if this is a cleared trade, or of the original trade if this was novated or cancelled and rebooked, or the list of trades that were netted or compressed together in the case of a compression event. The originatingEvent will explain why the trade was created; the existence and number of originatingTradeId elements should correspond to the originatingEvent, and they should be interpreted using that field. If the trade is inside a business event structure (such as a novation or a compression event) this element shuld not be populated; instead the event shoudl be used to represent the other trades.</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
+          <xsd:element name="resultingBetaTradeId" type="TradeIdentifierExtended" minOccurs="0" maxOccurs="unbounded" >
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The trade id of the beta trade that resulted from this trade during a clearing operation. The beta trade is the first trade that resulted from the clearing, between the first party to the alpha trade and the clearinghouse.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="resultingGammaTradeId" type="TradeIdentifierExtended" minOccurs="0"  maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The trade id of the gamma trade that resulted from this trade during a clearing operation. The gamma trade is the second trade that resulted from the clearing, between the clearinghouse and the second party to the alpha trade.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:element name="productComponentIdentifier" type="ProductComponentIdentifier" minOccurs="0" maxOccurs="unbounded" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Added in error. Leftover from earlier proposal">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">Deprecated: The USIs of the components of this trade, when this trade contains a strategy.</xsd:documentation>
@@ -1224,7 +1234,7 @@
           <xsd:documentation xml:lang="en">Indicates that the price does not reflect the current market. For example, in a credit trade where the two counterparties are not of equal credit standing, there is no initial margin and one party pays collateral to the other in the form of an add-on to the price (say a price that would otherwise be 100 at the market is struck at 105 to include the collateral, resulting in a very off-market looking price.)</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="pricingContext" type="PricingContext" minOccurs="0">
+      <xsd:element name="pricingContext" type="PricingContext" minOccurs="0" maxOccurs="unbounded">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Describes why the price of this trade does not reflect the current market price.  For example, the trade may have been traded off-market as part of a termination or compression operation.</xsd:documentation>
         </xsd:annotation>
@@ -1264,6 +1274,11 @@
           <xsd:documentation>Provides classification of the transaction being reported</xsd:documentation>
         </xsd:annotation>
       </xsd:group>
+      <xsd:element name="isDisputed" type="VerificationStatus" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Used to report whether the trade is in dispute</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
 <!--Do not delete this orphan. This is used as an example for defining a different content model for a calculation rule-->
@@ -1397,6 +1412,19 @@
           </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="ProductSummary">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">Summary information about the product that was traded. This is intended primarily for trade reporting by TRs.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+	    <xsd:element name="finalSettlementDate" type="xsd:date" minOccurs="0"/>	<!-- adjusted date of the last settlement -->
+	    <xsd:element name="settlementType" type="SettlementTypeEnum" minOccurs="0"/>	<!-- ICE:  Settlement_Method -->
+	    <xsd:element name="seniority" type="CreditSeniority" minOccurs="0"/>
     </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="QueryParameter">
@@ -1624,6 +1652,11 @@
       <xsd:element name="actionType" type="ActionType" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Reports a regulator-specific code for the action associated with this submission. Used, for example, to report the ESMA action type.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="preEnactmentTrade" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Reports that this trade was executed prior to the enactment of the relevant reporting regulation.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
@@ -1990,6 +2023,8 @@
           </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
+      <xsd:element name="tradeSummary" type="TradeSummary" minOccurs="0"/>
+      <xsd:element name="productSummary" type="ProductSummary" minOccurs="0"/>
       <xsd:element name="originatingPackage" type="PackageSummary" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Information about the trade package if any that the trade originated from.</xsd:documentation>
@@ -2068,6 +2103,18 @@
       </xsd:choice>
     </xsd:sequence>
     <xsd:attribute name="id" type="xsd:ID" />
+  </xsd:complexType>
+  <xsd:complexType name="TradeIdentifierExtended">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type defining a trade identifier with a reference to the party that this trade is associated with.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="TradeIdentifier">
+        <xsd:sequence>
+		<xsd:element name="associatedPartyReference" type="PartyReference"/>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
   </xsd:complexType>
   <xsd:complexType name="TradeInformation">
     <xsd:annotation>
@@ -2226,7 +2273,7 @@
           <xsd:documentation xml:lang="en">Indicates that the price does not reflect the current market. For example, in a credit trade where the two counterparties are not of equal credit standing, there is no initial margin and one party pays collateral to the other in the form of an add-on to the price (say a price that would otherwise be 100 at the market is struck at 105 to include the collateral, resulting in a very off-market looking price.)</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="pricingContext" type="PricingContext" minOccurs="0">
+      <xsd:element name="pricingContext" type="PricingContext" minOccurs="0" maxOccurs="unbounded">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Describes why the price of this trade does not reflect the current market price.  For example, the trade may have been traded off-market as part of a termination or compression operation.</xsd:documentation>
         </xsd:annotation>
@@ -2284,14 +2331,27 @@
           <xsd:documentation xml:lang="en">When the public report of this was created or received by this party. If the participant records this time (i.e. it is in the participant's party trade information), it will be the time the message was sent. If the execution records this time (i.e. it is in the facility's party trade information), it will be the time the message was received.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="publicReportUpdated" type="xsd:dateTime" minOccurs="0">
+      <xsd:element name="publicReportAccepted" type="xsd:dateTime" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">When the public report of this was most recently corrected or corrections were sent or received by this party.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="publicReportUpdated" type="xsd:dateTime" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">When the public report of this was first accepted for submission to a regulator.</xsd:documentation> 
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="nonpubliclyReported" type="xsd:dateTime" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">When the non-public report of this was created or received by this party.</xsd:documentation>
+          <xsd:appinfo>
+            <view:skip view="transparency" rationale="Other-unavailable for this view" />
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="nonpublicReportAccepted" type="xsd:dateTime" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">When the non-public report of this was first accepted for submission to a regulator.</xsd:documentation>
           <xsd:appinfo>
             <view:skip view="transparency" rationale="Other-unavailable for this view" />
           </xsd:appinfo>
@@ -2397,6 +2457,18 @@
         <xsd:attribute name="traderScheme" type="NonEmptyURI" use="optional" />
       </xsd:extension>
     </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="TradeSummary">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">Summary information about the trade.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+	    <xsd:element name="isPackageTrade" type="xsd:boolean" minOccurs="0"/>	<!-- is the trade part of a package? ICE: PackageTrade -->
+	    <xsd:element name="isPrimeBrokerTrade" type="xsd:boolean" minOccurs="0"/>	<!-- is the trade  to be run through a prime Broker? ICE: Prime_Broker_Trade_Flag -->
+    </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="TradeTimestamp">
     <xsd:annotation>

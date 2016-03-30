@@ -49,7 +49,8 @@ call tidy-examples xml\%VIEW%
 
 :gen
 if "%VIEW%" == "transparency" call gen-trans-examples
-if "%VIEW%" == "recordkeeping" call gen-flat-messages
+rem if "%VIEW%" == "recordkeeping" call gen-flat-messages
+if "%VIEW%" == "recordkeeping" del /q %XMLDIR%\recordkeeping\redesign-samples\*.*
 
 rem call update-all-example-versions
 

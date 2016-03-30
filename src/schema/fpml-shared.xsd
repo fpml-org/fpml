@@ -121,7 +121,7 @@
   </xsd:simpleType>
   <xsd:simpleType name="String">
     <xsd:annotation>
-      <xsd:documentation xml:lang="en">A string that may not be empty</xsd:documentation>
+      <xsd:documentation xml:lang="en">A string. FpML may define lenght restrictions in some views.</xsd:documentation>
     </xsd:annotation>
     <xsd:restriction base="xsd:string">
       <xsd:maxLength value="255" />
@@ -129,7 +129,7 @@
   </xsd:simpleType>
   <xsd:simpleType name="NormalizedString">
     <xsd:annotation>
-      <xsd:documentation xml:lang="en">A normalized string that may not be empty</xsd:documentation>
+      <xsd:documentation xml:lang="en">A normalized string</xsd:documentation>
     </xsd:annotation>
     <xsd:restriction base="xsd:normalizedString">
       <xsd:minLength value="0" />
@@ -137,7 +137,7 @@
   </xsd:simpleType>
   <xsd:simpleType name="Token">
     <xsd:annotation>
-      <xsd:documentation xml:lang="en">A token that may not be empty</xsd:documentation>
+      <xsd:documentation xml:lang="en">A token.  FpML redefines this type so that in some views it can enforce that it may not be empty</xsd:documentation>
     </xsd:annotation>
     <xsd:restriction base="xsd:token">
       <xsd:minLength value="0">
@@ -1762,6 +1762,14 @@
       <xsd:element name="creditSupportAgreement" type="CreditSupportAgreement" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">The agreement executed between the parties and intended to govern collateral arrangement for all OTC derivatives transactions between those parties.</xsd:documentation>
+          <xsd:appinfo>
+            <view:skip view="transparency" rationale="Documentation" />
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="otherAgreement" type="OtherAgreement" minOccurs="0" maxOccurs="unbounded" >
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Any other agreement executed between the parties.</xsd:documentation>
           <xsd:appinfo>
             <view:skip view="transparency" rationale="Documentation" />
           </xsd:appinfo>
@@ -3718,6 +3726,81 @@
     <xsd:simpleContent>
       <xsd:extension base="Scheme">
         <xsd:attribute name="originatingEventScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/originating-event" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="OtherAgreement">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">An entity for defining the an agreement executed between parties.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="transparency" rationale="Documentation" />
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="identifier" type="OtherAgreementId" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">An identifier that has been created to identify the agreement.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="type" type="OtherAgreementType" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The agreement executed between the parties and intended to govern product-specific derivatives transactions between those parties.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1" />
+            <view:override view="legal" minOccurs="1" />
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="version" type="OtherAgreementVersion" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The version of the agreement.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="date" type="xsd:date" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The date on which the agreement was signed.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="OtherAgreementId">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A agreement identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="transparency" rationale="Documentation" />
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="NonEmptyScheme">
+        <xsd:attribute name="agreementIdScheme" type="NonEmptyURI" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="OtherAgreementType">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="transparency" rationale="Documentation" />
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="agreementTypeScheme" type="NonEmptyURI"  />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="OtherAgreementVersion">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="transparency" rationale="Documentation" />
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="agreementVersionScheme" type="NonEmptyURI"  />
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
