@@ -18,14 +18,14 @@ echo ***** convert to flat product
 call env.bat
 :generate
 
-set SRC=xml\recordkeeping\reg-report-full-product
+set SRC=xml\reg-reporting\reg-report-full-product
 echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
 
 if NOT EXIST %SRC% goto notfound
 rem set DEST=intermediate\reg-report-full-product
-set DEST=xml\recordkeeping\flattened-reg-view
+set DEST=xml\reg-reporting\flattened-reg-view
 
 if EXIST %DEST% goto conv
 MD %DEST%

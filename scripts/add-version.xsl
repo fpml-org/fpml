@@ -223,7 +223,13 @@
         <xsl:template match="xsd:include" mode="conv.schema">
 		<xsl:variable name="sl" select="@schemaLocation"/>
 		<xsl:variable name="len" select="string-length($sl)"/>
-		<xsl:variable name="front" select="substring($sl, 1, $len - 4)"/>
+		<xsl:variable name="front1" select="substring($sl, 1, $len - 4)"/>
+		<xsl:variable name="front">							<!-- replace including 'fpml-main' with 'fpml-main-orig' -->
+			<xsl:choose>
+				<xsl:when test="$front1='fpml-main'">fpml-main-orig</xsl:when>
+				<xsl:otherwise><xsl:value-of select="$front1"/></xsl:otherwise>
+			</xsl:choose>
+		</xsl:variable>
 		<xsl:variable name="new.sl" select="concat($front, '-', $version, '.xsd')"/>
 		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@view=$view]"/>
 		<xsl:variable name="skip" select="xsd:annotation/xsd:appinfo/view:skip[@view=$view]"/>

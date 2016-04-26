@@ -501,6 +501,66 @@
 
 	<!-- commodity specific -->
 
+	<xsl:template match="swap" mode="asset-class-specific" >
+		<interestRateDetails>
+			<xsl:variable name="reportingPartyRef" select="//reportingPartyReference/@href"/>
+			<xsl:variable name="reportingPartyPaysStream" select="swapStream[payerPartyReference/@href = $reportingPartyRef]"/>
+			<reportingPartyPaysType>
+				<xsl:apply-templates mode="stream-type" select="$reportingPartyPaysStream"/>
+			</reportingPartyPaysType>
+			<xsl:variable name="counterPartyRef" select="//counterPartyReference/@href"/>
+			<xsl:variable name="counterPartyPaysStream" select="swapStream[payerPartyReference/@href = $counterPartyRef]"/>
+			<counterPartyPaysType>
+				<xsl:apply-templates mode="stream-type" select="$counterPartyPaysStream"/>
+			</counterPartyPaysType>
+
+			<xsl:variable name="floatingStream" select="swapStream[.//floatingRateCalculation][1]"/>
+			<xsl:if test="$floatingStream">
+				<floatingDayCountFraction>
+					<xsl:value-of select="$floatingStream//dayCountFraction"/>
+				</floatingDayCountFraction>
+				<floatingPaymentFrequency>
+					<xsl:value-of select="$floatingStream//paymentFrequency"/>
+				</floatingPaymentFrequency>
+				<floatingCalculationFrequency>
+					<xsl:value-of select="$floatingStream//calculationPeriodFrequency/(periodMultiplier|period)"/>
+				</floatingCalculationFrequency>
+				<floatingResetFrequency>
+					<xsl:value-of select="$floatingStream//resetFrequency"/>
+				</floatingResetFrequency>
+			</xsl:if>
+
+			<xsl:variable name="fixedStream" select="swapStream[.//fixedRateSchedule][1]"/>
+			<xsl:if test="$fixedStream">
+				<fixedRate>
+					<xsl:value-of select="$fixedStream//fixedRateSchedule/initialValue"/>
+				</fixedRate>
+				<fixedPaymentFrequency>
+					<xsl:value-of select="$fixedStream//paymentFrequency"/>
+				</fixedPaymentFrequency>
+				<fixedCalculationFrequency>
+					<xsl:value-of select="$fixedStream//calculationPeriodFrequency/(periodMultiplier|period)"/>
+				</fixedCalculationFrequency>
+				<fixedDayCountFraction>
+					<xsl:value-of select="$fixedStream//dayCountFraction"/>
+				</fixedDayCountFraction>
+			</xsl:if>
+
+		</interestRateDetails>
+	</xsl:template>
+
+	<xsl:template match="*[.//fixedRateSchedule]" mode="stream-type" >Fixed</xsl:template>
+	<xsl:template match="*[.//floatingRateCalculation]" mode="stream-type" >Floating</xsl:template>
+	<xsl:template match="*[.//inflationRateCalculation]" mode="stream-type" >Floating</xsl:template>
+	<xsl:template match="*[.//knownAmountSchedule]" mode="stream-type" >Fixed</xsl:template>
+	<xsl:template match="*" mode="stream-type" >Unknown</xsl:template>
+
+	<xsl:template match="fra" mode="asset-class-specific" >
+	</xsl:template>
+
+
+
+
 	<xsl:template match="commoditySwap" mode="asset-class-specific" >
 		<commodityDetails>
 			<xsl:copy-of select=".//commodity"/>

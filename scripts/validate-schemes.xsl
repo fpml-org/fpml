@@ -41,6 +41,8 @@
 			<xsl:when test="$scheme = 'quantityUnitScheme'">priceQuoteUnitsScheme</xsl:when>
 			<xsl:when test="$scheme = 'quantityFrequencyScheme'">commodityQuantityFrequencyScheme</xsl:when>
 			<xsl:when test="$scheme = 'commodityBaseScheme' and $uri = 'http://www.fpml.org/coding-scheme/commodity-code'">commodityCodeScheme</xsl:when>
+			<xsl:when test="contains($uri, 'local-status')">localStatusScheme</xsl:when>
+			<xsl:when test="contains($uri, 'dealer-status')">dealerStatusScheme</xsl:when>
 			<xsl:otherwise><xsl:value-of select="$scheme"/></xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>

@@ -12,6 +12,7 @@
   </xsd:annotation>
   <xsd:include schemaLocation="fpml-msg.xsd"/>
   <xsd:include schemaLocation="fpml-asset.xsd"/>
+  <xsd:include schemaLocation="fpml-com.xsd"/>
   <xsd:complexType name="AbstractEvent" abstract="true">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">Abstract base type for all events.</xsd:documentation>
@@ -38,6 +39,16 @@
     <xsd:complexContent>
       <xsd:extension base="AbstractEvent"/>
     </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="AmountRef">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type defining a nominal amount with a reference.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="xsd:decimal">
+	<xsd:attribute name="href" type="xsd:IDREF" use="optional"/>
+      </xsd:extension>
+    </xsd:simpleContent>
   </xsd:complexType>
   <xsd:complexType name="BasketChangeEvent">
     <xsd:annotation>
@@ -579,6 +590,16 @@
             </xsd:annotation>
           </xsd:element>
         </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="MoneyRef">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type defining a currency amount with a reference.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="Money">
+	<xsd:attribute name="href" type="xsd:IDREF" use="optional"/>
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
@@ -1727,9 +1748,19 @@
         </xsd:annotation>
       </xsd:element>
       <xsd:group ref="AgreementAndEffectiveDates.model"/>
-      <xsd:element name="notionalChange" type="Money" minOccurs="0">
+      <xsd:element name="notionalChange" type="MoneyRef" minOccurs="0" maxOccurs="unbounded">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">The change in notional amount as a result of this event (only supports monetary notionals).</xsd:documentation>
+          <xsd:documentation xml:lang="en">The change in notional amount as a result of this event.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="amountChange" type="AmountRef" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The change in nominal amount as a result of this event.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="quantityChange" type="UnitQuantityRef" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The change in quantity(s) and unit(s) as a result of this event.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="payment" type="NonNegativePayment" minOccurs="0">
@@ -3272,4 +3303,14 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
+  <xsd:complexType name="UnitQuantityRef">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type defining a quantity and unit with a reference.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="UnitQuantity">
+	<xsd:attribute name="href" type="xsd:IDREF" use="optional"/>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
 </xsd:schema>

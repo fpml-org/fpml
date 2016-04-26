@@ -41,6 +41,7 @@ call combine_errors confirmation
 call combine_errors reporting
 call combine_errors pretrade
 call combine_errors transparency
+call combine_errors reg-reporting
 call combine_errors recordkeeping
 call combine_errors pretrade
 call combine_errors legal
