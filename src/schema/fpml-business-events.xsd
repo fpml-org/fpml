@@ -44,11 +44,10 @@
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a nominal amount with a reference.</xsd:documentation>
     </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="xsd:decimal">
-	<xsd:attribute name="href" type="xsd:IDREF" use="optional"/>
-      </xsd:extension>
-    </xsd:simpleContent>
+    <xsd:sequence>
+	    <xsd:element name="amount" type="PositiveDecimal"/>
+	    <xsd:element name="amountReference" type="AmountReference" minOccurs="0"/>
+    </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="BasketChangeEvent">
     <xsd:annotation>
@@ -599,7 +598,17 @@
     </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="Money">
-	<xsd:attribute name="href" type="xsd:IDREF" use="optional"/>
+	      <xsd:sequence>
+		      <xsd:element name="notionalReference" type="NotionalReference" minOccurs="0">
+			<xsd:annotation>
+			  <xsd:documentation xml:lang="en">A pointer style reference to the associated notional schedule defined elsewhere in the document.</xsd:documentation>
+			  <xsd:appinfo>
+			    <view:override view="confirmation" minOccurs="1" />
+			    <view:override view="legal" minOccurs="1" />
+			  </xsd:appinfo>
+			</xsd:annotation>
+		      </xsd:element>
+	      </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
@@ -1748,12 +1757,23 @@
         </xsd:annotation>
       </xsd:element>
       <xsd:group ref="AgreementAndEffectiveDates.model"/>
-      <xsd:element name="notionalChange" type="MoneyRef" minOccurs="0" maxOccurs="unbounded">
+      <xsd:element name="notionalChange" type="NotionalChangeEnum" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation>Indication as to whether the transaction is an increase or decrease of notional of a derivative contract.
+            Only applies when there is change in notional for a derivative contract</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="changeInNotionalFromPriorReport" type="MoneyRef" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The change in nominal value amount as a result of this event.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="changeInMonetaryAmountFromPriorReport" type="MoneyRef" minOccurs="0" maxOccurs="unbounded">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">The change in notional amount as a result of this event.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="amountChange" type="AmountRef" minOccurs="0" maxOccurs="unbounded">
+      <xsd:element name="changeInNumberOfUnitsFromPriorReport" type="AmountRef" minOccurs="0" maxOccurs="unbounded">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">The change in nominal amount as a result of this event.</xsd:documentation>
         </xsd:annotation>
