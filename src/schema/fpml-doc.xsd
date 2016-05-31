@@ -770,6 +770,16 @@
       </xsd:group>
     </xsd:sequence>
   </xsd:complexType>
+  <xsd:complexType name="NotionalReportingType">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">How a notional is to be reported for this reporting regime.  E.g. for ESMA EMIR, it would be Nominal or Monetary Amount</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="notionalTypeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/notional-type"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
   <xsd:complexType name="OrderId">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type that an identifier for an order.</xsd:documentation>
@@ -1461,6 +1471,7 @@
 	    <xsd:element name="finalSettlementDate" type="xsd:date" minOccurs="0"/>	<!-- adjusted date of the last settlement -->
 	    <xsd:element name="settlementType" type="SettlementTypeEnum" minOccurs="0"/>	<!-- ICE:  Settlement_Method -->
 	    <xsd:element name="seniority" type="CreditSeniority" minOccurs="0"/>
+	    <xsd:element name="indexFactor" type="xsd:decimal" minOccurs="0"/>			<!-- DTCC request for EMIR RTS -->
     </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="QueryParameter">
@@ -1550,6 +1561,16 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
+  <xsd:complexType name="ReportingBoolean">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">How a Boolean value is to be reported for this regulator.  Typically "true" or "false", but for ESMA "X" is also allowed, to indicate not supplied.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="reportingBooleanScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/reporting-boolean"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
   <xsd:complexType name="ReportingPurpose">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A value that explains the reason or purpose that information is being reported. Examples might include RealTimePublic reporting, PrimaryEconomicTerms reporting, Confirmation reporting, or Snapshot reporting.</xsd:documentation>
@@ -1628,7 +1649,7 @@
           <xsd:documentation xml:lang="en">The reason this message is being sent, for example Snapshot, PET, Confirmation, RealTimePublic.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="mandatorilyClearable" type="xsd:boolean" minOccurs="0">
+      <xsd:element name="mandatorilyClearable" type="ReportingBoolean" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Whether the particular trade type in question is required by this regulator to be cleared.</xsd:documentation>
         </xsd:annotation>
@@ -1695,7 +1716,30 @@
           <xsd:documentation xml:lang="en">Reports that this trade was executed prior to the enactment of the relevant reporting regulation.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
+      <xsd:element name="notionalType" type="NotionalReportingType" minOccurs="0">
+	<xsd:annotation>
+	  <xsd:documentation xml:lang="en">How the notional amount should be reported for the reporting regime. For example, for ESMA MiFIR it would be  Nominal or MonetaryAmount.</xsd:documentation>
+	  <xsd:appinfo>
+	    <view:override view="confirmation" minOccurs="1" />
+	    <view:override view="legal" minOccurs="1" />
+	  </xsd:appinfo>
+	</xsd:annotation>
+      </xsd:element>
     </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="ReportingLevel">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type containing a code representing the level at which this is reported (e.g. Trade or Position)</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="reportingLevelScheme" type="NonEmptyURI" use="optional" default="http://www.fpml.org/coding-scheme/reporting-level" />
+        <xsd:attribute name="id" type="xsd:ID" />
+      </xsd:extension>
+    </xsd:simpleContent>
   </xsd:complexType>
   <xsd:complexType name="ReportingRole">
     <xsd:annotation>
@@ -2511,6 +2555,7 @@
     <xsd:sequence>
 	    <xsd:element name="isPackageTrade" type="xsd:boolean" minOccurs="0"/>	<!-- is the trade part of a package? ICE: PackageTrade -->
 	    <xsd:element name="isPrimeBrokerTrade" type="xsd:boolean" minOccurs="0"/>	<!-- is the trade  to be run through a prime Broker? ICE: Prime_Broker_Trade_Flag -->
+	    <xsd:element name="reportingLevel" type="ReportingLevel" minOccurs="0"/>	<!-- at what level is the trade reported? (Trade/Position) -->
     </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="TradeTimestamp">

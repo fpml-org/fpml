@@ -45,7 +45,13 @@
       <xsd:documentation xml:lang="en">A type defining a nominal amount with a reference.</xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
-	    <xsd:element name="amount" type="PositiveDecimal"/>
+	    <xsd:element name="amount" type="PositiveDecimal">
+		    <xsd:annotation>
+			  <xsd:appinfo>
+			    <view:override view="recordkeeping" minOccurs="1"/>
+			  </xsd:appinfo>
+		  </xsd:annotation>
+	    </xsd:element>
 	    <xsd:element name="amountReference" type="AmountReference" minOccurs="0"/>
     </xsd:sequence>
   </xsd:complexType>
@@ -597,7 +603,7 @@
       <xsd:documentation xml:lang="en">A type defining a currency amount with a reference.</xsd:documentation>
     </xsd:annotation>
     <xsd:complexContent>
-      <xsd:extension base="Money">
+      <xsd:extension base="PositiveMoney">
 	      <xsd:sequence>
 		      <xsd:element name="notionalReference" type="NotionalReference" minOccurs="0">
 			<xsd:annotation>
@@ -1333,6 +1339,7 @@
               </xsd:appinfo>
             </xsd:annotation>
           </xsd:group>
+	  <xsd:group ref="ReportingNotionalChange.model" minOccurs="0"/>
           <xsd:group ref="TradeAlterationPayment.model"/>
         </xsd:sequence>
       </xsd:extension>
@@ -1757,32 +1764,7 @@
         </xsd:annotation>
       </xsd:element>
       <xsd:group ref="AgreementAndEffectiveDates.model"/>
-      <xsd:element name="notionalChange" type="NotionalChangeEnum" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation>Indication as to whether the transaction is an increase or decrease of notional of a derivative contract.
-            Only applies when there is change in notional for a derivative contract</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="changeInNotionalFromPriorReport" type="MoneyRef" minOccurs="0" maxOccurs="unbounded">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The change in nominal value amount as a result of this event.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="changeInMonetaryAmountFromPriorReport" type="MoneyRef" minOccurs="0" maxOccurs="unbounded">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The change in notional amount as a result of this event.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="changeInNumberOfUnitsFromPriorReport" type="AmountRef" minOccurs="0" maxOccurs="unbounded">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The change in nominal amount as a result of this event.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="quantityChange" type="UnitQuantityRef" minOccurs="0" maxOccurs="unbounded">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The change in quantity(s) and unit(s) as a result of this event.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
+      <xsd:group ref="ReportingNotionalChange.model" minOccurs="0"/>
       <xsd:element name="payment" type="NonNegativePayment" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A fee which compensates one of the parties for taking on a position that is off market.</xsd:documentation>
@@ -2161,7 +2143,7 @@
         </xsd:element>
         <xsd:element name="tradingEvent" type="TradingEventSummary" minOccurs="0" maxOccurs="unbounded">
           <xsd:annotation>
-            <xsd:documentation xml:lang="en">This is provided to support snapshot reporting that requires trading history. Some implementations are using the "trade" event to report the current snapshot of a contract. In these cases it may also be necessary to report the most recent trading event to support regulatory reporting mandates. For this reason the tradingEvent is provided to allow that event to be attached to the trade report.</xsd:documentation>
+            <xsd:documentation xml:lang="en">This is provided to support snapshot reporting that requires trading history. Some implementations are using the "trade" event to report the current snapshot of a contract. In these cases it may also be necessary to report the most recent trading event to support regulatory reporting mandates. For this reason the tradingEvent is provided to allow that event to be attached to the trade report.  Multiple instances of "tradingEvent" are allowed for implementations that wish to allow multiple trading events to be reported in a single snapshot.</xsd:documentation>
             <xsd:appinfo>
               <view:exclusive view="recordkeeping"/>
             </xsd:appinfo>
@@ -2441,7 +2423,7 @@
   </xsd:group>
   <xsd:group name="TradingEvents.model">
     <xsd:annotation>
-      <xsd:documentation xml:lang="en">Choice between a trade, a post-trade event, or an additional event.</xsd:documentation>
+      <xsd:documentation xml:lang="en">Information about a trading event that represent a new trading activity (on a newly-created trade), or in some cases the a representation of the trade's current state.  Also allows the "additionEvent" extension point.</xsd:documentation>
       <xsd:appinfo>
         <view:skip view="reporting"/>
         <view:skip view="recordkeeping"/>
@@ -2454,7 +2436,7 @@
   </xsd:group>
   <xsd:group name="TradingEventsBase.model">
     <xsd:annotation>
-      <xsd:documentation xml:lang="en">Choice between a trade and a post-trade event.</xsd:documentation>
+      <xsd:documentation xml:lang="en">Information about a trading event that represents a new trading activity (on a newly-created trade or package of trades), or in some cases the a representation of the trade's current state..</xsd:documentation>
       <xsd:appinfo>
         <view:skip view="reporting"/>
         <view:skip view="recordkeeping"/>
@@ -3010,6 +2992,33 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
+  <xsd:group name="ReportingNotionalChange.model">
+	  <xsd:sequence>
+	      <xsd:element name="notionalChange" type="NotionalChangeEnum" minOccurs="0">
+		<xsd:annotation>
+		  <xsd:documentation>Indication as to whether the transaction is an increase or decrease of notional of a derivative contract.
+		    Only applies when there is change in notional for a derivative contract</xsd:documentation>
+		</xsd:annotation>
+	      </xsd:element>
+	      <xsd:choice>
+		      <xsd:element name="changeInNotional" type="MoneyRef" minOccurs="0" maxOccurs="unbounded">
+			<xsd:annotation>
+			  <xsd:documentation xml:lang="en">The change in notional amount for a prior report as a result of this event.  The current notional will be reported in the trade itself. This corresponds to MiFIR Nominal or Monetary amount values; these can be distinguished by the esmaNotionalType indicator.</xsd:documentation>
+			</xsd:annotation>
+		      </xsd:element>
+		      <xsd:element name="changeInNumberOfOptions" type="AmountRef" minOccurs="0" maxOccurs="unbounded">
+			<xsd:annotation>
+			  <xsd:documentation xml:lang="en">The change in nominal amount from a prior report as a result of this event.  The current number of options will be reported in the trade itself. This corresponds to the MiFIR "units" value.</xsd:documentation>
+			</xsd:annotation>
+		      </xsd:element>
+		      <xsd:element name="changeInQuantity" type="UnitQuantityRef" minOccurs="0" maxOccurs="unbounded">
+			<xsd:annotation>
+			  <xsd:documentation xml:lang="en">The change in quantity(s)  from a prior report as a result of this event.  The current quantity will be reported in the trade itself. This corresponds to the MiFIR "units" value.</xsd:documentation>
+			</xsd:annotation>
+		      </xsd:element>
+	      </xsd:choice>
+      </xsd:sequence>
+  </xsd:group>
   <xsd:group name="TradeAlterationPayment.model">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A model group defining a payment structure.</xsd:documentation>
@@ -3329,7 +3338,9 @@
     </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="UnitQuantity">
-	<xsd:attribute name="href" type="xsd:IDREF" use="optional"/>
+	      <xsd:sequence>
+		      <xsd:element name="quantityReference" type="NotionalReference" minOccurs="0"/>
+	      </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>

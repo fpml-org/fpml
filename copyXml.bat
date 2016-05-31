@@ -58,7 +58,7 @@ del /q %REGRPT%\*.*
 copy /y %TARGET%\*.xsd %REGRPT%
 del /q %TARGET%\fpml-main-reg-reporting-%VERSION%.xsd
 del /q %TARGET%\fpml-reg-reporting-%VERSION%.xsd
-move /y %TARGET%\redesign-samples %REGRPT%\redesign-samples
+move /y %TARGET%\redesign-samples %REGRPT%
 ren %REGRPT%\fpml-main-%VERSION%.xsd fpml-main-orig-%VERSION%.xsd
 ren %REGRPT%\fpml-main-reg-reporting-%VERSION%.xsd fpml-main-%VERSION%.xsd
 call rpt-gen-refs

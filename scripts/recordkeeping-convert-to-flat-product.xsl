@@ -210,11 +210,13 @@
 	<xsl:template mode="get-underlying-asset" match="*"/>
 
 	<xsl:template mode="get-underlying-asset" match="swap|fra">
-		<xsl:copy-of select=".//floatingRateIndex[1]"/>
-		<xsl:variable name="tenor" select=".//indexTenor[1]"/>
-		<xsl:if test="$tenor">
-			<indexTenor><xsl:value-of select="$tenor"/></indexTenor>
-		</xsl:if>
+		<underlyingAsset>
+			<xsl:copy-of select=".//floatingRateIndex[1]"/>
+			<xsl:variable name="tenor" select=".//indexTenor[1]"/>
+			<xsl:if test="$tenor">
+				<indexTenor><xsl:value-of select="$tenor"/></indexTenor>
+			</xsl:if>
+		</underlyingAsset>
 	</xsl:template>
 
 	<!-- Option info -->
@@ -576,12 +578,12 @@
 		<interestRateDetails>
 			<xsl:choose>
 				<xsl:when test="$reportingPartyRef = buyerPartyReference/@href">
-					<reportingPartyPays>Fixed</reportingPartyPays>
-					<counterPartyPays>Floating</counterPartyPays>
+					<reportingPartyPaysType>Fixed</reportingPartyPaysType>
+					<counterPartyPaysType>Floating</counterPartyPaysType>
 				</xsl:when>
 				<xsl:otherwise>
-					<reportingPartyPays>Floating</reportingPartyPays>
-					<counterPartyPays>Fixed</counterPartyPays>
+					<reportingPartyPaysType>Floating</reportingPartyPaysType>
+					<counterPartyPaysType>Fixed</counterPartyPaysType>
 				</xsl:otherwise>
 			</xsl:choose>
 			<floatingPaymentFrequency>1T</floatingPaymentFrequency>
