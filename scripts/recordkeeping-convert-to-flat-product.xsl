@@ -622,9 +622,11 @@
 			</xsl:apply-templates>
 			<xsl:apply-templates mode="copy-field" select=".//pipeline/withdrawalPoint">
 				<xsl:with-param name="tag" select="'interconnectionPoint'"/>
+				<xsl:with-param name="scheme" select="'interconnectionPointScheme'"/>
 			</xsl:apply-templates>
 
-			<xsl:copy-of select=".//deliveryType"/>
+			<xsl:apply-templates select=".//deliveryType" mode="delivery-type"/>
+
 			<xsl:apply-templates mode="copy-field" select=".//startTime/time/hourMinuteType">
 				<xsl:with-param name="tag" select="'startTime'"/>
 			</xsl:apply-templates>
@@ -641,6 +643,16 @@
 			<xsl:copy-of select=".//type"/>
 			<xsl:copy-of select=".//grade"/>
 		</commodityDetails>
+	</xsl:template>	
+
+	<xsl:template match="*" mode="delivery-type" priority="-1" />
+
+	<xsl:template match="deliveryType[firm]" mode="delivery-type" >
+		<deliveryType>Firm</deliveryType>
+	</xsl:template>	
+
+	<xsl:template match="deliveryType[interruptible]" mode="delivery-type" >
+		<deliveryType>Interruptible</deliveryType>
 	</xsl:template>	
 
 	<xsl:template match="*" mode="get-commodity" priority="-1" />
