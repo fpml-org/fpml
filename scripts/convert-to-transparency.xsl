@@ -262,6 +262,7 @@
 		<skip>swaptionAdjustedDates</skip>
 		<skip>feature</skip>
 		<skip>description</skip>
+		<skip product="swaption" fail="true">physicalSettlement</skip>
 		<skip product="returnSwap" fail="true">fxFeature</skip>
 		<skip product="returnSwap" fail="true">principalExchangeFeatures</skip>
 		<skip product="returnSwap">businessCentersReference</skip>
