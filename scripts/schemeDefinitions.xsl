@@ -267,11 +267,16 @@
                                                               <!--  <xsl:apply-templates/>-->
                                                                <!-- <br/>-->
                                                      
+                                                 <xsl:for-each select="codeDescription">
+                                                                <xsl:apply-templates/>
+                                                                <br/>
+                                                                <br/>
+                                                  </xsl:for-each>
                                                   <xsl:for-each select="paragraph">
                                                   <xsl:apply-templates/>
                                                   <br/>
                                                   <br/>
-                                                  </xsl:for-each>
+                                                  </xsl:for-each>                                                   
                                                   <xsl:for-each select="bullets">
                                                   <ul class="bulleted">
                                                   <xsl:apply-templates/>
