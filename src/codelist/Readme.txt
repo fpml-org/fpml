@@ -18,8 +18,10 @@ The "codelist.zip" file contains the following coding Scheme XML files:
 FpML Schemes (represented in XML)
 ================================
  account-type
+ account-type-category (missing, added in 2011)
  accruing-fee-type
  action-type
+ algorithm-role (working-draft in FpML5-9)
  allocation-reporting-status
  approval-type
  asset-class 
@@ -30,22 +32,18 @@ FpML Schemes (represented in XML)
  business-center
  business-process
  cashflow-type
- category (missing)
  cdx-index-annex-source
  cftc-commodity-reference-price  - (The CFTC based code for Large Trader Position Reporting (Part 20) purposes )
  clearance-system
  clearing-exception-reason
  clearing-status
- collateral-dispute-resolution-method-code
+ collateral-asset-definitions-1-0
  collateral-dispute-resolution-method-reason
- collateral-dispute-resolution-reason - (missing)
+ collateral-dispute-resolution-reason - (missing, added in 2015)
  collateral-interest-response-reason
  collateral-margin-call-response-reason
- collateral-margin-call-response-reason-code - (missing)
  collateral-response-reason
- collateral-response-reason-code - (missing)
  collateral-retraction-reason
- collateral-retraction-reason-code - (missing)
  collateral-substitution-response-reason
  collateral-type
  commodity-business-calendar
@@ -71,6 +69,7 @@ FpML Schemes (represented in XML)
  commodity-oil-product-type
  commodity-pay-relative-to-event
  commodity-quantity-frequency
+ commodity-reference-price (starts with v-3-0 ISDA CRP)
  commodity-reference-price-1-0 - (version 1-0 - not in use)
  commodity-reference-price-2-0 - (Deprecated. Replaced by cftc-commodity-reference-price) 
  compounding-frequency
@@ -80,6 +79,7 @@ FpML Schemes (represented in XML)
  contractual-definitions
  contractual-supplement
  corporate-action 
+ counterparty-types (missing, counterparty-types without version is added in 2011, counterparty-types-1-0 is added in 2012)
  coupon-type
  credit-approval-model
  credit-document
@@ -93,6 +93,7 @@ FpML Schemes (represented in XML)
  cut-name
  day-count
  day-count-fraction
+ dealer-status (missing, has ” working-draft” status, added July 2016)
  declear-reason
  delivery-method
  derivative-calculation-method
@@ -100,15 +101,24 @@ FpML Schemes (represented in XML)
  determination-method
  embedded-option-type
  entity-classification
+ entity-classification-csa-dealer-status (working-draft in FpML 5.9)
+ entity-classification-csa-local-party-status (working-draft in FpML 5.9)
+ entity-classification-esma (working-draft for in 5.9)
+ entity-classification-sec (working-draft for in 5.9)
  entity-type
  equity-matrix-transaction-type (working-draft)
- esma-corporate-sector
+ esma-corporate-sector (missing, has “working-draft”, added on 2012)
+ esma-mifir-otc-classification (working-draft for in 5.9)
+ esma-mifir-short-sale (working-draft for in 5.9)
+ esma-mifir-trading-waiver (working-draft for in 5.9)
+ esma-reporting-boolean (working-draft for in 5.9)
  event-status
  event-type
  exchange-date
  execution-type
  execution-venue-type
  exposure-type
+ extended-currency  (working-draft)
  facility-feature
  facility-type
  floating-rate-index
@@ -119,7 +129,6 @@ FpML Schemes (represented in XML)
  holding-posted-collateral
  independent-amount-determination
  independent-amount-eligibility
- index-annex-source - (missing)
  inflation-index-description
  inflation-index-source
  inflation-main-publication
@@ -133,7 +142,7 @@ FpML Schemes (represented in XML)
  legal-document-style
  lender-classification
  local-jurisdiction
- loan-type - missing
+ local-status (missing, has “working draft”, added July 2016)
  margin-quote-type
  market-disruption
  master-agreement-type
@@ -142,6 +151,7 @@ FpML Schemes (represented in XML)
  master-confirmation-type
  matrix-type
  mortgage-sector
+ non-iso-currency (working draft in FpML 5.9)
  option-type
  organization-characteristic
  organization-type
@@ -158,7 +168,7 @@ FpML Schemes (represented in XML)
  position-status
  position-update-reason-code
  price-quote-units
- pricing-context (working-draft)
+ pricing-context
  pricing-input-type
  pricing-model 
  product-taxonomy
@@ -167,19 +177,20 @@ FpML Schemes (represented in XML)
  quote-timing
  reason-code
  region
- regulator (missing)
  regulatory-corporate-sector
+ reporting-boolean (working-draft in FpML 5.9)
  reporting-currency-type
+ reporting-level (working-draft in FpML 5.9)
  reporting-purpose
  reporting-regime
- reporting-regime-name (missing)
  reporting-role
+ report-status (working-draft in FpML 5.9)
  requested-action
  requested-collateral-allocation-action 
  requested-withdrawal-action
  resource-type
  restructuring
- routing-id-code - (missing)
+ routing-id-code - (missing, added in 2008)
  scheduled-date-type
  service-advisory-category
  service-processing-cycle
@@ -200,7 +211,7 @@ FpML Schemes (represented in XML)
  transaction-characteristic
  transport-currency
  unit-role
- valuation-set-detail - (missing)
+ valuation-set-detail - (missing, was added in 2008)
  verification-method
  verification-status
  weather-data-provider
