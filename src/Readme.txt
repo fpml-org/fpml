@@ -14,7 +14,7 @@ There are two sets of documentation for each view published in FpML:
 
 For each of these views, there are schema files and example sub-directories.
 
-The schema files are labelled fpml-XXX-MajorVersion-MinorVersion.xsd (e.g. fpml-main-5-6.xsd), for better readability the version number is omitted from the schema names below.
+The schema files are labelled fpml-XXX-MajorVersion-MinorVersion.xsd (e.g. fpml-main-5-9.xsd), for better readability the version number is omitted from the schema names below.
 
 Confirmation Schemas:
 
@@ -28,6 +28,7 @@ Confirmation Schemas:
 * fpml-com.xsd - Commodity product definitions.
 * fpml-confirmation-processes.xsd - Confirmation process messages.
 * fpml-correlation-swap.xsd - Correlation Swap Product Definitions.
+* fpml-credit-event-notification.xsd - A message defining the ISDA defined Credit Event Notice. ISDA defines it as an irrevocable notice from a Notifying Party to the other party that describes a Credit Event that occurred. A Credit Event Notice must contain detail of the facts relevant to the determination that a Credit Event has occurred.
 * fpml-dividend-swaps.xsd - Dividend Swap Product Definitions.
 * fpml-doc.xsd - Trade and contract definitions and definitions relating to validation.
 * fpml-enum.xsd - Shared enumeration definitions. These definitions list the values that enumerated types may take.
@@ -64,8 +65,9 @@ Confirmation Schemas:
 	 * consent
 	 * execution-advice
 	 * execution-notification
+	 * option-events
 	 * option-exercise-expiry
-	 * product-definition
+	 * packages
 	 * service-notification
 	 * trade-change-advice
 	 * trade-info-update
@@ -104,11 +106,14 @@ Pretrade Schemas:
 * fpml-doc.xsd - Trade and contract definitions and definitions relating to validation.
 * fpml-enum.xsd - Shared enumeration definitions. These definitions list the values that enumerated types may take.
 * fpml-fx.xsd - Foreign Exchange (NDF) Product Definitions.
-* fpml-ird.xsd - Interest rate (swap) derivative product definitions.
+* fpml-fx-accruals - Accruals Products (Accrual Forward, Range Accrual, Accrual Option, Accrual Digital Option)
+* fpml-fx-targets - Targets Products (Target Knockout Forward Strip) 
+* fpml-ird.xsd - Interest rate (variance, volatility swaps, swaptions) derivative product definitions.
 * fpml-main.xsd - Root definitions.
 * fpml-msg.xsd - High level definitions related to messaging.
 * fpml-option-shared.xsd - Shared option definitions used for defining the common features of options.
 * fpml-pretrade-processes.xsd - Pretrade process messages.
+* fpml-repo - Classic Repurchase Agreements (Fixed or Floating Rate Repos).
 * fpml-shared.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
 * xmldsig-core-schema.xsd - W3C Digital Signature Schema
 
@@ -149,9 +154,9 @@ Reporting Schemas:
 * fpml-mktenv.xsd - Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
 * fpml-msg.xsd - Definitions related to messaging and workflow.
 * fpml-option-shared.xsd - Shared option definitions used for defining the common features of options.
-* fpml-repo.xsd - Repo definitions.
 * fpml-reconciliation.xsd - Cash flow matching and Portfolio Reconciliation messaging components    
 * fpml-recordkeeping-processes.xsd - Recordkeeping process messages (for internal use only).
+* fpml-repo.xsd - Repo definitions.
 * fpml-reporting.xsd - Messages used for requesting and providing valuation reporting results.
 * fpml-return-swaps.xsd - Return Swaps Product Definitions.
 * fpml-riskdef.xsd - Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
@@ -178,6 +183,7 @@ Reporting Schemas:
 	 * recordkeeping
 	 * reset-reporting
 	 * securities
+	 * validation
 	 * valuation
 
 	reporting/validation/
@@ -210,8 +216,8 @@ Recordkeeping Schemas:
 * fpml-mktenv.xsd - Definitions of market environment data structures such as yield curves, volatility matrices, and the like.
 * fpml-msg.xsd - High level definitions related to messaging.
 * fpml-option-shared.xsd - Shared option definitions used for defining the common features of options.
+* fpml-recordkeeping-processes.xsd - Recordkeeping process messages.
 * fpml-repo.xsd - Repo definitions.
-* fpml-recordkeeping -processes.xsd - Recordkeeping process messages.
 * fpml-return-swaps.xsd - Return Swaps Product Definitions.
 * fpml-riskdef.xsd - Definitions of valuation and sensitivity results. They include detailed definitions of sensitivity calculations and are intended to be used by sophisticated users.
 * fpml-shared.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
@@ -228,6 +234,7 @@ Recordkeeping Schemas:
 	
 	recordkeeping/
 	 * events
+	 * packages
 	 * products
 
 
@@ -284,16 +291,19 @@ Transparency - Schemas:
 	
 	transparency/
 	 * messages
+	 * package
 	 * products
 
 
 Legal Schemas:
+* example-extension.xsd - File containing an example of an extension from the 5.x confirmation view schemas.
 * fpml-asset.xsd - Underlyer definitions plus some types used by them (e.g. ones relating to commissions or dividend payouts).
 * fpml-doc.xsd - Trade and contract definitions and definitions relating to validation.
 * fpml-enum.xsd - Shared enumeration definitions. These definitions list the values that enumerated types may take.
 * fpml-legal.xsd - Legal Definitions.
 * fpml-main.xsd - Root definitions.
 * fpml-shared.xsd - Shared definitions used widely throughout the specification. These include items such as base types, shared financial structures, etc.
+* xmldsig-core-schema.xsd - W3C Digital Signature Schema
 
   Plus, the Legal view directory contains subdirectories for each group of FpML examples, namely:
 
