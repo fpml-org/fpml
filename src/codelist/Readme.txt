@@ -39,7 +39,6 @@ FpML Schemes (represented in XML)
  clearing-status
  collateral-asset-definitions-1-0
  collateral-dispute-resolution-method-reason
- collateral-dispute-resolution-reason - (missing, added in 2015)
  collateral-interest-response-reason
  collateral-margin-call-response-reason
  collateral-response-reason
@@ -75,11 +74,10 @@ FpML Schemes (represented in XML)
  compounding-frequency
  compression-type
  confirmation-method
- confirmation-type  (missing)
  contractual-definitions
  contractual-supplement
  corporate-action 
- counterparty-types (missing, counterparty-types without version is added in 2011, counterparty-types-1-0 is added in 2012)
+ counterparty-types (missing, counterparty-types without version is added in 2011,  counterparty-types-1-0 is added in 2012)
  coupon-type
  credit-approval-model
  credit-document
