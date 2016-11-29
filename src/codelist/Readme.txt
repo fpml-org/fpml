@@ -18,10 +18,9 @@ The "codelist.zip" file contains the following coding Scheme XML files:
 FpML Schemes (represented in XML)
 ================================
  account-type
- account-type-category (missing, added in 2011)
  accruing-fee-type
  action-type
- algorithm-role (working-draft in FpML5-9)
+ algorithm-role
  allocation-reporting-status
  approval-type
  asset-class 
@@ -77,7 +76,6 @@ FpML Schemes (represented in XML)
  contractual-definitions
  contractual-supplement
  corporate-action 
- counterparty-types (missing, counterparty-types without version is added in 2011,  counterparty-types-1-0 is added in 2012)
  coupon-type
  credit-approval-model
  credit-document
@@ -91,7 +89,6 @@ FpML Schemes (represented in XML)
  cut-name
  day-count
  day-count-fraction
- dealer-status (missing, has ” working-draft” status, added July 2016)
  declear-reason
  delivery-method
  derivative-calculation-method
@@ -99,24 +96,23 @@ FpML Schemes (represented in XML)
  determination-method
  embedded-option-type
  entity-classification
- entity-classification-csa-dealer-status (working-draft in FpML 5.9)
- entity-classification-csa-local-party-status (working-draft in FpML 5.9)
- entity-classification-esma (working-draft for in 5.9)
- entity-classification-sec (working-draft for in 5.9)
+ entity-classification-csa-dealer-status
+ entity-classification-csa-local-party-status
+ entity-classification-esma
+ entity-classification-sec
  entity-type
- equity-matrix-transaction-type (working-draft)
- esma-corporate-sector (missing, has “working-draft”, added on 2012)
- esma-mifir-otc-classification (working-draft for in 5.9)
- esma-mifir-short-sale (working-draft for in 5.9)
- esma-mifir-trading-waiver (working-draft for in 5.9)
- esma-reporting-boolean (working-draft for in 5.9)
+ equity-matrix-transaction-type
+ esma-mifir-otc-classification
+ esma-mifir-short-sale
+ esma-mifir-trading-waiver
+ esma-reporting-boolean
  event-status
  event-type
  exchange-date
  execution-type
  execution-venue-type
  exposure-type
- extended-currency  (working-draft)
+ currency
  facility-feature
  facility-type
  floating-rate-index
@@ -140,7 +136,7 @@ FpML Schemes (represented in XML)
  legal-document-style
  lender-classification
  local-jurisdiction
- local-status (missing, has “working draft”, added July 2016)
+ local-status
  margin-quote-type
  market-disruption
  master-agreement-type
@@ -149,7 +145,7 @@ FpML Schemes (represented in XML)
  master-confirmation-type
  matrix-type
  mortgage-sector
- non-iso-currency (working draft in FpML 5.9)
+ non-iso-currency
  option-type
  organization-characteristic
  organization-type
@@ -176,19 +172,18 @@ FpML Schemes (represented in XML)
  reason-code
  region
  regulatory-corporate-sector
- reporting-boolean (working-draft in FpML 5.9)
+ reporting-boolean
  reporting-currency-type
- reporting-level (working-draft in FpML 5.9)
+ reporting-level
  reporting-purpose
  reporting-regime
  reporting-role
- report-status (working-draft in FpML 5.9)
+ report-status
  requested-action
  requested-collateral-allocation-action 
  requested-withdrawal-action
  resource-type
  restructuring
- routing-id-code - (missing, added in 2008)
  scheduled-date-type
  service-advisory-category
  service-processing-cycle
@@ -209,7 +204,6 @@ FpML Schemes (represented in XML)
  transaction-characteristic
  transport-currency
  unit-role
- valuation-set-detail - (missing, was added in 2008)
  verification-method
  verification-status
  weather-data-provider
