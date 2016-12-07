@@ -233,6 +233,7 @@
 		<skip>linkId</skip>
 		<skip product="creditDefaultSwap">dayCountFraction</skip>
 		<skip product="creditDefaultSwapOption">dayCountFraction</skip>
+		<skip product="creditDefaultSwap">additionalTerm</skip>
 		<skip>bankruptcy</skip>
 		<skip>failureToPay</skip>
 		<skip>failureToPayPrincipal</skip>
@@ -409,7 +410,7 @@
 		<product tag="commoditySwap" assetClass="Commodities" productType="CommoditySwap"/>
 		<product tag="commodityOption" assetClass="Commodities" productType="CommodityOption"/>
 		<product tag="commodityForward" assetClass="Commodities" productType="CommodityForward"/>
-		<product tag="creditDefaultSwapOption" assetClass="Commodities" productType="CreditDefaultOption"/>
+		<product tag="creditDefaultSwapOption" assetClass="Credit" productType="CreditDefaultOption"/>
 		<product tag="varianceSwap" map="varianceSwapTransactionSupplement" assetClass="Equities" productType="VarianceSwap"/>
 		<product tag="varianceOptionTransactionSupplement" assetClass="Equities" productType="VarianceOption"/>
 		<product tag="varianceOption" map="varianceOptionTransactionSupplement" assetClass="Equities" productType="VarianceOption"/>
