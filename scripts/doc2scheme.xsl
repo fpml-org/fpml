@@ -10,10 +10,12 @@
 				<Annotation>
 					<Description>
 						<doc:definition>
-						
+
 							<xsl:text>Definition of references to the set of FpML coding schemes.</xsl:text>
 						</doc:definition>
-						<doc:publicationDate><xsl:value-of select="$catalog.date"/></doc:publicationDate>
+						<doc:publicationDate>
+							<xsl:value-of select="$catalog.date"/>
+						</doc:publicationDate>
 						<xsl:apply-templates mode="copy-changes" select="."/>
 					</Description>
 				</Annotation>
@@ -50,48 +52,52 @@
 
 	<xsl:template mode="list-drafts" match="node()" priority="-1"/>
 
-	<xsl:template mode="list-drafts" match="scheme[@status='working-draft']">
+	<xsl:template mode="list-drafts" match="scheme[@status = 'working-draft']">
 		<xsl:message>==<xsl:value-of select="@name"/> is in working draft status.==</xsl:message>
 	</xsl:template>
 
 	<xsl:template mode="copy-changes" match="schemeDefinitions">
-		<xsl:variable name="changes" select="section[@name='CHANGES IN THIS VERSION']"/>
+		<xsl:variable name="changes" select="section[@name = 'CHANGES IN THIS VERSION']"/>
 		<doc:changeDescription>
 			<xsl:copy-of select="$changes"/>
 		</doc:changeDescription>
 	</xsl:template>
 
 	<!-- uri validation -->
-	<xsl:template match="scheme[@name='entityIdScheme']" mode="validateUri" priority="10"/> <!-- skip this due to historical issues -->
-	<xsl:template match="scheme[@name='entityNameScheme']" mode="validateUri" priority="10"/> <!-- skip this due to historical issues -->
-	<xsl:template match="scheme[@name='exchangeIdScheme']" mode="validateUri" priority="10"/> <!-- skip this due to historical issues -->
-	<xsl:template match="scheme[@name='instrumentIdScheme']" mode="validateUri" priority="10"/> <!-- skip this due to historical issues -->
+	<xsl:template match="scheme[@name = 'entityIdScheme']" mode="validateUri" priority="10"/>
+	<!-- skip this due to historical issues -->
+	<xsl:template match="scheme[@name = 'entityNameScheme']" mode="validateUri" priority="10"/>
+	<!-- skip this due to historical issues -->
+	<xsl:template match="scheme[@name = 'exchangeIdScheme']" mode="validateUri" priority="10"/>
+	<!-- skip this due to historical issues -->
+	<xsl:template match="scheme[@name = 'instrumentIdScheme']" mode="validateUri" priority="10"/>
+	<!-- skip this due to historical issues -->
 
-	<xsl:template match="scheme[@external='yes']" mode="validateUri">
+	<xsl:template match="scheme[@external = 'yes']" mode="validateUri">
 		<xsl:variable name="uri" select="substring-after(@uri, 'http://www.fpml.org/ext/')"/>
 		<xsl:variable name="canUri" select="substring-after(@canUri, 'http://www.fpml.org/coding-scheme/external/')"/>
 		<xsl:variable name="futureUri" select="substring-after(@futureuri, 'http://www.fpml.org/coding-scheme/external/')"/>
-		<xsl:if test="not(starts-with($uri , $canUri))">
+		<xsl:if test="not(starts-with($uri, $canUri))">
 			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
 			<xsl:message>Invalid uri/canonical URI combination for <xsl:value-of select="@name"/></xsl:message>
-			<xsl:message>URI is  <xsl:value-of select="@uri"/></xsl:message>
-			<xsl:message>Canonical URI is  <xsl:value-of select="@canUri"/></xsl:message>
+			<xsl:message>URI is <xsl:value-of select="@uri"/></xsl:message>
+			<xsl:message>Canonical URI is <xsl:value-of select="@canUri"/></xsl:message>
 			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
 		</xsl:if>
-		<xsl:if test="not(starts-with($futureUri,$canUri))">
+		<xsl:if test="not(starts-with($futureUri, $canUri))">
 			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
 			<xsl:message>Invalid canoncial uri/future URI combination for <xsl:value-of select="@name"/></xsl:message>
-			<xsl:message>Canonical URI is  <xsl:value-of select="@canUri"/></xsl:message>
-			<xsl:message>Future URI is  <xsl:value-of select="@futureuri"/></xsl:message>
+			<xsl:message>Canonical URI is <xsl:value-of select="@canUri"/></xsl:message>
+			<xsl:message>Future URI is <xsl:value-of select="@futureuri"/></xsl:message>
 			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
 		</xsl:if>
 	</xsl:template>
 	<xsl:template match="scheme" mode="validateUri">
-		<xsl:if test="not(starts-with(@uri,@canUri))">
+		<xsl:if test="not(starts-with(@uri, @canUri))">
 			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
 			<xsl:message>Invalid uri/canonical URI combination for <xsl:value-of select="@name"/></xsl:message>
-			<xsl:message>URI is  <xsl:value-of select="@uri"/></xsl:message>
-			<xsl:message>Canonical URI is  <xsl:value-of select="@canUri"/></xsl:message>
+			<xsl:message>URI is <xsl:value-of select="@uri"/></xsl:message>
+			<xsl:message>Canonical URI is <xsl:value-of select="@canUri"/></xsl:message>
 			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
 		</xsl:if>
 	</xsl:template>
@@ -130,18 +136,21 @@
 		</xsl:choose>
 	</xsl:template>
 
-	<xsl:template match="scheme"  mode="publication-date" priority ="-1" >  <!-- default template does nothing -->
+	<xsl:template match="scheme" mode="publication-date" priority="-1">
+		<!-- default template does nothing -->
 		<xsl:message>skip pub date for <xsl:value-of select="@name"/>, no date specified</xsl:message>
 	</xsl:template>
 
 	<xsl:template mode="publication-date" match="scheme[@publicationDate]">
-		<xsl:message>****** pub date for <xsl:value-of select="@name"/>, ******  <xsl:value-of select="@publicationDate"/></xsl:message>
-		<doc:publicationDate><xsl:value-of select="@publicationDate"/></doc:publicationDate>
+		<xsl:message>****** pub date for <xsl:value-of select="@name"/>, ****** <xsl:value-of select="@publicationDate"/></xsl:message>
+		<doc:publicationDate>
+			<xsl:value-of select="@publicationDate"/>
+		</doc:publicationDate>
 	</xsl:template>
 
-	<xsl:template match="scheme"  mode="status" priority ="-2" /> 
+	<xsl:template match="scheme" mode="status" priority="-2"/>
 
-	<xsl:template match="scheme[@status='working-draft']"  mode="status" priority ="-1" > 
+	<xsl:template match="scheme[@status = 'working-draft']" mode="status" priority="-1">
 		<doc:status>working-draft</doc:status>
 	</xsl:template>
 
@@ -193,48 +202,32 @@
 								<ShortName>Description</ShortName>
 								<Data Type="string"/>
 							</Column>
-							<Key Id="PrimaryKey">
-								<ShortName>key</ShortName>
-								<ColumnRef Ref="Code"/>
-							</Key>
+							<xsl:if test="@canUri = 'http://www.fpml.org/coding-scheme/floating-rate-index'">
+								<Column Id="Style" Use="optional">
+									<ShortName>Style</ShortName>
+									<Data Type="string"/>
+								</Column>
+								<Key Id="PrimaryKey">
+									<ShortName>key</ShortName>
+									<ColumnRef Ref="Code"/>
+								</Key>
+							</xsl:if>
+							<xsl:if test="@canUri != 'http://www.fpml.org/coding-scheme/floating-rate-index'">
+								<Key Id="PrimaryKey">
+									<ShortName>key</ShortName>
+									<ColumnRef Ref="Code"/>
+								</Key>
+							</xsl:if>
 						</ColumnSet>
-						<xsl:apply-templates select="schemeValues"/>
+						<xsl:if test="@canUri = 'http://www.fpml.org/coding-scheme/floating-rate-index'">
+							<xsl:apply-templates select="schemeValues" mode="style"/>
+						</xsl:if>
+						<xsl:if test="@canUri != 'http://www.fpml.org/coding-scheme/floating-rate-index'">
+							<xsl:apply-templates select="schemeValues"/>
+						</xsl:if>
 					</gcl:CodeList>
 				</xsl:document>
 			</xsl:when>
-			<xsl:otherwise>
-				<!--
-					<gcl:CodeListSet xmlns:gcl="http://xml.genericode.org/2004/ns/CodeList/0.2/" xmlns:doc="http://www.fpml.org/example/scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xml.genericode.org/2004/ns/CodeList/0.2/ CodeList.xsd">
-						<Annotation>
-							<Description>
-								<xsl:apply-templates select="schemeDefinition"/>
-								<xsl:apply-templates select="schemeDescription"/>
-							</Description>
-						</Annotation>
-						<Identification>
-							<ShortName>
-								<xsl:value-of select="@name"/>
-							</ShortName>
-				-->
-				<!--the two following attributes don't exist yet in the schemeDefinitions.xml file-->
-				<!--			
-							<Version>
-								<xsl:value-of select="@version"/>
-							</Version>
-							<CanonicalUri>
-								<xsl:value-of select="@canUri"/>
-							</CanonicalUri>
-							<CanonicalVersionUri>
-								<xsl:value-of select="@uri"/>
-							</CanonicalVersionUri>
-							<LocationUri>
-								<xsl:value-of select="@url"/>
-							</LocationUri>
-						</Identification>
-						<xsl:apply-templates select="alternateURI"/>
-					</gcl:CodeListSet>
-					-->
-			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>
 	<xsl:template match="schemeDefinition">
@@ -251,9 +244,9 @@
 			</xsl:for-each>
 		</doc:description>
 	</xsl:template>
-		<xsl:template match="codeDescription">
+	<xsl:template match="codeDescription">
 		<doc:description>
-					<xsl:for-each select="paragraph">
+			<xsl:for-each select="paragraph">
 				<doc:paragraph>
 					<xsl:value-of select="*"/>
 					<xsl:value-of select="."/>
@@ -266,14 +259,19 @@
 			<xsl:apply-templates select="schemeValue"/>
 		</SimpleCodeList>
 	</xsl:template>
+	<xsl:template match="schemeValues" mode="style">
+		<SimpleCodeList>
+			<xsl:apply-templates select="schemeValue" mode="style"/>
+		</SimpleCodeList>
+	</xsl:template>
 	<xsl:template match="schemeValue">
 		<Row>
 			<xsl:if test="codeDescription">
 				<Annotation>
-						<Description>
-									<xsl:apply-templates select="codeDescription"/>
-						</Description>
-			</Annotation>
+					<Description>
+						<xsl:apply-templates select="codeDescription"/>
+					</Description>
+				</Annotation>
 			</xsl:if>
 			<Value>
 				<SimpleValue>
@@ -288,6 +286,37 @@
 			<Value>
 				<SimpleValue>
 					<xsl:value-of select="paragraph"/>
+				</SimpleValue>
+			</Value>
+		</Row>
+	</xsl:template>
+	<xsl:template match="schemeValue" mode="style">
+		<Row>
+			<xsl:if test="codeDescription">
+				<Annotation>
+					<Description>
+						<xsl:apply-templates select="codeDescription"/>
+					</Description>
+				</Annotation>
+			</xsl:if>
+			<Value>
+				<SimpleValue>
+					<xsl:value-of select="@name"/>
+				</SimpleValue>
+			</Value>
+			<Value>
+				<SimpleValue>
+					<xsl:value-of select="@schemeValueSource"/>
+				</SimpleValue>
+			</Value>
+			<Value>
+				<SimpleValue>
+					<xsl:value-of select="paragraph"/>
+				</SimpleValue>
+			</Value>
+			<Value>
+				<SimpleValue>
+					<xsl:value-of select="@style"/>
 				</SimpleValue>
 			</Value>
 		</Row>
