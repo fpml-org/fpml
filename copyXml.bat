@@ -52,18 +52,18 @@ if "%VIEW%" == "transparency" call gen-trans-examples
 rem if "%VIEW%" == "recordkeeping" call gen-flat-messages
 if NOT "%VIEW%" == "recordkeeping" goto final 
 
-rem set REGRPT=%XMLDIR%\reg-reporting
-rem if not exist %REGRPT% md %REGRPT%
-rem del /q %REGRPT%\*.*
-rem copy /y %TARGET%\*.xsd %REGRPT%
-rem del /q %TARGET%\fpml-main-reg-reporting-%VERSION%.xsd
-rem del /q %TARGET%\fpml-reg-reporting-%VERSION%.xsd
-rem move /y %TARGET%\redesign-samples %REGRPT%
-rem ren %REGRPT%\fpml-main-%VERSION%.xsd fpml-main-orig-%VERSION%.xsd
-rem ren %REGRPT%\fpml-main-reg-reporting-%VERSION%.xsd fpml-main-%VERSION%.xsd
-rem call rpt-gen-refs
-rem call rpt-convert-to-reg-report
-rem call rpt-convert-regreport-to-flat-product
+set REGRPT=%XMLDIR%\reg-reporting
+if not exist %REGRPT% md %REGRPT%
+del /q %REGRPT%\*.*
+copy /y %TARGET%\*.xsd %REGRPT%
+del /q %TARGET%\fpml-main-reg-reporting-%VERSION%.xsd
+del /q %TARGET%\fpml-reg-reporting-%VERSION%.xsd
+move /y %TARGET%\redesign-samples %REGRPT%
+ren %REGRPT%\fpml-main-%VERSION%.xsd fpml-main-orig-%VERSION%.xsd
+ren %REGRPT%\fpml-main-reg-reporting-%VERSION%.xsd fpml-main-%VERSION%.xsd
+call rpt-gen-refs
+call rpt-convert-to-reg-report
+call rpt-convert-regreport-to-flat-product
 
 :final
 rem call update-all-example-versions
