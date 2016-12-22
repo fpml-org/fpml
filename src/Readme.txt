@@ -14,7 +14,7 @@ There are two sets of documentation for each view published in FpML:
 
 For each of these views, there are schema files and example sub-directories.
 
-The schema files are labelled fpml-XXX-MajorVersion-MinorVersion.xsd (e.g. fpml-main-5-9.xsd), for better readability the version number is omitted from the schema names below.
+The schema files are labelled fpml-XXX-MajorVersion-MinorVersion.xsd (e.g. fpml-main-5-10.xsd), for better readability the version number is omitted from the schema names below.
 
 Confirmation Schemas:
 
@@ -186,10 +186,6 @@ Reporting Schemas:
 	 * validation
 	 * valuation
 
-	reporting/validation/
-	 * invalid-testcases
-
-
 
 Recordkeeping Schemas:
 
@@ -236,6 +232,7 @@ Recordkeeping Schemas:
 	 * events
 	 * packages
 	 * products
+	 * redesign-samples
 
 
 
@@ -285,6 +282,7 @@ Transparency - Schemas:
 	 * fx-derivatives
 	 * inflation-swaps
 	 * interest-rate-derivatives
+	 * repo
 	 * securities
 	 * variance-swaps
 	 * volatility-swaps

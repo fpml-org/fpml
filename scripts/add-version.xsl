@@ -12,10 +12,10 @@
 	exclude-result-prefixes="common xsd xsi view fpml-annotation"
 	>
 
-	<xsl:param name="version" select="'5-9'"/>
+	<xsl:param name="version" select="'5-10'"/>
 	<xsl:param name="view" select="'confirmation'"/>
 	<xsl:param name="bump.level" select="0"/>
-	<xsl:param name="current.date" select="'Fri 10/20/2015'"/>
+	<xsl:param name="current.date" select="'Fri 12/22/2016'"/>
 	<xsl:param name ="current.year" select="substring($current.date,11)"/>
 
 	<xsl:variable name="prefix">
@@ -74,6 +74,12 @@
 		<namespace ver="5-9" view="recordkeeping">http://www.fpml.org/FpML-5/recordkeeping</namespace>
 		<namespace ver="5-9" view="pretrade">http://www.fpml.org/FpML-5/pretrade</namespace>
 		<namespace ver="5-9" view="legal">http://www.fpml.org/FpML-5/legal</namespace>
+		<namespace ver="5-10" view="confirmation">http://www.fpml.org/FpML-5/confirmation</namespace>
+		<namespace ver="5-10" view="reporting">http://www.fpml.org/FpML-5/reporting</namespace>
+		<namespace ver="5-10" view="transparency">http://www.fpml.org/FpML-5/transparency</namespace>
+		<namespace ver="5-10" view="recordkeeping">http://www.fpml.org/FpML-5/recordkeeping</namespace>
+		<namespace ver="5-10" view="pretrade">http://www.fpml.org/FpML-5/pretrade</namespace>
+		<namespace ver="5-10" view="legal">http://www.fpml.org/FpML-5/legal</namespace>
 	</xsl:variable>
 	<xsl:variable name="FpML.namespaces" select="common:node-set($FpML.namespaces.TF)"/>
 	<xsl:variable name="FpML.ns" select="$FpML.namespaces/namespace[@ver=$version and @view=$view]/text()"/>
