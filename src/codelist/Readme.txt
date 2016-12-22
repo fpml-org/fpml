@@ -106,6 +106,7 @@ FpML Schemes (represented in XML)
  esma-mifir-short-sale
  esma-mifir-trading-waiver
  esma-reporting-boolean
+ esma-product-classification (working-draft in 5-10)
  event-status
  event-type
  exchange-date
