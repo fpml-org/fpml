@@ -18,8 +18,8 @@ echo ***** convert to flat product
 call env.bat
 :generate
 
-set SRC=xml\reg-reporting\reg-report-full-product
-echo SRC1 is %SRC%
+rem set SRC=xml\reg-reporting\reg-report-full-product
+rem echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
 

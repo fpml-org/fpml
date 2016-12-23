@@ -4,5 +4,5 @@ rd /s /q xml\recordkeeping
 rem call add-schema-versions 5-1 recordkeeping
 rem call generate-view-examples 5-1 recordkeeping
 call check recordkeeping ALL
-call check-dir xml\reg-reporting ALL reg-reporting
-call combine_errors reg-reporting
+rem call check-dir xml\reg-reporting ALL reg-reporting
+rem call combine_errors reg-reporting

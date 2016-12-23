@@ -25,7 +25,7 @@ del /q %SRC%\*.*~
 
 if NOT EXIST %SRC% goto notfound
 rem set DEST=intermediate\reg-report-full-product
-set DEST=xml\reg-reporting\reg-report-full-product
+rem set DEST=xml\reg-reporting\reg-report-full-product
 
 if EXIST %DEST% goto conv
 MD %DEST%
