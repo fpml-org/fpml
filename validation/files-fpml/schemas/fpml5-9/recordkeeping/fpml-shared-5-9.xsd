@@ -4,7 +4,7 @@
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
-<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns="http://www.fpml.org/FpML-5/recordkeeping" xmlns:fpml-annotation="http://www.fpml.org/annotation" targetNamespace="http://www.fpml.org/FpML-5/recordkeeping" ecore:documentRoot="FpML" ecore:nsPrefix="" ecore:package="org.fpml.recordkeeping" version="$Revision: 12102 $" elementFormDefault="qualified" attributeFormDefault="unqualified">
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns="http://www.fpml.org/FpML-5/recordkeeping" xmlns:fpml-annotation="http://www.fpml.org/annotation" targetNamespace="http://www.fpml.org/FpML-5/recordkeeping" ecore:documentRoot="FpML" ecore:nsPrefix="" ecore:package="org.fpml.recordkeeping" version="$Revision: 12383 $" elementFormDefault="qualified" attributeFormDefault="unqualified">
   <xsd:include schemaLocation="fpml-enum-5-9.xsd" />
   <xsd:simpleType name="CorrelationValue">
     <xsd:annotation>
@@ -70,6 +70,15 @@
       <xsd:maxLength value="255" />
     </xsd:restriction>
   </xsd:simpleType>
+  <xsd:simpleType name="NonEmptyLongScheme">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The base class for all types which define coding schemes that must be populated.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:restriction base="NormalizedString">
+      <xsd:minLength value="1"></xsd:minLength>
+      <xsd:maxLength value="1023" />
+    </xsd:restriction>
+  </xsd:simpleType>
   <xsd:simpleType name="NonEmptyURI">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A URI that cannot be empty.</xsd:documentation>
@@ -131,8 +140,7 @@
           <xsd:documentation xml:lang="en">The type of account. e.g., Client, House</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-<!--View Generation: Removed a degenerate choice.-->
-      <xsd:sequence>
+      <xsd:sequence minOccurs="0">
         <xsd:element name="accountBeneficiary" type="PartyReference" minOccurs="0">
           <xsd:annotation>
             <xsd:documentation xml:lang="en">A reference to the party beneficiary of the account.</xsd:documentation>
@@ -253,7 +261,23 @@
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type for defining a date that shall be subject to adjustment if it would otherwise fall on a day that is not a business day in the specified business centers, together with the convention for adjusting the date.</xsd:documentation>
     </xsd:annotation>
-    <xsd:group ref="AdjustableDate.model" />
+    <xsd:sequence>
+      <xsd:element name="unadjustedDate" type="IdentifiedDate">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A date subject to adjustment.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="dateAdjustments" type="BusinessDayAdjustments" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The business day convention and financial business centers used for adjusting the date if it would otherwise fall on a day that is not a business date in the specified business centers.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="adjustedDate" type="IdentifiedDate" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The date once the adjustment has been performed. (Note that this date may change if the business center holidays change).</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
     <xsd:attribute name="id" type="xsd:ID" />
   </xsd:complexType>
   <xsd:complexType name="AdjustableDate2">
@@ -786,7 +810,6 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED CashflowId - Unsupported-->
   <xsd:complexType name="CashflowNotional">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The notional/principal value/quantity/volume used to compute the cashflow.</xsd:documentation>
@@ -871,7 +894,6 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
-<!--View Generation: SKIPPED CollateralValueAllocation - Unsupported-->
   <xsd:complexType name="ContactInformation">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type that represents how to contact an individual or organization.</xsd:documentation>
@@ -1784,7 +1806,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED GrossCashflow - Unsupported-->
   <xsd:complexType name="IdentifiedCurrency">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">Specifies Currency with ID attribute.</xsd:documentation>
@@ -2148,7 +2169,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED MatchId - Unsupported-->
   <xsd:complexType name="Math" mixed="true">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a mathematical expression.</xsd:documentation>
@@ -2483,7 +2503,7 @@
     </xsd:annotation>
     <xsd:simpleContent>
       <xsd:extension base="Scheme">
-        <xsd:attribute name="partyGroupTypeScheme" type="NonEmptyURI" />
+        <xsd:attribute name="partyGroupTypeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/party-group-type" />
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
@@ -2638,7 +2658,6 @@
               <xsd:documentation xml:lang="en">Payment date.</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
-<!--View Generation: Removed a degenerate choice.-->
           <xsd:sequence>
             <xsd:element name="paymentRule" type="PaymentRule" minOccurs="0">
               <xsd:annotation>
@@ -2655,8 +2674,6 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED PaymentDetails - Unsupported-->
-<!--View Generation: SKIPPED PaymentReference - Unsupported-->
   <xsd:complexType name="PaymentRule" abstract="true">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The abstract base type from which all calculation rules of the independent amount must be derived.</xsd:documentation>
@@ -2870,7 +2887,7 @@
   </xsd:complexType>
   <xsd:complexType name="ProductId">
     <xsd:simpleContent>
-      <xsd:extension base="NonEmptyScheme">
+      <xsd:extension base="NonEmptyLongScheme">
         <xsd:attribute name="productIdScheme" type="NonEmptyURI" />
       </xsd:extension>
     </xsd:simpleContent>
@@ -2887,12 +2904,11 @@
   </xsd:complexType>
   <xsd:complexType name="ProductType">
     <xsd:simpleContent>
-      <xsd:extension base="Scheme">
+      <xsd:extension base="NonEmptyLongScheme">
         <xsd:attribute name="productTypeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/product-taxonomy" />
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED ProposedCollateralAllocation - Unsupported-->
   <xsd:complexType name="QuotedCurrencyPair">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type that describes the composition of a rate that has been quoted or is to be quoted. This includes the two currencies and the quotation relationship between the two currencies and is used as a building block throughout the FX specification.</xsd:documentation>
@@ -3885,7 +3901,6 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
-<!--View Generation: SKIPPED CollateralPartyAndAccountReferences.model - Unsupported-->
   <xsd:group name="FloatingRateIndex.model">
     <xsd:sequence>
       <xsd:element name="floatingRateIndex" type="FloatingRateIndex" />
@@ -3905,7 +3920,6 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
-<!--View Generation: SKIPPED OnBehalfOf2.model - Unsupported-->
   <xsd:group name="PartialExercise.model">
     <xsd:sequence>
       <xsd:element name="notionalReference" type="NotionalReference" minOccurs="0" maxOccurs="unbounded">
@@ -4152,7 +4166,6 @@
           </xsd:annotation>
         </xsd:element>
       </xsd:choice>
-<!--View Generation: SKIPPED assetClass - Other-new view doesn't need to maintain compatibility with deprecated sequence-->
       <xsd:element name="embeddedOptionType" type="EmbeddedOptionType" minOccurs="0" maxOccurs="2">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Describes the type of any embedded optionality in the transaction that might not otherwise be apparent. Can be used to represent embedded optionality such as early termination provisions, extendible provisions, or cancelable provisions, etc., where applicable. If omitted, no embedded optionality is applicable.</xsd:documentation>

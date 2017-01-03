@@ -4,9 +4,8 @@
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
-<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns="http://www.fpml.org/FpML-5/pretrade" xmlns:fpml-annotation="http://www.fpml.org/annotation" targetNamespace="http://www.fpml.org/FpML-5/pretrade" ecore:documentRoot="FpML" ecore:nsPrefix="pre" ecore:package="org.fpml.pretrade" version="$Revision: 12102 $" elementFormDefault="qualified" attributeFormDefault="unqualified">
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns="http://www.fpml.org/FpML-5/pretrade" xmlns:fpml-annotation="http://www.fpml.org/annotation" targetNamespace="http://www.fpml.org/FpML-5/pretrade" ecore:documentRoot="FpML" ecore:nsPrefix="pre" ecore:package="org.fpml.pretrade" version="$Revision: 12383 $" elementFormDefault="qualified" attributeFormDefault="unqualified">
   <xsd:include schemaLocation="fpml-enum-5-9.xsd" />
-<!--View Generation: SKIPPED CorrelationValue - Unsupported-->
   <xsd:simpleType name="HourMinuteTime">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a time specified in hh:mm:ss format where the second component must be '00', e.g. 11am would be represented as 11:00:00.</xsd:documentation>
@@ -62,6 +61,15 @@
       <xsd:maxLength value="255" />
     </xsd:restriction>
   </xsd:simpleType>
+  <xsd:simpleType name="NonEmptyLongScheme">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The base class for all types which define coding schemes that must be populated.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:restriction base="NormalizedString">
+      <xsd:minLength value="1"></xsd:minLength>
+      <xsd:maxLength value="1023" />
+    </xsd:restriction>
+  </xsd:simpleType>
   <xsd:simpleType name="NonEmptyURI">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A URI that cannot be empty.</xsd:documentation>
@@ -94,7 +102,6 @@
       <xsd:minLength value="0"></xsd:minLength>
     </xsd:restriction>
   </xsd:simpleType>
-<!--View Generation: SKIPPED Token60 - Unsupported-->
   <xsd:complexType name="Account">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A generic account that represents any party's account at another party. Parties may be identified by the account at another party.</xsd:documentation>
@@ -115,8 +122,7 @@
           <xsd:documentation xml:lang="en">The type of account. e.g., Client, House</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-<!--View Generation: Removed a degenerate choice.-->
-      <xsd:sequence>
+      <xsd:sequence minOccurs="0">
         <xsd:element name="accountBeneficiary" type="PartyReference" minOccurs="0">
           <xsd:annotation>
             <xsd:documentation xml:lang="en">A reference to the party beneficiary of the account.</xsd:documentation>
@@ -237,7 +243,18 @@
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type for defining a date that shall be subject to adjustment if it would otherwise fall on a day that is not a business day in the specified business centers, together with the convention for adjusting the date.</xsd:documentation>
     </xsd:annotation>
-    <xsd:group ref="AdjustableDate.model" />
+    <xsd:sequence>
+      <xsd:element name="unadjustedDate" type="IdentifiedDate">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A date subject to adjustment.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="dateAdjustments" type="BusinessDayAdjustments" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The business day convention and financial business centers used for adjusting the date if it would otherwise fall on a day that is not a business date in the specified business centers.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
     <xsd:attribute name="id" type="xsd:ID" />
   </xsd:complexType>
   <xsd:complexType name="AdjustableDate2">
@@ -285,18 +302,15 @@
           <xsd:documentation xml:lang="en">The business day convention and financial business centers used for adjusting the date if it would otherwise fall on a day that is not a business dat in the specified business centers.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-<!--View Generation: SKIPPED adjustedDate - Documentation-->
     </xsd:sequence>
     <xsd:attribute name="id" type="xsd:ID" use="optional" />
   </xsd:complexType>
-<!--View Generation: SKIPPED AdjustableDatesOrRelativeDateOffset - Unsupported-->
   <xsd:complexType name="AdjustableOrAdjustedDate">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type for defining a date that shall be subject to adjustment if it would otherwise fall on a day that is not a business day in the specified business centers, together with the convention for adjusting the date.</xsd:documentation>
     </xsd:annotation>
     <xsd:choice>
       <xsd:group ref="AdjustableDate.model" />
-<!--View Generation: SKIPPED adjustedDate - DateAdjustments-->
     </xsd:choice>
     <xsd:attribute name="id" type="xsd:ID" />
   </xsd:complexType>
@@ -336,8 +350,6 @@
     </xsd:choice>
     <xsd:attribute name="id" type="xsd:ID" />
   </xsd:complexType>
-<!--View Generation: SKIPPED AdjustableRelativeOrPeriodicDates - Unsupported-->
-<!--View Generation: SKIPPED AdjustableRelativeOrPeriodicDates2 - Unsupported-->
   <xsd:complexType name="AdjustedRelativeDateOffset">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a date (referred to as the derived date) as a relative offset from another date (referred to as the anchor date) plus optional date adjustments.</xsd:documentation>
@@ -361,12 +373,12 @@
     <xsd:complexContent>
       <xsd:extension base="Exercise">
         <xsd:sequence>
-          <xsd:element name="commencementDate" type="AdjustableOrRelativeDate" minOccurs="0">
+          <xsd:element name="commencementDate" type="AdjustableOrRelativeDate">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">The first day of the exercise period for an American style option.</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
-          <xsd:element name="expirationDate" type="AdjustableOrRelativeDate" minOccurs="0">
+          <xsd:element name="expirationDate" type="AdjustableOrRelativeDate">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">The last day within an exercise period for an American style option. For a European style option it is the only day within the exercise period.</xsd:documentation>
             </xsd:annotation>
@@ -405,7 +417,6 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED AmountReference - Unsupported-->
   <xsd:complexType name="AmountSchedule">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a currency amount or a currency amount schedule.</xsd:documentation>
@@ -429,9 +440,31 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED AutomaticExercise - Unsupported-->
-<!--View Generation: SKIPPED AverageDailyTradingVolumeLimit - Unsupported-->
-<!--View Generation: SKIPPED Beneficiary - Documentation-->
+  <xsd:complexType name="AutomaticExercise">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type to define automatic exercise of a swaption. With automatic exercise the option is deemed to have exercised if it is in the money by more than the threshold amount on the exercise date.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="thresholdRate" type="xsd:decimal" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A threshold rate. The threshold of 0.10% would be represented as 0.001</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="Beneficiary">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type defining the beneficiary of the funds.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:group ref="RoutingIdentification.model" />
+      <xsd:element name="beneficiaryPartyReference" type="PartyReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Link to the party acting as beneficiary. This element can only appear within the beneficiary container element.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="BermudaExercise">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining the Bermuda option exercise dates and the expiration date together with any rules govenerning the notional amount of the underlying which can be exercised on any given exercise date and any associated exercise fee.</xsd:documentation>
@@ -439,7 +472,7 @@
     <xsd:complexContent>
       <xsd:extension base="Exercise">
         <xsd:sequence>
-          <xsd:element name="bermudaExerciseDates" type="AdjustableOrRelativeDates" minOccurs="0">
+          <xsd:element name="bermudaExerciseDates" type="AdjustableOrRelativeDates">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">The dates the define the Bermuda option exercise dates and the expiration date. The last specified date is assumed to be the expiration date. The dates can either be specified as a series of explicit dates and associated adjustments or as a series of dates defined relative to another schedule of dates, for example, the calculation period start dates. Where a relative series of dates are defined the first and last possible exercise dates can be separately specified.</xsd:documentation>
             </xsd:annotation>
@@ -637,7 +670,6 @@
       <xsd:documentation xml:lang="en">A type defining the ISDA calculation agent responsible for performing duties as defined in the applicable product definitions.</xsd:documentation>
     </xsd:annotation>
     <xsd:choice>
-<!--View Generation: SKIPPED calculationAgentPartyReference - PartySpecific-->
       <xsd:element name="calculationAgentParty" type="CalculationAgentPartyEnum">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">The ISDA calculation agent responsible for performing duties as defined in the applicable product definitions. For example, the Calculation Agent may be defined as being the Non-exercising Party.</xsd:documentation>
@@ -661,8 +693,6 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED CashflowId - Unsupported-->
-<!--View Generation: SKIPPED CashflowNotional - Unsupported-->
   <xsd:complexType name="CashflowType">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A coding scheme used to describe the type or purpose of a cash flow or cash flow component.</xsd:documentation>
@@ -696,7 +726,20 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED SwaptionPhysicalSettlement - Documentation-->
+  <xsd:complexType name="SwaptionPhysicalSettlement">
+    <xsd:sequence>
+      <xsd:element name="clearedPhysicalSettlement" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Specifies whether the swap resulting from physical settlement of the swaption transaction will clear through a clearing house. The meaning of Cleared Physical Settlement is defined in the 2006 ISDA Definitions, Section 15.2 (published in Supplement number 28).</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="predeterminedClearingOrganizationPartyReference" type="PartyReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A reference to the clearing organization (CCP, DCO) to which the trade should be cleared.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="Collateral">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type for defining the obligations of the counterparty subject to credit support requirements.</xsd:documentation>
@@ -709,7 +752,6 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
-<!--View Generation: SKIPPED CollateralValueAllocation - Unsupported-->
   <xsd:complexType name="ContactInformation">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type that represents how to contact an individual or organization.</xsd:documentation>
@@ -788,7 +830,19 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
-<!--View Generation: SKIPPED CorrespondentInformation - Documentation-->
+  <xsd:complexType name="CorrespondentInformation">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that describes the information to identify a correspondent bank that will make delivery of the funds on the paying bank's behalf in the country where the payment is to be made.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:group ref="RoutingIdentification.model" />
+      <xsd:element name="correspondentPartyReference" type="PartyReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Link to the party acting as correspondent. This element can only appear within the correspondentInformation container element.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="CountryCode">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The code representation of a country or an area of special sovereignty. By default it is a valid 2 character country code as defined by the ISO standard 3166-1 alpha-2 - Codes for representation of countries http://www.niso.org/standards/resources/3166.html.</xsd:documentation>
@@ -869,8 +923,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED DateList - Unsupported-->
-<!--View Generation: SKIPPED DateOffset - Unsupported-->
   <xsd:complexType name="DateRange">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a contiguous series of calendar dates. The date range is defined as all the dates between and including the first and the last date. The first date must fall before the last date.</xsd:documentation>
@@ -898,7 +950,6 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED DateTimeList - Unsupported-->
   <xsd:complexType name="DayCountFraction">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The specification for how the number of days between two dates is calculated for purposes of calculation of a fixed or floating payment amount and the basis for how many days are assumed to be in a year. Day Count Fraction is an ISDA term. The equivalent AFB (Association Francaise de Banques) term is Calculation Basis.</xsd:documentation>
@@ -909,9 +960,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED DeterminationMethod - Unsupported-->
-<!--View Generation: SKIPPED DeterminationMethodReference - Unsupported-->
-<!--View Generation: SKIPPED DirectionalLeg - Unsupported-->
   <xsd:complexType name="Documentation">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">An entity for defining the definitions that govern the document and should include the year and type of definitions referenced, along with any relevant documentation (such as master agreement) and the date it was signed.</xsd:documentation>
@@ -961,7 +1009,6 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
-<!--View Generation: SKIPPED EmbeddedOptionType - Unsupported-->
   <xsd:complexType name="Empty">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A special type meant to be used for elements with no content and no attributes.</xsd:documentation>
@@ -994,7 +1041,7 @@
     <xsd:complexContent>
       <xsd:extension base="Exercise">
         <xsd:sequence>
-          <xsd:element name="expirationDate" type="AdjustableOrRelativeDate" minOccurs="0">
+          <xsd:element name="expirationDate" type="AdjustableOrRelativeDate">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">The last day within an exercise period for an American style option. For a European style option it is the only day within the exercise period.</xsd:documentation>
             </xsd:annotation>
@@ -1122,8 +1169,40 @@
       <xsd:element name="businessCenter" type="BusinessCenter" minOccurs="0" />
     </xsd:sequence>
   </xsd:complexType>
-<!--View Generation: SKIPPED ExerciseProcedure - Unsupported-->
-<!--View Generation: SKIPPED ExerciseProcedureOption - Unsupported-->
+  <xsd:complexType name="ExerciseProcedure">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type describing how notice of exercise should be given. This can be either manual or automatic.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:choice>
+        <xsd:element name="manualExercise" type="ManualExercise">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">Specifies that the notice of exercise must be given by the buyer to the seller or seller's agent.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+        <xsd:element name="automaticExercise" type="AutomaticExercise">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">If automatic is specified then the notional amount of the underlying swap, not previously exercised under the swaption will be automatically exercised at the expriration time on the expiration date if at such time the buyer is in-the-money, provided that the difference between the settlement rate and the fixed rate under the relevant underlying swap is not less than the specified threshold rate. The term in-the-money is assumed to have the meaning defining in the 2000 ISDA Definitions, Section 17.4 In-the-money.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:choice>
+      <xsd:element name="followUpConfirmation" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A flag to indicate whether follow-up confirmation of exercise (written or electronic) is required following telephonic notice by the buyer to the seller or seller's agent.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="limitedRightToConfirm" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Has the meaning defined as part of the 1997 ISDA Government Bond Option Definitions, section 4.5 Limited Right to Confirm Exercise. If present, (i) the Seller may request the Buyer to confirm its intent if not done on or before the expiration time on the Expiration date (ii) specific rules will apply in relation to the settlement mode.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="splitTicket" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Typically applicable to the physical settlement of bond and convertible bond options. If present, means that the Party required to deliver the bonds will divide those to be delivered as notifying party desires to facilitate delivery obligations.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="FloatingRate">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a floating rate.</xsd:documentation>
@@ -1132,15 +1211,11 @@
       <xsd:extension base="Rate">
         <xsd:sequence>
           <xsd:group ref="FloatingRateIndex.model" />
-<!--View Generation: SKIPPED floatingRateMultiplierSchedule - Unsupported-->
           <xsd:element name="spreadSchedule" type="SpreadSchedule" minOccurs="0" maxOccurs="unbounded">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">The ISDA Spread or a Spread schedule expressed as explicit spreads and dates. In the case of a schedule, the step dates may be subject to adjustment in accordance with any adjustments specified in calculationPeriodDatesAdjustments. The spread is a per annum rate, expressed as a decimal. For purposes of determining a calculation period amount, if positive the spread will be added to the floating rate and if negative the spread will be subtracted from the floating rate. A positive 10 basis point (0.1%) spread would be represented as 0.001.</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
-<!--View Generation: SKIPPED rateTreatment - Documentation-->
-<!--View Generation: SKIPPED capRateSchedule - Unsupported-->
-<!--View Generation: SKIPPED floorRateSchedule - Unsupported-->
         </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
@@ -1186,7 +1261,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED ForecastRateIndex - Unsupported-->
   <xsd:complexType name="Formula">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type describing a financial formula, with its description and components.</xsd:documentation>
@@ -1232,12 +1306,12 @@
       <xsd:documentation xml:lang="en">A type defining a time frequency, e.g. one day, three months. Used for specifying payment or calculation frequencies at which the value T (Term) is applicable.</xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
-      <xsd:element name="periodMultiplier" type="xsd:positiveInteger" minOccurs="0">
+      <xsd:element name="periodMultiplier" type="xsd:positiveInteger">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A time period multiplier, e.g. 1, 2 or 3 etc. If the period value is T (Term) then periodMultiplier must contain the value 1.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="period" type="PeriodExtendedEnum" minOccurs="0">
+      <xsd:element name="period" type="PeriodExtendedEnum">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A time period, e.g. a day, week, month, year or term of the stream.</xsd:documentation>
         </xsd:annotation>
@@ -1276,20 +1350,14 @@
           <xsd:documentation xml:lang="en">The currency in which cash settlement occurs for non-deliverable forwards and cash-settled options (non-deliverable or otherwise).</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-<!--View Generation: SKIPPED referenceCurrency - Unsupported-->
-<!--View Generation: SKIPPED notionalAmount - Unsupported-->
-<!--View Generation: Removed a degenerate choice.-->
-      <xsd:element name="fixing" type="FxFixing" minOccurs="0" maxOccurs="unbounded">
+      <xsd:element name="fixing" type="FxFixing" maxOccurs="unbounded" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Specifies the source for and timing of a fixing of an exchange rate. This is used in the agreement of non-deliverable forward trades as well as various types of FX OTC options that require observations against a particular rate. This element is optional, permitting it to be omitted where fixing details are unavailable at the point of message creation. It has multiple occurrence to support the case where fixing details must be specified for more than one currency pair e.g. on an option settled into a third currency (that is not one of the option currencies).</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-<!--View Generation: SKIPPED settlementDate - Unsupported-->
     </xsd:sequence>
   </xsd:complexType>
 <!--10-17-2014: Added new simplified FxCashSettlementSimple model to support Volatility products-->
-<!--View Generation: SKIPPED FxCashSettlementSimple - Unsupported-->
-<!--View Generation: SKIPPED FxInformationSource - Unsupported-->
   <xsd:complexType name="FxFixing">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type that specifies the source for and timing of a fixing of an exchange rate. This is used in the agreement of non-deliverable forward trades as well as various types of FX OTC options that require observations against a particular rate.</xsd:documentation>
@@ -1305,7 +1373,6 @@
           <xsd:documentation xml:lang="en">Describes the specific date when a non-deliverable forward or cash-settled option will "fix" against a particular rate, which will be used to compute the ultimate cash settlement. This element should be omitted where a single, discrete fixing date cannot be identified e.g. on an american option, where fixing may occur at any date on a continuous range.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-<!--View Generation: SKIPPED fxSpotRateSource - Unsupported-->
     </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="FxRate">
@@ -1325,8 +1392,6 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
-<!--View Generation: SKIPPED FxRateSourceFixing - Unsupported-->
-<!--View Generation: SKIPPED FxSettlementRateSource - Unsupported-->
   <xsd:complexType name="FxSpotRateSource">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining the rate source and fixing time for an fx rate.</xsd:documentation>
@@ -1359,7 +1424,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED GrossCashflow - Unsupported-->
   <xsd:complexType name="IdentifiedCurrency">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">Specifies Currency with ID attribute.</xsd:documentation>
@@ -1370,7 +1434,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED IdentifiedCurrencyReference - Unsupported-->
   <xsd:complexType name="IdentifiedDate">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A date which can be referenced elsewhere.</xsd:documentation>
@@ -1391,7 +1454,16 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED IdentifiedRate - Unsupported-->
+  <xsd:complexType name="IdentifiedRate">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A rate which can be referenced elsewhere.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="xsd:decimal">
+        <xsd:attribute name="id" type="xsd:ID" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
   <xsd:complexType name="IndependentAmount">
     <xsd:sequence>
       <xsd:group ref="PayerReceiver.model" />
@@ -1451,10 +1523,24 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED InterestAccrualsCompoundingMethod - Unsupported-->
-<!--View Generation: SKIPPED InterestAccrualsMethod - Unsupported-->
-<!--View Generation: SKIPPED IntermediaryInformation - Documentation-->
-<!--View Generation: SKIPPED InterpolationMethod - Unsupported-->
+  <xsd:complexType name="IntermediaryInformation">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that describes the information to identify an intermediary through which payment will be made by the correspondent bank to the ultimate beneficiary of the funds.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:group ref="RoutingIdentification.model" />
+      <xsd:element name="intermediarySequenceNumber" type="xsd:positiveInteger">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A sequence number that gives the position of the current intermediary in the chain of payment intermediaries. The assumed domain value set is an ascending sequence of integers starting from 1.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="intermediaryPartyReference" type="PartyReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Reference to the party acting as intermediary.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="Language">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The data type used for indicating the language of the resource, described using the ISO 639-2/T Code.</xsd:documentation>
@@ -1471,8 +1557,6 @@
     </xsd:annotation>
     <xsd:attribute name="id" type="xsd:ID" />
   </xsd:complexType>
-<!--View Generation: SKIPPED LegId - Unsupported-->
-<!--View Generation: SKIPPED LegIdentifier - Unsupported-->
   <xsd:complexType name="LegalEntity">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a legal entity.</xsd:documentation>
@@ -1490,7 +1574,6 @@
           </xsd:annotation>
         </xsd:element>
       </xsd:sequence>
-<!--View Generation: SKIPPED entityId - Technical-->
     </xsd:choice>
     <xsd:attribute name="id" type="xsd:ID" />
   </xsd:complexType>
@@ -1504,8 +1587,23 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED MainPublication - Unsupported-->
-<!--View Generation: SKIPPED ManualExercise - Unsupported-->
+  <xsd:complexType name="ManualExercise">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type defining manual exercise, i.e. that the option buyer counterparty must give notice to the option seller of exercise.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="exerciseNotice" type="ExerciseNotice" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Definition of the party to whom notice of exercise should be given.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="fallbackExercise" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">If fallback exercise is specified then the notional amount of the underlying swap, not previously exercised under the swaption, will be automatically exercised at the expiration time on the expiration date if at such time the buyer is in-the-money, provided that the difference between the settlement rate and the fixed rate under the relevant underlying swap is not less than one tenth of a percentage point (0.10% or 0.001). The term in-the-money is assumed to have the meaning defined in the 2000 ISDA Definitions, Section 17.4. In-the-money.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="MasterAgreement">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">An entity for defining the agreement executed between the parties and intended to govern all OTC derivatives transactions between those parties.</xsd:documentation>
@@ -1598,7 +1696,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED MatchId - Unsupported-->
   <xsd:complexType name="Math" mixed="true">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a mathematical expression.</xsd:documentation>
@@ -1685,7 +1782,7 @@
     <xsd:complexContent>
       <xsd:extension base="NonNegativeSchedule">
         <xsd:sequence>
-          <xsd:element name="currency" type="Currency" minOccurs="0">
+          <xsd:element name="currency" type="Currency">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">The currency in which an amount is denominated.</xsd:documentation>
             </xsd:annotation>
@@ -1708,13 +1805,28 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED NonNegativePayment - Unsupported-->
+  <xsd:complexType name="NonNegativePayment">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A complex type to specify non negative payments.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="PaymentBaseExtended">
+        <xsd:sequence>
+          <xsd:element name="paymentAmount" type="NonNegativeMoney" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Non negative payment amount.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
   <xsd:complexType name="NonNegativeSchedule">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a schedule of non-negative rates or amounts in terms of an initial value and then a series of step date and value pairs. On each step date the rate or amount changes to the new step value. The series of step date and value pairs are optional. If not specified, this implies that the initial value remains unchanged over time.</xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
-      <xsd:element name="initialValue" type="NonNegativeDecimal" minOccurs="0">
+      <xsd:element name="initialValue" type="NonNegativeDecimal">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">The non-negative initial rate or amount, as the case may be. An initial rate of 5% would be represented as 0.05.</xsd:documentation>
         </xsd:annotation>
@@ -1743,8 +1855,6 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED NotionalAmount - Unsupported-->
-<!--View Generation: SKIPPED NotionalAmountReference - Unsupported-->
   <xsd:complexType name="NotionalReference">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A reference to the notional amount.</xsd:documentation>
@@ -1755,11 +1865,8 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED NumberOfOptionsReference - Unsupported-->
-<!--View Generation: SKIPPED NumberOfUnitsReference - Unsupported-->
 <!--2015-01-06: GFXD: Accrual/Target-->
 <!--2015-01-08: FpML FX WG: rename to ObservationFrequency-->
-<!--View Generation: SKIPPED ObservationFrequency - Unsupported-->
   <xsd:complexType name="Offset">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining an offset used in calculating a new date relative to a reference date. E.g. calendar days, business days, Commodity Business days, etc..</xsd:documentation>
@@ -1776,7 +1883,6 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED OffsetPrevailingTime - Unsupported-->
   <xsd:complexType name="OnBehalfOf">
     <xsd:sequence>
       <xsd:element name="partyReference" type="PartyReference" minOccurs="0">
@@ -1851,7 +1957,7 @@
     </xsd:annotation>
     <xsd:simpleContent>
       <xsd:extension base="Scheme">
-        <xsd:attribute name="partyGroupTypeScheme" type="NonEmptyURI" />
+        <xsd:attribute name="partyGroupTypeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/party-group-type" />
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
@@ -1944,11 +2050,7 @@
           <xsd:element name="paymentType" type="PaymentType" minOccurs="0">
             <xsd:annotation></xsd:annotation>
           </xsd:element>
-<!--View Generation: SKIPPED settlementInformation - Documentation-->
-<!--View Generation: SKIPPED discountFactor - NonStandardFeature-->
-<!--View Generation: SKIPPED presentValueAmount - NonStandardFeature-->
         </xsd:sequence>
-<!--View Generation: SKIPPED href - Unsupported-->
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
@@ -1958,7 +2060,23 @@
     </xsd:annotation>
     <xsd:attribute name="id" type="xsd:ID" />
   </xsd:complexType>
-<!--View Generation: SKIPPED PaymentBaseExtended - Unsupported-->
+  <xsd:complexType name="PaymentBaseExtended" abstract="true">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">Base type for payments.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="PaymentBase">
+        <xsd:sequence>
+          <xsd:group ref="PayerReceiver.model" />
+          <xsd:element name="paymentDate" type="AdjustableOrRelativeDate">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The payment date, which can be expressed as either an adjustable or relative date.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
   <xsd:complexType name="PaymentDetail">
     <xsd:complexContent>
       <xsd:extension base="PaymentBase">
@@ -1968,8 +2086,7 @@
               <xsd:documentation xml:lang="en">Payment date.</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
-<!--View Generation: Removed a degenerate choice.-->
-          <xsd:sequence>
+          <xsd:sequence minOccurs="0">
             <xsd:element name="paymentRule" type="PaymentRule" minOccurs="0">
               <xsd:annotation>
                 <xsd:documentation xml:lang="en">A type defining the calculation rule.</xsd:documentation>
@@ -1985,8 +2102,6 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED PaymentDetails - Unsupported-->
-<!--View Generation: SKIPPED PaymentReference - Unsupported-->
   <xsd:complexType name="PaymentRule" abstract="true">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The abstract base type from which all calculation rules of the independent amount must be derived.</xsd:documentation>
@@ -2004,12 +2119,12 @@
       <xsd:documentation xml:lang="en">A type to define recurring periods or time offsets.</xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
-      <xsd:element name="periodMultiplier" type="xsd:integer" minOccurs="0">
+      <xsd:element name="periodMultiplier" type="xsd:integer">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A time period multiplier, e.g. 1, 2 or 3 etc. A negative value can be used when specifying an offset relative to another date, e.g. -2 days.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="period" type="PeriodEnum" minOccurs="0">
+      <xsd:element name="period" type="PeriodEnum">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A time period, e.g. a day, week, month or year of the stream. If the periodMultiplier value is 0 (zero) then period must contain the value D (day).</xsd:documentation>
         </xsd:annotation>
@@ -2017,7 +2132,6 @@
     </xsd:sequence>
     <xsd:attribute name="id" type="xsd:ID" />
   </xsd:complexType>
-<!--View Generation: SKIPPED PeriodicDates - Unsupported-->
   <xsd:complexType name="Person">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type that represents information about a person connected with a trade or business process.</xsd:documentation>
@@ -2092,9 +2206,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED PositiveMoney - Unsupported-->
-<!--View Generation: SKIPPED PrevailingTime - Unsupported-->
-<!--View Generation: SKIPPED PricingStructure - Unsupported-->
   <xsd:complexType name="PrincipalExchanges">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining which principal exchanges occur for the stream.</xsd:documentation>
@@ -2127,7 +2238,7 @@
   </xsd:complexType>
   <xsd:complexType name="ProductId">
     <xsd:simpleContent>
-      <xsd:extension base="NonEmptyScheme">
+      <xsd:extension base="NonEmptyLongScheme">
         <xsd:attribute name="productIdScheme" type="NonEmptyURI" />
       </xsd:extension>
     </xsd:simpleContent>
@@ -2144,12 +2255,11 @@
   </xsd:complexType>
   <xsd:complexType name="ProductType">
     <xsd:simpleContent>
-      <xsd:extension base="Scheme">
+      <xsd:extension base="NonEmptyLongScheme">
         <xsd:attribute name="productTypeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/product-taxonomy" />
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED ProposedCollateralAllocation - Unsupported-->
   <xsd:complexType name="QuotedCurrencyPair">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type that describes the composition of a rate that has been quoted or is to be quoted. This includes the two currencies and the quotation relationship between the two currencies and is used as a building block throughout the FX specification.</xsd:documentation>
@@ -2244,7 +2354,6 @@
       <xsd:documentation xml:lang="en">The abstract base class for all types which define intra-document pointers.</xsd:documentation>
     </xsd:annotation>
   </xsd:complexType>
-<!--View Generation: SKIPPED ReferenceAmount - Unsupported-->
   <xsd:complexType name="ReferenceBank">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type to describe an institution (party) identified by means of a coding scheme and an optional name.</xsd:documentation>
@@ -2340,7 +2449,6 @@
               <xsd:documentation xml:lang="en">Specifies the anchor as an href attribute. The href attribute value is a pointer style reference to the element or component elsewhere in the document where the anchor date is defined.</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
-<!--View Generation: SKIPPED adjustedDate - DateAdjustments-->
         </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
@@ -2366,7 +2474,6 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED RelativeDateSequence - Unsupported-->
   <xsd:complexType name="ReportingRegimeName">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">An identifier of an reporting regime or format used for regulatory reporting, for example DoddFrankAct, MiFID, HongKongOTCDRepository, etc.</xsd:documentation>
@@ -2377,7 +2484,16 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED RequiredIdentifierDate - Unsupported-->
+  <xsd:complexType name="RequiredIdentifierDate">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A date with a required identifier which can be referenced elsewhere.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="xsd:date">
+        <xsd:attribute name="id" type="xsd:ID" use="required" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
   <xsd:complexType name="ResetFrequency">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining the reset frequency. In the case of a weekly reset, also specifies the day of the week that the reset occurs. If the reset frequency is greater than the calculation period frequency the this implies that more or more reset dates is established for each calculation period and some form of rate averaginhg is applicable. The specific averaging method of calculation is specified in FloatingRateCalculation. In case the reset frequency is of value T (term), the period is defined by the swap\swapStream\calculationPerioDates\effectiveDate and the swap\swapStream\calculationPerioDates\terminationDate.</xsd:documentation>
@@ -2500,7 +2616,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED ReturnSwapNotionalAmountReference - Unsupported-->
   <xsd:complexType name="Rounding">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a rounding direction and precision to be used in the rounding of a rate.</xsd:documentation>
@@ -2518,11 +2633,50 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
-<!--View Generation: SKIPPED Routing - Documentation-->
-<!--View Generation: SKIPPED RoutingExplicitDetails - Documentation-->
-<!--View Generation: SKIPPED RoutingId - Documentation-->
-<!--View Generation: SKIPPED RoutingIds - Documentation-->
-<!--View Generation: SKIPPED RoutingIdsAndExplicitDetails - Documentation-->
+  <xsd:complexType name="Routing">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that provides three alternative ways of identifying a party involved in the routing of a payment. The identification may use payment system identifiers only; actual name, address and other reference information; or a combination of both.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:group ref="RoutingIdentification.model" />
+  </xsd:complexType>
+  <xsd:complexType name="RoutingExplicitDetails">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that models name, address and supplementary textual information for the purposes of identifying a party involved in the routing of a payment.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:group ref="RoutingExplicitDetails.model" />
+  </xsd:complexType>
+  <xsd:complexType name="RoutingId">
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="routingIdCodeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/external/iso9362" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="RoutingIds">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that provides for identifying a party involved in the routing of a payment by means of one or more standard identification codes. For example, both a SWIFT BIC code and a national bank identifier may be required.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="routingId" type="RoutingId" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A unique identifier for party that is a participant in a recognized payment system.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="RoutingIdsAndExplicitDetails">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that provides a combination of payment system identification codes with physical postal address details, for the purposes of identifying a party involved in the routing of a payment.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="routingIds" type="RoutingIds" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A set of unique identifiers for a party, eachone identifying the party within a payment system. The assumption is that each party will not have more than one identifier within the same payment system.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:group ref="RoutingExplicitDetails.model" />
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="Schedule">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a schedule of rates or amounts in terms of an initial value and then a series of step date and value pairs. On each step date the rate or amount changes to the new step value. The series of step date and value pairs are optional. If not specified, this implies that the initial value remains unchanged over time.</xsd:documentation>
@@ -2551,11 +2705,72 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED SettlementInformation - Documentation-->
-<!--View Generation: SKIPPED SettlementInstruction - Documentation-->
-<!--View Generation: SKIPPED SettlementMethod - Documentation-->
-<!--View Generation: SKIPPED SettlementPriceDefaultElection - Unsupported-->
-<!--View Generation: SKIPPED SettlementPriceSource - Unsupported-->
+  <xsd:complexType name="SettlementInformation">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that represents the choice of methods for settling a potential currency payment resulting from a trade: by means of a standard settlement instruction, by netting it out with other payments, or with an explicit settlement instruction.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:choice>
+      <xsd:element name="standardSettlementStyle" type="StandardSettlementStyleEnum">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">An optional element used to describe how a trade will settle. This defines a scheme and is used for identifying trades that are identified as settling standard and/or flagged for settlement netting.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="settlementInstruction" type="SettlementInstruction">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">An explicit specification of how a currency payment is to be made, when the payment is not netted and the route is other than the recipient's standard settlement instruction.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:choice>
+  </xsd:complexType>
+  <xsd:complexType name="SettlementInstruction">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that models a complete instruction for settling a currency payment, including the settlement method to be used, the correspondent bank, any intermediary banks and the ultimate beneficary.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="settlementMethod" type="SettlementMethod" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The mechanism by which settlement is to be made. The scheme of domain values will include standard mechanisms such as CLS, Fedwire, Chips ABA, Chips UID, SWIFT, CHAPS and DDA.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="correspondentInformation" type="CorrespondentInformation" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The information required to identify the correspondent bank that will make delivery of the funds on the paying bank's behalf in the country where the payment is to be made</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="intermediaryInformation" type="IntermediaryInformation" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Information to identify an intermediary through which payment will be made by the correspondent bank to the ultimate beneficiary of the funds.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="beneficiaryBank" type="Beneficiary" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The bank that acts for the ultimate beneficiary of the funds in receiving payments.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="beneficiary" type="Beneficiary">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The ultimate beneficiary of the funds. The beneficiary can be identified either by an account at the beneficiaryBank (qv) or by explicit routingInformation. This element provides for the latter.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="depositoryPartyReference" type="PartyReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Reference to the depository of the settlement.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="splitSettlement" type="SplitSettlement" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The set of individual payments that are to be made when a currency payment settling a trade needs to be split between a number of ultimate beneficiaries. Each split payment may need to have its own routing information.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="SettlementMethod">
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="settlementMethodScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/settlement-method" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
   <xsd:complexType name="SettlementRateOption">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining the settlement rate options through a scheme reflecting the terms of the Annex A to the 1998 FX and Currency Option Definitions.</xsd:documentation>
@@ -2583,7 +2798,6 @@
       </xsd:element>
     </xsd:choice>
   </xsd:complexType>
-<!--View Generation: SKIPPED SharedAmericanExercise - Unsupported-->
   <xsd:complexType name="SimplePayment">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A complex type to specified payments in a simpler fashion than the Payment type. This construct should be used from the version 4.3 onwards.</xsd:documentation>
@@ -2602,7 +2816,28 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED SplitSettlement - Documentation-->
+  <xsd:complexType name="SplitSettlement">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that supports the division of a gross settlement amount into a number of split settlements, each requiring its own settlement instruction.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="splitSettlementAmount" type="Money">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">One of the monetary amounts in a split settlement payment.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="beneficiaryBank" type="Routing" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The bank that acts for the ultimate beneficiary of the funds in receiving payments.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="beneficiary" type="Routing">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The ultimate beneficiary of the funds. The beneficiary can be identified either by an account at the beneficiaryBank (qv) or by explicit routingInformation. This element provides for the latter.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="SpreadSchedule">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">Adds an optional spread type element to the Schedule to identify a long or short spread value.</xsd:documentation>
@@ -2615,7 +2850,6 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED SpreadScheduleReference - Unsupported-->
   <xsd:complexType name="SpreadScheduleType">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">Defines a Spread Type Scheme to identify a long or short spread value.</xsd:documentation>
@@ -2690,8 +2924,6 @@
     </xsd:sequence>
     <xsd:attribute name="id" type="xsd:ID" />
   </xsd:complexType>
-<!--View Generation: SKIPPED StrikeSchedule - Unsupported-->
-<!--View Generation: SKIPPED Stub - Unsupported-->
   <xsd:complexType name="StubValue">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining how a stub calculation period amount is calculated. A single floating rate tenor different to that used for the regular part of the calculation periods schedule may be specified, or two floating rate tenors many be specified. If two floating rate tenors are specified then Linear Interpolation (in accordance with the 2000 ISDA Definitions, Section 8.3 Interpolation) is assumed to apply. Alternatively, an actual known stub rate or stub amount may be specified.</xsd:documentation>
@@ -2702,8 +2934,6 @@
           <xsd:documentation xml:lang="en">The rates to be applied to the initial or final stub may be the linear interpolation of two different rates. While the majority of the time, the rate indices will be the same as that specified in the stream and only the tenor itself will be different, it is possible to specift two different rates. For example, a 2 month stub period may use the linear interpolation of a 1 month and 3 month rate. The different rates would be specified in this component. Note that a maximum of two rates can be specified. If a stub period uses the same floating rate index, including tenor, as the regular calculation periods then this should not be specified again within this component, i.e. the stub calculation period amount component may not need to be specified even if there is an initial or final stub period. If a stub period uses a different floating rate index compared to the regular calculation periods then this should be specified within this component. If specified here, they are likely to have id attributes, allowing them to be referenced from within the cashflows component.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-<!--View Generation: SKIPPED stubRate - Unsupported-->
-<!--View Generation: SKIPPED stubAmount - Unsupported-->
     </xsd:choice>
   </xsd:complexType>
   <xsd:complexType name="SupervisoryBody">
@@ -2733,7 +2963,6 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
-<!--View Generation: SKIPPED TimezoneLocation - Unsupported-->
   <xsd:complexType name="TradeId">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A trade reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
@@ -2745,7 +2974,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-<!--View Generation: SKIPPED UnderlyerInterestLeg - Unsupported-->
   <xsd:complexType name="Unit">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type used to record information about a unit, subdivision, desk, or other similar business entity.</xsd:documentation>
@@ -2793,7 +3021,6 @@
           <xsd:documentation xml:lang="en">The business day convention and financial business centers used for adjusting the date if it would otherwise fall on a day that is not a business date in the specified business centers.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-<!--View Generation: SKIPPED adjustedDate - DateAdjustments-->
     </xsd:sequence>
   </xsd:group>
   <xsd:group name="BusinessCentersOrReference.model">
@@ -2808,7 +3035,7 @@
   </xsd:group>
   <xsd:group name="BuyerSeller.model">
     <xsd:sequence>
-      <xsd:element name="buyerPartyReference" type="PartyReference" minOccurs="0">
+      <xsd:element name="buyerPartyReference" type="PartyReference">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A reference to the party that buys this instrument, ie. pays for this instrument and receives the rights defined by it. See 2000 ISDA definitions Article 11.1 (b). In the case of FRAs this the fixed rate payer.</xsd:documentation>
         </xsd:annotation>
@@ -2818,7 +3045,7 @@
           <xsd:documentation xml:lang="en">A reference to the account that buys this instrument.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="sellerPartyReference" type="PartyReference" minOccurs="0">
+      <xsd:element name="sellerPartyReference" type="PartyReference">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A reference to the party that sells ("writes") this instrument, i.e. that grants the rights defined by this instrument and in return receives a payment for it. See 2000 ISDA definitions Article 11.1 (a). In the case of FRAs this is the floating rate payer.</xsd:documentation>
         </xsd:annotation>
@@ -2830,10 +3057,9 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
-<!--View Generation: SKIPPED CollateralPartyAndAccountReferences.model - Unsupported-->
   <xsd:group name="FloatingRateIndex.model">
     <xsd:sequence>
-      <xsd:element name="floatingRateIndex" type="FloatingRateIndex" minOccurs="0" />
+      <xsd:element name="floatingRateIndex" type="FloatingRateIndex" />
       <xsd:element name="indexTenor" type="Period" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">The ISDA Designated Maturity, i.e. the tenor of the floating rate.</xsd:documentation>
@@ -2994,7 +3220,7 @@
 <!--10-17-2014: Volatility Variance Swap/Volatility Swap - refactored PayerReceiver.model into Payer.model and Receiver.model to be used when Receiver is optional-->
   <xsd:group name="Payer.model">
     <xsd:sequence>
-      <xsd:element name="payerPartyReference" type="PartyReference" minOccurs="0">
+      <xsd:element name="payerPartyReference" type="PartyReference">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A reference to the party responsible for making the payments defined by this structure.</xsd:documentation>
         </xsd:annotation>
@@ -3021,9 +3247,6 @@
       </xsd:group>
     </xsd:sequence>
   </xsd:group>
-<!--View Generation: SKIPPED PaymentDiscounting.model - Unsupported-->
-<!--View Generation: SKIPPED Period.model - Unsupported-->
-<!--View Generation: SKIPPED Premium.model - Unsupported-->
   <xsd:group name="Product.model">
     <xsd:sequence>
       <xsd:element name="primaryAssetClass" type="AssetClass" minOccurs="0">
@@ -3031,9 +3254,7 @@
           <xsd:documentation xml:lang="en">A classification of the most important risk class of the trade. FpML defines a simple asset class categorization using a coding scheme.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-<!--View Generation: SKIPPED secondaryAssetClass - Unsupported-->
-<!--View Generation: Removed a degenerate choice.-->
-      <xsd:sequence>
+      <xsd:sequence minOccurs="0">
         <xsd:element name="productType" type="ProductType" minOccurs="0" maxOccurs="unbounded">
           <xsd:annotation>
             <xsd:documentation xml:lang="en">A classification of the type of product. FpML defines a simple product categorization using a coding scheme.</xsd:documentation>
@@ -3045,14 +3266,12 @@
           </xsd:annotation>
         </xsd:element>
       </xsd:sequence>
-<!--View Generation: SKIPPED assetClass - Other-new view doesn't need to maintain compatibility with deprecated sequence-->
-<!--View Generation: SKIPPED embeddedOptionType - Unsupported-->
     </xsd:sequence>
   </xsd:group>
 <!--10-17-2014: Volatility Variance Swap/Volatility Swap - refactored PayerReceiver.model into Payer.model and Receiver.model to be used when Receiver is optional-->
   <xsd:group name="Receiver.model">
     <xsd:sequence>
-      <xsd:element name="receiverPartyReference" type="PartyReference" minOccurs="0">
+      <xsd:element name="receiverPartyReference" type="PartyReference">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A reference to the party that receives the payments corresponding to this structure.</xsd:documentation>
         </xsd:annotation>
@@ -3064,11 +3283,49 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
-<!--View Generation: SKIPPED RoutingExplicitDetails.model - Documentation-->
-<!--View Generation: SKIPPED RoutingIdentification.model - Documentation-->
-<!--View Generation: SKIPPED SettlementAmountOrCurrency.model - Unsupported-->
-<!--View Generation: SKIPPED StockLoan.model - Unsupported-->
-<!--View Generation: SKIPPED UnitContract.model - Unsupported-->
+  <xsd:group name="RoutingExplicitDetails.model">
+    <xsd:sequence>
+      <xsd:element name="routingName" type="String">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A real name that is used to identify a party involved in the routing of a payment.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="routingAddress" type="Address" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A physical postal address via which a payment can be routed.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="routingAccountNumber" type="String" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">An account number via which a payment can be routed.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="routingReferenceText" type="String" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A piece of free-format text used to assist the identification of a party involved in the routing of a payment.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
+  <xsd:group name="RoutingIdentification.model">
+    <xsd:choice>
+      <xsd:element name="routingIds" type="RoutingIds">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A set of unique identifiers for a party, eachone identifying the party within a payment system. The assumption is that each party will not have more than one identifier within the same payment system.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="routingExplicitDetails" type="RoutingExplicitDetails">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A set of details that is used to identify a party involved in the routing of a payment when the party does not have a code that identifies it within one of the recognized payment systems.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="routingIdsAndExplicitDetails" type="RoutingIdsAndExplicitDetails">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A combination of coded payment system identifiers and details for physical addressing for a party involved in the routing of a payment.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:choice>
+  </xsd:group>
   <xsd:complexType name="IssuerId">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The data type used for issuer identifiers.</xsd:documentation>
