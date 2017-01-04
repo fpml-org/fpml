@@ -10,8 +10,7 @@ ECHO Processing examples in ..\XML
    java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/commodity-derivatives/*.xml > validation_errors/commodity-derivatives.xml
    ECHO Processing correlation-swaps
    java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/validation/invalid-testcases/*.xml > validation_errors/invalid-testcases.xml
-   java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/validation/invalid-testcases/*.xml > invalid-testcases.xml
-   java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/correlation-swaps/*.xml > correlation-swaps.xml
+      java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/correlation-swaps/*.xml > validation_errors/correlation-swaps.xml
    ECHO Processing credit-derivatives 
    java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/credit-derivatives/*.xml > validation_errors/credit-derivatives.xml
    ECHO Processing dividend-swaps
@@ -31,15 +30,13 @@ ECHO Processing examples in ..\XML
    ECHO Processing loan
    java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/loan/*.xml > validation_errors/loan.xml
    ECHO Processing repo
-   java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/repo/*.xml > repo.xml
+   java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/repo/*.xml > validation_errors/repo.xml
    ECHO Processing securities
-   java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/securities/*.xml > repo.xml
+   java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/securities/*.xml > validation_errors/securities.xml
    rem ECHO Processing total-return-swaps
    rem java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/total-return-swaps/*.xml
    ECHO Processing validation/invalid-testcases
    java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/validation/invalid-testcases/*.xml > validation_errors/invalid-testcases.xml
-   ECHO Processing validation/invalid-testcases
-   java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/validation/invalid-testcases/*.xml > invalid-testcases.xml
    rem ECHO Processing validation/valid-testcases
    rem java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/validation/valid-testcases/*.xml
    REM ECHO Processing valuation
@@ -47,10 +44,7 @@ ECHO Processing examples in ..\XML
    ECHO Processing variance-swaps
    java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/variance-swaps/*.xml > validation_errors/variance-swaps.xml
       ECHO Processing volatility-swaps
-   java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/volatility-swaps/*.xml > volatility-swaps.xml
-   
-      ECHO Processing invalid-testcases
-   java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/validation/invalid-testcases/*.xml > invalid-testcases.xml
+   java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/products/volatility-swaps/*.xml > validation_errors/volatility-swaps.xml
    REM ECHO Processing messaging
    REM java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/messaging/*.xml
    REM java -cp handcoded.jar;lib\xml-apis.jar;lib\xercesimpl.jar demo.com.handcoded.fpml.Validate -catalog files-fpml/catalog-fpml-5-9.xml -schemaOnly ../xml/confirmation/messaging/allocations/*.xml
