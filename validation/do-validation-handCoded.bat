@@ -1,6 +1,5 @@
 @echo off
 ECHO Deleting previously generated validation reports, if any...
-del 
 del validation_errors
 md validation_errors
 ECHO Processing examples in ..\XML
