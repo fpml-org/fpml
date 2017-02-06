@@ -799,7 +799,9 @@
 	<xsl:template match="*:creditDefaultSwap[..//*:documentation/*:contractualMatrix/*:matrixTerm]" mode="product-type" priority="1">Credit:SingleName:Corporate:<xsl:value-of select="..//*:documentation/*:contractualMatrix/*:matrixTerm"/></xsl:template>	
 
 	<xsl:template match="*:creditDefaultSwap[.//*:indexReferenceInformation/*:tranche]" mode="product-type" priority="10">Credit:IndexTranche:Lcdx:Lcdxtranche</xsl:template>	
-	<xsl:template match="*:creditDefaultSwap[.//*:indexReferenceInformation]" mode="product-type" priority="9">Credit:Index:CDX:CDXHY</xsl:template>	
+	<xsl:template match="*:creditDefaultSwap[.//*:indexReferenceInformation]" mode="product-type" priority="8">Credit:Index:CDX:CDXHY</xsl:template>	
+	<xsl:template match="*:creditDefaultSwap[../contractualTermsSupplement/type='SP']" mode="product-type" priority="9">Credit:Index:SP</xsl:template>	
+	<xsl:template match="*:creditDefaultSwap[feeLeg/periodicPayment/floatingAmountCalculation]" mode="product-type" priority="9">Credit:Index:iBoxx</xsl:template>	
 	<xsl:template match="*:creditDefaultSwap[.//*:loan]" mode="product-type" priority="10">Credit:SingleName:Loans:ELCDS</xsl:template>	
 	<xsl:template match="*:creditDefaultSwap[.//*:mortgage]" mode="product-type" priority="10">Credit:SingleName:ABS:CMBS</xsl:template>	
 
