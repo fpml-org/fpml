@@ -8,7 +8,6 @@
   <xsd:annotation>
     <xsd:appinfo>
       <view:exclusive view="pretrade" />
-      <view:exclusive view="recordkeeping" />
     </xsd:appinfo>
   </xsd:annotation>
   <xsd:include schemaLocation="fpml-business-events.xsd" />
@@ -307,11 +306,6 @@
     </xsd:complexContent>
   </xsd:complexType>
   <xsd:complexType name="OrderBookId">
-  <xsd:annotation>
-    <xsd:appinfo>
-      <view:exclusive view="recordkeeping" />
-    </xsd:appinfo>
-  </xsd:annotation>
     <xsd:simpleContent>
       <xsd:extension base="Scheme">
         <xsd:attribute name="orderBookIdScheme" type="NonEmptyURI"  />
@@ -410,7 +404,7 @@
 	    <xsd:element name="selfExecutionPrevented" type="xsd:boolean" minOccurs="0"/>
     </xsd:sequence>
   </xsd:complexType>
-  <xsd:complexType name="OrderStatus">
+  <xsd:complexType name="OrderReport">
     <xsd:sequence>
       <xsd:annotation>
         <xsd:appinfo>
@@ -435,7 +429,6 @@
             <xsd:annotation>
               <xsd:appinfo>
                 <view:override view="pretrade" minOccurs="1" />
-                <view:override view="recordkeeping" minOccurs="1" />
               </xsd:appinfo>
             </xsd:annotation>
           </xsd:element>
@@ -556,7 +549,6 @@
               <xsd:annotation>
                 <xsd:appinfo>
                   <view:skip view="transparency" />
-                  <view:skip view="recordkeeping" />
                 </xsd:appinfo>
               </xsd:annotation>
             </xsd:element>
@@ -571,16 +563,124 @@
         </xsd:sequence>
     </xsd:sequence>
   </xsd:complexType>
-  <xsd:complexType name="OrderStatusNotification">
+	<xsd:complexType name="OrderStatus">
+		<xsd:sequence>
+			<xsd:annotation>
+				<xsd:appinfo>
+					<view:override view="pretrade" minOccurs="1"/>
+				</xsd:appinfo>
+			</xsd:annotation>
+			<xsd:choice>
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="pretrade" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:sequence>
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="pretrade" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+					<xsd:element name="requesterOrderId" type="NormalizedString">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:override view="pretrade" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="orderId" type="NormalizedString" minOccurs="0"/>
+				</xsd:sequence>
+				<xsd:element name="orderId" type="NormalizedString">
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="pretrade" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				</xsd:choice>
+			<xsd:element name="submittedTime" type="xsd:dateTime" minOccurs="0"/>
+			<xsd:element name="order" type="String" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">echo back the order (placeholder type for now)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="status" type="OrderStatusEnum"/>
+			<xsd:choice minOccurs="0">
+				<xsd:sequence>
+					<xsd:element name="reason" type="Reason" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Reason for a rejected quote </xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="counterofferQuote" type="String" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Supply a counter-offer quote, e.g. if order is rejected / DUMMY placeholder.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:sequence>
+					<xsd:element name="totalSize" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Number of units of the product being ordered.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="fills" type="xsd:integer" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Number of fills so far.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="filledSize" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Number of units of the product filled so far</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="remainingSize" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Number of units of the product remaining to be filled</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="fill" type="OrderFill" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Info about the fills</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:choice minOccurs="0">
+						<xsd:element name="trade" type="Trade">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">trade description.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded"/>
+						<xsd:element name="tradePackage" type="TradePackage">
+							<xsd:annotation>
+								<xsd:appinfo>
+									<view:skip view="transparency"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:element name="creditLimitReference" type="CreditLimitReference" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="OrderStatusNotification">
+		<xsd:complexContent>
+			<xsd:extension base="NotificationMessage">
+				<xsd:sequence>
+					<xsd:element name="orderStatus" type="OrderStatus" maxOccurs="unbounded"/>
+					<xsd:group ref="PartiesAndAccounts.model" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+  <xsd:complexType name="OrderStatusReport">
     <xsd:complexContent>
-      <xsd:extension base="NotificationMessage">
-		  <xsd:annotation>
-		    <xsd:appinfo>
-		      <view:override view="recordkeeping" base="CorrectableRequestMessage" />
-		    </xsd:appinfo>
-		  </xsd:annotation>
+      <xsd:extension base="CorrectableRequestMessage">
         <xsd:sequence>
-          <xsd:element name="orderStatus" type="OrderStatus" maxOccurs="unbounded" minOccurs="0">
+          <xsd:element name="orderStatus" type="OrderReport" maxOccurs="unbounded" minOccurs="0">
             <xsd:annotation>
               <xsd:appinfo>
                 <view:override view="confirmation" minOccurs="1" />
@@ -832,6 +932,7 @@
 	  </xsd:annotation>
   </xsd:element>
   <xsd:element name="orderStatusNotification" type="OrderStatusNotification" />
+  <xsd:element name="orderStatusReport" type="OrderStatusReport" />
 <!-- Other existing messages used: serviceNotification -->
 </xsd:schema>
 
