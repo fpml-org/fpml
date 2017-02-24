@@ -3,6 +3,10 @@ ECHO Deleting previously generated validation reports, if any...
 del 
 del validation_errors
 md validation_errors
+
+ECHO Generating the last version of coding-schemes...
+call do-scheme-merge.bat
+cd validation
 ECHO Processing examples in ..\XML
    ECHO Processing bond-options
    java -jar toolkit.jar -t files-core -p files-fpml -S files-fpml/data -c files-fpml/catalog-fpml-5-10.xml -b 5-10 -w http://www.fpml.org/FpML-5/confirmation -r AllRules -i ../xml/confirmation/products/bond-options/ -o validation_errors/bond-options.xml

@@ -2,7 +2,6 @@ rem Copyright (c) 2002-2015
 @echo off
 rem
 cd ..
-echo Do HTML for Scheme descriptions
 echo ================================
 call env
 md merged-schemes
