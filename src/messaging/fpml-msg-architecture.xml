@@ -1045,7 +1045,7 @@
 				<bullet>tradePackage</bullet>
 			</bullets>
 			<section name="Combination of Events within Messages" view="pretrade confirmation reporting transparency recordkeeping">
-				<paragraph>The Events.model group defines the collection of events (e.g., trade, amendment, novation, termination, option expiry, etc...) available for use within messages. From version 5.0 to 5.7, all the events are available in base messages through the Events.model.</paragraph>
+				<paragraph>Multiple events base groups define the collection of events (e.g., trade, amendment, novation, termination, option expiry, etc...) available for use within messages. From version 5.0 to 5.7, all the events are available in base messages through the Events.model.</paragraph>
 				<paragraph>In version 5.8, implausible combinations of events within messages have been removed as not all the events actually make sense within all the messages. The main objective is to remove confusion as to which events can or cannot be used for a given message and therefore improve usability of the messaging framework. </paragraph>
 				<paragraph><b>Analysis</b> - The FpML Business Process Working Group (BPWG) conducted an analysis to determine the plausible and implausible combinations. The following tables show the result of the analysis.</paragraph>
 				<paragraph>
@@ -1073,7 +1073,7 @@
 				<paragraph>As schema design approach, the Base model groups are meant to be used for composite groups or directly in the messages so base model groups cannot contain the additionalEvent element since it would limit its use in composite groups.</paragraph>
 				<paragraph><b>Feedback</b> - The BPWG is seeking feedback from the industry in the unlikely event the changes affect existing implementations. Please submit feedback to bpwgchair@fpml.org.</paragraph>
 			</section>
-			<section name="Package Transactions" view="pretrade confirmation reporting transparency recordkeeping">
+			<section name="Package Transactions" view="pretrade confirmation transparency">
 				<paragraph>Package transactions FpML features</paragraph>
 				<bullets>
 					<bullet>Within the packageHeader, added package type, size and originatingEvent. Also added a packageInformation structure to provide the ability to specify additional information about the package, e.g., the execution venue, execution venue type, timee stamps, execution date/time, allocation and clearing intent/status flags.</bullet>
@@ -1089,7 +1089,36 @@
 					<bullet>Allocation – the Reporting working group believes that it will be necessary to report each trade in a package as a block trade, then subsequently the allocation trades.</bullet>
 				</bullets>
 				<paragraph>
-					<diagramInfo name="Events.model">
+					<diagramInfo name="TradingEventsBase.model">
+						<diagram display="enlargeonmouseclick" name="TradingEventsBase.model" type="group" xsd="fpml-business-events-&fpml.version.file.number;.xsd"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The following diagram shows typical flows between parties processing trade packages</paragraph>
+				<paragraph>
+					<diagramInfo name="PackageTransactionsFlow">
+						<diagram imageSource="images/messaging/PackageTransactionsFlow.jpg"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The latest version of the flow diagram is available at: <link url="http://www.fpml.org/documents/BPWG-package-transactions-flow.pdf">BPWG-package-transactions-flow.pdf</link></paragraph>
+				<paragraph>All events use the same messages to support the processes. The additionalEvent element is an extension point to customize FpML and add additional events.</paragraph>
+			</section>
+			<section name="Package Transactions" view="reporting">
+				<paragraph>Package transactions FpML features</paragraph>
+				<bullets>
+					<bullet>Within the packageHeader, added package type, size and originatingEvent. Also added a packageInformation structure to provide the ability to specify additional information about the package, e.g., the execution venue, execution venue type, timee stamps, execution date/time, allocation and clearing intent/status flags.</bullet>
+					<bullet>Within the tradeHeader, added originatingPackage including package id, package type, size and sequence number: these will provide more information about the originating package and how this trade relates to it once the trade is separated from the package. </bullet>
+					<bullet>Credit Limit Check messages: added support for packages.</bullet>
+					<bullet>Clearing workflows: added support for packages in requestClearing, clearingStatus an clearingConfirmed messages.</bullet>
+				</bullets>
+				<paragraph>FpML implementation/assumptions</paragraph>
+				<bullets>
+					<bullet>For execution and clearing, group of trades will be packaged and processed in one FpML message.</bullet>
+					<bullet>For reporting, assumption is that reporting will be at the granular level, each trade component reported separately.</bullet>
+					<bullet>tradePackage identification – The group believes the identifier should be similar in structure to the USI representation.</bullet>
+					<bullet>Allocation – the Reporting working group believes that it will be necessary to report each trade in a package as a block trade, then subsequently the allocation trades.</bullet>
+				</bullets>
+				<paragraph>
+					<diagramInfo name="TradingEventsBase.model">
 						<diagram display="enlargeonmouseclick" name="Events.model" type="group" xsd="fpml-business-events-&fpml.version.file.number;.xsd"/>
 					</diagramInfo>
 				</paragraph>
@@ -1667,7 +1696,7 @@
 				<paragraph>The Increase representation in FpML is used for increasing the notional amount of a trade.</paragraph>
 				<paragraph>
 					<diagramInfo name="increase">
-						<diagram display="enlargeonmouseclick" name="increase" type="element" xsd="fpml-business-events-&fpml.version.file.number;.xsd" parentName="PostTradeEvents.model" width="500"/>
+						<diagram display="enlargeonmouseclick" name="increase" type="element" xsd="fpml-business-events-&fpml.version.file.number;.xsd" parentName="PostTradeEventsBase.model" width="500"/>
 					</diagramInfo>
 				</paragraph>
 				<paragraph>The tradeIdentifier is used to reference the previously confirmed trade. The agreementDate is the date on which the parties enter into the increase transaction. The effectiveDate is the date on which the increase becomes effective.</paragraph>
@@ -1678,7 +1707,7 @@
 				<paragraph>The Termination representation in FpML is used for terminating partially or fully a trade. The same business content is used for both full and partial terminations.</paragraph>
 				<paragraph>
 					<diagramInfo name="termination">
-						<diagram display="enlargeonmouseclick" name="termination" type="element" xsd="fpml-business-events-&fpml.version.file.number;.xsd" parentName="PostTradeEvents.model" width="500"/>
+						<diagram display="enlargeonmouseclick" name="termination" type="element" xsd="fpml-business-events-&fpml.version.file.number;.xsd" parentName="PostTradeEventsBase.model" width="500"/>
 					</diagramInfo>
 				</paragraph>
 				<paragraph>The tradeIdentifier is used to reference the previously confirmed trade. The agreementDate is the date on which the parties enter into the termination transaction. The effectiveDate is the date on which the termination becomes effective.</paragraph>
@@ -1689,7 +1718,7 @@
 				<paragraph>The Amendment representation in FpML is used for amending the terms of a trade.</paragraph>
 				<paragraph>
 					<diagramInfo name="amendment">
-						<diagram display="enlargeonmouseclick" name="amendment" type="element" xsd="fpml-business-events-&fpml.version.file.number;.xsd" parentName="PostTradeEvents.model" width="500"/>
+						<diagram display="enlargeonmouseclick" name="amendment" type="element" xsd="fpml-business-events-&fpml.version.file.number;.xsd" parentName="PostTradeEventsBase.model" width="500"/>
 					</diagramInfo>
 				</paragraph>
 				<paragraph>The trade element is used to represent the details of the amended trade. (Note that the use of tradeIdentifier is insufficient for providing the amended trade details and is not allowed.) The agreementDate is the date on which the parties enter into the amendment transaction. The effectiveDate is the date on which the amendment becomes effective.</paragraph>
@@ -1813,7 +1842,7 @@
 					<paragraph>The agreement of the Messaging Working Group was to place this "short-form" representation within the trade structure in order to use this form of representation across the different post-trade messages.</paragraph>
 					<paragraph>
 						<diagramInfo name="trade">
-							<diagram display="enlargeonmouseclick" name="trade" type="element" xsd="fpml-business-events-&fpml.version.file.number;.xsd" parentName="PostTradeEvents.model" width="500"/>
+							<diagram display="enlargeonmouseclick" name="trade" type="element" xsd="fpml-business-events-&fpml.version.file.number;.xsd" parentName="PostTradeEventsBase.model" width="500"/>
 						</diagramInfo>
 					</paragraph>
 				</section>
