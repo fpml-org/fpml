@@ -86,6 +86,8 @@ FpML Schemes (represented in XML)
  credit-seniority
  credit-seniority-trading
  credit-support-agreement-type
+ csa-dealer-status-entity-classification
+ csa-local-party-status-entity-classification
  cut-name
  day-count
  day-count-fraction
@@ -96,12 +98,13 @@ FpML Schemes (represented in XML)
  determination-method
  embedded-option-type
  entity-classification
- entity-classification-csa-dealer-status
- entity-classification-csa-local-party-status
- entity-classification-esma
- entity-classification-sec
+ entity-classification-csa-dealer-status - (Deleted. Replaced by csa-dealer-status-entity-classification)
+ entity-classification-csa-local-party-status - (Deleted. Replaced by csa-local-party-status-entity-classification)
+ entity-classification-esma - (Deleted. Replaced by esma-entity-classification)
+ entity-classification-sec - (Deleted. Replaced by sec-entity-classification)
  entity-type
  equity-matrix-transaction-type
+ esma-entity-classification
  esma-mifir-otc-classification
  esma-mifir-short-sale
  esma-mifir-trading-waiver
@@ -117,7 +120,7 @@ FpML Schemes (represented in XML)
  facility-feature
  facility-type
  floating-rate-index
- floating-rate-index-loan
+ floating-rate-index-loan - (Deleted. Replaced by loan-floating-rate-index)
  fx-template-terms
  generic-exercise-style
  governing-law
@@ -136,6 +139,7 @@ FpML Schemes (represented in XML)
  legal-document-publisher
  legal-document-style
  lender-classification
+ loan-floating-rate-index
  local-jurisdiction
  local-status
  margin-quote-type
@@ -185,6 +189,7 @@ FpML Schemes (represented in XML)
  requested-withdrawal-action
  resource-type
  restructuring
+ sec-entity-classification
  scheduled-date-type
  service-advisory-category
  service-processing-cycle
