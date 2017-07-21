@@ -107,6 +107,7 @@ FpML Schemes (represented in XML)
  esma-entity-classification
  esma-mifir-otc-classification
  esma-mifir-short-sale
+ esma-mifir-trading-capacity (5-10 status: working-draft)
  esma-mifir-trading-waiver
  esma-reporting-boolean
  esma-product-classification
