@@ -8,6 +8,16 @@
 		<paragraph>The refinement of the FpML architecture is an evolutionary process bought about by changes in the XML technology upon which it is based and the requirements of the standard as its scope expands.</paragraph>
 		<section name="Changes Compared to Previous Versions">
 			<paragraph>This section highlights the most significant changes that have been made to the architecture standards since previous releases.</paragraph>
+			<section name="Changes Compared to Architecture 3.0">
+				<bullets>
+					<bullet>
+						<paragraph>General cleanup (e.g. typos, removed references to older 4.x versions where applicable)</paragraph>
+						<paragraph>Clarified usage of actualBuild / expectedBuild. See "Build Versions" section.</paragraph>
+						<paragraph>Restricted the use of Special Characters in coding schemes and annotations to printable ASCII character. See new "Character Set" section.</paragraph>
+						<paragraph>Provide guidance on source of coding schemes. See "Scheme" section. </paragraph>
+					</bullet>
+				</bullets>
+			</section>
 			<section name="Changes Compared to Architecture 2.2">
 				<bullets>
 					<bullet>
@@ -46,6 +56,9 @@
 					</bullet>
 					<bullet>
 						<paragraph>Documentation annotations are restricted to English due to maintenance and tool issues with multi-lingual descriptions.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>The use of special characters in annotations is limited to printable ASCII character. See the "Character Set" section.</paragraph>
 					</bullet>
 				</bullets>
 			</section>
@@ -866,13 +879,16 @@
 			<paragraph>Domains which have been converted to enumerations in this manner no longer have any qualifying 'scheme' or 'schemeDefault' attributes.</paragraph>
 		</section>
 		<section name="Schemes">
-			<paragraph>Domains which are too large or too dynamic to be expressed as an enumeration remain supported as schemes (i.e. a combination of an identifying URI and a data value) in releases from FpML 4.0 although there are some modifications to their definition, namely:</paragraph>
+			<paragraph>Domains which are too large or too dynamic to be expressed as an enumeration remain supported as schemes (i.e. a combination of an identifying URI and a data value) although there are some modifications to their definition, namely:</paragraph>
 			<bullets>
 				<bullet>
 					<paragraph>A domain no longer has a schemeDefault attribute on the root FpML element.</paragraph>
 				</bullet>
 				<bullet>
 					<paragraph>Every scheme value reference MUST be qualified explicitly with a scheme URI on the referencing element.</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The use of special characters in coding schemes is limited to printable ASCII character. See the "Character Set" section below.</paragraph>
 				</bullet>
 				<bullet>
 					<paragraph>If FpML defines a standard URI for a domain then its scheme attribute HAS a default value that MAY be overridden in the instance. A scheme provides alternate identifiers for one identity but it is not used to identify things other than the identity of the thing that contains it.</paragraph>
@@ -928,6 +944,20 @@
 			<paragraph>The task of validating a scheme value falls on the document processing application rather than the XML parser as it may require access to data files or data bases which are implementation specific.</paragraph>
 			<paragraph>This change combined with the switch to enumerations has eliminated all the attributes from the FpML root element with the exception of the version number specification. It allows schema extenders to reference new domains without the need to modify the root element (to add a default for each new scheme) and it ensures that an instance contains all the scheme URIs it needs.</paragraph>
 			<paragraph>An additional benefit for message processing is that portions of an input message maintain their interpretation when copied into a new XML document, such as occurs in message processing where a result often contains elements (and their sub-elements) copied from an earlier request.</paragraph>
+			<section name="Source of Coding Schemes">
+				<paragraph>Guidelines on specifying the source of coding schemes:</paragraph>
+				<paragraph>- The intent must be considered. If, for example, it is an ISDA code that we tweaked slightly to make it machine readable, it is still an ISDA code.</paragraph>
+				<paragraph>- If it is a code that was added by an FpML group because they felt they needed an extra code then the source should be FpML.</paragraph>
+				<paragraph>- The current system is flexible enough to allow mix sources. E.g., within a coding scheme file, the source is captured at the code level (and not at the coding scheme file level). </paragraph>
+				<diagram imageSource="images/awg-coding-scheme-source1.png"/>
+				<diagram imageSource="images/awg-coding-scheme-source2.png"/>
+			</section>
+			<section name="Character Set">
+				<paragraph>Coding scheme values and descriptions must use a standard character set. The set of characters allowed is the range of printable ASCII characters 32 to 126 (Hex 20 to 7E). All other special characters are excluded from coding schemes (whether codes or their descriptions).</paragraph>
+				<diagram imageSource="images/ascii-table.png"/>
+				<paragraph>Prior to FpML Coding Schemes version 1-71 (August 2015) a few coding schemes, within Commodities in particular, were using special characters. These have been streamlined to use the agreed character range defined above.</paragraph>
+				<paragraph>The restriction also applies to annotations. Non-standard characters creates issues for some implementations.</paragraph>
+			</section>
 			<section name="Genericode">
 				<paragraph>Since FpML 4.2 the standard scheme code lists documented within the specification have also been available as XML data files encoded using the Genericode representation. More information about Genericode can be found at the following location.</paragraph>
 				<bullets>
@@ -1125,7 +1155,7 @@
   ...
 </FpML>]]>
 			</programlisting>
-			<section name="Version Identification in FpML 5.0">
+			<section name="Version Identification in FpML 5">
 				<paragraph>The removal of the standard &lt;FpML> root node from the 5.0 grammar and the additional of new message centric root elements has caused us to rethink the naming of the version attribute.</paragraph>
 				<paragraph>Many implementations embedded the FpML instance data with a large encapsulating XML instance. Previously it was possible to locate the start of the FpML section by searching for the FpML root element but now that there are many possible root elements and each release may add more we have decided to make the version attribute more distinctive so it can be used as a search target. To this end in FpML 5.0 the version attribute is now called 'fpmlVersion' and is present on all valid FpML document root elements.</paragraph>
 				<paragraph>The following XML fragment shows the document root element for an arbitary message type:</paragraph>
@@ -1188,13 +1218,17 @@ fpmlVersion="5-1" fpmlSchemaVersion="5-2">
 			<paragraph>In practice we expect version numbers to only have a major and a single level of minor version, for example 1-0 or 2-35. If FpML is versioned by a more complex scheme than this then a description of the rationale for each of the minor levels should be given.</paragraph>
 		</section>
 		<section name="Build Versions">
-			<paragraph>In FpML 4.2 a pair of 'build' attributes were added to the schemas to allow the intermediate working draft releases of the FpML schemas to be differentiated from each other and primarily intended for use by instituitions who choose to implement in parallel to the working groups rather than wait for public releases.</paragraph>
-			<paragraph>The build attributes only appear on document root elements and allow the sender and receiver of check that are using the same version of the schemas.</paragraph>
+			<paragraph>In FpML a pair of 'build' attributes were added to the schemas to allow the intermediate working draft releases of the FpML schemas to be differentiated from each other and primarily intended for use by institutions who choose to implement in parallel to the working groups rather than wait for public releases.</paragraph>
+			<paragraph>The build attributes only appear on document root elements and allow the sender and receiver to check that they are using the same version of the schemas.</paragraph>
 			<bullets>
-				<bullet>The 'expectedBuild' attribute SHOULD be populated by the document creater and MUST contain the build number present in his copy of the FpML schemas.</bullet>
+				<bullet>The 'expectedBuild' attribute SHOULD be populated by the document creator and MUST contain the build number present in their copy of the FpML schemas.</bullet>
 				<bullet>The 'actualBuild' attribute MUST NOT appear in an instance document. It has default value defined within the FpML schema and is added to parsed XML output during processing.</bullet>
 			</bullets>
-			<paragraph>If an FpML processor receives a document that contains both the 'actualBuild' and 'expectedBuild' attributes after parsing and they contain two different integer values then it may require additional checking before processing.</paragraph>
+			<paragraph>By comparing the values of the 'expectedBuild' and 'actualBuild' attributes the document receiver can work out which release of an FpML schema version the creator is using. </paragraph>
+			<paragraph>- If 'expectedBuild' is the same as 'actualBuild' then both the creator and receiver are using the same release. </paragraph>
+			<paragraph>- If 'expectedBuild' is less than 'actualBuild' then the document was parsed against a newer release than the document creator expected but contains compatible content. </paragraph>
+			<paragraph>- If 'expectedBuild' is greater than 'actualBuild' then the document was parsed against an older release than the document creator expected but contains compatible content. </paragraph>
+			<paragraph>As FpML is normally 'backwards compatible' all old documents SHOULD be accepted by a new schema. If a document containing references to new features is validated against an older release of FpML that does not define the required elements, attributes or types then the XML parser will fail because of the presence of the incompatible content.</paragraph>
 			<paragraph>Examples:</paragraph>
 			<bullets>
 				<bullet>If 'expectedBuild' is the same as 'actualBuild' then both the creator and receiver are using the same release.</bullet>
