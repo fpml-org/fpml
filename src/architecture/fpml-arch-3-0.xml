@@ -15,6 +15,7 @@
 						<paragraph>Clarified usage of actualBuild / expectedBuild. See "Build Versions" section.</paragraph>
 						<paragraph>Restricted the use of Special Characters in coding schemes and annotations to printable ASCII character. See new "Character Set" section.</paragraph>
 						<paragraph>Provide guidance on source of coding schemes. See "Scheme" section. </paragraph>
+						<paragraph>Added new section on the role of the "Message Header". </paragraph>
 					</bullet>
 				</bullets>
 			</section>
@@ -1756,6 +1757,57 @@ fpmlVersion="5-1" fpmlSchemaVersion="5-2">
 			<paragraph>If the extensions will be the same in all the views and are not constructed using FpML schema components then it would be possible to place them in a 'chameleon schema' (i.e. a schema having no namespace itself but whose components take on the target namespace of the schema they are included into) referenced from another view extending schema. This approach will work for simple utility types but is not a viable solution for more complex business object related definitions for which derivation from an FpML type or the use of FpML types to define it's content is inevitable (e.g. products, messages, etc.).</paragraph>
 			<paragraph/>
 		</section>
+	</section>
+	<section name="Messaging Header">
+		<paragraph>The message header contains technical information to be used as part of the processing and routing of a message. It provides a transport-independent way of tracking information about the transport. It can also be used without reference to the transport. </paragraph>
+		<paragraph>The below schema diagram shows the content model of the header found in all FpML message types (i.e. requests, responses, notifications and exception messages). The header is used to capture information such as who sent the message, who it was sent to, when the message was created, or the message identifier, for example.</paragraph>
+		<diagram imageSource="images/message-header.png"/>
+		<section name="Using the message header for validation">
+			<paragraph>The information in the message header should be validated against the actual message transport by the receiver. It should also be used to validate the content of a message. </paragraph>
+			<paragraph>It is a two-step process meant to generate successive levels of trust in the message by ensuring consistency:</paragraph>
+			<bullets>
+				<bullet>
+					<paragraph>1. Make sure what is in the message header is consistent with the transport (i.e. how the message was delivered). The sentBy field should be validated against the message queue.</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>2. Once the message header can be trusted, it can be used to drive other validation downstream (e.g. is it a legal submitter? are the parties referenced inside the trade valid?)</paragraph>
+				</bullet>
+			</bullets>
+			<paragraph>As best practice,</paragraph>
+			<bullets>
+				<bullet>
+					<paragraph>1. An implementation should validate the content of the message header against transport.</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>2. Firms should use the data content in the message header as a source for validation for the content of the payload.</paragraph>
+				</bullet>
+			</bullets>
+			<paragraph>One advantage of the message header is that it is in XML format. It can easily be accessed through Xpath / XSLT. Conversely, information in the enclosing message transport envelope is harder to access and transport-specific.</paragraph>			
+		</section>
+		<section name="Using the message header to validate business content">
+			<paragraph>The message header should be used to validate business content in the payload. For example,</paragraph>
+			<bullets>
+				<bullet>
+					<paragraph>Ensuring the sender of the message is the legal submitter of the trade – If there is a TradeSource party role in the payload, it should be validated against the sentBy field in the header. They have to be consistent. This check should prevent the forging of a message and provide some level of proof regarding who submitted the trade.</paragraph>
+					<paragraph>Note: The receiver of the message may not necessarily be able to validate purely on the content of the message; validation may require additional reference data.</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>creation timestamp –  service providers should develop rules to ensure the timestamp is not in the future. Nowadays messages arrive almost instantly. A message arriving earlier or hours later should be flagged. Service providers will have to decide what is relevant for them. Some services are time critical while other aren’t.</paragraph>
+				</bullet>
+			</bullets>
+		</section>
+		<section name="Using the message header as business data">
+			<paragraph>FpML does not prohibit the use of the message header as business data. We advise that if a firm uses information in the message header, it will probably need to be mapped. What is in the message header will probably be service-specific or linked to the transport and may not follow any data format or standard that would be appropriate for a regulator for reporting. The data inside the message header likely can’t be used without further mapping. A firm willing to do the mapping could use the information for business content. </paragraph>
+		</section>
+			<programlisting>
+				<![CDATA[
+<xsd:simpleType name = "BooleanLogic">
+  <xsd:restriction base = "token">
+    <xsd:enumeration value = "false"/>
+    <xsd:enumeration value = "true"/>
+  </xsd:restriction>
+</xsd:simpleType>]]>
+			</programlisting>
 	</section>
 	<section name="FAQ">
 		<paragraph>This section contains a set of frequently asked questions and answers directed at the Architecture Working Group.</paragraph>
