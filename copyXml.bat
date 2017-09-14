@@ -50,6 +50,27 @@ call tidy-examples xml\%VIEW%
 :gen
 if "%VIEW%" == "transparency" call gen-trans-examples
 rem if "%VIEW%" == "recordkeeping" call gen-flat-messages
+if NOT "%VIEW%" == "recordkeeping" goto final 
+
+set REGRPT=%XMLDIR%\reg-reporting
+if not exist %REGRPT% md %REGRPT%
+del /q /s %REGRPT%\*.*
+copy /y %TARGET%\*.xsd %REGRPT%
+del /q %TARGET%\fpml-main-reg-reporting-%VERSION%.xsd
+del /q %TARGET%\fpml-reg-reporting-%VERSION%.xsd
+md %REGRPT%\redesign-samples
+move /y %TARGET%\redesign-samples\*.xml %REGRPT%\redesign-samples
+rd  /q /s  %TARGET%\redesign-samples
+md %REGRPT%\redesign-events
+move /y %TARGET%\redesign-events\*.xml %REGRPT%\redesign-events
+rd  /q /s  %TARGET%\redesign-events
+ren %REGRPT%\fpml-main-%VERSION%.xsd fpml-main-orig-%VERSION%.xsd
+ren %REGRPT%\fpml-main-reg-reporting-%VERSION%.xsd fpml-main-%VERSION%.xsd
+call rpt-gen-refs
+call rpt-convert-to-reg-report
+call rpt-convert-regreport-to-flat-product
+
+:final
 rem call update-all-example-versions
 
 copy src\Readme.txt %TARGET%

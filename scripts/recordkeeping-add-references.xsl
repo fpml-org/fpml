@@ -65,13 +65,18 @@
 	</xsl:template>	
 
 	<xsl:template match="trade|oldTrade|newTrade|feeTrade|originalTrade|resultingTrade" priority="10">
+		<xsl:apply-templates mode="get-submitting-party" select="."/>
+		<xsl:apply-templates mode="get-trade-source" select="."/>
 		<xsl:variable name="reportingParty">
 			<xsl:apply-templates mode="get-reporting-party" select="."/>
 		</xsl:variable>
 		<xsl:copy-of select="$reportingParty"/>
 
 		<xsl:apply-templates mode="get-counter-party" select="."/>
+		<xsl:apply-templates mode="get-beneficiary" select="."/>
+
 		<xsl:apply-templates mode="get-clearing-service" select="."/>
+		<xsl:apply-templates mode="get-clearing-firm" select="."/>
 
 		<xsl:apply-templates mode="get-related-parties" select=".">
 			<xsl:with-param name="reportingParty" select="$reportingParty//@href"/>
@@ -80,10 +85,27 @@
 		<xsl:apply-templates mode="get-units-and-people" select=".">
 			<xsl:with-param name="reportingParty" select="$reportingParty//@href"/>
 		</xsl:apply-templates>
+		<xsl:apply-templates mode="get-repository" select="tradeHeader/partyTradeInformation/*"/>
+		<xsl:apply-templates mode="get-prior-repository" select="tradeHeader/partyTradeInformation/*"/>
 		<!-- copy the trade -->
 		<trade>
 			<xsl:apply-templates select="node()"/>
 		</trade>
+	</xsl:template>
+
+	<xsl:template match="partyTradeIdentifier[1][not(originatingTradeId) and not(blockTradeId)]" priority="10">
+		<partyTradeIdentifier>
+			<xsl:apply-templates select="@*"/>
+			<xsl:apply-templates select="*"/>
+	
+			<xsl:choose>
+				<xsl:when test="//novation/oldTrade">
+					<originatingTradeId>
+						<xsl:apply-templates select="//novation/oldTrade/tradeHeader/partyTradeIdentifier[1]/*"/>
+					</originatingTradeId>
+				</xsl:when>
+			</xsl:choose>
+		</partyTradeIdentifier>
 	</xsl:template>
 
 	<xsl:template match="termination/originalTrade//notionalStepSchedule/initialValue" priority="10">
@@ -97,6 +119,25 @@
 			<xsl:value-of select="//increase/outstandingNotionalAmount/amount"/>
 		</initialValue>
 	</xsl:template>
+
+
+	<xsl:template mode="get-submitting-party" match="node()" priority="-1">
+		<xsl:apply-templates mode="get-submitting-party" select="tradeHeader/partyTradeInformation"/>
+	</xsl:template>
+
+	<xsl:template mode="get-submitting-party" match="partyTradeInformation[relatedParty/role = 'TradeSource'][1]">
+		<submittingPartyReference href="{partyReference/@href}"/>
+	</xsl:template>
+
+
+	<xsl:template mode="get-trade-source" match="node()" priority="-1">
+		<xsl:apply-templates mode="get-trade-source" select="tradeHeader/partyTradeInformation"/>
+	</xsl:template>
+
+	<xsl:template mode="get-trade-source" match="partyTradeInformation[relatedParty/role = 'TradeSource'][1]">
+		<tradeSourceReference href="{partyReference/@href}"/>
+	</xsl:template>
+
 
 
 	<xsl:template mode="get-reporting-party" match="*">
@@ -126,10 +167,33 @@
 		</counterPartyReference>
 	</xsl:template>
 
+	<xsl:template mode="get-beneficiary" match="*">
+		<xsl:apply-templates mode="get-beneficiary" select="tradeHeader/partyTradeInformation"/>
+	</xsl:template>
+
+	<xsl:template mode="get-beneficiary" match="node()" priority="-1"/>
+
+	<xsl:template mode="get-beneficiary" match="partyTradeInformation">
+		<xsl:apply-templates mode="get-beneficiary" select="relatedParty"/>
+	</xsl:template>
+
+	<xsl:template mode="get-beneficiary" match="partyTradeInformation/relatedParty[role= 'Beneficiary'][1]">
+		<beneficiaryReference>
+			<xsl:copy-of select="partyReference/@href"/>
+		</beneficiaryReference>
+	</xsl:template>
+
 	<xsl:template mode="get-clearing-service" match="*">
 		<xsl:variable name="dco" select="tradeHeader/partyTradeInformation/relatedParty[role = 'ClearingOrganization'][1]/partyReference/@href"/>
 		<xsl:if test="$dco">
 			<clearingOrganizationPartyReference href="{$dco}"/>
+		</xsl:if>
+	</xsl:template>
+
+	<xsl:template mode="get-clearing-firm" match="*">
+		<xsl:variable name="cmf" select="tradeHeader/partyTradeInformation/relatedParty[role = 'ClearingFirm'][1]/partyReference/@href"/>
+		<xsl:if test="$cmf">
+			<clearingFirmPartyReference href="{$cmf}"/>
 		</xsl:if>
 	</xsl:template>
 
@@ -144,7 +208,7 @@
 		<!-- execution facility (first in any party trade info block) -->
 		<xsl:variable name="executionFacility" select="(tradeHeader/partyTradeInformation/relatedParty[role='ExecutionFacility'])[1]/partyReference/@href"/>
 		<xsl:if test="$executionFacility">
-			<executionFacilityReference href="{$executionFacility}"/>
+			<executionVenueReference href="{$executionFacility}"/>
 		</xsl:if>
 
 		<!-- executing broker (first in any party trade info block) -->
@@ -184,6 +248,21 @@
 		<xsl:if test="$broker">
 			<salesBrokerReference href="{$broker}"/>
 		</xsl:if>
+		<xsl:variable name="tradingDecisionMaker" select="tradeHeader/partyTradeInformation[partyReference/@href= $reportingParty]/relatedPerson[role='TradingDecisionMaker']/personReference/@href"/>
+		<xsl:if test="$tradingDecisionMaker">
+			<tradingDecisionMakerReference href="{$tradingDecisionMaker}"/>
+		</xsl:if>
+	</xsl:template>
+
+	<xsl:template mode="get-repository" match="*" priority="1" />
+	<xsl:template mode="get-prior-repository" match="*" priority="1" />
+
+	<xsl:template mode="get-repository" match="relatedParty[role='TradeRepository']" priority="10">
+		<tradeRepositoryReference href="{partyReference/@href}"/>
+	</xsl:template>
+
+	<xsl:template mode="get-prior-repository" match="relatedParty[role='PriorTradeRepository']" priority="10">
+		<priorTradeRepositoryReference href="{partyReference/@href}"/>
 	</xsl:template>
 
 </xsl:stylesheet>

@@ -22,20 +22,50 @@
 		</xsl:copy>
 	</xsl:template>	
 
-	<!-- convert party references to party IDs -->
+	<!-- prepend newline on initial comment -->
+	<xsl:template match="comment()[contains(.,'Copyright')]" >
+		<xsl:text>
+</xsl:text>
+		<xsl:copy-of select ="."/>
+	</xsl:template>	
+
+	<!-- convert party references to party IDs and names -->
+	<!--
 	<xsl:template match="*[contains(local-name(.),'Reference')]" >
 		<xsl:variable name="oldtag" select="local-name(.)"/>
-		<xsl:variable name="newtag" select="concat(substring-before($oldtag,'Reference'),'Id')"/>
+		<xsl:variable name="role" select="substring-before($oldtag,'Reference')"/>
+		<xsl:variable name="newtag" select="concat($role,'Id')"/>
 		<xsl:variable name="href" select="@href"/>
 		<xsl:variable name="targ" select="//party[@id=$href]"/>
 		<xsl:element name="{$newtag}">
 			<xsl:copy-of select="$targ/partyId[1]/@*"/>
 			<xsl:value-of select="$targ/partyId[1]"/>
 		</xsl:element>
+		/* party names if relevant */
+		<xsl:if test="$role = 'reportingParty' or $role = 'counterParty' or $role = 'beneficiary'">
+			<xsl:variable name="nametag" select="concat($role, 'Name')"/>
+			<xsl:element name="{$nametag}">
+				<xsl:value-of select="$targ/partyName"/>
+			</xsl:element>
+		</xsl:if>
+		<xsl:if test="$role = 'reportingParty'">
+			<xsl:variable name="emailtag" select="concat($role, 'Email')"/>
+			<xsl:element name="{$emailtag}">
+				<xsl:value-of select="$targ/contactInfo/email[1]"/>
+			</xsl:element>
+		</xsl:if>
 	</xsl:template>	
 
-	<!-- remove the party blocks -->
+	<xsl:template match="branchReference"  priority="10">
+		<xsl:variable name="href" select="@href"/>
+		<xsl:variable name="targ" select="//businessUnit[@id=$href]"/>
+		<branchId>
+			<xsl:value-of select="$targ/name"/>
+		</branchId>
+	</xsl:template>	
+	/* remove the party blocks */
 	<xsl:template match="/regulatorReport/party" />
+-->
 
 	<!-- skip if already converted -->
 	<xsl:template match="productInformation[primaryAssetClass]" priority="100">
@@ -228,9 +258,9 @@
 			<xsl:apply-templates mode="premium" select=".//premium"/>
 			<xsl:copy-of select=".//optionType"/>
 
-			<optionStyle>
-				<xsl:apply-templates mode="optionStyle" select="."/>
-			</optionStyle>
+			<exerciseStyle>
+				<xsl:apply-templates mode="exerciseStyle" select="."/>
+			</exerciseStyle>
 
 			<expirationDate>
 				<xsl:apply-templates mode="get-expiration-date" select="."/>
@@ -258,10 +288,10 @@
 		</xsl:copy>
 	</xsl:template>
 
-	<xsl:template mode="optionStyle" match="*">Undetermined</xsl:template>
-	<xsl:template mode="optionStyle" match="*[.//*[contains(local-name(.), 'uropean')]]">European</xsl:template>
-	<xsl:template mode="optionStyle" match="*[.//*[contains(local-name(.), 'merican')]]">American</xsl:template>
-	<xsl:template mode="optionStyle" match="*[.//*[contains(local-name(.), 'ermuda')]]">Bermudan</xsl:template>
+	<xsl:template mode="exerciseStyle" match="*">Undetermined</xsl:template>
+	<xsl:template mode="exerciseStyle" match="*[.//*[contains(local-name(.), 'uropean')]]">European</xsl:template>
+	<xsl:template mode="exerciseStyle" match="*[.//*[contains(local-name(.), 'merican')]]">American</xsl:template>
+	<xsl:template mode="exerciseStyle" match="*[.//*[contains(local-name(.), 'ermuda')]]">Bermudan</xsl:template>
 
 	<xsl:template mode="get-expiration-date" match="*" priority="-1">
 		<xsl:value-of select=".//expirationDate//unadjustedDate"/>
@@ -359,8 +389,8 @@
 
 	<xsl:template mode="payment-frequency" match="*" priority="-1">
 		<paymentFrequency>
-			<xsl:copy-of select=".//calculationPeriodFrequency/periodMultiplier"/>
-			<xsl:copy-of select=".//calculationPeriodFrequency/period"/>
+			<xsl:value-of select=".//periodMultiplier"/>
+			<xsl:value-of select=".//period"/>
 		</paymentFrequency>
 	</xsl:template>
 
@@ -418,7 +448,7 @@
 
 	<xsl:template mode="get-stream-underlyer" match="*[.//fixedRateSchedule]" >
 		<fixedRate>
-			<xsl:value-of select=".//fixedRateSchedule//initialValue"/>
+			<xsl:value-of select=".//fixedRateSchedule[1]//initialValue"/>
 		</fixedRate>
 	</xsl:template>
 
@@ -519,7 +549,7 @@
 
 	<xsl:template match="*" mode="asset-class-specific" priority="-1" />
 
-	<!-- commodity specific -->
+	<!-- rates specific -->
 
 	<xsl:template match="swap" mode="asset-class-specific" >
 		<interestRateDetails>
@@ -534,6 +564,7 @@
 			</counterPartyPaysType>
 
 			<xsl:variable name="floatingStream" select="swapStream[.//floatingRateCalculation][1]"/>
+			<xsl:variable name="floatingStream2" select="swapStream[.//floatingRateCalculation][2]"/>
 			<xsl:if test="$floatingStream">
 				<floatingPaymentFrequency>
 					<xsl:value-of select="$floatingStream//paymentFrequency"/>
@@ -550,13 +581,30 @@
 				<floatingDayCountFraction>
 					<xsl:value-of select="$floatingStream//dayCountFraction"/>
 				</floatingDayCountFraction>
+				<xsl:if test="floatingStream//spreadSchedule/initialValue">
+					<floatingRateSpread>
+							<xsl:value-of select="$floatingStream//spreadSchedule/initialValue"/>
+					</floatingRateSpread>
+				</xsl:if>
+
+				<xsl:if test="floatingStream2">
+					<floatingRateSpread>
+						<xsl:value-of select="$floatingStream2//spreadSchedule/initialValue"/>
+					</floatingRateSpread>
+				</xsl:if>
 			</xsl:if>
 
 			<xsl:variable name="fixedStream" select="swapStream[.//fixedRateSchedule][1]"/>
+			<xsl:variable name="fixedStream2" select="swapStream[.//fixedRateSchedule][2]"/>
 			<xsl:if test="$fixedStream">
 				<fixedRate>
-					<xsl:value-of select="$fixedStream//fixedRateSchedule/initialValue"/>
+					<xsl:value-of select="$fixedStream//fixedRateSchedule[1]/initialValue"/>
 				</fixedRate>
+				<xsl:if test="$fixedStream2">
+					<fixedRate2>
+						<xsl:value-of select="$fixedStream2//fixedRateSchedule[1]/initialValue"/>
+					</fixedRate2>
+				</xsl:if>
 				<fixedPaymentFrequency>
 					<xsl:value-of select="$fixedStream//paymentFrequency"/>
 				</fixedPaymentFrequency>
@@ -569,6 +617,24 @@
 				<fixedDayCountFraction>
 					<xsl:value-of select="$fixedStream//dayCountFraction"/>
 				</fixedDayCountFraction>
+			</xsl:if>
+			<xsl:variable name="prinex1" select="swapStream[1]/principalExchanges/finalExchange or swapStream[1]/principalExchanges/initialExchange"/>
+			<xsl:variable name="prinex2" select="swapStream[2]/principalExchanges/finalExchange or swapStream[2]/principalExchanges/initialExchange"/>
+			<xsl:if test="$prinex1">
+				<principalExchangeAmount1>
+					<xsl:value-of select="swapStream[1]/calculationPeriodAmount/calculation/notionalSchedule/notionalStepSchedule/initialValue"/>
+				</principalExchangeAmount1>
+				<principalExchangeCurrency1>
+					<xsl:value-of select="swapStream[1]/calculationPeriodAmount/calculation/notionalSchedule/notionalStepSchedule/currency"/>
+				</principalExchangeCurrency1>
+			</xsl:if>
+			<xsl:if test="$prinex2">
+				<principalExchangeAmount2>
+					<xsl:value-of select="swapStream[2]/calculationPeriodAmount/calculation/notionalSchedule/notionalStepSchedule/initialValue"/>
+				</principalExchangeAmount2>
+				<principalExchangeCurrency2>
+					<xsl:value-of select="swapStream[2]/calculationPeriodAmount/calculation/notionalSchedule/notionalStepSchedule/currency"/>
+				</principalExchangeCurrency2>
 			</xsl:if>
 
 		</interestRateDetails>
@@ -598,6 +664,49 @@
 		</interestRateDetails>
 	</xsl:template>
 
+	<xsl:template match="creditDefaultSwap" mode="asset-class-specific" >
+		<creditDetails>
+			<xsl:apply-templates mode="copy-reference" select="generalTerms/buyerPartyReference">
+				<xsl:with-param name="tag" select="'protectionBuyerReference'" />
+			</xsl:apply-templates>
+			<xsl:apply-templates mode="copy-reference" select="generalTerms/sellerPartyReference">
+				<xsl:with-param name="tag" select="'protectionSellerReference'" />
+			</xsl:apply-templates>
+			<!--
+			<xsl:apply-templates mode="dereference-party" select="generalTerms/buyerPartyReference">
+				<xsl:with-param name="tag" select="'protectionBuyer'" />
+			</xsl:apply-templates>
+			<xsl:apply-templates mode="dereference-party" select="generalTerms/sellerPartyReference">
+				<xsl:with-param name="tag" select="'protectionSeller'" />
+			</xsl:apply-templates>
+			-->
+			<xsl:copy-of select="feeLeg/periodicPayment/fixedAmountCalculation/fixedRate"/>
+			<xsl:apply-templates select="feeLeg/periodicPayment/paymentFrequency" mode="payment-frequency"/>
+		</creditDetails>
+	</xsl:template>
+
+	<xsl:template mode="copy-reference" match="*">
+		<xsl:param name="tag" select="local-name(.)"/>
+		<xsl:variable name="href" select="@href"/>
+		<xsl:element name="{$tag}">
+			<xsl:attribute name="href" select="$href"/>
+		</xsl:element>
+	</xsl:template>	
+
+	<xsl:template mode="dereference-party" match="*">
+		<xsl:param name="tag"/>
+		<xsl:variable name="href" select="@href"/>
+		<xsl:variable name="targ" select="//party[@id=$href]"/>
+		<xsl:element name="{concat($tag, 'Id')}">
+			<xsl:copy-of select="$targ/partyId/@*"/>
+			<xsl:value-of select="$targ/partyId"/>
+		</xsl:element>
+		<xsl:element name="{concat($tag, 'Name')}">
+			<xsl:value-of select="$targ/partyName"/>
+		</xsl:element>
+	</xsl:template>	
+
+
 	<xsl:template match="*[.//fixedRateSchedule]" mode="stream-type" >Fixed</xsl:template>
 	<xsl:template match="*[.//floatingRateCalculation]" mode="stream-type" >Floating</xsl:template>
 	<xsl:template match="*[.//inflationRateCalculation]" mode="stream-type" >Floating</xsl:template>
@@ -606,6 +715,26 @@
 
 
 
+	<xsl:template match="fxSingleLeg" mode="asset-class-specific" >
+		<fxDetails>
+			<xsl:copy-of select="valueDate"/>
+			<xsl:copy-of select="exchangeRate"/>
+		</fxDetails>
+	</xsl:template>
+
+	<xsl:template match="fxOption" mode="asset-class-specific" >
+		<fxDetails>
+			<xsl:copy-of select=".//valueDate"/>
+			<exchangeRate>
+				<quotedCurrencyPair>
+					<currency1><xsl:value-of select="putCurrencyAmount/currency"/></currency1>
+					<currency2><xsl:value-of select="callCurrencyAmount/currency"/></currency2>
+					<quoteBasis>Currency2PerCurrency1</quoteBasis>
+				</quotedCurrencyPair>
+				<xsl:copy-of select="strike/rate"/>
+			</exchangeRate>
+		</fxDetails>
+	</xsl:template>
 
 
 	<xsl:template match="commoditySwap" mode="asset-class-specific" >
