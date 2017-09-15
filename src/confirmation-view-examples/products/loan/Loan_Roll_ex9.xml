@@ -35,7 +35,7 @@ This example represents a:
 	<isCorrection>false</isCorrection>
 	<noticeDate>2014-09-04</noticeDate>
 	<isGlobalOnly>false</isGlobalOnly>
-	<paymentDetails>
+	<eventPayment>	
 		<payerPartyReference href="agent"/>
 		<receiverPartyReference href="lender"/>
 		<paymentAmount>
@@ -44,170 +44,182 @@ This example represents a:
 		</paymentAmount>
 		<paymentDate>
 			<adjustedDate>2014-09-05</adjustedDate>
-		</paymentDate>
-	</paymentDetails>
+		</paymentDate>	
+		<eventIdentifier>
+			<partyReference href="agent"/>
+			<!-- LN88 No event id provided in the notice -->
+			<eventId eventIdScheme="http://www.bankofagentsna.com/messaging/eventids">97642</eventId>
+		</eventIdentifier>	
+		<eventIdentifier>
+			<partyReference href="agent"/>
+			<!-- LN88 No event id provided in the notice -->
+			<eventId eventIdScheme="http://www.bankofagentsna.com/messaging/eventids">61948</eventId>
+		</eventIdentifier>	
+	</eventPayment>	
 	<!-- The notice provides not details of the maturing prime contract but the assumption is that is is the same notional as the new contract. -->
 	<!-- There is nothing in the notice itself to illustrate the fact that the maturing contract is a PRIME contract. Not sure that we care...? -->
-	<maturingContracts>
-		<!-- Do we need to capture a specific date as to when these contracts are maturing? -->
-		<contractSummary>
-			<identifier id="loan_contract_maturing">
+	<rollover>
+		<maturingContracts>
+			<!-- Do we need to capture a specific date as to when these contracts are maturing? -->
+			<contractSummary>
+				<identifier id="loan_contract_maturing">
+					<partyReference href="agent"/>
+					<contractId contractIdScheme="http://www.bankofagentsna.com/messaging/contractids">456555</contractId>
+					<facilityReference href="facility"/>
+				</identifier>
+				<effectiveDate>2014-06-09</effectiveDate>
+				<borrowerPartyReference href="borrower"/>
+				<amount>
+					<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
+					<amount>5000000.00</amount>
+					<!-- The share amount that was maturing wasn't shown on the notice. Am taking this figure assuming a single lender. -->
+					<shareAmount>5000000.00</shareAmount>
+				</amount>
+			</contractSummary>
+		</maturingContracts>
+		<currentContracts>
+			<contract>
+				<identifier id="loan_contract_new">
+					<partyReference href="agent"/>
+					<contractId contractIdScheme="http://www.bankofagentsna.com/messaging/contractids">46125</contractId>
+					<facilityReference href="facility"/>
+				</identifier>
+				<effectiveDate>2014-09-05</effectiveDate>
+				<borrowerPartyReference href="borrower"/>
+				<amount>
+					<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
+					<amount>4000000.00</amount>
+					<shareAmount>4000000.00</shareAmount>
+				</amount>
+				<!-- The notice provide the number of days associated with the loan contract. Should we have something here to represent that? -->
+				<!-- Note that the number of days are actually defined in the accrual period itself - maybe we don't need it in both locations? -->
+				<maturityDate>2014-09-30</maturityDate>
+				<floatingRateAccrual>
+					<accrualOptionId accrualTypeIdScheme="http://www.bankofagentsna.com/messaging/accrualtypeids">58451</accrualOptionId>
+					<!-- Dummy values. Day count, LIBOR type etc. not provided. -->
+					<dayCountFraction dayCountFractionScheme="http://www.fpml.org/coding-scheme/day-count-fraction">30/360</dayCountFraction>
+					<floatingRateIndex floatingRateIndexScheme="http://www.fpml.org/coding-scheme/floating-rate-index">USD-Prime-Reference Banks</floatingRateIndex>
+					<!-- Spread not provided on the notice, but can we assume it will be? -->
+					<spread>0.01</spread>
+					<startDate>2014-09-05</startDate>
+					<endDate>2014-09-30</endDate>
+					<numberOfDays>25</numberOfDays>
+					<!-- Rate is not yet fixed -->
+					<!-- The rate fixing date is BEFORE the notice date (on the example). Assume this is a typo on the original notice? -->
+					<rateFixingDate>2014-09-03</rateFixingDate>
+				</floatingRateAccrual>
+			</contract>
+		</currentContracts>
+		<interestPayment>
+			<eventIdentifier>
 				<partyReference href="agent"/>
-				<contractId contractIdScheme="http://www.bankofagentsna.com/messaging/contractids">456555</contractId>
-				<facilityReference href="facility"/>
-			</identifier>
-			<effectiveDate>2014-06-09</effectiveDate>
+				<!-- LN88 No event id provided in the notice -->
+				<eventId eventIdScheme="http://www.bankofagentsna.com/messaging/eventids">97642</eventId>
+			</eventIdentifier>
+			<agentPartyReference href="agent"/>
 			<borrowerPartyReference href="borrower"/>
+			<effectiveDate>2014-09-05</effectiveDate>
+			<lenderPartyReference href="lender"/>
+			<cashPayable>
+				<payerPartyReference href="agent"/>
+				<receiverPartyReference href="lender"/>
+				<netAmount>
+					<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
+					<amount>14972.22</amount>
+				</netAmount>
+				<taxWithholding>
+					<amount>
+						<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
+						<amount>0.00</amount>
+					</amount>
+				</taxWithholding>
+			</cashPayable>
+			<loanContractReference href="loan_contract_maturing"/>
+			<startDate>2014-06-09</startDate>
+			<endDate>2014-09-05</endDate>
+			<calculationMethod>ContractPositionThruPeriod</calculationMethod>
 			<amount>
 				<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
-				<amount>5000000.00</amount>
-				<!-- The share amount that was maturing wasn't shown on the notice. Am taking this figure assuming a single lender. -->
-				<shareAmount>5000000.00</shareAmount>
+				<!-- Dummy amount. The global interest payment amount was not provided - need to agree that it MUST be, for future notices -->
+				<!-- In this case it should be the same as the share amount, sine iuts a bilateral loan -->
+				<amount>14972.22</amount>
+				<shareAmount>14972.22</shareAmount>
 			</amount>
-		</contractSummary>
-	</maturingContracts>
-	<currentContracts>
-		<contract>
-			<identifier id="loan_contract_new">
+			<!-- The accrual schedule details on the notice provide the day count also. We assume it from the existiing contract details (accrual period). -->
+			<accrualSchedule>
+				<startDate>2014-06-09</startDate>
+				<endDate>2014-09-05</endDate>
+				<numberOfDays>88</numberOfDays>
+				<referenceAmount>
+					<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
+					<!-- Dummy amount. The global underlying contract amount was NOT provided in the schedule. It is now required. -->
+					<amount>5000000.00</amount>
+					<shareAmount>5000000.00</shareAmount>
+				</referenceAmount>
+				<rate>0.01225</rate>
+				<accrualAmount>
+					<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
+					<!-- Dummy amount. The global interest amount was NOT provided in the schedule. It is now required. -->
+					<amount>14972.22</amount>
+					<shareAmount>14972.22</shareAmount>
+				</accrualAmount>
+			</accrualSchedule>
+		</interestPayment>
+		<repayment>
+			<eventIdentifier>
 				<partyReference href="agent"/>
-				<contractId contractIdScheme="http://www.bankofagentsna.com/messaging/contractids">46125</contractId>
-				<facilityReference href="facility"/>
-			</identifier>
-			<effectiveDate>2014-09-05</effectiveDate>
+				<!-- LN88 No event id provided in the notice -->
+				<eventId eventIdScheme="http://www.bankofagentsna.com/messaging/eventids">61948</eventId>
+			</eventIdentifier>
+			<agentPartyReference href="agent"/>
 			<borrowerPartyReference href="borrower"/>
+			<effectiveDate>2014-09-05</effectiveDate>
+			<lenderPartyReference href="lender"/>
+			<cashPayable>
+				<payerPartyReference href="agent"></payerPartyReference>
+				<receiverPartyReference href="lender"></receiverPartyReference>
+				<netAmount>
+					<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
+					<amount>1000000</amount>
+				</netAmount>
+				<taxWithholding>
+					<amount>
+						<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
+						<amount>0.00</amount>
+					</amount>
+				</taxWithholding>
+			</cashPayable>
+			<loanContractReference href="loan_contract_maturing"/>
+			<amount>
+				<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
+				<amount>1000000</amount>
+				<shareAmount>1000000</shareAmount>
+			</amount>
+			<refusalAllowed>false</refusalAllowed>
+		</repayment>
+		<!-- 
+			There is a section above which outlines the "current contracts". This is a full definition of new loan contracts
+			which, in effect, is the same as what would be embedded within a borrowing event. Should we have one OR the other 
+			defined rather than both?
+		-->
+		<borrowing>
+			<eventIdentifier>
+				<partyReference href="agent"/>
+				<!-- LN88 No event id provided in the notice -->
+				<eventId eventIdScheme="http://www.bankofagentsna.com/messaging/eventids">61948</eventId>
+			</eventIdentifier>
+			<agentPartyReference href="agent"/>
+			<borrowerPartyReference href="borrower"/>
+			<effectiveDate>2014-09-05</effectiveDate>
+			<lenderPartyReference href="lender"/>
+			<loanContractReference href="loan_contract_new"/>
 			<amount>
 				<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
 				<amount>4000000.00</amount>
 				<shareAmount>4000000.00</shareAmount>
 			</amount>
-			<!-- The notice provide the number of days associated with the loan contract. Should we have something here to represent that? -->
-			<!-- Note that the number of days are actually defined in the accrual period itself - maybe we don't need it in both locations? -->
-			<maturityDate>2014-09-30</maturityDate>
-			<floatingRateAccrual>
-				<accrualOptionId accrualTypeIdScheme="http://www.bankofagentsna.com/messaging/accrualtypeids">58451</accrualOptionId>
-				<!-- Dummy values. Day count, LIBOR type etc. not provided. -->
-				<dayCountFraction dayCountFractionScheme="http://www.fpml.org/coding-scheme/day-count-fraction">30/360</dayCountFraction>
-				<floatingRateIndex floatingRateIndexScheme="http://www.fpml.org/coding-scheme/floating-rate-index">USD-Prime-Reference Banks</floatingRateIndex>
-				<!-- Spread not provided on the notice, but can we assume it will be? -->
-				<spread>0.01</spread>
-				<startDate>2014-09-05</startDate>
-				<endDate>2014-09-30</endDate>
-				<numberOfDays>25</numberOfDays>
-				<!-- Rate is not yet fixed -->
-				<!-- The rate fixing date is BEFORE the notice date (on the example). Assume this is a typo on the original notice? -->
-				<rateFixingDate>2014-09-03</rateFixingDate>
-			</floatingRateAccrual>
-		</contract>
-	</currentContracts>
-	<interestPayment>
-		<eventIdentifier>
-			<partyReference href="agent"/>
-			<!-- LN88 No event id provided in the notice -->
-			<eventId eventIdScheme="http://www.bankofagentsna.com/messaging/eventids">97642</eventId>
-		</eventIdentifier>
-		<agentPartyReference href="agent"/>
-		<borrowerPartyReference href="borrower"/>
-		<effectiveDate>2014-09-05</effectiveDate>
-		<lenderPartyReference href="lender"/>
-		<cashPayable>
-			<payerPartyReference href="agent"/>
-			<receiverPartyReference href="lender"/>
-			<netAmount>
-				<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
-				<amount>14972.22</amount>
-			</netAmount>
-			<taxWithholding>
-				<amount>
-					<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
-					<amount>0.00</amount>
-				</amount>
-			</taxWithholding>
-		</cashPayable>
-		<loanContractReference href="loan_contract_maturing"/>
-		<startDate>2014-06-09</startDate>
-		<endDate>2014-09-05</endDate>
-		<calculationMethod>ContractPositionThruPeriod</calculationMethod>
-		<amount>
-			<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
-			<!-- Dummy amount. The global interest payment amount was not provided - need to agree that it MUST be, for future notices -->
-			<!-- In this case it should be the same as the share amount, sine iuts a bilateral loan -->
-			<amount>14972.22</amount>
-			<shareAmount>14972.22</shareAmount>
-		</amount>
-		<!-- The accrual schedule details on the notice provide the day count also. We assume it from the existiing contract details (accrual period). -->
-		<accrualSchedule>
-			<startDate>2014-06-09</startDate>
-			<endDate>2014-09-05</endDate>
-			<numberOfDays>88</numberOfDays>
-			<referenceAmount>
-				<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
-				<!-- Dummy amount. The global underlying contract amount was NOT provided in the schedule. It is now required. -->
-				<amount>5000000.00</amount>
-				<shareAmount>5000000.00</shareAmount>
-			</referenceAmount>
-			<rate>0.01225</rate>
-			<accrualAmount>
-				<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
-				<!-- Dummy amount. The global interest amount was NOT provided in the schedule. It is now required. -->
-				<amount>14972.22</amount>
-				<shareAmount>14972.22</shareAmount>
-			</accrualAmount>
-		</accrualSchedule>
-	</interestPayment>
-	<repayment>
-		<eventIdentifier>
-			<partyReference href="agent"/>
-			<!-- LN88 No event id provided in the notice -->
-			<eventId eventIdScheme="http://www.bankofagentsna.com/messaging/eventids">61948</eventId>
-		</eventIdentifier>
-		<agentPartyReference href="agent"/>
-		<borrowerPartyReference href="borrower"/>
-		<effectiveDate>2014-09-05</effectiveDate>
-		<lenderPartyReference href="lender"/>
-		<cashPayable>
-			<payerPartyReference href="agent"></payerPartyReference>
-			<receiverPartyReference href="lender"></receiverPartyReference>
-			<netAmount>
-				<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
-				<amount>1000000</amount>
-			</netAmount>
-			<taxWithholding>
-				<amount>
-					<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
-					<amount>0.00</amount>
-				</amount>
-			</taxWithholding>
-		</cashPayable>
-		<loanContractReference href="loan_contract_maturing"/>
-		<amount>
-			<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
-			<amount>1000000</amount>
-			<shareAmount>1000000</shareAmount>
-		</amount>
-		<refusalAllowed>false</refusalAllowed>
-	</repayment>
-	<!-- 
-		There is a section above which outlines the "current contracts". This is a full definition of new loan contracts
-		which, in effect, is the same as what would be embedded within a borrowing event. Should we have one OR the other 
-		defined rather than both?
-	-->
-	<borrowing>
-		<eventIdentifier>
-			<partyReference href="agent"/>
-			<!-- LN88 No event id provided in the notice -->
-			<eventId eventIdScheme="http://www.bankofagentsna.com/messaging/eventids">61948</eventId>
-		</eventIdentifier>
-		<agentPartyReference href="agent"/>
-		<borrowerPartyReference href="borrower"/>
-		<effectiveDate>2014-09-05</effectiveDate>
-		<lenderPartyReference href="lender"/>
-		<loanContractReference href="loan_contract_new"/>
-		<amount>
-			<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
-			<amount>4000000.00</amount>
-			<shareAmount>4000000.00</shareAmount>
-		</amount>
-	</borrowing>
+		</borrowing>
+	</rollover>
 	<facilitySummary id="facility">
 		<instrumentId instrumentIdScheme="http://www.cusip.com/">F123452TLA</instrumentId>
 		<description>Term Loan A</description>
