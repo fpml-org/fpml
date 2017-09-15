@@ -73,26 +73,67 @@
 				<diagram display="inline" name="principalAmount" type="element" parentName="InstrumentTradePrincipal" xsd="fpml-doc-&fpml.version.file.number;.xsd" width="500"/>
 			</diagramInfo>
 		</paragraph>
-		<section name="Warrants">
-			<paragraph>Rationale for support: In the context of MIFID II and transaction reporting, as well as for internal messaging, there have been requests to cover warrant transactions in FpML.</paragraph>
-			<paragraph>What is a Warrant?</paragraph>
-			<paragraph>A warrant is like an option. It gives the holder the right but not the obligation to buy an underlying security at a certain price, quantity and future time. It is unlike an option in that a warrant is issued by a company, whereas an option is an instrument of the stock exchange. The security represented in the warrant (usually share equity) is delivered by the issuing company instead of by an investor holding the shares.</paragraph>
-			<paragraph>Warrants vs. Exchange Traded Options</paragraph>
-			<paragraph>A warrant is just like a stock option because it gives you the right to purchase a company's stock at a specific price and at a specific date. However, a warrant differs from an option in two key ways:</paragraph>
-			<bullets>
-				<bullet>1.	A warrant is issued by the company itself</bullet>
-				<bullet>2.	New shares are issued by the company for the transaction. Unlike a stock option, a warrant is issued directly by the company. When a stock option is exercised, the shares usually are received or given by one investor to another; when a warrant is exercised, the shares that fulfill the obligation are not received from another investor, but directly from the company.</bullet>
-			</bullets>			
-			<paragraph>Companies issue warrants to raise money. When stock options are bought and sold, the company that owns the stocks does not receive any money from the transactions.</paragraph>
-			<paragraph>Implementation</paragraph>
-			<paragraph>In order to support warrant transactions a new warrant underlyer was added and can be referenced within the instrumentTradeDetails.</paragraph>
-			<paragraph>The warrant element is of type fpml:ExchangeTradedContract, only requiring the instrumentId. This is consistent with the JPMorgan extensions available on the FpML website, in which the ext:warrant is also of type fpml:ExchangeTradedContract.</paragraph>
-			<paragraph>Potential Additional Elements</paragraph>
-			<paragraph>There are a few fields that could be added as optional elements in the warrant underlyer for additional information. For consideration in a future version.</paragraph>
-			<bullets>
-				<bullet>Issuer of the warrant</bullet>
-				<bullet>Covered non-covered flag: to distinguish between covered vs. non-covered warrants.</bullet>
-			</bullets>
+		<section name="Underlying Assets">
+			<paragraph>The underlyer component provides a detailed description of the characteristic of the underlying asset(s). The underlyer fits under a product such as the ones described in this cross asset section. </paragraph>
+			<paragraph>Note: only the most recent changes are listed below.</paragraph>
+			<section name="Warrants">
+				<paragraph>Rationale for support: In the context of MIFID II and transaction reporting, as well as for internal messaging, there have been requests to cover warrant transactions in FpML.</paragraph>
+				<paragraph><b>What is a Warrant?</b></paragraph>
+				<paragraph>A warrant is like an option. It gives the holder the right but not the obligation to buy an underlying security at a certain price, quantity and future time. It is unlike an option in that a warrant is issued by a company, whereas an option is an instrument of the stock exchange. The security represented in the warrant (usually share equity) is delivered by the issuing company instead of by an investor holding the shares.</paragraph>
+				<paragraph><b>Warrants vs. Exchange Traded Options</b></paragraph>
+				<paragraph>A warrant is just like a stock option because it gives you the right to purchase a company's stock at a specific price and at a specific date. However, a warrant differs from an option in two key ways:</paragraph>
+				<bullets>
+					<bullet>1.	A warrant is issued by the company itself</bullet>
+					<bullet>2.	New shares are issued by the company for the transaction. Unlike a stock option, a warrant is issued directly by the company. When a stock option is exercised, the shares usually are received or given by one investor to another; when a warrant is exercised, the shares that fulfill the obligation are not received from another investor, but directly from the company.</bullet>
+				</bullets>			
+				<paragraph>Companies issue warrants to raise money. When stock options are bought and sold, the company that owns the stocks does not receive any money from the transactions.</paragraph>
+				<paragraph><b>Implementation</b></paragraph>
+				<paragraph>In order to support warrant transactions a new warrant underlyer was added and can be referenced within the instrumentTradeDetails.</paragraph>
+				<paragraph>The warrant element is of type fpml:ExchangeTradedContract, only requiring the instrumentId. This is consistent with the JPMorgan extensions available on the FpML website, in which the ext:warrant is also of type fpml:ExchangeTradedContract.</paragraph>
+				<paragraph><b>Potential Additional Elements</b></paragraph>
+				<paragraph>There are a few fields that could be added as optional elements in the warrant underlyer for additional information. For consideration in a future version.</paragraph>
+				<bullets>
+					<bullet>Issuer of the warrant</bullet>
+					<bullet>Covered non-covered flag: to distinguish between covered vs. non-covered warrants.</bullet>
+				</bullets>
+			</section>
+			<section name="Proposal to extend exchange traded future and option models">
+				<paragraph>This is a proposal to extend the future and option underlying asset models in the recordkeeping view, to support reporting of reference data about exchange traded instruments as required under RTS 22 of the MiFID II/MiFIR regulation. The intention is to facilitate use of the instrumentTradeDetails product model in MiFIR reporting workflows. The principal use case is to support population of  fields 42-56 under the RTS, where ISIN is not available or where the instrument is traded on a non-EEA venue.</paragraph>
+				<paragraph>The following fields specified for reporting under RTS 22 are relevant for transactions in listed futures and/or options, and are not supported in the current FpML models:</paragraph>
+				<paragraph>
+					<diagram imageSource="images/cross-asset-products/extending-exchange-traded-future-and-option-models-1-table.png"/>
+				</paragraph>
+				<paragraph>Additionally, the MIFIR reporting mechanism requires that a strike price is expressed in one of four forms: Monetary Value, Percentage, Yield, Basis Points. This implies the need for a further property relevant to options: Strike units.</paragraph>
+				<paragraph>Of the properties listed above, Underlying Instrument/Index and Delivery Type are common to future and option instruments; the other properties are relevant to options only.</paragraph>
+				<paragraph>The proposed extensions to the Future and ExchangeTradedOption complex types are discussed in the following section. This proposal should be read in conjunction with the associated schema module (fpml-asset-5-10-future-option-extension.xsd).</paragraph>
+				<paragraph><b>Future</b></paragraph>
+				<paragraph>Complex type Future is extended with the addition of underlyer and settlementType (RTS 22 Fields 47-49 Underlying Instrument/Index; Field 56, Delivery Type):</paragraph>
+				<paragraph>
+					<diagram imageSource="images/cross-asset-products/extending-exchange-traded-future-and-option-models-2-future.png"/>
+				</paragraph>
+				<paragraph><b>ExchangeTradedOption</b></paragraph>
+				<paragraph>Complex type ExchangeTradedOption is extended with the addition of strikeUnits,strikeCurrency, exerciseStyle, underlyer and settlementType.</paragraph>
+				<bullets>
+					<bullet>Elements strikeCurrency and strikeUnits are co-located in an (optional) sequence with strike, to enforce dependency on the existence of strike (strike-Currency and  -Units cannot exist without strike).</bullet>
+					<bullet>Element exerciseStyle takes enumerated type ExerciseStyleEnum {American, Bermuda, European}. The MiFIR specification provides for “Asian” in this context, however FpML correctly characterises Asian as an observation method, not an exercise style, so we do not attempt to support it here.</bullet>
+					<bullet>Element underlyer supports fields 47, 48 and 49 (underlying instrument identifier/index name and term). Its content model is defined by new complex type ExchangeTradedContractUnderlyer.</bullet>
+				</bullets>
+				<paragraph>The additional elements within ExchangeTradedOption are annotated as shown below:</paragraph>
+				<paragraph>
+					<diagram imageSource="images/cross-asset-products/extending-exchange-traded-future-and-option-models-3.png"/>
+				</paragraph>
+				<paragraph>Additional elements in the context of the content model:</paragraph>
+				<paragraph>
+					<diagram imageSource="images/cross-asset-products/extending-exchange-traded-future-and-option-models-4-exchange-traded-option.png"/>
+				</paragraph>
+				<paragraph><b>ExchangeTradedContractUnderlyer</b></paragraph>
+				<paragraph>A new complex type ExchangeTradedContractUnderlyer is defined, to support the underlying instrument(s) of an exchange traded contract (future, option). </paragraph>
+				<paragraph>The content model is a choice between FloatingRateIndex.model, quotedCurrencyPair, and the underlyingAsset substitution group (unbounded, to allow multiple underlyers to be specified e.g. a list of bonds).</paragraph>
+				<paragraph>Note: not all possible underylingAssets are shown, for reasons of space.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/cross-asset-products/extending-exchange-traded-future-and-option-models-5-exchange-traded-contract-underlyer.png"/>
+				</paragraph>
+			</section>
 		</section>
 	</section>
 	<section name="genericProduct"  view="!pretrade">
