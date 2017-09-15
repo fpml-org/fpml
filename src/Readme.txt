@@ -1,4 +1,4 @@
-Copyright © 2016 International Swaps and Derivatives Association. All rights reserved.
+Copyright © 2017 International Swaps and Derivatives Association. All rights reserved.
 --------------------------------------------------------------------------------------
 
 FpML 5.x - Readme file
@@ -155,7 +155,8 @@ Reporting Schemas:
 * fpml-msg.xsd - Definitions related to messaging and workflow.
 * fpml-option-shared.xsd - Shared option definitions used for defining the common features of options.
 * fpml-reconciliation.xsd - Cash flow matching and Portfolio Reconciliation messaging components    
-* fpml-recordkeeping-processes.xsd - Recordkeeping process messages (for internal use only).
+* fpml-recordkeeping-processes.xsd - Recordkeeping process messages
+* fpml-reg-reporting.xsd - redesigned reporting messages (introduced in FpML 5.10)
 * fpml-repo.xsd - Repo definitions.
 * fpml-reporting.xsd - Messages used for requesting and providing valuation reporting results.
 * fpml-return-swaps.xsd - Return Swaps Product Definitions.
