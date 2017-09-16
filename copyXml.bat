@@ -52,20 +52,30 @@ if "%VIEW%" == "transparency" call gen-trans-examples
 rem if "%VIEW%" == "recordkeeping" call gen-flat-messages
 if NOT "%VIEW%" == "recordkeeping" goto final 
 
-set REGRPT=%XMLDIR%\reg-reporting
-if not exist %REGRPT% md %REGRPT%
-del /q /s %REGRPT%\*.*
-copy /y %TARGET%\*.xsd %REGRPT%
+Rem Delete the reg reporting folder if present
+rd /q /s %XMLDIR%\reg-reporting
+
+rem set REGRPT=%XMLDIR%\reg-reporting
+rem if not exist %REGRPT% md %REGRPT%
+rem del /q /s %REGRPT%\*.*
+rem copy /y %TARGET%\*.xsd %REGRPT%
 rem del /q %TARGET%\fpml-main-reg-reporting-%VERSION%.xsd
 rem del /q %TARGET%\fpml-reg-reporting-%VERSION%.xsd
-md %REGRPT%\redesign-samples
-move /y %TARGET%\redesign-samples\*.xml %REGRPT%\redesign-samples
-rd  /q /s  %TARGET%\redesign-samples
-md %REGRPT%\redesign-events
-move /y %TARGET%\redesign-events\*.xml %REGRPT%\redesign-events
-rd  /q /s  %TARGET%\redesign-events
+rem md %REGRPT%\redesign-samples
+rem move /y %TARGET%\redesign-samples\*.xml %REGRPT%\redesign-samples
+rem rd  /q /s  %TARGET%\redesign-samples
+rem md %REGRPT%\redesign-events
+rem move /y %TARGET%\redesign-events\*.xml %REGRPT%\redesign-events
+rem rd  /q /s  %TARGET%\redesign-events
 rem ren %REGRPT%\fpml-main-%VERSION%.xsd fpml-main-orig-%VERSION%.xsd
 rem ren %REGRPT%\fpml-main-reg-reporting-%VERSION%.xsd fpml-main-%VERSION%.xsd
+
+rem update folder names to new conventions
+pushd %TARGET%
+ren redesign-samples reg-report-samples
+ren redesign-events reg-report-events
+popd
+
 call rpt-gen-refs
 call rpt-convert-to-reg-report
 call rpt-convert-regreport-to-flat-product
