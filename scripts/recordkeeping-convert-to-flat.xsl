@@ -49,6 +49,7 @@
 		<xsl:apply-templates mode="trade-lifecycle-information" select="."/>
 		<xsl:apply-templates mode="documentation-and-credit-information" select="."/>
 		<xsl:apply-templates mode="product-information" select="."/>
+		<xsl:apply-templates mode="valuation-information" select="."/>
 		<xsl:if test="contains(../header/sentBy, 'SDR')">
 			<xsl:apply-templates mode="reporting-audit-trail" select="."/>
 		</xsl:if>
@@ -111,6 +112,7 @@
 	<xsl:template match="reportingRegime" mode="reporting-regime">
 		<xsl:copy>
 			<xsl:copy-of select="@*"/>
+			<xsl:copy-of select="name"/>
 			<xsl:copy-of select=".//supervisoryBody"/>
 			<xsl:copy-of select=".//reportingRole"/>
 			<xsl:copy-of select=".//reportingPurpose"/>
@@ -136,8 +138,12 @@
 		<xsl:apply-templates mode="cftc-specific" select="."/>
 	</xsl:template>	
 
-	<xsl:template mode="regime-specific" match="reportingRegime[.//supervisoryBody='ESMA']">
-		<xsl:apply-templates mode="esma-specific" select="."/>
+	<xsl:template mode="regime-specific" match="reportingRegime[name='EMIR']">
+		<xsl:apply-templates mode="emir-specific" select="."/>
+	</xsl:template>	
+
+	<xsl:template mode="regime-specific" match="reportingRegime[name='MiFIR']">
+		<xsl:apply-templates mode="mifir-specific" select="."/>
 	</xsl:template>	
 
 	<xsl:template mode="regime-specific" match="*" priority="-1"/>
@@ -182,6 +188,15 @@
 			<xsl:copy-of select="tradeHeader/partyTradeInformation/executionDateTime[1]"/>
 			<xsl:copy-of select="tradeHeader/partyTradeInformation/executionType"/>
 			<xsl:copy-of select="tradeHeader/partyTradeInformation/executionVenueType"/>
+			<xsl:copy-of select="//executionVenueReference"/>
+			<xsl:copy-of select="//arrangingBrokerReference"/>
+			<xsl:copy-of select="//executingBrokerReference"/>
+			<xsl:copy-of select="//tradingDeskReference"/>
+			<xsl:copy-of select="//salesBrokerReference"/>
+			<xsl:copy-of select="//tradingDecisionMakerReference"/>
+			<xsl:copy-of select="//investmentDecisionMakerReference"/>
+
+			<!--
 			<xsl:for-each select=".//relatedParty[role='ExecutionVenue']/partyReference">
 				<executionVenueReference href="{@href}" />
 			</xsl:for-each>
@@ -196,11 +211,9 @@
 			<xsl:apply-templates mode="copy-reference" select=".//relatedBusinessUnit[role='TradingDesk']">
 				<xsl:with-param name="tag" select="'tradingDeskReference'" />
 			</xsl:apply-templates>
-			<!--
 			<xsl:apply-templates mode="copy-reference" select=".//relatedBusinessUnit[role='Branch']">
 				<xsl:with-param name="tag" select="'registeredBranchReference'" />
 			</xsl:apply-templates>
-			-->
 			<xsl:apply-templates mode="copy-reference" select=".//relatedPerson[role='Trader']">
 				<xsl:with-param name="tag" select="'traderReference'" />
 			</xsl:apply-templates>
@@ -210,7 +223,6 @@
 			<xsl:apply-templates mode="copy-reference" select=".//relatedPerson[role='TradingDecisionMaker']">
 				<xsl:with-param name="tag" select="'tradingDecisionMakerReference'" />
 			</xsl:apply-templates>
-			<!--
 			<xsl:apply-templates mode="copy-reference" select=".//relatedParty[role='ArrangingBroker']">
 				<xsl:with-param name="tag" select="'arrangingBroker'" />
 			</xsl:apply-templates>
@@ -405,8 +417,9 @@
 	<xsl:template match="trade" mode="regulator-specific">
 		<xsl:comment> Regulator Specific fields </xsl:comment>
 		<xsl:variable name="pti" select="tradeHeader/partyTradeInformation[partyReference/@href = //reportingPartyReference/@href]"/>
-		<xsl:apply-templates mode="cftc-specific" select="$pti/reportingRegime[.//supervisoryBody='CFTC']"/>
-		<xsl:apply-templates mode="esma-specific" select="$pti/reportingRegime[.//supervisoryBody='ESMA']"/>
+		<xsl:apply-templates mode="cftc-specific" select= "$pti/reportingRegime[.//supervisoryBody='CFTC']"/>
+		<xsl:apply-templates mode="mifir-specific" select="$pti/reportingRegime[name='MiFIR']"/>
+		<xsl:apply-templates mode="emir-specific" select="$pti/reportingRegime[name='EMIR']"/>
 	</xsl:template>	
 
 
@@ -427,7 +440,9 @@
 		</cftcDoddFrankInformation>
 	</xsl:template>	
 
-	<xsl:template match="reportingRegime" mode="esma-specific">
+	<xsl:template match="*" mode="emir-specific"/>
+
+	<xsl:template match="reportingRegime" mode="emir-specific">
 		<emirInformation>
 			<reportingPartyIsFinancial>
 				<xsl:value-of select="//partyEntityClassification[partyReference/@href = //reportingPartyReference/@href]/entityClassification = 'Financial'"/>
@@ -451,6 +466,34 @@
 		</emirInformation>
 	</xsl:template>	
 
+
+	<xsl:template match="*" mode="mifir-specific"/>
+
+	<xsl:template match="reportingRegime" mode="mifir-specific">
+		<mifirInformation>
+			<reportingPartyIsFinancial>
+				<xsl:value-of select="//partyEntityClassification[partyReference/@href = //reportingPartyReference/@href]/entityClassification = 'Financial'"/>
+			</reportingPartyIsFinancial>
+			<xsl:variable name="rpt.party" select="//party[@id = //reportingPartyReference/@href]"/>
+			<reportingPartySector>
+				<xsl:copy-of select="$rpt.party/classification/@*"/>
+				<xsl:copy-of select="$rpt.party/classification/*"/>
+			</reportingPartySector>
+			<counterPartyIsFinancial>
+				<xsl:value-of select="//partyEntityClassification[partyReference/@href = //counterPartyReference/@href]/entityClassification = 'Financial'"/>
+			</counterPartyIsFinancial>
+
+			<xsl:variable name="counter.party" select="//party[@id = //counterParty/@href]"/>
+			<counterPartyIsEEA>
+				<xsl:value-of select="$counter.party/region = 'EEA'"/>
+			</counterPartyIsEEA>
+			<intragroup>
+				<xsl:value-of select="tradePartyRelationshipType = 'Intragroup'"/>
+			</intragroup>
+		</mifirInformation>
+	</xsl:template>	
+
+	<xsl:template match="reportingRegime" mode="product-information" priority="5"/>
 
 
 	<xsl:template match="trade" mode="product-information" priority="5">
@@ -501,6 +544,23 @@
 		</xsl:apply-templates>
 	</xsl:template>	
 
+	<!-- valuation information -->
+
+	<xsl:template match="trade" mode="valuation-information" priority="10">
+		<valuationInformation>
+			<xsl:copy-of select="tradeHeader/partyTradeInformation/offMarketPrice"/>
+			<xsl:variable name="context" select="tradeHeader/partyTradeInformation/pricingContext"/>
+			<xsl:if test="$context">
+				<offMarketPriceReason><xsl:value-of select="$context"/></offMarketPriceReason>
+			</xsl:if>
+			<xsl:variable name="addl" select="swap/additionalPayment/paymentAmount"/> <!-- enhance for other products -->
+			<xsl:if test="$addl">
+				<upfrontPayment>
+					<xsl:copy-of select="$addl/*"/>
+				</upfrontPayment>
+			</xsl:if>
+		</valuationInformation>
+	</xsl:template>	
 	<!-- utility templates -->
 
 	<xsl:template mode="copy-field" match="*">

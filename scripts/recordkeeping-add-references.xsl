@@ -252,6 +252,10 @@
 		<xsl:if test="$tradingDecisionMaker">
 			<tradingDecisionMakerReference href="{$tradingDecisionMaker}"/>
 		</xsl:if>
+		<xsl:variable name="investmentDecisionMaker" select="tradeHeader/partyTradeInformation[partyReference/@href= $reportingParty]/relatedPerson[role='InvestmentDecisionMaker']/personReference/@href"/>
+		<xsl:if test="$investmentDecisionMaker">
+			<investmentDecisionMakerReference href="{$investmentDecisionMaker}"/>
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template mode="get-repository" match="*" priority="1" />

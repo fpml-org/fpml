@@ -2,20 +2,167 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" 
 	xmlns="http://www.fpml.org/FpML-5/recordkeeping"
 	xpath-default-namespace="http://www.fpml.org/FpML-5/recordkeeping"
+	xmlns:rec="http://www.fpml.org/FpML-5/recordkeeping"
 	xmlns:common="http://exslt.org/common" 
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-	xmlns:saxon="http://saxon.sf.net/"
-	exclude-result-prefixes="common xsd saxon"
+	xmlns:prod="http://fpml.org/product-definition" 
+	xmlns:saxon="http://saxon.sf.net/" 
+	exclude-result-prefixes="common xsd saxon prod rec"
 	>
 	<xsl:strip-space elements="*"/>
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" standalone="yes"/>
 
+	<xsl:param name="productDefs-file" select="'../src/recordkeeping-view-examples/ProductData.xml'"/>
+	<xsl:variable name="productDefs" select="document($productDefs-file)/prod:productValidationSet"/>
 
 	<xsl:variable name="reportingPartyRef" select="//reportingPartyReference/@href"/>
 	<xsl:variable name="counterPartyRef" select="//counterPartyReference/@href"/>
 
+	<xsl:variable name="docWithIdsTF">
+		<xsl:apply-templates mode="add-id" select="."/>
+	</xsl:variable>
+	<xsl:variable name="docWithIds" select="common:node-set($docWithIdsTF)"/>
 
+	<xsl:variable name="templateTF">
+		<effectiveDate field="Effective date"/>
+		<terminationDate field="Termination date"/>
+		<notional1Amount field="Notional amount 1 (for leg 1)"/>
+		<notional1Currency field="Notional currency 1 (for leg 1)"/>
+		<notional2Amount field="Notional amount 2 (for leg 2)"/>
+		<notional2Currency field="Notional currency 2 (for leg 2)"/>
+		<!-- reporting party side -->
+		<underlyingAsset structure="Underlying Asset"/>
+		<settlementCurrency field="Settlement currency"/>
+		<settlementDate field="Settlement date"/>
+		<!-- settlement method -->
+		<dayCountFraction1 field="Fixed rate day count fraction"/>
+		<dayCountFraction2 field="Floating rate day count fraction"/>
+		<paymentFrequency1 field="Payment frequency"/>
+		<paymentFrequency1 field="Fixed leg payment frequency"/>
+		<paymentFrequency2 field="Floating rate payment frequency"/>
+		<!-- payment frequency 2 -->
+		<resetFrequency1 field="Floating rate reset frequency"/>
+	</xsl:variable>
+	<xsl:variable name="template" select="common:node-set($templateTF)"/>
+
+	<xsl:variable name="optiontemplateTF">
+		<optionBuyerReference reference="Option buyer"/>
+		<optionSellerReference reference="Option seller"/>
+		<premium structure="Option premium structure"/>
+		<!-- underlyer -->
+		<optionType  field="Option type"/>
+		<exerciseStyle  field="Option style"/>
+		<expirationDate  field="Exercise period"/>
+		<commencementDate  field="Commencement Date"/>
+		<strikePrice  field="Strike price (cap/floor rate)"/>
+		<rate  field="Strike price (cap/floor rate)"/>
+		<!-- payout -->
+		<numberOfOptions  field="Number of options"/>
+		<optionEntitlement  field="Option entitlement"/>
+	</xsl:variable>
+	<xsl:variable name="optiontemplate" select="common:node-set($optiontemplateTF)"/>
+
+	<xsl:variable name="irtemplateTF">
+		<!-- reporting party pays type -->
+		<reportingPartyPaysType field="Reporting party pays type"/>
+		<counterPartyPaysType field="Counterparty pays type"/>
+		<floatingPaymentFrequency  field="Floating rate payment frequency"/>
+		<floatingCalculationFrequency  field="Floating rate calculation frequency"/>
+		<floatingResetFrequency  field="Floating rate reset frequency"/>
+		<floatingDayCountFraction field="Floating rate day count fraction"/>
+		<floatingRateSpread field="Floading rate spread"/>
+		<fixedRate field="Fixed rate (Leg 1)"/>
+		<fixedRate2 field="Fixed rate (leg2)"/>
+		<fixedPaymentFrequency field="Fixed leg payment frequency"/>
+		<fixedCalculationFrequency field="Fixed rate calculation frequency"/>
+		<fixedDayCountFraction field="Fixed rate day count fraction"/>
+		<principalExchangeAmount1 field="Principal exchange amount 1"/>
+		<principalExchangeCurrency1 field="Principal exchange currency 1"/>
+		<principalExchangeAmount2 field="Principal exchange amount 2"/>
+		<principalExchangeCurrency2 field="Principal exchange currency 2"/>
+	</xsl:variable>
+	<xsl:variable name="irtemplate" select="common:node-set($irtemplateTF)"/>
+
+	<xsl:variable name="fxtemplateTF">
+		<valueDate field="Value date"/>
+		<exchangeRate structure="Exchange rate structure"/>
+		<!-- exchange rate -->
+		<!-- exchange rate 2-->
+	</xsl:variable>
+	<xsl:variable name="fxtemplate" select="common:node-set($fxtemplateTF)"/>
+
+
+	<xsl:variable name="credittemplateTF">
+		<protectionBuyer reference="Counterparty purchasing protection"/>
+		<protectionSeller reference="Counterparty selling protection"/>
+		<fixedRate field="Fixed rate for calculating payments to the seller of credit protection"/>
+		<paymentFrequency field="Payment frequency"/>
+		<priceMultipler field="Price Multipler"/>
+	</xsl:variable>
+	<xsl:variable name="credittemplate" select="common:node-set($credittemplateTF)"/>
+
+
+	<xsl:variable name="equitytemplateTF">
+		<revaluationFrequency field="Periodicity of underlying asset revaluation"/>
+		<paymentFrequency field="Payment frequency"/>
+		<priceMultipler field="Price Multipler"/>
+	</xsl:variable>
+	<xsl:variable name="equitytemplate" select="common:node-set($equitytemplateTF)"/>
+
+
+	<xsl:variable name="commoditytemplateTF">
+		<commodity structure="Commodity structure"/>
+		<deliveryPoint field="Delivery point"/>
+		<interconnectionPoint field="Interconnection point"/>
+		<loadType field="Load type"/>
+		<deliveryType field="Delivery type"/>
+		<!-- delivery periods -->
+		<quantity structure="Quantity structure"/>
+		<type field="Type"/>
+		<grade field="Grade"/>
+		<periodQuantity field="Period quantity"/>
+		<totalQuantity field="Total quantity"/>
+		<quantityUnit field="Quantity unit"/>
+	</xsl:variable>
+	<xsl:variable name="commoditytemplate" select="common:node-set($commoditytemplateTF)"/>
+
+<!-- id processing templates (for copy structure) -->
+
+	<xsl:template match="node() | @*" priority="-1" mode="add-id">
+		<xsl:copy>
+			<xsl:apply-templates select="@*|node()" mode="add-id"/>
+		</xsl:copy>
+	</xsl:template>	
+
+	<xsl:template match="*" priority="2" mode="add-id">
+		<xsl:copy>
+			<xsl:copy-of select="@*"/>
+			<xsl:attribute name="xxxid" select="generate-id(.)"/>
+			<xsl:apply-templates select="node()" mode="add-id"/>
+		</xsl:copy>
+	</xsl:template>	
+
+	<!--
+	<xsl:template match="*[@xxxid]" priority="100" mode="strip-id">
+		<xsl:comment>Found <xsl:value-of select="@xxxid"/></xsl:comment>
+		<xsl:copy>
+			<xsl:apply-templates select="@*" mode="strip-id"/>
+			<xsl:apply-templates select="node()" mode="strip-id"/>
+		</xsl:copy>
+	</xsl:template>	
+-->
+
+	<xsl:template match="node() | @*" priority="-1" mode="strip-id">
+		<xsl:copy>
+			<xsl:apply-templates select="@*|node()" mode="strip-id"/>
+		</xsl:copy>
+	</xsl:template>	
+
+	<xsl:template match="@xxxid" priority="100" mode="strip-id"/>
+
+
+<!-- end of id processing -->
 	<xsl:template match="node() | @*" priority="-1">
 		<xsl:copy>
 			<xsl:apply-templates select="@*|node()"/>
@@ -49,7 +196,7 @@
 			</xsl:element>
 		</xsl:if>
 		<xsl:if test="$role = 'reportingParty'">
-			<xsl:variable name="emailtag" select="concat($role, 'Email')"/>
+			<xsl:variable name="emailtag" select="concat($role, 'Email')"/> just a pretty diagram that expresses that same opinion
 			<xsl:element name="{$emailtag}">
 				<xsl:value-of select="$targ/contactInfo/email[1]"/>
 			</xsl:element>
@@ -66,29 +213,489 @@
 	/* remove the party blocks */
 	<xsl:template match="/regulatorReport/party" />
 -->
+<!-- MiFIR specific -->
+	<xsl:template match="mifirInformation" priority="100">
+		<xsl:copy>
+			<xsl:copy-of select="*"/>
+			<xsl:apply-templates mode="mifir-buyer" select="../../productInformation"/>
+		</xsl:copy>
+	</xsl:template>	
+
+	<!-- skip if no product -->
+	<xsl:template match="productInformation[primaryAssetClass]" priority="100" mode="mifir-buyer"/>
+
+	<xsl:template match="productInformation" mode="mifir-buyer">
+		<xsl:apply-templates mode="mifir-buyer" select="*[1]"/>
+	</xsl:template>	
+
+	<xsl:template match="*[.//buyerPartyReference]" mode="mifir-buyer">
+		<xsl:copy-of select=".//buyerPartyReference[1]"/>
+		<xsl:copy-of select=".//sellerPartyReference[1]"/>
+	</xsl:template>	
+
+	<xsl:template match="swap[swapStream//fixedRateSchedule]" mode="mifir-buyer">
+		<xsl:variable name="fixedStream" select="swapStream[.//fixedRateSchedule]"/>
+		<buyerPartyReference href="{$fixedStream/payerPartyReference/@href}"/>
+		<sellerPartyReference href="{$fixedStream/receiverPartyReference/@href}"/>
+	</xsl:template>	
+
 
 	<!-- skip if already converted -->
 	<xsl:template match="productInformation[primaryAssetClass]" priority="100">
 		<xsl:copy-of select="."/>
 	</xsl:template>	
 
-	<!-- convert full product to flattened version -->
+	<!-- convert full product to flattenedversion -->
 	<xsl:template match="productInformation" priority="10">
 		<xsl:copy>
-			<xsl:apply-templates mode="copy-product-classification" select="*[1]/*"/>
-			<xsl:copy-of select="nonStandardTerms"/>
-			<xsl:apply-templates mode="get-effective-date" select="*[1]"/>
-			<xsl:apply-templates mode="get-termination-date" select="*[1]"/>
-			<xsl:apply-templates mode="get-notionals" select="*[1]"/>
-			<xsl:apply-templates mode="get-reporting-party-side" select="*[1]"/>
-			<xsl:apply-templates mode="get-underlying-asset" select="*[1]"/>
-			<xsl:copy-of select=".//settlementCurrency"/>
-			<xsl:apply-templates mode="process-option-data" select="*[1]"/>
-			<xsl:apply-templates mode="get-product-details" select="*[1]"/>
+			<xsl:variable name="product" select="*[1]/productType"/>
+			<xsl:message>product = <xsl:value-of select="$product"/></xsl:message>
+			<xsl:message>Num products = <xsl:value-of select="count($productDefs//prod:product)"/></xsl:message>
+			<xsl:variable name="defs" select="$productDefs/prod:product[@product=$product]"/>
+			<xsl:choose>
+				<xsl:when test="count($defs) != 0">
+					<xsl:comment>Found <xsl:value-of select="$product"/></xsl:comment>
+					<xsl:apply-templates mode="xpath-product-processor" select=".">
+						<xsl:with-param name="defs" select="$defs"/>
+					</xsl:apply-templates>
+				</xsl:when>
+				<xsl:otherwise>
+					<xsl:apply-templates mode="default-product-processor" select="."/>
+				</xsl:otherwise>
+			</xsl:choose>
 		</xsl:copy>
+	</xsl:template>
+	
+	<xsl:template match="productInformation" mode="xpath-product-processor" priority="1000">
+		<xsl:param name="defs"/>
+		<xsl:apply-templates mode="copy-product-classification" select="*[1]/*"/>
+		<xsl:copy-of select="nonStandardTerms"/>
+		<xsl:apply-templates mode="fill-template" select="$template/*">
+			<xsl:with-param name="doc" select=".."/>
+			<xsl:with-param name="defs" select="$defs"/>
+		</xsl:apply-templates>
+
+		<xsl:variable name="product" select="*[1]/productType"/>
+		<xsl:if test="contains($product, 'ption')">
+			<xsl:apply-templates mode="option" select=".">
+				<xsl:with-param name="defs" select="$defs"/>
+			</xsl:apply-templates>
+		</xsl:if>
+
+		<xsl:comment> asset class specific </xsl:comment>
+		<xsl:apply-templates mode="asset-class-specific" select=".">
+			<xsl:with-param name="defs" select="$defs"/>
+		</xsl:apply-templates>
+	</xsl:template>
+
+	<xsl:template match="productInformation" mode="option" >
+		<xsl:param name="defs" />
+		<optionDetails>
+			<xsl:variable name="doc" select=".."/>
+			<xsl:apply-templates mode="fill-template" select="$optiontemplate/*">
+				<xsl:with-param name="doc" select="$doc"/>
+				<xsl:with-param name="defs" select="$defs"/>
+			</xsl:apply-templates>
+		</optionDetails>
+	</xsl:template>
+	<xsl:template match="productInformation" mode="asset-class-specific" />
+
+	<xsl:template match="productInformation[*/primaryAssetClass = 'InterestRate']" mode="asset-class-specific" priority="100" >
+		<xsl:param name="defs" />
+		<interestRateDetails>
+			<xsl:variable name="doc" select=".."/>
+			<xsl:apply-templates mode="fill-template" select="$irtemplate/*">
+				<xsl:with-param name="doc" select="$doc"/>
+				<xsl:with-param name="defs" select="$defs"/>
+			</xsl:apply-templates>
+		</interestRateDetails>
+	</xsl:template>
+
+	<xsl:template match="productInformation[*/primaryAssetClass = 'ForeignExchange']" mode="asset-class-specific"  priority="100">
+		<xsl:param name="defs" />
+		<fxDetails>
+			<xsl:variable name="doc" select=".."/>
+			<xsl:apply-templates mode="fill-template" select="$fxtemplate/*">
+				<xsl:with-param name="doc" select="$doc"/>
+				<xsl:with-param name="defs" select="$defs"/>
+			</xsl:apply-templates>
+		</fxDetails>
+	</xsl:template>
+
+	<xsl:template match="productInformation[*/primaryAssetClass = 'Equity']" mode="asset-class-specific"  priority="100">
+		<xsl:param name="defs" />
+		<xsl:comment> equity class specific </xsl:comment>
+		<equityDetails>
+			<xsl:variable name="doc" select=".."/>
+			<xsl:apply-templates mode="fill-template" select="$equitytemplate/*">
+				<xsl:with-param name="doc" select="$doc"/>
+				<xsl:with-param name="defs" select="$defs"/>
+			</xsl:apply-templates>
+		</equityDetails>
+	</xsl:template>
+
+	<xsl:template match="productInformation[*/primaryAssetClass = 'Commodity']" mode="asset-class-specific"  priority="100">
+		<xsl:param name="defs" />
+		<commodityDetails>
+			<xsl:variable name="doc" select=".."/>
+			<xsl:apply-templates mode="fill-template" select="$commoditytemplate/*">
+				<xsl:with-param name="doc" select="$doc"/>
+				<xsl:with-param name="defs" select="$defs"/>
+			</xsl:apply-templates>
+		</commodityDetails>
+	</xsl:template>
+
+	<xsl:template match="productInformation[*/primaryAssetClass = 'Credit']" mode="asset-class-specific"  priority="100">
+		<xsl:param name="defs" />
+		<creditDetails>
+			<xsl:variable name="doc" select=".."/>
+			<xsl:apply-templates mode="fill-template" select="$credittemplate/*">
+				<xsl:with-param name="doc" select="$doc"/>
+				<xsl:with-param name="defs" select="$defs"/>
+			</xsl:apply-templates>
+		</creditDetails>
+	</xsl:template>
+
+	<xsl:template match="productInformation" mode="fill-asset-template" >
+		<xsl:param name="template"/>
+		<xsl:apply-templates mode="fill-template" select="$template/*">
+			<xsl:with-param name="doc" select=".."/>
+			<xsl:with-param name="defs" select="$template"/>
+		</xsl:apply-templates>
+	</xsl:template>
+
+	<xsl:template match="*" mode="fill-template" />
+
+	<xsl:template match="*[@field]" mode="fill-template" >
+		<xsl:param name="defs" />
+		<xsl:param name="doc"/>
+		<xsl:variable name="fieldname" select="@field"/>
+		<xsl:variable name="elem" select="local-name(.)"/>
+		<xsl:apply-templates mode="get-xpath-value" select="$doc">
+			<xsl:with-param name="fieldname" select="$fieldname"/>
+			<xsl:with-param name="defs" select="$defs"/>
+			<xsl:with-param name="elem" select="$elem"/>
+		</xsl:apply-templates>
 	</xsl:template>
 
 
+	<xsl:template match="*" mode="get-xpath-value" >
+		<xsl:param name="defs"/>
+		<xsl:param name="fieldname"/>
+		<xsl:param name="elem"/>
+		<xsl:variable name="xpath" select="$defs/prod:section/prod:field[@name=$fieldname]"/>
+		<!--
+		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
+		-->
+
+		<xsl:if test="string-length($xpath) &gt; 1">
+			<!--
+			<xsl:variable name="xp2" select="replace($xpath, 'rec:nonpublicExecutionReport/', '')"/>
+			<xsl:variable name="xp3" select="replace($xp2, 'rec:trade', 'rec:productInformation')"/>
+			<xsl:variable name="val" select="saxon:evaluate($xp3)"/>
+			-->
+			<xsl:variable name="val">
+				<xsl:apply-templates select="." mode="evaluate-xpath">
+					<xsl:with-param name="xpath" select="$xpath"/>
+				</xsl:apply-templates>
+			</xsl:variable>
+			<!--
+			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xpath"/>, tweaked = <xsl:value-of select="$xp3"/></xsl:comment>
+			<xsl:comment>Current node is <xsl:value-of select="local-name(.)"/></xsl:comment>
+			<xsl:comment>Child node is <xsl:value-of select="local-name(*[1])"/></xsl:comment>
+			<xsl:comment>value= <xsl:value-of select="$val"/></xsl:comment>
+			<xsl:comment>element name= <xsl:value-of select="$elem"/></xsl:comment>
+			-->
+			<xsl:if test="string-length($val) &gt; 0">
+				<xsl:element name="{$elem}"><xsl:value-of select="$val"/></xsl:element>
+			</xsl:if>
+		</xsl:if>
+	</xsl:template>
+
+	<xsl:template match="*[@reference]" mode="fill-template" >
+		<xsl:param name="defs" />
+		<xsl:param name="doc"/>
+		<xsl:variable name="fieldname" select="@reference"/>
+		<xsl:message>[[[[[[ Working on <xsl:value-of select="$fieldname"/> ]]]]</xsl:message>
+		<xsl:variable name="elem" select="local-name(.)"/>
+
+		<xsl:apply-templates mode="get-xpath-reference" select="$doc">
+			<xsl:with-param name="fieldname" select="$fieldname"/>
+			<xsl:with-param name="defs" select="$defs"/>
+			<xsl:with-param name="elem" select="$elem"/>
+		</xsl:apply-templates>
+	</xsl:template>
+
+
+	<xsl:template match="*[@structure]" mode="fill-template" >
+		<xsl:param name="defs" />
+		<xsl:param name="doc"/>
+		<xsl:variable name="fieldname" select="@structure"/>
+		<!--
+		<xsl:message>Working on <xsl:value-of select="$fieldname"/></xsl:message>
+		-->
+		<xsl:variable name="elem" select="local-name(.)"/>
+
+		<xsl:apply-templates mode="get-xpath-copy-structure" select="$docWithIds">
+			<xsl:with-param name="fieldname" select="$fieldname"/>
+			<xsl:with-param name="defs" select="$defs"/>
+			<xsl:with-param name="elem" select="$elem"/>
+		</xsl:apply-templates>
+	</xsl:template>
+
+
+	<xsl:template match="*" mode="get-xpath-reference" >
+		<xsl:param name="defs"/>
+		<xsl:param name="fieldname"/>
+		<xsl:param name="elem"/>
+		<xsl:variable name="xpath" select="$defs/prod:section/prod:field[@name=$fieldname]"/>
+		<xsl:message>[[[[[ Working on <xsl:value-of select="$fieldname"/>, xpath=<xsl:value-of select="$xpath"/> ]]]]]]</xsl:message>
+		<!--
+		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
+		-->
+
+		<xsl:if test="string-length($xpath) &gt; 1">
+			<xsl:variable name="idval">
+				<xsl:apply-templates select="." mode="evaluate-xpath">
+					<xsl:with-param name="xpath" select="$xpath"/>
+				</xsl:apply-templates>
+			</xsl:variable>
+			<xsl:message>[[[[[[[[  idval=<xsl:value-of select="$idval"/> ]]]]]]]]</xsl:message>
+			<xsl:if test="string-length($idval) &gt; 0">
+				<xsl:element name="{$elem}">
+					<xsl:attribute name="href" select="$idval"/>
+				</xsl:element>
+			</xsl:if>
+		</xsl:if>
+	</xsl:template>
+
+	<xsl:template match="*" mode="get-xpath-copy-structure" >
+		<xsl:param name="defs"/>
+		<xsl:param name="fieldname"/>
+		<xsl:param name="elem"/>
+		<xsl:variable name="xpath" select="$defs/prod:section/prod:field[@name=$fieldname]"/>
+		<xsl:message>%%%% Working on <xsl:value-of select="$fieldname"/>, xpath=<xsl:value-of select="$xpath"/> %%%%</xsl:message>
+		<!--
+		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
+		-->
+
+		<xsl:if test="string-length($xpath) &gt; 1">
+			<xsl:variable name="idval">
+				<xsl:apply-templates select="." mode="evaluate-xpath">
+					<xsl:with-param name="xpath" select="concat($xpath,'/@xxxid')"/>
+				</xsl:apply-templates>
+			</xsl:variable>
+			<!--
+			<xsl:variable name="xp2" select="replace($xpath, 'rec:nonpublicExecutionReport/', '')"/>
+			<xsl:variable name="xp3" select="replace($xp2, 'rec:trade', 'rec:productInformation')"/>
+			<xsl:variable name="xp4" select="concat($xp3, '/@xxxid')"/>
+			<xsl:message>xp4=<xsl:value-of select="$xp4"/></xsl:message>
+			<xsl:variable name="idval" select="saxon:evaluate($xp4)"/>
+			-->
+			<xsl:message>%%%%%%% idval=<xsl:value-of select="$idval"/> %%%%%%%%%%%%</xsl:message>
+			<!--
+			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xpath"/>, tweaked = <xsl:value-of select="$xp4"/>, id val is <xsl:value-of select="$idval"/></xsl:comment>
+			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xpath"/>, tweaked = <xsl:value-of select="$xp3"/></xsl:comment>
+			<xsl:comment>Current node is <xsl:value-of select="local-name(.)"/></xsl:comment>
+			<xsl:comment>Child node is <xsl:value-of select="local-name(*[1])"/></xsl:comment>
+			<xsl:comment>value= <xsl:value-of select="$val"/></xsl:comment>
+			<xsl:comment>element name= <xsl:value-of select="$elem"/></xsl:comment>
+			-->
+			<xsl:if test="string-length($idval) &gt; 0">
+				<xsl:element name="{$elem}">
+					<xsl:apply-templates mode="strip-id" select ="$docWithIds//*[@xxxid = $idval]"/>
+				</xsl:element>
+			</xsl:if>
+		</xsl:if>
+	</xsl:template>
+
+	<xsl:template match="*" mode="evaluate-xpath" >
+		<xsl:param name="xpath"/>
+		<xsl:variable name="xp2" select="replace($xpath, 'rec:nonpublicExecutionReport/', '')"/>
+		<xsl:variable name="xp21" select="replace($xp2, 'rec:trade/rec:tradeHeader', 'rec:transactionIdentification')"/> <!-- for trade date -->
+		<xsl:variable name="xp3" select="replace($xp21, 'rec:trade/', 'rec:productInformation/')"/>
+		<xsl:variable name="xp4">
+			<xsl:call-template name="map-xpath-variables">
+				<xsl:with-param name="xpath" select="$xp3"/>
+			</xsl:call-template>
+		</xsl:variable>
+		<xsl:if test="contains($xpath, 'tradeHeader')">
+			<xsl:message>********* got <xsl:value-of select="$xp3"/>, <xsl:value-of select="$xp4"/> ****** <xsl:value-of select="saxon:evaluate($xp4)"/> </xsl:message>
+		</xsl:if>
+		<xsl:choose>
+			<xsl:when test="contains($xp4, 'if(')">
+				<xsl:message>**** evaluating <xsl:value-of select="$xp4"/> ****</xsl:message>
+				<xsl:apply-templates mode="evaluate-if-xpath" select=".">
+					<xsl:with-param name="xpath" select="$xp4"/>
+				</xsl:apply-templates>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:value-of select="saxon:evaluate($xp4)"/>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:template>
+
+	<xsl:template match="*" mode="evaluate-if-xpath" >
+		<xsl:param name="xpath"/>
+		<xsl:variable name="strippif" select="substring-after($xpath, 'if(')"/>
+		<xsl:variable name="strippiflen" select="string-length($strippif)"/>
+		<xsl:variable name="args" select="substring($strippif,1, $strippiflen -1)"/>
+		<!--
+		<xsl:message> if args are <xsl:value-of select="$args"/></xsl:message>
+		-->
+		<xsl:variable name="chars" select="string-to-codepoints($args)"/>
+		<!--
+		<xsl:message> args has <xsl:value-of select="count($chars)"/> chars </xsl:message>
+		-->
+		<xsl:variable name="commaloc">
+			<xsl:call-template name="find-comma-loc">
+				<xsl:with-param name="firstchar" select="$chars[1]"/>
+				<xsl:with-param name="nestlevel" select="0"/>
+				<xsl:with-param name="chars"  select="$chars[position() &gt; 1]"/>
+			</xsl:call-template>
+		</xsl:variable>
+		<xsl:variable name="test" select="substring($args, 1, string-length($args) - $commaloc - 1)"/>
+		<xsl:message> !!!! test has <xsl:value-of select="$test"/> </xsl:message>
+		<xsl:variable name="rest" select="substring($args, string-length($args) - $commaloc + 1)"/>
+		<xsl:variable name="restchars" select="string-to-codepoints($rest)"/>
+		<xsl:variable name="commaloc2">
+			<xsl:call-template name="find-comma-loc">
+				<xsl:with-param name="firstchar" select="$restchars[1]"/>
+				<xsl:with-param name="nestlevel" select="0"/>
+				<xsl:with-param name="chars"  select="$restchars[position() &gt; 1]"/>
+			</xsl:call-template>
+		</xsl:variable>
+		<xsl:variable name="trueval" select="substring($rest, 1, string-length($rest) - $commaloc2 - 1)"/>
+		<xsl:message> !!!! true val has <xsl:value-of select="$trueval"/> </xsl:message>
+		<xsl:variable name="falseval" select="substring($rest, string-length($rest) - $commaloc2 + 1)"/>
+		<xsl:message> !!!! false val has <xsl:value-of select="$falseval"/> </xsl:message>
+		<xsl:variable name="testval" >
+			<xsl:apply-templates select="." mode="evaluate-xpath">
+				<xsl:with-param name="xpath" select="$test"/>
+			</xsl:apply-templates>
+		</xsl:variable>
+
+		<xsl:message> !!!! test val has <xsl:value-of select="$testval"/> </xsl:message>
+		<xsl:choose>
+			<xsl:when test="string($testval) = 'true'">
+				<xsl:message> ! got true </xsl:message>
+				<xsl:apply-templates select="." mode="evaluate-xpath">
+					<xsl:with-param name="xpath" select="$trueval"/>
+				</xsl:apply-templates>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:message> ! got false </xsl:message>
+				<xsl:apply-templates select="." mode="evaluate-xpath">
+					<xsl:with-param name="xpath" select="$falseval"/>
+				</xsl:apply-templates>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:template>
+
+	<xsl:template name="find-comma-loc" >
+		<xsl:param name="nestlevel" select="0"/>
+		<xsl:param name="firstchar" />
+		<xsl:param name="chars" />
+
+		<xsl:choose>
+			<xsl:when test="$firstchar = string-to-codepoints('(')">
+				<xsl:call-template name="find-comma-loc">
+					<xsl:with-param name="firstchar" select="$chars[1]"/>
+					<xsl:with-param name="nestlevel" select="$nestlevel + 1"/>
+					<xsl:with-param name="chars"  select="$chars[position() &gt; 1]"/>
+				</xsl:call-template>
+			</xsl:when>
+			<xsl:when test="$firstchar = string-to-codepoints(')')">
+				<xsl:call-template name="find-comma-loc">
+					<xsl:with-param name="firstchar" select="$chars[1]"/>
+					<xsl:with-param name="nestlevel" select="$nestlevel - 1"/>
+					<xsl:with-param name="chars"  select="$chars[position() &gt; 1]"/>
+				</xsl:call-template>
+			</xsl:when>
+			<xsl:when test="$firstchar = string-to-codepoints(',') and $nestlevel = 0">
+				<xsl:value-of select="count($chars)"/>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:call-template name="find-comma-loc">
+					<xsl:with-param name="firstchar" select="$chars[1]"/>
+					<xsl:with-param name="nestlevel" select="$nestlevel"/>
+					<xsl:with-param name="chars"  select="$chars[position() &gt; 1]"/>
+				</xsl:call-template>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:template>
+
+	<!--
+	<xsl:template mode="find-comma-loc" match="node()">
+		<xsl:param name="nestlevel" select="0"/>
+		<xsl:param name="characters" />
+			<xsl:apply-templates mode="find-comma-loc" select="$characters[1]">
+				<xsl:with-param name="nestlevel" select="$nestlevel"/>
+				<xsl:with-param name="characters"  select="$characters[position() &gt; 1]"/>
+			</xsl:apply-templates>
+	</xsl:template>
+
+	<xsl:template mode="find-comma-loc" match="'('">
+		<xsl:param name="nestlevel" select="0"/>
+		<xsl:param name="characters" />
+		<xsl:apply-templates mode="find-comma-loc" select="$characters[1]">
+			<xsl:with-param name="nestlevel" select="$nestlevel+1"/>
+			<xsl:with-param name="characters"  select="$characters[position() &gt; 1]"/>
+		</xsl:apply-templates>
+	</xsl:template>
+
+	<xsl:template mode="find-comma-loc" match="')'">
+		<xsl:param name="nestlevel" select="0"/>
+		<xsl:param name="characters" />
+		<xsl:apply-templates mode="find-comma-loc" select="$characters[1]">
+			<xsl:with-param name="nestlevel" select="$nestlevel-1"/>
+			<xsl:with-param name="characters"  select="$characters[position() &gt; 1]"/>
+		</xsl:apply-templates>
+	</xsl:template>
+
+	<xsl:template mode="find-comma-loc" match="','">
+		<xsl:param name="nestlevel" select="0"/>
+		<xsl:param name="characters" />
+		<xsl:choose>
+			<xsl:when test="$nestlevel = 0">
+				<xsl:value-of select="Count($chars)"/>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:apply-templates mode="find-comma-loc" select="$characters[1]">
+					<xsl:with-param name="nestlevel" select="$nestlevel"/>
+					<xsl:with-param name="characters"  select="$characters"/>
+				</xsl:apply-templates>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:template>
+
+	-->
+
+	<xsl:template name="map-xpath-variables">
+		<xsl:param name="xpath"/>
+		<xsl:variable name="has" select="contains($xpath, '$')"/>
+		<xsl:variable name="xp0" select="replace($xpath, 'rec:\$reportingPartyRef', '//rec:reportingPartyReference/@href')"/>
+		<xsl:variable name="xp1" select="replace($xp0, '$reportingPartyRef', '//rec:reportingPartyReference/@href')"/>
+		<xsl:variable name="xp2" select="replace($xp1, 'rec:\$counterPartyRef', '//rec:counterPartyReference/@href')"/>
+		<xsl:variable name="xp3" select="replace($xp2, '$counterPartyRef', '//rec:counterPartyReference/@href')"/>
+		<xsl:if test="$has">
+			<xsl:message> !!! mapped xpath = <xsl:value-of select="$xp3"/> </xsl:message>
+		</xsl:if>
+		<xsl:value-of select="$xp3"/>
+	</xsl:template>
+
+	<xsl:template match="productInformation" mode="default-product-processor" priority="10">
+		<xsl:apply-templates mode="copy-product-classification" select="*[1]/*"/>
+		<xsl:copy-of select="nonStandardTerms"/>
+		<xsl:apply-templates mode="get-effective-date" select="*[1]"/>
+		<xsl:apply-templates mode="get-termination-date" select="*[1]"/>
+		<xsl:apply-templates mode="get-notionals" select="*[1]"/>
+		<xsl:apply-templates mode="get-reporting-party-side" select="*[1]"/>
+		<xsl:apply-templates mode="get-underlying-asset" select="*[1]"/>
+		<xsl:copy-of select=".//settlementCurrency"/>
+		<xsl:apply-templates mode="process-option-data" select="*[1]"/>
+		<xsl:apply-templates mode="get-product-details" select="*[1]"/>
+	</xsl:template>
 
 	<!-- product classification -->
 	<xsl:template mode="copy-product-classification" match="*" priority="-1" />
@@ -252,7 +859,7 @@
 	<!-- Option info -->
 	<xsl:template mode="process-option-data" match="*" priority="-1"/>
 
-	<xsl:template mode="process-option-data" match="*[contains(local-name(.),'Option')]">
+	<xsl:template mode="process-option-data" match="*[contains(local-name(.),'ption')]">
 		<optionDetails>
 			<xsl:copy-of select=".//underlyer"/>
 			<xsl:apply-templates mode="premium" select=".//premium"/>
@@ -543,6 +1150,7 @@
 
 	<!-- product details -->
 	<xsl:template mode="get-product-details" match="*">
+		<xsl:comment> get product details -> asset class specific </xsl:comment>
 		<xsl:apply-templates mode="asset-class-specific" select="."/>
 	</xsl:template>
 
