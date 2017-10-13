@@ -38,9 +38,8 @@
 		<!-- settlement method -->
 		<dayCountFraction1 field="Fixed rate day count fraction"/>
 		<dayCountFraction2 field="Floating rate day count fraction"/>
-		<paymentFrequency1 field="Payment frequency"/>
-		<paymentFrequency1 field="Fixed leg payment frequency"/>
-		<paymentFrequency2 field="Floating rate payment frequency"/>
+		<paymentFrequency1 field="Payment frequency 1"/>
+		<paymentFrequency2 field="Payment frequency 2"/>
 		<!-- payment frequency 2 -->
 		<resetFrequency1 field="Floating rate reset frequency"/>
 	</xsl:variable>
@@ -49,7 +48,7 @@
 	<xsl:variable name="optiontemplateTF">
 		<optionBuyerReference reference="Option buyer"/>
 		<optionSellerReference reference="Option seller"/>
-		<premium structure="Option premium structure"/>
+		<premium premiumstructure="Option premium structure" nowrap="true"/>
 		<!-- underlyer -->
 		<optionType  field="Option type"/>
 		<exerciseStyle  field="Option style"/>
@@ -86,7 +85,7 @@
 
 	<xsl:variable name="fxtemplateTF">
 		<valueDate field="Value date"/>
-		<exchangeRate structure="Exchange rate structure"/>
+		<exchangeRate structure="Exchange rate structure" nowrap="true"/>
 		<!-- exchange rate -->
 		<!-- exchange rate 2-->
 	</xsl:variable>
@@ -94,8 +93,8 @@
 
 
 	<xsl:variable name="credittemplateTF">
-		<protectionBuyer reference="Counterparty purchasing protection"/>
-		<protectionSeller reference="Counterparty selling protection"/>
+		<protectionBuyerReference reference="Counterparty purchasing protection"/>
+		<protectionSellerReference reference="Counterparty selling protection"/>
 		<fixedRate field="Fixed rate for calculating payments to the seller of credit protection"/>
 		<paymentFrequency field="Payment frequency"/>
 		<priceMultipler field="Price Multipler"/>
@@ -112,13 +111,13 @@
 
 
 	<xsl:variable name="commoditytemplateTF">
-		<commodity structure="Commodity structure"/>
+		<commodity structure="Commodity structure" nowrap="true"/>
 		<deliveryPoint field="Delivery point"/>
 		<interconnectionPoint field="Interconnection point"/>
 		<loadType field="Load type"/>
 		<deliveryType field="Delivery type"/>
 		<!-- delivery periods -->
-		<quantity structure="Quantity structure"/>
+		<quantity structure="Quantity structure" nowrap="true"/>
 		<type field="Type"/>
 		<grade field="Grade"/>
 		<periodQuantity field="Period quantity"/>
@@ -234,7 +233,7 @@
 	</xsl:template>	
 
 	<xsl:template match="swap[swapStream//fixedRateSchedule]" mode="mifir-buyer">
-		<xsl:variable name="fixedStream" select="swapStream[.//fixedRateSchedule]"/>
+		<xsl:variable name="fixedStream" select="swapStream[.//fixedRateSchedule][1]"/>
 		<buyerPartyReference href="{$fixedStream/payerPartyReference/@href}"/>
 		<sellerPartyReference href="{$fixedStream/receiverPartyReference/@href}"/>
 	</xsl:template>	
@@ -364,7 +363,16 @@
 		</xsl:apply-templates>
 	</xsl:template>
 
-	<xsl:template match="*" mode="fill-template" />
+	<xsl:template match="*" mode="fill-template" >
+		<xsl:param name="defs" />
+		<xsl:param name="doc"/>
+		<xsl:copy>
+			<xsl:apply-templates mode="fill-template" select="*">
+				<xsl:with-param name="doc" select="$doc"/>
+				<xsl:with-param name="defs" select="$defs"/>
+			</xsl:apply-templates>
+		</xsl:copy>
+	</xsl:template>
 
 	<xsl:template match="*[@field]" mode="fill-template" >
 		<xsl:param name="defs" />
@@ -430,6 +438,7 @@
 	<xsl:template match="*[@structure]" mode="fill-template" >
 		<xsl:param name="defs" />
 		<xsl:param name="doc"/>
+		<xsl:param name="nowrap" select="@nowrap"/>
 		<xsl:variable name="fieldname" select="@structure"/>
 		<!--
 		<xsl:message>Working on <xsl:value-of select="$fieldname"/></xsl:message>
@@ -440,9 +449,54 @@
 			<xsl:with-param name="fieldname" select="$fieldname"/>
 			<xsl:with-param name="defs" select="$defs"/>
 			<xsl:with-param name="elem" select="$elem"/>
+			<xsl:with-param name="wrap" select="not($nowrap)"/>
 		</xsl:apply-templates>
 	</xsl:template>
 
+	<xsl:template match="*[@premiumstructure]" mode="fill-template" >
+		<xsl:param name="defs" />
+		<xsl:param name="doc"/>
+		<xsl:param name="nowrap" select="@nowrap"/>
+		<xsl:variable name="fieldname" select="@premiumstructure"/>
+		<!--
+		<xsl:message>Working on <xsl:value-of select="$fieldname"/></xsl:message>
+		-->
+		<xsl:variable name="elem" select="local-name(.)"/>
+
+		<xsl:variable name="prem">
+			<xsl:apply-templates mode="get-xpath-copy-structure" select="$docWithIds">
+				<xsl:with-param name="fieldname" select="$fieldname"/>
+				<xsl:with-param name="defs" select="$defs"/>
+				<xsl:with-param name="elem" select="$elem"/>
+				<xsl:with-param name="wrap" select="not($nowrap)"/>
+			</xsl:apply-templates>
+		</xsl:variable>
+		<xsl:apply-templates mode="cleanup-premium" select="$prem"/>
+	</xsl:template>
+
+	<xsl:template match="*" mode="cleanup-premium" >
+		<xsl:apply-templates mode="cleanup-premium" select="*"/>
+	</xsl:template>
+
+	<xsl:template match="premium" mode="cleanup-premium" >
+		<xsl:copy>
+			<xsl:copy-of select="payerPartyReference"/>
+			<xsl:copy-of select="receiverPartyReference"/>
+			<xsl:copy-of select="paymentAmount"/>
+			<xsl:apply-templates mode="cleanup-premium" select="paymentDate"/>
+			<xsl:copy-of select="paymentType"/>
+		</xsl:copy>
+	</xsl:template>
+
+	<xsl:template match="paymentDate" mode="cleanup-premium" >
+		<xsl:copy>
+			<xsl:apply-templates mode="cleanup-premium" select="*"/>
+		</xsl:copy>
+	</xsl:template>
+
+	<xsl:template match="unadjustedDate|dateAdjustments" mode="cleanup-premium" >
+		<xsl:copy-of select="."/>
+	</xsl:template>
 
 	<xsl:template match="*" mode="get-xpath-reference" >
 		<xsl:param name="defs"/>
@@ -473,6 +527,7 @@
 		<xsl:param name="defs"/>
 		<xsl:param name="fieldname"/>
 		<xsl:param name="elem"/>
+		<xsl:param name="wrap"/>
 		<xsl:variable name="xpath" select="$defs/prod:section/prod:field[@name=$fieldname]"/>
 		<xsl:message>%%%% Working on <xsl:value-of select="$fieldname"/>, xpath=<xsl:value-of select="$xpath"/> %%%%</xsl:message>
 		<!--
@@ -502,9 +557,18 @@
 			<xsl:comment>element name= <xsl:value-of select="$elem"/></xsl:comment>
 			-->
 			<xsl:if test="string-length($idval) &gt; 0">
-				<xsl:element name="{$elem}">
-					<xsl:apply-templates mode="strip-id" select ="$docWithIds//*[@xxxid = $idval]"/>
-				</xsl:element>
+				<xsl:choose>
+					<xsl:when test="$wrap">
+						<xsl:element name="{$elem}">
+							<xsl:apply-templates mode="strip-id" select ="$docWithIds//*[@xxxid = $idval]"/>
+						</xsl:element>
+					</xsl:when>
+					<xsl:otherwise>
+						<xsl:element name="{$elem}">
+							<xsl:apply-templates mode="strip-id" select ="$docWithIds//*[@xxxid = $idval]/*"/>
+						</xsl:element>
+					</xsl:otherwise>
+				</xsl:choose>
 			</xsl:if>
 		</xsl:if>
 	</xsl:template>

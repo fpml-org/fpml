@@ -30,7 +30,7 @@
 		</xsl:copy>
 	</xsl:template>	
 
-	<xsl:template match="originatingEvent|reportingPartyReference|counterPartyReference|beneficiaryReference|clearingOrganizationPartyReference|arrangingBrokerReference|allocationAgentReference|deskReference|traderReference|clearingFirmPartyReference|submittingPartyReference|tradeSourceReference|branchReference|salesBrokerReference|tradeRepositoryReference|priorTradeRepositoryReference|executionVenueReference|executingBrokerReference|tradingDecisionMakerReference" priority="10" />
+	<xsl:template match="originatingEvent|reportingPartyReference|counterPartyReference|beneficiaryReference|clearingOrganizationPartyReference|arrangingBrokerReference|allocationAgentReference|deskReference|traderReference|clearingFirmPartyReference|submittingPartyReference|tradeSourceReference|branchReference|salesBrokerReference|tradeRepositoryReference|priorTradeRepositoryReference|executionVenueReference|executingBrokerReference|investmentDecisionMakerReference|tradingDecisionMakerReference" priority="10" />
 
 	<xsl:template match="isCorrection|correlationId|sequenceNumber" priority="10" />
 
