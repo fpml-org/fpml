@@ -468,11 +468,18 @@
 	<xsl:template match="*" mode="migrate" priority="-1">
 		<xsl:element name="xsd:{local-name(.)}" namespace="{namespace-uri(.)}">
 			<xsl:copy-of select="@*"/>
-			<xsl:apply-templates mode="migrate" select="*"/>
+			<xsl:apply-templates mode="migrate" />
 		</xsl:element>
 	</xsl:template>
 
+	<xsl:template match="node()" mode="migrate" priority="-2">
+		<xsl:copy-of select="."/>
+	</xsl:template>
+
 	<xsl:template match="xsd:appinfo" mode="migrate" priority="-1"/>
+
+
+
 	<xsl:template match="xsd:appinfo[view:usage]" mode="migrate" >
 		<!-- <xsl:message>Found usage tag in <xsl:value-of select="../../@name"/></xsl:message> -->
 		<xsl:if test="view:usage/@view = $view">

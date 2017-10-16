@@ -36,6 +36,8 @@
 		<settlementCurrency field="Settlement currency"/>
 		<settlementDate field="Settlement date"/>
 		<!-- settlement method -->
+		<leg1Type field="Leg 1 type"/>
+		<leg2Type field="Leg 2 type"/>
 		<dayCountFraction1 field="Fixed rate day count fraction"/>
 		<dayCountFraction2 field="Floating rate day count fraction"/>
 		<paymentFrequency1 field="Payment frequency 1"/>
@@ -106,12 +108,16 @@
 		<revaluationFrequency field="Periodicity of underlying asset revaluation"/>
 		<paymentFrequency field="Payment frequency"/>
 		<priceMultipler field="Price Multipler"/>
+		<fixedPrice field="Fixed price"/>
 	</xsl:variable>
 	<xsl:variable name="equitytemplate" select="common:node-set($equitytemplateTF)"/>
 
 
 	<xsl:variable name="commoditytemplateTF">
 		<commodity structure="Commodity structure" nowrap="true"/>
+		<fixedPrice field="Fixed price"/>
+		<priceCurrency field="Price currency"/>
+		<priceUnits field="Price units"/>
 		<deliveryPoint field="Delivery point"/>
 		<interconnectionPoint field="Interconnection point"/>
 		<loadType field="Load type"/>
@@ -227,6 +233,8 @@
 		<xsl:apply-templates mode="mifir-buyer" select="*[1]"/>
 	</xsl:template>	
 
+	<xsl:template match="*" mode="mifir-buyer" priority="-1" />
+
 	<xsl:template match="*[.//buyerPartyReference]" mode="mifir-buyer">
 		<xsl:copy-of select=".//buyerPartyReference[1]"/>
 		<xsl:copy-of select=".//sellerPartyReference[1]"/>
@@ -236,6 +244,18 @@
 		<xsl:variable name="fixedStream" select="swapStream[.//fixedRateSchedule][1]"/>
 		<buyerPartyReference href="{$fixedStream/payerPartyReference/@href}"/>
 		<sellerPartyReference href="{$fixedStream/receiverPartyReference/@href}"/>
+	</xsl:template>	
+
+	<xsl:template match="varianceSwap" mode="mifir-buyer">
+		<xsl:variable name="stream" select="varianceLeg"/>
+		<buyerPartyReference href="{$stream/payerPartyReference/@href}"/>
+		<sellerPartyReference href="{$stream/receiverPartyReference/@href}"/>
+	</xsl:template>	
+
+	<xsl:template match="commoditySwap[fixedLeg]" mode="mifir-buyer">
+		<xsl:variable name="stream" select="fixedLeg"/>
+		<buyerPartyReference href="{$stream/payerPartyReference/@href}"/>
+		<sellerPartyReference href="{$stream/receiverPartyReference/@href}"/>
 	</xsl:template>	
 
 
@@ -490,7 +510,10 @@
 
 	<xsl:template match="paymentDate" mode="cleanup-premium" >
 		<xsl:copy>
+			<xsl:value-of select=".//unadjustedDate"/>
+			<!--
 			<xsl:apply-templates mode="cleanup-premium" select="*"/>
+			-->
 		</xsl:copy>
 	</xsl:template>
 

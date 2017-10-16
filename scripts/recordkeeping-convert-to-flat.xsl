@@ -490,6 +490,7 @@
 			<intragroup>
 				<xsl:value-of select="tradePartyRelationshipType = 'Intragroup'"/>
 			</intragroup>
+			<xsl:copy-of select="transmissionOfOrder"/>
 		</mifirInformation>
 	</xsl:template>	
 

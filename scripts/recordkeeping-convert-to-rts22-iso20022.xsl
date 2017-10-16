@@ -85,7 +85,7 @@
 				</Sellr>
 
 				<OrdrTrnsmssn>
-					<TrnsmssInd>GAP</TrnsmssInd>
+					<TrnsmssInd><xsl:value-of select=".//mifirInformation/transmissionOfOrder"/></TrnsmssInd>
 				</OrdrTrnsmssn>
 				<Tx>
 					<TradDt><xsl:value-of select="transactionIdentification/tradeDate"/></TradDt>
@@ -94,7 +94,10 @@
 						<NmnlVal Ccy="{productInformation/notional1Currency}"><xsl:value-of select="productInformation/notional1Amount"/></NmnlVal>
 						<Pric>
 							<Pric>
+								<xsl:apply-templates mode="price" select="productInformation"/>
+								<!--
 								<Pctg><xsl:value-of select="productInformation/interestRateDetails/(fixedRate|fixedRate2)[1]"/></Pctg>
+								-->
 							</Pric>
 						</Pric>
 						<!--
@@ -137,6 +140,32 @@
 				</Tx>
 			</New>
 		</Tx>
+	</xsl:template>	
+
+	<xsl:template match="productInformation" mode="price"/>
+
+	<xsl:template match="productInformation[interestRateDetails]" mode="price">
+		<Pctg><xsl:value-of select="interestRateDetails/(fixedRate|fixedRate2)[1]"/></Pctg>
+	</xsl:template>	
+
+	<xsl:template match="productInformation[creditDetails]" mode="price">
+		<Pctg><xsl:value-of select="creditDetails/fixedRate"/></Pctg>
+	</xsl:template>	
+
+	<xsl:template match="productInformation[fxDetails]" mode="price">
+		<Pctg><xsl:value-of select="fxDetails/exchangeRate/rate"/></Pctg>
+	</xsl:template>	
+
+	<xsl:template match="productInformation[optionDetails]" mode="price" priority="10">
+		<Pctg><xsl:value-of select="optionDetails/strikePrice"/></Pctg>
+	</xsl:template>	
+
+	<xsl:template match="productInformation[equityDetails]" mode="price" >
+		<Pctg><xsl:value-of select="equityDetails/fixedPrice"/></Pctg>
+	</xsl:template>	
+
+	<xsl:template match="productInformation[commodityDetails]" mode="price" >
+		<Pctg><xsl:value-of select="commodityDetails/fixedPrice"/></Pctg>
 	</xsl:template>	
 
 	<xsl:template match="regulatorReport" mode="header">
