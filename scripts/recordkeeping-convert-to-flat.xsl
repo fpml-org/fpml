@@ -353,12 +353,31 @@
 		<collateral>
 			<xsl:copy-of select="tradeHeader/partyTradeInformation/collateralizationType"/>
 			<xsl:copy-of select="tradeHeader/partyTradeInformation/collateralPortfolio"/>
+			<xsl:variable name="rpim"  select="collateral/independentAmount[payerPartyReference/@href=$reportingParty]/paymentDetail/paymentAmount"/>
+			<xsl:variable name="cpim"  select="collateral/independentAmount[payerPartyReference/@href=$counterParty]/paymentDetail/paymentAmount"/>
+
+			<xsl:if test="$rpim">
+				<postedByReportingParty>
+					<xsl:apply-templates mode="copy-structure" select="$rpim">
+						<xsl:with-param name="tag" select="'initialMargin'"/>
+					</xsl:apply-templates>
+				</postedByReportingParty>
+			</xsl:if>
+			<xsl:if test="$cpim">
+				<postedByCounterParty>
+					<xsl:apply-templates mode="copy-structure" select="$cpim">
+						<xsl:with-param name="tag" select="'initialMargin'"/>
+					</xsl:apply-templates>
+				</postedByCounterParty>
+			</xsl:if>
+			<!--
 			<xsl:apply-templates mode="copy-structure" select="collateral/independentAmount[payerPartyReference/@href=$reportingParty]/paymentDetail/paymentAmount">
 				<xsl:with-param name="tag" select="'reportingPartyInitialMargin'"/>
 			</xsl:apply-templates>
 			<xsl:apply-templates mode="copy-structure" select="collateral/independentAmount[payerPartyReference/@href=$counterParty]/paymentDetail/paymentAmount">
 				<xsl:with-param name="tag" select="'counterPartyInitialMargin'"/>
 			</xsl:apply-templates>
+			-->
 		</collateral>
 	</xsl:template>	
 
