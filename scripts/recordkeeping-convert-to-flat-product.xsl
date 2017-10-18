@@ -40,10 +40,19 @@
 		<leg2Type field="Leg 2 type"/>
 		<dayCountFraction1 field="Fixed rate day count fraction"/>
 		<dayCountFraction2 field="Floating rate day count fraction"/>
-		<paymentFrequency1 field="Payment frequency 1"/>
-		<paymentFrequency2 field="Payment frequency 2"/>
+		<paymentFrequency1>
+			<periodMultiplier field="Payment frequency 1 multiplier"/>
+			<period field="Payment frequency 1 period"/>
+		</paymentFrequency1>
+		<paymentFrequency2>
+			<periodMultiplier field="Payment frequency 2 multiplier"/>
+			<period field="Payment frequency 2 period"/>
+		</paymentFrequency2>
 		<!-- payment frequency 2 -->
-		<resetFrequency1 field="Floating rate reset frequency"/>
+		<resetFrequency1>
+			<periodMultiplier field="Floating rate reset frequency multiplier"/>
+			<period field="Floating rate reset frequency period"/>
+		</resetFrequency1>
 	</xsl:variable>
 	<xsl:variable name="template" select="common:node-set($templateTF)"/>
 
@@ -69,14 +78,26 @@
 		<reportingPartyPaysType field="Reporting party pays type"/>
 		<counterPartyPaysType field="Counterparty pays type"/>
 		<floatingPaymentFrequency  field="Floating rate payment frequency"/>
-		<floatingCalculationFrequency  field="Floating rate calculation frequency"/>
-		<floatingResetFrequency  field="Floating rate reset frequency"/>
+		<floatingCalculationFrequency>  
+			<periodMultiplier field="Floating rate calculation frequency multiplier"/>
+			<period field="Floating rate calculation frequency period"/>
+		</floatingCalculationFrequency>  
+		<floatingResetFrequency>
+			<periodMultiplier field="Floating rate reset frequency multiplier"/>
+			<period field="Floating rate reset frequency period"/>
+		</floatingResetFrequency>
 		<floatingDayCountFraction field="Floating rate day count fraction"/>
 		<floatingRateSpread field="Floading rate spread"/>
 		<fixedRate field="Fixed rate (Leg 1)"/>
 		<fixedRate2 field="Fixed rate (leg2)"/>
-		<fixedPaymentFrequency field="Fixed leg payment frequency"/>
-		<fixedCalculationFrequency field="Fixed rate calculation frequency"/>
+		<fixedPaymentFrequency>
+			<periodMultiplier field="Fixed leg payment frequency multiplier"/>
+			<period field="Fixed leg payment frequency period"/>
+		</fixedPaymentFrequency>
+		<fixedCalculationFrequency>
+			<periodMultiplier field="Fixed rate calculation frequency multiplier"/>
+			<period field="Fixed rate calculation frequency period"/>
+		</fixedCalculationFrequency>
 		<fixedDayCountFraction field="Fixed rate day count fraction"/>
 		<principalExchangeAmount1 field="Principal exchange amount 1"/>
 		<principalExchangeCurrency1 field="Principal exchange currency 1"/>
@@ -98,15 +119,24 @@
 		<protectionBuyerReference reference="Counterparty purchasing protection"/>
 		<protectionSellerReference reference="Counterparty selling protection"/>
 		<fixedRate field="Fixed rate for calculating payments to the seller of credit protection"/>
-		<paymentFrequency field="Payment frequency"/>
+		<paymentFrequency>
+			<periodMultiplier field="Payment frequency multiplier"/>
+			<period field="Payment frequency period"/>
+		</paymentFrequency>
 		<priceMultipler field="Price Multipler"/>
 	</xsl:variable>
 	<xsl:variable name="credittemplate" select="common:node-set($credittemplateTF)"/>
 
 
 	<xsl:variable name="equitytemplateTF">
-		<revaluationFrequency field="Periodicity of underlying asset revaluation"/>
-		<paymentFrequency field="Payment frequency"/>
+		<revaluationFrequency>
+			<periodMultiplier field="Periodicity of underlying asset revaluation - multiplier"/>
+			<period field="Periodicity of underlying asset revaluation - period"/>
+		</revaluationFrequency>
+		<paymentFrequency>
+			<periodMultiplier field="Payment frequency multiplier"/>
+			<period field="Payment frequency period"/>
+		</paymentFrequency>
 		<priceMultipler field="Price Multipler"/>
 		<fixedPrice field="Fixed price"/>
 	</xsl:variable>
@@ -386,12 +416,17 @@
 	<xsl:template match="*" mode="fill-template" >
 		<xsl:param name="defs" />
 		<xsl:param name="doc"/>
-		<xsl:copy>
+		<xsl:variable name="content">
 			<xsl:apply-templates mode="fill-template" select="*">
 				<xsl:with-param name="doc" select="$doc"/>
 				<xsl:with-param name="defs" select="$defs"/>
 			</xsl:apply-templates>
-		</xsl:copy>
+		</xsl:variable>
+		<xsl:if test="$content/*">
+			<xsl:copy>
+				<xsl:copy-of select="$content"/>
+			</xsl:copy>
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template match="*[@field]" mode="fill-template" >
