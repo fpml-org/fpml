@@ -17,11 +17,14 @@ set SAXONDIR=extern
 set SOURCEDIR=src
 set SOURCE_SCHEMA_DIR=%SOURCEDIR%\schema
 set SCRIPTDIR=scripts
+set XPATHDIR=..\%SOURCEDIR%\recordkeeping-view-examples
 set HTMLDIR=html
 set PDFDIR=pdf
 set SCHEMEDIR=coding-scheme
 set TEMPDIR=tmp
+set SCRIPTTMPDIR=intermediate\with-references
 set XMLDIR=xml
+set SAMPLEDIR=%XMLDIR%\recordkeeping\reg-report-samples
 set SCHEMAMERGEDDIR=merged-schema
 set SCHEMADOCDIR="c:\Program Files\TIBCOExtensibility\Turbo\schemaDocs"
 

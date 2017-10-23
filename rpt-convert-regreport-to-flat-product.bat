@@ -6,7 +6,7 @@ rem
 rem Convert reg reports from full product to flattenened product infom
 rem
 rem Usage:
-rem 	rpt-convert-regrort-to-flat-product
+rem 	rpt-convert-regrort-to-flat-product [targdir]
 rem
 rem E.g.:
 rem
@@ -14,11 +14,12 @@ rem
 
 echo ***** convert to flat product
 
+if not "%1" == "" set TARGET= %1
 
 call env.bat
 :generate
 
-set SRC=xml\recordkeeping\reg-report-full-product
+set SRC=%TARGET%\reg-report-full-product
 echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
@@ -26,7 +27,7 @@ del /q %SRC%\*.*~
 if NOT EXIST %SRC% goto notfound
 rem set DEST=intermediate\reg-report-full-product
 rem set DEST=xml\reg-reporting\reg-report-flat-product
-set DEST=xml\recordkeeping\reg-report-flat-product
+set DEST=%TARGET%\reg-report-flat-product
 
 if EXIST %DEST% goto conv
 MD %DEST%

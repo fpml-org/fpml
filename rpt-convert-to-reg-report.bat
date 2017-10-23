@@ -6,7 +6,7 @@ rem
 rem Convert products to a generic regulatory reporting product
 rem
 rem Usage:
-rem 	rpt-convert-to-reg-report
+rem 	rpt-convert-to-reg-report [targdir]
 rem
 rem E.g.:
 rem
@@ -14,18 +14,19 @@ rem
 
 echo ***** convert to generic reporting product
 
+if not "%1" == "" set TARGET= %1
 
 call env.bat
 :generate
 
-set SRC=intermediate\with-references
+set SRC=%SCRIPTTMPDIR%
 echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
 
 if NOT EXIST %SRC% goto notfound
 rem set DEST=intermediate\reg-report-full-product
-set DEST=xml\recordkeeping\reg-report-full-product
+set DEST=%TARGET%\reg-report-full-product
 
 if EXIST %DEST% goto conv
 MD %DEST%

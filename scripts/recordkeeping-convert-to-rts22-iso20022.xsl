@@ -35,7 +35,8 @@
 
 	<xsl:template match="reportCollection" >
 		<Document 
-			xsi:iso20022="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01 ../auth.016.001.01.xsd">			
+			xsi:iso20022="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01 ../auth.016.001.01.xsd"
+			namespace="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01">			
 			<FinInstrmRptgTxRpt>
 
 				<xsl:apply-templates mode="header" select="regulatorReport[1]"/>  <!-- use the first repoert for header info -->
@@ -62,7 +63,7 @@
 	<!-- templates to work on single messages -->
 
 	<xsl:template match="regulatorReport" >
-		<Document xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01  ../auth.016.001.01.xsd">
+		<Document xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01  ../auth.016.001.01.xsd" >			
 			<FinInstrmRptgTxRpt>
 
 				<xsl:apply-templates mode="trade" select="."/>
@@ -71,73 +72,86 @@
 	</xsl:template>	
 
 	<xsl:template match="regulatorReport" mode="trade">
-		<Tx>
+		<Tx xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01">
 			<New>
 				<TxId><xsl:value-of select="concat(transactionIdentification/uniqueTransactionIdentifier/issuer,transactionIdentification/uniqueTransactionIdentifier/tradeId)"/></TxId>
-				<ExctgPty><xsl:value-of select="party[@id = ../tradeLifecycleInformation/execution/executingPartyReference/@href]/partyId"/></ExctgPty>
-				<InvstmntPtyInd><xsl:value-of select="reportingRegime[supervisoryBody='ESMA']/emirInformation/counterPartyIsFinancial"/></InvstmntPtyInd> <!-- ??? mapping -->
+				<ExctgPty><xsl:value-of select="party[@id = ../tradeLifecycleInformation/execution/executingBrokerReference/@href]/partyId"/></ExctgPty>
+				<InvstmtPtyInd><xsl:value-of select="reportingRegime[supervisoryBody='ESMA']/mifirInformation/counterPartyIsFinancial"/></InvstmtPtyInd> <!-- ??? mapping -->
 				<SubmitgPty><xsl:value-of select="party[@id = ../partyRoles/submittingPartyReference/@href]/partyId"/></SubmitgPty>
 				<Buyr>
-					<AcctOwner><xsl:value-of select="party[@id = ../reportingRegime/mifirInformation/buyerPartyReference/@href]/partyId"/></AcctOwner>
+					<AcctOwnr>
+						<Id>
+							<LEI><xsl:value-of select="party[@id = ../reportingRegime/mifirInformation/buyerPartyReference/@href]/partyId"/></LEI>
+						</Id>
+					</AcctOwnr>
 				</Buyr>
 				<Sellr>
-					<AcctOwner><xsl:value-of select="party[@id = ../reportingRegime/mifirInformation/sellerPartyReference/@href]/partyId"/></AcctOwner>
+					<AcctOwnr>
+						<Id>
+							<LEI><xsl:value-of select="party[@id = ../reportingRegime/mifirInformation/sellerPartyReference/@href]/partyId"/></LEI>
+						</Id>
+					</AcctOwnr>
 				</Sellr>
 
 				<OrdrTrnsmssn>
-					<TrnsmssInd><xsl:value-of select=".//mifirInformation/transmissionOfOrder"/></TrnsmssInd>
+					<TrnsmssnInd><xsl:value-of select=".//mifirInformation/transmissionOfOrder"/></TrnsmssnInd>
 				</OrdrTrnsmssn>
 				<Tx>
-					<TradDt><xsl:value-of select="transactionIdentification/tradeDate"/></TradDt>
-					<TradgCpcty><xsl:value-of select="party[@id = ../partyRoles/counterPartyReference/@href]/partyId"/></TradgCpcty>
+					<TradDt><xsl:value-of select="transactionIdentification/tradeDate"/>T00:00:00Z</TradDt>
+					<TradgCpcty>DEAL</TradgCpcty>
 					<Qty>
-						<NmnlVal Ccy="{productInformation/notional1Currency}"><xsl:value-of select="productInformation/notional1Amount"/></NmnlVal>
-						<Pric>
-							<Pric>
-								<xsl:apply-templates mode="price" select="productInformation"/>
-								<!--
-								<Pctg><xsl:value-of select="productInformation/interestRateDetails/(fixedRate|fixedRate2)[1]"/></Pctg>
-								-->
-							</Pric>
-						</Pric>
-						<!--
-						<NetAmt>xx</NetAmt>
-						-->
-						<TradeVn><xsl:value-of select="party[@id = ../tradeLifecycleInformation/execution/executionVenueReference/@href]/partyId"/></TradeVn>
-						<CtryOfBranch><xsl:value-of select="party/businessUnit[@id=../../partyRoles/branchReference/@href]/country"/></CtryOfBranch>
-						<UpfrontPmt>
-							<Amt><xsl:value-of select="valuationInformation/upfrontPayment/amount"/></Amt>
-						</UpfrontPmt>
-						<TradePlcMtchgld>GAP</TradePlcMtchgld>
-						<CmplxTradCmpntId>GAP</CmplxTradCmpntId>
-						<FinInstStrm>
-							<Id>GAP</Id>  <!-- should this be other and use a description?? -->
-						</FinInstStrm>
-						<InvstmtDcsnPrsn>
-							<Prsn>
-								<CtryOfBrnch>
-									<xsl:value-of select="party/person[@id=../../tradeLifecycleInformation/execution/investmentDecisionMakerReference/@href]/country"/>
-								</CtryOfBrnch>
-								<Othr>
-									<Id><xsl:value-of select="party/person[@id=../../tradeLifecycleInformation/execution/investmentDecisionMakerReference/@href]/personId"/></Id>
-								</Othr>
-							</Prsn>
-						</InvstmtDcsnPrsn>
-						<ExctgPrsn>
-							<Prsn>
-								<CtryOfBrnch><xsl:value-of select="party/person[@id=../../tradeLifecycleInformation/execution/tradingDecisionMakerReference/@href]/country"/></CtryOfBrnch>
-								<Othr>
-									<Id><xsl:value-of select="party/person[@id=../../tradeLifecycleInformation/execution/tradingDecisionMakerReference/@href]/personId"/></Id>
-								</Othr>
-							</Prsn>
-						</ExctgPrsn>
-						<!-- TBD:
-						        AddtlAttrbts
-							TecAttrbts
-							SplmtryData
-						-->
+						<NmnlVal Ccy="{productInformation/(notional1Currency|settlementCurrency)[1]}"><xsl:value-of select="productInformation/notional1Amount"/></NmnlVal>
 					</Qty>
+					<Pric>
+						<Pric>
+							<xsl:apply-templates mode="price" select="productInformation"/>
+							<!--
+							<Pctg><xsl:value-of select="productInformation/interestRateDetails/(fixedRate|fixedRate2)[1]"/></Pctg>
+							-->
+						</Pric>
+					</Pric>
+					<!--
+					<NetAmt>xx</NetAmt>
+					-->
+					<TradVn><xsl:value-of select="party[@id = ../tradeLifecycleInformation/execution/executionVenueReference/@href]/partyId[@partyIdScheme='http://www.fpml.org/coding-scheme/external/exchange-id-MIC-1-0']"/></TradVn>
+					<CtryOfBrnch><xsl:value-of select="party/businessUnit[@id=../../partyRoles/branchReference/@href]/country"/></CtryOfBrnch>
+					<xsl:if test="valuationInformation/upfronPayment">
+						<UpFrntPmt>
+							<Amt Ccy="{valuationInformation/upfrontPayment/currency}"><xsl:value-of select="valuationInformation/upfrontPayment/amount"/></Amt>
+						</UpFrntPmt>
+					</xsl:if>
+					<TradPlcMtchgId>GAP</TradPlcMtchgId>
+					<CmplxTradCmpntId>GAP</CmplxTradCmpntId>
 				</Tx>
+				<FinInstrm>
+					<Id>XX9999999999</Id>  <!-- needs to be developed further -->
+				</FinInstrm>
+				<InvstmtDcsnPrsn>
+					<Prsn>
+						<CtryOfBrnch>
+							<xsl:value-of select="party/person[@id=../../tradeLifecycleInformation/execution/investmentDecisionMakerReference/@href]/country"/>
+						</CtryOfBrnch>
+						<Othr>
+							<Id><xsl:value-of select="party/person[@id=../../tradeLifecycleInformation/execution/investmentDecisionMakerReference/@href]/personId"/></Id>
+						</Othr>
+					</Prsn>
+				</InvstmtDcsnPrsn>
+				<ExctgPrsn>
+					<Prsn>
+						<CtryOfBrnch><xsl:value-of select="party/person[@id=../../tradeLifecycleInformation/execution/tradingDecisionMakerReference/@href]/country"/></CtryOfBrnch>
+						<Othr>
+							<Id><xsl:value-of select="party/person[@id=../../tradeLifecycleInformation/execution/tradingDecisionMakerReference/@href]/personId"/></Id>
+						</Othr>
+					</Prsn>
+				</ExctgPrsn>
+				<!-- TBD:
+					AddtlAttrbts
+					TecAttrbts
+					SplmtryData
+				-->
+				<AddtlAttrbts>
+					<SctiesFincgTxInd><xsl:value-of select="reportingRegime/mifirInformation/isSecuritiesFinancing"/></SctiesFincgTxInd>
+				</AddtlAttrbts>
 			</New>
 		</Tx>
 	</xsl:template>	
@@ -145,27 +159,27 @@
 	<xsl:template match="productInformation" mode="price"/>
 
 	<xsl:template match="productInformation[interestRateDetails]" mode="price">
-		<Pctg><xsl:value-of select="interestRateDetails/(fixedRate|fixedRate2)[1]"/></Pctg>
+		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="interestRateDetails/(fixedRate|fixedRate2|floatingRateSpread)[1]"/></Pctg>
 	</xsl:template>	
 
 	<xsl:template match="productInformation[creditDetails]" mode="price">
-		<Pctg><xsl:value-of select="creditDetails/fixedRate"/></Pctg>
+		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="creditDetails/fixedRate"/></Pctg>
 	</xsl:template>	
 
 	<xsl:template match="productInformation[fxDetails]" mode="price">
-		<Pctg><xsl:value-of select="fxDetails/exchangeRate/rate"/></Pctg>
+		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="fxDetails/exchangeRate/rate"/></Pctg>
 	</xsl:template>	
 
 	<xsl:template match="productInformation[optionDetails]" mode="price" priority="10">
-		<Pctg><xsl:value-of select="optionDetails/strikePrice"/></Pctg>
+		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="optionDetails/strikePrice"/></Pctg>
 	</xsl:template>	
 
 	<xsl:template match="productInformation[equityDetails]" mode="price" >
-		<Pctg><xsl:value-of select="equityDetails/fixedPrice"/></Pctg>
+		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="equityDetails/fixedPrice"/></Pctg>
 	</xsl:template>	
 
 	<xsl:template match="productInformation[commodityDetails]" mode="price" >
-		<Pctg><xsl:value-of select="commodityDetails/fixedPrice"/></Pctg>
+		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="commodityDetails/fixedPrice"/></Pctg>
 	</xsl:template>	
 
 	<xsl:template match="regulatorReport" mode="header">

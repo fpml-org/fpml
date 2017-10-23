@@ -510,6 +510,8 @@
 				<xsl:value-of select="tradePartyRelationshipType = 'Intragroup'"/>
 			</intragroup>
 			<xsl:copy-of select="transmissionOfOrder"/>
+			<xsl:copy-of select="../isSecuritiesFinancing"/>
+			<xsl:copy-of select="../shortSale"/>
 		</mifirInformation>
 	</xsl:template>	
 

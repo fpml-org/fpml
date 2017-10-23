@@ -1,12 +1,12 @@
 rem @echo off
 rem Author:  Brian Lynn, GEM, for ISDA
-rem Oct 2016
-rem Copyright (c) 2002-2016
+rem Sept 2017
+rem Copyright (c) 2002-2017
 rem
-rem convert flat representation to isreal daily format
+rem convert flat representation to ISO 20022 RTS 22 format  
 rem
 rem usage:
-rem rpt-conv-israel-daily [sourcedir] [destdir] [filename]
+rem rpt-conv-rts22 [sourcedir] [destdir] [filename]
 
 call env.bat
 set SRC=%1

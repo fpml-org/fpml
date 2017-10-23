@@ -79,6 +79,25 @@ popd
 call rpt-gen-refs
 call rpt-convert-to-reg-report
 call rpt-convert-regreport-to-flat-product
+call rpt-convert-regreport-to-flat-product
+call rpt-convert-to-rts22
+copy %SOURCEDIR%\recordkeeping-view-examples\auth.016.001.01.xsd %TARGET%
+
+md %TARGET%\scripts
+del /s /q %TARGET%\scripts\*.*
+copy %SCRIPTDIR%\recordkeeping-*.xsl %TARGET%\scripts
+copy %SOURCEDIR%\recordkeeping-view-examples\FpML_Key_Product_Fields.xls %TARGET%\scripts\FpML_Key_Product_Fields.xls
+copy %SOURCEDIR%\recordkeeping-view-examples\ProductData.xml %TARGET%\scripts\ProductData.xml
+
+md %TARGET%\batch
+del /s /q %TARGET%\batch\*.*
+copy rpt-*.bat %TARGET%\batch
+ren %TARGET%\batch\rpt-env.bat env.bat
+copy gen-flat-messages.bat %TARGET%\batch
+
+md %TARGET%\extern
+del /s /q %TARGET%\extern\*.*
+copy extern\saxon*.jar %TARGET%\extern
 
 :final
 rem call update-all-example-versions

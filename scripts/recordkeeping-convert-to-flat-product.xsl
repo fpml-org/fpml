@@ -13,7 +13,8 @@
 	<xsl:strip-space elements="*"/>
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" standalone="yes"/>
 
-	<xsl:param name="productDefs-file" select="'../src/recordkeeping-view-examples/ProductData.xml'"/>
+	<xsl:param name="xpathdir" select="'../src/recordkeeping-view-examples'"/>
+	<xsl:param name="productDefs-file" select="concat(translate($xpathdir,'\','/'), '/ProductData.xml')"/>
 	<xsl:variable name="productDefs" select="document($productDefs-file)/prod:productValidationSet"/>
 
 	<xsl:variable name="reportingPartyRef" select="//reportingPartyReference/@href"/>
@@ -87,7 +88,7 @@
 			<period field="Floating rate reset frequency period"/>
 		</floatingResetFrequency>
 		<floatingDayCountFraction field="Floating rate day count fraction"/>
-		<floatingRateSpread field="Floading rate spread"/>
+		<floatingRateSpread field="Floating rate spread"/>
 		<fixedRate field="Fixed rate (Leg 1)"/>
 		<fixedRate2 field="Fixed rate (leg2)"/>
 		<fixedPaymentFrequency>
@@ -276,14 +277,40 @@
 		<sellerPartyReference href="{$fixedStream/receiverPartyReference/@href}"/>
 	</xsl:template>	
 
+	<xsl:template match="swap" mode="mifir-buyer">
+		<xsl:variable name="tenor1" select="swapStream[1]//indexTenor/periodMultiplier"/>
+		<xsl:variable name="tenor2" select="swapStream[2]//indexTenor/periodMultiplier"/>
+		<xsl:choose>
+			<xsl:when test="$tenor1 &gt; $tenor2">
+				<buyerPartyReference href="{swapStream[1]/payerPartyReference/@href}"/>
+				<sellerPartyReference href="{swapStream[1]/receiverPartyReference/@href}"/>
+			</xsl:when>
+			<xsl:otherwise>
+				<buyerPartyReference href="{swapStream[2]/payerPartyReference/@href}"/>
+				<sellerPartyReference href="{swapStream[2]/receiverPartyReference/@href}"/>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:template>	
+
+	<xsl:template match="fxSingleLeg" mode="mifir-buyer">
+		<buyerPartyReference href="{exchangedCurrency1/payerPartyReference/@href}"/>
+		<sellerPartyReference href="{exchangedCurrency1/receiverPartyReference/@href}"/>
+	</xsl:template>	
+		
 	<xsl:template match="varianceSwap" mode="mifir-buyer">
 		<xsl:variable name="stream" select="varianceLeg"/>
 		<buyerPartyReference href="{$stream/payerPartyReference/@href}"/>
 		<sellerPartyReference href="{$stream/receiverPartyReference/@href}"/>
 	</xsl:template>	
 
-	<xsl:template match="commoditySwap[fixedLeg]" mode="mifir-buyer">
+	<xsl:template match="commoditySwap[fixedLeg]" mode="mifir-buyer" priority="10">
 		<xsl:variable name="stream" select="fixedLeg"/>
+		<buyerPartyReference href="{$stream/payerPartyReference/@href}"/>
+		<sellerPartyReference href="{$stream/receiverPartyReference/@href}"/>
+	</xsl:template>	
+
+	<xsl:template match="commoditySwap[floatingLeg]" mode="mifir-buyer" priority="2">
+		<xsl:variable name="stream" select="floatingLeg"/>
 		<buyerPartyReference href="{$stream/payerPartyReference/@href}"/>
 		<sellerPartyReference href="{$stream/receiverPartyReference/@href}"/>
 	</xsl:template>	
@@ -299,6 +326,7 @@
 		<xsl:copy>
 			<xsl:variable name="product" select="*[1]/productType"/>
 			<xsl:message>product = <xsl:value-of select="$product"/></xsl:message>
+			<xsl:message>file = <xsl:value-of select="$productDefs-file"/></xsl:message>
 			<xsl:message>Num products = <xsl:value-of select="count($productDefs//prod:product)"/></xsl:message>
 			<xsl:variable name="defs" select="$productDefs/prod:product[@product=$product]"/>
 			<xsl:choose>

@@ -15,8 +15,8 @@ set FN=%3
 
 set DESTFN=%FN%
 
-echo Generate ver %SRC%\%FN% to %DESTDIR%\%DESTFN% 
+echo Generate ver %SRC%\%FN% to %DESTDIR%\%DESTFN% with xpathdir = "%XPATHDIR%"
 
-%SAXON8%  -o %DESTDIR%\%DESTFN%.xml %SRC%/%FN%.xml %SCRIPTDIR%\recordkeeping-convert-to-flat-product.xsl 
+%SAXON8%  -o %DESTDIR%\%DESTFN%.xml %SRC%/%FN%.xml %SCRIPTDIR%\recordkeeping-convert-to-flat-product.xsl xpathdir="%XPATHDIR%"
 
 if errorlevel 1 del  %DESTDIR%\%DESTFN%.xml 

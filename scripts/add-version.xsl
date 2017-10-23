@@ -476,7 +476,7 @@
 		<xsl:copy-of select="."/>
 	</xsl:template>
 
-	<xsl:template match="xsd:appinfo" mode="migrate" priority="-1"/>
+	<xsl:template match="xsd:appinfo" mode="migrate" priority="0"/>
 
 
 

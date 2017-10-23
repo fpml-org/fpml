@@ -18,13 +18,13 @@ echo ***** Generate Refs
 call env.bat
 :generate
 
-set SRC=src\recordkeeping-view-examples\redesign-samples
+set SRC=%SAMPLEDIR%
 echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
 
 if NOT EXIST %SRC% goto notfound
-set DEST=intermediate\with-references
+set DEST=%SCRIPTTMPDIR%
 
 if EXIST %DEST% goto conv
 MD %DEST%

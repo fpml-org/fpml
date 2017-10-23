@@ -3,7 +3,7 @@
 	xmlns="http://www.fpml.org/FpML-5/recordkeeping"
 	xmlns:master="http://www.fpml.org/FpML-5/master"
 	xmlns:record="http://www.fpml.org/FpML-5/recordkeeping"
-	xpath-default-namespace="http://www.fpml.org/FpML-5/master"
+	xpath-default-namespace="http://www.fpml.org/FpML-5/recordkeeping"
 	xmlns:common="http://exslt.org/common" 
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
