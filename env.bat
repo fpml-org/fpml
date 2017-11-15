@@ -5,8 +5,15 @@ rem Copyright (c) 2002-2015
 rem
 rem Set environment variables for your environment
 rem You may need to adjust your java path if you have multiple versions installed
+rem
+rem usage:
+rem env [view]
 
 set TARGET_VER=5-10
+if NOT "%1" == "" set VIEW=%1
+
+rem adjust version to "A" for regreporting view
+if "%VIEW%" == "regreporting" set TARGET_VER=%TARGET_VER%A
 
 :setdirs
 rem Directories containing jars, sources, etc.
@@ -17,14 +24,14 @@ set SAXONDIR=extern
 set SOURCEDIR=src
 set SOURCE_SCHEMA_DIR=%SOURCEDIR%\schema
 set SCRIPTDIR=scripts
-set XPATHDIR=..\%SOURCEDIR%\recordkeeping-view-examples
+set XPATHDIR=..\%SOURCEDIR%\regreporting-view-examples
 set HTMLDIR=html
 set PDFDIR=pdf
 set SCHEMEDIR=coding-scheme
 set TEMPDIR=tmp
 set SCRIPTTMPDIR=intermediate\with-references
 set XMLDIR=xml
-set SAMPLEDIR=%XMLDIR%\recordkeeping\reg-report-samples
+set SAMPLEDIR=%XMLDIR%\regreporting\samples
 set SCHEMAMERGEDDIR=merged-schema
 set SCHEMADOCDIR="c:\Program Files\TIBCOExtensibility\Turbo\schemaDocs"
 

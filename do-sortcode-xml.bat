@@ -7,7 +7,7 @@ echo ==================================
 REM set up environment variables
 set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
-call env
+call env %VIEW%
 
 rem echo %SCRIPTDIR%
 rem echo %VIEW%

@@ -14,14 +14,14 @@ set SRC=%1
 set DESTDIR=%2
 set FN=%3
 set VER=%4
-if "%VER%" == "" set VER=%TARGET_VER%
 set BUMP=%5
 
 set DESTFN=%FN%
 
 echo Add ver %SRC%\%FN% to %DESTDIR%\%DESTFN%
 
-call env
+call env %VIEW%
+if "%VER%" == "" set VER=%TARGET_VER%
 
 rem echo %XALAN% -IN %SRC%/%FN%.xml -XSL %SCRIPTDIR%\add-version.xsl -OUT %DESTDIR%\%DESTFN%.xml -PARAM version "%VER%" -PARAM bump.level %BUMP%
 %XALAN% -IN %SRC%/%FN%.xml -XSL %SCRIPTDIR%\add-version.xsl -OUT %DESTDIR%\%DESTFN%.xml -PARAM version "%VER%" -PARAM bump.level %BUMP%

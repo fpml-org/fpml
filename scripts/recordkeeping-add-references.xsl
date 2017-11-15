@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" 
-	xmlns="http://www.fpml.org/FpML-5/recordkeeping"
+	xmlns="http://www.fpml.org/FpML-5/regreporting"
 	xmlns:master="http://www.fpml.org/FpML-5/master"
-	xmlns:record="http://www.fpml.org/FpML-5/recordkeeping"
-	xpath-default-namespace="http://www.fpml.org/FpML-5/recordkeeping"
+	xmlns:record="http://www.fpml.org/FpML-5/regreporting"
+	xpath-default-namespace="http://www.fpml.org/FpML-5/regreporting"
 	xmlns:common="http://exslt.org/common" 
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
@@ -14,7 +14,7 @@
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" standalone="yes"/>
 
 
-	<xsl:variable name="ns" select="'http://www.fpml.org/FpML-5/recordkeeping'"/>
+	<xsl:variable name="ns" select="'http://www.fpml.org/FpML-5/regreporting'"/>
 
 	<xsl:template match="@*" priority="-2">
 		<xsl:copy-of select="."/>

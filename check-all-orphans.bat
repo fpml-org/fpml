@@ -5,8 +5,9 @@ rem description: Check Orphan Elements for each Generated View Schema
 echo Orphan Remover Tool - START
 echo =====================================
 REM set up environment variables
-call env
 set VIEW=%1
+call env %VIEW%
+
 if "%VIEW%" == "" set VIEW=master
 set TARGET=%HTMLDIR%\%VIEW%\schemaRef
 set XMLVIEWDIR=%XMLDIR%\%VIEW%

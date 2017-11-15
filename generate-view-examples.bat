@@ -14,12 +14,14 @@ rem
 
 set VERSION=%1
 set VIEW=%2
-call env.bat
+call env.bat %VIEW%
+
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
 if "%VIEW%" == "" set VIEW=confirmation
 
 set SRC=src\%VIEW%-view-examples
 
+echo geenerate examples for version = %VERSION%
 
 FOR /d %%I IN (%SRC%\*) DO call generate-examples %%~nI %VERSION% %VIEW%
 

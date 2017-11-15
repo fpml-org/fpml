@@ -16,7 +16,7 @@ echo ***** convert to generic reporting product
 
 if not "%1" == "" set TARGET= %1
 
-call env.bat
+call env.bat regreporting
 :generate
 
 set SRC=%SCRIPTTMPDIR%
@@ -26,7 +26,7 @@ del /q %SRC%\*.*~
 
 if NOT EXIST %SRC% goto notfound
 rem set DEST=intermediate\reg-report-full-product
-set DEST=%TARGET%\reg-report-full-product
+set DEST=%TARGET%\full-product
 
 if EXIST %DEST% goto conv
 MD %DEST%

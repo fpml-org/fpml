@@ -8,8 +8,9 @@ rem Generate PDF version of FpML spec
 rem
 rem usage:  makepdf srcfile xslfile pdffile view
 rem set directories
-call env
 set VIEW=%4
+call env %VIEW%
+
 set OUTPUT_DIR=%PDFDIR%\%VIEW%
 
 echo "Making PDF for %3, output dir =%OUTPUT_DIR%"

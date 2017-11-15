@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" 
-	xmlns="http://www.fpml.org/FpML-5/recordkeeping"
-	xpath-default-namespace="http://www.fpml.org/FpML-5/recordkeeping"
-	xmlns:rec="http://www.fpml.org/FpML-5/recordkeeping"
+	xmlns="http://www.fpml.org/FpML-5/regreporting"
+	xpath-default-namespace="http://www.fpml.org/FpML-5/regreporting"
+	xmlns:rec="http://www.fpml.org/FpML-5/regreporting"
 	xmlns:common="http://exslt.org/common" 
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
@@ -13,7 +13,7 @@
 	<xsl:strip-space elements="*"/>
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" standalone="yes"/>
 
-	<xsl:param name="xpathdir" select="'../src/recordkeeping-view-examples'"/>
+	<xsl:param name="xpathdir" select="'../src/regreporting-view-examples'"/>
 	<xsl:param name="productDefs-file" select="concat(translate($xpathdir,'\','/'), '/ProductData.xml')"/>
 	<xsl:variable name="productDefs" select="document($productDefs-file)/prod:productValidationSet"/>
 

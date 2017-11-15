@@ -7,7 +7,7 @@ echo ==================================
 REM set up environment variables
 set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
-call env
+call env %VIEW%
 
 %SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="codelist"
 

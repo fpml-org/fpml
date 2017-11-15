@@ -7,7 +7,8 @@ echo Copy Image Files
 echo ================
 set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
-call env
+call env %VIEW%
+
 set TARGET=%HTMLDIR%\%VIEW%\images
 
 echo +++++++++++++++++++++++++++

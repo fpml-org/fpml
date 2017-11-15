@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" 
-	xpath-default-namespace="http://www.fpml.org/FpML-5/recordkeeping"
+	xpath-default-namespace="http://www.fpml.org/FpML-5/regreporting"
 	xmlns:common="http://exslt.org/common" 
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
@@ -11,18 +11,18 @@
 	<!--
 -->
 
-	<xsl:variable name="ConfirmationMethodXlate" xmlns="http://www.fpml.org/FpML-5/recordkeeping">
+	<xsl:variable name="ConfirmationMethodXlate" xmlns="http://www.fpml.org/FpML-5/regreporting">
 		<value src="Electronic" target="E"/>
 		<value src="NonElectronic" target="Y"/>
 		<value src="NotConfirmed" target="N"/>
 	</xsl:variable>
 
-	<xsl:variable name="CapacityXlate" xmlns="http://www.fpml.org/FpML-5/recordkeeping">
+	<xsl:variable name="CapacityXlate" xmlns="http://www.fpml.org/FpML-5/regreporting">
 		<value src="Principal" target="P"/>
 		<value src="Agent" target="A"/>
 	</xsl:variable>
 
-	<xsl:variable name="BooleanXlate" xmlns="http://www.fpml.org/FpML-5/recordkeeping">
+	<xsl:variable name="BooleanXlate" xmlns="http://www.fpml.org/FpML-5/regreporting">
 		<value src="true" target="Y"/>
 		<value src="false" target="N"/>
 	</xsl:variable>

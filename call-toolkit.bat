@@ -5,8 +5,9 @@ rem description: Launch FpML Toolkit Validation for FpML generated examples
 
 echo =====================================
 REM set up environment variables
-call env
 set VIEW=%1
+call env %VIEW%
+
 if "%VIEW%" == "" set VIEW=master
 set TARGET=%HTMLDIR%\%VIEW%\schemaRef
 set XMLVIEWDIR=%XMLDIR%\%VIEW%

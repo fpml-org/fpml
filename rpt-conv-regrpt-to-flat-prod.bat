@@ -8,7 +8,7 @@ rem
 rem usage:
 rem rpt-conv-reg-report [sourcedir] [destdir] [filename]
 
-call env.bat
+call env.bat regreporting
 set SRC=%1
 set DESTDIR=%2
 set FN=%3

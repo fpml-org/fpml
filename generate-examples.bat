@@ -19,10 +19,11 @@ set GROUP=%1
 if "%GROUP%" == "" set GROUP=equity-forwards
 
 set VERSION=%2
-call env.bat
+set VIEW=%3
+
+call env.bat %VIEW%
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
 
-set VIEW=%3
 
 set PREFIX=%4\
 if "%PREFIX%" == "\" set PREFIX=

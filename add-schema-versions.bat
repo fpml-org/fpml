@@ -12,11 +12,13 @@ rem E.g.:
 rem 	add-schema-versions 4-3
 rem
 
-call env
-
 set VERSION=%1
-if "%VERSION%" == "" set VERSION=%TARGET_VER%
 set VIEW=%2
+
+call env %VIEW%
+
+if "%VERSION%" == "" set VERSION=%TARGET_VER%
+
 set DESTDIR=%XMLDIR%
 if NOT "%VIEW%" == "" set DESTDIR=%XMLDIR%\%VIEW%
 

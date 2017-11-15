@@ -18,6 +18,7 @@ call copyXml recordkeeping %2
 call copyXml reporting %2
 call copyXml confirmation %2
 call copyXml legal %2
+rem call copyXml regreporting %2
 
 goto end
 
@@ -25,8 +26,12 @@ goto end
 rem
 echo Generate %VIEW% view
 echo ======================
-call env
+echo call env %VIEW%
+call env %VIEW%
+echo ======================
 set TARGET=%XMLDIR%\%VIEW%
+echo target is %TARGET%, version is %TARGET_VER%
+echo ======================
 
 if not exist %TARGET% md %TARGET%
 
@@ -40,6 +45,7 @@ call add-schema-versions %VERSION% %VIEW%
 
 call tidy-schemas xml\%VIEW%
 
+
 :ex
 if /i "%SCOPE%" == "schema" goto end
 del /s /q %TARGET%\*.xml
@@ -50,44 +56,26 @@ call tidy-examples xml\%VIEW%
 :gen
 if "%VIEW%" == "transparency" call gen-trans-examples
 rem if "%VIEW%" == "recordkeeping" call gen-flat-messages
-if NOT "%VIEW%" == "recordkeeping" goto final 
+if NOT "%VIEW%" == "regreporting" goto final 
 
-Rem Delete the reg reporting folder if present
-rd /q /s %XMLDIR%\reg-reporting
-
-rem set REGRPT=%XMLDIR%\reg-reporting
-rem if not exist %REGRPT% md %REGRPT%
-rem del /q /s %REGRPT%\*.*
-rem copy /y %TARGET%\*.xsd %REGRPT%
-rem del /q %TARGET%\fpml-main-reg-reporting-%VERSION%.xsd
-rem del /q %TARGET%\fpml-reg-reporting-%VERSION%.xsd
-rem md %REGRPT%\redesign-samples
-rem move /y %TARGET%\redesign-samples\*.xml %REGRPT%\redesign-samples
-rem rd  /q /s  %TARGET%\redesign-samples
-rem md %REGRPT%\redesign-events
-rem move /y %TARGET%\redesign-events\*.xml %REGRPT%\redesign-events
-rem rd  /q /s  %TARGET%\redesign-events
-rem ren %REGRPT%\fpml-main-%VERSION%.xsd fpml-main-orig-%VERSION%.xsd
-rem ren %REGRPT%\fpml-main-reg-reporting-%VERSION%.xsd fpml-main-%VERSION%.xsd
 
 rem update folder names to new conventions
-pushd %TARGET%
-ren redesign-samples reg-report-samples
-ren redesign-events reg-report-events
-popd
+rem pushd %TARGET%
+rem ren redesign-samples reg-report-samples
+rem ren redesign-events reg-report-events5-(0|[1-9][0-9]{0,2})
+rem popd
 
 call rpt-gen-refs
 call rpt-convert-to-reg-report
 call rpt-convert-regreport-to-flat-product
-call rpt-convert-regreport-to-flat-product
 call rpt-convert-to-rts22
-copy %SOURCEDIR%\recordkeeping-view-examples\auth.016.001.01.xsd %TARGET%
+copy %SOURCEDIR%\regreporting-view-examples\auth.016.001.01.xsd %TARGET%
 
 md %TARGET%\scripts
 del /s /q %TARGET%\scripts\*.*
 copy %SCRIPTDIR%\recordkeeping-*.xsl %TARGET%\scripts
-copy %SOURCEDIR%\recordkeeping-view-examples\FpML_Key_Product_Fields.xls %TARGET%\scripts\FpML_Key_Product_Fields.xls
-copy %SOURCEDIR%\recordkeeping-view-examples\ProductData.xml %TARGET%\scripts\ProductData.xml
+copy %SOURCEDIR%\regreporting-view-examples\FpML_Key_Product_Fields.xls %TARGET%\scripts\FpML_Key_Product_Fields.xls
+copy %SOURCEDIR%\regreporting-view-examples\ProductData.xml %TARGET%\scripts\ProductData.xml
 
 md %TARGET%\batch
 del /s /q %TARGET%\batch\*.*

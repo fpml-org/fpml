@@ -16,10 +16,10 @@ echo ***** convert to flat product
 
 if not "%1" == "" set TARGET= %1
 
-call env.bat
+call env.bat regreporting
 :generate
 
-set SRC=%TARGET%\reg-report-full-product
+set SRC=%TARGET%\full-product
 echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
@@ -27,7 +27,7 @@ del /q %SRC%\*.*~
 if NOT EXIST %SRC% goto notfound
 rem set DEST=intermediate\reg-report-full-product
 rem set DEST=xml\reg-reporting\reg-report-flat-product
-set DEST=%TARGET%\reg-report-flat-product
+set DEST=%TARGET%\flat-product
 
 if EXIST %DEST% goto conv
 MD %DEST%

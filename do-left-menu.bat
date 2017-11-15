@@ -5,10 +5,11 @@ rem Copyright (c) 2002-2015
 rem
 echo Copy Javascript Files
 echo ================
-call env
-REM %TARGET_VER% - is the current version of the FpML schema (for example 4-3). The value is set in env.bat
 set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
+call env %VIEW%
+
+REM %TARGET_VER% - is the current version of the FpML schema (for example 4-3). The value is set in env.bat
 set TARGET=%HTMLDIR%\%VIEW%
 
 echo TARGET is %TARGET%

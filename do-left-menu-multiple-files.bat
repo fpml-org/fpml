@@ -5,9 +5,11 @@ rem Copyright (c) 2002-2015
 rem
 echo Copy Javascript Files
 echo ================
-call env
 set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
+
+call env %VIEW%
+
 set TARGET=%HTMLDIR%\%VIEW%\
 
 rem copy files from source to images directory

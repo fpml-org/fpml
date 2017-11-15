@@ -7,7 +7,7 @@ echo ==================================
 REM set up environment variables
 set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
-call env
+call env %VIEW%
 
 set SCHEMAMERGEDDIRANNOTATIONS=merged-schema-annotations
 set XMLVIEWDIR=%XMLDIR%\%VIEW%

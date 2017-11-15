@@ -8,8 +8,8 @@ rem
 rem usage:
 rem check-schemas [view] 
 
-call env.bat
 set VIEW=%1
+call env.bat %VIEW%
 if not "%VIEW%"=="" goto check
 
 call check-schemas confirmation

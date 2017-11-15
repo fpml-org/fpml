@@ -12,11 +12,13 @@ rem E.g.:
 rem 	gen-views-from-loose-master 4-3
 rem
 
-call env
 
 set VERSION=%1
-if "%VERSION%" == "" set VERSION=%TARGET_VER%
 set VIEW=%2
+call env %VIEW%
+
+if "%VERSION%" == "" set VERSION=%TARGET_VER%
+
 set DESTDIR=xml_new
 if NOT "%VIEW%" == "" set DESTDIR=xml_new\%VIEW%
 

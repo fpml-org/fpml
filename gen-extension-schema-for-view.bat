@@ -14,11 +14,7 @@ set SRC=%1
 set DESTDIR=%2
 set FN=%3
 set VER=%4
-if "%VER%" == "" set VER=%TARGET_VER%
-
 set VIEW=%5
-
-set DESTFN=%FN%-%VER%
 
 if "%FN%" == "xmldsig-core-schema" goto copyfile
 
@@ -27,7 +23,10 @@ echo Add ver %SRC%\%FN% to %DESTDIR%\%DESTFN%
 set VIEW_PARAM=
 if not "%VIEW%" == "" set VIEW_PARAM=view=%VIEW%
 
-call env
+call env %VIEW%
+
+if "%VER%" == "" set VER=%TARGET_VER%
+set DESTFN=%FN%-%VER%
 
 rem %XALAN% -IN %SRC%/%FN%.xsd -XSL %SCRIPTDIR%\add-version.xsl -OUT %DESTDIR%\%DESTFN%.xsd -PARAM version %VER%
 rem \j2sdk1.4.2_02\bin\java -jar extern\saxon.jar -o %DESTDIR%\%DESTFN%.xsd %SRC%\%FN%.xsd %SCRIPTDIR%\add-version.xsl version=%VER%

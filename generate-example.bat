@@ -9,14 +9,15 @@ rem
 rem usage:
 rem generate-example [sourcedir] [destdir] [filename] [ver] [view] [bump-level]
 
-call env.bat
 set SRC=%1
 set DESTDIR=%2
 set FN=%3
 set VER=%4
-if "%VER%" == "" set VER=%TARGET_VER%
 set VIEW=%5
 set BUMP=%6
+
+call env.bat %VIEW%
+if "%VER%" == "" set VER=%TARGET_VER%
 
 set DESTFN=%FN%
 

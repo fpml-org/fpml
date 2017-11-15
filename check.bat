@@ -45,4 +45,5 @@ call combine_errors reg-reporting
 call combine_errors recordkeeping
 call combine_errors pretrade
 call combine_errors legal
+call combine_errors regreporting
 

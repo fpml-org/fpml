@@ -14,9 +14,11 @@ set SRC=%1
 set DESTDIR=%2
 set FN=%3
 set VER=%4
+set VIEW=%5
+
+call env
 if "%VER%" == "" set VER=%TARGET_VER%
 
-set VIEW=%5
 
 set DESTFN=%FN%
 
@@ -27,7 +29,6 @@ echo Add ver %SRC%\%FN% to %DESTDIR%\%DESTFN%
 set VIEW_PARAM=
 if not "%VIEW%" == "" set VIEW_PARAM=view=%VIEW%
 
-call env
 
 rem %XALAN% -IN %SRC%/%FN%.xsd -XSL %SCRIPTDIR%\convert-to-loose.xsl -OUT %DESTDIR%\%DESTFN%.xsd -PARAM version %VER%
 rem \j2sdk1.4.2_02\bin\java -jar extern\saxon.jar -o %DESTDIR%\%DESTFN%.xsd %SRC%\%FN%.xsd %SCRIPTDIR%\convert-to-loose.xsl version=%VER%

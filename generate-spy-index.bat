@@ -13,7 +13,7 @@ set FILENAME=fpml
 
 echo Do index of spy doc
 echo ==================================
-call env
+call env %VIEW%
 
 %SAXON% -o %TEMPDIR%\%VIEW%_spyindex.xml %SRCDIR%\%FILENAME%.html scripts\indexSpyDoc.xsl 
 

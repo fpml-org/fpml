@@ -15,7 +15,7 @@ rem
 echo ***** Generate Refs  
 
 
-call env.bat
+call env.bat regreporting
 :generate
 
 set SRC=%SAMPLEDIR%

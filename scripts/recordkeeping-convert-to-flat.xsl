@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0" 
-	xmlns="http://www.fpml.org/FpML-5/recordkeeping"
-	xpath-default-namespace="http://www.fpml.org/FpML-5/recordkeeping"
+	xmlns="http://www.fpml.org/FpML-5/regreporting"
+	xpath-default-namespace="http://www.fpml.org/FpML-5/regreporting"
 	xmlns:common="http://exslt.org/common" 
 	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
@@ -14,7 +14,11 @@
 
 
 	<xsl:template match="nonpublicExecutionReport" >
-		<regulatorReport xmlns="http://www.fpml.org/FpML-5/recordkeeping" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" fpmlVersion="5-10" xsi:schemaLocation="http://www.fpml.org/FpML-5/recordkeeping ../fpml-main-5-10.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd">
+		<!--
+		<regulatorReport xmlns="http://www.fpml.org/FpML-5/regreporting" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" fpmlVersion="5-10" xsi:schemaLocation="http://www.fpml.org/FpML-5/regreporting ../fpml-main-5-10.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd">
+		-->
+		<regulatorReport>
+			<xsl:copy-of select="@*"/>
 
 			<xsl:apply-templates/>
 		</regulatorReport>
