@@ -13,7 +13,7 @@ rem Directories containing jars, sources, etc.
 set SAXONDIR=..\extern
 set SCRIPTDIR=..\scripts
 set XPATHDIR=..\scripts
-set SAMPLEDIR=..\reg-report-samples
+set SAMPLEDIR=..\samples
 set SCRIPTTMPDIR=..\tmp
 set TEMPDIR=tmp
 set XMLDIR=xml
