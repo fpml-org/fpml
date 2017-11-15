@@ -23,6 +23,13 @@ if exist %FILE% del %FILE%
 set STRIPVER=0
 if /i "%VIEW%" == "MASTER" set STRIPVER=1
 
+echo view is %VIEW%
+del %SOURCEDIR%\fpml-version.ent
+
+if NOT "%VIEW%" == "regporting" copy /y  %SOURCEDIR%\fpml-version-entities.ent %SOURCEDIR%\fpml-version.ent
+if /i "%VIEW%" == "REGREPORTING" copy /y %SOURCEDIR%\fpml-regreport-version.ent %SOURCEDIR%\fpml-version.ent
+
+
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%" stripver="%STRIPVER%" version="%TARGET_VER%" view="%VIEW%"
 
 if /i "%VIEW%" == "master" goto errata
