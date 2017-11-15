@@ -12,8 +12,8 @@ rem env [view]
 set TARGET_VER=5-10
 if NOT "%1" == "" set VIEW=%1
 
-rem adjust version to "A" for regreporting view
-if "%VIEW%" == "regreporting" set TARGET_VER=%TARGET_VER%A
+rem adjust version to "a" for regreporting view
+if "%VIEW%" == "regreporting" set TARGET_VER=%TARGET_VER%a
 
 :setdirs
 rem Directories containing jars, sources, etc.

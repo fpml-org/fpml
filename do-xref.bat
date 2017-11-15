@@ -22,7 +22,7 @@ goto end
 echo Do Cross-Ref of Schema %VIEW% reference
 echo ==================================
 REM set up environment variables
-call env
+call env %VIEW%
 
 REM Merge all the schemas into one big file
 
