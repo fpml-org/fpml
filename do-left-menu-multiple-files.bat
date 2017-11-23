@@ -44,7 +44,10 @@ echo Generate HTML Examples frame
 echo ---------------------------
 set FILE=%TARGET%\fpml-%TARGET_VER%-examples-frame.html
 if exist %FILE% del %FILE%
+
+
 %SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab2.js" view="%VIEW%"
+
 
 :postexamples
 
