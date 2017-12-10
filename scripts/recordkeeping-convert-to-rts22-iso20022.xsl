@@ -103,12 +103,10 @@
 						<NmnlVal Ccy="{productInformation/(notional1Currency|settlementCurrency)[1]}"><xsl:value-of select="productInformation/notional1Amount"/></NmnlVal>
 					</Qty>
 					<Pric>
-						<Pric>
-							<xsl:apply-templates mode="price" select="productInformation"/>
+						<xsl:apply-templates mode="price" select="productInformation"/>
 							<!--
 							<Pctg><xsl:value-of select="productInformation/interestRateDetails/(fixedRate|fixedRate2)[1]"/></Pctg>
 							-->
-						</Pric>
 					</Pric>
 					<!--
 					<NetAmt>xx</NetAmt>
@@ -159,28 +157,47 @@
 	<xsl:template match="productInformation" mode="price"/>
 
 	<xsl:template match="productInformation[interestRateDetails]" mode="price">
-		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="interestRateDetails/(fixedRate|fixedRate2|floatingRateSpread)[1]"/></Pctg>
+		<Pric xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01">
+			<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="interestRateDetails/(fixedRate|fixedRate2|floatingRateSpread)[1]"/></Pctg>
+		</Pric>
 	</xsl:template>	
 
 	<xsl:template match="productInformation[creditDetails]" mode="price">
-		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="creditDetails/fixedRate"/></Pctg>
+		<Pric xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01">
+			<Pctg><xsl:value-of select="creditDetails/fixedRate"/></Pctg>
+		</Pric>
 	</xsl:template>	
 
 	<xsl:template match="productInformation[fxDetails]" mode="price">
-		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="fxDetails/exchangeRate/rate"/></Pctg>
+		<Pric xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01">
+			<Pctg><xsl:value-of select="fxDetails/exchangeRate/rate"/></Pctg>
+		</Pric>
 	</xsl:template>	
 
 	<xsl:template match="productInformation[optionDetails]" mode="price" priority="10">
-		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="optionDetails/strikePrice"/></Pctg>
+		<Pric xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01">
+			<Pctg><xsl:value-of select="optionDetails/strikePrice"/></Pctg>
+		</Pric>
 	</xsl:template>	
 
 	<xsl:template match="productInformation[equityDetails]" mode="price" >
-		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="equityDetails/fixedPrice"/></Pctg>
+		<Pric xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01">
+			<Pctg><xsl:value-of select="equityDetails/fixedPrice"/></Pctg>
+		</Pric>
+	</xsl:template>	
+
+	<xsl:template match="productInformation[commodityDetails/fixedPrice]" mode="price" priority="2" >
+		<Pric xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01">
+			<Pctg><xsl:value-of select="commodityDetails/fixedPrice"/></Pctg>
+		</Pric>
 	</xsl:template>	
 
 	<xsl:template match="productInformation[commodityDetails]" mode="price" >
-		<Pctg xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01"><xsl:value-of select="commodityDetails/fixedPrice"/></Pctg>
+		<NoPric xmlns="urn:iso:std:iso:20022:tech:xsd:auth.016.001.01">
+			<Pdg>NOAP</Pdg>
+		</NoPric>
 	</xsl:template>	
+
 
 	<xsl:template match="regulatorReport" mode="header">
 		<HEADER>
