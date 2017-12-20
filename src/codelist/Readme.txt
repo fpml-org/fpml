@@ -22,6 +22,9 @@ FpML Schemes (represented in XML)
  action-type
  algorithm-role
  allocation-reporting-status
+ allocation-settlement-task-type (5-10 status: working-draft)
+ applicable-purpose (5-10 status: working-draft)
+ applicable-transaction-type (5-10 status: working-draft)
  approval-type
  asset-class 
  asset-measure
@@ -104,6 +107,7 @@ FpML Schemes (represented in XML)
  entity-classification-sec - (Deleted. Replaced by sec-entity-classification)
  entity-type
  equity-matrix-transaction-type
+ esma-currency-pair-classification (5-10 status: working-draft)
  esma-entity-classification
  esma-mifir-otc-classification
  esma-mifir-short-sale
@@ -151,6 +155,7 @@ FpML Schemes (represented in XML)
  master-confirmation-type
  matrix-type
  mortgage-sector
+ no-settle-period-type (5-10 status: working-draft)
  non-iso-currency
  option-type
  organization-characteristic
@@ -206,8 +211,11 @@ FpML Schemes (represented in XML)
  settlement-rate-option
  spread-schedule-type
  supervisory-body
+ tax-form-type (5-10 status: working-draft)
  terminating-event
  trade-cashflows-status
+ trade-settlement-task-type (5-10 status: working-draft)
+ trading-party-role (5-10 status: working-draft)
  transaction-characteristic
  transport-currency
  unit-role
@@ -235,6 +243,8 @@ External Schemes (represented in Specification, not in XML)
  interconnectionPointScheme - Identification of the border(s) or border point(s) of a transportation contract. Use the list of EIC codes for timelines for electricity (T Codes) or the list of EIC codes for measurement points for gas (Z Codes).
  issuerIdScheme - provides code for identifying issuers of Unique Swap IDs (USIs), also known as Unique Transaction Identifiers.  This code follows the CFTC's 10 character issuer identification system, which begins with 102 or 103 to identify CFTC vs. NFA issued organization identifiers.
  partyIdScheme - provides codes for identification of parties
+ personIdScheme - scheme to Identify the type of person identifier. Alternatives: Identification of a person using a National Identity Number; Identification of a person using a Passport Number; Identification of a person using a concatenation of fields.
+ productTypeScheme - Identification using a CFI Code (Classification for Financial Instruments - ISO 10962). CFI, ESMA sub asset class and FISN are Alternative to ISDA product taxonomy
  routingIdCodeScheme - The specification of the routing id code, which can be used to determine the coding convention for the settlement
  timezoneLocationScheme - Specific geographic location codes for which the time number is the prevailing time.
  weatherStationAirportScheme - A code identifying a Weather Station Airport (based on the the IATA standard) in ftp://ftp.ncdc.noaa.gov/pub/data/inventories/COOP.TXT
