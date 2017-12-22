@@ -909,7 +909,9 @@
 						<bullet>For example: http://www.fpml.org/coding-scheme/business-center-7-21</bullet>
 					</bullets>
 				</bullet>
-				<bullet><paragraph>An FpML defined coding scheme but with values defined by external sources. In this case the scheme is still fully under FpML control and the URI will change reflecting newer versions and revisions as the scheme evolves and changes. The source of each value will indicate the external source where it is coming from.</paragraph><bullets>
+				<bullet>
+					<paragraph>An FpML defined coding scheme but with values defined by external sources. In this case the scheme is still fully under FpML control and the URI will change reflecting newer versions and revisions as the scheme evolves and changes. The source of each value will indicate the external source where it is coming from.</paragraph>
+					<bullets>
 						<bullet>The coding scheme name may contain the organization providing the source of the values. In this case the name of the organization will be added as prefix.</bullet>
 						<bullet>For example: http://www.fpml.org/coding-scheme/esma-product-classification</bullet>
 					</bullets>
@@ -965,6 +967,75 @@
 					<bullet>
 						<link url="http://www.genericode.org/">http://www.genericode.org/</link>
 					</bullet>
+				</bullets>
+			</section>
+			<section name="Link between FpML schema and coding scheme naming">
+				<paragraph>The FpML schemes’ identification names (aka. ShortName) in the coding scheme files should always correspond to their FpML schema’s implementation names (aka. schema attribute name) to maintain the link between FpML schema implementations and coding schemes. This link could be used for coding scheme processing and validation.</paragraph>
+				<paragraph>Example:</paragraph>
+				<bullets>
+					<bullet>FpML Schema Implementation of the Floating Rate Index Scheme:</bullet>
+				</bullets>
+				<programlisting>
+				<![CDATA[
+ <xsd:complexType name="FloatingRateIndex">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The ISDA Floating Rate Option, i.e. the floating rate index.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="floatingRateIndexScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/floating-rate-index" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>]]>
+			</programlisting>
+				<bullets>
+					<bullet>Coding Schemes used for floating rate indices using Genericode format: <bullets>
+							<bullet>Interest Rate Derivatives (http://www.fpml.org/coding-scheme/floating-rate-index)</bullet>
+						</bullets></bullet>
+				</bullets>
+				<programlisting>
+				<![CDATA[
+   <Identification>
+      <ShortName>floatingRateIndexScheme</ShortName>
+      <Version>2-20</Version>
+      <CanonicalUri>http://www.fpml.org/coding-scheme/floating-rate-index</CanonicalUri>
+      <CanonicalVersionUri>http://www.fpml.org/coding-scheme/floating-rate-index-2-20</CanonicalVersionUri>
+      <LocationUri>http://www.fpml.org/coding-scheme/floating-rate-index-2-20.xml</LocationUri>
+   </Identification>]]>
+   </programlisting>
+				<bullets>
+					<bullet>
+						<bullets>
+							<bullet>Commodity Derivatives (http://www.fpml.org/coding-scheme/commodity-floating-rate-index)</bullet>
+						</bullets>
+					</bullet>
+				</bullets>
+				<programlisting>
+					<![CDATA[
+   <Identification>
+      <ShortName>floatingRateIndexScheme</ShortName>
+      <Version>1-0</Version>
+      <CanonicalUri>http://www.fpml.org/coding-scheme/commodity-floating-rate-index</CanonicalUri>
+      <CanonicalVersionUri>http://www.fpml.org/coding-scheme/commodity-floating-rate-index-1-0</CanonicalVersionUri>
+      <LocationUri>http://www.fpml.org/coding-scheme/commodity-floating-rate-index-1-0.xml</LocationUri>
+   </Identification>]]>
+				</programlisting>
+				<paragraph>There are exceptions in the current implementation of some of the coding schemes:</paragraph>
+				<bullets>
+					<bullet>productTypeScheme</bullet>
+					<bullets>
+						<bullet>Schema Implementation:</bullet>
+						<bullets>
+							<bullet>productTypeScheme</bullet>
+						</bullets>
+						<bullet>Coding Schemes used in the above place:</bullet>
+						<bullets>
+							<bullet>productTaxonomyScheme (http://www.fpml.org/coding-scheme/product-taxonomy)</bullet>
+							<bullet>productTypeSimpleScheme (http://www.fpml.org/coding-scheme/product-type-simple)</bullet>
+							<bullet>productTypeScheme (http://www.fpml.org/coding-scheme/external/iso10962)</bullet>
+						</bullets>
+						<bullet>Reason: Oversight. Too late to correct.</bullet>
+					</bullets>
 				</bullets>
 			</section>
 		</section>
@@ -1782,7 +1853,7 @@ fpmlVersion="5-1" fpmlSchemaVersion="5-2">
 					<paragraph>2. Firms should use the data content in the message header as a source for validation for the content of the payload.</paragraph>
 				</bullet>
 			</bullets>
-			<paragraph>One advantage of the message header is that it is in XML format. It can easily be accessed through Xpath / XSLT. Conversely, information in the enclosing message transport envelope is harder to access and transport-specific.</paragraph>			
+			<paragraph>One advantage of the message header is that it is in XML format. It can easily be accessed through Xpath / XSLT. Conversely, information in the enclosing message transport envelope is harder to access and transport-specific.</paragraph>
 		</section>
 		<section name="Using the message header to validate business content">
 			<paragraph>The message header should be used to validate business content in the payload. For example,</paragraph>
@@ -1792,14 +1863,14 @@ fpmlVersion="5-1" fpmlSchemaVersion="5-2">
 					<paragraph>Note: The receiver of the message may not necessarily be able to validate purely on the content of the message; validation may require additional reference data.</paragraph>
 				</bullet>
 				<bullet>
-					<paragraph>creation timestamp –  service providers should develop rules to ensure the timestamp is not in the future. Nowadays messages arrive almost instantly. A message arriving earlier or hours later should be flagged. Service providers will have to decide what is relevant for them. Some services are time critical while other aren’t.</paragraph>
+					<paragraph>creation timestamp – service providers should develop rules to ensure the timestamp is not in the future. Nowadays messages arrive almost instantly. A message arriving earlier or hours later should be flagged. Service providers will have to decide what is relevant for them. Some services are time critical while other aren’t.</paragraph>
 				</bullet>
 			</bullets>
 		</section>
 		<section name="Using the message header as business data">
 			<paragraph>FpML does not prohibit the use of the message header as business data. We advise that if a firm uses information in the message header, it will probably need to be mapped. What is in the message header will probably be service-specific or linked to the transport and may not follow any data format or standard that would be appropriate for a regulator for reporting. The data inside the message header likely can’t be used without further mapping. A firm willing to do the mapping could use the information for business content. </paragraph>
 		</section>
-			<programlisting>
+		<programlisting>
 				<![CDATA[
 <xsd:simpleType name = "BooleanLogic">
   <xsd:restriction base = "token">
