@@ -14,6 +14,7 @@
 	<xsd:include schemaLocation="fpml-com.xsd"/>
 	<xsd:include schemaLocation="fpml-eq-shared.xsd"/>
 	<xsd:include schemaLocation="fpml-fx.xsd"/>
+	<xsd:include schemaLocation="fpml-ird.xsd"/>
 	<xsd:complexType name="RegulatorReport">
 		<xsd:annotation>
 			<xsd:documentation>A message type that reports on a transaction to one or more reporting regimes.</xsd:documentation>
@@ -28,17 +29,17 @@
 					<xsd:element name="header" type="NotificationMessageHeader" minOccurs="0"/>
 					<!-- possibly: 
           <xsd:group ref="OnBehalfOf.model" minOccurs="0" />
-          <xsd:element name="asOfDate" type="IdentifiedDate" minOccurs="0">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">The date for which this document reports positions and valuations.</xsd:documentation>
-            </xsd:annotation>
-          </xsd:element>
           <xsd:element name="asOfTime" type="xsd:time" minOccurs="0">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">The time for which this report was generated (i.e., the cut-off time of the report).</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
 		-->
+					<xsd:element name="asOfDateTime" type="xsd:dateTime" minOccurs="0">
+					    <xsd:annotation>
+					      <xsd:documentation xml:lang="en">The date for which this document reports positions and valuations.</xsd:documentation>
+					    </xsd:annotation>
+					</xsd:element>
 					<xsd:element name="transactionIdentification" type="RegulatorReportTransactionIdentification">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A section containing transaction/trade identifiers for the reported transaction</xsd:documentation>
@@ -59,11 +60,11 @@
 							<xsd:documentation xml:lang="en">A section that contains non-economic information about the trade.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="documentationAndCreditInformation" type="RegulatorReportDocumentationAndCreditInformation" minOccurs="0">
+					<xsd:group ref="RegulatorReportDocumentationAndCredit.model" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A section that contains non-economic information about the trade.</xsd:documentation>
 						</xsd:annotation>
-					</xsd:element>
+					</xsd:group>
 					<xsd:element name="productInformation" type="RegulatorReportProductInformation" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A section that contains economic information about the trade.</xsd:documentation>
@@ -121,11 +122,49 @@
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:choice>
+			<xsd:element name="internalTradeId" type="TradeId" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A party-specific trade ID.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="linkId" type="LinkId" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A link identifier allowing the trade to be associated with other related trades, e.g. the linkId may contain a tradeId for an associated trade or several related trades may be given the same linkId. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="RegulatorReportTransactionPartyRoles">
 		<xsd:annotation>
 			<xsd:documentation>A type that includes information about the roles played by parties in a transaction being reported to regulators.</xsd:documentation>
+			<xsd:appinfo>
+				<view:retain view="regreporting"/>
+				<view:exclusive view="regreporting"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="reportingPartyReference" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The organization that has the reporting obligation for this trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="counterPartyReference" type="PartyReference" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The organization that is the counter-party to the reporting party for this trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="RegulatorReportPartySpecificRoles.model"/>
+			<xsd:element name="counterParty" minOccurs="0">
+				<xsd:complexType>
+					<xsd:group ref="RegulatorReportPartySpecificRoles.model"/>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:group name="RegulatorReportPartySpecificRoles.model">
+		<xsd:annotation>
+			<xsd:documentation>A model group that includes information about the roles played by parties in a transaction that are specific to one of the parties to the transaction.</xsd:documentation>
 			<xsd:appinfo>
 				<view:retain view="regreporting"/>
 				<view:exclusive view="regreporting"/>
@@ -142,14 +181,14 @@
 					<xsd:documentation xml:lang="en">The organization that submitted this report to the recipient, such as a trade repostitory.  For instance, if an execution facility reports to a trade repository via a middleware provider, this identifies the middleware provider. This will typically correspond to the "sentBy" field in the message header, through some mapping.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="reportingPartyReference" type="PartyReference" minOccurs="0">
+			<xsd:element name="authorizedInstitutionPartyReference" type="PartyReference" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The organization that has the reporting obligation for this trade.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Corresponds to DTCC's AI party.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="counterPartyReference" type="PartyReference" minOccurs="0">
+			<xsd:element name="thirdPartyViewerPartyReference" type="PartyReference" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The organization that is the counter-party to the reporting party for this trade.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Corresponds to DTCC's Third Party Viewer party.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="beneficiaryReference" type="PartyReference" minOccurs="0">
@@ -163,7 +202,8 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
+	</xsd:group>
+
 	<xsd:complexType name="RegulatorReportReportingAuditTrail">
 		<xsd:annotation>
 			<xsd:documentation>A type that includes information about how a transaction has been reported to regulators.</xsd:documentation>
@@ -239,6 +279,15 @@
 					<xsd:documentation xml:lang="en">Reporting-regime specific information about clearing of this trade, such as whether it is exempt from clearing under this regime.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="counterParty" minOccurs="0">
+				<xsd:complexType>
+					<xsd:element name="supervisoryBody" type="SupervisoryBody">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identifies the specific regulator or other supervisory body for which this data is produced. For example, CFTC, SEC, UKFSA, ODRF, SFC, ESMA.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:complexType>
+			</xsd:element>
 			<!-- TODO: what about execution requirements, such as mandatory facility execution? -->
 			<xsd:choice minOccurs="0">
 				<xsd:element name="cftcDoddFrankInformation" type="CftcDoddFrankInformation">
@@ -274,7 +323,7 @@
 			</xsd:element>
 			<xsd:element name="exceedsClearingThreshold" type="xsd:boolean" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Indicates whether the counterparty exceeds the volume threshold above which trades are required to be cleared.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Indicates whether the transaction exceeds the volume threshold above which trades are required to be cleared.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="clearingThreshold" type="xsd:decimal" minOccurs="0">
@@ -296,6 +345,22 @@
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The reason a trade is exempted from a clearing mandate.</xsd:documentation>
 				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="counterParty" minOccurs="0">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="exceedsClearingThreshold" type="xsd:boolean" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Indicates whether the transaction exceeds the volume threshold above which trades are required to be cleared.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="clearingThreshold" type="xsd:decimal" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The threshold above which this time of type of trade is required to be cleared.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:complexType>
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
@@ -360,6 +425,31 @@
 					<!-- TODO: is the countparty or reporting party? -->
 				</xsd:annotation>
 			</xsd:element>
+		      <xsd:element name="actionType" type="ActionType" minOccurs="0">
+			<xsd:annotation>
+			  <xsd:documentation xml:lang="en">Reports a regulator-specific code for the action associated with this submission. Used, for example, to report the ESMA action type.</xsd:documentation>
+			</xsd:annotation>
+		      </xsd:element>
+		      <xsd:element name="counterPartyActionType" type="ActionType" minOccurs="0">
+			<xsd:annotation>
+			  <xsd:documentation xml:lang="en">Reports a regulator-specific code for the action associated with this submission for the counterparty. Used, for example, to report the ESMA action type.</xsd:documentation>
+			</xsd:annotation>
+		      </xsd:element>
+		      <xsd:element name="level" type="xsd:token" minOccurs="0">
+			<xsd:annotation>
+			  <xsd:documentation xml:lang="en">Emir Reporting level.</xsd:documentation>
+			</xsd:annotation>
+		      </xsd:element>
+		      <xsd:element name="buyerSeller" type="xsd:token" minOccurs="0">
+			<xsd:annotation>
+				<xsd:documentation xml:lang="en">buyer/seller field.</xsd:documentation>
+			</xsd:annotation>
+		      </xsd:element>
+		      <xsd:element name="counterPartyBuyerSeller" type="xsd:token" minOccurs="0">
+			<xsd:annotation>
+				<xsd:documentation xml:lang="en">buyer/seller field for counterparty.</xsd:documentation>
+			</xsd:annotation>
+		      </xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
   <xsd:complexType name="MifirInformation">
@@ -385,7 +475,7 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="mostRecentEventDetails" type="RegulatorReportEventDetails" minOccurs="0">
+			<xsd:element name="tradingEvent" type="RegulatorReportEventDetails" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Information about the most recent trading or post-trade event associated with the trade.</xsd:documentation>
 				</xsd:annotation>
@@ -417,10 +507,10 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="RegulatorReportDocumentationAndCreditInformation">
+	<xsd:group name="RegulatorReportDocumentationAndCredit.model">
 		<xsd:annotation>
 			<xsd:appinfo>
-				<xsd:documentation>A type that includes non-product (non-economic) information about the legal documentation and credit support related to a transaction.</xsd:documentation>
+				<xsd:documentation>A group that includes non-product (non-economic) information about the legal documentation and credit support related to a transaction.</xsd:documentation>
 				<view:exclusive view="regreporting"/>
 			</xsd:appinfo>
 		</xsd:annotation>
@@ -441,7 +531,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
+	</xsd:group>
 	<xsd:complexType name="RegulatorReportPretrade">
 		<xsd:annotation>
 			<xsd:documentation>A type that includes information about activities prior to trade execution.</xsd:documentation>
@@ -503,11 +593,6 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="executionDateTime" type="ExecutionDateTime" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Trade execution date time, for example as provided by a central execution facility. Normally this refers to the original execution time of the trade, not the execution time of any post-trade events that may have affeted it.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
 			<xsd:element name="executionType" type="ExecutionType" minOccurs="0">
 				<xsd:annotation>
 					  <xsd:documentation xml:lang="en">Used to describe how the trade was executed, e.g. via voice or electronically.</xsd:documentation>
@@ -521,6 +606,29 @@
 			<xsd:element name="executionVenueReference" type="PartyReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the facility, exchange, or market where the trade was executed. Synonym: Swap Execution Facility, Designated Contract Market, Execution Venue.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="RegulatorReportPartyExecution.model"/>
+			<xsd:element name="counterParty" minOccurs="0">
+				<xsd:complexType>
+					<xsd:group ref="RegulatorReportPartyExecution.model"/>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+
+
+	<xsd:group name="RegulatorReportPartyExecution.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Party-specific information related to the original execution of a trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:exclusive view="regreporting"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="executionDateTime" type="ExecutionDateTime" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Trade execution date time, for example as provided by a central execution facility. Normally this refers to the original execution time of the trade, not the execution time of any post-trade events that may have affeted it.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="arrangingBrokerReference" type="PartyReference" minOccurs="0">
@@ -576,7 +684,7 @@
 			</xsd:element>
 			<!-- should be enumeration, Principal/Agent  -->
 		</xsd:sequence>
-	</xsd:complexType>
+	</xsd:group>
 	<xsd:complexType name="RegulatorReportClearing">
 		<xsd:annotation>
 			<xsd:documentation>A type that includes information about clearing activities related to a trade.</xsd:documentation>
@@ -585,14 +693,31 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="intentToClear" type="xsd:boolean" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether the trade is anticipated to be cleared via a derivative clearing organization</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
 			<xsd:element name="clearingOrganizationReference" type="PartyReference" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">A reference to the organization that acts as a central counterparty to clear a derivatives contract.  This is used to represent the role of Central Counterparties (CCPs) or Derivative Clearing Organizations (DCOs).  Sometimes called "ClearingService". Some implementations also use the term "Clearer".</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="RegulatorReportPartyClearing.model"/>
+			<xsd:element name="counterParty" minOccurs="0">
+				<xsd:complexType>
+					<xsd:group ref="RegulatorReportPartyClearing.model"/>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:group name="RegulatorReportPartyClearing.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Party-specific information related to the clearing of a trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:exclusive view="regreporting"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="intentToClear" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies whether the trade is anticipated to be cleared via a derivative clearing organization</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="clearingFirmReference" type="PartyReference" minOccurs="0">
@@ -616,10 +741,26 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
+	</xsd:group>
 	<xsd:complexType name="RegulatorReportAllocation">
 		<xsd:annotation>
 			<xsd:documentation>A type that includes information about activities related to allocation of a trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:exclusive view="regreporting"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="RegulatorReportPartyAllocation.model"/>
+			<xsd:element name="counterParty" minOccurs="0">
+				<xsd:complexType>
+					<xsd:group ref="RegulatorReportPartyAllocation.model"/>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:group name="RegulatorReportPartyAllocation.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Party-specific information related to the allocation of a trade.</xsd:documentation>
 			<xsd:appinfo>
 				<view:exclusive view="regreporting"/>
 			</xsd:appinfo>
@@ -652,7 +793,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
+	</xsd:group>
 	<xsd:complexType name="RegulatorReportConfirmation">
 		<xsd:annotation>
 			<xsd:documentation>A type that includes information about activities related to documentation of a trade.</xsd:documentation>
@@ -671,6 +812,24 @@
 					<xsd:documentation xml:lang="en">Used to describe how the trade was confirmed, e.g via a confirmation facility, via private electronic service, or via written documentation. This affects the process flow for confirmation messages. This field is provisional pending detailed confirmation of the data requirements, and may not be included in subsequent working drafts.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="confirmationPlattformPartyReference" type="PartyReference" minOccurs="0"/>
+			<xsd:element name="confirmationPlattformTradeId" type="TradeId" minOccurs="0"/>
+			<xsd:group ref="RegulatorReportPartyConfirmation.model"/>
+			<xsd:element name="counterParty" minOccurs="0">
+				<xsd:complexType>
+					<xsd:group ref="RegulatorReportPartyConfirmation.model"/>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:group name="RegulatorReportPartyConfirmation.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Party-specific information related to the confirmation of a trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:exclusive view="regreporting"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
 			<xsd:element name="confirmationStatus" type="NormalizedString" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Used to describe where the trade is with respect to confirmation processes, e.g. Pending, Confirmed.</xsd:documentation>
@@ -688,7 +847,7 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
+	</xsd:group>
 	<xsd:complexType name="RegulatorReportCollateral">
 		<xsd:annotation>
 			<xsd:documentation>A type that includes information about activities related to credit support and collateral related to a trade.</xsd:documentation>
@@ -696,6 +855,28 @@
 				<view:exclusive view="regreporting"/>
 			</xsd:appinfo>
 		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:group ref="RegulatorReportCollateralPartyInfo.model"/>
+
+			<xsd:element name="counterParty" minOccurs="0">
+				<xsd:complexType>
+					<xsd:group ref="RegulatorReportCollateralPartyInfo.model"/>
+				</xsd:complexType>
+			</xsd:element>
+			<xsd:element name="postedByReportingParty" type="RegulatorReportCollateralPosted" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Collateral posted by the reporting party related to this trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="postedByCounterParty" type="RegulatorReportCollateralPosted" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Collateral posted by the counter party (received by the reporting party) related to this trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<!-- change to ID? -->
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:group name="RegulatorReportCollateralPartyInfo.model">
 		<xsd:sequence>
 			<xsd:element name="collateralizationLevel" type="NormalizedString" minOccurs="0">
 				<xsd:annotation>
@@ -714,19 +895,8 @@
 					<xsd:documentation xml:lang="en">Provides a name, code, or other identifier for the collateral portfolio to which this belongs.  The collateral portfolio describes how trades are aggregated for collateral calculation purposes.  All trades that are aggregated together for collateral calculation purposes will share the same collateral portfolio code.  This code may come from different sources depending on the level of aggregation defined in the CSA (e.g. it may be the LEI of a counterparty or a desk identifier).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="postedByReportingParty" type="RegulatorReportCollateralPosted" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Collateral posted by the reporting party related to this trade.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="postedByCounterParty" type="RegulatorReportCollateralPosted" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Collateral posted by the counter party (received by the reporting party) related to this trade.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<!-- change to ID? -->
 		</xsd:sequence>
-	</xsd:complexType>
+	</xsd:group>
 	<xsd:complexType name="RegulatorReportCollateralPosted">
 		<xsd:annotation>
 			<xsd:documentation>A type that includes information about collateral posted by one of the parties to a trade.</xsd:documentation>
@@ -891,8 +1061,23 @@
 					<xsd:documentation xml:lang="en">The UTI of the prior trade if this trade was the result of an operation on a previous trade, e.g. an allocation, clearing, novation, or exercise event.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:group reference="RegulatorReportPriorTradePartyDetails.model"/>
+			<xsd:element name="counterParty" minOccurs="0">
+				<xsd:complexType>
+					<xsd:group ref="RegulatorReportPriorTradePartyDetails.model"/>
+				</xsd:complexType>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:group name="RegulatorReportPriorTradePartyDetails.model"/>
+		<xsd:sequence>
+		      <xsd:element name="compressedTrade" type="xsd:boolean" minOccurs="0">
+			<xsd:annotation>
+			  <xsd:documentation xml:lang="en">Specifies whether this trade is a result of compression activity.</xsd:documentation>
+			</xsd:annotation>
+		      </xsd:element>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:complexType name="RegulatorReportEventDetails">
 		<xsd:annotation>
 			<xsd:documentation>A type that includes information about the most recent trading event affecting a trade.</xsd:documentation>
@@ -991,14 +1176,14 @@
 					<xsd:documentation xml:lang="en">Describes why the price of this trade does not reflect the current market price.  For example, the trade may have been traded off-market as part of a termination or compression operation.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="pricingContext" type="PricingContext" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Describes why the price of this trade does not reflect the current market price.  For example, the trade may have been traded off-market as part of a termination or compression operation.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
 			<xsd:element name="upfrontPayment" type="Money" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Any initial payment between the parties that is not otherwise reflected in the product economics.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="price" type="BasicQuotation" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A price measure of the trade.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="markToMarket" type="RegulatorReportValuation" minOccurs="0" maxOccurs="unbounded">
@@ -1263,22 +1448,22 @@
 			</xsd:element>
 			<xsd:element name="floatingRateSpread" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">An amount added to the observed rate prior to rate calculation, for the first floating stream.</xsd:documentation>
+					<xsd:documentation xml:lang="en">An amount added to the observed rate prior to rate calculation, for the first floating stream. (Current value in case of schedules.)</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="floatingRateSpread2" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">An amount added to the observed rate prior to rate calculation, for the second floating stream.</xsd:documentation>
+					<xsd:documentation xml:lang="en">An amount added to the observed rate prior to rate calculation, for the second floating stream. (Current value in case of schedules.)</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="fixedRate" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The fixed rate of interest for the first fixed rate stream.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The fixed rate of interest for the first fixed rate stream. (Current value in case of schedules.)</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="fixedRate2" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The fixed rate of interest for the second fixed rate stream.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The fixed rate of interest for the second fixed rate stream. (Current value in case of schedules.)</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="fixedPaymentFrequency" type="Frequency" minOccurs="0">
@@ -1316,6 +1501,58 @@
 					<xsd:documentation xml:lang="en">The currency of any final exchange of principal on the second stream.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="leg1Schedules" type="RegReportIRLegScheduleParameters" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Any complex parameters such as notional schedules, fixed rate schedules, etc., for the first leg of the trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="leg2Schedules" type="RegReportIRLegScheduleParameters" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Any complex parameters such as notional schedules, fixed rate schedules, etc., for the second leg of the trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RegReportIRLegScheduleParameters">
+		<xsd:annotation>
+			<xsd:documentation>A type that includes information about  foreign exchange specific aspects of a trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:exclusive view="regreporting"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+		      <xsd:element name="notionalStepSchedule" type="NonNegativeAmountSchedule" minOccurs="0">
+			<xsd:annotation>
+			  <xsd:documentation xml:lang="en">The notional amount or notional amount schedule expressed as explicit outstanding notional amounts and dates. In the case of a schedule, the step dates may be subject to adjustment in accordance with any adjustments specified in calculationPeriodDatesAdjustments.</xsd:documentation>
+			</xsd:annotation>
+		      </xsd:element>
+		  <xsd:element name="fixedRateSchedule" type="Schedule" minOccurs="0">
+		    <xsd:annotation>
+		      <xsd:documentation xml:lang="en">The fixed rate or fixed rate schedule expressed as explicit fixed rates and dates. In the case of a schedule, the step dates may be subject to adjustment in accordance with any adjustments specified in calculationPeriodDatesAdjustments.</xsd:documentation>
+		    </xsd:annotation>
+	          </xsd:element>
+		  <xsd:element name="capRateSchedule" type="StrikeSchedule" minOccurs="0" maxOccurs="unbounded">
+		    <xsd:annotation>
+		      <xsd:documentation xml:lang="en">The cap rate or cap rate schedule, if any, which applies to the floating rate. The cap rate (strike) is only required where the floating rate on a swap stream is capped at a certain level. A cap rate schedule is expressed as explicit cap rates and dates and the step dates may be subject to adjustment in accordance with any adjustments specified in calculationPeriodDatesAdjustments. The cap rate is assumed to be exclusive of any spread and is a per annum rate, expressed as a decimal. A cap rate of 5% would be represented as 0.05.</xsd:documentation>
+		    </xsd:annotation>
+		  </xsd:element>
+		  <xsd:element name="floorRateSchedule" type="StrikeSchedule" minOccurs="0" maxOccurs="unbounded">
+		    <xsd:annotation>
+		      <xsd:documentation xml:lang="en">The floor rate or floor rate schedule, if any, which applies to the floating rate. The floor rate (strike) is only required where the floating rate on a swap stream is floored at a certain strike level. A floor rate schedule is expressed as explicit floor rates and dates and the step dates may be subject to adjustment in accordance with any adjustments specified in calculationPeriodDatesAdjustments. The floor rate is assumed to be exclusive of any spread and is a per annum rate, expressed as a decimal. A floor rate of 5% would be represented as 0.05.</xsd:documentation>
+		    </xsd:annotation>
+		  </xsd:element>
+		  <xsd:element name="spreadSchedule" type="SpreadSchedule" minOccurs="0" maxOccurs="unbounded">
+		    <xsd:annotation>
+		      <xsd:documentation xml:lang="en">The ISDA Spread or a Spread schedule expressed as explicit spreads and dates. In the case of a schedule, the step dates may be subject to adjustment in accordance with any adjustments specified in calculationPeriodDatesAdjustments. The spread is a per annum rate, expressed as a decimal. For purposes of determining a calculation period amount, if positive the spread will be added to the floating rate and if negative the spread will be subtracted from the floating rate. A positive 10 basis point (0.1%) spread would be represented as 0.001.</xsd:documentation>
+		    </xsd:annotation>
+		  </xsd:element>
+		  <xsd:element name="floatingRateMultiplierSchedule" type="Schedule" minOccurs="0">
+		    <xsd:annotation>
+		      <xsd:documentation xml:lang="en">A rate multiplier or multiplier schedule to apply to the floating rate. A multiplier schedule is expressed as explicit multipliers and dates. In the case of a schedule, the step dates may be subject to adjustment in accordance with any adjustments specified in the calculationPeriodDatesAdjustments. The multiplier can be a positive or negative decimal. This element should only be included if the multiplier is not equal to 1 (one) for the term of the stream.</xsd:documentation>
+		      <xsd:appinfo>
+		      </xsd:appinfo>
+		    </xsd:annotation>
+		  </xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="RegulatorReportFxDetails">
@@ -1531,17 +1768,27 @@
 			</xsd:element>
 			<xsd:element name="effectiveDate" type="xsd:date" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The first day of the term of the trade, prior to any adjustments.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The first day of the term of leg1 (or of the whole) the trade, prior to any adjustments.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="effectiveDate2" type="xsd:date" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The first day of the term of leg 2 of the trade, prior to any adjustments.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="terminationDate" type="xsd:date" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The last day of the term of the trade, prior to any adjustments.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The last day of the term leg1 (or the whole) of the trade, prior to any adjustments.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="terminationDate2" type="xsd:date" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The last day of the term of leg2 of the trade, prior to any adjustments.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="notional1Amount" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The first notional principal amount, use for calculation of payments.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The current notional principal amount, use for calculation of payments, for the first leg/stream of the swap.</xsd:documentation>
 				</xsd:annotation>
 				<!-- sould these be of type Money ?? -->
 			</xsd:element>
@@ -1552,7 +1799,7 @@
 			</xsd:element>
 			<xsd:element name="notional2Amount" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The second notional principal amount, use for calculation of payments.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The current notional principal amount, use for calculation of payments, for the second leg/stream of the swap.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="notional2Currency" type="Currency" minOccurs="0">
@@ -1575,6 +1822,11 @@
 			<xsd:element name="settlementCurrency" type="Currency" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The currency in which the trade settles, if different from the notional currencies.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementCurrency2" type="Currency" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency in which the second leg of the trade settles, if different from the notional currencies.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="settlementDate" type="xsd:date" minOccurs="0">

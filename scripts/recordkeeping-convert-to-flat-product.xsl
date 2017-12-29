@@ -27,7 +27,9 @@
 
 	<xsl:variable name="templateTF">
 		<effectiveDate field="Effective date"/>
+		<effectiveDate2 field="Effective date 2"/>
 		<terminationDate field="Termination date"/>
+		<terminationDate2 field="Termination date 2"/>
 		<notional1Amount field="Notional amount 1 (for leg 1)"/>
 		<notional1Currency field="Notional currency 1 (for leg 1)"/>
 		<notional2Amount field="Notional amount 2 (for leg 2)"/>
@@ -35,8 +37,9 @@
 		<!-- reporting party side -->
 		<underlyingAsset structure="Underlying Asset"/>
 		<settlementCurrency field="Settlement currency"/>
+		<settlementCurrency2 field="Settlement currency 2"/>
 		<settlementDate field="Settlement date"/>
-		<!-- settlement method -->
+		<settlementMethod field="Settlement type"/>
 		<leg1Type field="Leg 1 type"/>
 		<leg2Type field="Leg 2 type"/>
 		<dayCountFraction1 field="Fixed rate day count fraction"/>
@@ -328,7 +331,10 @@
 			<xsl:message>product = <xsl:value-of select="$product"/></xsl:message>
 			<xsl:message>file = <xsl:value-of select="$productDefs-file"/></xsl:message>
 			<xsl:message>Num products = <xsl:value-of select="count($productDefs//prod:product)"/></xsl:message>
-			<xsl:variable name="defs" select="$productDefs/prod:product[@product=$product]"/>
+			<xsl:variable name="defs" select="$productDefs/prod:product[@product=$product][1]"/>
+			<xsl:if test="$productDefs/prod:product[@product=$product][2]">
+				<xsl:message>******* MULTIPLE DEFS FOR <xsl:value-of select="$product"/></xsl:message>
+			</xsl:if>
 			<xsl:choose>
 				<xsl:when test="count($defs) != 0">
 					<xsl:comment>Found <xsl:value-of select="$product"/></xsl:comment>
@@ -352,7 +358,7 @@
 			<xsl:with-param name="defs" select="$defs"/>
 		</xsl:apply-templates>
 
-		<xsl:variable name="product" select="*[1]/productType"/>
+		<xsl:variable name="product" select="*[1]/productType[contains(@productTypeScheme, 'taxonomy')]"/>
 		<xsl:if test="contains($product, 'ption')">
 			<xsl:apply-templates mode="option" select=".">
 				<xsl:with-param name="defs" select="$defs"/>
@@ -474,7 +480,10 @@
 		<xsl:param name="defs"/>
 		<xsl:param name="fieldname"/>
 		<xsl:param name="elem"/>
-		<xsl:variable name="xpath" select="$defs/prod:section/prod:field[@name=$fieldname]"/>
+		<xsl:variable name="xpath" select="($defs/prod:section/prod:field[@name=$fieldname])[1]"/>
+		<xsl:if test="($defs/prod:section/prod:field[@name=$fieldname])[2]">
+			<xsl:message> Duplicate def for <xsl:value-of select="$fieldname"/></xsl:message>
+		</xsl:if>
 		<!--
 		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
 		-->
@@ -850,7 +859,7 @@
 	<!-- product classification -->
 	<xsl:template mode="copy-product-classification" match="*" priority="-1" />
 
-	<xsl:template mode="copy-product-classification" match="primaryAssetClass|secondaryAssetClass|productType|productId"  >
+	<xsl:template mode="copy-product-classification" match="primaryAssetClass|secondaryAssetClass|productType|productId|embeddedOptionType"  >
 		<xsl:copy-of select="."/>
 	</xsl:template>
 
