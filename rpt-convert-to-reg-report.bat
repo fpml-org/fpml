@@ -19,7 +19,8 @@ if not "%1" == "" set TARGET= %1
 call env.bat regreporting
 :generate
 
-set SRC=%SCRIPTTMPDIR%
+rem set SRC=%SCRIPTTMPDIR%
+set SRC=src\regreporting-view-examples\samples
 echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~

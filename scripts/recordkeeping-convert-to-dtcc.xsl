@@ -38,6 +38,22 @@
 
 	</xsl:template>	
 
+	<xsl:template match="mapp:element[@multiple='true']" mode="fill-template" >
+		<xsl:param name="doc"/>
+		<xsl:variable name="fieldname" select="@name"/>
+		<xsl:variable name="xpath" select="@xpath"/>
+		<!--
+		<xsl:comment>Field=<xsl:value-of select="$fieldname"/>, path = <xsl:value-of select="$xpath"/></xsl:comment>
+		-->
+
+		<xsl:apply-templates mode="get-xpath-values" select="$doc">
+			<xsl:with-param name="defs" select="$doc"/>
+			<xsl:with-param name="xpath" select="$xpath"/>
+			<xsl:with-param name="elem" select="$fieldname"/>
+		</xsl:apply-templates>
+	</xsl:template>	
+
+
 	<xsl:template match="mapp:element" mode="fill-template" >
 		<xsl:param name="doc"/>
 		<xsl:variable name="fieldname" select="@name"/>
@@ -125,6 +141,46 @@
 				<xsl:value-of select="saxon:evaluate($xp4)"/>
 			</xsl:otherwise>
 		</xsl:choose>
+	</xsl:template>
+
+	<xsl:template match="*" mode="get-xpath-values" >
+		<xsl:param name="defs"/>
+		<xsl:param name="xpath"/>
+		<xsl:param name="elem"/>
+		<!--
+		<xsl:comment> Processing <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/>, local name=<xsl:value-of select="local-name(.)"/></xsl:comment>
+		-->
+
+		<xsl:if test="string-length($xpath) &gt; 1">
+			<xsl:variable name="xp2" select="replace($xpath, '`', '')"/>
+			<xsl:variable name="xp3" select="replace($xp2, '''', '')"/>
+			<!--
+			<xsl:variable name="xp2" select="replace($xpath, 'rec:nonpublicExecutionReport/', '')"/>
+			<xsl:variable name="xp3" select="replace($xp2, 'rec:trade', 'rec:productInformation')"/>
+			<xsl:variable name="val" select="saxon:evaluate($xp3)"/>
+			-->
+			<xsl:variable name="val">
+				<xsl:apply-templates select="." mode="evaluate-xpath">
+					<xsl:with-param name="xpath" select="$xp3"/>
+				</xsl:apply-templates>
+			</xsl:variable>
+
+			<!--
+			<xsl:comment>vals has = <xsl:value-of select="count($val)"/>, <xsl:value-of select="$val"/></xsl:comment>
+			<xsl:comment>For <xsl:value-of select="$elem"/>, xpath is <xsl:value-of select="$xpath"/>, tweaked is <xsl:value-of select="$xp3"/> </xsl:comment>
+			<xsl:comment>Current node is <xsl:value-of select="local-name(.)"/></xsl:comment>
+			<xsl:comment>Child node is <xsl:value-of select="local-name(*[1])"/></xsl:comment>
+			<xsl:comment>value= <xsl:value-of select="$val"/></xsl:comment>
+			<xsl:comment>element name= <xsl:value-of select="$elem"/></xsl:comment>
+			-->
+			<xsl:if test="string-length($val) &gt; 0">
+				<xsl:element name="{$elem}">
+					<xsl:for-each select="tokenize($val, ' ')">
+						<xsl:element name="value"><xsl:value-of select="."/></xsl:element>
+					</xsl:for-each>
+				</xsl:element>
+			</xsl:if>
+		</xsl:if>
 	</xsl:template>
 
 </xsl:stylesheet>

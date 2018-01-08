@@ -9,8 +9,12 @@
 	xmlns:saxon="http://saxon.sf.net/"
 	exclude-result-prefixes="common xsd saxon"
 	>
+
+	<xsl:import href="recordkeeping-utils.xsl"/>
+
 	<xsl:strip-space elements="*"/>
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" standalone="yes"/>
+
 
 	<xsl:param name="xpathdir" select="'../src/regreporting-view-examples'"/>
 	<xsl:param name="fieldDefs-file" select="concat(translate($xpathdir,'\','/'), '/NonProductFields.xml')"/>
@@ -19,38 +23,9 @@
 
 	<xsl:variable name="fieldDefs" select="document($fieldDefs-file)/field:mappings"/>
 
-	<xsl:variable name="docWithIdsTF">
-		<xsl:apply-templates mode="add-id" select="."/>
-	</xsl:variable>
-	<xsl:variable name="docWithIds" select="common:node-set($docWithIdsTF)"/>
 	<xsl:variable name="full.document" select="."/>
 
 
-<!-- id processing templates (for copy structure) -->
-
-	<xsl:template match="node() | @*" priority="-1" mode="add-id">
-		<xsl:copy>
-			<xsl:apply-templates select="@*|node()" mode="add-id"/>
-		</xsl:copy>
-	</xsl:template>	
-
-	<xsl:template match="*" priority="2" mode="add-id">
-		<xsl:copy>
-			<xsl:copy-of select="@*"/>
-			<xsl:attribute name="xxxid" select="generate-id(.)"/>
-			<xsl:apply-templates select="node()" mode="add-id"/>
-		</xsl:copy>
-	</xsl:template>	
-
-	<!--
-	<xsl:template match="*[@xxxid]" priority="100" mode="strip-id">
-		<xsl:comment>Found <xsl:value-of select="@xxxid"/></xsl:comment>
-		<xsl:copy>
-			<xsl:apply-templates select="@*" mode="strip-id"/>
-			<xsl:apply-templates select="node()" mode="strip-id"/>
-		</xsl:copy>
-	</xsl:template>	
--->
 
 	<xsl:template match="*" mode="strip-id-no-map">
 		<xsl:element name="{local-name(.)}" namespace="http://www.fpml.org/FpML-5/master">
@@ -71,29 +46,6 @@
 	<xsl:template match="@xxxid" priority="100" mode="strip-id-no-map"/>
 
 
-
-
-	<xsl:template match="*" mode="strip-id">
-		<xsl:element name="{local-name(.)}" namespace="{$target.ns}">
-			<xsl:apply-templates select="@*|node()" mode="strip-id"/>
-		</xsl:element>
-	</xsl:template>	
-
-	<xsl:template match="text()|@*" priority="10" mode="strip-id">
-		<xsl:copy-of select="."/>
-	</xsl:template>	
-
-	<xsl:template match="node()" priority="-1" mode="strip-id">
-		<xsl:copy>
-			<xsl:apply-templates select="@*|node()" mode="strip-id"/>
-		</xsl:copy>
-	</xsl:template>	
-
-	<xsl:template match="@xxxid" priority="100" mode="strip-id"/>
-
-	<xsl:template match="blockTradeId|originatingTradeId|linkId|allocationTradeId" mode="strip-id"/>
-
-<!-- end of id processing -->
 	<xsl:template match="nonpublicExecutionReport" >
 		<!--
 		<regulatorReport xmlns="http://www.fpml.org/FpML-5/regreporting" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" fpmlVersion="5-10" xsi:schemaLocation="http://www.fpml.org/FpML-5/regreporting ../fpml-main-5-10.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd">
@@ -158,7 +110,7 @@
 				<branchReference reference="Branch - Party 2"/>
 			</counterParty>
 		</partyRoles>
-		<reportingRegime copywrapper="//reportingRegime[reportingRole='ReportingParty' and .//supervisoryBody='CFTC']">
+		<reportingRegime copywrapper="//reportingRegime[reportingRole and .//supervisoryBody='CFTC']">
 			<name xpath="name"/>
 			<supervisoryBody xpath="supervisorRegistration/supervisoryBody"/>
 			<reportingRole xpath="reportingRole"/>
@@ -181,7 +133,7 @@
 				<counterPartyIsUSPerson field="Counterparty US Person"/>
 			</cftcDoddFrankInformation>
 		</reportingRegime>
-		<reportingRegime copywrapper="//reportingRegime[reportingRole='ReportingParty' and .//name='EMIR']">
+		<reportingRegime copywrapper="//reportingRegime[reportingRole and .//name='EMIR']">
 			<name xpath="name"/>
 			<supervisoryBody xpath="supervisorRegistration/supervisoryBody"/>
 			<reportingRole xpath="reportingRole"/>
@@ -213,7 +165,7 @@
 				<counterPartyBuyerSeller field="EMIR buyer/seller - Party 2"/>
 			</emirInformation>
 		</reportingRegime>
-		<reportingRegime copywrapper="//reportingRegime[reportingRole='ReportingParty' and .//name='MiFIR']">
+		<reportingRegime copywrapper="//reportingRegime[reportingRole and .//name='MiFIR']">
 			<name xpath="name"/>
 			<supervisoryBody xpath="supervisorRegistration/supervisoryBody"/>
 			<reportingRole xpath="reportingRole"/>
@@ -422,9 +374,6 @@
 
 	<xsl:variable name="template" select="common:node-set($templateTF)"/>
 
-	<xsl:template match="text()" mode="fill-template" >
-		<xsl:copy-of select="."/>
-	</xsl:template>
 
 	<xsl:template match="trade"  >
 		<xsl:variable name="defs" select="$fieldDefs"/>
@@ -435,23 +384,6 @@
 		</xsl:apply-templates>
 	</xsl:template>
 
-	<xsl:template match="*" mode="fill-template" >
-		<xsl:param name="defs" />
-		<xsl:param name="doc"/>
-		<xsl:param name="docWIds" select="$docWithIds"/>
-		<xsl:variable name="content">
-			<xsl:apply-templates mode="fill-template" select="node()">
-				<xsl:with-param name="doc" select="$doc"/>
-				<xsl:with-param name="defs" select="$defs"/>
-				<xsl:with-param name="docWIds" select="$docWIds"/>
-			</xsl:apply-templates>
-		</xsl:variable>
-		<xsl:if test="$content/* or $content/text()">
-			<xsl:copy>
-				<xsl:copy-of select="$content"/>
-			</xsl:copy>
-		</xsl:if>
-	</xsl:template>
 
 	<xsl:template match="*[@field]" mode="fill-template" >
 		<xsl:param name="defs" />
@@ -462,20 +394,6 @@
 			<xsl:with-param name="fieldname" select="$fieldname"/>
 			<xsl:with-param name="defs" select="$defs"/>
 			<xsl:with-param name="elem" select="$elem"/>
-		</xsl:apply-templates>
-	</xsl:template>
-
-	<xsl:template match="*[@xpath]" mode="fill-template" >
-		<xsl:param name="defs" />
-		<xsl:param name="doc"/>
-		<xsl:variable name="fieldname" select="@field"/>
-		<xsl:variable name="elem" select="local-name(.)"/>
-		<xsl:variable name="xpath" select="@xpath"/>
-		<xsl:apply-templates mode="get-xpath-value" select="$doc">
-			<xsl:with-param name="fieldname" select="$fieldname"/>
-			<xsl:with-param name="defs" select="$defs"/>
-			<xsl:with-param name="elem" select="$elem"/>
-			<xsl:with-param name="xpath" select="$xpath"/>
 		</xsl:apply-templates>
 	</xsl:template>
 
@@ -708,51 +626,6 @@
 		</xsl:if>
 	</xsl:template>
 
-	<xsl:template match="*[@copy]" mode="fill-template" >
-		<xsl:param name="defs" />
-		<xsl:param name="doc"/>
-		<xsl:param name="docWIds" select="$docWithIds"/>
-		<xsl:variable name="mode" select="@mode"/>
-		<xsl:variable name="wrap" select="@wrap"/>
-		<xsl:variable name="fieldname" select="@copy"/>
-		<xsl:message>Working on <xsl:value-of select="$fieldname"/>, mode = <xsl:value-of select="$mode"/>, wrap=<xsl:value-of select="$wrap"/></xsl:message>
-		<!--
-		<xsl:comment>copy <xsl:value-of select="$fieldname"/>, doc has <xsl:value-of select="$docWIds"/></xsl:comment>
-		-->
-		<xsl:variable name="elem" select="local-name(.)"/>
-		<xsl:variable name="xpath" select="@copy"/>
-
-		<xsl:apply-templates mode="get-xpath-copy-structure" select="$docWIds">
-			<xsl:with-param name="fieldname" select="$fieldname"/>
-			<xsl:with-param name="defs" select="$defs"/>
-			<xsl:with-param name="elem" select="$elem"/>
-			<xsl:with-param name="skipelement" select="$mode='skipelement'"/>
-			<xsl:with-param name="xpath" select="$xpath"/>
-			<xsl:with-param name="docWIds" select="$docWIds"/>
-			<xsl:with-param name="wrap" select="$wrap"/>
-		</xsl:apply-templates>
-	</xsl:template>
-
-	<xsl:template match="*[@copywrapper]" mode="fill-template" >
-		<xsl:param name="defs" />
-		<xsl:param name="doc"/>
-		<xsl:param name="nowrap" select="false"/>
-		<xsl:variable name="fieldname" select="@copywrapper"/>
-		<xsl:variable name="elem" select="local-name(.)"/>
-		<xsl:variable name="xpath" select="@copywrapper"/>
-		<xsl:variable name="template" select="."/>
-		<xsl:message>Working on <xsl:value-of select="$xpath"/></xsl:message>
-
-		<xsl:apply-templates mode="get-xpath-copy-wrapper" select="$docWithIds">
-			<xsl:with-param name="fieldname" select="$fieldname"/>
-			<xsl:with-param name="defs" select="$defs"/>
-			<xsl:with-param name="elem" select="$elem"/>
-			<xsl:with-param name="wrap" select="not($nowrap)"/>
-			<xsl:with-param name="xpath" select="$xpath"/>
-			<xsl:with-param name="template" select="$template"/>
-		</xsl:apply-templates>
-	</xsl:template>
-
 
 	<xsl:template match="*[@structure]" mode="fill-template" >
 		<xsl:param name="defs" />
@@ -785,49 +658,17 @@
 		<!--
 		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
 		-->
+		<xsl:apply-templates mode="xpath-copy-structure" select=".">
+			<xsl:with-param name="elem" select="$elem"/>
+			<xsl:with-param name="xpath" select="$xpath"/>
+			<xsl:with-param name="wrap" select="$wrap"/>
+			<xsl:with-param name="skipelement" select="$skipelement"/>
+			<xsl:with-param name="docWIds" select="$docWIds"/>
+		</xsl:apply-templates>
 
-		<xsl:if test="string-length($xpath) &gt; 1">
-			<xsl:variable name="idval">
-				<xsl:apply-templates select="." mode="evaluate-xpath">
-					<xsl:with-param name="xpath" select="concat($xpath,'/@xxxid')"/>
-				</xsl:apply-templates>
-			</xsl:variable>
-			<!--
-			<xsl:variable name="xp2" select="replace($xpath, 'rec:nonpublicExecutionReport/', '')"/>
-			<xsl:variable name="xp3" select="replace($xp2, 'rec:trade', 'rec:productInformation')"/>
-			<xsl:variable name="xp4" select="concat($xp3, '/@xxxid')"/>
-			<xsl:message>xp4=<xsl:value-of select="$xp4"/></xsl:message>
-			<xsl:variable name="idval" select="saxon:evaluate($xp4)"/>
-			-->
-			<xsl:message>%%%%%%% idval=<xsl:value-of select="$idval"/> %%%%%%%%%%%%</xsl:message>
-			<!--
-			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xpath"/>, tweaked = <xsl:value-of select="$xp4"/>, id val is <xsl:value-of select="$idval"/></xsl:comment>
-			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xpath"/>, tweaked = <xsl:value-of select="$xp3"/></xsl:comment>
-			<xsl:comment>Current node is <xsl:value-of select="local-name(.)"/></xsl:comment>
-			<xsl:comment>Child node is <xsl:value-of select="local-name(*[1])"/></xsl:comment>
-			<xsl:comment>value= <xsl:value-of select="$val"/></xsl:comment>
-			<xsl:comment>element name= <xsl:value-of select="$elem"/></xsl:comment>
-			-->
-			<xsl:if test="string-length($idval) &gt; 0">
-				<xsl:choose>
-					<xsl:when test="$skipelement">
-						<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]"/>
-					</xsl:when>
-					<xsl:when test="$wrap = true">
-						<xsl:element name="{$elem}">
-							<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]"/>
-						</xsl:element>
-					</xsl:when>
-					<xsl:otherwise>
-						<xsl:element name="{$elem}">
-							<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]/@*"/>
-							<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]/node()"/>
-						</xsl:element>
-					</xsl:otherwise>
-				</xsl:choose>
-			</xsl:if>
-		</xsl:if>
 	</xsl:template>
+
+
 
 
 	<xsl:template match="*" mode="get-xpath-copy-wrapper" >

@@ -65,11 +65,12 @@ rem ren redesign-samples reg-report-samples
 rem ren redesign-events reg-report-events5-(0|[1-9][0-9]{0,2})
 rem popd
 
-call rpt-gen-refs
+rem call rpt-gen-refs
 call rpt-convert-to-reg-report
 call rpt-convert-regreport-to-flat-product
-call rpt-convert-to-rts22
+call rpt-convert-regreport-to-dtcc
 copy %SOURCEDIR%\regreporting-view-examples\auth.016.001.01.xsd %TARGET%
+call rpt-convert-to-rts22
 
 md %TARGET%\scripts
 del /s /q %TARGET%\scripts\*.*
