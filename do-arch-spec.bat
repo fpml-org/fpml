@@ -28,7 +28,7 @@ echo --------------------------------
 set FILE=%HTMLDIR%\AWG\tocTab01.js
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %SOURCEDIR%\architecture\fpml-arch-3-0.xml %SCRIPTDIR%\createTocTab.xsl targetFile="index.html"
-xcopy /i /q /y  src\images %HTMLDIR%\AWG\images
+xcopy /i /q /y  src\architecture\images %HTMLDIR%\AWG\images
 xcopy /i /q /y  src\javascript\blank.htm %HTMLDIR%\AWG
 xcopy /i /q /y  src\javascript\content.css %HTMLDIR%\AWG
 xcopy /i /q /y  src\javascript\displayToc.js %HTMLDIR%\AWG
