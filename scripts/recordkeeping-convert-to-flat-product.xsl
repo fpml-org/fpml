@@ -38,14 +38,16 @@
 		<notional2Currency field="Notional currency 2 (for leg 2)"/>
 		<!-- reporting party side -->
 		<underlyingAsset structure="Underlying Asset"/>
+		<underlyingAsset structure="Underlying Asset 2"/>
+		<underlyingMaturity field="Maturity of Underlying"/>
 		<settlementCurrency field="Settlement currency"/>
 		<settlementCurrency2 field="Settlement currency 2"/>
 		<settlementDate field="Settlement date"/>
 		<settlementMethod field="Settlement type"/>
 		<leg1Type field="Leg 1 type"/>
 		<leg2Type field="Leg 2 type"/>
-		<dayCountFraction1 field="Fixed rate day count fraction"/>
-		<dayCountFraction2 field="Floating rate day count fraction"/>
+		<dayCountFraction1 field="Day count fraction 1"/>
+		<dayCountFraction2 field="Day count fraction 2"/>
 		<paymentFrequency1>
 			<periodMultiplier field="Payment frequency 1 multiplier"/>
 			<period field="Payment frequency 1 period"/>
@@ -63,19 +65,22 @@
 			<periodMultiplier field="Floating rate reset frequency multiplier (leg 2)"/>
 			<period field="Floating rate reset frequency period (leg 2)"/>
 		</resetFrequency2>
+		<payment1 paymentstructure="Payment 1" nowrap="true"/>
+		<payment2 paymentstructure="Payment 2" nowrap="true"/>
 	</xsl:variable>
 	<xsl:variable name="template" select="common:node-set($templateTF)"/>
 
 	<xsl:variable name="optiontemplateTF">
 		<optionBuyerReference reference="Option buyer"/>
 		<optionSellerReference reference="Option seller"/>
-		<premium premiumstructure="Option premium structure" nowrap="true"/>
+		<premium paymentstructure="Option premium structure" nowrap="true"/>
 		<!-- underlyer -->
 		<optionType  field="Option type"/>
 		<exerciseStyle  field="Option style"/>
 		<expirationDate  field="Exercise period"/>
 		<commencementDate  field="Commencement Date"/>
 		<strikePrice  field="Strike price (cap/floor rate)"/>
+		<strikeCurrency  field="Strike Currency"/>
 		<rate  field="Strike price (cap/floor rate)"/>
 		<!-- payout -->
 		<numberOfOptions  field="Number of options"/>
@@ -119,6 +124,11 @@
 		</fixedCalculationFrequency>
 		<fixedDayCountFraction field="Fixed rate day count fraction"/>
 		<fraDiscounting field="FRA Discounting"/>
+		<initialIndexLevel copy=".//initialIndexLevel"/>
+		<indexSource copy=".//indexSource"/>
+		<mainPublication copy=".//mainPublication"/>
+		<interpolationMethod copy=".//interpolationMethod"/>
+		<inflationLag copy=".//inflationLag"/>
 		<initialPrincipalExchange field="Initial Principal Exchange Indicator"/>
 		<finalPrincipalExchange field="Final Principal Exchange Indicator"/>
 		<principalExchangeAmount1 field="Principal exchange amount 1"/>
@@ -157,6 +167,7 @@
 
 
 	<xsl:variable name="credittemplateTF">
+		<referenceObligation copy=".//referenceObligation"/>
 		<protectionBuyerReference reference="Counterparty purchasing protection"/>
 		<protectionSellerReference reference="Counterparty selling protection"/>
 		<fixedRate field="Fixed rate for calculating payments to the seller of credit protection"/>
@@ -167,6 +178,8 @@
 		<priceMultipler field="Price Multipler"/>
 		<indexSeries copy="//indexSeries"/>
 		<indexAnnexVersion copy="//indexAnnexVersion"/>
+		<indexFactor field="Index Factor"/>
+		<seniority field="Seniority"/>
 		<tranche copy="//tranche"/>
 	</xsl:variable>
 	<xsl:variable name="credittemplate" select="common:node-set($credittemplateTF)"/>
@@ -183,19 +196,60 @@
 		</paymentFrequency>
 		<priceMultipler field="Price Multipler"/>
 		<fixedPrice field="Fixed price"/>
+		<dividendAmountPayerPartyReference reference="Dividend Amount Payer"/>
+		<dividendAmountReceiverPartyReference reference="Dividend Amount Receiver"/>
+		<dividendPaymentDate field="Dividend Payment Date"/>
+		<dividendPeriodStartDate field="Dividend Period Start Date"/>
+		<dividendPeriodEndDate field="Dividend Period End Date"/>
+		<dividendPeriodStrike field="Dividend Period Strike"/>
+		<dividendPeriodFixedPayment field="Dividend Period Fixed Payment"/>
+		<specialDividend field="Special Dividends"/>
+		<materialDividend field="Material Dividend"/>
+
+		<fixedAmountPayerPartyReference reference="Fixed Amount Payer"/>
+		<fixedAmountReceiverPartyReference reference="Fixed Amount Receiver"/>
+		<fixedAmountPaymentDate reference="Fixed Amount Payment Date"/>
+		<fixedPaymentAmount field="Fixed Payment Amount"/>
+
+		<floatingRateIndex field="Floating Rate Index"/>
+		<indexTenor>
+			<periodMultiplier field="Index Tenor Period Multiplier"/>
+			<period field="Index Tenor Period"/>
+		</indexTenor>
+		<finalValuationDate field="Final Valuation Date"/>
+		<valuationDate field="Valuation Date"/>
+		<returnType field="Return Type"/>
+		<referenceCurrency field="Reference Currency"/>
+		<optionalEarlyTermination field="Optional Early Termination"/>
+		<optionalEarlyTerminationDate field="Optional Early Termination Date"/>
+		<optionalEarlyTerminationElectingPartyReference reference="Optional Early Termination Electing Party"/>
+		<optionalEarlyTermination field="Optional Early Termination Type"/>
+
+		<observationStartDate field="Observation Start Date"/>
+		<varianceAmount field="Variance Amount"/>
+		<varianceCapFactor field="Variance Cap Factor"/>
+		<varianceStrikePrice field="Variance Strike Price"/>
+		<volatilityStrikePrice field="Volatility Strike Price"/>
 	</xsl:variable>
 	<xsl:variable name="equitytemplate" select="common:node-set($equitytemplateTF)"/>
 
 
 	<xsl:variable name="commoditytemplateTF">
 		<commodity structure="Commodity structure" nowrap="true"/>
+		<!--
+		<commodityDetails xpath="//productId[contains(@productIdScheme, 'http://www.dtcc.com/coding-scheme/external/commodity-details')]"/>
+		-->
+		<commodityDetails field="Commodity Details"/>
 		<fixedPrice field="Fixed price"/>
 		<priceCurrency field="Price currency"/>
-		<priceUnits field="Price units"/>
-		<deliveryPoint field="Delivery point"/>
-		<interconnectionPoint field="Interconnection point"/>
-		<loadType field="Load type"/>
+		<priceUnits field="Price unit"/>
+		<deliveryPoint field="Delivery point or zone"/>
+		<interconnectionPoint field="Interconnection Point"/>
+		<loadType field="Load Type"/>
+		<applicableDay xpath=".//applicableDay"/>
 		<deliveryType field="Delivery type"/>
+		<deliveryCapacity field="Contract capacity"/>
+		<deliveryPeriods field="Delivery Period"/>
 		<!-- delivery periods -->
 		<quantity structure="Quantity structure" nowrap="true"/>
 		<type field="Type"/>
@@ -370,7 +424,9 @@
 			</xsl:apply-templates>
 		</xsl:if>
 
+		<!--
 		<xsl:comment> asset class specific </xsl:comment>
+		-->
 		<xsl:apply-templates mode="asset-class-specific" select=".">
 			<xsl:with-param name="defs" select="$defs"/>
 		</xsl:apply-templates>
@@ -412,7 +468,9 @@
 
 	<xsl:template match="productInformation[*/primaryAssetClass = 'Equity']" mode="asset-class-specific"  priority="100">
 		<xsl:param name="defs" />
+		<!--
 		<xsl:comment> equity class specific </xsl:comment>
+		-->
 		<equityDetails>
 			<xsl:variable name="doc" select=".."/>
 			<xsl:apply-templates mode="fill-template" select="$equitytemplate/*">
@@ -494,45 +552,6 @@
 
 
 
-	<xsl:template match="*" mode="get-xpath-value" >
-		<xsl:param name="defs"/>
-		<xsl:param name="fieldname"/>
-		<xsl:param name="elem"/>
-		<xsl:param name="debug" select="0"/>
-		<xsl:param name="xpath" select="($defs/prod:section/prod:field[@name=$fieldname])[1]"/>
-		<xsl:if test="($defs/prod:section/prod:field[@name=$fieldname])[2]">
-			<xsl:message> Duplicate def for <xsl:value-of select="$fieldname"/></xsl:message>
-		</xsl:if>
-		<!--
-		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
-		-->
-		<xsl:if test="$debug=1">
-			<xsl:comment> Xpath is <xsl:value-of select="$xpath"/></xsl:comment>
-		</xsl:if>
-
-		<xsl:if test="string-length($xpath) &gt; 1">
-			<!--
-			<xsl:variable name="xp2" select="replace($xpath, 'rec:nonpublicExecutionReport/', '')"/>
-			<xsl:variable name="xp3" select="replace($xp2, 'rec:trade', 'rec:productInformation')"/>
-			<xsl:variable name="val" select="saxon:evaluate($xp3)"/>
-			-->
-			<xsl:variable name="val">
-				<xsl:apply-templates select="." mode="evaluate-xpath">
-					<xsl:with-param name="xpath" select="$xpath"/>
-				</xsl:apply-templates>
-			</xsl:variable>
-			<xsl:if test="$debug =1">
-			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xpath"/></xsl:comment>
-			<xsl:comment>Current node is <xsl:value-of select="local-name(.)"/></xsl:comment>
-			<xsl:comment>Child node is <xsl:value-of select="local-name(*[1])"/></xsl:comment>
-			<xsl:comment>value= <xsl:value-of select="$val"/></xsl:comment>
-			<xsl:comment>element name= <xsl:value-of select="$elem"/></xsl:comment>
-			</xsl:if>
-			<xsl:if test="string-length($val) &gt; 0">
-				<xsl:element name="{$elem}"><xsl:value-of select="$val"/></xsl:element>
-			</xsl:if>
-		</xsl:if>
-	</xsl:template>
 
 	<xsl:template match="*[@reference]" mode="fill-template" >
 		<xsl:param name="defs" />
@@ -567,51 +586,52 @@
 		</xsl:apply-templates>
 	</xsl:template>
 
-	<xsl:template match="*[@premiumstructure]" mode="fill-template" >
+	<xsl:template match="*[@paymentstructure]" mode="fill-template" >
 		<xsl:param name="defs" />
 		<xsl:param name="doc"/>
 		<xsl:param name="nowrap" select="@nowrap"/>
-		<xsl:variable name="fieldname" select="@premiumstructure"/>
+		<xsl:variable name="fieldname" select="@paymentstructure"/>
 		<!--
 		<xsl:message>Working on <xsl:value-of select="$fieldname"/></xsl:message>
 		-->
 		<xsl:variable name="elem" select="local-name(.)"/>
 
-		<xsl:variable name="prem">
+		<xsl:variable name="pmt">
 			<xsl:apply-templates mode="get-xpath-copy-structure" select="$docWithIds">
 				<xsl:with-param name="fieldname" select="$fieldname"/>
 				<xsl:with-param name="defs" select="$defs"/>
 				<xsl:with-param name="elem" select="$elem"/>
 				<xsl:with-param name="wrap" select="not($nowrap)"/>
+				<xsl:with-param name="debut" select="1"/>
 			</xsl:apply-templates>
 		</xsl:variable>
-		<xsl:apply-templates mode="cleanup-premium" select="$prem"/>
+		<xsl:apply-templates mode="cleanup-payment" select="$pmt"/>
 	</xsl:template>
 
-	<xsl:template match="*" mode="cleanup-premium" >
-		<xsl:apply-templates mode="cleanup-premium" select="*"/>
+	<xsl:template match="*" mode="cleanup-payment" >
+		<xsl:apply-templates mode="cleanup-payment" select="*"/>
 	</xsl:template>
 
-	<xsl:template match="premium" mode="cleanup-premium" >
+	<xsl:template match="premium|additionalPayment|payment1|payment2" mode="cleanup-payment" >
 		<xsl:copy>
 			<xsl:copy-of select="payerPartyReference"/>
 			<xsl:copy-of select="receiverPartyReference"/>
 			<xsl:copy-of select="paymentAmount"/>
-			<xsl:apply-templates mode="cleanup-premium" select="paymentDate"/>
+			<xsl:apply-templates mode="cleanup-payment" select="paymentDate"/>
 			<xsl:copy-of select="paymentType"/>
 		</xsl:copy>
 	</xsl:template>
 
-	<xsl:template match="paymentDate" mode="cleanup-premium" >
+	<xsl:template match="paymentDate" mode="cleanup-payment" >
 		<xsl:copy>
 			<xsl:value-of select=".//unadjustedDate"/>
 			<!--
-			<xsl:apply-templates mode="cleanup-premium" select="*"/>
+			<xsl:apply-templates mode="cleanup-payment" select="*"/>
 			-->
 		</xsl:copy>
 	</xsl:template>
 
-	<xsl:template match="unadjustedDate|dateAdjustments" mode="cleanup-premium" >
+	<xsl:template match="unadjustedDate|dateAdjustments" mode="cleanup-payment" >
 		<xsl:copy-of select="."/>
 	</xsl:template>
 
@@ -684,6 +704,9 @@
 				</xsl:apply-templates>
 			</xsl:when>
 			<xsl:otherwise>
+				<xsl:if test="contains($xp4, 'additional')">
+					<xsl:message>Evaluating <xsl:value-of select="$xp4"/></xsl:message>	
+				</xsl:if>
 				<xsl:value-of select="saxon:evaluate($xp4)"/>
 			</xsl:otherwise>
 		</xsl:choose>

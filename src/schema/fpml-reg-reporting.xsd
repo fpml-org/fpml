@@ -36,6 +36,12 @@
             </xsd:annotation>
           </xsd:element>
 		-->
+					<xsd:group ref="OnBehalfOf.model" minOccurs="0" >
+					    <xsd:annotation>
+					      <xsd:documentation xml:lang="en">The party for which this report is submitted.</xsd:documentation>
+					    </xsd:annotation>
+					</xsd:group>
+
 					<xsd:element name="asOfDateTime" type="xsd:dateTime" minOccurs="0">
 					    <xsd:annotation>
 					      <xsd:documentation xml:lang="en">The date for which this document reports positions and valuations.</xsd:documentation>
@@ -74,6 +80,11 @@
 					<xsd:element name="valuationInformation" type="RegulatorReportValuationInformation" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A section that contains pricing and valuation information about the trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="partyCustomData" type="RegulatorReportPartyCustomData" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A section that contains data fields in formats that are specific to the reporting party.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="reportingAuditTrail" type="RegulatorReportReportingAuditTrail" minOccurs="0">
@@ -204,6 +215,26 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
+	<xsd:complexType name="RegulatorReportPartyCustomData">
+		<xsd:annotation>
+			<xsd:documentation>A type that includes information about a transaction in formats that are specific to the submitting party.</xsd:documentation>
+			<xsd:appinfo>
+				<view:exclusive view="regreporting"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="tradeDescription" type="xsd:string" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A party-specific description of the trade, containing information that is useful to the submitting party to understand the trade.  Not necessarily intended for submission to regulators.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="additionalData" type="xsd:string" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Any additional party-specific data field, intended for trade analysis, categorization, etc. Typically this is not intended for submission to regulators.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 
 	<xsd:complexType name="RegulatorReportReportingAuditTrail">
 		<xsd:annotation>
@@ -815,8 +846,8 @@
 					<xsd:documentation xml:lang="en">Used to describe how the trade was confirmed, e.g via a confirmation facility, via private electronic service, or via written documentation. This affects the process flow for confirmation messages. This field is provisional pending detailed confirmation of the data requirements, and may not be included in subsequent working drafts.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="confirmationPlattformPartyReference" type="PartyReference" minOccurs="0"/>
-			<xsd:element name="confirmationPlattformTradeId" type="TradeId" minOccurs="0"/>
+			<xsd:element name="confirmationPlatformPartyReference" type="PartyReference" minOccurs="0"/>
+			<xsd:element name="confirmationPlatformTradeId" type="TradeId" minOccurs="0"/>
 			<xsd:group ref="RegulatorReportPartyConfirmation.model"/>
 			<xsd:element name="counterParty" minOccurs="0">
 				<xsd:complexType>
@@ -1089,6 +1120,8 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
+			<xsd:element name="eventId" type="EventId" minOccurs="0"/>
+		        <xsd:element name="counterPartyEventId" type="EventId" minOccurs="0" />
 			<xsd:element name="eventType" type="EventType" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The type of the trading event, e.g. Inception, Termination.</xsd:documentation>
@@ -1356,6 +1389,11 @@
 					<xsd:documentation xml:lang="en">The premium that was paid for the option.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="pricePerOption" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The premium that was paid divided by the number of options.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="underlyer" type="Underlyer" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The underlying asset of the option.</xsd:documentation>
@@ -1376,9 +1414,19 @@
 					<xsd:documentation xml:lang="en">The date upon which the option can no longer be exercised and becomes worthless.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="exercisePaymentDate" type="xsd:date" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">When an option may be exercised on a specific date, the date at which any payment related to the exercise must be made.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="commencementDate" type="xsd:date" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The first date upon which the option can be exercised.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="exerciseDate" type="xsd:date" minOccurs="0" maxOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The date upon which the option can exercised.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="strikePrice" type="xsd:decimal" minOccurs="0">
@@ -1386,9 +1434,19 @@
 					<xsd:documentation xml:lang="en">The level (of the underlyer) at which the option is struck.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="strikeCurrency" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency in which the strike price is denoted.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="rate" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The rate (of the underlyer) at which the option is struck.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="strikeUnits" type="NormalizedString" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The units in which an amount (not monetary) is denominated.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="payout" type="RegulatorReportPayment" minOccurs="0">
@@ -1499,6 +1557,7 @@
 				      <xsd:documentation xml:lang="en">Specifies whether discounting applies and, if so, what type.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:group ref="RegReportInflationDetails.model" minOccurs="0"/>
 			<xsd:element name="initialPrincipalExchange" type="xsd:boolean" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Whether there is an initial exchange of principal.</xsd:documentation>
@@ -1507,6 +1566,11 @@
 			<xsd:element name="finalPrincipalExchange" type="xsd:boolean" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Whether there is an initial exchange of principal.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="intermediatePrincipalExchange" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Whether there is an intermediate exchange of principal.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="principalExchangeAmount1" type="xsd:decimal" minOccurs="0">
@@ -1565,6 +1629,11 @@
 			      <xsd:documentation xml:lang="en" view:view="pretrade">Parameters specifying provisions relating to the optional and mandatory early terminarion of a swap transaction. - For use with pre-trade Credit Limit Check messages.</xsd:documentation>
 			    </xsd:annotation>
 			  </xsd:element>
+			  <xsd:element name="relevantUnderlyingDate" type="xsd:date" minOccurs="0" maxOccurs="unbounded">
+			    <xsd:annotation>
+			      <xsd:documentation xml:lang="en">The dates on the underlying set by the exercise of an option. What this date is depends on the option (e.g. in a swaption it is the swap effective date, in an extendible/cancelable provision it is the swap termination date). Each relevant underlying date corresponds to an exercise date.</xsd:documentation>
+			    </xsd:annotation>
+			  </xsd:element>
 			  <xsd:element name="cancelableProvision" type="CancelableProvision" minOccurs="0">
 			    <xsd:annotation>
 			      <xsd:documentation xml:lang="en" view:view="!pretrade">A provision that allows the specification of an embedded option within a swap giving the buyer of the option the right to terminate the swap, in whole or in part, on the early termination date.</xsd:documentation>
@@ -1579,6 +1648,15 @@
 			  </xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:group name="RegReportInflationDetails.model">
+		<xsd:sequence>
+			<xsd:element name="initialIndexLevel" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="indexSource" type="RateSourcePage" minOccurs="0"/>
+			<xsd:element name="mainPublication" type="MainPublication" minOccurs="0"/>
+			<xsd:element name="interpolationMethod" type="InterpolationMethod" minOccurs="0"/>
+			<xsd:element name="inflationLag" type="Offset" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:group>
 	<xsd:complexType name="RegReportIRLegScheduleParameters">
 		<xsd:annotation>
 			<xsd:documentation>A type that includes information about  foreign exchange specific aspects of a trade.</xsd:documentation>
@@ -1644,6 +1722,11 @@
 					<xsd:documentation xml:lang="en">The second rate of exchange between two currencies.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			  <xsd:element name="payoutStyle" type="PayoutEnum" minOccurs="0">
+			    <xsd:annotation>
+				    <xsd:documentation xml:lang="en">When the payount is immediate or deferred, for a barrier/digital option.</xsd:documentation>
+			    </xsd:annotation>
+			  </xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="RegulatorReportCreditDetails">
@@ -1690,6 +1773,16 @@
 					  <xsd:documentation xml:lang="en">A CDS index series version identifier, e.g. 1, 2, 3 etc.</xsd:documentation>
 				</xsd:annotation>
 				<!-- TODO: should this be applicable for credit trades??  I don't think so! -->
+			</xsd:element>
+			<xsd:element name="indexFactor" type="RestrictedPercentage" minOccurs="0">
+			  <xsd:annotation>
+			    <xsd:documentation>Index Factor is the index version factor or percent, expressed as an absolute decimal value between 0 and 1, that multiplied by the original notional amount yields the notional amount covered by the seller of protection.</xsd:documentation>
+			  </xsd:annotation>
+			</xsd:element>
+			<xsd:element name="seniority" type="CreditSeniority" minOccurs="0">
+			  <xsd:annotation>
+			    <xsd:documentation>Seniority of debt instruments comprising the index.</xsd:documentation>
+			  </xsd:annotation>
 			</xsd:element>
 		      <xsd:element name="attachmentPoint" type="xsd:decimal" minOccurs="0">
 			<xsd:annotation>
@@ -1739,6 +1832,55 @@
 					<xsd:documentation xml:lang="en">The fixed price/rate used for calculation of payments.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="numberOfShares" type="NonNegativeDecimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The number of shares comprised in the transaction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+
+			<xsd:element name="feeInCurrency" type="Currency" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">TBD</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="feeOutCurrency" type="Currency" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">TBD</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+
+
+			<xsd:element name="dividendAmountPayerPartyReference" type="PartyReference" minOccurs="0"/>
+			<xsd:element name="dividendAmountReceiverPartyReference" type="PartyReference" minOccurs="0"/>
+			<xsd:element name="dividendPaymentDate" type="xsd:date" minOccurs="0"/>
+			<xsd:element name="dividendPeriodStartDate" type="xsd:date" minOccurs="0"/>
+			<xsd:element name="dividendPeriodEndDate" type="xsd:date" minOccurs="0"/>
+			<xsd:element name="dividendPeriodStrike" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="dividendPeriodFixedPayment" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="specialDividends" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="materialDividend" type="xsd:boolean" minOccurs="0"/>
+
+			<xsd:element name="fixedAmountPayerPartyReference" type="PartyReference" minOccurs="0"/>
+			<xsd:element name="fixedAmountReceiverPartyReference" type="PartyReference" minOccurs="0"/>
+			<xsd:element name="fixedAmountPaymentDate" type="xsd:date" minOccurs="0"/>
+			<xsd:element name="fixedPaymentAmount" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="floatingRateIndex" type="FloatingRateIndex" minOccurs="0"/>
+			<xsd:element name="floatingRateSpread" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="indexTenor" type="Frequency" minOccurs="0"/>
+			<xsd:element name="finalValuationDate" type="xsd:date" minOccurs="0"/>
+			<xsd:element name="valuationDate" type="xsd:date" minOccurs="0" maxOccurs="unbounded"/>
+			<xsd:element name="returnType" type="ReturnTypeEnum" minOccurs="0"/>
+			<xsd:element name="referenceCurrency" type="Currency" minOccurs="0"/>
+			<xsd:element name="optionalEarlyTermination" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="optionalEarlyTerminationDate" type="xsd:date" minOccurs="0"/>
+			<xsd:element name="optionalEarlyTerminationElectingPartyReference" type="PartyReference" minOccurs="0"/>
+			<xsd:element name="optionalEarlyTerminationType" type="xsd:token" minOccurs="0"/>
+
+			<xsd:element name="observationStartDate" type="xsd:date" minOccurs="0"/>
+			<xsd:element name="varianceAmount" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="varianceCapFactor" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="varianceStrikePrice" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="volatilityStrikePrice" type="xsd:decimal" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:simpleType name="ReportingFrequency">
@@ -1763,6 +1905,11 @@
 			<xsd:element name="commodity" type="Commodity" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The underlying commodity description.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="commodityDetails" type="xsd:normalizedString" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">TBD.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="fixedPrice" type="xsd:decimal" minOccurs="0">
@@ -1795,9 +1942,19 @@
 					<xsd:documentation xml:lang="en">LoadType is a summary of the full description of the settlement periods with respect to the region. Used for describing Electricity delivery schedules (e.g. Base, Peak, Off-Peak, Custom).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+		        <xsd:element name="applicableDay" type="DayOfWeekExtEnum" minOccurs="0" maxOccurs="7">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">TBD.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="deliveryType" type="DeliveryTypeEnum" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Indicates whether the buyer and seller are contractually obliged to consume and supply the specified quantities of the commodity.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="deliveryCapacity" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">TBD</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="deliveryPeriods" type="CommodityDeliveryPeriods" minOccurs="0">
@@ -1810,6 +1967,11 @@
 					<xsd:documentation xml:lang="en">The quantity delivered per delivery period</xsd:documentation>
 				</xsd:annotation>
 				<!-- TOOD: is this the same as period quantity? -->
+			</xsd:element>
+			<xsd:element name="quantity2" type="CommodityNotionalQuantity" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The quantity delivered per delivery period for the second leg</xsd:documentation>
+				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="type" type="xsd:token" minOccurs="0">
 				<xsd:annotation>
@@ -1836,11 +1998,21 @@
 					<xsd:documentation xml:lang="en">The Total Quantity of the commodity to be delivered during the term of the contract.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="totalQuantity2" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The Total Quantity of the commodity to be delivered during the term of the contract on the second leg.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="quantityUnit" type="QuantityUnit" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The units in which the delivery quantity is demoninated.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+		      <xsd:element name="source" type="CoalProductSource" maxOccurs="unbounded" minOccurs="0">
+			<xsd:annotation>
+			  <xsd:documentation xml:lang="en">The SCoTA cargo origin, mining region, mine(s), mining complex(es), loadout(s) or river dock(s) or other point(s) of origin that Seller and Buyer agree are acceptable origins for the Coal Product. For International Coal transactions, this is the Origin of the Coal Product.</xsd:documentation>
+			</xsd:annotation>
+		      </xsd:element>
 			<!-- missing:  transmission days, transmission duration -->
 		</xsd:sequence>
 	</xsd:complexType>
@@ -1856,6 +2028,11 @@
 			<xsd:element name="nonStandardTerms" type="xsd:boolean" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Indicates that the trade has price-affecting characteristics in addition to the standard real-time reportable terms. The flag indicates that the price for this trade is not to be construed as being indicative of the market for standardised trades with otherwise identical reportable terms.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="isExchangeTraded" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates that the trade was traded on an exchange.  TBD:  need a clearer definition.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="effectiveDate" type="xsd:date" minOccurs="0">
@@ -1889,6 +2066,11 @@
 					<xsd:documentation xml:lang="en">The first notional principal currency, use for calculation of payments.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="notional1Units" type="NormalizedString">
+			  <xsd:annotation>
+			    <xsd:documentation xml:lang="en">The units in which the notional 1 amount (not monetary) is denominated.</xsd:documentation>
+			  </xsd:annotation>
+			</xsd:element>
 			<xsd:element name="notional2Amount" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The current notional principal amount, use for calculation of payments, for the second leg/stream of the swap.</xsd:documentation>
@@ -1899,6 +2081,11 @@
 					<xsd:documentation xml:lang="en">The second notional principal currency, use for calculation of payments.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
+			<xsd:element name="notional2Units" type="NormalizedString">
+			  <xsd:annotation>
+			    <xsd:documentation xml:lang="en">The units in which the notional 2 amount (not monetary) is denominated.</xsd:documentation>
+			  </xsd:annotation>
+			</xsd:element>
 			<xsd:element name="reportingPartySide" type="xsd:token" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Whether the reporting party is buying or selling the trade.</xsd:documentation>
@@ -1906,6 +2093,11 @@
 			</xsd:element>
 			<!-- should be token - buyer, seller, payer, receiver -->
 			<xsd:element name="underlyingAsset" type="RegulatorReportUnderlyingAsset" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The underlying asset(s) of a trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="underlyingMaturity" type="xsd:date" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The underlying asset(s) of a trade.</xsd:documentation>
 				</xsd:annotation>
@@ -1924,6 +2116,11 @@
 			<xsd:element name="settlementDate" type="xsd:date" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">The date upon which the trade settles (used for single period trades).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementDate2" type="xsd:date" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The date upon which the trade settles, for the second leg (used for single period trades).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="settlementMethod" type="SettlementTypeEnum" minOccurs="0">
@@ -1977,6 +2174,31 @@
 				</xsd:annotation>
 				<!-- reset frequency corresponding to second floating rate -->
 			</xsd:element>
+			<xsd:element name="payment1" type="RegulatorReportPayment" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A first payment made for this product, eg. upfront payment</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="payment2" type="RegulatorReportPayment" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A second payment made for this product, eg. upfront payment</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="leg1PaymentDates" type="xsd:date" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The dates upon which payments are made for leg 1 of this trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="leg2PaymentDates" type="xsd:date" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The dates upon which payments are made for leg 2 of this trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="priceMultiplier" type="xsd:decimal" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A scaling factor applied to the price.  (TBD: better definition). </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:complexType name="RegulatorReportUnderlyingAsset">
@@ -1993,7 +2215,7 @@
 						<xsd:documentation xml:lang="en">A standard FpML underlying asset (equity, bond, etc.)</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="entityId" type="EntityId" minOccurs="0"/>
+				<xsd:element name="referenceEntity" type="LegalEntity" minOccurs="0"/>
 				<xsd:sequence minOccurs="0">
 					<xsd:element name="floatingRateIndex" type="FloatingRateIndex">
 						<xsd:annotation>
@@ -2010,6 +2232,47 @@
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:choice>
+			<xsd:group ref="PayerReceiver.model" minOccurs="0"/>
+			<xsd:element name="placeOfIncorporation" type="NormalizedString" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">where the underlying asset's issuer was incorporated</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="placeOfIssuance" type="NormalizedString" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">where the underlying asset was issued</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		        <xsd:element name="constituentWeight" type="ConstituentWeight" minOccurs="0">
+			  <xsd:annotation>
+			    <xsd:documentation xml:lang="en">Specifies the weight of each of the underlyer constituent within the basket, in relative terms (so 0.50 means 50%). </xsd:documentation>
+			  </xsd:annotation>
+		        </xsd:element>
+		        <xsd:element name="numberOfUnits" type="xsd:decimal" minOccurs="0">
+			  <xsd:annotation>
+			    <xsd:documentation xml:lang="en">Specifies the number of units (e.g. shares) of the underlyer. </xsd:documentation>
+			  </xsd:annotation>
+		        </xsd:element>
+		        <xsd:element name="initialPrice" type="xsd:decimal" minOccurs="0">
+			  <xsd:annotation>
+			    <xsd:documentation xml:lang="en">Specifies the price of the asset at the time the deal was struck or set.</xsd:documentation>
+			  </xsd:annotation>
+		        </xsd:element>
+		        <xsd:element name="initialPriceCurrency" type="Currency" minOccurs="0">
+			  <xsd:annotation>
+			    <xsd:documentation xml:lang="en">Specifies the currency in which the initial price is denoted.</xsd:documentation>
+			  </xsd:annotation>
+		        </xsd:element>
+		        <xsd:element name="notionalAmount" type="xsd:decimal" minOccurs="0">
+			  <xsd:annotation>
+			    <xsd:documentation xml:lang="en">Specifies the notional amount of the underlying asset in currency terms (i.e. price times quantity).</xsd:documentation>
+			  </xsd:annotation>
+		        </xsd:element>
+		        <xsd:element name="notionalAmountCurrency" type="Currency" minOccurs="0">
+			  <xsd:annotation>
+			    <xsd:documentation xml:lang="en">Specifies the currency in which the noitonal amount is denoted.</xsd:documentation>
+			  </xsd:annotation>
+		        </xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="RegulatorReportAcknowledgement">

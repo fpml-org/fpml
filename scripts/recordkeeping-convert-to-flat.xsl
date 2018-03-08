@@ -50,11 +50,25 @@
 		<!--
 		<regulatorReport xmlns="http://www.fpml.org/FpML-5/regreporting" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" fpmlVersion="5-10" xsi:schemaLocation="http://www.fpml.org/FpML-5/regreporting ../fpml-main-5-10.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd">
 		-->
-		<regulatorReport>
+		<regulatorReport fpmlVersion="5-10a" xsi:schemaLocation="http://www.fpml.org/FpML-5/regreporting ../fpml-main-5-10a.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd">
+			<!--
 			<xsl:copy-of select="@*"/>
+			-->
 
 			<xsl:apply-templates/>
 		</regulatorReport>
+	</xsl:template>	
+
+	<xsl:template match="@*" priority="9">
+		<xsl:copy-of select="."/>
+	</xsl:template>	
+
+	<xsl:template match="@fpmlVersion" priority="10">
+		<xsl:attribute name="fpmlVersion">5-10a</xsl:attribute>
+	</xsl:template>	
+
+	<xsl:template match="@xsi:schemaLocation" priority="10">
+		<xsl:attribute name="xsi:schemaLocation">123</xsl:attribute>
 	</xsl:template>	
 
 	<xsl:template match="comment()">
@@ -81,13 +95,16 @@
 
 
 	<xsl:variable name="templateTF">
+		<onBehalfOf>
+			<partyReference reference="Submitted For Party"/>
+		</onBehalfOf>
 		<asOfDateTime field="As Of Date"/>
 		<transactionIdentification>
 			<tradeDate field="Trade Date"/>
 			<uniqueTransactionIdentifier structure="Unique transaction ID (UTI)" nowrap="true"/>
 			<uniqueSwapIdentifier structure="Unique swap identifier (USI)" nowrap="true"/>
-			<internalTradeId copy="(.//partyTradeIdentifier[tradeId/@tradeIdScheme='http://www.dtcc.com/internal-reference-id'])[1]"/>
-			<internalTradeId copy="(.//partyTradeIdentifier[tradeId/@tradeIdScheme='http://www.dtcc.com/internal-reference-id'])[2]"/>
+			<internalTradeId copy="(.//partyTradeIdentifier[tradeId/@tradeIdScheme='http://www.dtcc.com/internal-reference-id'])[1]/tradeId"/>
+			<internalTradeId copy="(.//partyTradeIdentifier[tradeId/@tradeIdScheme='http://www.dtcc.com/internal-reference-id'])[2]/tradeId"/>
 			<linkId copy=".//linkId[1]"/>
 			<linkId copy=".//linkId[2]"/>
 			<linkId copy=".//linkId[3]"/>
@@ -198,6 +215,8 @@
 		</reportingRegime>
 		<tradeLifecycleInformation>
 			<tradingEvent>
+				<eventId field="Event ID"/>
+				<counterPartyEventId field="Cpty Event ID"/>
 				<eventType field="Event Type"/>
 				<executionDateTime field="Event Execution Datetime"/>
 				<effectiveDate field="Event Effective Date"/>
@@ -214,7 +233,7 @@
 				</counterParty>
 			</priorTradeDetails>
 			<pretrade>
-				<packageIdentifier field="Package ID"/>
+				<packageIdentifier structure="Package ID" nowrap="true"/>
 				<packageType field="Package Type"/>
 				<!-- sequence no -->
 				<orderIdentifier field="Order ID"/>
@@ -343,33 +362,42 @@
 			<offMarketPrice field="Off-Market Price Indicator"/>
 			<offMarketPriceReason field="Off-Market Price Reason"/>
 			<upfrontPayment structure="Upfront payment" nowrap="true"/>
-			<price copy="quote[measureType = 'PriceNotation1']" wrap="false"/>
-			<price copy="quote[measureType = 'PriceNotation2']" wrap="false"/>
-			<price copy="quote[measureType = 'PriceNotation3']" wrap="false"/>
-			<price copy="quote[measureType = 'PriceNotation4']" wrap="false"/>
+			<price copy="quote[measureType = 'PriceNotation1']" />
+			<price copy="quote[measureType = 'PriceNotation2']" />
+			<price copy="quote[measureType = 'PriceNotation3']" />
+			<price copy="quote[measureType = 'PriceNotation4']" />
 			   <markToMarket>
 				   <value xpath="//quote[measureType='CCPValuation']/value"/>
 				   <currency xpath="//quote[measureType='CCPValuation']/currency"/>
 				   <type>Market</type>
 				   <source reference="Clearing Organization"/>
-				   <datetime xpath="//quote[measureType='CCPValuation']/time"/>
+				   <dateTime xpath="//quote[measureType='CCPValuation']/time"/>
 			   </markToMarket>
 			   <markToMarket>
 				   <value xpath="//quote[measureType='NPV']/value"/>
 				   <currency xpath="//quote[measureType='NPV']/currency"/>
 				   <type>Market</type>
 				   <source reference="Reporting Party"/>
-				   <datetime xpath="//quote[measureType='NPV']/time"/>
+				   <dateTime xpath="//quote[measureType='NPV']/time"/>
 			   </markToMarket>
 			   <markToMarket>
 				   <value xpath="//quote[measureType='NPVOther']/value"/>
 				   <currency xpath="//quote[measureType='NPVOther']/currency"/>
 				   <type>Market</type>
 				   <source reference="Counterparty"/>
-				   <datetime xpath="//quote[measureType='NPVOther']/time"/>
+				   <dateTime xpath="//quote[measureType='NPVOther']/time"/>
 			   </markToMarket>
 
 		</valuationInformation>
+		<partyCustomData>
+			<tradeDescription field="Comment 1"/>
+			<tradeDescription field="Comment 2"/>
+			<additionalData field="Additional Data 1"/>
+			<additionalData field="Additional Data 2"/>
+			<additionalData field="Additional Data 3"/>
+			<additionalData field="Additional Data 4"/>
+			<additionalData field="Additional Data 5"/>
+		</partyCustomData>
 	</xsl:variable>
 
 	<xsl:variable name="template" select="common:node-set($templateTF)"/>
@@ -397,45 +425,6 @@
 		</xsl:apply-templates>
 	</xsl:template>
 
-	<xsl:template match="*" mode="get-xpath-value" >
-		<xsl:param name="defs"/>
-		<xsl:param name="fieldname"/>
-		<xsl:param name="elem"/>
-		<xsl:param name="xpath" select="$defs/field:field[@name=$fieldname]/@xpath"/>
-		<!--
-		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
-		-->
-
-		<xsl:if test="string-length($xpath) = 0">
-			<xsl:message>!!!### Can't find <xsl:value-of select="$fieldname"/> definition</xsl:message>
-		</xsl:if> 
-		<xsl:if test="string-length($xpath) &gt; 1">
-			<!--
-			<xsl:variable name="xp2" select="replace($xpath, 'rec:nonpublicExecutionReport/', '')"/>
-			<xsl:variable name="xp3" select="replace($xp2, 'rec:trade', 'rec:productInformation')"/>
-			<xsl:variable name="val" select="saxon:evaluate($xp3)"/>
-			-->
-			<xsl:variable name="val">
-				<xsl:apply-templates select="." mode="evaluate-xpath">
-					<xsl:with-param name="xpath" select="$xpath"/>
-				</xsl:apply-templates>
-			</xsl:variable>
-
-			<!--
-			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xpath"/></xsl:comment>
-			<xsl:comment>Current node is <xsl:value-of select="local-name(.)"/></xsl:comment>
-			<xsl:comment>Child node is <xsl:value-of select="local-name(*[1])"/></xsl:comment>
-			<xsl:comment>2nd Child node is <xsl:value-of select="local-name(*[2])"/></xsl:comment>
-			<xsl:comment>supervisor Child node is <xsl:value-of select="local-name(*[2]/*[1])"/></xsl:comment>
-			<xsl:comment>supervisor Child node text is <xsl:value-of select="*[2]/*[1]/text()"/></xsl:comment>
-			<xsl:comment>value= <xsl:value-of select="$val"/></xsl:comment>
-			<xsl:comment>element name= <xsl:value-of select="$elem"/></xsl:comment>
-			-->
-			<xsl:if test="string-length($val) &gt; 0">
-				<xsl:element name="{$elem}"><xsl:value-of select="$val"/></xsl:element>
-			</xsl:if>
-		</xsl:if>
-	</xsl:template>
 
 	<xsl:template match="*" mode="evaluate-xpath" >
 		<xsl:param name="xpath"/>

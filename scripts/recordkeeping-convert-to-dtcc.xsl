@@ -11,13 +11,20 @@
 	xmlns:saxon="http://saxon.sf.net/" 
 	exclude-result-prefixes="common xsd xsi saxon prod rec mapp"
 	>
+
+	<xsl:import href="recordkeeping-utils.xsl"/>
+
 	<xsl:strip-space elements="*"/>
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" standalone="yes"/>
 
 	<xsl:param name="xpathdir" select="'../src/regreporting-view-examples'"/>
 	<xsl:param name="mappings-file" select="concat(translate($xpathdir,'\','/'), '/mapping.xml')"/>
-	<xsl:variable name="mappings" select="document($mappings-file)/mapp:mappings"/>
+	<xsl:param name="productDefs-file" select="concat(translate($xpathdir,'\','/'), '/ProductData.xml')"/>
 
+	<xsl:variable name="mappings" select="document($mappings-file)/mapp:mappings"/>
+	<xsl:variable name="productDefs" select="document($productDefs-file)/prod:productValidationSet"/>
+
+	<xsl:variable name="target.ns" select="'http://fpml.org/dtccgtr'"/>
 
 	<xsl:template match="node() | @*" priority="-1">
 		<xsl:copy>
@@ -31,12 +38,60 @@
 	<xsl:template match="regulatorReport" >
 		<xsl:comment>count = <xsl:value-of select="count($mappings/*)"/> </xsl:comment>
 		<record xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://fpml.org/dtccgtr ../dtccgtr.xsd">
-			<xsl:apply-templates mode="fill-template" select="$mappings/*">
-				<xsl:with-param name="doc" select=".."/>
-			</xsl:apply-templates>
+			<xsl:apply-templates mode="convert-message" select="."/>
 		</record>
-
 	</xsl:template>	
+
+	<xsl:template match="regulatorReport" mode="convert-message">
+		<xsl:apply-templates mode="fill-template" select="$mappings/*">
+			<xsl:with-param name="doc" select=".."/>
+		</xsl:apply-templates>
+	</xsl:template>	
+
+	<!-- do full product version -->
+	<xsl:template match="regulatorReport[productInformation/*/productType]" mode="convert-message" priority="10">
+		<xsl:variable name="product" select="productInformation/*/productType[contains(@productTypeScheme, 'taxonomy')]"/>
+		<!--
+		<xsl:comment>Product is <xsl:value-of select="$product"/></xsl:comment>
+		-->
+		<xsl:apply-templates mode="fill-product-template" select="$mappings/*">
+			<xsl:with-param name="doc" select=".."/>
+			<xsl:with-param name="product" select="$product"/>
+		</xsl:apply-templates>
+	</xsl:template>	
+
+
+	<xsl:template match="mapp:element[@prodxpath]" mode="fill-product-template" >
+		<xsl:param name="doc"/>
+		<xsl:apply-templates mode="fill-template" select=".">
+			<xsl:with-param name="doc" select="$doc"/>
+			<xsl:with-param name="xpath" select="@prodxpath"/>
+		</xsl:apply-templates>
+	</xsl:template>	
+	
+	<xsl:template match="mapp:element[@prodfield]" mode="fill-product-template" >
+		<xsl:param name="doc"/>
+		<xsl:param name="product"/>
+		<xsl:variable name="defs" select="$productDefs/prod:product[@product=$product][1]"/>
+		<xsl:variable name="fieldname" select="@prodfield"/>
+		<xsl:variable name="xpath" select="$defs/prod:section/prod:field[@name=$fieldname]"/>
+		<!--
+		<xsl:comment>For <xsl:value-of select="$fieldname"/> got <xsl:value-of select="$xpath"/></xsl:comment>
+		-->
+		<xsl:apply-templates mode="fill-template" select=".">
+			<xsl:with-param name="doc" select="$doc"/>
+			<xsl:with-param name="name" select="$fieldname"/>
+			<xsl:with-param name="xpath" select="$xpath"/>
+		</xsl:apply-templates>
+	</xsl:template>	
+	
+	<xsl:template match="mapp:element" mode="fill-product-template" >
+		<xsl:param name="doc"/>
+		<xsl:apply-templates mode="fill-template" select=".">
+			<xsl:with-param name="doc" select="$doc"/>
+		</xsl:apply-templates>
+	</xsl:template>	
+	
 
 	<xsl:template match="mapp:element[@multiple='true']" mode="fill-template" >
 		<xsl:param name="doc"/>
@@ -56,8 +111,8 @@
 
 	<xsl:template match="mapp:element" mode="fill-template" >
 		<xsl:param name="doc"/>
+		<xsl:param name="xpath" select="@xpath"/>
 		<xsl:variable name="fieldname" select="@name"/>
-		<xsl:variable name="xpath" select="@xpath"/>
 		<!--
 		<xsl:comment>Field=<xsl:value-of select="$fieldname"/>, path = <xsl:value-of select="$xpath"/></xsl:comment>
 		-->
@@ -68,7 +123,7 @@
 		</xsl:apply-templates>
 	</xsl:template>	
 
-	<xsl:template match="*" mode="get-xpath-value" >
+	<xsl:template match="*" mode="get-xpath-value-xx" >
 		<xsl:param name="defs"/>
 		<xsl:param name="xpath"/>
 		<xsl:param name="elem"/>
@@ -78,15 +133,18 @@
 
 		<xsl:if test="string-length($xpath) &gt; 1">
 			<xsl:variable name="xp2" select="replace($xpath, '`', '')"/>
-			<xsl:variable name="xp3" select="replace($xp2, '''', '')"/>
 			<!--
+			<xsl:if test = "contains($xp2, '''')">
+				<xsl:message>QUOT: <xsl:value-of select="$xp2"/></xsl:message>
+			</xsl:if>
+			<xsl:variable name="xp3" select="replace($xp2, '''', '')"/>
 			<xsl:variable name="xp2" select="replace($xpath, 'rec:nonpublicExecutionReport/', '')"/>
 			<xsl:variable name="xp3" select="replace($xp2, 'rec:trade', 'rec:productInformation')"/>
 			<xsl:variable name="val" select="saxon:evaluate($xp3)"/>
 			-->
 			<xsl:variable name="val">
 				<xsl:apply-templates select="." mode="evaluate-xpath">
-					<xsl:with-param name="xpath" select="$xp3"/>
+					<xsl:with-param name="xpath" select="$xp2"/>
 				</xsl:apply-templates>
 			</xsl:variable>
 
@@ -134,11 +192,13 @@
 				<!--
 				<xsl:value-of select="saxon:evaluate('/rec:regulatorReport/rec:header/rec:messageId')"/>
 				<xsl:value-of select="saxon:evaluate('/regulatorReport/header/messageId')"/>
-				-->
 				<xsl:if test="contains($xp4, 'productType')">
 					<xsl:message>%%%* evaluating <xsl:value-of select="$xp4"/>, get <xsl:value-of select="saxon:evaluate($xp4)"/> ****</xsl:message>
 				</xsl:if>
-				<xsl:value-of select="saxon:evaluate($xp4)"/>
+				-->
+				<xsl:variable name="val" select="saxon:evaluate($xp4)"/>
+				<xsl:message>%%%* evaluating <xsl:value-of select="$xp4"/>, get <xsl:value-of select="$val"/> ****</xsl:message>
+				<xsl:value-of select="$val"/>
 			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>

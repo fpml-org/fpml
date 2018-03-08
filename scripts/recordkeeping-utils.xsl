@@ -3,8 +3,11 @@
 <!-- Jan 2018 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="2.0"
 	xmlns:common="http://exslt.org/common" 
+	xpath-default-namespace="http://www.fpml.org/FpML-5/regreporting"
+	xmlns:prod="http://fpml.org/product-definition" 
+	xmlns:field="http://www.fpml.org/field-definition" 
+	xmlns:mapp="http://www.fpml.org/dtccmapping"
 	>
-
 
 	<xsl:variable name="docWithIdsTF">
 		<xsl:apply-templates mode="add-id" select="."/>
@@ -109,8 +112,7 @@
 		<!--
 		<xsl:comment>copy <xsl:value-of select="$fieldname"/>, doc has <xsl:value-of select="$docWIds"/>, wrap=<xsl:value-of select="$wrap"/></xsl:comment>
 		-->
-		<!--
-		-->
+		<!--    -->
 		<xsl:variable name="elem" select="local-name(.)"/>
 		<xsl:variable name="xpath" select="@copy"/>
 
@@ -199,6 +201,46 @@
 		</xsl:if>
 	</xsl:template>
 
+	<xsl:template match="*" mode="get-xpath-value" >
+		<xsl:param name="defs"/>
+		<xsl:param name="fieldname"/>
+		<xsl:param name="elem"/>
+		<xsl:param name="debug" select="0"/>
+		<xsl:param name="xpath" select="(@xpath|$defs/field:field[@name=$fieldname]/@xpath|$defs/prod:section/prod:field[@name=$fieldname])[1]"/>
+		<xsl:if test="($defs/prod:section/prod:field[@name=$fieldname])[2]">
+			<xsl:message> Duplicate def for <xsl:value-of select="$fieldname"/></xsl:message>
+		</xsl:if>
+		<!--
+		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
+		-->
+		<xsl:if test="$debug &gt; 0">
+			<xsl:comment> Xpath is <xsl:value-of select="$xpath"/></xsl:comment>
+		</xsl:if>
+
+		<xsl:if test="string-length($xpath) &gt; 1">
+			<!--
+			<xsl:variable name="xp2" select="replace($xpath, 'rec:nonpublicExecutionReport/', '')"/>
+			<xsl:variable name="xp3" select="replace($xp2, 'rec:trade', 'rec:productInformation')"/>
+			<xsl:variable name="val" select="saxon:evaluate($xp3)"/>
+			-->
+			<xsl:variable name="xp2" select="replace($xpath, '`', '')"/>
+			<xsl:variable name="val">
+				<xsl:apply-templates select="." mode="evaluate-xpath">
+					<xsl:with-param name="xpath" select="$xp2"/>
+				</xsl:apply-templates>
+			</xsl:variable>
+			<xsl:if test="$debug =2">
+			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xp2"/></xsl:comment>
+			<xsl:comment>Current node is <xsl:value-of select="local-name(.)"/></xsl:comment>
+			<xsl:comment>Child node is <xsl:value-of select="local-name(*[1])"/></xsl:comment>
+			<xsl:comment>value= <xsl:value-of select="$val"/></xsl:comment>
+			<xsl:comment>element name= <xsl:value-of select="$elem"/></xsl:comment>
+			</xsl:if>
+			<xsl:if test="string-length($val) &gt; 0">
+				<xsl:element name="{$elem}" namespace="{$target.ns}"><xsl:value-of select="$val"/></xsl:element>
+			</xsl:if>
+		</xsl:if>
+	</xsl:template>
 
 <!-- template processing -->
 
