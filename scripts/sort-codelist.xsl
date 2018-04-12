@@ -3,6 +3,8 @@
 	xmlns:xsl	= "http://www.w3.org/1999/XSL/Transform">
 	
 <xsl:output method="xml" encoding="UTF-8" indent="yes" />
+	<xsl:variable name="smallcase" select="'abcdefghijklmnopqrstuvwxyz'" />
+	<xsl:variable name="uppercase" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ'" />
 
 <xsl:template match = "@*|node()">
 	<xsl:copy>
@@ -13,7 +15,7 @@
 <xsl:template match = "SimpleCodeList">
 	<xsl:copy>
 		<xsl:apply-templates select = "Row">
-			<xsl:sort select = "Value[1]" data-type="text" order="ascending" />
+			<xsl:sort select = "translate(Value[1],$smallcase, $uppercase)" data-type="text" order="ascending" />
 		</xsl:apply-templates>
 	</xsl:copy>
 </xsl:template>
