@@ -1,23 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0" 
+	xmlns:xsl	= "http://www.w3.org/1999/XSL/Transform">
+	
+<xsl:output method="xml" encoding="UTF-8" indent="yes" />
 
-<xsl:stylesheet version="1.0" xmlns:xsl	= "http://www.w3.org/1999/XSL/Transform">
 
+<xsl:variable name="smallcase" select="'abcdefghijklmnopqrstuvwxyz1234567890_-'" />
+<xsl:variable name="uppercase" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890_-'" />
 
-<xsl:variable name="smallcase" select="'abcdefghijklmnopqrstuvwxyz'" />
-<xsl:variable name="uppercase" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ'" />
 
 <xsl:template match = "@*|node()">
-	
 	<xsl:copy>
 		<xsl:apply-templates select = "@*|node()" />
 	</xsl:copy>
 </xsl:template>
 
-<xsl:template match = "/SimpleCodeList">
+<xsl:template match = "SimpleCodeList">
 	<xsl:copy>
-		<xsl:apply-templates select = "Row">
-			<xsl:sort select = "translate(Value[1],$smallcase, $uppercase)" data-type="text" order="ascending" />
-		</xsl:apply-templates>
+		<xsl:variable name="rows">
+			<xsl:for-each select = "Row">
+				<xsl:copy>
+					<xsl:attribute name="sortval" select = "translate(Value[1]/SimpleValue, $uppercase, $smallcase)" />
+					<xsl:copy-of select="*"/>
+				</xsl:copy>
+			</xsl:for-each>
+		</xsl:variable>
+		<xsl:for-each select="$rows/Row">
+			<xsl:sort select = "@sortval" data-type="text" order="ascending" />
+			<xsl:copy>
+				<xsl:copy-of select="*"/>
+			</xsl:copy>
+		</xsl:for-each>
 	</xsl:copy>
 </xsl:template>
 	
