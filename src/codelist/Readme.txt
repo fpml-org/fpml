@@ -22,9 +22,9 @@ FpML Schemes (represented in XML)
  action-type
  algorithm-role
  allocation-reporting-status
- allocation-settlement-task-type (5-10 status: working-draft)
- applicable-purpose (5-10 status: working-draft)
- applicable-transaction-type (5-10 status: working-draft)
+ allocation-settlement-task-type
+ applicable-purpose
+ applicable-transaction-type
  approval-type
  asset-class 
  asset-measure
@@ -107,11 +107,11 @@ FpML Schemes (represented in XML)
  entity-classification-sec - (Deleted. Replaced by sec-entity-classification)
  entity-type
  equity-matrix-transaction-type
- esma-currency-pair-classification (5-10 status: working-draft)
+ esma-currency-pair-classification
  esma-entity-classification
  esma-mifir-otc-classification
  esma-mifir-short-sale
- esma-mifir-trading-capacity (5-10 status: working-draft)
+ esma-mifir-trading-capacity 
  esma-mifir-trading-waiver
  esma-reporting-boolean
  esma-product-classification
@@ -155,7 +155,7 @@ FpML Schemes (represented in XML)
  master-confirmation-type
  matrix-type
  mortgage-sector
- no-settle-period-type (5-10 status: working-draft)
+ no-settle-period-type
  non-iso-currency
  option-type
  organization-characteristic
@@ -172,6 +172,7 @@ FpML Schemes (represented in XML)
  position-change-type
  position-status
  position-update-reason-code
+ pretrade-party-role (5-10 status: working-draft)
  price-quote-units
  pricing-context
  pricing-input-type
@@ -211,11 +212,11 @@ FpML Schemes (represented in XML)
  settlement-rate-option
  spread-schedule-type
  supervisory-body
- tax-form-type (5-10 status: working-draft)
+ tax-form-type
  terminating-event
  trade-cashflows-status
- trade-settlement-task-type (5-10 status: working-draft)
- trading-party-role (5-10 status: working-draft)
+ trade-settlement-task-type
+ trading-party-role
  transaction-characteristic
  transport-currency
  unit-role
