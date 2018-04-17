@@ -57,7 +57,6 @@ rem Saxon
 rem we use Saxon for some things because Xalan is having a hard time resolving external entity references
 set SAXON=%JAVAEXE% -Xmx400m -jar %SAXONDIR%\saxon.jar 
 set SAXON8=%JAVAEXE% -jar %SAXONDIR%\saxon8.jar 
-set SAXON8OLD=%JAVAEXE% -jar %SAXONDIR%\saxon8old.jar 
 rem echo "JAVAEXE is %JAVAEXE%
 
 :xalan

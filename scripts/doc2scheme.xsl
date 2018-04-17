@@ -2,6 +2,10 @@
 <xsl:stylesheet version="1.1" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:doc="http://www.fpml.org/coding-scheme/documentation">
 	<xsl:param name="pwd"/>
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"/>
+
+	<xsl:variable name="smallcase" select="'abcdefghijklmnopqrstuvwxyz1234567890_-'" />
+	<xsl:variable name="uppercase" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890_-'" />
+
 	<xsl:template match="schemeDefinitions">
 		<xsl:variable name="catalog.version" select="version/@catalogVersion"/>
 		<xsl:variable name="catalog.date" select="version/@catalogDate"/>
@@ -220,10 +224,35 @@
 							</xsl:if>
 						</ColumnSet>
 						<xsl:if test="@canUri = 'http://www.fpml.org/coding-scheme/floating-rate-index'">
-							<xsl:apply-templates select="schemeValues" mode="style"/>
+							<xsl:variable name="rows">
+								<xsl:apply-templates select="schemeValues/schemeValue" mode="style"/>
+							</xsl:variable>
+							<SimpleCodeList>
+								<xsl:for-each select="$rows/Row">
+									<xsl:sort select = "@sortval" data-type="text" order="ascending" />
+									<xsl:copy>
+										<xsl:copy-of select="*"/>
+									</xsl:copy>
+								</xsl:for-each>
+							</SimpleCodeList>
 						</xsl:if>
 						<xsl:if test="@canUri != 'http://www.fpml.org/coding-scheme/floating-rate-index'">
-							<xsl:apply-templates select="schemeValues"/>
+							<xsl:variable name="rows">
+								<xsl:apply-templates select="schemeValues/schemeValue" />
+							</xsl:variable>
+							<SimpleCodeList>
+								<xsl:for-each select="$rows/Row">
+									<xsl:sort select = "@sortval" data-type="text" order="ascending" />
+									<xsl:copy>
+										<xsl:copy-of select="*"/>
+									</xsl:copy>
+								</xsl:for-each>
+							</SimpleCodeList>
+							<!--
+							<xsl:apply-templates select="schemeValues">
+								<xsl:sort select = "translate(Value[1]/SimpleValue, $uppercase, $smallcase)" data-type="text" order="ascending" />
+							</xsl:apply-templates>
+							-->
 						</xsl:if>
 					</gcl:CodeList>
 				</xsl:document>
@@ -265,7 +294,7 @@
 		</SimpleCodeList>
 	</xsl:template>
 	<xsl:template match="schemeValue">
-		<Row>
+		<Row sortval="{translate(@name, $uppercase, $smallcase)}" >
 			<xsl:if test="codeDescription">
 				<Annotation>
 					<Description>
@@ -291,7 +320,7 @@
 		</Row>
 	</xsl:template>
 	<xsl:template match="schemeValue" mode="style">
-		<Row>
+		<Row sortval="{translate(@name, $uppercase, $smallcase)}" >
 			<xsl:if test="codeDescription">
 				<Annotation>
 					<Description>
