@@ -23,7 +23,7 @@ rem %SAXON9% -o codelisttemp\%FILE%.xml codelist\%FILE%.xml %SCRIPTDIR%\sort-cod
 rem echo %SAXON9he%
 rem echo %SCRIPTDIR%
 rem pause 50
-%SAXON% -o codelisttemp\%FILE%.xml codelist\%FILE%.xml %SCRIPTDIR%\sort-codelist.xsl 
+%SAXON8OLD% -o codelisttemp\%FILE%.xml codelist\%FILE%.xml %SCRIPTDIR%\sort-codelist.xsl 
 rem pwd="codelist"
 
 
