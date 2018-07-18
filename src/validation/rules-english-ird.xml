@@ -156,11 +156,10 @@
 	</rule>
 	<rule id="ird-10" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">CalculationPeriodDates</context>
-		<englishDescription>The first day is the day of the month from <el>firstRegularPeriodStartDate</el> if it exists, otherwise from <el>effectiveDate/unadjustedDate</el>. The second day is the lesser of the <el>rollConvention</el>, and the <el>firstRegularPeriodStartDate</el> if it exist or the <el>effectiveDate/unadjustedDate</el> if it doesn't. The first day must equal the second day. </englishDescription>
-		<condition><el>calculationPeriodFrequency/rollConvention</el> is a number</condition>
+		<englishDescription>If <el>calculationPeriodFrequency/period</el> equals to <value>M</value> (Month) or <value>Y</value> (Year) then the first day is the day of the month from <el>firstRegularPeriodStartDate</el> if it exists, otherwise from <el>effectiveDate/unadjustedDate</el>. The second day is the lesser of the <el>rollConvention</el>, and the <el>firstRegularPeriodStartDate</el> if it exist or the <el>effectiveDate/unadjustedDate</el> if it doesn't. The first day must equal the second day. </englishDescription>
+		<condition><el>calculationPeriodFrequency/period</el> equals to <value>M</value> or <value>Y</value></condition>
 		<description>dayFromDate((<el>firstRegularPeriodStartDate</el>, <el>effectiveDate/unadjustedDate</el>)[1]) = min(<el>calculationPeriodFrequency/rollConvention</el>, dayFromDate(functx:last-day-of-month((<el>firstRegularPeriodStartDate</el>, <el>effectiveDate/unadjustedDate</el>)[1]))) </description>
-		<!--Commented out references and links to XQuery, as 5.x does not implement XQuery-->
-		<!--<comment>Reference: http://www.xqueryfunctions.com/xq/functx_last-day-of-month.html</comment>-->
+		<comment>The rule only applies for periods of Month and Year.</comment>
 		<testcases>
 			<invalid href="invalid-ird-10-01.xml"/>
 			<invalid href="invalid-ird-10-02.xml"/>
@@ -170,9 +169,10 @@
 	</rule>
 	<rule id="ird-11" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<context datatype="yes">CalculationPeriodDates</context>
-		<englishDescription> If <el>lastRegularPeriodEndDate</el> exists, then the end date is <el>lastRegularPeriodEndDate</el>, else the end date is <el>terminationDate/unadjustedDate</el>. If <el>calculationPeriodFrequency/rollConvention</el> is less than or equal to the last day of the month in the end date, then the day of the end date must match it, else the day of the end date must be the last day of the month of that date.</englishDescription>
-		<condition><el>calculationPeriodFrequency/rollConvention</el> is a number</condition>
+		<englishDescription>If <el>calculationPeriodFrequency/period</el> equals to <value>M</value> (Month) or <value>Y</value> (Year) and if <el>lastRegularPeriodEndDate</el> exists, then the end date is <el>lastRegularPeriodEndDate</el>, else the end date is <el>terminationDate/unadjustedDate</el>. If <el>calculationPeriodFrequency/rollConvention</el> is less than or equal to the last day of the month in the end date, then the day of the end date must match it, else the day of the end date must be the last day of the month of that date.</englishDescription>
+		<condition><el>calculationPeriodFrequency/period</el> equals to <value>M</value> or <value>Y</value></condition>
 		<description>dayFromDate((<el>lastRegularPeriodEndDate</el>, <el>terminationDate/unadjustedDate</el>)[1]) = min(<el>calculationPeriodFrequency/rollConvention</el>, dayFromDate(functx:last-day-of-month((<el>lastRegularPeriodEndDate</el>, <el>effectiveDate/unadjustedDate</el>)[1])))</description>
+		<comment>The rule only applies for periods of Month and Year.</comment>
 		<testcases>
 			<invalid href="invalid-ird-11-01.xml"/>
 			<invalid href="invalid-ird-11-02.xml"/>
@@ -184,7 +184,7 @@
 	<rule id="ird-12" version-min="1" version-max="&fpml.version.number;" severity="Mandatory">
 		<removed>
 			<paragraph>Context: CalculationPeriodDates</paragraph>
-			<paragraph>Description:f floatingRateIndex is not “CNY-CNREPOFIX=CFXS-Reuters”, the frequency specified in calculationPeriodFrequency must divide precisely the schedule of regular periods from the first regular period start date to the last regular period end date. This means that by stepping through the period from the start date at the specified frequency, it must be possible to reach the end date.</paragraph>
+			<paragraph>Description: If floatingRateIndex is not “CNY-CNREPOFIX=CFXS-Reuters”, the frequency specified in calculationPeriodFrequency must divide precisely the schedule of regular periods from the first regular period start date to the last regular period end date. This means that by stepping through the period from the start date at the specified frequency, it must be possible to reach the end date.</paragraph>
 			<paragraph>Rationale for removal: There are too many indices in the market (e.g. CNY) for which the rule doesn't apply.</paragraph>
 		</removed>
 		<!--<context datatype="yes">CalculationPeriodDates</context>
