@@ -9,7 +9,7 @@ rem
 rem usage:
 rem env [view]
 
-set TARGET_VER=5-10
+set TARGET_VER=5-11
 if NOT "%1" == "" set VIEW=%1
 
 rem adjust version to "a" for regreporting view
