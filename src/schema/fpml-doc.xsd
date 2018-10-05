@@ -795,6 +795,17 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="LinkedTrade">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="PartySpecific"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="linkType" type="LinkType"/>
+			<xsd:element name="linkId" type="LinkId"/>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="LinkId">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The data type used for link identifiers.</xsd:documentation>
@@ -806,6 +817,13 @@
 			<xsd:extension base="NonEmptyScheme">
 				<xsd:attribute name="id" type="xsd:ID"/>
 				<xsd:attribute name="linkIdScheme" type="NonEmptyURI" use="required"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="LinkType">
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="linkTypeScheme"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1067,7 +1085,7 @@
 				<xsd:sequence>
 					<xsd:element name="linkId" type="LinkId" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A link identifier allowing the trade to be associated with other related trades, e.g. the linkId may contain a tradeId for an associated trade or several related trades may be given the same linkId. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</xsd:documentation>
+							<xsd:documentation xml:lang="en">A link identifier allowing the trade to be associated with other related trades, e.g. the linkId may contain a tradeId for an associated trade or several related trades may be given the same linkId. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list. For new implementations, the use of the "linkedTrade" element is preferred.</xsd:documentation>
 							<xsd:appinfo>
 								<view:skip view="transparency" rationale="PartySpecific"/>
 							</xsd:appinfo>
@@ -1076,7 +1094,7 @@
 					<xsd:choice>
 						<xsd:element name="allocationTradeId" type="TradeIdentifier" minOccurs="0" maxOccurs="unbounded">
 							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The trade id of the allocated trade. This is used by the block trade to reference the allocated trade.</xsd:documentation>
+								<xsd:documentation xml:lang="en">The trade id of the allocated trade. This is used by the block trade to reference the allocated trade. For new implementations, the use of the "linkedTrade" element is preferred.</xsd:documentation>
 								<xsd:appinfo>
 									<view:skip view="transparency" rationale="PartySpecific"/>
 								</xsd:appinfo>
@@ -1084,13 +1102,13 @@
 						</xsd:element>
 						<xsd:element name="resultingTradeId" type="TradeIdentifierExtended" minOccurs="0" maxOccurs="unbounded">
 							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The trade id of a resulting trade (beta or gamma trade) that resulted from this trade during a clearing or similar operation (e.g. prime brokerage). </xsd:documentation>
+								<xsd:documentation xml:lang="en">The trade id of a resulting trade (beta or gamma trade) that resulted from this trade during a clearing or similar operation (e.g. prime brokerage). For new implementations, the use of the "linkedTrade" element is preferred. </xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
 					</xsd:choice>
 					<xsd:element name="blockTradeId" type="TradeIdentifier" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The trade id of the block trade. This is used by each one of the allocated trades to reference the block trade. This element can also represent the trade id of the parent trade for N-level allocations. In the case, this element is only used to model N-level allocations in which the trade acts as block and allocated trade at the same time. This basically means the ability to allocate a block trade to multiple allocation trades, and then allocate these in turn to other allocation trades (and so on if desired).</xsd:documentation>
+							<xsd:documentation xml:lang="en">The trade id of the block trade. This is used by each one of the allocated trades to reference the block trade. This element can also represent the trade id of the parent trade for N-level allocations. In the case, this element is only used to model N-level allocations in which the trade acts as block and allocated trade at the same time. This basically means the ability to allocate a block trade to multiple allocation trades, and then allocate these in turn to other allocation trades (and so on if desired). For new implementations, the use of the "linkedTrade" element is preferred.</xsd:documentation>
 							<xsd:appinfo>
 								<view:skip view="transparency" rationale="PartySpecific"/>
 							</xsd:appinfo>
@@ -1098,12 +1116,20 @@
 					</xsd:element>
 					<xsd:element name="originatingTradeId" type="TradeIdentifier" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The trade id of the trade(s) upon which this was based, for example the ID of the trade that was submitted for clearing if this is a cleared trade, or of the original trade if this was novated or cancelled and rebooked, or the list of trades that were netted or compressed together in the case of a compression event. The originatingEvent will explain why the trade was created; the existence and number of originatingTradeId elements should correspond to the originatingEvent, and they should be interpreted using that field. If the trade is inside a business event structure (such as a novation or a compression event) this element shuld not be populated; instead the event shoudl be used to represent the other trades.</xsd:documentation>
+							<xsd:documentation xml:lang="en">The trade id of the trade(s) upon which this was based, for example the ID of the trade that was submitted for clearing if this is a cleared trade, or of the original trade if this was novated or cancelled and rebooked, or the list of trades that were netted or compressed together in the case of a compression event. The originatingEvent will explain why the trade was created; the existence and number of originatingTradeId elements should correspond to the originatingEvent, and they should be interpreted using that field. If the trade is inside a business event structure (such as a novation or a compression event) this element shuld not be populated; instead the event shoudl be used to represent the other trades. For new implementations, the use of the "linkedTrade" element is preferred.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="productComponentIdentifier" type="ProductComponentIdentifier" minOccurs="0" maxOccurs="unbounded" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Added in error. Leftover from earlier proposal">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Deprecated: The USIs of the components of this trade, when this trade contains a strategy.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="linkedTrade" type="LinkedTrade" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation>Related trades</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="PartySpecific"/>
+							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -2202,19 +2228,15 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0" maxOccurs="unbounded">
+			<xsd:group ref="TradeIdentifiers.model" >
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The trade reference identifier(s) allocated to the trade by the parties involved.</xsd:documentation>
 					<xsd:appinfo>
-						<view:override view="pretrade" minOccurs="0"/>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-						<view:override view="regreporting" minOccurs="1"/>
-						<view:override view="confirmation" minOccurs="1"/>
-						<view:override view="legal" minOccurs="1"/>
+						<view:skip view="legal" rationale="Unsupported"/>
+						<view:override view="reporting" minOccurs="0"/>
 					</xsd:appinfo>
 				</xsd:annotation>
-			</xsd:element>
+			</xsd:group>
+
 			<xsd:element name="tradeInformation" type="TradeInformation" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Additional trade information that is shared by all parties.</xsd:documentation>
@@ -2919,6 +2941,26 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
+	<xsd:group name="GlobalTradeIdentifiers.model">
+		<xsd:annotation>
+			<xsd:documentation>Types that globally and uniquely identify trade across counterparties, for regulatory reporting and other purposes. Includes a USI and/or a UTI.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+				<view:skip view="legal" rationale="Unsupported"/>
+				<view:retain view="confirmation" />
+				<view:retain view="reporting" />
+				<view:retain view="recordkeeping" />
+				<view:retain view="transparency" />
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="uniqueSwapIdentifier" type="IssuerTradeId"/>
+				<xsd:element name="uniqueTradeIdentifier" type="IssuerTradeId" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:element name="uniqueTradeIdentifier" type="IssuerTradeId"/>
+		</xsd:choice>
+	</xsd:group>
 	<xsd:group name="NetAndOrGross.model">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A group including a net and/or a gross amount.</xsd:documentation>
@@ -2980,6 +3022,47 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="TradeIdentifiers.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Identification options for trades</xsd:documentation>
+			<xsd:appinfo>
+				<view:retain view="confirmation"/>
+				<view:retain view="recordkeeping"/>
+				<view:retain view="transparency"/>
+				<view:retain view="reporting"/>
+				<view:skip view="legal"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:skip view="pretrade"/>
+						<view:skip view="legal"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:group ref="GlobalTradeIdentifiers.model">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Trade identifiers agreed across parties to uniquely and globally identify trades for regulatory and other purposes.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:group>
+
+				<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" minOccurs="0" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The trade reference identifier(s) allocated to the trade by the parties involved.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The trade reference identifier(s) allocated to the trade by the parties involved.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="pretrade" minOccurs="0"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
 	</xsd:group>
 	<xsd:group name="TradeOrTradeReference.model">
 		<xsd:annotation>

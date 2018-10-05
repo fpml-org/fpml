@@ -156,6 +156,7 @@
 			<xsl:apply-templates select="." mode="fpmlns"/>
 			<xsl:copy-of select="./namespace::*[local-name()='dsig']"/>
 			<xsl:copy-of select="./namespace::*[local-name()='ecore']"/>
+			<xsl:copy-of select="./namespace::*[local-name()='tr']"/>
 			<!--
 			<xsl:copy-of select="./namespace::*[local-name()='view']"/>
 			-->

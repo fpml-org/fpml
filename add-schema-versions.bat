@@ -32,6 +32,10 @@ del /q %DESTDIR%\*.*
 echo Generating example of an extension
 call gen-extension-schema-for-view %SOURCE_SCHEMA_DIR% %DESTDIR% example-extension %VERSION% %VIEW%
 
+echo gen reg reporting extension schema
+call gen-rr-extension-schema-for-view %SOURCE_SCHEMA_DIR% %DESTDIR% reg-reporting-example-extension %VERSION% %VIEW%
+
+:genschemas
 echo Generating version %VERSION% into %DESTDIR%
 
 FOR %%I IN (%SOURCE_SCHEMA_DIR%\fpml-*.xsd) DO call add-schema-version %SOURCE_SCHEMA_DIR% %DESTDIR% %%~nI %VERSION% %VIEW%

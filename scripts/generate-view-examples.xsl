@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!--Script to add the version information to the schema and to example files -->
-<xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:common="http://exslt.org/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:view="http://www.fpml.org/views" xmlns:abc="http://www.abc.com/master" xmlns:master="http://www.fpml.org/FpML-5/master" exclude-result-prefixes="common xsd xsi view">
+<xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:common="http://exslt.org/common" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:view="http://www.fpml.org/views" xmlns:abc="http://www.abc.com/master" xmlns:tr="http://www.sdr.com/regreporting" xmlns:master="http://www.fpml.org/FpML-5/master" exclude-result-prefixes="common xsd xsi view abc tr">
 
 
 	<!--
@@ -12,6 +12,7 @@
 	<xsl:param name="version" select="'5-0'"/>
 	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
 	<xsl:param name ="current.year" select="substring($current.date,11)"/>
+	<xsl:variable name="tr.ns" select="'http://www.sdr.com/regreporting'"/>
 
 	<xsl:template match="/">
 		<xsl:comment>View is <xsl:value-of select="$view"/></xsl:comment>
@@ -71,6 +72,7 @@
 			<xsl:attribute name="fpmlVersion">
 				<xsl:value-of select="$version"/>
 			</xsl:attribute>
+			<xsl:copy-of select="namespace::*[local-name(.)='tr']"/>
 			<xsl:apply-templates mode="schema-loc" select="."/>
 			<xsl:if test="not($rootName='dataDocument') and not($rootName='legalDocument') and not(*:header) and $view != 'reporting'">
 				<xsl:call-template name="msg.header"/>
@@ -95,6 +97,13 @@
 		</xsl:element>
 	</xsl:template>
 
+	<xsl:template match="tr:*" mode="apply-view" priority="5">
+		<xsl:element name="tr:{local-name(.)}" namespace="{$tr.ns}">
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="apply-view"/>
+		</xsl:element>
+	</xsl:template>
+
 	<xsl:template match="abc:*" mode="apply-view" priority="5">
 		<xsl:element name="abc:{local-name(.)}" namespace="{$ABC.ns}">
 			<xsl:copy-of select="@*"/>
@@ -108,6 +117,23 @@
 			<xsl:text> </xsl:text>
 			<xsl:value-of select="$prefix"/>
 			<xsl:text>../example-extension-</xsl:text>
+			<xsl:value-of select="$version"/>
+			<xsl:text>.xsd </xsl:text>
+			<xsl:value-of select="$FpML.ns"/>
+			<xsl:text> </xsl:text>
+			<xsl:value-of select="$prefix"/>
+			<xsl:text>../fpml-main-</xsl:text>
+			<xsl:value-of select="$version"/>
+			<xsl:text>.xsd</xsl:text>
+		</xsl:attribute>
+	</xsl:template>
+
+	<xsl:template match="*[contains(@xsi:schemaLocation, 'sdr.com')]" mode="schema-loc">
+		<xsl:attribute name="xsi:schemaLocation">
+			<xsl:value-of select="$tr.ns"/>
+			<xsl:text> </xsl:text>
+			<xsl:value-of select="$prefix"/>
+			<xsl:text>../reg-reporting-example-extension-</xsl:text>
 			<xsl:value-of select="$version"/>
 			<xsl:text>.xsd </xsl:text>
 			<xsl:value-of select="$FpML.ns"/>

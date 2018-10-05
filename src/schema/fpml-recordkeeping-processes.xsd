@@ -22,7 +22,7 @@
 			<xsd:element name="emir" type="RegulatoryClassification.EMIR" minOccurs="0"/>
 			<xsd:element name="hkma" type="RegulatoryClassification.HKMA" minOccurs="0"/>
 			<xsd:element name="mifir" type="RegulatoryClassification.MIFIR" minOccurs="0"/>
-			<xsd:element name="other" type="RegulatoryClassification.Other" minOccurs="0"/>
+			<xsd:element name="other" type="RegulatoryClassification.Other" minOccurs="0" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="ESMAContractType">
@@ -369,7 +369,10 @@
 			</xsd:group>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="RegulatoryClassification">
+	<xsd:complexType name="RegulatoryClassification" abstract="true">
+	    <xsd:annotation>
+	      <xsd:documentation xml:lang="en">The base type which all regulatory classification types extend.</xsd:documentation>
+	    </xsd:annotation>
 		<xsd:sequence/>
 	</xsd:complexType>
 	<xsd:complexType name="RegulatoryClassification.DFA">
@@ -382,7 +385,7 @@
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="ReportingRoleAndPurpose.model"/>
-					<xsd:group ref="RegulatoryBuyerAndSeller.model"/>
+					<xsd:group ref="RegulatoryBuyerAndSeller.model" minOccurs="0"/>
 					<xsd:sequence>
 						<xsd:element name="mandatorilyClearable" type="ReportingBoolean" minOccurs="0">
 							<xsd:annotation>
@@ -460,7 +463,7 @@
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="ReportingRoleAndPurpose.model"/>
-					<xsd:group ref="RegulatoryBuyerAndSeller.model"/>
+					<xsd:group ref="RegulatoryBuyerAndSeller.model" minOccurs="0"/>
 					<xsd:sequence>
 						<xsd:element name="tradePartyRelationshipType" type="PartyRelationshipType" minOccurs="0">
 							<xsd:annotation>
@@ -489,7 +492,7 @@
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="ReportingRoleAndPurpose.model"/>
-					<xsd:group ref="RegulatoryBuyerAndSeller.model"/>
+					<xsd:group ref="RegulatoryBuyerAndSeller.model" minOccurs="0"/>
 					<xsd:group ref="RelatedPartyAndPerson.model"/>
 					<xsd:element name="confirmationMethod" type="HKMAConfirmationMethod" minOccurs="0">
 						<xsd:annotation>
@@ -535,34 +538,29 @@
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:group ref="ReportingRoleAndPurpose.model"/>
-					<xsd:group ref="RegulatoryBuyerAndSeller.model"/>
-					<xsd:element name="regulatorSpecificField" type="GenericField" minOccurs="0" maxOccurs="unbounded"/>
+					<xsd:group ref="RegulatoryBuyerAndSeller.model" minOccurs="0"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="GenericField">
-		<xsd:sequence>
-			<xsd:element name="fieldName" type="Token60">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The name of the field</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="value" type="xsd:normalizedString" >
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The value of the field.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
 	<xsd:complexType name="RegulatoryClearingObligation"/>
 	<xsd:complexType name="RegulatoryDisclosure">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="AddressedMessage">
 				<xsd:sequence>
-					<xsd:element name="onBehalfOf" type="OnBehalfOf" minOccurs="0" maxOccurs="4">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Indicates which party (or parties) (and accounts) a trade or event is being processed for. Normally there will only be a maximum of 2 parties, but in the case of a novation there could be a transferor, transferee, remaining party, and other remaining party. Also, in the context of a trade package there could be several parties for which limit check is requested, necessitating multiple onBehalfOf elements. Except for these cases, there should be no more than two onBehalfOf references in a message.</xsd:documentation>
+					  <xsd:element name="isCorrection" type="xsd:boolean" minOccurs="0">
+					    <xsd:annotation>
+					      <xsd:documentation xml:lang="en">Indicates if this message corrects an earlier submission.  If true, the recipient is directed to record information about the most recent lifecycle event affecting the trade as a correction of the previous submission, rather than as a new lifecycle event.</xsd:documentation>
+					    </xsd:annotation>
+					  </xsd:element>
+						<xsd:element name="onBehalfOf" type="OnBehalfOf" minOccurs="0" maxOccurs="4">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Indicates which party (or parties) (and accounts) a trade or event is being processed for. Normally there will only be a maximum of 2 parties, but in the case of a novation there could be a transferor, transferee, remaining party, and other remaining party. Also, in the context of a trade package there could be several parties for which limit check is requested, necessitating multiple onBehalfOf elements. Except for these cases, there should be no more than two onBehalfOf references in a message.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="eventId" type="EventId" minOccurs="0">
@@ -616,6 +614,9 @@
 	<xsd:complexType name="RegulatoryReportingAcknowledgement">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining an acknowledgement to a regulatory reporting submission, e.g. regulatoryDisclosure or regulatoryWithdrawal.</xsd:documentation>
+			  <xsd:appinfo>
+				<view:retain view="recordkeeping"/>
+			  </xsd:appinfo>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Message">
@@ -645,9 +646,47 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="RegulatoryReportingAcknowledgement2">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An alternative version of a type defining an acknowledgement to a regulatory reporting submission, e.g. regulatoryDisclosure or regulatoryWithdrawal.</xsd:documentation>
+			<xsd:appinfo>
+				<view:retain view="recordkeeping"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Message">
+				<xsd:sequence>
+					<xsd:element name="header" type="ResponseMessageHeader" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Standard FpML message header</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>identifies the affected trade</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="regulatorReportingStatus" type="RegulatorReportingStatus2" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Information about how the position is being reported to regulators.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="additionalData" type="AdditionalData" minOccurs="0" />
+					<xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Reference information about parties, business units, and persons involed in the trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="RegulatoryReportingException">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the basic content for a message sent to inform another system that some exception has been detected in a regulatory reporting message.</xsd:documentation>
+			<xsd:appinfo>
+				<view:retain view="recordkeeping"/>
+			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Message">
@@ -666,8 +705,13 @@
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="RegulatorReportingStatus">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="name" type="ReportingRegimeName">
+			<xsd:element name="name" type="ReportingRegimeName" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Identifies the reporting regime under which this data is reported. For example, Dodd-Frank, EMIR, MiFID, HongKongOTCDRepository, ODRF</xsd:documentation>
 				</xsd:annotation>
@@ -699,9 +743,153 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<xsd:complexType name="RegulatorReportingStatus2">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="dfa" type="RegulatorReportingStatus.DFA" minOccurs="0"/>
+			<xsd:element name="emir" type="RegulatorReportingStatus.EMIR" minOccurs="0"/>
+			<xsd:element name="mifir" type="RegulatorReportingStatus.MIFIR" minOccurs="0"/>
+			<xsd:element name="hkma" type="RegulatorReportingStatus.HKMA" minOccurs="0"/>
+
+			<xsd:element name="other" type="RegulatorReportingStatus" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Information about how the position is being reported to regulators.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+
+	<xsd:complexType name="RegulatorReportingStatus.DFA">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="supervisoryBody" type="SupervisoryBody.DFA">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies the specific regulator or other supervisory body for which this data is produced. For example, CFTC, SEC, UKFSA, ODRF, SFC, ESMA.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">>Identifies the role of this party in reporting this trade for this regulator; roles could include ReportingParty and Voluntary reporting.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reportingPurpose" type="ReportingPurpose" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The reason this message is being sent, for example Snapshot, PET, Confirmation, RealTimePublic.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reportingStatus" type="RegulatorReportingStatusCode">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Describes the extent to which this trade is being reported to the regime (e.g. Not reported, reported with warnings, fully reported).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Used to describe and validation errors or warnings associated with the message for the regime.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RegulatorReportingStatus.EMIR">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">>Identifies the role of this party in reporting this trade for this regulator; roles could include ReportingParty and Voluntary reporting.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reportingPurpose" type="ReportingPurpose" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The reason this message is being sent, for example Snapshot, PET, Confirmation, RealTimePublic.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reportingStatus" type="RegulatorReportingStatusCode">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Describes the extent to which this trade is being reported to the regime (e.g. Not reported, reported with warnings, fully reported).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Used to describe and validation errors or warnings associated with the message for the regime.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RegulatorReportingStatus.MIFIR">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">>Identifies the role of this party in reporting this trade for this regulator; roles could include ReportingParty and Voluntary reporting.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reportingPurpose" type="ReportingPurpose" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The reason this message is being sent, for example Snapshot, PET, Confirmation, RealTimePublic.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reportingStatus" type="RegulatorReportingStatusCode">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Describes the extent to which this trade is being reported to the regime (e.g. Not reported, reported with warnings, fully reported).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Used to describe and validation errors or warnings associated with the message for the regime.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RegulatorReportingStatus.HKMA">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">>Identifies the role of this party in reporting this trade for this regulator; roles could include ReportingParty and Voluntary reporting.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reportingPurpose" type="ReportingPurpose" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The reason this message is being sent, for example Snapshot, PET, Confirmation, RealTimePublic.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reportingStatus" type="RegulatorReportingStatusCode">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Describes the extent to which this trade is being reported to the regime (e.g. Not reported, reported with warnings, fully reported).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Used to describe and validation errors or warnings associated with the message for the regime.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="RegulatoryReportingStatusMessage">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining message that can be used for returning the regulatory reporting status of a trade.</xsd:documentation>
+			<xsd:appinfo>
+				<view:retain view="recordkeeping"/>
+			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Message">
@@ -741,6 +929,11 @@
 		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="RegulatoryTradingObligation">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="tradedOnVenue" type="xsd:boolean">
 				<xsd:annotation>
@@ -760,6 +953,11 @@
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="RegulatoryWithdrawal">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="AddressedMessage">
 				<xsd:sequence>
@@ -797,7 +995,7 @@
 							<xsd:documentation>Indicates if the trade is now fully withdrawn from all regulatory reports. This can be used by a trade repository to perform a consistency check.  For instance, if "fullyWithdrawn" is "true" but the TR believes that the trade is still reportable to at least one regulator, it could report an exception with the identity of that regulator.  Or if "fullyWithdrawn" is false but the TR believes that the trade is no longer reportable to any regulator, the TR should report that fact.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
+					<xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation>The supporting party definitions.</xsd:documentation>
 						</xsd:annotation>
@@ -806,7 +1004,46 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+  <xsd:complexType name="RequestRegulatoryReportingStatusMessage">
+	  <xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+	  </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="AddressedMessage">
+        <xsd:sequence>
+          <xsd:element name="onBehalfOf" type="OnBehalfOf" minOccurs="0" maxOccurs="4">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Indicates which party (or parties) (and accounts) a trade or event is being processed for. Normally there will only be a maximum of 2 parties, but in the case of a novation there could be a transferor, transferee, remaining party, and other remaining party. Also, in the context of a trade package there could be several parties for which limit check is requested, necessitating multiple onBehalfOf elements. Except for these cases, there should be no more than two onBehalfOf references in a message.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation>identifies the affected trade</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="primaryAssetClass" type="AssetClass" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation>The asset class of the underlying product.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation>The supporting party definitions.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+
+  </xsd:complexType>
 	<xsd:group name="ESMALevel3.model">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="contractType" type="ESMAContractType" minOccurs="0">
 				<xsd:annotation>
@@ -823,6 +1060,11 @@
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="RelatedPartyAndPerson.model">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="relatedParty" type="RelatedParty" minOccurs="0" maxOccurs="unbounded">
 				<xsd:annotation>
@@ -837,6 +1079,11 @@
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="ReportingRoleAndPurpose.model">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
 				<xsd:annotation>
@@ -851,6 +1098,11 @@
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="RegulatoryBuyerAndSeller.model">
+		<xsd:annotation>
+		  <xsd:appinfo>
+			<view:retain view="recordkeeping"/>
+		  </xsd:appinfo>
+		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="buyerPartyReference" type="PartyReference">
 				<xsd:annotation>
@@ -939,6 +1191,12 @@
 			<xsd:documentation xml:lang="en">Used to report the status of reporting on a trade to any regulators.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<xsd:element name="regulatoryReportingAcknowledgement2" type="RegulatoryReportingAcknowledgement2"/>
   <xsd:element name="regulatoryDisclosure" type="RegulatoryDisclosure"/>
   <xsd:element name="regulatoryWithdrawal" type="RegulatoryWithdrawal"/>
+  <xsd:element name="requestRegulatoryReportingStatus" type="RequestRegulatoryReportingStatusMessage">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">Used to request the status of reporting on a trade to any regulators.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
 </xsd:schema>

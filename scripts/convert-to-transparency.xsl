@@ -22,6 +22,7 @@
 	<xsl:param name="exec.time" select="'T09:12:34Z'"/>
 	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
 	<xsl:param name ="current.year" select="substring($current.date,11)"/>
+	<xsl:param name ="version" select="'5-10'"/>
 
 	<xsl:variable name="trade.date">
 		<xsl:choose>
@@ -64,7 +65,7 @@
 	</xsl:template>	
 
 	<xsl:template match="*" mode="gen-transparency-message">
-		<publicExecutionReport fpmlVersion="5-10" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-5-10.xsd" >
+		<publicExecutionReport fpmlVersion="{$version}" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-{$version}.xsd" >
 			<xsl:apply-templates mode="conv-header" select="."/>
 			<isCorrection>false</isCorrection>
 			<correlationId correlationIdScheme="{$sender.corr.id.scheme}">
