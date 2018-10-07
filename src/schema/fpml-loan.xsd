@@ -53,18 +53,6 @@
 			<xsd:element name="eventIdentifier" type="BusinessEventIdentifier" maxOccurs="unbounded"/>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="AbstractFacilityEvent" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An abstract base type for all facility-level business events.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanServicingEvent">
-				<xsd:sequence>
-					<xsd:element name="facilityReference" type="FacilityReference"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="AbstractFacility" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An abstract type defining a facility baseline structure.</xsd:documentation>
@@ -98,17 +86,40 @@
 	</xsd:complexType>
 	<xsd:complexType name="AbstractFacilityContractEvent" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An abstract base type for all facility and/or contract-level business events.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An abstract base type for all facility and optionally contract-level business events.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractFacilityEvent">
+				<xsd:sequence>
+					<xsd:element name="loanContractReference" type="LoanContractReference" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A loan contract reference structure.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="AbstractFacilityEvent" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract base type for all facility-level business events.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="AbstractLoanServicingEvent">
 				<xsd:sequence>
 					<xsd:element name="facilityReference" type="FacilityReference"/>
-					<xsd:element name="loanContractReference" type="LoanContractReference" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A loan contract summary structure.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="AbstractFacilityNonRecurringFeePayment" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An event describing a non-recurring fee being paid at either the loan contract or facility level.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractFacilityContractEvent">
+				<xsd:sequence>
+					<xsd:element name="amount" type="MoneyWithParticipantShare"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -125,6 +136,22 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="AbstractFacilityRateChangeEvent" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract type describing changes in a facility-level rate.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractFacilityContractEvent">
+				<xsd:sequence>
+					<xsd:element name="rate" type="PeriodRate">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">This represents a 'surcharge' rate that may apply in addition to a regular margin (on outstanding loan contracts).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="AbstractLcEvent" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An abstract base type for all LC-level business events.</xsd:documentation>
@@ -133,6 +160,82 @@
 			<xsd:extension base="AbstractLoanServicingEvent">
 				<xsd:sequence>
 					<xsd:element name="letterOfCreditReference" type="LetterOfCreditReference"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="AbstractLoanAllocationEvent" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract structure defining fundamental allocation event information.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanEvent">
+				<xsd:sequence>
+					<xsd:element name="allocationReference" type="LoanAllocationReference">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A reference to an allocation.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="AbstractLoanAllocationSettlementEvent" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract structure defining fundamental settlement event information.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanAllocationEvent">
+				<xsd:sequence>
+					<xsd:element name="settlementDate" type="xsd:date">
+						<xsd:annotation>
+							<xsd:documentation>Date on which settlement will occur.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="allocationAmount" type="NonNegativeMoney">
+						<xsd:annotation>
+							<xsd:documentation>The amount settled.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="facilityOutstandingsPosition" type="FacilityOutstandingsPosition">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">One or more accrual periods which reflect the constituent portions of the accrual amount.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="AbstractLoanAllocationSummary" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An underlying structure defining fundamental allocation event information.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="allocationIdentifier" type="LoanAllocationIdentifier">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Unique allocation id used to identify the allocation record.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="amount" type="Money">
+				<xsd:annotation>
+					<xsd:documentation>Amount allocated.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="comment" type="String" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A freetext field which allows the sender to add further details around the allocation event.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="AbstractLoanContractEvent" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract base type for all loan contract-level business events.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanServicingEvent">
+				<xsd:sequence>
+					<xsd:element name="loanContractReference" type="LoanContractReference"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -164,253 +267,19 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanAllocationEvent" abstract="true">
+	<xsd:complexType name="AbstractLoanNonRecurringFeeEvent" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An abstract structure defining fundamental allocation event information.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An abstract base type for all loan contract-level business events.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanEvent">
+			<xsd:extension base="AbstractLoanContractEvent">
 				<xsd:sequence>
-					<xsd:element name="allocationReference" type="LoanAllocationReference" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A reference to an allocation.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:element name="amount" type="MoneyWithParticipantShare"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanAllocationPaymentNotification" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An underlying abstract structure for all syndicated loan servicing notifications; the wrapper for loan events which occur through the life-cycle of a deal.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="payment" type="LoanAllocationPayment" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The payments/wiring instructions associated with all embedded loan events.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanAllocationSettlementEvent" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An abstract structure defining fundamental settlement event information.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanEvent">
-				<xsd:sequence>
-					<xsd:element name="allocationReference" type="LoanAllocationReference">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Reference to the loan trade allocation.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="settlementDate" type="xsd:date">
-						<xsd:annotation>
-							<xsd:documentation>Date on which settlement will occur.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanAllocationSummary" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An underlying structure defining fundamental allocation event information.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="allocationIdentifier" type="LoanAllocationIdentifier">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Unique allocation id used to identify the allocation record.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="amount" type="Money">
-				<xsd:annotation>
-					<xsd:documentation>Amount allocated.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="comment" type="String" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A freetext field which allows the sender to add further details around the allocation event.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanTask" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An underlying abstract structure that defines the responsible party for tasks that must be completed.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="taskIdentifier" type="TaskIdentifier">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The unique id of the settlement task.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:sequence>
-				<xsd:element name="parentTaskIdentifier" type="TaskIdentifier" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation>An identifier used to identify a group of related tasks.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="correctedTaskIdentifier" type="TaskIdentifier" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation>A unique identifier associated with a previous ‘inaccurate task.’ Population of this identifier represents that this task is a ‘corrective measure’ to a previous task, rather than being a stand-alone task.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:sequence>
-					<xsd:element name="responsibleParty" type="PartyReference">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A reference to the party responsible for the completion of the settlement task.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="dates" type="LoanTradingSettlementTaskDates">
-						<xsd:annotation>
-							<xsd:documentation>Dates relevant to the settlement task.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="status" type="LoanTradingSettlementTaskStatusEnum">
-						<xsd:annotation>
-							<xsd:documentation>An enum to define the status of the settlement task.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-				<xsd:element name="comment" type="String" minOccurs="0">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">A freetext field which allows the sender to add further details around the task.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanTradePaymentNotification" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An underlying abstract structure for all syndicated loan servicing notifications; the wrapper for payment events which occur through the life-cycle of a loan trade.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="payment" type="LoanTradePayment" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The payments/wiring instructions associated with all embedded loan events.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanTradingNotification" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An underlying abstract structure for all syndicated loan servicing notifications; the wrapper for events which occur through the life-cycle of a loan trade.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="CorrectableRequestMessage">
-				<xsd:sequence>
-					<xsd:element name="noticeDate" type="xsd:date">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The business date on which the notice is valid (and was communicated).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:element name="partyReference" type="PartyReference">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The party sending the notification.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="role" type="LoanTradingPartyRole">
-							<xsd:annotation>
-								<xsd:documentation>The role of the party that is sending the notification.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanTrade" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An underlying structure defining fundamental master loan trade event information.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradeSummary">
-				<xsd:sequence>
-					<xsd:sequence>
-						<xsd:element name="tradeDate" type="xsd:date">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The trade date associated with a specified trade record.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:group ref="BuyerSeller.model">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en"/>
-							</xsd:annotation>
-						</xsd:group>
-					</xsd:sequence>
-					<xsd:sequence>
-						<xsd:element name="type" type="LoanTradingTypeEnum">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Primary or Secondary.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="whenIssuedFlag" type="xsd:boolean">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A flag to indicate the dependency of a secondary market loan trade upon the closing of a primary market loan structuring and syndication process.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-					<xsd:group ref="LoanTradingSettlementTerms.model">
-						<xsd:annotation>
-							<xsd:documentation>A model which contains specific terms-related information for a loan trade, including governing association and form of purchase.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:group>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanTradeSummary" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An underlying structure defining all loan trade information i.e. this structure contains the main (e.g. fund manager/main counterparty) trade details.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="tradeIdentifier" type="TradeIdentifier">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Unique trade ids used to identify the trade record.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:sequence>
-				<xsd:element name="facilityReference" type="FacilityReference">
-					<xsd:annotation>
-						<xsd:documentation>Reference to the facility traded.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="amount" type="Money">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The commitment amount traded as of the original trade date.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:sequence>
-			<xsd:element name="comment" type="String" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A freetext field which allows the sender to add further details around the trade event.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanTradeEvent" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An abstract structure defining fundamental master loan trade event information.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanEvent">
-				<xsd:sequence>
-					<xsd:element name="loanTradeReference" type="LoanTradeReference"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanPartyProfileNotification" abstract="true">
+	<xsd:complexType name="AbstractLoanPartyProfileStatement" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An abstract base type for all supplementary communication to paying entities and/or servicing platforms.</xsd:documentation>
 		</xsd:annotation>
@@ -468,14 +337,163 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanContractEvent" abstract="true">
+	<xsd:complexType name="AbstractLoanTask" abstract="true">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An abstract base type for all loan contract-level business events.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An underlying abstract structure that defines the responsible party for tasks that must be completed.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="taskIdentifier" type="TaskIdentifier">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The unique id of the settlement task.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence>
+				<xsd:element name="parentTaskIdentifier" type="TaskIdentifier" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation>An identifier used to identify a group of related tasks.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="correctedTaskIdentifier" type="TaskIdentifier" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation>A unique identifier associated with a previous ‘inaccurate task.’ Population of this identifier represents that this task is a ‘corrective measure’ to a previous task, rather than being a stand-alone task.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:sequence>
+					<xsd:element name="responsibleParty" type="PartyReference">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A reference to the party responsible for the completion of the settlement task.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="dates" type="LoanTradingSettlementTaskDates">
+						<xsd:annotation>
+							<xsd:documentation>Dates relevant to the settlement task.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="status" type="LoanTradingSettlementTaskStatusEnum">
+						<xsd:annotation>
+							<xsd:documentation>An enum to define the status of the settlement task.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:element name="comment" type="String" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A freetext field which allows the sender to add further details around the task.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="AbstractLoanTrade" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An underlying structure defining fundamental master loan trade event information.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanServicingEvent">
+			<xsd:extension base="AbstractLoanTradeSummary">
 				<xsd:sequence>
-					<xsd:element name="loanContractReference" type="LoanContractReference"/>
+					<xsd:sequence>
+						<xsd:element name="tradeDate" type="xsd:date">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The trade date associated with a specified trade record.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:group ref="BuyerSeller.model">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en"/>
+							</xsd:annotation>
+						</xsd:group>
+					</xsd:sequence>
+					<xsd:sequence>
+						<xsd:element name="type" type="LoanTradingTypeEnum">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Primary or Secondary.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="whenIssuedFlag" type="xsd:boolean">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">A flag to indicate the dependency of a secondary market loan trade upon the closing of a primary market loan structuring and syndication process.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+					<xsd:group ref="LoanTradingSettlementTerms.model">
+						<xsd:annotation>
+							<xsd:documentation>A model which contains specific terms-related information for a loan trade, including governing association and form of purchase.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:element name="remittedBy" type="BuySellEnum">
+						<xsd:annotation>
+							<xsd:documentation>Party responsible for remitting the transfer fee to the admin agent (buyer or seller).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="AbstractLoanTradeEvent" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An abstract structure defining fundamental master loan trade event information.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanEvent">
+				<xsd:sequence>
+					<xsd:element name="loanTradeReference" type="LoanTradeReference"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="AbstractLoanTradeSummary" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An underlying structure defining all loan trade information i.e. this structure contains the main (e.g. fund manager/main counterparty) trade details.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="tradeIdentifier" type="TradeIdentifier">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Unique trade ids used to identify the trade record.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:sequence>
+				<xsd:element name="facilityReference" type="FacilityReference">
+					<xsd:annotation>
+						<xsd:documentation>Reference to the facility traded.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="amount" type="NonNegativeMoney">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The commitment amount traded as of the original trade date.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="comment" type="String" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A freetext field which allows the sender to add further details around the trade event.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="AbstractLoanTradingNotification" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An underlying abstract structure for all syndicated loan servicing notifications; the wrapper for events which occur through the life-cycle of a loan trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="CorrectableRequestMessage">
+				<xsd:sequence>
+					<xsd:element name="noticeDate" type="xsd:date">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The business date on which the notice is valid (and was communicated).</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:sequence>
+						<xsd:element name="partyReference" type="PartyReference">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The party sending the notification.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="role" type="LoanTradingPartyRole">
+							<xsd:annotation>
+								<xsd:documentation>The role of the party that is sending the notification.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+					<xsd:element name="payment" type="LoanTradingPayment" minOccurs="0" maxOccurs="unbounded"/>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -582,36 +600,26 @@
 			<xsd:element name="paymentFrequency" type="Period" minOccurs="0"/>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="AccrualOptionChangeNotification">
+	<xsd:complexType name="AccrualOptionChangeEvent">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to update an accrual option within a single facility. Embedded business events simply re-state the given accrual option.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event describing a change to an accrual option associated with a specific facility.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AbstractContractNotification">
-				<xsd:sequence>
-					<xsd:choice>
-						<xsd:sequence>
-							<xsd:choice>
-								<xsd:element name="fixedRateOptionChange" type="FixedRateOptionChange"/>
-								<xsd:element name="floatingRateOptionChange" type="FloatingRateOptionChange"/>
-							</xsd:choice>
-							<xsd:element name="contract" type="LoanContract" minOccurs="0" maxOccurs="unbounded"/>
-						</xsd:sequence>
-						<xsd:element name="accruingPikOptionChange" type="AccruingPikOptionChange"/>
-						<xsd:sequence>
-							<xsd:element name="lcOptionChange" type="LcOptionChange"/>
-							<xsd:element name="letterOfCredit" type="LetterOfCredit" minOccurs="0" maxOccurs="unbounded"/>
-						</xsd:sequence>
-					</xsd:choice>
-					<xsd:group ref="FacilityDetails.model"/>
-					<xsd:group ref="LoanContractDetails.model" minOccurs="0" maxOccurs="unbounded"/>
-					<xsd:group ref="LetterOfCreditDetails.model" minOccurs="0" maxOccurs="unbounded"/>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
+			<xsd:extension base="AbstractFacilityEvent">
+				<xsd:choice>
+					<xsd:sequence>
+						<xsd:choice>
+							<xsd:element name="fixedRateOptionChange" type="FixedRateOptionChange"/>
+							<xsd:element name="floatingRateOptionChange" type="FloatingRateOptionChange"/>
+						</xsd:choice>
+						<xsd:element name="contract" type="LoanContract" minOccurs="0" maxOccurs="unbounded"/>
+					</xsd:sequence>
+					<xsd:element name="accruingPikOptionChange" type="AccruingPikOptionChange"/>
+					<xsd:sequence>
+						<xsd:element name="lcOptionChange" type="LcOptionChange"/>
+						<xsd:element name="letterOfCredit" type="LetterOfCredit" minOccurs="0" maxOccurs="unbounded"/>
+					</xsd:sequence>
+				</xsd:choice>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -661,7 +669,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="AccruingFeeChange">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event describing a future change an accruing fee associated with a specific facility.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event describing a future change to an accruing fee associated with a specific facility.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="AbstractFacilityEvent">
@@ -669,24 +677,6 @@
 					<xsd:element name="accruingFeeOption" type="AccruingFeeOption">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Defines new rate and the date on which the rate is no longer valid.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="AccruingFeeChangeNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate a change in an accruing fee option. These options define the rates/calculations associated with facility-level accruing fees.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractFacilityNotification">
-				<xsd:sequence>
-					<xsd:element ref="accruingFeeChangeGroup"/>
-					<xsd:group ref="FacilityDetails.model"/>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -772,24 +762,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="AccruingFeePaymentNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate an accruing fee payment made by the borrower.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractFacilityNotification">
-				<xsd:sequence>
-					<xsd:element name="accruingFeePayment" type="AccruingFeePayment"/>
-					<xsd:group ref="FacilityDetails.model"/>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="AccruingFeeType">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A list of all eligible accruing facility-level fee types.</xsd:documentation>
@@ -856,24 +828,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="AccruingPikPaymentNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate an accruing PIK rate being capitalized by the borrower.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractFacilityNotification">
-				<xsd:sequence>
-					<xsd:element name="accruingPikPayment" type="AccruingPikPayment"/>
-					<xsd:group ref="FacilityDetails.model"/>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="Adjustment">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A structure used to describe an adjustment.</xsd:documentation>
@@ -892,7 +846,7 @@
 			<xsd:documentation xml:lang="en">A fee charged to the borrower for an amendment being made to the originally agreed credit agreement. The fee is based on a rate (as stated in the agreement) applied to the current commitment level. Calculated as a percentage of the unutilized portion of the facility.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="NonRecurringFeePayment"/>
+			<xsd:extension base="AbstractFacilityNonRecurringFeePayment"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="ApplicableAssets">
@@ -1005,27 +959,6 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
-	<xsd:complexType name="BreakageFeePayment">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A fee calculated as the cost of breaking financing against a loan contract which is repaid early.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="NonRecurringFeePayment">
-				<xsd:sequence>
-					<xsd:element name="breakageFeeClaimDate" type="xsd:date" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The date by which any breakage costs (if applicable) must be submitted by Lenders to the Agent.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="breakageFeeCalculatedBy" type="BreakageCalculatedByEnum" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Where breakage cost is applicable, this enumeration defines who is calculating it - agent bank or lender.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="Borrowing">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An event representing the fact that a new loan contract (funded borrowing) has been requested by the borrower.</xsd:documentation>
@@ -1037,6 +970,27 @@
 					<xsd:element name="conditionsPrecedentMet" type="ConditionsPrecedentMetEnum" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">An enumeration which describes whether the condition precent have been met, not met or been waived. Please note: this field in not required since conditions precedent may not be applicable in certain scenarios.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="BreakageFeePayment">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A fee calculated as the cost of breaking financing against a loan contract which is repaid early.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanNonRecurringFeeEvent">
+				<xsd:sequence>
+					<xsd:element name="breakageFeeClaimDate" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The date by which any breakage costs (if applicable) must be submitted by Lenders to the Agent.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="breakageFeeCalculatedBy" type="BreakageCalculatedByEnum" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Where breakage cost is applicable, this enumeration defines who is calculating it - agent bank or lender.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -1248,7 +1202,7 @@
 			<xsd:documentation xml:lang="en">An event representing a change in the default rate, applicable to outstanding loans in the event that the borrower is declared to be in default.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="FacilityRateChangeEvent"/>
+			<xsd:extension base="AbstractFacilityRateChangeEvent"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="DefaultRateExpiry">
@@ -1366,7 +1320,7 @@
 			<xsd:documentation xml:lang="en">This fee represents any fee paid by the borrower to the syndicate lenders for extending an existing facility.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="NonRecurringFeePayment"/>
+			<xsd:extension base="AbstractFacilityNonRecurringFeePayment"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="FacilityFeature">
@@ -1394,8 +1348,13 @@
 		<xsd:complexContent>
 			<xsd:extension base="AbstractFacilityNotification">
 				<xsd:sequence>
-					<xsd:element ref="facilityEventGroup"/>
-					<xsd:group ref="FacilityDetails.model"/>
+					<xsd:choice>
+						<xsd:element ref="facilityEventGroup"/>
+					</xsd:choice>
+					<xsd:sequence>
+						<xsd:group ref="FacilityDetails.model"/>
+						<xsd:group ref="LoanContractDetails.model" minOccurs="0" maxOccurs="unbounded"/>
+					</xsd:sequence>
 					<xsd:element name="party" type="Party" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
@@ -1487,41 +1446,6 @@
 					</xsd:element>
 					<xsd:group ref="FacilityDetails.model"/>
 					<xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FacilityRateChangeEvent" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event describing changes in a facility-level rate.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractFacilityContractEvent">
-				<xsd:sequence>
-					<xsd:element name="rate" type="PeriodRate">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">This represents a 'surcharge' rate that may apply in addition to a regular margin (on outstanding loan contracts).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="FacilityRateChangeNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate changes in facility-level rates (e.g. penalty rate, default rate etc.).</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractFacilityNotification">
-				<xsd:sequence>
-					<xsd:element ref="facilityRateChangeGroup"/>
-					<xsd:group ref="FacilityDetails.model"/>
-					<xsd:group ref="LoanContractDetails.model" minOccurs="0" maxOccurs="unbounded"/>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
 						</xsd:annotation>
@@ -1864,7 +1788,7 @@
 			<xsd:documentation xml:lang="en">A fee associated with the funding requirements for given facility.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="NonRecurringFeePayment"/>
+			<xsd:extension base="AbstractFacilityNonRecurringFeePayment"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="FxTerms">
@@ -1966,7 +1890,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="LcFxRevaluation">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event representing a change in either the [L/C -&gt; Facility] or [Accrual -&gt; L/C] FX rates (or both) on an outstanding letter of credit.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event representing a change in either the L/C to Facility or L/C to Accrual FX rates (or both) on an outstanding letter of credit.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="AbstractLcEvent">
@@ -2265,7 +2189,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="LoanAcknowledgement">
 		<xsd:annotation>
-			<xsd:documentation>A base type to extend the FpML basic 'message' type, similar in function to the 'response' message, but specific to the needs loan asset class.</xsd:documentation>
+			<xsd:documentation>A base type to extend the FpML basic 'message' type, similar in function to the 'response' message, but specific to the needs of the loan asset class.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="Message">
@@ -2291,38 +2215,6 @@
 				<xsd:sequence>
 					<xsd:group ref="LoanAllocationParties.model"/>
 					<xsd:group ref="BuyerSeller.model" minOccurs="0"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanAllocationConfirmationNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate confirmation of trade allocation details, from counterparty to counterparty, or admin agent to counterparty.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="confirmation" type="LoanAllocationEvent">
-						<xsd:annotation>
-							<xsd:documentation>A structure to confirm the allocation of a loan trade.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:element name="allocationIdentifier" type="LoanAllocationIdentifier" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Unique allocation id used to identify the allocation record.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:sequence>
-							<xsd:element name="tradeSummary" type="LoanTradeSummary"/>
-							<xsd:group ref="FacilityDetails.model"/>
-							<xsd:element name="party" type="Party" maxOccurs="unbounded">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-						</xsd:sequence>
-					</xsd:sequence>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -2385,43 +2277,17 @@
 		<xsd:complexContent>
 			<xsd:extension base="AbstractLoanTradingNotification">
 				<xsd:sequence>
-					<xsd:element name="allocationEvent" type="LoanAllocationEvent">
-						<xsd:annotation>
-							<xsd:documentation>A structure to establish the loan trade allocation event. This structure contains an event identifier for the allocation event as well as a reference to the details of the loan trade alloocation, contained in an element in the message.  </xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="allocation" type="LoanAllocation" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>A structure defining information related to a loan trade allocation.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:choice maxOccurs="unbounded">
+						<xsd:element ref="loanAllocationEventGroup"/>
+						<xsd:element name="settlementTask" type="LoanAllocationSettlementTask"/>
+					</xsd:choice>
 					<xsd:sequence>
-						<xsd:element name="tradeSummary" type="LoanTradeSummary">
-							<xsd:annotation>
-								<xsd:documentation>A summary structure representing a loan trade.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
+						<xsd:group ref="LoanTradeAllocationDetails.model"/>
 						<xsd:group ref="FacilityDetails.model"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
 					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanAllocationPayment">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A structure that represents a payment related to a loan trade.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Payment">
-				<xsd:sequence maxOccurs="unbounded">
-					<xsd:element name="allocationReference" type="LoanAllocationReference">
+					<xsd:element name="party" type="Party" maxOccurs="unbounded">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Reference to the loan trade allocation.</xsd:documentation>
+							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -2438,6 +2304,67 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
+	<xsd:complexType name="LoanAllocationSettlementDateAvailabilityEvent" abstract="false">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An event structure defining information related to trade settlement date coordination.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanAllocationEvent">
+				<xsd:sequence>
+					<xsd:choice>
+						<xsd:element name="specificDates" type="DateList">
+							<xsd:annotation>
+								<xsd:documentation>Specific date or dates on which a trade may be settled.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:group ref="Period.model">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Specific range within which a trade may be settled.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:group>
+						<xsd:element name="onOrAfterDate" type="xsd:date">
+							<xsd:annotation>
+								<xsd:documentation>Date on or after which a trade can be settled.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+					<xsd:sequence minOccurs="0">
+						<xsd:element name="leadDays" type="xsd:positiveInteger">
+							<xsd:annotation>
+								<xsd:documentation>Number of days advance notification required to express the intent to settle a trade.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="cutOffTime" type="xsd:time">
+							<xsd:annotation>
+								<xsd:documentation>Specific cutoff time to express the intent to settle a trade.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+					<xsd:element name="noSettlePeriod" type="LoanAllocationNoSettlePeriod" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation>A period during which no settlement of a trade can occur, other than non-business days.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LoanAllocationSettlementDateFinalizationEvent" abstract="false">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An event structure defining the trade settlement date.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanAllocationEvent">
+				<xsd:sequence>
+					<xsd:element name="settlementDate" type="xsd:date">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The settlement date associated with a single loan trade allocation.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="LoanAllocationSettlementTask" abstract="false">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A structure that details tasks and their statuses, the completion of which are prerequisites to the settlement of a trade or allocation.</xsd:documentation>
@@ -2445,7 +2372,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="AbstractLoanTask">
 				<xsd:sequence>
-					<xsd:element name="allocationReference" type="LoanAllocationReference">
+					<xsd:element name="allocationReference" type="LoanAllocationReference" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Reference to a unique allocation id used to identify the allocation record.</xsd:documentation>
 						</xsd:annotation>
@@ -2475,174 +2402,15 @@
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="AbstractLoanAllocationSettlementEvent">
-				<xsd:sequence>
-					<xsd:sequence>
-						<xsd:element name="amount" type="Money">
-							<xsd:annotation>
-								<xsd:documentation>The amount settled.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="fundingFactors" type="LoanTradingCounterpartySettlementFundingFactors" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Factors impacting the setttlement cash flows.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-					<xsd:element name="facilityOutstandingsPosition" type="FacilityOutstandingsPosition">
+				<xsd:sequence minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation>A sequence for including counterparty-to-counterparty communication only (not to be used for counterparty-to-admin agent communication).</xsd:documentation>
+					</xsd:annotation>
+					<xsd:element name="fundingFactors" type="LoanTradingCounterpartySettlementFundingFactors">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">One or more accrual periods which reflect the constituent portions of the accrual amount.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Factors impacting the setttlement cash flows.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanAllocationSettlementDateAvailabilityNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate trade settlement date coordination (i.e. availability) details, between admin agent and counterparties.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="settlementDateAvailability" type="LoanSettlementDateAvailabilityEvent" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>An event structure defining information related to date availability to settle an allocation.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:group ref="LoanTradeAllocationDetails.model" maxOccurs="unbounded"/>
-						<xsd:group ref="FacilityDetails.model" maxOccurs="unbounded"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanAllocationSettlementDateFinalizationNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate finalized trade settlement date details, from admin agent to counterparties.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="settlementDateFinalization" type="LoanSettlementDateFinalizationEvent" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>An event structure defining information related to date availability to settle an allocation.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:group ref="LoanTradeAllocationDetails.model" maxOccurs="unbounded"/>
-						<xsd:group ref="FacilityDetails.model" maxOccurs="unbounded"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanAllocationSettlementNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate trade settlement details (including funding economics), from counterparty to counterparty.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanAllocationPaymentNotification">
-				<xsd:sequence>
-					<xsd:element name="settlement" type="LoanAllocationSettlementEvent" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>A structure to detail the settlement of an allocation.  </xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:group ref="LoanTradeAllocationDetails.model" maxOccurs="unbounded"/>
-						<xsd:group ref="FacilityLoanContractDetails.model" maxOccurs="unbounded"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanAllocationSettlementTaskNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate allocation-level tasks and their statuses, the completion of which are deemed by the sender of the notification to be prerequisites to the settlement of a trade or allocation.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="task" type="LoanAllocationSettlementTask" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>The task, which is a prerequisite to allocation settlement.  </xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:group ref="LoanTradeAllocationDetails.model" maxOccurs="unbounded"/>
-						<xsd:group ref="FacilityDetails.model" maxOccurs="unbounded"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanAllocationTransferFeeDueNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate transfer fee details, from admin agent to counterparty.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanAllocationPaymentNotification">
-				<xsd:sequence>
-					<xsd:element name="feeDue" type="LoanAllocationTransferFeeDueEvent" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>A structure to indicate the transfer fee due at the allocation level.  </xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:group ref="LoanTradeAllocationDetails.model" maxOccurs="unbounded"/>
-						<xsd:group ref="FacilityDetails.model" maxOccurs="unbounded"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanAllocationTransferFeeOwedNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate transfer fee details, from admin agent to counterparty.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="feeOwed" type="LoanAllocationTransferFeeOwedEvent" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>A structure to detail the fee owed to the agent for the transfer of a commitment from seller to buyer.  </xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:group ref="LoanTradeAllocationDetails.model" maxOccurs="unbounded"/>
-						<xsd:group ref="FacilityDetails.model" maxOccurs="unbounded"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -2695,20 +2463,17 @@
 						<xsd:annotation>
 							<xsd:documentation>This section is used to specify the cash generating events that are part of this 'bulk' notification. Bulk messages are to be used when communicating 2 or more events.</xsd:documentation>
 						</xsd:annotation>
-						<xsd:element ref="facilityFeePaymentGroup"/>
 						<xsd:element ref="facilityEventGroup"/>
-						<xsd:element name="accruingFeePayment" type="AccruingFeePayment"/>
-						<xsd:element name="accruingPikPayment" type="AccruingPikPayment"/>
-						<xsd:element ref="loanContractEventGroup"/>
 						<xsd:element ref="lcEventGroup"/>
+						<xsd:element ref="loanContractEventGroup"/>
 					</xsd:choice>
-					<xsd:choice maxOccurs="unbounded">
+					<xsd:sequence maxOccurs="unbounded">
 						<xsd:group ref="FacilityDetails.model"/>
-						<xsd:choice minOccurs="0">
+						<xsd:choice minOccurs="0" maxOccurs="unbounded">
 							<xsd:group ref="LetterOfCreditDetails.model"/>
 							<xsd:group ref="LoanContractDetails.model"/>
 						</xsd:choice>
-					</xsd:choice>
+					</xsd:sequence>
 					<xsd:element name="party" type="Party" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
@@ -2728,7 +2493,7 @@
 					<xsd:sequence>
 						<xsd:element name="repricingDate" type="xsd:date" minOccurs="0">
 							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The maturity date of the loan contract. In the case of a PRIME-based loan, this field should be set to the maturity date of the facility.</xsd:documentation>
+								<xsd:documentation xml:lang="en">The repricing date of the loan contract. In the case of a PRIME-based loan, this field should be set to the maturity date of the facility.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
 						<xsd:element name="maturityDate" type="xsd:date" minOccurs="0">
@@ -2792,27 +2557,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="LoanContractMaturityChange">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event representing a change of maturity date on a one or more outstanding loan contracts.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanContractEvent">
-				<xsd:sequence>
-					<xsd:element name="currentMaturityDate" type="xsd:date">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The new loan contract maturity date.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="priorMaturityDate" type="xsd:date" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The previous loan contract maturity date.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="LoanContractNotification">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate various loan contract business events.</xsd:documentation>
@@ -2828,6 +2572,27 @@
 					<xsd:element name="party" type="Party" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LoanContractMaturityChange">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An event representing a change of maturity date on a one or more outstanding loan contracts.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanContractEvent">
+				<xsd:sequence>
+					<xsd:element name="currentMaturityDate" type="xsd:date">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The new loan contract maturity date.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="priorMaturityDate" type="xsd:date" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The previous loan contract maturity date.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -2949,12 +2714,12 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="LoanPartyEventInstructionOverrideNotification">
+	<xsd:complexType name="LoanPartyEventInstructionOverrideStatement">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A set of instructions communicated by parties to override standard payment details for a specific to a set of (any) loan events.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanPartyProfileNotification">
+			<xsd:extension base="AbstractLoanPartyProfileStatement">
 				<xsd:sequence>
 					<xsd:element name="override" type="EventInstructionOverride">
 						<xsd:annotation>
@@ -2966,12 +2731,12 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="LoanPartyProfileNotification">
+	<xsd:complexType name="LoanPartyProfileStatement">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A profile generated and communicated by parties containing their relevant contact and payment details. This is communicated by parties to anyone who wishes to initiate payments and/or communicate with them.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanPartyProfileNotification">
+			<xsd:extension base="AbstractLoanPartyProfileStatement">
 				<xsd:sequence>
 					<xsd:element name="partyProfile" type="PartyProfile"/>
 					<xsd:element name="party" type="Party" maxOccurs="unbounded"/>
@@ -2979,12 +2744,12 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="LoanPartyTradingInstructionOverrideNotification">
+	<xsd:complexType name="LoanPartyTradingInstructionOverrideStatement">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A set of instructions communicated by parties to override standard payment details for a specific trade or allocation settlement only.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanPartyProfileNotification">
+			<xsd:extension base="AbstractLoanPartyProfileStatement">
 				<xsd:sequence>
 					<xsd:element name="override" type="TradingInstructionOverride"/>
 					<xsd:sequence>
@@ -3004,302 +2769,17 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="LoanSettlementDateAvailabilityEvent" abstract="false">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event structure defining information related to trade settlement date coordination.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanAllocationEvent">
-				<xsd:sequence>
-					<xsd:sequence>
-						<xsd:element name="amount" type="Money" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation>The amount settled.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-					<xsd:choice>
-						<xsd:element name="specificDates" type="DateList">
-							<xsd:annotation>
-								<xsd:documentation>Specific date or dates on which a trade may be settled.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:group ref="Period.model">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Specific range within which a trade may be settled.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:group>
-						<xsd:element name="onOrAfterDate" type="xsd:date">
-							<xsd:annotation>
-								<xsd:documentation>Date on or after which a trade can be settled.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:choice>
-					<xsd:sequence minOccurs="0">
-						<xsd:element name="leadDays" type="xsd:positiveInteger">
-							<xsd:annotation>
-								<xsd:documentation>Number of days advance notification required to express the intent to settle a trade.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="cutOffTime" type="xsd:time">
-							<xsd:annotation>
-								<xsd:documentation>Specific cutoff time to express the intent to settle a trade.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-					<xsd:element name="noSettlePeriod" type="LoanAllocationNoSettlePeriod" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>A period during which no settlement of a trade can occur, other than non-business days.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanSettlementDateFinalizationEvent" abstract="false">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event structure defining the trade settlement date.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanAllocationEvent">
-				<xsd:sequence>
-					<xsd:element name="amount" type="Money">
-						<xsd:annotation>
-							<xsd:documentation>The amount settled.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="settlementDate" type="xsd:date">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The settlement date associated with a single loan trade allocation.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanTradeConfirmationNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate confirmation of master trade details, from counterparty to counterparty.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="confirmation" type="LoanTradeEvent">
-						<xsd:annotation>
-							<xsd:documentation>A structure to confirm the original loan trade event, conveyed in the Loan Trade Notification.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:element name="tradeSummary" type="LoanTradeSummary">
-							<xsd:annotation>
-								<xsd:documentation>A summary of the trade.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:group ref="FacilityDetails.model"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanTradeEvent" abstract="false">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event structure defining counterparty-to-counterparty loan trade information. This structure contains the main (e.g. fund manager/main counterparty) trade details.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradeEvent"/>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanTradeNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate details to establish a master trade, from counterparty to counterparty.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="tradeEvent" type="LoanTradeEvent">
-						<xsd:annotation>
-							<xsd:documentation>A structure to establish the loan trade event. This structure contains an event identifier for the trade as well as a reference to the details of the trade, contained in an element in the message.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="trade" type="LoanTrade">
-						<xsd:annotation>
-							<xsd:documentation>A structure defining counterparty-to-counterparty loan trade information. This structure contains the main (e.g. fund manager/main counterparty) trade details.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:group ref="FacilityDetails.model">
-							<xsd:annotation>
-								<xsd:documentation>A model used to reference a facility by either identifier or summary.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:group>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanTradeSettlementTaskNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate master trade-level tasks and their statuses, the completion of which are deemed by the sender of the notification to be prerequisites to the settlement of a trade or allocation.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="task" type="LoanTradeSettlementTask" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>The task, which is a prerequisite to trade settlement.  </xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:element name="tradeSummary" type="LoanTradeSummary" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation>A summary of the master trade.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:group ref="FacilityDetails.model" maxOccurs="unbounded"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanTradeTransferFeeDueEvent" abstract="false">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A structure that defines details related to the admin agent's determination of transfer fee(s) owed on a trade.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradeEvent">
-				<xsd:sequence>
-					<xsd:element name="amount" type="NonNegativeMoney">
-						<xsd:annotation>
-							<xsd:documentation>Amount of transfer fee owed to the admin agent for the trade.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="dueDate" type="xsd:date">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The business date on which the transfer fee is due.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanTradeTransferFeeDueNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate transfer fee details, from admin agent to counterparty.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradePaymentNotification">
-				<xsd:sequence>
-					<xsd:element name="feeDue" type="LoanTradeTransferFeeDueEvent" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>A structure to indicate the transfer fee due at the loan trade level.  </xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:element name="tradeSummary" type="LoanTradeSummary" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation>A summary of the trade. </xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:group ref="FacilityDetails.model" maxOccurs="unbounded"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanTradeTransferFeeOwedEvent" abstract="false">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A structure that defines details related to the admin agent's determination of transfer fee(s) owed on an allocation.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradeEvent">
-				<xsd:sequence>
-					<xsd:group ref="LoanTradingTransferFeeDetermination.model">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A model used to reference a single loan trade together with all associated allocations.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:group>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanTradeTransferFeeOwedNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate transfer fee details, from admin agent to counterparty.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="feeOwed" type="LoanTradeTransferFeeOwedEvent">
-						<xsd:annotation>
-							<xsd:documentation>A structure to detail the fee owed to the agent for the transfer of a commitment from seller to buyer.  </xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:element name="tradeSummary" type="LoanTradeSummary">
-							<xsd:annotation>
-								<xsd:documentation>A summary of the trade. </xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:group ref="FacilityDetails.model"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanTransferSettlementEvent" abstract="false">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event structure defining the agent-to-counterparty trade settlement details.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanAllocationSettlementEvent">
-				<xsd:sequence>
-					<xsd:element name="amount" type="Money">
-						<xsd:annotation>
-							<xsd:documentation>The amount settled.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="facilityOutstandingsPosition" type="FacilityOutstandingsPosition">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">One or more accrual periods which reflect the constituent portions of the accrual amount.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="LoanTrade" abstract="false">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A structure that defines counterparty-to-counterparty loan trade information. This structure contains the main (e.g. fund manager/main counterparty) trade details.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="AbstractLoanTrade">
-				<xsd:sequence>
-					<xsd:element name="price" type="xsd:decimal">
+				<xsd:sequence minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation>A sequence for including counterparty-to-counterparty communication only (not to be used for counterparty-to-admin agent communication).</xsd:documentation>
+					</xsd:annotation>
+					<xsd:element name="price" type="NonNegativeDecimal">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The trade price, notated as a decimal, to be expressed as a percentage multiplied by the commitment amount.</xsd:documentation>
 						</xsd:annotation>
@@ -3323,16 +2803,43 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="LoanTradePayment">
+	<xsd:complexType name="LoanTradeEvent" abstract="false">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A structure that represents a payment related to a loan trade.</xsd:documentation>
+			<xsd:documentation xml:lang="en">An event structure defining counterparty-to-counterparty loan trade information. This structure contains the main (e.g. fund manager/main counterparty) trade details.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="Payment">
+			<xsd:extension base="AbstractLoanTradeEvent"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LoanTradeNotification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate details to establish a master trade, from counterparty to counterparty.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanTradingNotification">
 				<xsd:sequence>
-					<xsd:element name="loanTradeReference" type="LoanTradeReference" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation>A structure to establish the loan trade event.</xsd:documentation>
+					</xsd:annotation>
+					<xsd:choice>
+						<xsd:element ref="loanTradeEventGroup"/>
+						<xsd:element name="settlementTask" type="LoanTradeSettlementTask"/>
+					</xsd:choice>
+					<xsd:sequence>
+						<xsd:group ref="LoanTradeDetails.model">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">A model used to reference a single loan trade.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:group>
+						<xsd:group ref="FacilityDetails.model">
+							<xsd:annotation>
+								<xsd:documentation>A model used to reference a facility by either identifier or summary.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:group>
+					</xsd:sequence>
+					<xsd:element name="party" type="Party" maxOccurs="unbounded">
 						<xsd:annotation>
-							<xsd:documentation>Reference to the original loan trade.</xsd:documentation>
+							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -3386,6 +2893,43 @@
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="AbstractLoanTradeSummary"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LoanTradeTransferFeeDueEvent" abstract="false">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A structure that defines details related to the admin agent's determination of transfer fee(s) owed on a trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanTradeEvent">
+				<xsd:sequence>
+					<xsd:element name="amount" type="NonNegativeMoney">
+						<xsd:annotation>
+							<xsd:documentation>Amount of transfer fee owed to the admin agent for the trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="dueDate" type="xsd:date">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">The business date on which the transfer fee is due.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LoanTradeTransferFeeOwedEvent" abstract="false">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A structure that defines details related to the admin agent's determination of transfer fee(s) owed on a trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanTradeEvent">
+				<xsd:sequence>
+					<xsd:group ref="LoanTradingTransferFeeDetermination.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A model used to reference a single loan trade together with all associated allocations.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+				</xsd:sequence>
+			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="LoanTradingAccruingFeeAccrual">
@@ -3576,6 +3120,22 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="LoanTradingPayment">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A structure that represents a payment related to a loan trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="Payment">
+				<xsd:sequence maxOccurs="unbounded">
+					<xsd:element name="allocationReference" type="LoanAllocationReference">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Reference to the loan trade allocation.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="LoanTradingSettlementTaskDates">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A structure that details key dates related to a task that is a prerequisite to trade settlement.</xsd:documentation>
@@ -3598,117 +3158,36 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="LoanTransfer" abstract="false">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event structure defining counterparty-to-admin agent loan trade information.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTrade">
-				<xsd:sequence>
-					<xsd:element name="transferFeeRemittedBy" type="BuySellEnum">
-						<xsd:annotation>
-							<xsd:documentation>Party responsible for remitting the transfer fee to the admin agent (buyer or seller).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="LoanTransferFee" abstract="false">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A structure that represents countparty shares or alternatively the total amount of the assignment fee owed to the admin agent.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="remittedBy" type="BuySellEnum">
-				<xsd:annotation>
-					<xsd:documentation>Party responsible for remitting the transfer fee to the admin agent (buyer or seller).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:choice>
-				<xsd:sequence>
-					<xsd:element name="paidBy" type="LoanTransferFeePaidByEnum">
-						<xsd:annotation>
-							<xsd:documentation>Rule enumeration for transfer fee split and paid by.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="totalAmount" type="NonNegativeMoney" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation>The amount payable to the agent for re-assigning a share in one of the underlying facilities within the deal.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-				<xsd:element name="transferFeeAmounts" type="BuyerSellerAmounts">
+		<xsd:choice>
+			<xsd:sequence>
+				<xsd:element name="paidBy" type="LoanTransferFeePaidByEnum">
 					<xsd:annotation>
-						<xsd:documentation>Countparty shares of the transfer fee owed to the agent.</xsd:documentation>
+						<xsd:documentation>Rule enumeration for transfer fee split and paid by.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-			</xsd:choice>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="LoanTransferNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate details to establish a master trade, from counterparty to admin agent.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="transferEvent" type="LoanTradeEvent">
-						<xsd:annotation>
-							<xsd:documentation>A structure to establish the loan transfer event. This structure contains an event identifier for the trade as well as a reference to the details of the trade, contained in an element in the message.  </xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="transfer" type="LoanTransfer">
-						<xsd:annotation>
-							<xsd:documentation>An event structure defining loan transfer information, sent from counterparty to agent. This structure contains the main (e.g. fund manager/main counterparty) trade details.  </xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:group ref="FacilityDetails.model"/>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="LoanTransferSettlementNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate trade settlement position and outstandings details, from admin agent to counterparty.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanTradingNotification">
-				<xsd:sequence>
-					<xsd:element name="settlement" type="LoanTransferSettlementEvent" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>The transfer settlement event.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:group ref="LoanTradeAllocationDetails.model" maxOccurs="unbounded"/>
-						<xsd:group ref="FacilityLoanContractDetails.model" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation>A model used to reference a facility together with all current contract-level information.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:group>
-						<xsd:element name="party" type="Party" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
+				<xsd:element name="totalAmount" type="NonNegativeMoney" minOccurs="0">
+					<xsd:annotation>
+						<xsd:documentation>The amount payable to the agent for re-assigning a share in one of the underlying facilities within the deal.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:sequence>
+			<xsd:element name="transferFeeAmounts" type="BuyerSellerAmounts">
+				<xsd:annotation>
+					<xsd:documentation>Countparty shares of the transfer fee owed to the agent.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
 	</xsd:complexType>
 	<xsd:complexType name="MandatoryCostRateChange">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An event representing a change in the mandatory cost rate, applicable to certain outstanding loans in the UK market.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="FacilityRateChangeEvent"/>
+			<xsd:extension base="AbstractFacilityRateChangeEvent"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="MandatoryCostRateExpiry">
@@ -3724,7 +3203,7 @@
 			<xsd:documentation xml:lang="en">An event describing a non-recurring fee being paid at either the loan contract or facility level.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="NonRecurringFeePayment">
+			<xsd:extension base="AbstractFacilityNonRecurringFeePayment">
 				<xsd:sequence>
 					<xsd:element name="type" type="NonRecurringMiscFeeType"/>
 				</xsd:sequence>
@@ -3758,37 +3237,6 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="NonRecurringFeePayment" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An event describing a non-recurring fee being paid at either the loan contract or facility level.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractFacilityContractEvent">
-				<xsd:sequence>
-					<xsd:element name="amount" type="MoneyWithParticipantShare"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="NonRecurringFeePaymentNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification used to communicate a non-recurring fee payment made by the borrower.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractContractNotification">
-				<xsd:sequence>
-					<xsd:element ref="facilityFeePaymentGroup"/>
-					<xsd:group ref="FacilityDetails.model"/>
-					<xsd:group ref="LoanContractDetails.model" minOccurs="0" maxOccurs="unbounded"/>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="NonRecurringMiscFeeType">
 		<xsd:annotation>
@@ -3967,7 +3415,7 @@
 			<xsd:documentation xml:lang="en">An event representing a change in the penalty rate applicable to outstanding loans.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="FacilityRateChangeEvent"/>
+			<xsd:extension base="AbstractFacilityRateChangeEvent"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="PenaltyRateExpiry">
@@ -3998,26 +3446,10 @@
 		<xsd:complexContent>
 			<xsd:extension base="AbstractFacilityEvent">
 				<xsd:sequence>
-					<xsd:element name="repayment" type="Repayment"/>
-					<xsd:element name="commitmentAdjustment" type="CommitmentAdjustment" minOccurs="0"/>
-					<xsd:element name="breakageFeePayment" type="BreakageFeePayment" minOccurs="0"/>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="PrepaymentNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification designed to communicate the specific business events associated with a pre-payment made by the borrower.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractContractNotification">
-				<xsd:sequence>
-					<xsd:element name="prepayment" type="Prepayment"/>
-					<xsd:group ref="FacilityDetails.model"/>
-					<xsd:group ref="LoanContractDetails.model"/>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
+					<xsd:element name="amount" type="MoneyWithParticipantShare"/>
+					<xsd:element name="prepaymentFee" type="MoneyWithParticipantShare" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
+							<xsd:documentation>A structure representing a facility prepayment fee being made by the borrower.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -4084,56 +3516,27 @@
 			<xsd:documentation xml:lang="en">An event representing the prepayment structure associated within a facility.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AbstractFacilityEvent">
+			<xsd:extension base="AbstractLoanServicingEvent">
 				<xsd:sequence>
-					<xsd:sequence>
-						<xsd:element name="maturingContracts">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A list of all contracts that are maturing during the rollover event.</xsd:documentation>
-							</xsd:annotation>
-							<xsd:complexType>
-								<xsd:group ref="LoanContractDetails.model" maxOccurs="unbounded"/>
-							</xsd:complexType>
-						</xsd:element>
-						<xsd:element name="currentContracts">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">A list of all contracts whose rates are resetting or contracts that are initiating as part of the rollover event.</xsd:documentation>
-							</xsd:annotation>
-							<xsd:complexType>
-								<xsd:sequence>
-									<xsd:element name="contract" type="LoanContract" maxOccurs="unbounded"/>
-								</xsd:sequence>
-							</xsd:complexType>
-						</xsd:element>
-					</xsd:sequence>
-					<xsd:choice maxOccurs="unbounded">
+					<xsd:element name="currentContracts">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The optional business events that can be combined to represent all the actions/chash flows that take place during the rollover.</xsd:documentation>
+							<xsd:documentation xml:lang="en">A list of references to all contracts whose rates are resetting or that are terminating as part of a rollover event.</xsd:documentation>
 						</xsd:annotation>
-						<xsd:element name="baseRateSet" type="LoanContractBaseRateSet"/>
-						<xsd:element name="borrowing" type="Borrowing"/>
-						<xsd:element name="commitmentAdjustment" type="CommitmentAdjustment"/>
-						<xsd:element name="interestCapitalization" type="InterestCapitalization"/>
-						<xsd:element name="interestPayment" type="LoanInterestPayment"/>
-						<xsd:element name="repayment" type="Repayment"/>
-					</xsd:choice>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="RolloverNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan servicing notification designed to communicate the combination of business events associated with a rollover transaction.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractContractNotification">
-				<xsd:sequence>
-					<xsd:element name="rollover" type="Rollover"/>
-					<xsd:group ref="FacilityDetails.model"/>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="loanContractReference" type="LoanContractReference" maxOccurs="unbounded"/>
+							</xsd:sequence>
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="newContracts">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
+							<xsd:documentation xml:lang="en">A list of all contracts whose rates are resetting or that are initiating as part of the rollover event.</xsd:documentation>
 						</xsd:annotation>
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="contract" type="LoanContract" maxOccurs="unbounded"/>
+							</xsd:sequence>
+						</xsd:complexType>
 					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
@@ -4316,7 +3719,7 @@
 			<xsd:documentation xml:lang="en">A structure that represents a fee, also known as Participation Fee, Arrangement Fee etc. This fee represents compensation to the members of the lending syndicate (and sometimes to institutional investors as well) in return for their commitment of capital.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="NonRecurringFeePayment"/>
+			<xsd:extension base="AbstractFacilityNonRecurringFeePayment"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="UtilizationAmounts">
@@ -4358,7 +3761,7 @@
 			<xsd:documentation xml:lang="en">A fee structure that represents a payment made by the borrower to the syndicate lenders for processing and accepting a waiver request. The request is sent by the borrower to obtain approval from the syndicate lenders formally requesting waivers around particular terms of the credit agreement.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="NonRecurringFeePayment"/>
+			<xsd:extension base="AbstractFacilityNonRecurringFeePayment"/>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="WithholdingTaxReason">
@@ -4768,7 +4171,7 @@
 			</xsd:element>
 			<xsd:element name="issuingBankPartyReference" type="PartyReference">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Party references to any guarantors associated with the facility borrower.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Party references to any letter of credit issuers associated with the facility borrower.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="beneficiaryPartyReference" type="PartyReference" minOccurs="0">
@@ -4828,12 +4231,26 @@
 			<xsd:documentation xml:lang="en">A model used to reference a single loan trade together with all associated allocations.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="allocationId" type="LoanAllocationIdentifier" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A party-specific allocation identifier.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="tradeSummary" type="LoanTradeSummary"/>
+			<xsd:choice maxOccurs="unbounded">
+				<xsd:element name="allocationId" type="LoanAllocationIdentifier">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A party-specific allocation identifier.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="allocation" type="LoanAllocation">
+					<xsd:annotation>
+						<xsd:documentation>A structure defining information related to a loan trade allocation.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:choice>
+				<xsd:element name="tradeIdentifier" type="TradeIdentifier">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Unique trade ids used to identify the trade record.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="tradeSummary" type="LoanTradeSummary"/>
+			</xsd:choice>
 		</xsd:sequence>
 	</xsd:group>
 	<xsd:group name="LoanTradingCounterpartyCashSettlementRules.model">
@@ -4862,6 +4279,28 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:group>
+	<xsd:group name="LoanTradeDetails.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A model used to reference a single loan trade.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="tradeIdentifier" type="TradeIdentifier">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Unique trade ids used to identify the trade record.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="tradeSummary" type="LoanTradeSummary">
+				<xsd:annotation>
+					<xsd:documentation>A structure that defines all loan trade information i.e. this structure contains the main (e.g. fund manager/main counterparty) trade details.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="trade" type="LoanTrade">
+				<xsd:annotation>
+					<xsd:documentation>A structure that defines counterparty-to-counterparty loan trade information. This structure contains the main (e.g. fund manager/main counterparty) trade details.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
 	</xsd:group>
 	<xsd:group name="LoanTradingParticipationSettlementTerms.model">
 		<xsd:annotation>
@@ -5062,51 +4501,34 @@
 			<xsd:documentation xml:lang="en">A term loan facility.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
-	<!--**** NON-RECURRING FEE EVENT SUBSTITUTION GROUP ****-->
-	<xsd:element name="facilityFeePaymentGroup" type="NonRecurringFeePayment" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Head of the substitution group for all facility fee payment events.</xsd:documentation>
-		</xsd:annotation>
-	</xsd:element>
-	<xsd:element name="amendmentFeePayment" type="AmendmentFeePayment" substitutionGroup="facilityFeePaymentGroup"/>
-	<xsd:element name="breakageFeePayment" type="BreakageFeePayment" substitutionGroup="facilityFeePaymentGroup"/>
-	<xsd:element name="facilityExtensionFeePayment" type="FacilityExtensionFeePayment" substitutionGroup="facilityFeePaymentGroup"/>
-	<xsd:element name="fundingFeePayment" type="FundingFeePayment" substitutionGroup="facilityFeePaymentGroup"/>
-	<xsd:element name="miscFeePayment" type="MiscFeePayment" substitutionGroup="facilityFeePaymentGroup"/>
-	<xsd:element name="upfrontFeePayment" type="UpfrontFeePayment" substitutionGroup="facilityFeePaymentGroup"/>
-	<xsd:element name="waiverFeePayment" type="WaiverFeePayment" substitutionGroup="facilityFeePaymentGroup"/>
-	<!--**** ACCRUING FEE CHANGE EVENT SUBSTITUTION GROUP ****-->
-	<xsd:element name="accruingFeeChangeGroup" type="AbstractFacilityEvent" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Head of the substitution group for all facility events.</xsd:documentation>
-		</xsd:annotation>
-	</xsd:element>
-	<xsd:element name="accruingFeeChange" type="AccruingFeeChange" substitutionGroup="accruingFeeChangeGroup"/>
-	<xsd:element name="accruingFeeExpiry" type="AccruingFeeExpiry" substitutionGroup="accruingFeeChangeGroup"/>
 	<!--**** FACILITY EVENT SUBSTITUTION GROUP ****-->
 	<xsd:element name="facilityEventGroup" type="AbstractFacilityEvent" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Head of the substitution group for all facility events.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<xsd:element name="accrualOptionChange" type="AccrualOptionChangeEvent" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="accruingFeeChange" type="AccruingFeeChange" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="accruingFeeExpiry" type="AccruingFeeExpiry" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="accruingFeePayment" type="AccruingFeePayment" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="accruingPikPayment" type="AccruingPikPayment" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="amendmentFeePayment" type="AmendmentFeePayment" substitutionGroup="facilityEventGroup"/>
 	<xsd:element name="commitmentAdjustment" type="CommitmentAdjustment" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="defaultRateChange" type="DefaultRateChange" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="defaultRateExpiry" type="DefaultRateExpiry" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="facilityExtensionFeePayment" type="FacilityExtensionFeePayment" substitutionGroup="facilityEventGroup"/>
 	<xsd:element name="facilityTermination" type="FacilityTermination" substitutionGroup="facilityEventGroup"/>
-	<xsd:element name="rollover" type="Rollover" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="fundingFeePayment" type="FundingFeePayment" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="mandatoryCostRateChange" type="MandatoryCostRateChange" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="mandatoryCostRateExpiry" type="MandatoryCostRateExpiry" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="miscFeePayment" type="MiscFeePayment" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="penaltyRateChange" type="PenaltyRateChange" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="penaltyRateExpiry" type="PenaltyRateExpiry" substitutionGroup="facilityEventGroup"/>
 	<xsd:element name="prepayment" type="Prepayment" substitutionGroup="facilityEventGroup"/>
-	<!--**** FACILITY RATE UPDATE EVENT SUBSTITUTION GROUP ****-->
-	<xsd:element name="facilityRateChangeGroup" type="AbstractFacilityContractEvent" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Head of the substitution group for all facility rate update events.</xsd:documentation>
-		</xsd:annotation>
-	</xsd:element>
-	<xsd:element name="defaultRateChange" type="DefaultRateChange" substitutionGroup="facilityRateChangeGroup"/>
-	<xsd:element name="defaultRateExpiry" type="DefaultRateExpiry" substitutionGroup="facilityRateChangeGroup"/>
-	<xsd:element name="mandatoryCostRateChange" type="MandatoryCostRateChange" substitutionGroup="facilityRateChangeGroup"/>
-	<xsd:element name="mandatoryCostRateExpiry" type="MandatoryCostRateExpiry" substitutionGroup="facilityRateChangeGroup"/>
-	<xsd:element name="penaltyRateChange" type="PenaltyRateChange" substitutionGroup="facilityRateChangeGroup"/>
-	<xsd:element name="penaltyRateExpiry" type="PenaltyRateExpiry" substitutionGroup="facilityRateChangeGroup"/>
+	<xsd:element name="upfrontFeePayment" type="UpfrontFeePayment" substitutionGroup="facilityEventGroup"/>
+	<xsd:element name="waiverFeePayment" type="WaiverFeePayment" substitutionGroup="facilityEventGroup"/>
 	<!--**** LOAN CONTRACT EVENT SUBSTITUTION GROUP ****-->
-	<xsd:element name="loanContractEventGroup" type="AbstractLoanContractEvent" abstract="true">
+	<xsd:element name="loanContractEventGroup" type="AbstractLoanServicingEvent" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Head of the substitution group for all loan contract events.</xsd:documentation>
 		</xsd:annotation>
@@ -5114,10 +4536,12 @@
 	<xsd:element name="adjustment" type="LoanContractAdjustment" substitutionGroup="loanContractEventGroup"/>
 	<xsd:element name="baseRateSet" type="LoanContractBaseRateSet" substitutionGroup="loanContractEventGroup"/>
 	<xsd:element name="borrowing" type="Borrowing" substitutionGroup="loanContractEventGroup"/>
+	<xsd:element name="breakageFeePayment" type="BreakageFeePayment" substitutionGroup="loanContractEventGroup"/>
 	<xsd:element name="interestCapitalization" type="InterestCapitalization" substitutionGroup="loanContractEventGroup"/>
 	<xsd:element name="interestPayment" type="LoanInterestPayment" substitutionGroup="loanContractEventGroup"/>
 	<xsd:element name="maturityChange" type="LoanContractMaturityChange" substitutionGroup="loanContractEventGroup"/>
 	<xsd:element name="repayment" type="Repayment" substitutionGroup="loanContractEventGroup"/>
+	<xsd:element name="rollover" type="Rollover" substitutionGroup="loanContractEventGroup"/>
 	<!--**** LETTER OF CREDIT EVENT SUBSTITUTION GROUP ****-->
 	<xsd:element name="lcEventGroup" type="AbstractLcEvent" abstract="true">
 		<xsd:annotation>
@@ -5131,6 +4555,29 @@
 	<xsd:element name="lcRateChange" type="LcRateChange" substitutionGroup="lcEventGroup"/>
 	<xsd:element name="lcRenewal" type="LcRenewal" substitutionGroup="lcEventGroup"/>
 	<xsd:element name="lcTermination" type="LcTermination" substitutionGroup="lcEventGroup"/>
+	<!--**** LOAN TRADE EVENT SUBSTITUTION GROUP ****-->
+	<xsd:element name="loanTradeEventGroup" type="AbstractLoanTradeEvent" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Head of the substitution group for all loan trade events.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="loanTrade" type="LoanTradeEvent" substitutionGroup="loanTradeEventGroup"/>
+	<xsd:element name="loanTradeConfirmation" type="LoanTradeEvent" substitutionGroup="loanTradeEventGroup"/>
+	<xsd:element name="loanTradeFeeDue" type="LoanTradeTransferFeeDueEvent" substitutionGroup="loanTradeEventGroup"/>
+	<xsd:element name="loanTradeFeeOwed" type="LoanTradeTransferFeeOwedEvent" substitutionGroup="loanTradeEventGroup"/>
+	<!--**** LOAN ALLOCATION EVENT SUBSTITUTION GROUP ****-->
+	<xsd:element name="loanAllocationEventGroup" type="AbstractLoanAllocationEvent" abstract="true">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Head of the substitution group for all loan trade allocation events.</xsd:documentation>
+		</xsd:annotation>
+	</xsd:element>
+	<xsd:element name="loanAllocation" type="LoanAllocationEvent" substitutionGroup="loanAllocationEventGroup"/>
+	<xsd:element name="loanAllocationConfirmation" type="LoanAllocationEvent" substitutionGroup="loanAllocationEventGroup"/>
+	<xsd:element name="loanAllocationSettlement" type="LoanAllocationSettlementEvent" substitutionGroup="loanAllocationEventGroup"/>
+	<xsd:element name="loanAllocationFeeDue" type="LoanAllocationTransferFeeDueEvent" substitutionGroup="loanAllocationEventGroup"/>
+	<xsd:element name="loanAllocationFeeOwed" type="LoanAllocationTransferFeeOwedEvent" substitutionGroup="loanAllocationEventGroup"/>
+	<xsd:element name="loanAllocationSettlementDateAvailability" type="LoanAllocationSettlementDateAvailabilityEvent" substitutionGroup="loanAllocationEventGroup"/>
+	<xsd:element name="loanAllocationSettlementDateFinalization" type="LoanAllocationSettlementDateFinalizationEvent" substitutionGroup="loanAllocationEventGroup"/>
 	<!--============================================-->
 	<!-- FpML Messages                              -->
 	<!--============================================-->
@@ -5140,37 +4587,16 @@
 	<xsd:element name="loanNotificationException" type="LoanNotificationException"/>
 	<xsd:element name="loanNotificationRetracted" type="LoanNotificationRetracted"/>
 	<!--**** PARTY PROFILE NOTIFICATION ELEMENTS ****-->
-	<xsd:element name="loanPartyEventInstructionOverrideNotification" type="LoanPartyEventInstructionOverrideNotification"/>
-	<xsd:element name="loanPartyProfileNotification" type="LoanPartyProfileNotification"/>
-	<xsd:element name="loanPartyTradingInstructionOverrideNotification" type="LoanPartyTradingInstructionOverrideNotification"/>
+	<xsd:element name="loanPartyEventInstructionOverrideStatement" type="LoanPartyEventInstructionOverrideStatement"/>
+	<xsd:element name="loanPartyProfileStatement" type="LoanPartyProfileStatement"/>
+	<xsd:element name="loanPartyTradingInstructionOverrideStatement" type="LoanPartyTradingInstructionOverrideStatement"/>
 	<!--**** LOAN SERVICING NOTIFICATION ELEMENTS ****-->
-	<xsd:element name="accrualOptionChangeNotification" type="AccrualOptionChangeNotification"/>
-	<xsd:element name="accruingFeeChangeNotification" type="AccruingFeeChangeNotification"/>
-	<xsd:element name="accruingFeePaymentNotification" type="AccruingFeePaymentNotification"/>
-	<xsd:element name="accruingPikPaymentNotification" type="AccruingPikPaymentNotification"/>
 	<xsd:element name="facilityNotification" type="FacilityNotification"/>
-	<xsd:element name="facilityRateChangeNotification" type="FacilityRateChangeNotification"/>
 	<xsd:element name="lcNotification" type="LcNotification"/>
 	<xsd:element name="loanContractNotification" type="LoanContractNotification"/>
-	<xsd:element name="nonRecurringFeePaymentNotification" type="NonRecurringFeePaymentNotification"/>
-	<xsd:element name="prepaymentNotification" type="PrepaymentNotification"/>
-	<xsd:element name="rolloverNotification" type="RolloverNotification"/>
 	<!--**** LOAN TRADE NOTIFICATION ELEMENTS ****-->
-	<xsd:element name="loanAllocationConfirmationNotification" type="LoanAllocationConfirmationNotification"/>
 	<xsd:element name="loanAllocationNotification" type="LoanAllocationNotification"/>
-	<xsd:element name="loanAllocationSettlementNotification" type="LoanAllocationSettlementNotification"/>
-	<xsd:element name="loanAllocationSettlementTaskNotification" type="LoanAllocationSettlementTaskNotification"/>
-	<xsd:element name="loanAllocationSettlementDateAvailabilityNotification" type="LoanAllocationSettlementDateAvailabilityNotification"/>
-	<xsd:element name="loanAllocationSettlementDateFinalizationNotification" type="LoanAllocationSettlementDateFinalizationNotification"/>
-	<xsd:element name="loanAllocationTransferFeeDueNotification" type="LoanAllocationTransferFeeDueNotification"/>
-	<xsd:element name="loanAllocationTransferFeeOwedNotification" type="LoanAllocationTransferFeeOwedNotification"/>
-	<xsd:element name="loanTradeConfirmationNotification" type="LoanTradeConfirmationNotification"/>
 	<xsd:element name="loanTradeNotification" type="LoanTradeNotification"/>
-	<xsd:element name="loanTradeSettlementTaskNotification" type="LoanTradeSettlementTaskNotification"/>
-	<xsd:element name="loanTradeTransferFeeOwedNotification" type="LoanTradeTransferFeeOwedNotification"/>
-	<xsd:element name="loanTradeTransferFeeDueNotification" type="LoanTradeTransferFeeDueNotification"/>
-	<xsd:element name="loanTransferNotification" type="LoanTransferNotification"/>
-	<xsd:element name="loanTransferSettlementNotification" type="LoanTransferSettlementNotification"/>
 	<!--**** STATEMENT ELEMENTS ****-->
 	<xsd:element name="dealStatement" type="DealStatement"/>
 	<xsd:element name="facilityStatement" type="FacilityStatement"/>
