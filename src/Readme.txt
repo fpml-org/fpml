@@ -1,4 +1,4 @@
-Copyright © 2017 International Swaps and Derivatives Association. All rights reserved.
+Copyright © 2018 International Swaps and Derivatives Association. All rights reserved.
 --------------------------------------------------------------------------------------
 
 FpML 5.x - Readme file
@@ -14,7 +14,7 @@ There are two sets of documentation for each view published in FpML:
 
 For each of these views, there are schema files and example sub-directories.
 
-The schema files are labelled fpml-XXX-MajorVersion-MinorVersion.xsd (e.g. fpml-main-5-10.xsd), for better readability the version number is omitted from the schema names below.
+The schema files are labelled fpml-XXX-MajorVersion-MinorVersion.xsd (e.g. fpml-main-5-11.xsd), for better readability the version number is omitted from the schema names below.
 
 Confirmation Schemas:
 
