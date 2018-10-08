@@ -1,6 +1,13 @@
 <section name="CHANGES IN THIS VERSION">
-	<section name="Changes in FpML 5.10a Last Call Working Draft (build#1)" view="regreporting,!reporting !confirmation !pretrade !transparency !recordkeeping !legal">
-		<bullet>Redesigned Regulatory Reporting Framework
+	<section name="Changes in FpML 5.11 First Working Draft (build#1)" view="regreporting,!reporting !confirmation !pretrade !transparency !recordkeeping !legal">
+		<bullets>
+			<bullet>Redesigned Regulatory Reporting Framework
+				<bullets>
+					<bullet>Version 5.10a (Regreporting View) is no longer supported. See the new reporting redesign messages (regulatoryDisclosure) introduced in version 5.11 (Recordkeeping View).</bullet>
+				</bullets>
+			</bullet>
+		</bullets>
+<!--		<bullet>Redesigned Regulatory Reporting Framework
 			<bullets>
 				<bullet>Version 5.10a is a parallel version to 5.10. It contains a redesigned reporting process that, if adopted, would provide the following benefits:
 					<bullets>
@@ -26,31 +33,97 @@
 					</bullets>
 				</bullet>
 			</bullets>
-		</bullet>
+		</bullet>-->
 	</section>	
-	<section name="Changes in FpML 5.10 Recommendation (build#5)" view="!regreporting">
+	<section name="Changes in FpML 5.11 First Working Draft (build#1)" view="!regreporting">
 		<bullets>
-			<bullet view="!legal">Regulatory Reporting:<bullets>
-				<bullet>ESMA MiFID II Support<bullets>
-					<bullet>Changed the type of the "multiplier" element within the Future and ExchangeTradedContract complex types (both extending ExchangeTraded) from xsd:positiveInteger to PositiveDecimal (FpML native type).<bullets>
-						<bullet>The element was previously defined in both contexts with type xsd:positiveInteger – the proposal is to change this to PositiveDecimal (FpML native type). As this is a relaxation of the existing type constraint, the change is backward-compatible with existing documents. The expectation is that the multiplier would continue to be presented as a positive integer in existing usages.</bullet>
-						<bullet>The rationale for this change is to support exchange-traded futures and options on Commodity underlyers, where there is an implied conversion ratio between the contract unit size and the price quotation units. For example, the CME Gold Kilo Futures contract specifies the Contract Unit as  One kilogram (32.15 troy ounces), whereas the Price Quotation is in terms of U.S. Dollars and Cents per troy ounce.</bullet>
-						<bullet>In this case, the equivalent FpML future representation would require 32.15 as the value of future/multiplier (e.g. within the instrumentTradeDetails model), however this is not permitted in the FpML schema as multiplier is currently defined as xsd:positiveInteger. This has implications for parties using FpML to support internal workflows for regulatory reporting e.g. under MiFID II/MiFIR. Further, the equivalent property in the ISO 20022 MiFIR message set is defined using ISO 20022 native type NonNegativeDecimalNumber. It makes sense for the FpML type to be (at least) as permissive as the ISO type within the context of an integrated workflow (we can debate whether a price multiplier of zero is permissible ...).</bullet>						
-						<bullet>The change was unanimously supported by the RPTWG for inclusion in 5.10 Recommendation as it is the result of direct implementation feedback, consistent with FpML change guidelines.</bullet>
-					</bullets>
+			<bullet>Redesigned Regulatory Reporting Framework (Recordkeeping View)
+				<bullets>
+					<bullet>Recorkdeeping view contains a redesigned reporting process that, if adopted, would provide the following benefits:
+						<bullets>
+							<bullet>simplify the submission and updating process for reporting parties, and reduce implementation effort</bullet>
+							<bullet>simplify internal processes for trade repositories (such as mapping and validation) and thereby reduce cost, </bullet>
+							<bullet>more closely align with requirements from regulators, reducing errors and uncertainties in reporting to regulators, and </bullet>
+							<bullet>improve data quality overall, and reduces systemic risk in the market.</bullet>
+						</bullets>
 					</bullet>
+					<bullet>A new set of messages is being introduced:
+						<bullets>
+							<bullet>regulatoryDisclosure - new message to be used for reporting record keeping information to trade repositories (TRs)</bullet>
+							<bullet>regulatoryReportingAcknowledgement - response message acknowledging the request and providing a status on the submission</bullet>
+							<bullet>regulatoryReportingException - exception message</bullet>
+							<bullet>regulatoryWithdrawal - message used to used to withdraw from reporting to one or multiple regulators</bullet>
+							<bullet>requestRegulatoryReportingStatus - message used to request the reporting status of a trade earlier submitted</bullet>
+							<bullet>regulatoryReportingStatus - response message indicated the status of a trade with respect to relevant regulators.</bullet>
+						</bullets>
+					</bullet>
+					<bullet>Examples and documentation
+						<bullets>
+							<bullet>See documentation section 3.5 "Business Process Architecture" subsection "Redesigned Regulatory Framework" available in Recordkeeping view only.</bullet>
+							<bullet>See [Recodkeeping View]\new-events - Examples of the new reporting format (regulatoryDisclosure) used in a variety of events such as initial submission, amendment, termination, or withdrawal</bullet>
+							<bullet>See [Recodkeeping View]\use-cases - Full set of messages illustrating business scenarios using the new reporting format (regulatoryDisclosure and related messages.)</bullet>
+						</bullets>
+					</bullet>
+					<bullet>The Standards Committee is publishing this new, redesigned regulatory reporting format (regulatoryDisclosure) for feedback. Send feedback to rptwgchair@fpml.org</bullet>
+					<bullet>The redesigned effort reduces complexity and results in a simpler message more aligned with what regulators are looking for.  The new format benefits existing users of FpML as well as new users new to FpML.</bullet>
 				</bullets>
-				</bullet>
-			</bullets>
 			</bullet>
 			<bullet view="confirmation">Syndicated Loan (Confirmation View)<bullets>
-				<bullet>For the Recommendation, one minor change has been made to the Loan schema: made "FacilityLoanContractDetails.model" structure (inside the LoanAllocationSettlementNotification message) required and unbounded (1..n) for consistency with related messages</bullet>
-				<bullet>In addition, annotations were fleshed out or added where missing.</bullet>
-			</bullets>
-			</bullet>
-			<bullet view="!legal">Validation Rules:<bullets>
-				<bullet>Updated rules ird-2 and ird-5 by adding a precondition so the rules get triggered only when periods are M (month) or Y (year).</bullet>
-				<bullet>Removed rule ird-12 since there are too many indices in the market (e.g. CNY) for which the rule doesn't apply</bullet>
+				<bullet>For Working Draft 1, there are significant, major design approach changes for the Loan FpML schema.  These changes are based on deep and extensive conversations with working group members, and have been made to support uniformity and consistency of design, extensibility, and simplification (e.g. reducing the number of different message element "wrappers" in favor of utilizing "substitution groups" more consistently).  These changes include:<bullets>
+					<bullet>1. Remove the event differentiation between "trade" and "transfer"<bullets>
+						<bullet>The differentiation between the term "trade" and "transfer" was eliminated from the Loan FpML schema as this was creating confusion.<bullets>
+							<bullet>The trade (LoanTrade complex type) structure has been remodeled such that the elements of price, transferFee, LoanTradingCounterpartyCashSettlementRules.model, and LoanTradingParticipcationSettlementTerms.model have all been placed on an optional sequence, to be included when the expression of the trade is between counterparties (as opposed to between counterparty and agent).</bullet>
+							<bullet>The loanAllocationSettlement (LoanAllocationSettlementEvent complex type) event has been remodeled such that the element of fundingFactors has been placed on an optional sequence, to be included when the expression of the settlement of the allocation is between counterparties (as opposed to between counterparty and agent).</bullet>
+						</bullets></bullet>
+						<bullet>These changes place more onus on the implementer to understand when it is appropriate to send the optional sequences mentioned above.  XML examples describing the way to appropriately use these new optional sequences will be produced.</bullet>
+					</bullets></bullet>
+					<bullet>2. Redesign existing substitution groups.<bullets>
+						<bullet>In FpML 5.10 and earlier, substitution groups utilized by the loan servicing type messages were not organized in consistent ways.  I.e. some substitution groups seemed to aggregate events by fee-types in one instance, while others seemed to aggregate events by structural location.  For example, in FpML 5.10 the "facilityFeePaymentGroup" is utilized for non-recurring fee events at both the facility and contract level.</bullet>
+						<bullet>To remedy the inconsistent application of substitution groups across the loan servicing type message set, the substitution groups were redesigned and reorganized into:<bullets>
+							<bullet>facilityEventGroup – this group now contains all facility-level events based on the AbstractFacilityEvent type.</bullet>
+							<bullet>loanContractEventGroup – this group now contains all loan contract-level events based on the AbstractLoanServicingEvent type.</bullet>
+							<bullet>lcEventGroup – this group now contains all letter of credit-level events based on the AbstractLcEvent type.</bullet>
+							<bullet>loanTradeEventGroup – this group now contains all trade-level events based on the AbstractLoanTradeEvent type.</bullet>
+							<bullet>loanAllocationEventGroup – this group now contains all allocation-level events based on the AbstractLoanAllocationEvent type.</bullet>
+						</bullets></bullet>
+					</bullets></bullet>
+					<bullet>3. Add abstract types to support better organization within the above-mentioned substitution groups<bullets>						
+						<bullet>AbstractFacilityNonRecurringFeeEvent <bullets>
+							<bullet>This abstract type allows nonrecurring fee payment events to derive from:</bullet>
+						</bullets></bullet>
+						<bullet>AbstractFacilityRateChangeEvent</bullet>
+						<bullet>AbstractLoanNonRecurringFeeEvent</bullet>
+					</bullets></bullet>
+					<bullet>4. Add events to make the design more consistent across the Loan FpML schema<bullets>
+						<bullet>AccrualOptionChangeEvent <bullets>
+							<bullet>Oddly, there was no AccrualOptionChangeEvent, even though other similar events were expressed as such (e.g. AccruingFeeChange).  The elements related to this business event were described as "loose" elements within a message element wrapper that was derived directly from AbstractContractNotification.  As such, a new AccrualOptionChangeEvent was created that inherits from AbstractFacilityEvent, and extends it with the necessary elements.  This also allows this event to reside within the facilityEventGroup substitution group.</bullet>
+						</bullets></bullet>
+					</bullets></bullet>
+					<bullet>5. Change approach for the treatment of embedded events <bullets>
+						<bullet>For Repayment and Rollover events, the embedded events have been stripped out.  These embedded events already existed as stand-alone events, and the approach of embedding events created redundant expression of certain elements, and ambiguity around utilization.<bullets>
+							<bullet>maturingContracts – this has been renamed to currentContracts</bullet>
+							<bullet>currentContracts – this has been renamed to newContracts</bullet>
+						</bullets></bullet>
+						<bullet>Going forward, sending of events with embedded events can be accomplished by one of two ways:<bullets>
+							<bullet>Send all events as separate servicing event notifications, relating the notifications via the eventIdentifier/parentEventIdentifier relationship structure introduced in 5.10; or,</bullet>
+							<bullet>Send all related events within the same loanBulkServicingNotification message element wrapper, relating events via the eventIdentifier/parentEventIdentifier relationship mentioned above.</bullet>
+						</bullets></bullet>
+						<bullet>This approach places more onus on the implementer of the schema to understand which events must be associated with each other, and write business validation rules accordingly.  XML examples will be produced to explicitly articulate this schema change.</bullet>
+					</bullets></bullet>
+					<bullet>6. Streamline message element wrappers<bullets>
+						<bullet>By reorganizing substitution groups as noted above, it became possible to streamline message element "wrappers" into core types.  This approach had been partially implemented in previous FpML versions. Message element wrappers were streamlined into the following:<bullets>
+							<bullet>loanContractNotification – this message element wrapper now contains a substitution group with all loan contract-level events. </bullet>
+							<bullet>lcNotification – this message element wrapper now contains a substitution group with all letter of credit-level events.</bullet>
+							<bullet>facilityNotification – this message element wrapper now contains a substitution group with all facility-level events.</bullet>
+							<bullet>loanBulkServicingNotification – this message element wrapper now contains the substitution groups found in loanContractNotification, lcNotification, and facilityNotification.  The list of servicing events that can be included in the loanBulkServicingNotification is now more exhaustive.</bullet>
+							<bullet>loanTradeNotification – this message element wrapper now contains a substitution group with all trade-level events.  It also contains the settlementTask (LoanTradeSettlementTask complex type) for trade-level tasks, on a choice sequence with the loanTradeEventGroup, so that this single message can now be conveyed to represent both trade events and trade tasks.</bullet>
+						</bullets></bullet>
+					</bullets></bullet>
+					<bullet>7. Naming changes<bullets>
+						<bullet>The term "notification" should be reserved for the purposes of expressing a business event.  As such, LoanPartyProfileNotification, LoanPartyEventInstructionOverrideNotification, and LoanPartyTradingInstructionsOverrideNotification have been renamed.  The word "notification" has been replaced by "statement."</bullet>
+					</bullets></bullet>
+				</bullets></bullet>
+				<bullet>More details can be found in the <a href="http://www.fpml.org/docs/loanwg/FpML-5-11-loan-coverage-wd1-v2.pdf">loan coverage document (FpML-5-11-loan-coverage-wd1-v2.pdf)</a></bullet>
 			</bullets>
 			</bullet>
 			<paragraph>View <link external="true" url="xml/changes.pdf">PDF for details on schema changes</link></paragraph>
@@ -58,119 +131,71 @@
 			<paragraph>View <link external="true" url="http://www.fpml.org/spec/coding-scheme/index.html">SCHEME DEFINITIONS for details on coding schemes changes</link></paragraph>
 		</bullets>
 	</section>
-	<section name="Incompatible changes compared to FpML 5.9 Recommendation">
+	<section name="Incompatible changes compared to FpML 5.10 Recommendation">
 		<bullets>
-			<bullet>Party Identification Schemes (All Views)<bullets>
-				<bullet>In version 5.10, made changes to the way party identification schemes are specified:
-					<bullets>
-						<bullet>Removed the default BIC party identification scheme, and</bullet>
-						<bullet>Enforced the presence of an identification scheme by making the partyIdScheme attribute mandatory</bullet>
-					</bullets></bullet>
-				<bullet>Up until version 5.9, the default party identification scheme was the SWIFT Bank Identifier Code (BIC) code. Going forward (5.10 and above) implementers will be forced to qualify the type of identification scheme e.g. BIC, LEI. Some of the benefits include: <bullets>
-					<bullet>This forces implementations to clean up their examples and adopt best practice to always specify a party identification scheme.</bullet>
-					<bullet>Avoids insidious and difficult to find errors in cases where firms rely on defaulting party IDs with missing partyIdScheme attributes to BIC codes.</bullet>					
-				</bullets></bullet>
-				<bullet>Making the partyIdScheme attribute mandatory is a non-backward compatible change, breaking compatibility with all previous 5.x versions of FpML (approved by the Standards Committee (October 2017). </bullet>
-				<bullet>The set of FpML examples has been updated in all views
-					<bullets>
-						<bullet>changed most partyIds to be LEIs (including existing partyIds that are specified using BIC codes). The legal entity identifier (LEI) has emerged, over the past several years, as the leading identifier for legal entities as the expense of BIC and other schemes, but other identifier schemes do continue to be used widely. </bullet>
-						<bullet>For the partyIds that are clearly dummy, e.g. Party A, Party B, Clearco, we will use a dummy FpML coding scheme URI e.g. http://www.fpml.org/coding-scheme/dummy-party-id</bullet>
-						<bullet>left a few examples that include both LEIs and BICs at the same time, to show implementers how multiple identification schemes can coexist in the same message. See<bullets>
-							<bullet>confirmation\business-processes\execution-notification\msg-ex19-cds-execution-allocations.xml</bullet>
-							<bullet>confirmation\business-processes\execution-notification\msg-ex24-package-execution-notification.xml</bullet>
-							<bullet>confirmation\business-processes\allocation\msg-ex20-cds-request-allocation.xml</bullet>
-							<bullet>confirmation\business-processes\allocation\msg-ex24-cds-request-allocation-retracted.xml</bullet>
-							<bullet>recordkeeping\events\record-ex610-new-trade-multiple-party-ids.xml (new example based on record-ex100-new-trade.xml)</bullet>
-						</bullets></bullet>
-					</bullets></bullet>
-			</bullets>
-			</bullet>
 			<bullet>Syndicated Loan (Confirmation View)<bullets>
-				<bullet>paymentDetails has been renamed to eventPayment affecting the following messages: accrualOptionChangeNotification, accruingFeeChangeNotification, accruingFeePaymentNotification, accruingPikPaymentNotification, facilityNotification, facilityRateChangeNotification, lcNotification, loanContractNotification, nonRecurringFeePaymentNotification, prepaymentNotification, rolloverNotification.</bullet>
-				<bullet>rolloverNotification/rollover now wraps elements (maturityContracts, currentContracts, baseRateSet, borroing, commitmentAdjustment, interestCapitalization, interestPayment, repayment). This also affects the rolloverNotificationRetracted which allows the inclusion of the same content found in the rolloverNotification.</bullet>
-				<bullet>The ‘Rollover’ event now extends ‘AbstractFacilityEvent.’  This impacts the ‘rolloverNotification.’ </bullet>
-				<bullet>A change to ‘AbstractFacillityEvent’ replaces ‘groupEventIdentifier’ with ‘parentEventIdentifier.’  </bullet>
-				<bullet>All ‘retracted’ notifications have been removed, in favor of a more generic, reusable structure that retracts a notification based on an identifier related to an event imbedded inside the notification.”</bullet>
-				<bullet>These changes break backward compatibility with ALL notifications and events that inherit and/or extend ‘AbstractFacilityEvent.’introduced in FpML 5.8. Rationale: the changes better reflect market usage and provide increased design flexibility. There are no known implementations of the 5.8 or 5.9 loan messages. The Loan Working Group believes the impact of making these changes is minimal.</bullet>
+				<bullet>Specific abstract types have been retired and/or are not compatible with 5.11<bullets>
+					<bullet>AbstractLoanAllocationPaymentNotification - The "payment" element (LoanAllocationPayment complex type) should be used to express a rollup of all cash payable amounts related to allocations (so as to mirror the use of the comparable "eventPayment" element in the AbstractServicingNotification), otherwise the element is redundant with the "cashPayable" element within the allocation events themselves.  This abstract type was retired from the 5.11 schema, and the "payment" element (LoanTradingPayment complex type) was added to AbstractLoanTradingNotification, with 0..n cardinality.</bullet>
+					<bullet>AbstractLoanTradePaymentNotification - This abstract type was retired for the same reason as the AbstractLoanAllocationPaymentNotification, described above.</bullet>
+					<bullet>AbstractLoanPartyProfileNotification - The AbstractLoanPartyProfileStatement in 5.11 is not backward compatible due to the name change of this abstract type, as described in the previous section.</bullet>
+					<bullet>NonRecurringFeePayment - This abstract type was misnamed without the "Abstract" prefix.  This was renamed as "AbstractNonRecurringFeePayment" in 5.11 and is not backward compatible.</bullet>
+				</bullets></bullet>
+				<bullet>Since message element wrappers have been redesigned, certain 5.10 message element wrappers are incompatible with 5.11.  The following message wrappers have been impacted:<bullets>
+					<bullet>accrualOptionChangeNotification</bullet>
+					<bullet>accrualFeeChangeNotification</bullet>
+					<bullet>accruingFeePaymentNotification</bullet>
+					<bullet>accruingPikPaymentNotification</bullet>
+					<bullet>loanAllocationConfirmationNotification</bullet>
+					<bullet>loanAllocationSettlementNotification</bullet>
+					<bullet>loanAllocationSettlementTaskNotification</bullet>
+					<bullet>loanAllocationTransferFeeDueNotification</bullet>
+					<bullet>loanAllocationTransferFeeOwedNotification</bullet>
+					<bullet>loanTradeConfirmationNotification</bullet>
+					<bullet>loanTradeSettlementTaskNotification</bullet>
+					<bullet>loanTradeTransferFeeDueNotification</bullet>
+					<bullet>loanTradeTransferFeeOwedNotification</bullet>
+					<bullet>loanTransferNotification</bullet>
+					<bullet>loanTransferSettlementNotification</bullet>
+					<bullet>nonRecurringFeePaymentNotification</bullet>
+					<bullet>prepaymentNotification</bullet>
+					<bullet>rolloverNotification</bullet>
+					<bullet>More details can be found in the <a href="http://www.fpml.org/docs/loanwg/FpML-5-11-loan-coverage-wd1-v2.pdf">loan coverage document (FpML-5-11-loan-coverage-wd1-v2.pdf)</a></bullet>				</bullets></bullet>
+				<bullet>Due to renaming, the following 5.10 message element wrappers are not compatible with 5.11<bullets>
+					<bullet>loanPartyProfileNotification - Renamed loanPartyProfileStatement</bullet>
+					<bullet>loanPartyEventInstructionOverrideNotification - Renamed loanPartyEventInstructionOverrideStatement</bullet>
+					<bullet>loanPartyEventInstructionOverrideNotification - Renamed loanPartyTradingInstructionsOverrideStatement</bullet>
+				</bullets></bullet>
+				<bullet>The repayment and rollover events (Repayment and Rollover complex types), as redesigned in 5.11, are incompatible with 5.10 and earlier (see discussion in the previous section).</bullet>
+				<bullet>The LoanTrade complex type redesign in 5.11, which makes specific elements optional, means that certain XML constructions of LoanTrade that omit these optional elements will be incompatible with 5.10.  E.g. the expression of the loan trade as conveyed to the administrative agent should omit price, and this expression would be incompatible with 5.10 design.</bullet>
+				<bullet>Several other events have been redesigned to inherit consistently from the same abstract type as other events occurring at the same structural level (contract level, facility level, LC level, trade level, allocation level).  As such, the expression of the following event elements via the FpML 5.11 schema are incompatible with 5.10 (and earlier version of the schema):<bullets>
+					<bullet>amendmentFeePayment</bullet>
+					<bullet>breakageFeePayment</bullet>
+					<bullet>facilityExtensionFeePayment</bullet>
+					<bullet>fundingFeePayment</bullet>
+					<bullet>miscFeePayment</bullet>
+					<bullet>upfrontFeePayment</bullet>
+					<bullet>waiverFeePayment</bullet>
+				</bullets></bullet>
+				<bullet>Due to renaming, LoanPartyProfileStatement, LoanPartyEventInstructionOverrideStatement, and LoanPartyTradingInstructionsOverrideStatement are incompatible with 5.10.</bullet>
+				<bullet>**NOTE: The Loan FpML working group feels strongly that the discussed changes should be implemented, despite the fact that it means significant incompatibility with 5.10.  To date, the working group is not aware of any market implementations of 5.10 (or any other version 5 specification), so the working group does not anticipate there will be any actual real-world negative impacts caused by these changes.</bullet>
 			</bullets>
 			</bullet>
 		</bullets>
 	</section>
-	<section name="Changes compared to FpML 5.9 Recommendation#2">
-		<bullets>Overview of the changes in 5.10:
-			<bullet>Expanded support for ESMA MiFID II reporting</bullet>
-			<bullet>Additional product coverage in Interest Rate Derivatives</bullet>
-			<bullet>Comprehensive coverage of syndicated loan processes and notifications</bullet>
-			<bullet>Various improvements to the schema and examples to improve data quality and reporting.</bullet>
+	<section name="Changes compared to FpML 5.10 Recommendation (Published 12 February 2018)">
+		<bullets>Overview of the changes in 5.11:
+			<bullet>Refactoring of syndicated loan processes and notifications (Confirmation View)</bullet>
+			<bullet>Regulatory Reporting Redesign (Recordkeeping View).</bullet>
 		</bullets>
 		<bullets>
-			<bullet view="legal">There are no changes to the Legal view in version 5.10, compared to version 5.9.</bullet>
-			<bullet view="pretrade">Product Definitions:<bullets>
-				<bullet>Added new Product Definition messages. The initial scope is rate products and packages of rate products but it will be expanded to other asset classes. The primary users of these messages are intended to be execution venues that provide trading of such products (for example, SEFs, MTFs, etc) as well as their customers.</bullet>
-			</bullets>
-			</bullet>
-			<bullet view="!legal !pretrade">Interest Rate Derivatives:<bullets>
-				<bullet>Added example of Bond Forward (using the generic product)</bullet>
-				<bullet>Made improvements to set of inflation products (zero-coupon swap, year on year).</bullet>
-			</bullets>
-			</bullet>
-			<bullet view="!legal">Regulatory Reporting:<bullets>
-				<bullet>ESMA MiFID II Support
+			<bullet view="legal">There are no changes to the Legal view in version 5.11, compared to version 5.10.</bullet>
+			<bullet view="reporting">There are no changes to the Reporting view in version 5.11, compared to version 5.10.</bullet>
+			<bullet view="pretrade">There are no changes to the Pretrade view in version 5.11, compared to version 5.10.</bullet>
+			<bullet view="transparency">There are no changes to the Transparency view in version 5.11, compared to version 5.10.</bullet>
+			<bullet view="!legal,!regreporting,!reporting,!pretrade">Regulatory Reporting<bullets>
+				<bullet>Redesigned Reporting Framework (Recordkeeping View)
 					<bullets>
-						<bullet>[Recordkeeping View] (RTS 22) "Details to be reported in transaction reports" (Made refinements to the mapping. Corrected 5.9 example. See record-ex170.)</bullet>
-						<bullet>[Recordkeeping View] (RTS 23) "Details to be reported as financial instrument reference data" (Now supported in 5.10. See record-ex170.)<bullets>
-							<bullet>"admission to trading" - added new trade/tradeHeader/productSummary/admissionToTrading</bullet>
-							<bullet>"type of underlying currency" - added reportingRegime/currencyPairClassification</bullet>
-							<bullet>"Transmission of order indicator" - added reportingRegime/transmissionOfOrder</bullet>
-						</bullets>
-						</bullet>
-						<bullet>[Pretrade View] (RTS 6) and (RTS 24) are now supported through a new "orderStatusReport" message in Pretrade view:</bullet>
-						<bullet>[Pretrade View] (RTS 6) "Information relating to every initial decision to deal and incoming orders from clients" (See record-ex175.)</bullet>
-						<bullet>[Pretrade View] (RTS 6) "Information relating to outgoing and executed orders" (See record-ex176.)</bullet>
-						<bullet>[Pretrade View] (RTS 24) "Details of orders" (See record-ex177.)</bullet>
-						<bullet>Reporting Regime - added regime-specific party roles<bullets>
-							<bullet>Provides support for RTS 22 Fields # 11-20 Buyer/Seller</bullet>
-							<bullet>This provides the ability to represent roles e.g. Buyer/Seller in a regime-specific way.</bullet>
-							<bullet>See [Recordkeeping View]\ex-170</bullet>
-						</bullets>
-						</bullet>
-						<bullet>Trade Identification - cleaned up examples to specify combinations of UTI/USI, UTI only, and USI only scenarios (see ex-140, 140b, 142b)</bullet>
-						<bullet>Added support for Credit Index Factor and Seniority. 
-							<bullets>
-								<bullet>added indexReferenceInformation/seniority </bullet>
-								<bullet>added indexReferenceInformation/indexFactor</bullet>
-								<bullet>deprecated: productSummary/seniority</bullet>
-								<bullet>deprecated: productSummary/indexFactor</bullet>
-								<bullet>See [Recordkeeping View]\products\record-ex03-cds-emir-index-seniority-factor.xml</bullet>
-							</bullets>
-						</bullet>
-						<bullet>Added additional payment to generic product to be able to report upfront fees using the genericProduct (See record-ex52.)</bullet>
-						<bullet>[Confirmation View] Added a Warrant underlyer to underlyingAsset
-							<bullets>
-								<bullet>In the context of MIFID II and transaction reporting (and for internal messaging) there have been requests to cover warrant transactions in FpML.</bullet>
-								<bullet>See documentation under "5. Cross-Asset Product Architecture" subsection "5.5 Underlying Asset"</bullet>
-								<bullet>See [Confirmation View]\business-processes\execution-advice\msg-ex68-execution-advice-warrant.xml</bullet>
-							</bullets>
-						</bullet>
-						<bullet>Extended exchange traded future and option models
-							<bullets>
-								<bullet>Added a proposal to extend the future and option underlying asset models in the recordkeeping view, to support reporting of reference data about exchange traded instruments as required under RTS 22 of the MiFID II/MiFIR regulation. The intention is to facilitate use of the instrumentTradeDetails product model in MiFIR reporting workflows. The principal use case is to support population of  fields 42-56 under the RTS, where ISIN is not available or where the instrument is traded on a non-EEA venue.</bullet>
-								<bullet>See documentation under "5. Cross-Asset Product Architecture" subsection "5.5 Underlying Asset"</bullet>
-							</bullets>
-						</bullet>
-						<bullet>Changed the type of the "multiplier" element within the Future and ExchangeTradedContract complex types (both extending ExchangeTraded) from xsd:positiveInteger to PositiveDecimal (FpML native type).<bullets>
-							<bullet>As this is a relaxation of the existing type constraint, the change is backward-compatible with existing documents. The expectation is that the multiplier would continue to be presented as a positive integer in existing usages.</bullet>
-							<bullet>The rationale for this change is to support exchange-traded futures and options on Commodity underlyers, where there is an implied conversion ratio between the contract unit size and the price quotation units. For example, the CME Gold Kilo Futures contract specifies the Contract Unit as  One kilogram (32.15 troy ounces), whereas the Price Quotation is in terms of U.S. Dollars and Cents per troy ounce.</bullet>
-							<bullet>In this case, the equivalent FpML future representation would require 32.15 as the value of future/multiplier (e.g. within the instrumentTradeDetails model), however this is not permitted in the FpML schema as multiplier is currently defined as xsd:positiveInteger. This has implications for parties using FpML to support internal workflows for regulatory reporting e.g. under MiFID II/MiFIR. Further, the equivalent property in the ISO 20022 MiFIR message set is defined using ISO 20022 native type NonNegativeDecimalNumber. It makes sense for the FpML type to be (at least) as permissive as the ISO type within the context of an integrated workflow (we can debate whether a price multiplier of zero is permissible ...).</bullet>						
-						</bullets>
-						</bullet>
-						<bullet>Documentation - Updated annotations for generic option attributes. Annotations for several of the elements contained in GenericOptionAttributes were misleading.</bullet>
-					</bullets>
-				</bullet>
-				<bullet>ESMA Product Classification - Now supporting multiple primaryAssetClass codes (See record-ex170.)</bullet>
-				<bullet view="regreporting,!reporting">Redesigned Regulatory Reporting Framework
-					<bullets>
-						<bullet>Version 5.10a is a parallel version to 5.10. It contains a redesigned reporting process that, if adopted, would provide the following benefits:
+						<bullet>Recorkdeeping view contains a redesigned reporting process that, if adopted, would provide the following benefits:
 							<bullets>
 								<bullet>simplify the submission and updating process for reporting parties, and reduce implementation effort</bullet>
 								<bullet>simplify internal processes for trade repositories (such as mapping and validation) and thereby reduce cost, </bullet>
@@ -178,77 +203,87 @@
 								<bullet>improve data quality overall, and reduces systemic risk in the market.</bullet>
 							</bullets>
 						</bullet>
-						<bullet>The Standards Committee is publishing this new, redesigned regulatory reporting view for feedback. Publishing the work in parallel version 5.10a provides a way for firms interested in the redesign work to implement an official, supported version of the standard. Publication as a version (as opposed to a working group proposal) gives the work an official status as a relatively stable version ready for implementation feedback, but does not necessarily commit the Standards Committee to advance the work on any particular schedule.  It also allows the regulatory reporting processes to evolve independently of the main standard, on a separate timeline, which will be useful as this framework is evaluated by the industry and refined during implementation experience.</bullet>
-						<bullet>Version 5.10a may possibly be rolled back into the main version once the work has been proven useful by the industry and tested by implementers.</bullet>
-						<bullet>Send feedback to rptwgchair@fpml.org</bullet>
-						<bullet>The redesigned effort reduces complexity and results in a simpler message more aligned with what regulators are looking for. A more flexible reporting standard enables firms to become more agile and adapt to regulatory demands and changes. The new format benefits existing users of FpML.</bullet>
-						<bullet>Examples and documentation
+						<bullet>A new set of messages is being introduced:
 							<bullets>
-								<bullet>See documentation section 5</bullet>
-								<bullet>See [Regreporting View]\full-product - New reporting format with full product representation</bullet>
-								<bullet>See [Regreporting View]\flat-product - New reporting format with flattened product economics</bullet>
-								<bullet>See [Regreporting View]\events - New reporting format showing valuation reporting, withdrawal and acknowledgement</bullet>
-								<bullet>See [Regreporting View]\samples - Source FpML examples used to generate new reporting format </bullet>
-								<bullet>See the examples in Recordkeeping view in folders "full-product" (new message formats but containing the existing full FpML product representation) and "flat-product" (new message formats with flattened product economics).</bullet>
-								<bullet>The FpML RPTWG has also developed demonstration XSLT scripts for converting from existing FpML formats (which are contained in folder "scripts", and can be run using the batch command scripts in the folder "batch") to the other formats (e.g. Bank of Israel, ISO 20022), at least for the product types and variations in the sample set.  These scripts can be accessed from the FpML SVN repository or via the FpML regulatory reporting working group.  If the working group eventually publishes the new formats as part of the standard, it is expected that these scripts would also be published.</bullet>						
+								<bullet>regulatoryDisclosure - new message to be used for reporting record keeping information to trade repositories (TRs)</bullet>
+								<bullet>regulatoryReportingAcknowledgement - response message acknowledging the request and providing a status on the submission</bullet>
+								<bullet>regulatoryReportingException - exception message</bullet>
+								<bullet>regulatoryWithdrawal - message used to used to withdraw from reporting to one or multiple regulators</bullet>
+								<bullet>requestRegulatoryReportingStatus - message used to request the reporting status of a trade earlier submitted</bullet>
+								<bullet>regulatoryReportingStatus - response message indicated the status of a trade with respect to relevant regulators.</bullet>
 							</bullets>
 						</bullet>
+						<bullet>Examples and documentation
+							<bullets>
+								<bullet>See documentation section 3.5 "Business Process Architecture" subsection "Redesigned Regulatory Framework" available in Recordkeeping view only.</bullet>
+								<bullet>See [Recodkeeping View]\new-events - Examples of the new reporting format (regulatoryDisclosure) used in a variety of events such as initial submission, amendment, termination, or withdrawal</bullet>
+								<bullet>See [Recodkeeping View]\use-cases - Full set of messages illustrating business scenarios using the new reporting format (regulatoryDisclosure and related messages.)</bullet>
+							</bullets>
+						</bullet>
+						<bullet>The Standards Committee is publishing this new, redesigned regulatory reporting format (regulatoryDisclosure) for feedback. Send feedback to rptwgchair@fpml.org</bullet>
+						<bullet>The redesigned effort reduces complexity and results in a simpler message more aligned with what regulators are looking for.  The new format benefits existing users of FpML as well as new users new to FpML.</bullet>
 					</bullets>
 				</bullet>
 			</bullets>
 			</bullet>
 			<bullet view="confirmation">Syndicated Loan (Confirmation View)<bullets>
-				<bullet>Loan Trading Notifications 
-					<bullets>
-						<bullet>In FpML 5.10, comprehensive coverage of loan trading notifications is introduced. The core enhancements to messaging architecture include:<bullets>
-							<bullet>The ability to convey information in relation to all loan trade lifecycle events.</bullet>
-							<bullet>Addition of a tasks-based model (similar to the event-based model) which allows the communication of responsibilities in relation to tasks which are prerequisites to the loan trade settlement.</bullet>
+				<bullet>For Working Draft 1, there are significant, major design approach changes for the Loan FpML schema.  These changes are based on deep and extensive conversations with working group members, and have been made to support uniformity and consistency of design, extensibility, and simplification (e.g. reducing the number of different message element "wrappers" in favor of utilizing "substitution groups" more consistently).  These changes include:<bullets>
+					<bullet>1. Remove the event differentiation between "trade" and "transfer"<bullets>
+						<bullet>The differentiation between the term "trade" and "transfer" was eliminated from the Loan FpML schema as this was creating confusion.<bullets>
+							<bullet>The trade (LoanTrade complex type) structure has been remodeled such that the elements of price, transferFee, LoanTradingCounterpartyCashSettlementRules.model, and LoanTradingParticipcationSettlementTerms.model have all been placed on an optional sequence, to be included when the expression of the trade is between counterparties (as opposed to between counterparty and agent).</bullet>
+							<bullet>The loanAllocationSettlement (LoanAllocationSettlementEvent complex type) event has been remodeled such that the element of fundingFactors has been placed on an optional sequence, to be included when the expression of the settlement of the allocation is between counterparties (as opposed to between counterparty and agent).</bullet>
 						</bullets></bullet>
-						<bullet>The working group believes that the basis for the loan trading notifications is designed flexibly, to anticipate future loan trading market needs.</bullet>
-					</bullets>
-				</bullet>
-				<bullet>Loan Bulk Servicing Notification 
-					<bullets>
-						<bullet>In FpML 5.10, the concept of a bulk servicing notification is introduced. This notification allows the combination of multiple servicing events into a single notification.</bullet>
-					</bullets>
-				</bullet>
-				<bullet>Loan Party Profile Notification  
-					<bullets>
-						<bullet>In FpML 5.10, the ability to convey loan party profile details, including contact information and settlement instructions, is introduced.</bullet>
-						<bullet>The ability to provide settlement instructions for specific isolated events, on a one-off basis, is introduced.</bullet>
-					</bullets>
-				</bullet>
+						<bullet>These changes place more onus on the implementer to understand when it is appropriate to send the optional sequences mentioned above.  XML examples describing the way to appropriately use these new optional sequences will be produced.</bullet>
+					</bullets></bullet>
+					<bullet>2. Redesign existing substitution groups.<bullets>
+						<bullet>In FpML 5.10 and earlier, substitution groups utilized by the loan servicing type messages were not organized in consistent ways.  I.e. some substitution groups seemed to aggregate events by fee-types in one instance, while others seemed to aggregate events by structural location.  For example, in FpML 5.10 the "facilityFeePaymentGroup" is utilized for non-recurring fee events at both the facility and contract level.</bullet>
+						<bullet>To remedy the inconsistent application of substitution groups across the loan servicing type message set, the substitution groups were redesigned and reorganized into:<bullets>
+							<bullet>facilityEventGroup – this group now contains all facility-level events based on the AbstractFacilityEvent type.</bullet>
+							<bullet>loanContractEventGroup – this group now contains all loan contract-level events based on the AbstractLoanServicingEvent type.</bullet>
+							<bullet>lcEventGroup – this group now contains all letter of credit-level events based on the AbstractLcEvent type.</bullet>
+							<bullet>loanTradeEventGroup – this group now contains all trade-level events based on the AbstractLoanTradeEvent type.</bullet>
+							<bullet>loanAllocationEventGroup – this group now contains all allocation-level events based on the AbstractLoanAllocationEvent type.</bullet>
+						</bullets></bullet>
+					</bullets></bullet>
+					<bullet>3. Add abstract types to support better organization within the above-mentioned substitution groups<bullets>						
+						<bullet>AbstractFacilityNonRecurringFeeEvent <bullets>
+							<bullet>This abstract type allows nonrecurring fee payment events to derive from:</bullet>
+						</bullets></bullet>
+						<bullet>AbstractFacilityRateChangeEvent</bullet>
+						<bullet>AbstractLoanNonRecurringFeeEvent</bullet>
+					</bullets></bullet>
+					<bullet>4. Add events to make the design more consistent across the Loan FpML schema<bullets>
+						<bullet>AccrualOptionChangeEvent <bullets>
+							<bullet>Oddly, there was no AccrualOptionChangeEvent, even though other similar events were expressed as such (e.g. AccruingFeeChange).  The elements related to this business event were described as "loose" elements within a message element wrapper that was derived directly from AbstractContractNotification.  As such, a new AccrualOptionChangeEvent was created that inherits from AbstractFacilityEvent, and extends it with the necessary elements.  This also allows this event to reside within the facilityEventGroup substitution group.</bullet>
+						</bullets></bullet>
+					</bullets></bullet>
+					<bullet>5. Change approach for the treatment of embedded events <bullets>
+						<bullet>For Repayment and Rollover events, the embedded events have been stripped out.  These embedded events already existed as stand-alone events, and the approach of embedding events created redundant expression of certain elements, and ambiguity around utilization.<bullets>
+							<bullet>maturingContracts – this has been renamed to currentContracts</bullet>
+							<bullet>currentContracts – this has been renamed to newContracts</bullet>
+						</bullets></bullet>
+						<bullet>Going forward, sending of events with embedded events can be accomplished by one of two ways:<bullets>
+							<bullet>Send all events as separate servicing event notifications, relating the notifications via the eventIdentifier/parentEventIdentifier relationship structure introduced in 5.10; or,</bullet>
+							<bullet>Send all related events within the same loanBulkServicingNotification message element wrapper, relating events via the eventIdentifier/parentEventIdentifier relationship mentioned above.</bullet>
+						</bullets></bullet>
+						<bullet>This approach places more onus on the implementer of the schema to understand which events must be associated with each other, and write business validation rules accordingly.  XML examples will be produced to explicitly articulate this schema change.</bullet>
+					</bullets></bullet>
+					<bullet>6. Streamline message element wrappers<bullets>
+						<bullet>By reorganizing substitution groups as noted above, it became possible to streamline message element "wrappers" into core types.  This approach had been partially implemented in previous FpML versions. Message element wrappers were streamlined into the following:<bullets>
+							<bullet>loanContractNotification – this message element wrapper now contains a substitution group with all loan contract-level events. </bullet>
+							<bullet>lcNotification – this message element wrapper now contains a substitution group with all letter of credit-level events.</bullet>
+							<bullet>facilityNotification – this message element wrapper now contains a substitution group with all facility-level events.</bullet>
+							<bullet>loanBulkServicingNotification – this message element wrapper now contains the substitution groups found in loanContractNotification, lcNotification, and facilityNotification.  The list of servicing events that can be included in the loanBulkServicingNotification is now more exhaustive.</bullet>
+							<bullet>loanTradeNotification – this message element wrapper now contains a substitution group with all trade-level events.  It also contains the settlementTask (LoanTradeSettlementTask complex type) for trade-level tasks, on a choice sequence with the loanTradeEventGroup, so that this single message can now be conveyed to represent both trade events and trade tasks.</bullet>
+						</bullets></bullet>
+					</bullets></bullet>
+					<bullet>7. Naming changes<bullets>
+						<bullet>The term "notification" should be reserved for the purposes of expressing a business event.  As such, LoanPartyProfileNotification, LoanPartyEventInstructionOverrideNotification, and LoanPartyTradingInstructionsOverrideNotification have been renamed.  The word "notification" has been replaced by "statement."</bullet>
+					</bullets></bullet>
+				</bullets></bullet>
+				<bullet>More details can be found in the <a href="http://www.fpml.org/docs/loanwg/FpML-5-11-loan-coverage-wd1-v2.pdf">loan coverage document (FpML-5-11-loan-coverage-wd1-v2.pdf)</a></bullet>
 			</bullets>
 			</bullet>
-			<bullet view="!legal">Validation Rules:<bullets>
-				<bullet>Updated rules ird-2 and ird-5 by adding a precondition so the rules get triggered only when periods are M (month) or Y (year).</bullet>
-				<bullet>Removed rule ird-12 since there are too many indices in the market (e.g. CNY) for which the rule doesn't apply</bullet>
-			</bullets>
-			</bullet>
-			<!--			<bullet view="pretrade">Pre-trade Products:<bullets>
-				<bullet></bullet>
-			</bullets>
-			</bullet>-->
-			<!--			<bullet view="!legal !pretrade">Commodity Derivatives:<bullets>
-				<bullet></bullet>
-			</bullets>
-			</bullet>
-			<bullet view="!legal">Credit Derivatives:<bullets>
-				<bullet></bullet>
-				</bullets>
-			</bullet>
-			<bullet view="!legal !pretrade">Equity Derivatives:<bullets>
-				<bullet></bullet>
-				</bullets>
-			</bullet>
-			<bullet view="!legal">FX Derivatives:<bullets>
-				<bullet></bullet>
-				</bullets>
-			</bullet>
-			<bullet view="!legal !pretrade">Business Process:<bullets>
-				<bullet></bullet>
-				</bullets>
-			</bullet>-->
 		</bullets>
 	</section>
 </section>
