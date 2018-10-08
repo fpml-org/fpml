@@ -234,6 +234,8 @@ Recordkeeping Schemas:
 	 * packages
 	 * products
 	 * redesign-samples
+	 * new-events (examples of redesigned regulatoryDisclosure messages introducted in 5.11)
+	 * use-cases  (use cases using regulatoryDisclosure messages)
 
 
 
