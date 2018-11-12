@@ -80,7 +80,6 @@
 		<namespace ver="5-10" view="recordkeeping">http://www.fpml.org/FpML-5/recordkeeping</namespace>
 		<namespace ver="5-10" view="pretrade">http://www.fpml.org/FpML-5/pretrade</namespace>
 		<namespace ver="5-10" view="legal">http://www.fpml.org/FpML-5/legal</namespace>
-		<namespace ver="5-10a" view="regreporting">http://www.fpml.org/FpML-5/regreporting</namespace>
 		<namespace ver="5-11" view="confirmation">http://www.fpml.org/FpML-5/confirmation</namespace>
 		<namespace ver="5-11" view="reporting">http://www.fpml.org/FpML-5/reporting</namespace>
 		<namespace ver="5-11" view="transparency">http://www.fpml.org/FpML-5/transparency</namespace>

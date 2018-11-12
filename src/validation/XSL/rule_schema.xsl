@@ -2,7 +2,7 @@
 <!DOCTYPE version [
 
 <!-- version definitions (in XML entities) -->
-<!ENTITY % fpml.version.entities SYSTEM "../../fpml-version-entities.ent">
+<!ENTITY % fpml.version.entities SYSTEM "../../fpml-version.ent">
 %fpml.version.entities;
 
 ]>

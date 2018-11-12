@@ -12,8 +12,6 @@ rem env [view]
 set TARGET_VER=5-11
 if NOT "%1" == "" set VIEW=%1
 
-rem adjust version to "a" for regreporting view
-if "%VIEW%" == "regreporting" set TARGET_VER=%TARGET_VER%a
 
 :setdirs
 rem Directories containing jars, sources, etc.
@@ -24,14 +22,12 @@ set SAXONDIR=extern
 set SOURCEDIR=src
 set SOURCE_SCHEMA_DIR=%SOURCEDIR%\schema
 set SCRIPTDIR=scripts
-set XPATHDIR=..\%SOURCEDIR%\regreporting-view-examples
 set HTMLDIR=html
 set PDFDIR=pdf
 set SCHEMEDIR=coding-scheme
 set TEMPDIR=tmp
 set SCRIPTTMPDIR=intermediate\with-references
 set XMLDIR=xml
-set SAMPLEDIR=%XMLDIR%\regreporting\samples
 set SCHEMAMERGEDDIR=merged-schema
 set SCHEMADOCDIR="c:\Program Files\TIBCOExtensibility\Turbo\schemaDocs"
 

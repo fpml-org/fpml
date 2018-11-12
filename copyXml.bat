@@ -55,40 +55,7 @@ call tidy-examples xml\%VIEW%
 
 :gen
 if "%VIEW%" == "transparency" call gen-trans-examples
-rem if "%VIEW%" == "recordkeeping" call gen-flat-messages
-if NOT "%VIEW%" == "regreporting" goto final 
 
-
-rem update folder names to new conventions
-rem pushd %TARGET%
-rem ren redesign-samples reg-report-samples
-rem ren redesign-events reg-report-events5-(0|[1-9][0-9]{0,2})
-rem popd
-
-rem call rpt-gen-refs
-call rpt-convert-to-reg-report
-call rpt-convert-regreport-to-flat-product
-call rpt-convert-regreport-to-dtcc
-copy %SOURCEDIR%\regreporting-view-examples\auth.016.001.01.xsd %TARGET%
-call rpt-convert-to-rts22
-
-md %TARGET%\scripts
-del /s /q %TARGET%\scripts\*.*
-copy %SCRIPTDIR%\recordkeeping-*.xsl %TARGET%\scripts
-copy %SOURCEDIR%\regreporting-view-examples\FpML_Key_Product_Fields.xls %TARGET%\scripts\FpML_Key_Product_Fields.xls
-copy %SOURCEDIR%\regreporting-view-examples\ProductData.xml %TARGET%\scripts\ProductData.xml
-
-md %TARGET%\batch
-del /s /q %TARGET%\batch\*.*
-copy rpt-*.bat %TARGET%\batch
-ren %TARGET%\batch\rpt-env.bat env.bat
-copy gen-flat-messages.bat %TARGET%\batch
-
-md %TARGET%\extern
-del /s /q %TARGET%\extern\*.*
-copy extern\saxon*.jar %TARGET%\extern
-
-:final
 rem call update-all-example-versions
 
 copy src\Readme.txt %TARGET%
