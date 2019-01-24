@@ -35,7 +35,8 @@ FpML Schemes (represented in XML)
  business-process
  cashflow-type
  cdx-index-annex-source
- cftc-commodity-reference-price  - (The CFTC based code for Large Trader Position Reporting (Part 20) purposes )
+ cftc-commodity-code - (The CFTC based code for Large Trader Position Reporting (Part 20) purposes)
+ cftc-commodity-reference-price  - (Deprecated. Will be removed on Jan-25-2020. The CFTC based code for Large Trader Position Reporting (Part 20) purposes )
  clearance-system
  clearing-exception-reason
  clearing-status
@@ -52,7 +53,6 @@ FpML Schemes (represented in XML)
  commodity-coal-product-type
  commodity-coal-quality-adjustments
  commodity-coal-transportation-equipment
- commodity-code - (The CFTC based code for Large Trader Position Reporting (Part 20) purposes)
  commodity-delivery-risk
  commodity-environmental-tracking-system
  commodity-expire-relative-to-event
@@ -129,6 +129,7 @@ FpML Schemes (represented in XML)
  fx-template-terms
  generic-exercise-style
  governing-law
+ hedge-type
  holding-posted-collateral
  independent-amount-determination
  independent-amount-eligibility
@@ -196,8 +197,8 @@ FpML Schemes (represented in XML)
  requested-withdrawal-action
  resource-type
  restructuring
- sec-entity-classification
  scheduled-date-type
+ sec-entity-classification
  service-advisory-category
  service-processing-cycle
  service-processing-event
