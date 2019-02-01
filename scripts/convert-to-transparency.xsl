@@ -399,6 +399,8 @@
 		<skip>weatherStationSecondFallback</skip>
 		<skip>alternativeDataProvider</skip>
 		<skip>synopticDataFallback</skip>
+		<skip>adjustedDate</skip>
+		<skip>stubPeriodType</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
@@ -946,6 +948,7 @@
 		</partyTradeIdentifier>
 	</xsl:template>
 	<xsl:template match="*:partyTradeIdentifier[2]" mode="conv-info"/>
+	<xsl:template match="*:partyTradeIdentifier[3]" mode="conv-info"/>
 
 	<!-- issues -->
 	<!-- 
