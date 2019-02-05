@@ -68,6 +68,7 @@ rem ren redesign-samples reg-report-samples
 rem ren redesign-events reg-report-events5-(0|[1-9][0-9]{0,2})
 rem popd
 
+if not exist intermediate md intermediate
 call rpt-preprocess
 call rpt-convert-to-reg-disclosure
 call rpt-convert-regreport-to-flat-product
@@ -90,6 +91,8 @@ copy gen-flat-messages.bat %TARGET%\batch
 md %TARGET%\extern
 del /s /q %TARGET%\extern\*.*
 copy extern\saxon*.jar %TARGET%\extern
+
+rd /s /q intermediate
 
 :final
 rem call update-all-example-versions
