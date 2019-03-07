@@ -8,7 +8,8 @@ rem
 echo Do HTML for Introduction, Scheme descriptions, and examples
 echo ===========================================================
 set VIEW=%1
-if "%VIEW%" == "" set VIEW=master
+call env %VIEW%
+if "%VIEW%" == "" set VIEW=%MASTER%
 call env %VIEW%
 
 REM %TARGET_VER% - is the current version of the FpML schema (for example 4-3). The value is set in env.bat
@@ -19,22 +20,22 @@ echo -----------------------------------------
 echo Generate intro sections in different files
 echo -----------------------------------------
 echo clean up old intros
-del %TARGET%\fpml-%TARGET_VER%-intro-?.html
-del %TARGET%\fpml-%TARGET_VER%-intro-??.html
+del %TARGET%\%FPML%-%TARGET_VER%-%INTRO%-?%HTMLEXTENSION%
+del %TARGET%\%FPML%-%TARGET_VER%-%INTRO%-??%HTMLEXTENSION%
 
 echo generate new intros
-%SAXON% -o NUL %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\documentBaseSplitFiles.xsl date="%DATE%" time="%TIME%" view="%VIEW%" version="%TARGET_VER%" targetDir="%TARGET%"
+%SAXON% -o NUL %SOURCEDIR%\%FPMLMAINXMLFILE% %SCRIPTDIR%\%DOCUMENTBASESPLITFILES% date="%DATE%" time="%TIME%" view="%VIEW%" version="%TARGET_VER%" targetDir="%TARGET%"
 echo done generating new intros
 
 
-if /i "%VIEW%" == "master" goto errata
+if /i "%VIEW%" == "%MASTER%" goto errata
 rem Generate HTML version of examples file
-set FILE=%TARGET%\fpml-%TARGET_VER%-examples.html
+set FILE=%TARGET%\%FPML%-%TARGET_VER%-%EXAMPLESHTMLFILE%
 if exist %FILE% del %FILE%
 echo ----------------------
 echo Generate examples file
 echo ----------------------
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%" view="%VIEW%"
+%SAXON% -o %FILE% %SOURCEDIR%\%FPMLEXAMPLESXMLFILE% %SCRIPTDIR%\%DOCUMENTBASEXSLFILE% date="%DATE%" time="%TIME%" view="%VIEW%"
 
 :errata
 rem Generate cross-refs
@@ -48,8 +49,8 @@ rem %SAXON% -o %FILE% %TEMPDIR%\xref.xml %SCRIPTDIR%\documentBase.xsl date="%DAT
 
 call copyImages %VIEW%
 
-if /i "%VIEW%" == "MASTER" goto copyconfo
-if /i "%VIEW%" == "CONFIRMATION" goto copyconfo
+if /i "%VIEW%" == "%MASTER%" goto copyconfo
+if /i "%VIEW%" == "%CONFIRMATION%" goto copyconfo
 goto end
 
 :copyconfo
@@ -57,7 +58,7 @@ rem copy confirmations
 echo ---------------------
 echo Copying confirmations
 echo ---------------------
-md %TARGET%\confirmations
-xcopy /i /q /s /y %SOURCEDIR%\cd\confirmations %TARGET%\confirmations
+md %TARGET%\%CONFIRMATIONS%
+xcopy /i /q /s /y %SOURCEDIR%\cd\%CONFIRMATIONS% %TARGET%\%CONFIRMATIONS%
 
 :end

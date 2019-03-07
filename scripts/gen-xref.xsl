@@ -19,7 +19,8 @@
 <xsl:param name="date" select="'default value'"/>
 <xsl:param name="lang" select="'en'"/>
 <xsl:param name="file-suffix" select="'html'"/>	<!-- html or pdf -->
-
+<xsl:param name="maver" select="'maver'"/>
+<xsl:param name="miver" select="'miver'"/>
 
 <!-- Create nodesets for the section to be processed -->
 <xsl:variable name="subschema" select="/data/file[@name=$schema]"/>
@@ -46,7 +47,7 @@
 <!-- The main template -->
 <xsl:template match="/">
 	<documentBase>
-		<title>FpML <xsl:value-of select="$version/@version"/>  - Indexes and Cross References</title>
+		<title>FpML <xsl:value-of select="$maver"/>.<xsl:value-of select="$miver"/>  - Indexes and Cross References</title>
 		<xsl:copy-of select="$version/version"/>
 		<xsl:apply-templates select="$config/*" mode="xref"/>
 	</documentBase>

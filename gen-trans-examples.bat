@@ -20,9 +20,9 @@ set GENPREFIX=products\
 call env.bat
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
 
-set SRCVIEW=confirmation
+set SRCVIEW=%TRANSPARENCYSOURCEVIEW%
 
-if "%1" == "loan" goto skip
+if "%1" == "%LOAN%" goto skip
 
 set GENGROUP=%1\
 if "%GENGROUP%" == "\" set GENGROUP=
@@ -31,7 +31,7 @@ if "%GENGROUP%" == "\" set GENGROUP=
 :generate
 
 echo Prefix is %GENPREFIX%
-set SRC=%SOURCEDIR%\%SRCVIEW%-view-examples\%GENPREFIX%%GENGROUP%
+set SRC=%SOURCEDIR%\%SRCVIEW%%VIEWEXAMPLESDIR%\%GENPREFIX%%GENGROUP%
 echo SRC1 is %SRC%
 
 rem if NOT "%GENPREFIX%" == "" set SRC=%SOURCEDIR%\%GENPREFIX%examples\%GENGROUP%
@@ -40,7 +40,7 @@ set BUMP=0
 if NOT "%GENPREFIX%" == "" set BUMP=1
 
 if NOT EXIST %SRC% goto notfound
-set DEST=xml\transparency\generated-%GENPREFIX%%GENGROUP%
+set DEST=%XMLDIR%\%TRANSPARENCY%\%GENERATED%-%GENPREFIX%%GENGROUP%
 
 if EXIST %DEST% goto conv
 MD %DEST%
@@ -48,7 +48,7 @@ MD %DEST%
 :conv
 echo Converting examples for [%SRC%] version %VERSION% into %DEST% with bump=%BUMP% and 
 
-FOR %%I IN (%SRC%\*.xml) DO call gen-trans %SRC% %DEST% %%~nI %VERSION% %SRCVIEW% %BUMP%
+FOR %%I IN (%SRC%\*%XMLEXTENSION%) DO call gen-trans %SRC% %DEST% %%~nI %VERSION% %SRCVIEW% %BUMP%
 
 FOR /d %%I IN (%SRC%\*.*) DO call gen-trans-examples %%~nI 
 

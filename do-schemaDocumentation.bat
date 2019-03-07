@@ -5,18 +5,16 @@ rem description: Generate Schema Documentation from XMLSpy
 echo Generate Schema Documentation from XMLSpy - START
 echo =====================================
 REM set up environment variables
+call env %VIEW%
 set VIEW=%1
-if "%VIEW%" == "" set VIEW=reporting
+if "%VIEW%" == "" set VIEW=%REPORTING%
 call env %VIEW%
 
-set TARGET=%HTMLDIR%\%VIEW%\schemaRef
+set TARGET=%HTMLDIR%\%VIEW%\%SCHEMAREF%
 set XMLVIEWDIR=%XMLDIR%\%VIEW%
 
 
-SET DOCFLEX=C:\Software\docflex-xml-1.9.0
-SET XMLSPY=C:\Program Files\Altova\XMLSpy2013
-
 :: This is the Java CLASSPATH
-SET CP=%XMLSPY%\JavaAPI\XMLSpyAPI.jar;%XMLSPY%\JavaAPI\AltovaAutomation.jar;%DOCFLEX%\lib\xml-apis.jar;%DOCFLEX%\lib\xercesImpl.jar;%DOCFLEX%\lib\resolver.jar;%DOCFLEX%\lib\docflex-xml.jar
+SET CP=%XMLSPY%\%JAVAAPI%\%XMLSPYAPIJAR%;%XMLSPY%\%JAVAAPI%\%ALTOVAAUTOMATIONJAR%;%DOCFLEX%\%LIB%\%XMLAPISJAR%;%DOCFLEX%\%LIB%\%XERCESIMPLJAR%;%DOCFLEX%\%LIB%\%RESOLVERJAR%;%DOCFLEX%\%LIB%\%DOCFLEXXMLJAR%
 
-java -Xmx512m -cp "%CP%" com.docflex.xml.Generator -m:IMAGE_PROVIDER_CLASS=com.docflex.xml.xmlspy.SpyKit -m:XMLSPY_VERSION=2013 -m:XMLSPY_LIBPATH="%XMLSPY%\JavaAPI" -p:integration.XMLSpy.workarounds.api=2012 -p:gen.doc.element.local.unifyByType=false -p:gen.doc.element.local.storeByParents=true -template %DOCFLEX%\templates\XSDDoc\FramedDoc.tpl -format HTML -d html\%VIEW%\schemaDocumentation -nodialog -launchviewer=false xml\%VIEW%\fpml-main-%TARGET_VER%.xsd
+java -Xmx512m -cp "%CP%" %DOCFLEXXMLGENERATORMAINCLASS% -m:IMAGE_PROVIDER_CLASS=%DOCFLEXXMLXMLSPYKITMAINCLASS% -m:XMLSPY_VERSION=%XMLSPYVERSION% -m:XMLSPY_LIBPATH="%XMLSPY%\%JAVAAPI%" -p:integration.XMLSpy.workarounds.api=%XMLSPYWORKAROUNDS% -p:gen.doc.element.local.unifyByType=false -p:gen.doc.element.local.storeByParents=true -template %DOCFLEX%\%TEMPLATESDIR%\%XSDDOCDIR%\%FRAMEDDOCTPLFILE% -format HTML -d %HTMLDIR%\%VIEW%\%SCHEMADOCUMENTATION% -nodialog -launchviewer=false %XMLDIR%\%VIEW%\%FPML%-%MAIN%-%TARGET_VER%%XSDEXTENSION%

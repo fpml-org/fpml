@@ -6,7 +6,8 @@ rem
 echo Copy Javascript Files
 echo ================
 set VIEW=%1
-if "%VIEW%" == "" set VIEW=master
+call env %VIEW%
+if "%VIEW%" == "" set VIEW=%MASTER%
 
 call env %VIEW%
 
@@ -14,39 +15,39 @@ set TARGET=%HTMLDIR%\%VIEW%\
 
 rem copy files from source to images directory
 
-copy src\javascript\*.js %TARGET%
-copy src\javascript\*.css %TARGET%
-copy src\javascript\*.htm %TARGET%
+copy %JAVASCRIPTDIR%\*%JAVASCRIPTEXTENSION% %TARGET%
+copy %JAVASCRIPTDIR%\*%CSSEXTENSION% %TARGET%
+copy %JAVASCRIPTDIR%\*%HTMLEXTENSION% %TARGET%
 
 
 rem Generate HTML Intro frame
 echo -----------------------
 echo Generate HTML Intro frame
 echo -----------------------
-set FILE=%TARGET%\index.html
+set FILE=%TARGET%\%INDEXHTMLFILE%
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab1_1.js" version="%TARGET_VER%" view="%VIEW%"
+%SAXON% -o %FILE% %SOURCEDIR%\%FPMLMAINXMLFILE% %SCRIPTDIR%\%CREATEFRAMEXSLFILE% tocTabFile="%TOCTABFILE1_1%" version="%TARGET_VER%" view="%VIEW%"
 
 rem Generate tocTab1 javascript file
 echo -------------------------------
 echo Generate tocTab1 javascript file
 echo --------------------------------
-set FILE=%TARGET%\tocTab1_1.js
+set FILE=%TARGET%\%TOCTABFILE1_1%
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-main.xml %SCRIPTDIR%\createTocTabMultipleFiles.xsl targetFile="fpml-%TARGET_VER%-intro.html" version="%TARGET_VER%" view="%VIEW%"
+%SAXON% -o %FILE% %SOURCEDIR%\%FPMLMAINXMLFILE% %SCRIPTDIR%\%CREATETOCTABMULTIPLEFILESXSLFILE% targetFile="%FPML%-%TARGET_VER%-%INTROHTMLFILE%" version="%TARGET_VER%" view="%VIEW%"
 
 echo =======================================
 
-if /i "%VIEW%" == "master" goto postexamples
+if /i "%VIEW%" == "%MASTER%" goto postexamples
 rem Generate HTML Examples frame
 echo ---------------------------
 echo Generate HTML Examples frame
 echo ---------------------------
-set FILE=%TARGET%\fpml-%TARGET_VER%-examples-frame.html
+set FILE=%TARGET%\%FPML%-%TARGET_VER%-%EXAMPLESFRAMEHTMLFILE%
 if exist %FILE% del %FILE%
 
 
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab2.js" view="%VIEW%"
+%SAXON% -o %FILE% %SOURCEDIR%\%FPMLEXAMPLESXMLFILE% %SCRIPTDIR%\%CREATEFRAMEXSLFILE% tocTabFile="%TOCTABFILE2%" view="%VIEW%"
 
 
 :postexamples
@@ -55,9 +56,9 @@ rem Generate tocTab2 javascript file
 echo -------------------------------
 echo Generate tocTab2 javascript file
 echo --------------------------------
-set FILE=%TARGET%\tocTab2.js
+set FILE=%TARGET%\%TOCTABFILE2%
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-examples.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-%TARGET_VER%-examples.html" view="%VIEW%"
+%SAXON% -o %FILE% %SOURCEDIR%\%FPMLEXAMPLESXMLFILE% %SCRIPTDIR%\%CREATETOCTABXSLFILE% targetFile="%FPML%-%TARGET_VER%-%EXAMPLESHTMLFILE%" view="%VIEW%"
 
 echo =======================================
 
@@ -65,18 +66,18 @@ rem Generate HTML Index frame
 echo -----------------------
 echo Generate HTML Index frame
 echo -----------------------
-set FILE=%TARGET%\fpml-%TARGET_VER%-index-frame.html
+set FILE=%TARGET%\%FPML%-%TARGET_VER%-%INDEXFRAMEHTMLFILE%
 if exist %FILE% del %FILE%
 echo creating %FILE%
-%SAXON% -o %FILE% %TEMPDIR%\%VIEW%_xref.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab3.js" view="%VIEW%"
+%SAXON% -o %FILE% %TEMPDIR%\%VIEW%_%XREFXMLFILE% %SCRIPTDIR%\%CREATEFRAMEXSLFILE% tocTabFile="%TOCTABFILE3%" view="%VIEW%"
 
 rem Generate tocTab3 javascript file
 echo -------------------------------
 echo Generate tocTab3 javascript file
 echo --------------------------------
-set FILE=%TARGET%\tocTab3.js
+set FILE=%TARGET%\%TOCTABFILE3%
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %TEMPDIR%\%VIEW%_xref.xml %SCRIPTDIR%\createTocTab.xsl targetFile="fpml-%TARGET_VER%-index.html" version="%TARGET_VER%" view="%VIEW%"
+%SAXON% -o %FILE% %TEMPDIR%\%VIEW%_%XREFXMLFILE% %SCRIPTDIR%\%CREATETOCTABXSLFILE% targetFile="%FPML%-%TARGET_VER%-%INDEXHTMLFILE%" version="%TARGET_VER%" view="%VIEW%"
 
 
 

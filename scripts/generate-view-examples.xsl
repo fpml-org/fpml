@@ -10,8 +10,9 @@
 	<xsl:import href="generate-extension-view.xsl"/>
 
 	<xsl:param name="version" select="'5-0'"/>
-	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
-	<xsl:param name ="current.year" select="substring($current.date,11)"/>
+	<xsl:param name="date" select="current-dateTime()"/>
+	<xsl:param name="year" select="format-dateTime($date, '[Y0001]')"/>
+	<xsl:param name="oyear" select="oyear"/>
 	<xsl:variable name="tr.ns" select="'http://www.sdr.com/regreporting'"/>
 
 	<xsl:template match="/">
@@ -30,13 +31,28 @@
 		<xsl:variable name="front" select="substring-before(.,'Copyright (c) ')"/>
 		<xsl:variable name="temp" select="substring-after(.,'Copyright (c) ')"/>
 		<xsl:variable name="back" select="substring-after($temp, ' ')"/>
-		<xsl:comment>
-			<xsl:value-of select="$front"/>
-			<xsl:text>Copyright (c) 2014-</xsl:text>
-			<xsl:value-of select="$current.year"/>
-			<xsl:text> </xsl:text>
-			<xsl:value-of select="$back"/>
-		</xsl:comment>
+		<xsl:choose>
+			<xsl:when test="$year=$oyear">
+				   <xsl:comment>
+					<xsl:value-of select="$front"/>
+					<xsl:text>Copyright (c) </xsl:text>
+					<xsl:value-of select="$year"/>
+					<xsl:text> </xsl:text>
+					<xsl:value-of select="$back"/>
+				</xsl:comment>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:comment>
+					<xsl:value-of select="$front"/>
+					<xsl:text>Copyright (c) </xsl:text>
+					<xsl:value-of select="$oyear"/>
+					<xsl:text>-</xsl:text>
+					<xsl:value-of select="$year"/>
+					<xsl:text> </xsl:text>
+					<xsl:value-of select="$back"/>
+				</xsl:comment>
+			</xsl:otherwise>
+		</xsl:choose>
         </xsl:template>
 	<xsl:template match="node()" mode="go" priority="-3">
 		<xsl:apply-templates mode="go"/>

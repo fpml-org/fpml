@@ -16,7 +16,7 @@ rem
 echo ***** Update Examples version %1 %2 %3 %4
 
 set GROUP=%1
-if "%GROUP%" == "" set GROUP=equity-forwards
+if "%GROUP%" == "" goto end
 
 set VERSION=%2
 set VIEW=%3
@@ -34,7 +34,7 @@ rem if "%GROUP%" == "loan" if not "%VIEW%" == "reporting" goto skip    201502 LL
 :generate
 
 echo Prefix is %PREFIX%
-set SRC=%SOURCEDIR%\%VIEW%-view-examples\%PREFIX%%GROUP%
+set SRC=%SOURCEDIR%\%VIEW%%VIEWEXAMPLESDIR%\%PREFIX%%GROUP%
 echo SRC1 is %SRC%
 
 rem if NOT "%PREFIX%" == "" set SRC=%SOURCEDIR%\%PREFIX%examples\%GROUP%
@@ -52,7 +52,7 @@ MD %DEST%
 :conv
 echo Generating examples for [%SRC%] version %VERSION% into %DEST% with bump=%BUMP% and view=%VIEW%
 
-FOR %%I IN (%SRC%\*.xml) DO call generate-example %SRC% %DEST% %%~nI %VERSION% %VIEW% %BUMP%
+FOR %%I IN (%SRC%\*%XMLEXTENSION%) DO call generate-example %SRC% %DEST% %%~nI %VERSION% %VIEW% %BUMP%
 
 FOR /d %%I IN (%SRC%\*.*) DO call generate-examples %%~nI %VERSION% %VIEW% %GROUP%  
 

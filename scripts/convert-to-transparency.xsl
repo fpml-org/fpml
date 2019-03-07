@@ -20,8 +20,9 @@
 	<xsl:param name="default.trade.date" select="'2012-08-01'"/>
 	<xsl:param name="msg.time" select="'T09:12:47Z'"/>
 	<xsl:param name="exec.time" select="'T09:12:34Z'"/>
-	<xsl:param name="current.date" select="'Fri 05/20/2011'"/>
-	<xsl:param name ="current.year" select="substring($current.date,11)"/>
+	<xsl:param name="date" select="current-dateTime()"/>
+	<xsl:param name="year" select="format-dateTime($date, '[Y0001]')"/>
+	<xsl:param name="oyear" select="oyear"/>
 	<xsl:param name ="version" select="'5-10'"/>
 
 	<xsl:variable name="trade.date">
@@ -51,13 +52,28 @@
 		<xsl:variable name="front" select="substring-before(.,'Copyright (c) ')"/>
 		<xsl:variable name="temp" select="substring-after(.,'Copyright (c) ')"/>
 		<xsl:variable name="back" select="substring-after($temp, ' ')"/>
-		<xsl:comment>
-			<xsl:value-of select="$front"/>
-			<xsl:text>Copyright (c) 2002-</xsl:text>
-			<xsl:value-of select="$current.year"/>
-			<xsl:text> </xsl:text>
-			<xsl:value-of select="$back"/>
-		</xsl:comment>
+		<xsl:choose>
+			<xsl:when test="$year=$oyear">
+				   <xsl:comment>
+					<xsl:value-of select="$front"/>
+					<xsl:text>Copyright (c) </xsl:text>
+					<xsl:value-of select="$year"/>
+					<xsl:text> </xsl:text>
+					<xsl:value-of select="$back"/>
+				</xsl:comment>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:comment>
+					<xsl:value-of select="$front"/>
+					<xsl:text>Copyright (c) </xsl:text>
+					<xsl:value-of select="$oyear"/>
+					<xsl:text>-</xsl:text>
+					<xsl:value-of select="$year"/>
+					<xsl:text> </xsl:text>
+					<xsl:value-of select="$back"/>
+				</xsl:comment>
+			</xsl:otherwise>
+		</xsl:choose>
         </xsl:template>
 
 	<xsl:template match="*[*:trade]">
@@ -399,8 +415,6 @@
 		<skip>weatherStationSecondFallback</skip>
 		<skip>alternativeDataProvider</skip>
 		<skip>synopticDataFallback</skip>
-		<skip>adjustedDate</skip>
-		<skip>stubPeriodType</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
@@ -948,7 +962,6 @@
 		</partyTradeIdentifier>
 	</xsl:template>
 	<xsl:template match="*:partyTradeIdentifier[2]" mode="conv-info"/>
-	<xsl:template match="*:partyTradeIdentifier[3]" mode="conv-info"/>
 
 	<!-- issues -->
 	<!-- 

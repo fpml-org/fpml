@@ -15,8 +15,9 @@
 	<xsl:param name="version" select="'5-11'"/>
 	<xsl:param name="view" select="'confirmation'"/>
 	<xsl:param name="bump.level" select="0"/>
-	<xsl:param name="current.date" select="'Fri 12/22/2016'"/>
-	<xsl:param name ="current.year" select="substring($current.date,11)"/>
+	<xsl:param name="date" select="current-dateTime()"/>
+	<xsl:param name="year" select="format-dateTime($date, '[Y0001]')"/>
+	<xsl:param name="oyear" select="oyear"/>
 
 	<xsl:variable name="prefix">
 		<xsl:if test="$bump.level &gt; 0">../</xsl:if>
@@ -111,13 +112,28 @@
 		<xsl:variable name="front" select="substring-before(.,'Copyright (c) ')"/>
 		<xsl:variable name="temp" select="substring-after(.,'Copyright (c) ')"/>
 		<xsl:variable name="back" select="substring-after($temp, ' ')"/>
-		<xsl:comment>
-			<xsl:value-of select="$front"/>
-			<xsl:text>Copyright (c) 2002-</xsl:text>
-			<xsl:value-of select="$current.year"/>
-			<xsl:text> </xsl:text>
-			<xsl:value-of select="$back"/>
-		</xsl:comment>
+		<xsl:choose>
+			<xsl:when test="$year=$oyear">
+				   <xsl:comment>
+					<xsl:value-of select="$front"/>
+					<xsl:text>Copyright (c) </xsl:text>
+					<xsl:value-of select="$year"/>
+					<xsl:text> </xsl:text>
+					<xsl:value-of select="$back"/>
+				</xsl:comment>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:comment>
+					<xsl:value-of select="$front"/>
+					<xsl:text>Copyright (c) </xsl:text>
+					<xsl:value-of select="$oyear"/>
+					<xsl:text>-</xsl:text>
+					<xsl:value-of select="$year"/>
+					<xsl:text> </xsl:text>
+					<xsl:value-of select="$back"/>
+				</xsl:comment>
+			</xsl:otherwise>
+		</xsl:choose>
         </xsl:template>
 	<!-- conversion for schema files -->
 	<xsl:template match="xsd:schema" mode="add-version" >

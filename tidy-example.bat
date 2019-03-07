@@ -6,16 +6,11 @@ REM set up environment variables
 
 rem assumes we are in an examples directory
 echo Tidying %1
-set TIDY=tidy
-if not exist %TIDY%.exe set TIDY=..\%TIDY%
-if not exist %TIDY%.exe set TIDY=..\%TIDY%
-if not exist %TIDY%.exe set TIDY=..\%TIDY%
-if not exist %TIDY%.exe set TIDY=..\%TIDY%
-if not exist %TIDY%.exe goto notfound
+set TIDY=%ROOTDIR%%TIDYEXE%
 
 find  "<style>" %1 > NUL
 if %ERRORLEVEL% == 0 goto style
-%TIDY% -wrap 4096  -xml -utf8 < %1 > _%1 2> tidy.log
+%TIDY% -wrap 4096  -xml -utf8 < %1 > _%1 2> %TIDIOUTPUTLOGFILE%
 rem ren %1 $%1
 del %1 
 ren _%1 %1

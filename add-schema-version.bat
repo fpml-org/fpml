@@ -23,7 +23,7 @@ if "%VER%" == "" set VER=%TARGET_VER%
 
 set DESTFN=%FN%-%VER%
 
-if "%FN%" == "xmldsig-core-schema" goto copyfile
+if "%FN%" == "%XMLDSIGCORESCHEMAFILEWITHOUTXSD%" goto copyfile
 
 echo Add ver %SRC%\%FN% to %DESTDIR%\%DESTFN%
 
@@ -38,14 +38,14 @@ rem must use saxon to copy namespaces
 
 rem echo %SAXON% -o %DESTDIR%\%DESTFN%.xsd %SRC%\%FN%.xsd %SCRIPTDIR%\add-version.xsl version=%VER% %VIEW_PARAM%
 rem %SAXON% -o %DESTDIR%\%DESTFN%.xsd %SRC%\%FN%.xsd %SCRIPTDIR%\add-version.xsl version=%VER% %VIEW_PARAM%
-%SAXON% %SRC%\%FN%.xsd %SCRIPTDIR%\add-version.xsl version=%VER% %VIEW_PARAM% current.date="%DATE%" >> %DESTDIR%\%DESTFN%.xsd 
+%SAXON8% %SRC%\%FN%%XSDEXTENSION% %SCRIPTDIR%\%ADDVERSIONXSL% oyear=%ORIGINALYEAR% version=%VER% %VIEW_PARAM% current.date="%DATE%" >> %DESTDIR%\%DESTFN%%XSDEXTENSION%
 
-if errorlevel 1 del  %DESTDIR%\%DESTFN%.xsd 
+if errorlevel 1 del  %DESTDIR%\%DESTFN%%XSDEXTENSION%
 
 goto end
 :copyfile
-echo Copy %SRC%\%FN%.xsd to %DESTDIR%\%FN%.xsd
-copy /y %SRC%\%FN%.xsd %DESTDIR%\%FN%.xsd 
+echo Copy %SRC%\%FN%%XSDEXTENSION% to %DESTDIR%\%FN%%XSDEXTENSION%
+copy /y %SRC%\%FN%%XSDEXTENSION% %DESTDIR%\%FN%%XSDEXTENSION%
 
 :end
 

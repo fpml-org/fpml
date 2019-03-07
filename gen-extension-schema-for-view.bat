@@ -16,7 +16,7 @@ set FN=%3
 set VER=%4
 set VIEW=%5
 
-if "%FN%" == "xmldsig-core-schema" goto copyfile
+if "%FN%" == "%XMLDSIGCORESCHEMAFILEWITHOUTXSD%" goto copyfile
 
 echo Add ver %SRC%\%FN% to %DESTDIR%\%DESTFN%
 
@@ -33,14 +33,14 @@ rem \j2sdk1.4.2_02\bin\java -jar extern\saxon.jar -o %DESTDIR%\%DESTFN%.xsd %SRC
 
 rem must use saxon to copy namespaces
 
-%SAXON% -o %DESTDIR%\%DESTFN%.xsd %SRC%\%FN%.xsd %SCRIPTDIR%\generate-extension-view.xsl version=%VER% %VIEW_PARAM% current.date="%DATE%"
+%SAXON% -o %DESTDIR%\%DESTFN%%XSDEXTENSION% %SRC%\%FN%%XSDEXTENSION% %SCRIPTDIR%\%GENERATEEXTENSIONVIEW% version=%VER% %VIEW_PARAM% current.date="%DATE%"
 
-if errorlevel 1 del  %DESTDIR%\%DESTFN%.xsd 
+if errorlevel 1 del  %DESTDIR%\%DESTFN%%XSDEXTENSION% 
 
 goto end
 :copyfile
-echo Copy %SRC%\%FN%.xsd to %DESTDIR%\%FN%.xsd
-copy /y %SRC%\%FN%.xsd %DESTDIR%\%FN%.xsd 
+echo Copy %SRC%\%FN%%XSDEXTENSION% to %DESTDIR%\%FN%%XSDEXTENSION%
+copy /y %SRC%\%FN%%XSDEXTENSION% %DESTDIR%\%FN%%XSDEXTENSION%
 
 :end
 

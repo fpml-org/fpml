@@ -5,14 +5,13 @@ REM Generate the cross-reference structure for the schema
 rem assumes copyxml was done prior to this to create the target schema files
 REM Usage:
 REM 	do-xref [ALL|MASTER|<view>]
-
 set VIEW=%1
 if "%VIEW%" == "" set VIEW=ALL
-
+call env %VIEW%
 if  not "%VIEW%" == "ALL" goto master_xref
-call do-xref master
-call do-xref reporting
-call do-xref confirmation
+call do-xref %MASTER%
+call do-xref %REPORTING%
+call do-xref %CONFIRMATION%
 rem call do-xref pretrade
 
 goto end
@@ -22,29 +21,30 @@ goto end
 echo Do Cross-Ref of Schema %VIEW% reference
 echo ==================================
 REM set up environment variables
-call env %VIEW%
+
+
 
 REM Merge all the schemas into one big file
 
-if /i not "%VIEW%" == "MASTER" goto view_xref
-cd src\schema
-
+if /i not "%VIEW%" == "%MASTERCAPS%" goto view_xref
+cd %SOURCEDIR%\%SCHEMA%
 goto gen_xref
 
-:view_xref
-if not exist xml\%VIEW% goto bad_view
-cd xml\%VIEW%
 
+:view_xref
+if not exist %XMLDIR%\%VIEW% goto bad_view
+cd %XMLDIR%\%VIEW%
 echo For new Documentaion, will be used to add Annotation from Schema %VIEW% 
 echo ==================================
-:gen_xref
-java -cp ..\..\ibmext.jar com.ibm.fpml.Merge fpml*.xsd > ..\..\tmp\MERGED_%VIEW%.xml
 
 :gen_xref
-java -cp ..\..\ibmext.jar com.ibm.fpml.Merge fpml*.xsd > ..\..\%TEMPDIR%\MERGED_%VIEW%.$$$
+java -cp ..\..\ibmext.jar com.ibm.fpml.Merge %FPML%*%XSDEXTENSION% > ..\..\%TEMPDIR%\%MERGED%_%VIEW%%XMLEXTENSION%
+
+
+java -cp ..\..\ibmext.jar com.ibm.fpml.Merge %FPML%*%XSDEXTENSION% > ..\..\%TEMPDIR%\%MERGED%_%VIEW%%DOLAREXTENSION%
 cd ..\..
 
-%SAXON% -o %TEMPDIR%\%VIEW%_xref.xml %TEMPDIR%\MERGED_%VIEW%.$$$ scripts\gen-xref.xsl 
+%SAXON% -o %TEMPDIR%\%VIEW%_%XREFXMLFILE% %TEMPDIR%\%MERGED%_%VIEW%%DOLAREXTENSION% %SCRIPTDIR%\%GENXREFXSLFILE% maver=%MAJOR_VERSION% miver=%MINOR_VERSION%
 
 goto end
 :bad_view
