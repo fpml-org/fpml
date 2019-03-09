@@ -27,7 +27,7 @@ rem used in: createEntities.bat
 set VERSIONSTATUSEXTENDED=Second Working Draft
 rem status revision of the current version
 rem used in: createEntities.bat
-set STATUSREVISION=1
+set STATUSREVISION=2
 rem build numer of the current version
 rem used in: createEntities.bat
 set BUILDNUMBER=2
