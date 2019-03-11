@@ -56,6 +56,45 @@ call tidy-examples %XMLDIR%\%VIEW%
 :gen
 if "%VIEW%" == "%TRANSPARENCY%" call gen-trans-examples
 
+
+
+if NOT "%VIEW%" == "recordkeeping" goto final 
+
+del /q  xml\recordkeeping\new-events\*_v2.xml
+
+
+rem update folder names to new conventions
+rem pushd %TARGET%
+rem ren redesign-samples reg-report-samples
+rem ren redesign-events reg-report-events5-(0|[1-9][0-9]{0,2})
+rem popd
+if not exist intermediate md intermediate
+call rpt-preprocess
+call rpt-convert-to-reg-disclosure
+call rpt-convert-regreport-to-flat-product
+rem call rpt-convert-regreport-to-dtcc
+rem copy %SOURCEDIR%\regreporting-view-examples\auth.016.001.01.xsd %TARGET%
+rem call rpt-convert-to-rts22
+
+md %TARGET%\scripts
+del /s /q %TARGET%\scripts\*.*
+copy %SCRIPTDIR%\recordkeeping-*.xsl %TARGET%\scripts
+copy %SOURCEDIR%\recordkeeping-view-examples\FpML_Key_Product_Fields.xls %TARGET%\scripts\FpML_Key_Product_Fields.xls
+copy %SOURCEDIR%\recordkeeping-view-examples\ProductData.xml %TARGET%\scripts\ProductData.xml
+
+md %TARGET%\batch
+del /s /q %TARGET%\batch\*.*
+copy rpt-*.bat %TARGET%\batch
+ren %TARGET%\batch\rpt-env.bat env.bat
+copy gen-flat-messages.bat %TARGET%\batch
+
+md %TARGET%\extern
+del /s /q %TARGET%\extern\*.*
+copy extern\saxon*.jar %TARGET%\extern
+rd /s /q intermediate
+:final
+
+
 rem call update-all-example-versions
 
 copy %READMEFILE% %TARGET%

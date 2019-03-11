@@ -102,6 +102,10 @@ rem used in: do-schemaDocumentation.bat
 set LIB=lib
 
 
+set SAMPLEDIR=%XMLDIR%\recordkeeping\samples
+set XPATHDIR=..\%SOURCEDIR%\recordkeeping-view-examples
+set SCRIPTTMPDIR=intermediate
+
 :setGenerationFiles
 
 rem set files involved in generation process
