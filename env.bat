@@ -526,6 +526,7 @@ set CSSEXTENSION=.css
 set HTMLEXTENSION=.html
 set EXCELEXTENSION=.xls
 set BATEXTENSION=.bat
+set JAREXTENSION=.jar
 
 rem Directories containing external libraries path
 :setlibs
