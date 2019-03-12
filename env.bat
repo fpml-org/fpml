@@ -104,7 +104,14 @@ set LIB=lib
 
 set SAMPLEDIR=%XMLDIR%\recordkeeping\samples
 set XPATHDIR=..\%SOURCEDIR%\recordkeeping-view-examples
+
+rem temporal file for scripts
+rem used in copyXml.bat
 set SCRIPTTMPDIR=intermediate
+
+rem new events examples folder
+rem used in copyXml.bat
+set NEWEVENTSDIR=new-events
 
 :setGenerationFiles
 
@@ -180,6 +187,26 @@ rem text file that contains the relation between the version and build and its p
 rem used in: originalPublicationDate.bat and env.bat
 set originalPublicationDateYearTextFile=originalPublicationDateYear.txt
 
+rem Fpml key product file name
+rem used in copyXml.bat
+set FPMLKEYPRODCUTFILES=FpML_Key_Product_Fields
+
+rem product data file name
+rem used in copyXml.bat
+set PRODUCTDATA=ProductData
+
+rem gen flat messages file name
+rem used in copyXml.bat
+set GENFLATMESSAGES=gen-flat-messages
+
+rem reporting abbreviation
+rem used in copyXml.bat
+set RPT=rpt
+
+rem env file where all enviroment variables are generated
+rem used in copyXml.bat
+set ENV=env
+
 :setGenerationNames
 
 rem fpml name for different usages
@@ -249,6 +276,22 @@ set ALLCAPS=ALL
 rem script used to place in the variable %OYEAR% the original year of the %TARGET_VER%. this is readed from the %copyrightVersionsYearsTextFile% file
 call originalYearOfCopyright
 call originalPublicationDate
+
+rem name used in the xml recordkeeping examples creation
+rem used in copyXml.bat
+set V2=v2
+
+rem name of the folder created inside the xml recordkeeping example folder to store batch files
+rem used in copyXml.bat
+set BATCH=batch
+
+rem folder where external libraries are stored
+rem used in copyXml.bat
+set EXTERN=extern
+
+rem library name
+rem used in copyXml.bat
+set SAXON=saxon
 
 :setDocumentationDirs
 
@@ -404,6 +447,10 @@ set COMMODITYDERIVATIVES=commodity-derivatives
 
 rem asset class name
 rem used in: do-all-pdf-confirmations.bat
+set INTERESTRATEDERIVATIVES=interest-rate-derivatives
+
+rem asset class name
+rem used in: do-all-pdf-confirmations.bat
 set FXDERIVATIVES=fx-derivatives
 
 rem directory used in the pdf confirmations process and part of a file name in the do-validation-rules process
@@ -477,6 +524,8 @@ set DOLAREXTENSION=.$$$
 set JAVASCRIPTEXTENSION=.js
 set CSSEXTENSION=.css
 set HTMLEXTENSION=.html
+set EXCELEXTENSION=.xls
+set BATEXTENSION=.bat
 
 rem Directories containing external libraries path
 :setlibs
