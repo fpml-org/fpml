@@ -537,7 +537,7 @@ set JAVAAPI=JavaAPI
 
 rem docflex directory
 rem used in do-schemaDocumentation.bat
-SET DOCFLEX=C:\docflex-xml-1.10b5
+SET DOCFLEX=C:\Software\docflex-xml-1.9.0
 
 rem xmlSpy directory
 rem used in do-schemaDocumentation.bat
