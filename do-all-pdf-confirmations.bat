@@ -3,10 +3,10 @@ rem Copyright (c) 2002-2015
 rem
 rem Generate PDF confirmations for confirmation view of FpML spec
 set VIEW=%1
-call env %VIEW%
+
 if "%VIEW%" == "" set VIEW=%MASTER%
 if /i not "%VIEW%" == "%ALLCAPS%" goto gen
-call env %VIEW%
+
 call do-all-pdf-confirmations %MASTER%
 call do-all-pdf-confirmations %CONFIRMATION%
 

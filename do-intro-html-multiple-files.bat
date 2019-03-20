@@ -8,9 +8,9 @@ rem
 echo Do HTML for Introduction, Scheme descriptions, and examples
 echo ===========================================================
 set VIEW=%1
-call env %VIEW%
+
 if "%VIEW%" == "" set VIEW=%MASTER%
-call env %VIEW%
+
 
 REM %TARGET_VER% - is the current version of the FpML schema (for example 4-3). The value is set in env.bat
 set TARGET=%HTMLDIR%\%VIEW%

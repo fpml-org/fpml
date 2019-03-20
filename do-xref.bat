@@ -7,7 +7,7 @@ REM Usage:
 REM 	do-xref [ALL|MASTER|<view>]
 set VIEW=%1
 if "%VIEW%" == "" set VIEW=ALL
-call env %VIEW%
+
 if  not "%VIEW%" == "ALL" goto master_xref
 call do-xref %MASTER%
 call do-xref %REPORTING%

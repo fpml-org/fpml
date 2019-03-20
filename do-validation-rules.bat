@@ -1,7 +1,7 @@
 @echo off
 rem Copyright (c) 2002-2015
 set VIEW=%1
-call env %VIEW%
+
 if "%VIEW%" == "" set VIEW=%MASTER%
 rem Creates the individual validation rule HTML files and directory
 

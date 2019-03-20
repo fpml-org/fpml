@@ -10,7 +10,7 @@ set SCOPE=%2
 if "%SCOPE%" == "" set SCOPE=all
 
 if  "%VIEW%" == "%MASTER%" goto end
-call env %VIEW%
+
 if /i not "%VIEW%" == "ALL" goto xref
 call copyXml %PRETRADE% %2
 call copyXml %TRANSPARENCY% %2
@@ -27,7 +27,7 @@ rem
 echo Generate %VIEW% view
 echo ======================
 echo call env %VIEW%
-call env %VIEW%
+
 echo ======================
 set TARGET=%XMLDIR%\%VIEW%
 echo target is %TARGET%, version is %TARGET_VER%

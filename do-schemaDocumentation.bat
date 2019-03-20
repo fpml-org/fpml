@@ -5,10 +5,10 @@ rem description: Generate Schema Documentation from XMLSpy
 echo Generate Schema Documentation from XMLSpy - START
 echo =====================================
 REM set up environment variables
-call env %VIEW%
+
 set VIEW=%1
 if "%VIEW%" == "" set VIEW=%REPORTING%
-call env %VIEW%
+
 
 set TARGET=%HTMLDIR%\%VIEW%\%SCHEMAREF%
 set XMLVIEWDIR=%XMLDIR%\%VIEW%

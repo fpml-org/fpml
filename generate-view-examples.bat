@@ -14,7 +14,7 @@ rem
 
 set VERSION=%1
 set VIEW=%2
-call env.bat %VIEW%
+
 
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
 if NOT "%VIEW%" == "" goto genstart

@@ -16,14 +16,13 @@ set VER=%4
 set VIEW=%5
 set BUMP=%6
 
-call env.bat %VIEW%
+
 if "%VER%" == "" set VER=%TARGET_VER%
 
 set DESTFN=%FN%
 
 echo Generate ver %SRC%\%FN% to %DESTDIR%\%DESTFN%, view=%VIEW%
 
-call env
 
 rem echo %XALAN% -IN %SRC%/%FN%.xml -XSL %SCRIPTDIR%\add-version.xsl -OUT %DESTDIR%\%DESTFN%.xml -PARAM version "%VER%" -PARAM bump.level %BUMP%
 rem %XALAN% -IN %SRC%/%FN%.xml -XSL %SCRIPTDIR%\generate-view-examples.xsl -OUT %DESTDIR%\%DESTFN%.xml -PARAM version "%VER%" -PARAM bump.level %BUMP% -PARAM view %VIEW%

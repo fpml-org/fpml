@@ -6,10 +6,10 @@ rem
 echo Copy Javascript Files
 echo ================
 set VIEW=%1
-call env %VIEW%
+
 if "%VIEW%" == "" set VIEW=%MASTER%
 
-call env %VIEW%
+
 
 set TARGET=%HTMLDIR%\%VIEW%\
 

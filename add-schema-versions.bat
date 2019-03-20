@@ -15,7 +15,7 @@ rem
 set VERSION=%1
 set VIEW=%2
 echo version: %VERSION% view: %VIEW%
-call env %VIEW%
+
 
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
 
