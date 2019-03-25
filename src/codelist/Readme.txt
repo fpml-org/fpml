@@ -145,6 +145,7 @@ FpML Schemes (represented in XML)
  legal-document-publisher
  legal-document-style
  lender-classification
+ link-type (5.11 status: "working-draft")
  loan-floating-rate-index
  local-jurisdiction
  local-status
@@ -173,7 +174,7 @@ FpML Schemes (represented in XML)
  position-change-type
  position-status
  position-update-reason-code
- pretrade-party-role (5-10 status: working-draft)
+ pretrade-party-role
  price-quote-units
  pricing-context
  pricing-input-type
