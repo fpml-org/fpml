@@ -997,8 +997,8 @@
 				</td>
 			</tr>
 		</table>
-		
-<!--		
+
+		<!--		
 			<diagram imageSource="images/messaging/reg-report-1-regulator-report.png"/>
 			<diagram imageSource="images/messaging/reg-report-2-regulator-report-transaction-id.png"/>
 			<diagram imageSource="images/messaging/reg-report-3-regulator-report-reporting-regime.png"/>
@@ -1011,16 +1011,14 @@
 			<diagram imageSource="images/messaging/reg-report-10-regulator-report-exception.png"/>		-->
 		<section name="Redesigned Reporting Framework (2018)">
 			<bullets>
-				<bullet>Recorkdeeping view contains a redesigned reporting process that provides the following benefits:
-					<bullets>
+				<bullet>Recorkdeeping view contains a redesigned reporting process that provides the following benefits: <bullets>
 						<bullet>simplify the submission and updating process for reporting parties, and reduce implementation effort</bullet>
 						<bullet>simplify internal processes for trade repositories (such as mapping and validation) and thereby reduce cost, </bullet>
 						<bullet>more closely align with requirements from regulators, reducing errors and uncertainties in reporting to regulators, and </bullet>
 						<bullet>improve data quality overall, and reduces systemic risk in the market.</bullet>
 					</bullets>
 				</bullet>
-				<bullet>A new set of messages is being introduced:
-					<bullets>
+				<bullet>A new set of messages is being introduced: <bullets>
 						<bullet>regulatoryDisclosure - new message to be used for reporting record keeping information to trade repositories (TRs)</bullet>
 						<bullet>regulatoryReportingAcknowledgement - response message acknowledging the request and providing a status on the submission</bullet>
 						<bullet>regulatoryReportingException - exception message</bullet>
@@ -1029,16 +1027,15 @@
 						<bullet>regulatoryReportingStatus - response message indicated the status of a trade with respect to relevant regulators.</bullet>
 					</bullets>
 				</bullet>
-				<bullet>Examples
-					<bullets>
+				<bullet>Examples <bullets>
 						<bullet>See [Recodkeeping View]\new-events - Examples of the new reporting format (regulatoryDisclosure) used in a variety of events such as initial submission, amendment, termination, or withdrawal</bullet>
 						<bullet>See [Recodkeeping View]\use-cases - Full set of messages illustrating business scenarios using the new reporting format (regulatoryDisclosure and related messages.)</bullet>
 					</bullets>
 				</bullet>
 				<bullet>The Standards Committee is publishing this new, redesigned regulatory reporting format (regulatoryDisclosure) for feedback. Send feedback to rptwgchair@fpml.org</bullet>
-				<bullet>The redesigned effort reduces complexity and results in a simpler message more aligned with what regulators are looking for.  The new format benefits existing users of FpML as well as new users new to FpML.</bullet>
+				<bullet>The redesigned effort reduces complexity and results in a simpler message more aligned with what regulators are looking for. The new format benefits existing users of FpML as well as new users new to FpML.</bullet>
 			</bullets>
-		</section>	
+		</section>
 	</section>
 	<section name="Business Processes">
 		<section name="FpML 5 Business Processes">
@@ -2057,6 +2054,43 @@
 					<paragraph>The "deClear" event allows a firm to request that a trade be removed from clearing, or a clearing service to request consent for this, or to report that is has been done. </paragraph>
 				</section>
 			</section>
+			<section name="Observation">
+				<paragraph>The observation event is included in the PostTradeEventsBase.model as an element part of the choice.</paragraph>
+				<paragraph>
+					<diagramInfo name="PostTradeEventsBase.model">
+						<diagram display="enlargeonmouseclick" name="PostTradeEventsBase.model" type="group" xsd="fpml-business-events-&fpml.version.file.number;.xsd"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The "observation" event is trade agnostic, that means that the observation event does not contain information that is only relevant in the context of a specific transaction. Observation is separate and independent from trades. Then, somehow, it should not include and be related to any trade, as it is just providing information from the market.</paragraph>
+				<diagram display="enlargeonmouseclick" name="ObservationEvent" type="complexType"/>
+				<paragraph>The "ObservationEvent" extends "AbstractEvent" with elements "date", "time", "side", "observedValue" and "source".</paragraph>
+				<paragraph>date is xsd:date, time is created with the TimeZone complex type that contains subelements time and location. side is an enumeration of QuotationRateTypeEnum. observedValue is a xsd:decimal. source is created with a new ObservationSource complex type which contains elements informationSource (InformationSource complex type) and underlyer (TradeUnderlyer2 complex type).</paragraph>
+				<diagram display="enlargeonmouseclick" name="ObservationSource" type="complexType"/>
+				<paragraph>TradeUnderlyer2 contains the underlying asset/index/reference price etc. whose rate/price may be observed to compute the value of the cashflow. This includes floatingRate and commodity elements.</paragraph>
+				<diagram display="enlargeonmouseclick" name="TradeUnderlyer2" type="complexType"/>
+			</section>
+			<section name="Reset">
+				<paragraph>The reset event is included in the PostTradeEventsBase.model as an element part of the choice.</paragraph>
+				<paragraph>
+					<diagramInfo name="PostTradeEventsBase.model">
+						<diagram display="enlargeonmouseclick" name="PostTradeEventsBase.model" type="group" xsd="fpml-business-events-&fpml.version.file.number;.xsd"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>The "reset" event covers the additional calculation element that we would need to be able to determine the resulting cash flow from a rate reset.</paragraph>
+				<paragraph>ResetEvent extends AbstractEvent with elements tradeReference, legIdentifier, date, resetValue and calculationDetails. tradeReference’s type is PartyTradeIdentifiers, legIdentifier’s is LegIdentifier, date’s type is RequiredIdentifierDate. resetValue is an IdentifiedRate. calculationDetails is a new complexType CalculationDetails, based on the same-name complex type of reporting view.</paragraph>
+				<diagram display="enlargeonmouseclick" name="ResetEvent" type="complexType"/>
+				<paragraph>calculationDetails is based on the same-name element in the FpML Reporting view. However, it only includes the observation references from previous messages received on observation events, and the calculation elements which are necessary to the reset cashflow calculation. calculationDetails extends information about the calculation of the cashflow.</paragraph>
+				<diagram display="enlargeonmouseclick" name="CalculationDetails" type="complexType"/>
+				<paragraph>observation is made of complex type Observation, which is made of a sequence of elements observationReference and weight. observationReference’s type is a new ObservationReference type which extends AbstractEvent.</paragraph>
+				<diagram display="enlargeonmouseclick" name="Observation" type="complexType"/>
+				<paragraph>calculationElements is made of a new complex type CashflowCalculationElements which includes notional (CashflowNotional type), calculatedRate (CashflowFixing) and calculationPeriod (CashflowCalculationPeriod).</paragraph>
+				<diagram display="enlargeonmouseclick" name="CashflowCalculationElements" type="complexType"/>
+				<paragraph>CashflowFixing is constructed as in the reporting view, but adding two elements: negativeInterestRate, a boolean type to indicate if negative interest rate is applied and rounding, a Rounding type with direction and precision.</paragraph>
+				<diagram display="enlargeonmouseclick" name="CashflowFixing" type="complexType"/>
+				<paragraph>Also, CashflowCalculationPeriod is constructed as in the reporting view, but excluding calculatedRateReference, fixedRateStepReference, compoundingMethod and accruedAmount.</paragraph>
+				<diagram display="enlargeonmouseclick" name="CashflowCalculationPeriod" type="complexType"/>
+				<paragraph>The payment of the cashflows and their details are not included in the reset event. These are expected to be created as a different event that will complement the observation and reset events. The cashflows event will be proposed as an event that will define payments as a result of resets and other events.</paragraph>
+			</section>
 		</section>
 		<section name="Credit Limit Check Messages" view="pretrade">
 			<paragraph>A joint ISDA - FIA working group developed business and technical requirements to support Pre-Execution Clearing Certainty workflows. An FpML subgroup translated the requirements into a new set of messages included in this draft for industry review. The messages are available in the new pretrade view and include:</paragraph>
@@ -2177,12 +2211,18 @@
 		</section>
 		<section name="Poduct Definition Messages" view="pretrade">
 			<paragraph>This page describes intended design of product definitions FpML schema, explanations of schema structure and business rules that govern message construction and parsing.</paragraph>
-			<paragraph><b>Use:</b></paragraph>
+			<paragraph>
+				<b>Use:</b>
+			</paragraph>
 			<paragraph>FpML product definitions view is intended for transmitting interest rate derivative product definitions in bulk. The primary users of this view are intended to be execution venues that provide trading of such securities (for example, SEFs, MTFs, etc) as well as their customers.</paragraph>
 			<paragraph>The primary use case is for an execution venue customer to request product definitions of all (or a subset of) products that the execution venue supports via some sort of a protocol such as FIX (not covered by the schema view), upon receiving such request, execution venue software responds with a message which embeds FpML payload with product definitions. Product definitions view is intended to facilitate creation and parsing of this payload.</paragraph>
-			<paragraph><b>Rationale:</b></paragraph>
+			<paragraph>
+				<b>Rationale:</b>
+			</paragraph>
 			<paragraph>Interest rate derivatives are complex OTC products. Market participants around the world are working on ways to standardise how these products are traded, described and identified. While more standard financial instruments can be identified via standard identification schemes, interest rate derivatives currently lack a widely accepted identification scheme. It is therefore problematic to share product definitions between market participants. FpML product definitions view aims to provide an XML schema that defines a standard way to represent and transmit interest rate derivative product definitions. Leveraging existing FpML schemas it can be extended to support other asset classes as well.</paragraph>
-			<paragraph><b>Design principles:</b></paragraph>
+			<paragraph>
+				<b>Design principles:</b>
+			</paragraph>
 			<paragraph>The schema is designed with the following main principles in mind:</paragraph>
 			<bullets>
 				<bullet>Explicit structure - Product definitions are explicitly described and are expected to accurately represent contracts at a particular point in time. It is also expected that certain parameters within product definitions may change over time (for example, dates). It is assumed that a consumer of the messages will request product definitions from the producer at regular intervals, for example, at the start of a trading day.</bullet>
@@ -2190,7 +2230,9 @@
 				<bullet>Clarity and completeness - The schema aims to be clear and complete even if it means larger message payloads.</bullet>
 				<bullet>Prevent duplication - The schema aims to prevent duplicating product definitions where possible. For example, package definitions reference individual component definitions by their product ids where applicable.</bullet>
 			</bullets>
-			<paragraph><b>General structure:</b></paragraph>
+			<paragraph>
+				<b>General structure:</b>
+			</paragraph>
 			<paragraph>Product definitions document comprises of a header structure, counterparty definitions and a list of product definitions.</paragraph>
 			<paragraph>Product definitions are broadly divided into two categories:</paragraph>
 			<bullets>
@@ -2204,28 +2246,38 @@
 				<diagram display="enlargeonmouseclick" name="ProductConventions" type="complexType" width="500"/>
 			</diagramInfo>
 			<paragraph>In addition to the product definition itself, view provides ways to "annotate" trade conventions:</paragraph>
-		    <paragraph><b>Header:</b></paragraph>	
+			<paragraph>
+				<b>Header:</b>
+			</paragraph>
 			<diagramInfo name="ProductDefinitionsHeader">
 				<diagram display="enlargeonmouseclick" name="ProductDefinitionsHeader" type="complexType" width="500"/>
 			</diagramInfo>
 			<paragraph>Defines some basic metadata about the document.</paragraph>
-			<paragraph><b>Party Definitions</b></paragraph>
+			<paragraph>
+				<b>Party Definitions</b>
+			</paragraph>
 			<paragraph>Standard FpML party model is used to define parties that are used to describe trade sides. For more information please see Encoding trade sides.</paragraph>
 			<diagramInfo name="Party">
 				<diagram display="enlargeonmouseclick" name="Party" type="complexType" width="500"/>
 			</diagramInfo>
-			<paragraph><b>Single product definitions</b></paragraph>
+			<paragraph>
+				<b>Single product definitions</b>
+			</paragraph>
 			<diagramInfo name="Swap">
 				<diagram display="enlargeonmouseclick" name="Swap" type="complexType" width="500"/>
 			</diagramInfo>
-			<paragraph><b>Package trade definitions</b></paragraph>
+			<paragraph>
+				<b>Package trade definitions</b>
+			</paragraph>
 			<diagramInfo name="StandardPackage">
 				<diagram display="enlargeonmouseclick" name="StandardPackage" type="complexType" width="500"/>
 			</diagramInfo>
 			<diagramInfo name="ComponentProduct">
 				<diagram display="enlargeonmouseclick" name="ComponentProduct" type="complexType" width="500"/>
 			</diagramInfo>
-			<paragraph><b>How references and product ids work</b></paragraph>
+			<paragraph>
+				<b>How references and product ids work</b>
+			</paragraph>
 			<paragraph>There are various rederences and ids available within the definitions document each of them have their on use case.</paragraph>
 			<bullets>
 				<bullet>ProductDefinition id attribute - This id is used for referencing this product definition from other parts of the document. Particularly, it is used to describe component definitions by referring to existing definitions already described within the document.</bullet>
@@ -2236,19 +2288,25 @@
 				<bullet>StandardPackage tradeSideRelativeToComponent - Refers to a component within this package identified by componentId attribute, and describes relationship between the side of the whole package and its legs (for more information about encoding trade sides please see [Encoding trade sides](trade sides)).</bullet>
 				<bullet>ProductDefinition tradeSideRelativeToSwapStream - Refers to a swapStream id defined within the swap definition for a given product, and describes relationship between the trade side of the product and its swap streams (for more information about encoding trade sides please see [Encoding trade sides](Encoding trade sides)).</bullet>
 			</bullets>
-			<paragraph><b>How do I identify all product ids in the package definition?</b></paragraph>
+			<paragraph>
+				<b>How do I identify all product ids in the package definition?</b>
+			</paragraph>
 			<bullets>
 				<bullet>The id of the package itself is defined by productId element inside the package definition.</bullet>
 				<bullet>Iterate over package components. For each component.</bullet>
 				<bullet>If component is defined within the scope of the document (isDefinedWithinDocument). Find this component definition by looking for its href. Within the product definition of the component, look for the productId element. Note that productId may not exist if the component happens to be a variation of the standard contract (for example, maturity matched).</bullet>
 				<bullet>If component is NOT defined within the scope of the document (isDefinedWithinDocument). The product id of the component is defined inline within the component complex type.</bullet>
 			</bullets>
-			<paragraph><b>Example:</b></paragraph>
+			<paragraph>
+				<b>Example:</b>
+			</paragraph>
 			<paragraph>
 				<diagram imageSource="images/prod_defs_ids.png" title="Product Definitions ID's"/>
 			</paragraph>
 			<paragraph>In this example we have a package with id attribute PROD_1, it has 2 components. The package also has a standard client-facing identifier EXTERNAL_ID. One component XYZ_1 is defined in scope of the document and its definition can be found within the document by looking for a definition with id PROD_2. The second component is not defined, and instead only a standard product id is provided (EXTERNAL_ID2, i.e. received must extract information about this product elsewhere). Finally, there is another product in the document with id attribute PROD_2. It is a single FpML product (which is also being referred to from a package PROD_1. This FpML product also has an external client-facing product id EXTERNAL_ID3 but note that some FpML products might not have any external ids associated with them.</paragraph>
-			<paragraph><b>Encoding trade sides</b></paragraph>
+			<paragraph>
+				<b>Encoding trade sides</b>
+			</paragraph>
 			<paragraph>Product definitions schema aims to provide a way to define a trade side for a contract.</paragraph>
 			<paragraph>The schema assumes that there is a:</paragraph>
 			<bullets>
@@ -2263,7 +2321,9 @@
 			</bullets>
 			<paragraph>The receiver (client) will decide which party they want to be for the purpose of parsing the document</paragraph>
 			<paragraph>Now that we have 2 parties. The sender can start defining trade side relationships.</paragraph>
-			<paragraph><b>Encoding the trade side</b></paragraph>
+			<paragraph>
+				<b>Encoding the trade side</b>
+			</paragraph>
 			<paragraph>FpML provides PayerReceiver.model and BuyerSeller.model and different products use this model to define trade sides. For example, a Swap uses PayerReceiver.model on the SwapStream complex type to define who pays and who receives. Similarly, a Swaption uses BuyerSeller.model to define who is buying and who is selling.</paragraph>
 			<paragraph>In the context of product definitions, this is not sufficient because receiver of the document can be on either side of the trade and this will vary from trade to trade.</paragraph>
 			<paragraph>Because of this product definitions view defines additional reference types:</paragraph>
@@ -2271,7 +2331,9 @@
 				<bullet>tradeSideRelativeToSwapStream - Used within a single-leg product definition. Defines which SwapStream governs the side of the trade. This reference refers to the swap stream that acts to define the side of the contract. For example, Fixed-Float swaps typically use the Fixed swap stream for this. This element is also used for single swaptions to define which leg determines "receiver" or "payer". For swaption straddles this field is not used.</bullet>
 				<bullet>tradeSideRelativeToComponent - Used within the package product definition. Defines which ProductComponent governs the side of the trade. This reference refers to the component defined within the package. For example, 2yr swap leg in a 2y3y5y butterfly. To understand how the side affects the component leg itself, receiver needs to traverse the underlying product definition of the component in question.</bullet>
 			</bullets>
-			<paragraph><b>Examples:</b></paragraph>
+			<paragraph>
+				<b>Examples:</b>
+			</paragraph>
 			<paragraph>
 				<diagram imageSource="images/trade_side_resolution.png" title="Trade Side Resolution"/>
 			</paragraph>
