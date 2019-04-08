@@ -12,6 +12,7 @@
   </xsd:annotation>
   <xsd:include schemaLocation="fpml-msg.xsd"/>
   <xsd:include schemaLocation="fpml-asset.xsd"/>
+  <xsd:include schemaLocation="fpml-generic.xsd"/>
   <xsd:include schemaLocation="fpml-com.xsd">
     <xsd:annotation>
       <xsd:appinfo>
@@ -50,18 +51,18 @@
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a nominal amount with a reference.</xsd:documentation>
       <xsd:appinfo>
-        <view:skip view="pretrade" rationale="Unsupported" />
+        <view:skip view="pretrade" rationale="Unsupported"/>
       </xsd:appinfo>
     </xsd:annotation>
     <xsd:sequence>
-	    <xsd:element name="amount" type="PositiveDecimal">
-		    <xsd:annotation>
-			  <xsd:appinfo>
-			    <view:override view="recordkeeping" minOccurs="1"/>
-			  </xsd:appinfo>
-		  </xsd:annotation>
-	    </xsd:element>
-	    <xsd:element name="amountReference" type="AmountReference" minOccurs="0"/>
+      <xsd:element name="amount" type="PositiveDecimal">
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="amountReference" type="AmountReference" minOccurs="0"/>
     </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="BasketChangeEvent">
@@ -96,6 +97,133 @@
       </xsd:element>
     </xsd:sequence>
     <xsd:attribute name="id" type="xsd:ID"/>
+  </xsd:complexType>
+  <xsd:complexType name="ResetCalculationDetails">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A cashflow component with optional calculation details that explain how the reset value was computed.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported"/>
+        <view:skip view="legal" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="observation" type="Observation" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The underlyer rate or price observation(s) used to compute the amount of this cashflow component.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="calculationElements" type="CashflowCalculationElements" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The calculation details used to compute the reset rate.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="CashflowCalculationElements">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported"/>
+        <view:skip view="legal" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="notional" type="CashflowNotional" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Identifies the notional in effect for this calculation period.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="calculatedRate" type="CashflowFixing" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The computed rate(s) or price(s) used to calculate the amount of this cashflow component. These computed rates or prices may include averaging and/or various types of rate treatment rules.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="calculationPeriod" type="ResetCashflowCalculationPeriod" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The period details for calculation/accrual periods that comprise this cashflow component.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="ResetCashflowCalculationPeriod">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported"/>
+      </xsd:appinfo>
+      <xsd:documentation xml:lang="en">The period calculation details for a calculation/accrual period. This will include information about the dates and duration of the accrual period, the rate fixing(s), the notional in effect, and the amount of the accrual.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:group ref="CashflowCalculationPeriodDates.model"/>
+      <xsd:group ref="DayCountAndYearFraction.model"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="CashflowFixing">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported"/>
+      </xsd:appinfo>
+      <xsd:documentation xml:lang="en">Details of the computation of a computed rate or price used to calculate the amount of a cashflow component. This computed rate or price may include averaging and/or various types of rate treatment rules. The details include all of the observations, the calculation parameters, and the resulting value.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="observationReference" type="CashflowObservationReference" maxOccurs="unbounded" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Reference to the observation details of a particular rate observation.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1"/>
+            <view:override view="legal" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="calculatedValue" type="xsd:decimal" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The value computed based on averaging the underlying observation and applying any spreads, multipliers, and cap and floors values. average or treated value computed based on the underlyer observations, following the calculation rules.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="multiplier" type="xsd:decimal" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A rate multiplier to apply to the floating rate. The multiplier can be a positive or negative decimal. This element should only be included if the multiplier is not equal to 1 (one).</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="spread" type="xsd:decimal" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The ISDA Spread, if any, which applies for the calculation period. It also defines spread as price. The spread is a per annum rate, expressed as a decimal. For purposes of determining a calculation period amount, if positive the spread will be added to the floating rate and if negative the spread will be subtracted from the floating rate. A positive 10 basis point (0.1%) spread would be represented as 0.001.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="capValue" type="Strike" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The cap rate or price, if any, which applies to the floating rate for the calculation period. The cap rate (strike) is only required where the floating rate on a swap stream is capped at a certain strike level. The cap rate is assumed to be exclusive of any spread and is a per annum rate, expressed as a decimal. A cap rate of 5% would be represented as 0.05.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="floorValue" type="Strike" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The floor rate or price, if any, which applies to the floating rate for the calculation period. The floor rate (strike) is only required where the floating rate on a swap stream is floored at a certain strike level. The floor rate is assumed to be exclusive of any spread and is a per annum rate, expressed as a decimal. The floor rate of 5% would be represented as 0.05.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="negativeInterestRate" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Flag to indicate if negative interest rate is applied.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="rounding" type="Rounding" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Rounding direction and precision for price values.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+    <xsd:attribute name="id" type="xsd:ID"/>
+  </xsd:complexType>
+  <xsd:complexType name="CashflowObservationReference">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported"/>
+        <view:skip view="legal" rationale="Unsupported"/>
+      </xsd:appinfo>
+      <xsd:documentation xml:lang="en">Reference to a cash flow observation component.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="Reference">
+        <xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="CashflowObservation"/>
+      </xsd:extension>
+    </xsd:complexContent>
   </xsd:complexType>
   <xsd:complexType name="ChangeEvent" abstract="true">
     <xsd:annotation>
@@ -611,22 +739,22 @@
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining a currency amount with a reference.</xsd:documentation>
       <xsd:appinfo>
-        <view:skip view="pretrade" rationale="Unsupported" />
+        <view:skip view="pretrade" rationale="Unsupported"/>
       </xsd:appinfo>
     </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="PositiveMoney">
-	      <xsd:sequence>
-		      <xsd:element name="notionalReference" type="NotionalReference" minOccurs="0">
-			<xsd:annotation>
-			  <xsd:documentation xml:lang="en">A pointer style reference to the associated notional schedule defined elsewhere in the document.</xsd:documentation>
-			  <xsd:appinfo>
-			    <view:override view="confirmation" minOccurs="1" />
-			    <view:override view="legal" minOccurs="1" />
-			  </xsd:appinfo>
-			</xsd:annotation>
-		      </xsd:element>
-	      </xsd:sequence>
+        <xsd:sequence>
+          <xsd:element name="notionalReference" type="NotionalReference" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">A pointer style reference to the associated notional schedule defined elsewhere in the document.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="confirmation" minOccurs="1"/>
+                <view:override view="legal" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
@@ -830,6 +958,89 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
+  <xsd:complexType name="Observation">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="observationReference" type="ObservationReference" minOccurs="0"/>
+      <xsd:element name="weight" type="xsd:decimal" minOccurs="0"/>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="ObservationEvent">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported"/>
+        <view:skip view="legal" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="AbstractEvent">
+        <xsd:sequence>
+          <xsd:element name="date" type="xsd:date" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Date of observation.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="transparency" minOccurs="1"/>
+                <view:override view="recordkeeping" minOccurs="1"/>
+                <view:override view="confirmation" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="time" type="TimeZone" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The observation time, with a possible indication of the timezone dimension.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="side" type="QuotationRateTypeEnum" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The side (bid/mid/ask) of the observation, when applicable.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="observedValue" type="xsd:decimal" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The observation value.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="transparency" minOccurs="1"/>
+                <view:override view="recordkeeping" minOccurs="1"/>
+                <view:override view="confirmation" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="source" type="ObservationSource" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The observation source.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="confirmation" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="ObservationSource">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The observation source can be composed of an curve and/or and information source.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported"/>
+        <view:skip view="legal" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="informationSource" type="InformationSource" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The source of the observation.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="underlyer" type="TradeUnderlyer2" minOccurs="0"/>
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="ObservedPrice">
     <xsd:annotation>
       <xsd:appinfo>
@@ -889,6 +1100,17 @@
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="ObservationReference">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">Reference to the observation details of a particular rate observation.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="AbstractEvent"> </xsd:extension>
+    </xsd:complexContent>
   </xsd:complexType>
   <xsd:complexType name="OptionEvent">
     <xsd:annotation>
@@ -1312,6 +1534,55 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
+  <xsd:complexType name="ResetEvent">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported"/>
+        <view:skip view="legal" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="AbstractEvent">
+        <xsd:sequence>
+          <xsd:element name="tradeReference" type="PartyTradeIdentifiers" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">A container since an individual trade can be referenced by two or more different partyTradeIdentifier elements - each allocated by a different party.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="confirmation" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="legIdentifier" type="LegIdentifier" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Version aware identification of this leg.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="date" type="RequiredIdentifierDate" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Date of reset.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="confirmation" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="resetValue" type="IdentifiedRate" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Value of reset.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="confirmation" minOccurs="1"/>
+                <view:override view="legal" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="calculationDetails" type="ResetCalculationDetails" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The set of calculations that comprise this reset value.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
   <xsd:complexType name="TerminatingEvent">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type that describes why a trade terminated.</xsd:documentation>
@@ -1351,7 +1622,7 @@
               </xsd:appinfo>
             </xsd:annotation>
           </xsd:group>
-	  <xsd:group ref="ReportingNotionalChange.model" minOccurs="0"/>
+          <xsd:group ref="ReportingNotionalChange.model" minOccurs="0"/>
           <xsd:group ref="TradeAlterationPayment.model"/>
         </xsd:sequence>
       </xsd:extension>
@@ -1681,7 +1952,7 @@
       <xsd:documentation xml:lang="en">A bundle of trades collected together into a single unit for reporting.</xsd:documentation>
       <xsd:appinfo>
         <view:skip view="transparency"/>
-	<view:skip view="recordkeeping"/>
+        <view:skip view="recordkeeping"/>
       </xsd:appinfo>
     </xsd:annotation>
     <xsd:sequence>
@@ -2052,6 +2323,25 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
+  <xsd:group name="CashflowCalculationPeriodDates.model">
+    <xsd:sequence>
+      <xsd:element name="adjustedStartDate" type="xsd:date" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Date that defines the beginning of the calculation period.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="adjustedEndDate" type="xsd:date" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Date that defines the end of the calculation period.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="numberOfDays" type="xsd:positiveInteger" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The number of days from the adjusted effective / start date to the adjusted termination / end date calculated in accordance with the applicable day count fraction.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
   <xsd:group name="ChangeEventsBase.model">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">Choice between change-related events.</xsd:documentation>
@@ -2088,6 +2378,20 @@
             <view:override view="confirmation" minOccurs="1"/>
             <view:override view="legal" minOccurs="1"/>
           </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
+  <xsd:group name="DayCountAndYearFraction.model">
+    <xsd:sequence>
+      <xsd:element name="dayCountFraction" type="DayCountFraction" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The specification for how the number of days between two dates is calculated for purposes of calculation of a fixed or floating payment amount and the basis for how many days are assumed to be in a year. Day Count Fraction is an ISDA term. The equivalent AFB (Association Francaise de Banques) term is Calculation Basis.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="dayCountYearFraction" type="xsd:decimal" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The year fraction value of the calculation period, result of applying the ISDA rules for day count fraction defined in the ISDA Annex.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
@@ -2139,7 +2443,7 @@
         </xsd:element>
         <xsd:element name="tradingEvent" type="TradingEventSummary" minOccurs="0" maxOccurs="unbounded">
           <xsd:annotation>
-            <xsd:documentation xml:lang="en">This is provided to support snapshot reporting that requires trading history. Some implementations are using the "trade" event to report the current snapshot of a contract. In these cases it may also be necessary to report the most recent trading event to support regulatory reporting mandates. For this reason the tradingEvent is provided to allow that event to be attached to the trade report.  Multiple instances of "tradingEvent" are allowed for implementations that wish to allow multiple trading events to be reported in a single snapshot.</xsd:documentation>
+            <xsd:documentation xml:lang="en">This is provided to support snapshot reporting that requires trading history. Some implementations are using the "trade" event to report the current snapshot of a contract. In these cases it may also be necessary to report the most recent trading event to support regulatory reporting mandates. For this reason the tradingEvent is provided to allow that event to be attached to the trade report. Multiple instances of "tradingEvent" are allowed for implementations that wish to allow multiple trading events to be reported in a single snapshot.</xsd:documentation>
             <xsd:appinfo>
               <view:exclusive view="recordkeeping"/>
             </xsd:appinfo>
@@ -2228,6 +2532,20 @@
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="withdrawal" type="Withdrawal">
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:skip view="pretrade" rationale="Unsupported"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="observation" type="ObservationEvent">
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:skip view="pretrade" rationale="Unsupported"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="reset" type="ResetEvent">
         <xsd:annotation>
           <xsd:appinfo>
             <view:skip view="pretrade" rationale="Unsupported"/>
@@ -2345,6 +2663,20 @@
           </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
+      <xsd:element name="observation" type="ObservationEvent">
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:skip view="pretrade" rationale="Unsupported"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="reset" type="ResetEvent">
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:skip view="pretrade" rationale="Unsupported"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
     </xsd:choice>
   </xsd:group>
   <xsd:group name="ServiceProviderEvents.model">
@@ -2394,7 +2726,7 @@
   </xsd:group>
   <xsd:group name="TradingEvents.model">
     <xsd:annotation>
-      <xsd:documentation xml:lang="en">Information about a trading event that represent a new trading activity (on a newly-created trade), or in some cases the a representation of the trade's current state.  Also allows the "additionEvent" extension point.</xsd:documentation>
+      <xsd:documentation xml:lang="en">Information about a trading event that represent a new trading activity (on a newly-created trade), or in some cases the a representation of the trade's current state. Also allows the "additionEvent" extension point.</xsd:documentation>
       <xsd:appinfo>
         <view:skip view="reporting"/>
         <view:skip view="recordkeeping"/>
@@ -2970,31 +3302,30 @@
         <view:skip view="pretrade" rationale="Unsupported"/>
       </xsd:appinfo>
     </xsd:annotation>
-	  <xsd:sequence>
-	      <xsd:element name="notionalChange" type="NotionalChangeEnum" minOccurs="0">
-		<xsd:annotation>
-		  <xsd:documentation>Indication as to whether the transaction is an increase or decrease of notional of a derivative contract.
-		    Only applies when there is change in notional for a derivative contract</xsd:documentation>
-		</xsd:annotation>
-	      </xsd:element>
-	      <xsd:choice>
-		      <xsd:element name="changeInNotional" type="MoneyRef" minOccurs="0" maxOccurs="unbounded">
-			<xsd:annotation>
-			  <xsd:documentation xml:lang="en">The change in notional amount for a prior report as a result of this event.  The current notional will be reported in the trade itself. This corresponds to MiFIR Nominal or Monetary amount values; these can be distinguished by the esmaNotionalType indicator.</xsd:documentation>
-			</xsd:annotation>
-		      </xsd:element>
-		      <xsd:element name="changeInNumberOfOptions" type="AmountRef" minOccurs="0" maxOccurs="unbounded">
-			<xsd:annotation>
-			  <xsd:documentation xml:lang="en">The change in nominal amount from a prior report as a result of this event.  The current number of options will be reported in the trade itself. This corresponds to the MiFIR "units" value.</xsd:documentation>
-			</xsd:annotation>
-		      </xsd:element>
-		      <xsd:element name="changeInQuantity" type="UnitQuantityRef" minOccurs="0" maxOccurs="unbounded">
-			<xsd:annotation>
-			  <xsd:documentation xml:lang="en">The change in quantity(s)  from a prior report as a result of this event.  The current quantity will be reported in the trade itself. This corresponds to the MiFIR "units" value.</xsd:documentation>
-			</xsd:annotation>
-		      </xsd:element>
-	      </xsd:choice>
-      </xsd:sequence>
+    <xsd:sequence>
+      <xsd:element name="notionalChange" type="NotionalChangeEnum" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation>Indication as to whether the transaction is an increase or decrease of notional of a derivative contract. Only applies when there is change in notional for a derivative contract</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:choice>
+        <xsd:element name="changeInNotional" type="MoneyRef" minOccurs="0" maxOccurs="unbounded">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The change in notional amount for a prior report as a result of this event. The current notional will be reported in the trade itself. This corresponds to MiFIR Nominal or Monetary amount values; these can be distinguished by the esmaNotionalType indicator.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+        <xsd:element name="changeInNumberOfOptions" type="AmountRef" minOccurs="0" maxOccurs="unbounded">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The change in nominal amount from a prior report as a result of this event. The current number of options will be reported in the trade itself. This corresponds to the MiFIR "units" value.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+        <xsd:element name="changeInQuantity" type="UnitQuantityRef" minOccurs="0" maxOccurs="unbounded">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The change in quantity(s) from a prior report as a result of this event. The current quantity will be reported in the trade itself. This corresponds to the MiFIR "units" value.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:choice>
+    </xsd:sequence>
   </xsd:group>
   <xsd:group name="TradeAlterationPayment.model">
     <xsd:annotation>
@@ -3317,9 +3648,9 @@
     </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="UnitQuantity">
-	      <xsd:sequence>
-		      <xsd:element name="quantityReference" type="NotionalReference" minOccurs="0"/>
-	      </xsd:sequence>
+        <xsd:sequence>
+          <xsd:element name="quantityReference" type="NotionalReference" minOccurs="0"/>
+        </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
