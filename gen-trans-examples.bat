@@ -17,7 +17,7 @@ echo ***** Generate Trans   %1
 
 set GENPREFIX=products\
 
-
+call env transparency
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
 
 set SRCVIEW=%TRANSPARENCYSOURCEVIEW%

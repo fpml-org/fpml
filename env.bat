@@ -277,6 +277,9 @@ rem script used to place in the variable %OYEAR% the original year of the %TARGE
 call originalYearOfCopyright
 call originalPublicationDate
 
+rem script used to create the updated entities in src
+call createEntities
+
 rem name used in the xml recordkeeping examples creation
 rem used in copyXml.bat
 set V2=v2

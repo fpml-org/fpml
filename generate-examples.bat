@@ -20,7 +20,7 @@ if "%GROUP%" == "" goto end
 
 set VERSION=%2
 set VIEW=%3
-
+call env %VIEW%
 
 if "%VERSION%" == "" set VERSION=%TARGET_VER%
 

@@ -15,7 +15,7 @@ set FN=%3
 set VER=%4
 set VIEW=%5
 set BUMP=%6
-
+call env %VIEW%
 
 if "%VER%" == "" set VER=%TARGET_VER%
 

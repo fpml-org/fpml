@@ -8,7 +8,7 @@ set VIEW=%1
 if "%VIEW%" == "" set VIEW=all
 set SCOPE=%2
 if "%SCOPE%" == "" set SCOPE=all
-
+call env %VIEW%
 if  "%VIEW%" == "%MASTER%" goto end
 
 if /i not "%VIEW%" == "ALL" goto xref
@@ -27,7 +27,7 @@ rem
 echo Generate %VIEW% view
 echo ======================
 echo call env %VIEW%
-
+call env %VIEW%
 echo ======================
 set TARGET=%XMLDIR%\%VIEW%
 echo target is %TARGET%, version is %TARGET_VER%

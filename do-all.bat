@@ -54,7 +54,7 @@ echo Generate FpML spec for %GENVIEW%
 echo ==============================
 echo .
 del /s *.*~
-call createEntities
+
 
 if not exist %HTMLDIR%\%GENVIEW% md %HTMLDIR%\%GENVIEW%
 

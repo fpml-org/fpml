@@ -14,8 +14,9 @@ set SRC=%1
 set DESTDIR=%2
 set FN=%3
 set VER=%4
-if "%VER%" == "" set VER=%TARGET_VER%
 set VIEW=%5
+call env %VIEW%
+if "%VER%" == "" set VER=%TARGET_VER%
 set BUMP=%6
 
 set DESTFN=%FN%
