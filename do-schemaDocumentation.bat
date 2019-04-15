@@ -7,6 +7,7 @@ echo =====================================
 REM set up environment variables
 
 set VIEW=%1
+call env %VIEW%
 if "%VIEW%" == "" set VIEW=%REPORTING%
 
 
