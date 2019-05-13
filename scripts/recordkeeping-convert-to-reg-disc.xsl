@@ -228,8 +228,25 @@
 		<changeInQuantity copy="//tradingEvent/changeInQuantity" mode="skipelement"/>
 		<payment copy="//payment" mode="skipelement"/>
 
-		<applicableRegulation>
-			<dfaCftc copywrapper="//reportingRegime[reportingRole and .//supervisoryBody='CFTC']">
+		<applicableRegulations>
+			<regulatorApplicability>
+				<supervisoryBody  xpath="//reportingRegime[.//supervisoryBody='CFTC']" value="CFTC"/>
+				<regulation xpath="//reportingRegime[.//supervisoryBody='CFTC' and reportingPurpose='RealTimePublic']" value="CFTC_PART43"/>
+				<regulation xpath="//reportingRegime[.//supervisoryBody='CFTC' and reportingPurpose[not(. = 'RealTimePublic')]]" value="CFTC_PART45"/>
+			</regulatorApplicability>
+			<regulatorApplicability>
+				<supervisoryBody  xpath="//reportingRegime[.//supervisoryBody='CA.ON.OSC']" value="CA.ON.OSC"/>
+				<regulation xpath="//reportingRegime[.//supervisoryBody='CA.ON.OSC' and reportingPurpose='RealTimePublic']" value="CFTC_PART43"/>
+				<regulation xpath="//reportingRegime[.//supervisoryBody='CFTC' and reportingPurpose[not(. = 'RealTimePublic')]]" value="CSA_2013"/>
+			</regulatorApplicability>
+			<regulatorApplicability>
+				<supervisoryBody  xpath="//reportingRegime[.//supervisoryBody='ESMA']" value="ESMA"/>
+				<regulation xpath="//reportingRegime[.//supervisoryBody='ESMA' and name='EMIR']" value="EMIR"/>
+				<regulation xpath="//reportingRegime[.//supervisoryBody='EMIR' and name='MIFIR']" value="RTS_23"/>
+			</regulatorApplicability>
+		</applicableRegulations>
+		<regulationSpecificInformation>
+			<cftcPart45 copywrapper="//reportingRegime[reportingRole and .//supervisoryBody='CFTC']">
 				<supervisoryBody xpath="supervisorRegistration/supervisoryBody"/>
 				<reportingRole xpath="reportingRole"/>
 				<reportingPurpose xpath="reportingPurpose[1]"/>
@@ -250,7 +267,7 @@
 				<reportingPartyOrganizationType field="Reporting Party Org Type"/>
 				<counterPartyOrganizationType field="Counterparty Org Type"/>
 				<counterPartyIsUSPerson field="Counterparty US Person"/>
-			</dfaCftc>
+			</cftcPart45>
 		<emir copywrapper="//reportingRegime[reportingRole and .//name='EMIR']">
 			<supervisoryBody xpath="supervisorRegistration/supervisoryBody"/>
 			<reportingRole xpath="reportingRole"/>
@@ -313,7 +330,7 @@
 			<shortSale field="MiFIR Short Sale"/>
 		</mifir>
 			-->
-		</applicableRegulation>
+		</regulationSpecificInformation>
 
 		<trade copy="//trade" mode="skipelement"/>
 		<quote copy="//quote" mode="skipelement"/>

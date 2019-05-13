@@ -28,167 +28,174 @@
 
 
 	<xsl:variable name="templateTF">
-		<genericProduct>
+		<regulatoryProductInfo>
 			<primaryAssetClass copy=".//primaryAssetClass" copyatts="true"/>
 			<secondaryAssetClass copy=".//secondaryAssetClass" copyatts="true"/>
 			<productType copy=".//productType[1]" copyatts="true"/>
 			<productId copy=".//productId[1]" copyatts="true"/>
 			<embededOptionType copy=".//embededOptionType"/>
 
-			<premium paymentstructure="Option premium structure" nowrap="true"/>
+			<parties>
+				<xsl:copy-of select=".//buyerPartyReference[1]"/>
+				<xsl:copy-of select=".//sellerPartyReference[1]"/>
+			</parties>
 
-			<effectiveDate>
-				<unadjustedDate	field="Effective date"/>
-			</effectiveDate>
-			<expirationDate>
-				<unadjustedDate	field="Exercise period"/>
-			</expirationDate>
-			<terminationDate>
-				<unadjustedDate	field="Termination date"/>
-			</terminationDate>
-			<underlyer>
-				<floatingRate context="Leg 1">
-					<!--
-					<floatingRateIndex field="Floating rate index name (leg 1)"/>
-					<indexTenor>
-						<periodMultiplier field="Floating rate period multiplier (leg 1)"/>
-						<period	field="Floating rate period (leg 1)"/>
-					</indexTenor>
-					-->
-					<floatingRateIndex copy=".//floatingRateIndex"/>
-					<indexTenor copy=".//indexTenor"/>
-					<floatingRateMultiplierSchedule copy=".//floatingRateMultiplierSchedule"/>
-					<spreadSchedule copy=".//spreadSchedule"/>
-					<capRateSchedule copy=".//capRateSchedule"/>
-					<floorRateSchedule copy=".//floorRateSchedule"/>
-				</floatingRate>
-			</underlyer>
-			<underlyer>
-				<floatingRate context="Leg 2">
-					<!--
-					<floatingRateIndex field="Floating rate index name (leg 2)"/>
-					<indexTenor>
-						<periodMultiplier field="Floating rate period multiplier (leg 2)"/>
-						<period	field="Floating rate period (leg 2)"/>
-					</indexTenor>
-					-->
-					<floatingRateIndex copy=".//floatingRateIndex"/>
-					<indexTenor copy=".//indexTenor"/>
-					<floatingRateMultiplierSchedule copy=".//floatingRateMultiplierSchedule"/>
-					<spreadSchedule copy=".//spreadSchedule"/>
-					<capRateSchedule copy=".//capRateSchedule"/>
-					<floorRateSchedule copy=".//floorRateSchedule"/>
-				</floatingRate>
-			</underlyer>
-			<underlyer>
-				<referenceEntity>
-					<entityName field="Name of the reference entity"/>
-					<entityId field="Id of the reference entity"/>
-				</referenceEntity>
-			</underlyer>
-			<underlyer>
-				<indexReferenceInformation structure="Index Information" nowrap="true"/>
-			</underlyer>
-			<underlyer context="Leg 1">
-				<fixedRate copy=".//fixedRateSchedule"/>
-				<fixedRate>
-					<initialValue copy=".//fixedRate"/>
-				</fixedRate>
-			</underlyer>
-			<underlyer context="Leg 2">
-				<fixedRate copy=".//fixedRateSchedule"/>
-			</underlyer>
-			<underlyer structure="Underlying Asset"/>
-			<underlyer structure="Underlying Asset 2"/>
-			<notional>
-				<currency field="Notional currency 1 (for leg 1)"/>
-				<amount field="Notional amount 1 (for leg 1)"/>
-			</notional>
-			<notional>
-				<currency field="Notional currency 2 (for leg 2)"/>
-				<amount field="Notional amount 2 (for leg 2)"/>
-			</notional>
-			<!-- commodity attributes -->
-			<grade field="Grade"/>
-			<!-- settlement periods -->
-			<loadType field="Load Type"/>
-			<quantity field="Quantity" />
-			<quantityFrequency field="Quantity Frequency" />
+			<dates>
+				<effectiveDate field="Effective date"/>
+				<contractExpirationDate field="Termination date"/>
+				<finalContractualSettlementDate field="Final Settlement Date"/>
+			</dates>
 
-			<!--
-			<commodityDetails field="Commodity Details"/>
-			<fixedPrice field="Fixed price"/>
-			<priceCurrency field="Price currency"/>
-			<priceUnits field="Price unit"/>
-			<deliveryPoint field="Delivery point or zone"/>
-			-->
-			<interconnectionPoint field="Interconnection Point"/>
-			<!--
-			<applicableDay xpath=".//applicableDay"/>
-			<deliveryType field="Delivery type"/>
-			<deliveryCapacity field="Contract capacity"/>
-			<deliveryPeriods field="Delivery Period"/>
-			<quantity structure="Quantity structure" nowrap="true"/>
-			<type field="Type"/>
-			<periodQuantity field="Period quantity"/>
-			<totalQuantity field="Total quantity"/>
-			<quantityUnit field="Quantity unit"/>
-			<expirationDate  field="Exercise period"/>
-			-->
-			<!-- option fields -->
-			<optionEntitlement  field="Option entitlement"/>
-			<numberOfOptions  field="Number of options"/>
-			<optionType  field="Option type"/>
-			<commencementDate  field="Commencement Date"/>
-			<exerciseStyle  field="Option style"/>
-			<strike>
-				<strikePrice  field="Strike price (cap/floor rate)"/>
-				<currency  field="Strike Currency"/>
-			</strike>
-			<!--
-			<optionBuyerReference reference="Option buyer"/>
-			<optionSellerReference reference="Option seller"/>
-			<premium paymentstructure="Option premium structure" nowrap="true"/>
-			<rate  field="Strike price (cap/floor rate)"/>
-			-->
-			<!--
-			<rate  field="Strike price (cap/floor rate)"/>
-			-->
-			<!-- underlyer -->
-			<!-- payout -->
+			<sizes>
+				<notional>
+					<currency field="Notional currency 1 (for leg 1)"/>
+					<amount field="Notional amount 1 (for leg 1)"/>
+				</notional>
+				<notional>
+					<currency field="Notional currency 2 (for leg 2)"/>
+					<amount field="Notional amount 2 (for leg 2)"/>
+				</notional>
+				<notionalSchedule children="true" copy="(.//notionalStepSchedule)[1]"/>
+				<notionalSchedule children="true" copy="(.//notionalStepSchedule)[2]"/>
+			</sizes>
 
-			<paymentFrequency>
-				<periodMultiplier field="Payment frequency 1 multiplier"/>
-				<period field="Payment frequency 1 period"/>
-			</paymentFrequency>
-			<paymentFrequency>
-				<periodMultiplier field="Payment frequency 2 multiplier"/>
-				<period field="Payment frequency 2 period"/>
-			</paymentFrequency>
-			<resetFrequency>
-				<periodMultiplier field="Floating rate reset frequency multiplier"/>
-				<period field="Floating rate reset frequency period"/>
-			</resetFrequency>
-			<resetFrequency>
-				<periodMultiplier field="Floating rate reset frequency multiplier (leg 2)"/>
-				<period field="Floating rate reset frequency period (leg 2)"/>
-			</resetFrequency>
-			<settlementCurrency field="Settlement currency"/>
-			<settlementCurrency field="Settlement currency 2"/>
+			<underlyers>
+				<underlyer>
+					<floatingRate context="Leg 1">
+						<!--
+						<floatingRateIndex field="Floating rate index name (leg 1)"/>
+						<indexTenor>
+							<periodMultiplier field="Floating rate period multiplier (leg 1)"/>
+							<period	field="Floating rate period (leg 1)"/>
+						</indexTenor>
+						-->
+						<floatingRateIndex copy=".//floatingRateIndex"/>
+						<indexTenor copy=".//indexTenor"/>
+						<floatingRateMultiplierSchedule copy=".//floatingRateMultiplierSchedule"/>
+						<spreadSchedule copy=".//spreadSchedule"/>
+						<capRateSchedule copy=".//capRateSchedule"/>
+						<floorRateSchedule copy=".//floorRateSchedule"/>
+					</floatingRate>
+				</underlyer>
+				<underlyer>
+					<floatingRate context="Leg 2">
+						<!--
+						<floatingRateIndex field="Floating rate index name (leg 2)"/>
+						<indexTenor>
+							<periodMultiplier field="Floating rate period multiplier (leg 2)"/>
+							<period	field="Floating rate period (leg 2)"/>
+						</indexTenor>
+						-->
+						<floatingRateIndex copy=".//floatingRateIndex"/>
+						<indexTenor copy=".//indexTenor"/>
+						<floatingRateMultiplierSchedule copy=".//floatingRateMultiplierSchedule"/>
+						<spreadSchedule copy=".//spreadSchedule"/>
+						<capRateSchedule copy=".//capRateSchedule"/>
+						<floorRateSchedule copy=".//floorRateSchedule"/>
+					</floatingRate>
+				</underlyer>
+				<underlyer>
+					<referenceEntity>
+						<entityName field="Name of the reference entity"/>
+						<entityId field="Id of the reference entity"/>
+					</referenceEntity>
+				</underlyer>
+				<underlyer>
+					<indexReferenceInformation structure="Index Information" nowrap="true"/>
+				</underlyer>
+				<underlyer context="Leg 1">
+					<fixedRate children="true" copy=".//fixedRateSchedule"/>
+					<fixedRate>
+						<initialValue wrap="true" children="true" copy=".//fixedRate"/>
+					</fixedRate>
+				</underlyer>
+				<underlyer context="Leg 2">
+					<fixedRate children="true" copy=".//fixedRateSchedule"/>
+				</underlyer>
+				<underlyer structure="Underlying Asset"/>
+				<underlyer structure="Underlying Asset 2"/>
+			</underlyers>
 
-			<!-- reporting party side -->
-			<!--
-			<underlyingMaturity field="Maturity of Underlying"/>
-			<settlementDate field="Settlement date"/>
-			<settlementMethod field="Settlement type"/>
-			<leg1Type field="Leg 1 type"/>
-			<leg2Type field="Leg 2 type"/>
-			<dayCountFraction1 field="Day count fraction 1"/>
-			<dayCountFraction2 field="Day count fraction 2"/>
-			<payment1 paymentstructure="Payment 1" nowrap="true"/>
-			<payment2 paymentstructure="Payment 2" nowrap="true"/>
-			-->
-		</genericProduct>
+			<priceTerms>
+				<fixedRate field="Fixed rate (Leg 1)"/>
+				<fixedRate field="Fixed rate (leg2)"/>
+				<spread field="Floating rate spread"/>
+				<spread field="Floating rate spread (leg 2)"/>
+				<spreadCurrency field="Floating rate spread currency"/>
+				<spreadCurrency field="Floating rate spread currency (leg 2)"/>
+				<strikePrice children="true" wrap="true" copy=".//strike/rate"/>
+				<strikePrice copy=".//strike/strikePrice"/>
+				<exchangeRate copy=".//exchangeRate"/>
+			</priceTerms>
+
+			<otherCalculationTerms>
+				<dayCountFraction copy=".//dayCountFraction"/>
+				<paymentFrequency copy=".//paymentFrequency"/>
+				<calculationFrequency copy=".//calculationFrequency"/>
+				<resetFrequency copy=".//resetFrequency"/>
+			</otherCalculationTerms>
+
+			<optionDetails>
+				<optionType  field="Option type"/>
+				<firstExerciseDate  field="Commencement Date"/>
+				<optionExpirationDate  field="Exercise period"/>
+				<undlerlyerMaturityDate  field="Underlyer Maturity Date"/>
+				<exerciseStyle  field="Option style"/>
+				<feature coyp=".//feature"/>
+			</optionDetails>
+
+			<settlementDetails>
+				<settlementMethod field="Settlement type"/>
+				<settlementCurrency copy=".//settlementCurrency"/>
+				<settlementLocation field="Settlement Location"/>
+			</settlementDetails>
+
+			<otherPayment children="true" wrap="true" paymentstructure="Option premium structure" />
+			<!-- tbd:  additional payments -->
+
+			<creditDetails>
+				<attachmentPoint copy=".//attachmentPoint"/>
+				<exhuastionPoint copy=".//exhuastionPoint"/>
+				<seniority copy=".//seniority"/>
+				<indexFactor copy=".//indexFactor"/>
+				<indexSeries copy=".//indexSeries"/>
+				<indexAnnexVersion copy=".//indexAnnexVersion"/>
+				<fixedRecoverFinalPrice field="Fixed Recovery"/>
+			</creditDetails>
+
+			<fxDetails>
+				<fxType field="FX Type"/>
+				<deliveryCurrency children="true" copy=".//putCurrencyAmount/currency"/>
+				<deliveryCurrency2 children="true" copy=".//callCurrencyAmount/currency"/>
+				<deliveryCurrency children="true" copy=".//exchangedCurrency1/paymentAmount/currency"/>
+				<deliveryCurrency2 children="true" copy=".//exchangedCurrency2/paymentAmount/currency"/>
+			</fxDetails>
+
+			<commodityDetails>
+				<grade field="Grade"/>
+				<!-- settlement periods -->
+				<settlementPeriods>
+				</settlementPeriods>
+
+				<loadType field="Load Type"/>
+				<quantity field="Quantity" />
+				<quantityFrequency field="Quantity Frequency" />
+				<!--
+				<fixedPrice>
+					<price	field="Fixed price"/>
+				</fixedPrice>
+				-->
+				<interconnectionPoint field="Interconnection Point"/>
+
+				<!--
+				<commodityDetails field="Commodity Details"/>
+				<priceCurrency field="Price currency"/>
+				<priceUnits field="Price unit"/>
+				<deliveryPoint field="Delivery point or zone"/>
+				-->
+			</commodityDetails>
+
+		</regulatoryProductInfo>
 		</xsl:variable>
 	<xsl:variable name="template" select="common:node-set($templateTF)"/>
 
@@ -695,7 +702,7 @@
 		</xsl:apply-templates>
 	</xsl:template>
 
-	<xsl:template match="*[@context]" mode="fill-template" >
+	<xsl:template match="*[@context]" mode="fill-template" priority="200" >
 		<xsl:param name="defs" />
 
 		<xsl:variable name="context" select="@context"/>
@@ -757,6 +764,7 @@
 		<xsl:param name="defs" />
 		<xsl:param name="doc"/>
 		<xsl:param name="nowrap" select="@nowrap"/>
+		<xsl:param name="children" select="@children"/>
 		<xsl:variable name="fieldname" select="@structure"/>
 		<!--
 		<xsl:comment>Working on <xsl:value-of select="$fieldname"/>, wrap = <xsl:value-of select="not($nowrap)"/></xsl:comment>
@@ -768,6 +776,7 @@
 			<xsl:with-param name="defs" select="$defs"/>
 			<xsl:with-param name="elem" select="$elem"/>
 			<xsl:with-param name="wrap" select="not($nowrap)"/>
+			<xsl:with-param name="children" select="$children"/>
 			<xsl:with-param name="debug" select="1"/>
 		</xsl:apply-templates>
 	</xsl:template>
@@ -775,37 +784,45 @@
 	<xsl:template match="*[@paymentstructure]" mode="fill-template" >
 		<xsl:param name="defs" />
 		<xsl:param name="doc"/>
+		<xsl:param name="children" select="@children"/>
 		<xsl:param name="nowrap" select="@nowrap"/>
 		<xsl:variable name="fieldname" select="@paymentstructure"/>
-		<!--
-		<xsl:message>Working on <xsl:value-of select="$fieldname"/></xsl:message>
-		-->
 		<xsl:variable name="elem" select="local-name(.)"/>
+		<xsl:message>Working on payment structure <xsl:value-of select="$fieldname"/>, children=<xsl:value-of select="$children"/>, nowrap=<xsl:value-of select="$nowrap"/>, elem=<xsl:value-of select="$elem"/></xsl:message>
 
 		<xsl:variable name="pmt">
 			<xsl:apply-templates mode="get-xpath-copy-structure" select="$docWithIds">
 				<xsl:with-param name="fieldname" select="$fieldname"/>
 				<xsl:with-param name="defs" select="$defs"/>
 				<xsl:with-param name="elem" select="$elem"/>
+				<xsl:with-param name="children" select="$children"/>
 				<xsl:with-param name="wrap" select="not($nowrap)"/>
-				<xsl:with-param name="debut" select="1"/>
+				<xsl:with-param name="debug" select="1"/>
 			</xsl:apply-templates>
 		</xsl:variable>
-		<xsl:apply-templates mode="cleanup-payment" select="$pmt"/>
+		<xsl:apply-templates mode="cleanup-payment" select="$pmt">
+			<xsl:with-param name="elem" select="$elem"/>
+		</xsl:apply-templates>
 	</xsl:template>
 
 	<xsl:template match="*" mode="cleanup-payment" >
-		<xsl:apply-templates mode="cleanup-payment" select="*"/>
+		<xsl:param name="elem" select="local-name(.)"/>
+		<xsl:message>Cleanup payment for <xsl:value-of select="local-name(.)"/> </xsl:message>
+		<xsl:apply-templates mode="cleanup-payment" select="*">
+			<xsl:with-param name="elem" select="$elem"/>
+		</xsl:apply-templates>
 	</xsl:template>
 
-	<xsl:template match="premium|additionalPayment|payment1|payment2" mode="cleanup-payment" >
-		<xsl:copy>
+	<xsl:template match="otherPayment|premium|additionalPayment|payment1|payment2" mode="cleanup-payment" priority="2">
+		<xsl:param name="elem" select="local-name(.)"/>
+		<xsl:message>Cleanup payment for <xsl:value-of select="local-name(.)"/> with elem=<xsl:value-of select="$elem"/></xsl:message>
+		<xsl:element name="{$elem}" namespace="{$target.ns}">
 			<xsl:copy-of select="payerPartyReference"/>
 			<xsl:copy-of select="receiverPartyReference"/>
-			<xsl:copy-of select="paymentAmount"/>
 			<xsl:apply-templates mode="cleanup-payment" select="paymentDate"/>
+			<xsl:copy-of select="paymentAmount"/>
 			<xsl:copy-of select="paymentType"/>
-		</xsl:copy>
+		</xsl:element>
 	</xsl:template>
 
 	<xsl:template match="paymentDate" mode="cleanup-payment" >
@@ -853,6 +870,7 @@
 	<xsl:template match="*" mode="get-xpath-copy-structure" >
 		<xsl:param name="defs"/>
 		<xsl:param name="fieldname"/>
+		<xsl:param name="children"/>
 		<xsl:param name="elem"/>
 		<xsl:param name="wrap"/>
 		<xsl:param name="skipelement" select="false"/>
@@ -872,6 +890,8 @@
 			<xsl:with-param name="skipelement" select="$skipelement"/>
 			<xsl:with-param name="docWIds" select="$docWIds"/>
 			<xsl:with-param name="copyatts" select="$copyatts"/>
+			<xsl:with-param name="children" select="$children"/>
+			<xsl:with-param name="debug" select="$debug"/>
 		</xsl:apply-templates>
 	</xsl:template>
 

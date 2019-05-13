@@ -87,6 +87,27 @@
 		</xsl:apply-templates>
 	</xsl:template>
 
+	<xsl:template match="*[@xpath and @value]" mode="fill-template" priority="100" >
+		<xsl:param name="defs" />
+		<xsl:param name="doc"/>
+		<xsl:variable name="fieldname" select="@field"/>
+		<xsl:variable name="elem" select="local-name(.)"/>
+		<xsl:variable name="xpath" select="@xpath"/>
+		<xsl:variable name="res" >
+			<xsl:apply-templates mode="get-xpath-value" select="$doc">
+				<xsl:with-param name="fieldname" select="$fieldname"/>
+				<xsl:with-param name="defs" select="$defs"/>
+				<xsl:with-param name="elem" select="$elem"/>
+				<xsl:with-param name="xpath" select="$xpath"/>
+			</xsl:apply-templates>
+		</xsl:variable>
+		<xsl:if test="$res">
+			<xsl:copy>
+				<xsl:value-of select="@value"/>
+			</xsl:copy>
+		</xsl:if>
+	</xsl:template>
+
 	<xsl:template match="*[@xpath]" mode="fill-template" >
 		<xsl:param name="defs" />
 		<xsl:param name="doc"/>
@@ -106,9 +127,10 @@
 		<xsl:param name="doc"/>
 		<xsl:param name="docWIds" select="$docWithIds"/>
 		<xsl:variable name="mode" select="@mode"/>
-		<xsl:variable name="wrap" select="@wrap"/>
+		<xsl:variable name="wrap" select="@wrap and not(@nowrap='true')"/>
 		<xsl:variable name="copyatts" select="@copyatts='true'"/>
 		<xsl:variable name="fieldname" select="@copy"/>
+		<xsl:variable name="children" select="@children"/>
 		<xsl:message>Working on <xsl:value-of select="$fieldname"/>, mode = <xsl:value-of select="$mode"/>, wrap=<xsl:value-of select="$wrap"/></xsl:message>
 		<!--
 		<xsl:comment>copy <xsl:value-of select="$fieldname"/>, doc has <xsl:value-of select="$docWIds"/>, wrap=<xsl:value-of select="$wrap"/></xsl:comment>
@@ -126,6 +148,7 @@
 			<xsl:with-param name="docWIds" select="$docWIds"/>
 			<xsl:with-param name="wrap" select="$wrap"/>
 			<xsl:with-param name="copyatts" select="$copyatts"/>
+			<xsl:with-param name="children" select="$children"/>
 		</xsl:apply-templates>
 	</xsl:template>
 
@@ -156,6 +179,7 @@
 		<xsl:param name="docWIds" />
 		<xsl:param name="xpath" />
 		<xsl:param name="debug" />
+		<xsl:param name="children" select="false" />
 		<xsl:param name="copyatts" select="1" />
 
 		<xsl:if test="string-length($xpath) &gt; 1">
@@ -173,7 +197,8 @@
 			-->
 			<xsl:message>%%%%%%% idval=<xsl:value-of select="$idval"/> %%%%%%%%%%%%</xsl:message>
 			<xsl:if test="number($debug)=1">
-				<xsl:comment>xpath= <xsl:value-of select="$xpath"/>, idval=<xsl:value-of select="$idval"/>, wrap=<xsl:value-of select="$wrap"/> </xsl:comment>
+				<xsl:message>xpath= <xsl:value-of select="$xpath"/>, idval=<xsl:value-of select="$idval"/>, wrap=<xsl:value-of select="$wrap"/> children=<xsl:value-of select="$children"/>, skipelem=<xsl:value-of select="$skipelement"/>, elem=<xsl:value-of select="$elem"/> </xsl:message>
+				<xsl:comment>xpath= <xsl:value-of select="$xpath"/>, idval=<xsl:value-of select="$idval"/>, wrap=<xsl:value-of select="$wrap"/> children=<xsl:value-of select="$children"/> </xsl:comment>
 			</xsl:if>
 			<!--
 			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xpath"/>, tweaked = <xsl:value-of select="$xp4"/>, id val is <xsl:value-of select="$idval"/></xsl:comment>
@@ -191,13 +216,29 @@
 						</xsl:if>
 						<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]"/>
 					</xsl:when>
+					<xsl:when test="$children">
+						<xsl:message>doing children for <xsl:value-of select="$elem"/></xsl:message>
+						<xsl:element name="{$elem}" namespace="{$target.ns}">
+							<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]/*"/>
+							<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]/text()"/>
+						</xsl:element>
+					</xsl:when>
 					<xsl:when test="$wrap or $wrap = true">
 						<xsl:element name="{$elem}" namespace="{$target.ns}">
 							<xsl:if test="$copyatts">
 								<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]/@*"/>
 							</xsl:if>
+							<!-- if only generating children, add /* to the xpath -->
 							<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]"/>
 						</xsl:element>
+					</xsl:when>
+					<xsl:when test="not($wrap) or $wrap = false">
+						<!--
+						<xsl:if test="$copyatts">
+							<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]/@*"/>
+						</xsl:if>
+						-->
+						<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]"/>
 					</xsl:when>
 					<xsl:otherwise>
 						<xsl:element name="{$elem}" namespace="{$target.ns}">
