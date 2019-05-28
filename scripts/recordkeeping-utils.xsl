@@ -266,6 +266,7 @@
 		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
 		-->
 		<xsl:if test="$debug &gt; 0">
+			<xsl:message> <xsl:value-of select="$fieldname"/> Xpath is <xsl:value-of select="$xpath"/></xsl:message>
 			<xsl:comment> Xpath is <xsl:value-of select="$xpath"/></xsl:comment>
 		</xsl:if>
 
@@ -282,11 +283,11 @@
 				</xsl:apply-templates>
 			</xsl:variable>
 			<xsl:if test="$debug =2">
-			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xp2"/></xsl:comment>
-			<xsl:comment>Current node is <xsl:value-of select="local-name(.)"/></xsl:comment>
-			<xsl:comment>Child node is <xsl:value-of select="local-name(*[1])"/></xsl:comment>
-			<xsl:comment>value= <xsl:value-of select="$val"/></xsl:comment>
-			<xsl:comment>element name= <xsl:value-of select="$elem"/></xsl:comment>
+			<xsl:message>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xp2"/></xsl:message>
+			<xsl:message>Current node is <xsl:value-of select="local-name(.)"/></xsl:message>
+			<xsl:message>Child node is <xsl:value-of select="local-name(*[1])"/></xsl:message>
+			<xsl:message>value= <xsl:value-of select="$val"/></xsl:message>
+			<xsl:message>element name= <xsl:value-of select="$elem"/></xsl:message>
 			</xsl:if>
 			<xsl:if test="string-length($val) &gt; 0">
 				<xsl:element name="{$elem}" namespace="{$target.ns}"><xsl:value-of select="$val"/></xsl:element>

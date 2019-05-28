@@ -54,7 +54,13 @@ if "%VIEW%" == "%LEGAL%" goto gen
 call tidy-examples %XMLDIR%\%VIEW%
 
 :gen
-if "%VIEW%" == "%TRANSPARENCY%" call gen-trans-examples
+if "%VIEW%" == "%TRANSPARENCY%" goto trans
+goto next
+:trans
+call gen-trans-examples
+call trans-gen-public-disclosure-examples
+
+:next
 
 if NOT "%VIEW%" == "%RECORDKEEPING%" goto final
 

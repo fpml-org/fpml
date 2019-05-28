@@ -1,0 +1,18 @@
+rem @echo off
+rem Author:  Brian Lynn, GEM, for ISDA
+rem May 2019
+rem Copyright (c) 2002-2019
+rem
+rem convert a transparency view example to public disclosure
+rem
+rem usage:
+rem rpt-conv-new-example  [source_dir] [source_file_name]
+
+set SRCDIR=%1
+set SRCFN=%2
+
+echo convert %SRCDIR% %SRCFN%
+
+call trans-conv-public-disclosure %SRCDIR% xml\transparency\new\legacy-product %SRCFN%
+call trans-conv-pubrpt-to-flat-prod xml\transparency\new\legacy-product xml\transparency\new\flat-product %SRCFN%
+
