@@ -226,11 +226,16 @@
 		<novationDetails copy="//novationDetails" mode="skipelement"/>
 		-->
 
-		<applicableRegulators>
-			<supervisoryBody>CFTC</supervisoryBody>
-			<supervisoryBody>CA.ON.OSC</supervisoryBody>
-		</applicableRegulators>
-
+		<applicableRegulations>
+		    <regulatorApplicability>
+		      <supervisoryBody>CFTC</supervisoryBody>
+		      <regulation>CFTC_PART43</regulation>
+		    </regulatorApplicability>
+		    <regulatorApplicability>
+		      <supervisoryBody>CA.ON.OSC</supervisoryBody>
+		      <regulation>Rule91-507</regulation>
+		    </regulatorApplicability>
+		 </applicableRegulations>
 		<!--
 		<regulationSpecificInformation>
 			<cftcPart45 copywrapper="//reportingRegime[reportingRole and .//supervisoryBody='CFTC']">
