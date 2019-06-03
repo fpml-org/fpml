@@ -312,7 +312,7 @@
 			-->
 
 		<trade copy="//trade" mode="skipelement"/>
-		<quote copy="//quote" mode="skipelement"/>
+		<quote copy="//quote[not(quoteBasis)]" mode="skipelement"/>
 		<party copy="//party" mode="skipelement"/>
 	</xsl:variable>
 

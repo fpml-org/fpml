@@ -14,5 +14,8 @@ set SRCFN=%2
 echo convert %SRCDIR% %SRCFN%
 
 call trans-conv-public-disclosure %SRCDIR% xml\transparency\new\legacy-product %SRCFN%
+echo   "@@@@"
+echo  "converting to flat"
+echo   "@@@@"
 call trans-conv-pubrpt-to-flat-prod xml\transparency\new\legacy-product xml\transparency\new\flat-product %SRCFN%
 

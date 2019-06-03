@@ -7,7 +7,8 @@ if not exist xml\transparency\new\flat-product md xml\transparency\new\flat-prod
 call trans-conv-new-example xml\transparency\generated-products\interest-rate-derivatives ird-ex01-vanilla-swap
 
 rem credit
-call trans-conv-new-example xml\transparency\generated-products\credit-derivatives cd-ex18-standard-north-american-corp
+rem call trans-conv-new-example xml\transparency\generated-products\credit-derivatives cd-ex17-short-us-corp-portfolio-compression
+rem call trans-conv-new-example xml\transparency\generated-products\credit-derivatives cd-ex18-standard-north-american-corp
 
 rem equity options 
 call trans-conv-new-example xml\transparency\generated-products\equity-options eqd-ex01-american-call-stock-long-form

@@ -55,12 +55,12 @@ call tidy-examples %XMLDIR%\%VIEW%
 
 :gen
 if "%VIEW%" == "%TRANSPARENCY%" goto trans
-goto next
+goto nxt
 :trans
 call gen-trans-examples
 call trans-gen-public-disclosure-examples
 
-:next
+:nxt
 
 if NOT "%VIEW%" == "%RECORDKEEPING%" goto final
 

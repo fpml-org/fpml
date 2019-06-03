@@ -148,49 +148,7 @@
 			</settlementDetails>
 
 			<otherPayment children="true" wrap="true" paymentstructure="Option premium structure" />
-			<!-- tbd:  additional payments -->
 
-			<creditDetails>
-				<attachmentPoint copy=".//attachmentPoint"/>
-				<exhuastionPoint copy=".//exhuastionPoint"/>
-				<seniority copy=".//seniority"/>
-				<indexFactor copy=".//indexFactor"/>
-				<indexSeries copy=".//indexSeries"/>
-				<indexAnnexVersion copy=".//indexAnnexVersion"/>
-				<fixedRecoverFinalPrice field="Fixed Recovery"/>
-			</creditDetails>
-
-			<fxDetails>
-				<fxType field="FX Type"/>
-				<deliveryCurrency children="true" copy=".//putCurrencyAmount/currency"/>
-				<deliveryCurrency2 children="true" copy=".//callCurrencyAmount/currency"/>
-				<deliveryCurrency children="true" copy=".//exchangedCurrency1/paymentAmount/currency"/>
-				<deliveryCurrency2 children="true" copy=".//exchangedCurrency2/paymentAmount/currency"/>
-			</fxDetails>
-
-			<commodityDetails>
-				<grade field="Grade"/>
-				<!-- settlement periods -->
-				<settlementPeriods>
-				</settlementPeriods>
-
-				<loadType field="Load Type"/>
-				<quantity field="Quantity" />
-				<quantityFrequency field="Quantity Frequency" />
-				<!--
-				<fixedPrice>
-					<price	field="Fixed price"/>
-				</fixedPrice>
-				-->
-				<interconnectionPoint field="Interconnection Point"/>
-
-				<!--
-				<commodityDetails field="Commodity Details"/>
-				<priceCurrency field="Price currency"/>
-				<priceUnits field="Price unit"/>
-				<deliveryPoint field="Delivery point or zone"/>
-				-->
-			</commodityDetails>
 
 		</publicProductInfo>
 		</xsl:variable>
@@ -546,15 +504,16 @@
 	<!-- convert full product to flattenedversion -->
 	<xsl:template match="trade" priority="10">
 		<xsl:comment>found trade</xsl:comment>
+		<xsl:variable name="product" select="*[2]/productType"/>
+		<xsl:message>product = <xsl:value-of select="$product"/></xsl:message>
+		<xsl:message>file = <xsl:value-of select="$productDefs-file"/></xsl:message>
+		<xsl:message>Num products = <xsl:value-of select="count($productDefs//prod:product)"/></xsl:message>
+		<xsl:variable name="defs" select="$productDefs/prod:product[@product=$product][1]"/>
+		<xsl:if test="$productDefs/prod:product[@product=$product][2]">
+			<xsl:message>******* MULTIPLE DEFS FOR <xsl:value-of select="$product"/></xsl:message>
+		</xsl:if>
 		<xsl:copy>
-			<xsl:variable name="product" select="*[2]/productType"/>
-			<xsl:message>product = <xsl:value-of select="$product"/></xsl:message>
-			<xsl:message>file = <xsl:value-of select="$productDefs-file"/></xsl:message>
-			<xsl:message>Num products = <xsl:value-of select="count($productDefs//prod:product)"/></xsl:message>
-			<xsl:variable name="defs" select="$productDefs/prod:product[@product=$product][1]"/>
-			<xsl:if test="$productDefs/prod:product[@product=$product][2]">
-				<xsl:message>******* MULTIPLE DEFS FOR <xsl:value-of select="$product"/></xsl:message>
-			</xsl:if>
+			<xsl:copy-of select="tradeHeader"/>
 			<xsl:choose>
 				<xsl:when test="count($defs) != 0">
 					<xsl:comment>Found <xsl:value-of select="$product"/></xsl:comment>
@@ -563,6 +522,7 @@
 					</xsl:apply-templates>
 				</xsl:when>
 				<xsl:otherwise>
+					<xsl:message>Applying default rules!!!! </xsl:message>
 					<xsl:apply-templates mode="default-product-processor" select="."/>
 				</xsl:otherwise>
 			</xsl:choose>
@@ -574,8 +534,8 @@
 		<!--
 		<xsl:apply-templates mode="copy-product-classification" select="*[2]/*"/>
 		<xsl:copy-of select="nonStandardTerms"/>
-		-->
 		<xsl:copy-of select="tradeHeader"/>
+		-->
 		<xsl:apply-templates mode="fill-template" select="$template/*">
 			<xsl:with-param name="doc" select=".."/>
 			<xsl:with-param name="defs" select="$defs"/>
@@ -897,6 +857,7 @@
 
 	<xsl:template match="*" mode="evaluate-xpath" >
 		<xsl:param name="xpath"/>
+		<xsl:param name="debug"/>
 		<xsl:variable name="xp2" select="replace($xpath, 'trans:nonpublicExecutionReport/', '')"/>
 		<xsl:variable name="xp2b" select="replace($xp2, 'rec:nonpublicExecutionReport/', '')"/>
 		<!--
@@ -914,6 +875,9 @@
 		</xsl:if>
 		<xsl:if test="contains($xpath, 'fixedRateSchedule')">
 			<xsl:message>********* got <xsl:value-of select="$xp3"/>, <xsl:value-of select="$xp4"/> ******  </xsl:message>
+		</xsl:if>
+		<xsl:if test="number($debug) &gt; 0">
+			<xsl:message>!! evaluating <xsl:value-of select="$xp4"/> </xsl:message>
 		</xsl:if>
 		<xsl:choose>
 			<xsl:when test="contains($xp4, 'if(')">
@@ -1080,6 +1044,25 @@
 		<xsl:value-of select="$xp3"/>
 	</xsl:template>
 
+	<xsl:template match="trade" mode="default-product-processor" priority="10">
+		<xsl:comment>Using default rules, no xpaths defined for this product</xsl:comment>
+		<xsl:variable name="prod" select="*[2]"/>
+		<publicProductInfo>
+			<xsl:apply-templates mode="copy-product-classification" select="$prod/*"/>
+			<xsl:copy-of select="nonStandardTerms"/>
+			<dates>
+				<xsl:apply-templates mode="get-effective-date" select="$prod"/>
+				<xsl:apply-templates mode="get-termination-date" select="$prod"/>
+			</dates>
+			<sizes>
+				<xsl:apply-templates mode="get-notionals" select="$prod"/>
+			</sizes>
+			<underlyers>
+				<xsl:apply-templates mode="get-underlying-asset" select="$prod"/>
+			</underlyers>
+		</publicProductInfo>
+	</xsl:template>
+
 	<xsl:template match="productInformation" mode="default-product-processor" priority="10">
 		<xsl:apply-templates mode="copy-product-classification" select="*[1]/*"/>
 		<xsl:copy-of select="nonStandardTerms"/>
@@ -1094,7 +1077,8 @@
 	</xsl:template>
 
 	<!-- product classification -->
-	<xsl:template mode="copy-product-classification" match="*" priority="-1" />
+	<xsl:template mode="copy-product-classification" match="*" priority="-1" >
+	</xsl:template>
 
 	<xsl:template mode="copy-product-classification" match="primaryAssetClass|secondaryAssetClass|productType|productId|embeddedOptionType"  >
 		<xsl:copy-of select="."/>
@@ -1131,37 +1115,39 @@
 		<xsl:variable name="termDates">
 			<xsl:for-each select=".//terminationDate//unadjustedDate|.//scheduledTerminationDate/unadjustedDate">
 				<xsl:sort select="." order="descending"/>
-				<xsl:copy-of select="."/>
+				<xsl:value-of select="."/>
 			</xsl:for-each>
 		</xsl:variable>
-		<terminationDate>
-			<xsl:choose>
-				<xsl:when test="$termDates">					<!-- when there are termination dates specified -->
-					<xsl:value-of select="$termDates/unadjustedDate[1]"/>			<!-- get the latest -->
-				</xsl:when>
-				<xsl:otherwise>
+		<xsl:choose>
+			<xsl:when test="string-length(string($termDates)) &gt; 0">					<!-- when there are termination dates specified -->
+				<contractExpirationDate>
+					<xsl:value-of select="$termDates[1]"/>			<!-- get the latest -->
+				</contractExpirationDate>
+			</xsl:when>
+			<xsl:when test=".//expirationDate/unadjustedDate">
+				<contractExpirationDate>
 					<xsl:value-of select=".//expirationDate/unadjustedDate"/>	<!-- default with expiration date -->
-				</xsl:otherwise>
-			</xsl:choose>
-		</terminationDate>
+				</contractExpirationDate>
+			</xsl:when>
+		</xsl:choose>
 	</xsl:template>
 
 	<xsl:template mode="get-termination-date" match="fra">
-		<terminationDate>
+		<contractExpirationDate>
 			<xsl:value-of select="adjustedTerminationDate"/>
-		</terminationDate>
+		</contractExpirationDate>
 	</xsl:template>
 
 	<xsl:template mode="get-termination-date" match="fxSingleLeg|fxOption">
-		<terminationDate>
+		<contractExpirationDate>
 			<xsl:value-of select="(.//valueDate)[1]"/>
-		</terminationDate>
+		</contractExpirationDate>
 	</xsl:template>
 
 	<xsl:template mode="get-termination-date" match="equityOptionTransactionSupplement|varianceSwap|varianceOptionTransactionSupplement">
-		<terminationDate>
+		<contractExpirationDate>
 			<xsl:value-of select="(.//expirationDate//unadjustedDate)[1]"/>
-		</terminationDate>
+		</contractExpirationDate>
 	</xsl:template>
 
 	<!-- notional extraction -->
@@ -1174,12 +1160,16 @@
 		<xsl:variable name="notl2" select="$notls/*[2]"/>
 
 		<xsl:if test="$notl1">
-			<notional1Amount><xsl:value-of select="$notl1/(amount|initialValue)"/></notional1Amount>
-			<notional1Currency><xsl:value-of select="$notl1/currency"/></notional1Currency>
+			<notional>
+				<currency><xsl:value-of select="$notl1/currency"/></currency>
+				<amount><xsl:value-of select="$notl1/(amount|initialValue)"/></amount>
+			</notional>
 		</xsl:if>
 		<xsl:if test="$notl2">
-			<notional2Amount><xsl:value-of select="$notl2/(amount|initialValue)"/></notional2Amount>
-			<notional2Currency><xsl:value-of select="$notl2/currency"/></notional2Currency>
+			<notional>
+				<currency><xsl:value-of select="$notl2/currency"/></currency>
+				<amount><xsl:value-of select="$notl2/(amount|initialValue)"/></amount>
+			</notional>
 		</xsl:if>
 	</xsl:template>
 
@@ -1211,7 +1201,7 @@
 	<xsl:template mode="get-notls" match="numberOfOptions">
 		<notional>
 			<amount>
-				<xsl:value-of select=". * ../strike/strikePrice"/>  <!-- or should it be spot price? -->
+				<xsl:value-of select="format-number(. * ../strike/strikePrice, '#########.00')"/>  <!-- or should it be spot price? -->
 			</amount>o	Provides a simple way for low-tech firms to submit reporting data using FpML, if TRs support it.
 			<currency>
 				<xsl:value-of select="../equityPremium/paymentAmount/currency"/>  <!-- or should it be spot price? -->

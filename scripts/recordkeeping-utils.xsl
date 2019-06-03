@@ -185,7 +185,8 @@
 		<xsl:if test="string-length($xpath) &gt; 1">
 			<xsl:variable name="idval">
 				<xsl:apply-templates select="." mode="evaluate-xpath">
-					<xsl:with-param name="xpath" select="concat($xpath,'/@xxxid')"/>
+					<xsl:with-param name="xpath" select="concat('(',$xpath,')[1]/@xxxid')"/>
+					<xsl:with-param name="debug" select="$debug"/>
 				</xsl:apply-templates>
 			</xsl:variable>
 			<!--
@@ -196,7 +197,7 @@
 			<xsl:variable name="idval" select="saxon:evaluate($xp4)"/>
 			-->
 			<xsl:message>%%%%%%% idval=<xsl:value-of select="$idval"/> %%%%%%%%%%%%</xsl:message>
-			<xsl:if test="number($debug)=1">
+			<xsl:if test="number($debug)&gt;1">
 				<xsl:message>xpath= <xsl:value-of select="$xpath"/>, idval=<xsl:value-of select="$idval"/>, wrap=<xsl:value-of select="$wrap"/> children=<xsl:value-of select="$children"/>, skipelem=<xsl:value-of select="$skipelement"/>, elem=<xsl:value-of select="$elem"/> </xsl:message>
 				<xsl:comment>xpath= <xsl:value-of select="$xpath"/>, idval=<xsl:value-of select="$idval"/>, wrap=<xsl:value-of select="$wrap"/> children=<xsl:value-of select="$children"/> </xsl:comment>
 			</xsl:if>
