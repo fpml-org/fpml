@@ -507,6 +507,14 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
+  <!--LCWD: Sec. Lending support-->
+  <xsd:complexType name="CreditQualityType">
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="creditQualityTypeScheme" type="NonEmptyURI"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
   <xsd:complexType name="DeliveryNearby">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defines nearest Delivery Date of the underlying Commodity of expiration of the futures contract.</xsd:documentation>
@@ -901,6 +909,29 @@ under MiFID RTS 22</xsd:documentation>
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
+  <!--LCWD: Sec. Lending support-->
+  <xsd:complexType name="GenericAsset">
+    <xsd:annotation>
+      <xsd:documentation>Concrete type to support public/private identifiers and classification (ISIN, CFI, ...) for an instrument of unspecified type. Derived as no-operation extension on IdentifedAsset (abstract base type).</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="IdentifiedAsset"/>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <!--LCWD: Sec. Lending support-->
+  <xsd:complexType name="GenericSecurity">
+    <xsd:annotation>
+      <xsd:documentation>Concrete type to support public/private identifiers and classification (ISIN, CFI, ...) for a security of unspecified type. Derived as no-operation extension on IdentifedAsset (abstract base type)</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="GenericAsset">
+        <xsd:sequence>
+          <xsd:element name="maturity" type="xsd:date" minOccurs="0"/>
+          <xsd:element name="creditQualityType" type="CreditQualityType" minOccurs="0"/>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
   <xsd:complexType name="IdentifiedAsset" abstract="true">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A generic type describing an identified asset.</xsd:documentation>
@@ -916,6 +947,11 @@ under MiFID RTS 22</xsd:documentation>
                 <view:override view="confirmation" minOccurs="1" />
                 <view:override view="legal" minOccurs="1" />
               </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="instrumentType" type="InstrumentType" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Classification of the asset, using public and/or private typologies e.g. ISO 10962 CFI code.</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
           <xsd:element name="description" type="String" minOccurs="0">
@@ -1625,6 +1661,12 @@ under MiFID RTS 22</xsd:documentation>
         <view:skip view="pretrade" rationale="Unsupported" />
         <view:skip view="transparency" rationale="Unsupported" />
       </xsd:appinfo>
+    </xsd:annotation>
+  </xsd:element>
+  <!--LCWG: Sec. Lending support-->
+  <xsd:element name="security" type="GenericSecurity">
+    <xsd:annotation>
+      <xsd:documentation>Identifies a security of implicit type (derivable from the security reference data).</xsd:documentation>
     </xsd:annotation>
   </xsd:element>
   <xsd:element name="simpleCreditDefaultSwap" type="SimpleCreditDefaultSwap" substitutionGroup="curveInstrument">
