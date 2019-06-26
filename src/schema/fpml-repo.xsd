@@ -293,13 +293,15 @@
                 <view:override view="confirmation" minOccurs="1"/>
               </xsd:appinfo>
             </xsd:annotation>
-            <xsd:element name="duration" type="RepoDurationEnum">
-              <xsd:annotation>
-                <xsd:documentation xml:lang="en">A duration code for the repo transaction. This defines a type of a repo transaction with fixed duration.</xsd:documentation>
-              </xsd:annotation>
-            </xsd:element>
+            <xsd:sequence>
+              <xsd:element name="duration" type="RepoDurationEnum">
+                <xsd:annotation>
+                  <xsd:documentation xml:lang="en">A duration code for the repo transaction. This defines a type of a repo transaction with fixed duration.</xsd:documentation>
+                </xsd:annotation>
+              </xsd:element>
+              <xsd:group ref="ExtensionPeriod.model" minOccurs="0"/>
+            </xsd:sequence>
             <xsd:choice>
-              <xsd:group ref="ExtensionPeriod.model"/>
               <xsd:sequence>
                 <xsd:element name="callingParty" type="CallingPartyEnum" minOccurs="0">
                   <xsd:annotation>
@@ -677,12 +679,20 @@
           <xsd:element name="principal" type="SecLendSecurityValuation">
             <xsd:annotation>
               <xsd:documentation>The security (principal) which is the subject of the lending transaction.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="recordkeeping" minOccurs="1"/>
+                <view:override view="confirmation" minOccurs="1"/>
+              </xsd:appinfo>
             </xsd:annotation>
           </xsd:element>
           <xsd:sequence>
             <xsd:element name="initiation" type="SecLendInitiation">
               <xsd:annotation>
                 <xsd:documentation>Initiation of the security lending transaction: initial transfer of principal.</xsd:documentation>
+                <xsd:appinfo>
+                  <view:override view="recordkeeping" minOccurs="1"/>
+                  <view:override view="confirmation" minOccurs="1"/>
+                </xsd:appinfo>
               </xsd:annotation>
             </xsd:element>
             <xsd:element name="termination" type="SecLendTermination" minOccurs="0">
@@ -695,6 +705,10 @@
             <xsd:element name="duration" type="SecurityLendingDurationEnum">
               <xsd:annotation>
                 <xsd:documentation xml:lang="en">Duration of the security lending transaction. {Open, Term}.</xsd:documentation>
+                <xsd:appinfo>
+                  <view:override view="recordkeeping" minOccurs="1"/>
+                  <view:override view="confirmation" minOccurs="1"/>
+                </xsd:appinfo>
               </xsd:annotation>
             </xsd:element>
             <xsd:choice minOccurs="0">
@@ -703,6 +717,10 @@
                 <xsd:element name="callingParty" type="SecLendCallingPartyEnum">
                   <xsd:annotation>
                     <xsd:documentation xml:lang="en">A party to the open repo or security lending transaction that has a right to demand for exercise of far leg of the open repo or security lending transaction. This element represents an enumerated list that includes InitialBuyer, InitialSeller, Either, AsDefinedInMasterAgreement. In the default case either party can call for closing open repo transaction, unless otherwise specified. If electing parties are not defined in open repo confirmation, when they are defined by default in the Master Agreement, AsDefinedInMasterAgreement value should be used. Exact buyer/seller related parties, including any third parties who can demand exercise of open repo transactions on behalf of the parties to the trade (calculation agent, executing broker, etc.), can be defined in the relatedParty element (tradeHeader/partyTradeInformation).</xsd:documentation>
+                    <xsd:appinfo>
+                      <view:override view="recordkeeping" minOccurs="1"/>
+                      <view:override view="confirmation" minOccurs="1"/>
+                    </xsd:appinfo>
                   </xsd:annotation>
                 </xsd:element>
                 <xsd:element name="callDate" type="AdjustableOrRelativeDate" minOccurs="0">
@@ -729,11 +747,20 @@
             <xsd:choice>
               <xsd:annotation>
                 <xsd:documentation xml:lang="en">Under a non-cash collateralised transaction: borrowing fee based on market value of securities. Under a cash collateralised transaction: a portion of re-investment interest paid to the security borrower (rebate).</xsd:documentation>
+                <xsd:appinfo>
+                  <view:override view="recordkeeping" minOccurs="1"/>
+                  <view:override view="confirmation" minOccurs="1"/>
+                </xsd:appinfo>
               </xsd:annotation>
               <xsd:sequence>
                 <xsd:element name="fee" type="SecLendFeeCalculation">
                   <xsd:annotation>
                     <xsd:documentation xml:lang="en">Under a non-cash collateralised transaction, the  borrower pays a fee on the security being lent.</xsd:documentation>
+                    <xsd:appinfo>
+                      <view:override view="recordkeeping" minOccurs="1"/>
+                      <view:override view="confirmation" minOccurs="1"/>
+                      <view:override view="reporting" minOccurs="1"/>
+                    </xsd:appinfo>
                   </xsd:annotation>
                 </xsd:element>
                 <xsd:element name="rebate" type="SecLendRebateCalculation" minOccurs="0"/>
@@ -747,6 +774,10 @@
             <xsd:element name="dayCountFraction" type="DayCountFraction">
               <xsd:annotation>
                 <xsd:documentation xml:lang="en">The day count fraction for calculating a fee or a rebate on a SBL transaction.</xsd:documentation>
+                <xsd:appinfo>
+                  <view:override view="recordkeeping" minOccurs="1"/>
+                  <view:override view="confirmation" minOccurs="1"/>
+                </xsd:appinfo>
               </xsd:annotation>
             </xsd:element>
           </xsd:sequence>
@@ -757,7 +788,26 @@
               </xsd:annotation>
             </xsd:element>
           </xsd:sequence>
-          <xsd:element name="collateralProvisions" type="SecLendCollateralProvisions"/>
+          <xsd:sequence>
+            <xsd:element name="minimumBillingAmount" type="PositiveMoney" minOccurs="0">
+              <xsd:annotation>
+                <xsd:documentation xml:lang="en">A minimum billable amount (daily fee increments accrue until a threshold is crossed, at which point payment becomes due)</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="floatingRateRebatePaymentFrequency" type="Frequency" minOccurs="0">
+              <xsd:annotation>
+                <xsd:documentation xml:lang="en">Time "period" and "periodMultiplier", describing frequency of payments for the floating rebate rate. Usually, the payment frequency is monthly, or daily. Business rule: Floating Rate Payment Frequency may be specified, in case of Floating Rebate Rate.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
+          </xsd:sequence>
+          <xsd:element name="collateralProvisions" type="SecLendCollateralProvisions">
+            <xsd:annotation>
+              <xsd:appinfo>
+                <view:override view="recordkeeping" minOccurs="1"/>
+                <view:override view="confirmation" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
         </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
@@ -768,15 +818,32 @@
     </xsd:annotation>
     <xsd:sequence>
       <xsd:element name="collateralType" type="CollateralType"/>
-      <xsd:element name="collateralArrangement" type="CollateralArrangement"/>
+      <xsd:element name="collateralArrangement" type="CollateralArrangement" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">(SFTR related field) Method used to provide collateral - Indication whether the collateral is subject to a title transfer collateral arrangement, a securities financial collateral arrangement, or a securities financial with the right of use.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="exclusiveArrangements" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">(SFTR related field) In the case of securities borrowing and lending, indication whether the borrower has exclusive access to borrow from the lender’s securities portfolio. (True/False)”.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
       <xsd:choice>
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A choice between margin ratio and haircut.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
         </xsd:annotation>
         <xsd:sequence>
           <xsd:element name="marginRatio" type="xsd:decimal">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">An element defining an initial margin expressed as a ratio of the Market Value of the collateral to the Purchase Price. A default value of initial margin ratio of 1.00 means there is no margin and thus no risk related with the collateral. See GMRA 2000 paragraph 2(z) and GMRA 2011 paragraph 2(bb).</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="recordkeeping" minOccurs="1"/>
+                <view:override view="confirmation" minOccurs="1"/>
+              </xsd:appinfo>
             </xsd:annotation>
           </xsd:element>
         </xsd:sequence>
@@ -784,6 +851,10 @@
           <xsd:element name="haircut" type="xsd:decimal">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">An element defining a haircut expressed as the percentage difference between the Market Value of the collateral and the Purchase Price of the repo and calculated as 100 multiplied by a ratio of the difference between the Market Value of the collateral and the Purchase Price of the repo to the Market Value of the collateral. Haircut is alternative way to adjust the value of collateral sold in a repurchase agreement to initial margin ratio. Because an initial margin is a percentage of the Purchase Price, while a haircut is a percentage of the Market Value of collateral, the arithmetic of initial margins and haircuts is slightly different. For example, an initial margin of 102% is not equivalent to a haircut of 2%, but to 1.961% (ie 100/102%). See GMRA 2011 paragraph 2(aa).</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="recordkeeping" minOccurs="1"/>
+                <view:override view="confirmation" minOccurs="1"/>
+              </xsd:appinfo>
             </xsd:annotation>
           </xsd:element>
         </xsd:sequence>
@@ -820,14 +891,7 @@
     <xsd:annotation>
       <xsd:documentation>Cash collateral rebate in a security lending transaction: a portion of investment interest on the cash collateral, rebated (returned) to the party posting the collateral (the security borrower). Under a cash-collateralised transation, the securities lending fee is implicit in the level of the rebate. In the case of a "special" loan on a hard-to-borrow security, a negative rebate may be negotiated i.e. the borrower pays a fee to the lender. The lender retains the investment earnings on the cash collateral, and earns an additional premium.</xsd:documentation>
     </xsd:annotation>
-    <xsd:sequence>
       <xsd:group ref="RateCalculation.model"/>
-      <xsd:element name="floatingRatePaymentFrequency" type="Frequency" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Time "period" and "periodMultiplier", describing frequency of payments for the floating rebate rate. Usually, the payment frequency is monthly, or daily. Business rule: Floating Rate Payment Frequency may be specified, in case of Floating Rebate Rate.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="SecLendSecurityValuation">
     <xsd:group ref="SecLendSecurityValuation.model"/>
@@ -848,6 +912,10 @@
       <xsd:element name="settlementDate" type="IdentifiedDate">
         <xsd:annotation>
           <xsd:documentation>Security transfer settlement date.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
@@ -919,6 +987,10 @@
           <xsd:annotation>
             <xsd:documentation xml:lang="en">The floating rate index and tenor, with additional definitions relating to the calculation of floating rate amounts, including spread and multiplier. It is used for floating rate repos. For example, floating rate repos on European markets are made against EONIA.</xsd:documentation>
             <xsd:documentation xml:lang="en">The floating rate index and tenor, with additional definitions relating to the calculation of floating rate amounts, including spread and multiplier. It is use for floating rate security lending. For example, most floating rate security lending on European markets are are against EONIA</xsd:documentation>
+            <xsd:appinfo>
+              <view:override view="recordkeeping" minOccurs="1"/>
+              <view:override view="confirmation" minOccurs="1"/>
+            </xsd:appinfo>
           </xsd:annotation>
         </xsd:element>
         <xsd:element name="resetFrequency" type="Frequency" minOccurs="0">
@@ -932,13 +1004,31 @@
   <xsd:group name="SecLendSecurityValuation.model">
     <xsd:sequence>
       <xsd:sequence>
-        <xsd:element ref="security"/>
+        <xsd:element ref="security">
+          <xsd:annotation>
+            <xsd:appinfo>
+              <view:override view="recordkeeping" minOccurs="1"/>
+              <view:override view="confirmation" minOccurs="1"/>
+            </xsd:appinfo>
+          </xsd:annotation>
+        </xsd:element>
       </xsd:sequence>
       <xsd:choice>
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
         <xsd:sequence>
           <xsd:element name="nominalAmount" type="Money">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">Total nominal amount of the security.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="recordkeeping" minOccurs="1"/>
+                <view:override view="confirmation" minOccurs="1"/>
+                <view:override view="reporting" minOccurs="1"/>
+              </xsd:appinfo>
             </xsd:annotation>
           </xsd:element>
           <xsd:element name="quantity" type="NonNegativeDecimal" minOccurs="0">
@@ -954,6 +1044,12 @@
         </xsd:element>
       </xsd:choice>
       <xsd:choice>
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
         <xsd:group ref="BondPriceAndYield.model">
           <xsd:annotation>
             <xsd:documentation xml:lang="en">A model describing price of the given bonds used as collateral.</xsd:documentation>
@@ -963,6 +1059,10 @@
           <xsd:element name="unitPrice" type="NonNegativeMoney">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">The price of each unit (security).</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="recordkeeping" minOccurs="1"/>
+                <view:override view="confirmation" minOccurs="1"/>
+              </xsd:appinfo>
             </xsd:annotation>
           </xsd:element>
           <xsd:element name="quoteUnits" type="PriceQuoteUnits" minOccurs="0">
@@ -972,6 +1072,7 @@
           </xsd:element>
         </xsd:sequence>
       </xsd:choice>
+      <xsd:element name="quote" type="BasicQuotation" minOccurs="0"/>
     </xsd:sequence>
   </xsd:group>
   
