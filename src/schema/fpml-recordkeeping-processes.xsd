@@ -15,6 +15,13 @@
 	<xsd:include schemaLocation="fpml-com.xsd"/>
 	<xsd:include schemaLocation="fpml-eq-shared.xsd"/>
 	<xsd:include schemaLocation="fpml-reg-reporting.xsd"/>
+	<xsd:include schemaLocation="fpml-fixed-income-shared.xsd">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:exclusive view="recordkeeping"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+	</xsd:include>
 	<xsd:complexType name="RegReportingPackageInfo">
 		<xsd:annotation>
 			<xsd:documentation/>
@@ -48,8 +55,37 @@
 			<xsd:element name="csa" type="RegulatoryClassification.CSA" minOccurs="0"/>
 			<xsd:element name="mas" type="RegulatoryClassification.MAS" minOccurs="0"/>
 			<xsd:element name="asic" type="RegulatoryClassification.ASIC" minOccurs="0"/>
+			<xsd:element name="sftr" type="RegulatoryClassification.SFTR" minOccurs="0"/>
 			<xsd:element name="other" type="RegulatoryClassification.Other" minOccurs="0" maxOccurs="unbounded"/>
 		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="RegulatoryClassification.SFTR">
+		<xsd:annotation>
+			<xsd:documentation/>
+			<xsd:appinfo>
+				<view:skip view="transparency" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="RegulatoryClassification">
+				<xsd:sequence>
+					<xsd:group ref="ReportingRoleAndPurpose.model" minOccurs="0"/>
+					<xsd:element name="reportingLevel" type="ReportingLevel" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An indication whether the report is done at trade or position level.
+							</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="actionType" type="ActionType" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">SFTR notation to indicate whether the report is New, Modification, Valuation, Collateral update, Error, Correction, Termination / Early Termination or Position component
+							</xsd:documentation>
+						</xsd:annotation>
+						<!-- needs a SFTR specific coding scheme -->
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="RegulatoryClassification.CFTC">
 		<xsd:annotation>
@@ -121,47 +157,32 @@ This data element is applicable if the termination of the transaction occurs pri
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-<!--	CPMIISCO CDE component, temp. removed
-		<xsd:complexType name="RegReporting.CDE.Collateral">
+	<xsd:group name="RegulatorReportCollateralInfo.model">
 		<xsd:annotation>
-			<xsd:documentation>A type that includes information about activities related to credit support and collateral related to a trade.</xsd:documentation>
+			<xsd:documentation/>
 			<xsd:appinfo>
 				<view:exclusive view="recordkeeping"/>
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:group ref="RegulatorReportCollateralPartyInfo.model"/>
-			<xsd:element name="counterParty" minOccurs="0">
-				<xsd:complexType>
-					<xsd:group ref="RegulatorReportCollateralPartyInfo.model"/>
-				</xsd:complexType>
-			</xsd:element>
-			<!-\- change to ID? -\->
-		</xsd:sequence>
-	</xsd:complexType>-->
-	<xsd:group name="RegulatorReportCollateralPartyInfo.model">
-		<xsd:annotation>
-			<xsd:documentation/>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="collateralizationLevel" type="NormalizedString" minOccurs="0">
+			<xsd:element name="collateralizationLevel" type="CollateralizationLevel" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Whether the trade is collateralized at the individual trade level or the portfolio level.</xsd:documentation>
+					<xsd:documentation xml:lang="en">SFTR description of the field: Collateralization of net exposure - Indicates whether the collateral has been provided for a net exposure, rather than for a single transaction ('true' or 'false').</xsd:documentation>
 				</xsd:annotation>
 				<!-- TODO: should be a type:  Trade/Portfolio -->
 			</xsd:element>
 			<xsd:element name="collateralizationType" type="CollateralizationType" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Specifies whether this party posts collateral. For Recordkeeping, the collateralization type refers to collateral that is posted by this firm, and One-Way is not meaningful. In other words, if the collateralization type is Full, this trade is fully collateralized by this party. For Transparency view, the options include Full, Partial, Uncollateralized, and One-Way.</xsd:documentation>
+					<xsd:documentation xml:lang="en">SFTR description of the field: Uncollateralised SL flag - Indicates whether the securities lending transaction is uncollateralised ('true' or 'false'). Uncollateralised SL will be 'true', if collateralizationType = 'Uncollateralized'.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<!-- TODO: should this go to a regulator specific field ?  -->
-			<xsd:element name="collateralPortfolio" type="PortfolioName" minOccurs="0">
+			<xsd:element name="portfolioId" type="CollateralPortfolioId"  minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Provides a name, code, or other identifier for the collateral portfolio to which this belongs.  The collateral portfolio describes how trades are aggregated for collateral calculation purposes.  All trades that are aggregated together for collateral calculation purposes will share the same collateral portfolio code.  This code may come from different sources depending on the level of aggregation defined in the CSA (e.g. it may be the LEI of a counterparty or a desk identifier).</xsd:documentation>
+					<xsd:documentation xml:lang="en">Provides code, or other identifier for the collateral portfolio to which this belongs. The collateral portfolio describes how trades are aggregated for collateral calculation purposes.  All trades that are aggregated together for collateral calculation purposes will share the same collateral portfolio code.  This code may come from different sources depending on the level of aggregation defined in the CSA (e.g. it may be the LEI of a counterparty or a desk identifier).</xsd:documentation>
+					<xsd:documentation xml:lang="en">SFTR description of this field: Portfolio code - If the transaction is cleared and is included in a portfolio of transactions for which margins are exchanged, this portfolio should be identified by a unique code determined by the reporting counterparty. 52 alphanumeric character code including four special characters: .- _. Special characters are not allowed at the beginning and at the end of the code. No space allowed.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -1037,7 +1058,13 @@ For the purposes of subrule 2.2.2(1), a notation to indicate whether the change 
 						<xsd:element ref="additionalEvent"/>
 					</xsd:choice>
 					<xsd:group ref="EventValuation.model" minOccurs="0"/>
-					<xsd:element name="collateralization" type="RegulatoryReportingCollateralization" minOccurs="0" maxOccurs="2"/>
+					<xsd:element name="collateralization" type="RegulatoryReportingCollateralization" minOccurs="0" maxOccurs="2">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:exclusive view="recordkeeping"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:group ref="PartiesAndAccounts.model"/>
 				</xsd:sequence>
 			</xsd:extension>
@@ -1359,7 +1386,13 @@ For the purposes of subrule 2.2.2(1), a notation to indicate whether the change 
 							<xsd:documentation>Pricing information for the trade.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="collateralization" type="RegulatoryReportingCollateralization" minOccurs="0" maxOccurs="2"/>
+					<xsd:element name="collateralization" type="RegulatoryReportingCollateralization" minOccurs="0" maxOccurs="2">
+						<xsd:annotation>
+							<xsd:appinfo>
+								<view:exclusive view="recordkeeping"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:element name="party" type="Party" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation>The supporting party definitions.</xsd:documentation>
@@ -1413,9 +1446,31 @@ For the purposes of subrule 2.2.2(1), a notation to indicate whether the change 
 			</xsd:appinfo>
 		</xsd:annotation>
 		<xsd:sequence>
+			<xsd:sequence>
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="recordkeeping" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:element name="postingPartyReference" type="PartyReference">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">A party that can post the collateral.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="beneficiaryPartyReference" type="PartyReference" minOccurs="0"/>
+				<xsd:element name="holdingPartyReference" type="PartyReference" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:group ref="RegulatorReportCollateralInfo.model" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A group that includes information about activities related to credit support and collateral related to a trade.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:group>
 <!--			<xsd:element name="partyReference" type="PartyReference"/>
 			<xsd:sequence>
-				<xsd:element name="collateralInformation" type="RegReporting.CDE.Collateral" minOccurs="0"/>
+				
 				<xsd:element name="counterpartyRatingTrigger" type="xsd:boolean" minOccurs="0">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">Counterparty rating trigger indicator Indicator of whether a counterparty rating trigger has been agreed by the counterparties for the collateral posted by reporting counterparty</xsd:documentation>
@@ -1433,7 +1488,7 @@ This data element is not applicable if the Counterparty rating trigger indicator
 					<xsd:documentation xml:lang="en">Amounts of collateral that need to be posted by the party related to this trade.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>-->
-			<xsd:element name="postedCollateral" type="CollateralPortfolio" minOccurs="0" maxOccurs="unbounded">
+			<xsd:element name="postedCollateral" type="CollateralPortfolio">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Information about the amounts of collateral actually posted by the party specified in the relatedParty.</xsd:documentation>
 				</xsd:annotation>
@@ -1448,24 +1503,6 @@ This data element is not applicable if the Counterparty rating trigger indicator
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="portfolioId" type="CollateralPortfolioId"  minOccurs="0" maxOccurs="unbounded"/>
-			<xsd:sequence>
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="recordkeeping" minOccurs="1"/>
-						<view:override view="confirmation" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-				<xsd:element name="postingPartyReference" type="PartyReference">
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:override view="recordkeeping" minOccurs="1"/>
-							<view:override view="confirmation" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="holdingPartyReference" type="PartyReference" minOccurs="0"/>
-				<xsd:element name="beneficiaryPartyReference" type="PartyReference" minOccurs="0"/>
-			</xsd:sequence>
 			<xsd:sequence>
 				<xsd:annotation>
 					<xsd:appinfo>
@@ -1519,7 +1556,15 @@ This data element is not applicable if the Counterparty rating trigger indicator
 		</xsd:simpleContent>
 	</xsd:complexType>
 	<xsd:complexType name="CollateralPosition">
-		<xsd:sequence>
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:exclusive view="recordkeeping"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="SecurityValuation">
+				<xsd:sequence>
+				<!--
 			<xsd:element name="security">
 				<xsd:annotation>
 					<xsd:documentation>As per BNPP model</xsd:documentation>
@@ -1567,41 +1612,41 @@ This data element is not applicable if the Counterparty rating trigger indicator
 						<xsd:documentation>Represents aggregated Market / Fair Value amount.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-			</xsd:choice>
-			<xsd:sequence>
-				<xsd:annotation>
-					<xsd:documentation>BNPP prricing model here  or something more generic?</xsd:documentation>
-				</xsd:annotation>
-			</xsd:sequence>
-			<xsd:choice minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A choice between margin ratio and haircut.</xsd:documentation>
-				</xsd:annotation>
-				<xsd:sequence>
-					<xsd:element name="marginRatio" type="xsd:decimal">
+			</xsd:choice>-->
+					<xsd:annotation>
+						<xsd:documentation>BNPP prricing model here  or something more generic?</xsd:documentation>
+					</xsd:annotation>
+					<xsd:choice minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">An element defining an initial margin expressed as a ratio of the Market Value of the collateral to the Purchase Price. A default value of initial margin ratio of 1.00 means there is no margin and thus no risk related with the collateral. See GMRA 2000 paragraph 2(z) and GMRA 2011 paragraph 2(bb).</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-								<view:override view="confirmation" minOccurs="1"/>
-								</xsd:appinfo>
+							<xsd:documentation xml:lang="en">A choice between margin ratio and haircut.</xsd:documentation>
 						</xsd:annotation>
-					</xsd:element>
+						<xsd:sequence>
+							<xsd:element name="marginRatio" type="xsd:decimal">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">An element defining an initial margin expressed as a ratio of the Market Value of the collateral to the Purchase Price. A default value of initial margin ratio of 1.00 means there is no margin and thus no risk related with the collateral. See GMRA 2000 paragraph 2(z) and GMRA 2011 paragraph 2(bb).</xsd:documentation>
+									<xsd:appinfo>
+										<view:override view="recordkeeping" minOccurs="1"/>
+										<view:override view="confirmation" minOccurs="1"/>
+									</xsd:appinfo>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+						<xsd:sequence>
+							<xsd:element name="haircut" type="xsd:decimal">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">An element defining a haircut expressed as the percentage difference between the Market Value of the collateral and the Purchase Price of the repo and calculated as 100 multiplied by a ratio of the difference between the Market Value of the collateral and the Purchase Price of the repo to the Market Value of the collateral. Haircut is alternative way to adjust the value of collateral sold in a repurchase agreement to initial margin ratio. Because an initial margin is a percentage of the Purchase Price, while a haircut is a percentage of the Market Value of collateral, the arithmetic of initial margins and haircuts is slightly different. For example, an initial margin of 102% is not equivalent to a haircut of 2%, but to 1.961% (ie 100/102%). See GMRA 2011 paragraph 2(aa).</xsd:documentation>
+									<xsd:appinfo>
+										<view:override view="recordkeeping" minOccurs="1"/>
+										<view:override view="confirmation" minOccurs="1"/>
+									</xsd:appinfo>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+					</xsd:choice>
+					<xsd:element name="eligibleForRehypothecation" type="xsd:boolean" minOccurs="0"/>
 				</xsd:sequence>
-				<xsd:sequence>
-					<xsd:element name="haircut" type="xsd:decimal">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">An element defining a haircut expressed as the percentage difference between the Market Value of the collateral and the Purchase Price of the repo and calculated as 100 multiplied by a ratio of the difference between the Market Value of the collateral and the Purchase Price of the repo to the Market Value of the collateral. Haircut is alternative way to adjust the value of collateral sold in a repurchase agreement to initial margin ratio. Because an initial margin is a percentage of the Purchase Price, while a haircut is a percentage of the Market Value of collateral, the arithmetic of initial margins and haircuts is slightly different. For example, an initial margin of 102% is not equivalent to a haircut of 2%, but to 1.961% (ie 100/102%). See GMRA 2011 paragraph 2(aa).</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-								<view:override view="confirmation" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:choice>
-			<xsd:element name="elligbleForRehypothication" type="xsd:boolean" minOccurs="0"/>
-		</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="RegulatoryReportingException">
 		<xsd:annotation>

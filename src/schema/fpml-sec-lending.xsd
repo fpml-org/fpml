@@ -14,9 +14,12 @@
   </xsd:annotation>
   <xsd:include schemaLocation="fpml-fixed-income-shared.xsd"/>
   <xsd:complexType name="CollateralArrangement">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">(SFTR required field.) Method used to provide collateral. Indication whether the collateral is subject to a title transfer collateral arrangement, a securities  financial collateral arrangement, or a securities  financial with the right of use.</xsd:documentation>
+    </xsd:annotation>
     <xsd:simpleContent>
       <xsd:extension base="Scheme">
-        <xsd:attribute name="collateralArrangementScheme" type="NonEmptyURI"/>
+        <xsd:attribute name="collateralArrangementScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/sftr-collateral-arrangement"/>
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
@@ -56,6 +59,11 @@
           </xsd:element>
         </xsd:sequence>
       </xsd:choice>
+      <xsd:element name="triParty" type="TriParty" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Tri-party.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
       <xsd:sequence>
         <xsd:element name="collateralArrangement" type="CollateralArrangement" minOccurs="0">
           <xsd:annotation>
@@ -64,15 +72,10 @@
         </xsd:element>
         <xsd:element name="exclusiveArrangements" type="xsd:boolean" minOccurs="0">
           <xsd:annotation>
-            <xsd:documentation xml:lang="en">(SFTR related field) In the case of securities borrowing and lending, indication whether the borrower has exclusive access to borrow from the lender’s securities portfolio. (True/False)”.</xsd:documentation>
+            <xsd:documentation xml:lang="en">(SFTR related field) In the case of securities borrowing and lending, indication whether the borrower has exclusive access to borrow from the lender's securities portfolio. (True/False).</xsd:documentation>
           </xsd:annotation>
         </xsd:element>
       </xsd:sequence>
-      <xsd:element name="triParty" type="TriParty" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Tri-party.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="SecLendFeeCalculation">
@@ -107,9 +110,6 @@
     </xsd:annotation>
       <xsd:group ref="RateCalculation.model"/>
   </xsd:complexType>
-  <xsd:complexType name="SecLendSecurityValuation">
-    <xsd:group ref="SecLendSecurityValuation.model"/>
-  </xsd:complexType>
   <xsd:complexType name="SecLendTermination">
     <xsd:annotation>
       <xsd:documentation>Termination of the security lending transaction.</xsd:documentation>
@@ -139,7 +139,7 @@
       <xsd:extension base="Product">
         <xsd:sequence>
           <xsd:group ref="LenderBorrower.model"/>
-          <xsd:element name="principal" type="SecLendSecurityValuation">
+          <xsd:element name="principal" type="SecurityValuation">
             <xsd:annotation>
               <xsd:documentation>The security (principal) which is the subject of the lending transaction.</xsd:documentation>
               <xsd:appinfo>
@@ -343,83 +343,5 @@
         </xsd:element>
       </xsd:sequence>
     </xsd:choice>
-  </xsd:group>
-  <xsd:group name="SecLendSecurityValuation.model">
-    <xsd:sequence>
-      <xsd:sequence>
-        <xsd:element ref="security">
-          <xsd:annotation>
-            <xsd:appinfo>
-              <view:override view="recordkeeping" minOccurs="1"/>
-              <view:override view="confirmation" minOccurs="1"/>
-            </xsd:appinfo>
-          </xsd:annotation>
-        </xsd:element>
-      </xsd:sequence>
-      <xsd:choice>
-        <xsd:annotation>
-          <xsd:appinfo>
-            <view:override view="recordkeeping" minOccurs="1"/>
-            <view:override view="confirmation" minOccurs="1"/>
-          </xsd:appinfo>
-        </xsd:annotation>
-        <xsd:sequence>
-          <xsd:element name="nominalAmount" type="Money">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">Total nominal amount of the security.</xsd:documentation>
-              <xsd:appinfo>
-                <view:override view="recordkeeping" minOccurs="1"/>
-                <view:override view="confirmation" minOccurs="1"/>
-                <view:override view="reporting" minOccurs="1"/>
-              </xsd:appinfo>
-            </xsd:annotation>
-          </xsd:element>
-          <xsd:element name="quantity" type="NonNegativeDecimal" minOccurs="0">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">The number of units (securities).</xsd:documentation>
-            </xsd:annotation>
-          </xsd:element>
-        </xsd:sequence>
-        <xsd:element name="quantity" type="NonNegativeDecimal">
-          <xsd:annotation>
-            <xsd:documentation xml:lang="en">The number of units (securities).</xsd:documentation>
-          </xsd:annotation>
-        </xsd:element>
-      </xsd:choice>
-      <xsd:choice>
-        <xsd:annotation>
-          <xsd:appinfo>
-            <view:override view="recordkeeping" minOccurs="1"/>
-            <view:override view="confirmation" minOccurs="1"/>
-          </xsd:appinfo>
-        </xsd:annotation>
-        <xsd:group ref="BondPriceAndYield.model">
-          <xsd:annotation>
-            <xsd:documentation xml:lang="en">A model describing price of the given bonds used as collateral.</xsd:documentation>
-          </xsd:annotation>
-        </xsd:group>
-        <xsd:sequence>
-          <xsd:element name="unitPrice" type="NonNegativeMoney">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">The price of each unit (security).</xsd:documentation>
-              <xsd:appinfo>
-                <view:override view="recordkeeping" minOccurs="1"/>
-                <view:override view="confirmation" minOccurs="1"/>
-              </xsd:appinfo>
-            </xsd:annotation>
-          </xsd:element>
-          <xsd:element name="quoteUnits" type="PriceQuoteUnits" minOccurs="0">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">The optional units in which the price is expressed. If not supplied, this is assumed to be a price/value in currency units.</xsd:documentation>
-            </xsd:annotation>
-          </xsd:element>
-        </xsd:sequence>
-      </xsd:choice>
-      <xsd:element name="valuationAmount" type="PositiveMoney" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Market / Fair Value amount.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:sequence>
   </xsd:group>
 </xsd:schema>
