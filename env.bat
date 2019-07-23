@@ -21,19 +21,19 @@ rem used in: createEntities.bat
 set MINOR_VERSION=11
 rem current status of the current version
 rem used in: createEntities.bat
-set VERSIONSTATUS=wd
+set VERSIONSTATUS=lcwd
 rem version status extended expression of the current version
 rem used in: createEntities.bat
-set VERSIONSTATUSEXTENDED=Second Working Draft
+set VERSIONSTATUSEXTENDED=Last Call Working Draft
 rem status revision of the current version
 rem used in: createEntities.bat
-set STATUSREVISION=2
+set STATUSREVISION=1
 rem build numer of the current version
 rem used in: createEntities.bat
-set BUILDNUMBER=2
+set BUILDNUMBER=3
 rem previous version url
 rem used in: createEntities.bat
-set PREVIOUSVERSIONURL=http://www.fpml.org/spec/FpML-5-11-1-WD-1/
+set PREVIOUSVERSIONURL=http://www.fpml.org/spec/FpML-5-11-1-WD-2/
 rem base uri to build different uris
 rem used in createEntities.bat 
 set BASEURI=http://www.fpml.org/spec
