@@ -12,7 +12,8 @@
       <view:exclusive view="recordkeeping"/>
     </xsd:appinfo>
   </xsd:annotation>
-  <xsd:include schemaLocation="fpml-fixed-income-shared.xsd"/>
+  <!--<xsd:include schemaLocation="fpml-fixed-income-shared.xsd"/>-->
+  <xsd:include schemaLocation="fpml-asset.xsd"/>
   <xsd:complexType name="CollateralValuation">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">This type is used in Repo trades, to specify the valuation of a specific piece of collateral in the transaction.</xsd:documentation>
@@ -453,4 +454,356 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
+    <!--start Sec Lending-->
+<!--  <xsd:annotation>
+    <xsd:appinfo>
+      <view:exclusive view="confirmation"/>
+      <view:exclusive view="recordkeeping"/>
+      <view:exclusive view="reporting"/>
+    </xsd:appinfo>
+  </xsd:annotation>-->
+
+  <xsd:complexType name="AdjustableOffset">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">An adjustable offset can be used to specify a number of days, business or calendar, for example in a notice period.</xsd:documentation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="Offset">
+        <xsd:sequence>
+          <xsd:group ref="BusinessCentersOrReference.model" minOccurs="0"/>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="CollateralProfile">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="collateralProfileScheme" type="NonEmptyURI"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="CollateralType">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="collateralTypeScheme" type="NonEmptyURI"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="PartyNoticePeriod">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type to represent agreed period of notice to be given in advance before exercise of the open repo trade by a party requesting such exercise and reference to that party.</xsd:documentation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:annotation>
+        <xsd:appinfo>
+          <view:override view="recordkeeping" minOccurs="1"/>
+        </xsd:appinfo>
+      </xsd:annotation>
+      <xsd:element name="partyReference" type="PartyReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A reference to a party who has the right to request exercise of the open repo trade and for whom noticePeriod is defined.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="noticePeriod" type="AdjustableOffset" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Notice period for open repo transactions in number of days. This element represents agreed period of notice to be given in advance before exercise of the repo trade by a party requesting such exercise.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="RelativePrice">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type which represents Pricing relative to a Benchmark.</xsd:documentation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="spread" type="xsd:decimal" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Basis Point spread over a Benchmark.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:group ref="BondEquity.model" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The benchmark being referred to; either a bond or equity product.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:group>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="SecurityValuation">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:group ref="SecurityValuation.model"/>
+  </xsd:complexType>
+  <xsd:complexType name="TriParty">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The tri-party terms.</xsd:documentation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="triPartyAgent" type="PartyReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The reference to the tri-party agent.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="collateralProfile" type="CollateralProfile" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The collateral profile specified at the tri-party agent.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="collateralType" type="CollateralType" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The collateral type, which is a restriction of the collateral deemed acceptable for the purpose of the transaction.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="deliveryByValue" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Specifies whether the transaction was settled using the Delivery-by-Value (DBV) mechanism.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:group name="BondPriceAndYield.model">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A group which has either Bond Price or Yield elements.</xsd:documentation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:annotation>
+        <xsd:documentation xml:lang="en">These elements express a price in terms of percentage of nominal amount.</xsd:documentation>
+      </xsd:annotation>
+      <xsd:choice minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">One of cleanPrice or dirtyPrice must exist.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="reporting" minOccurs="1"/>
+            <view:override view="transparency" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+        <xsd:sequence>
+          <xsd:annotation>
+            <xsd:appinfo>
+              <view:override view="recordkeeping" minOccurs="1"/>
+              <view:override view="reporting" minOccurs="1"/>
+              <view:override view="transparency" minOccurs="1"/>
+            </xsd:appinfo>
+          </xsd:annotation>
+          <xsd:element name="cleanPrice" type="xsd:decimal">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Bond clean price, expressed in percentage points, 100 is the initial value of the bond.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="recordkeeping" minOccurs="1"/>
+                <view:override view="reporting" minOccurs="1"/>
+                <view:override view="transparency" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="accruals" type="xsd:decimal" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Accruals, relationship is clean price and accruals equals dirty price, all prices are expressed in percentage points, 100 is the initial value of the bond.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="dirtyPrice" type="xsd:decimal" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Bond dirty price, expressed in percentage points, 100 is the initial value of the bond.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+        <xsd:element name="dirtyPrice" type="xsd:decimal">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">Bond dirty price, expressed in percentage points, 100 is the initial value of the bond.</xsd:documentation>
+            <xsd:appinfo>
+              <view:override view="recordkeeping" minOccurs="1"/>
+              <view:override view="reporting" minOccurs="1"/>
+              <view:override view="transparency" minOccurs="1"/>
+            </xsd:appinfo>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:choice>
+      <xsd:element name="relativePrice" type="RelativePrice" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Bond price relative to a Benchmark.</xsd:documentation>
+          <xsd:appinfo>
+            <view:exclusive view="confirmation"/>
+            <view:exclusive view="recordkeeping"/>
+            <view:exclusive view="reporting"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="yieldToMaturity" type="xsd:decimal" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Yield to Maturity.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="inflationFactor" type="xsd:decimal" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The inflation factor is specified for inflation-linked products which require some additional elements to calculate prices correctly.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="allInPrice" type="xsd:decimal" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Bond all-in-price which is a price that includes all relevant price adjustments (i.e. accrued interest, haircut or margin ratio, inflation factor,etc.). It expresses a price in terms of percentage of nominal amount.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
+  <xsd:group name="ExtensionPeriod.model">
+    <xsd:annotation>
+      <xsd:documentation>Extension provisions </xsd:documentation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="extensionStyle" type="ExtensionStyleEnum">
+        <xsd:annotation>
+          <xsd:documentation>Type of extension provision: {Evergreen (close by mutual agreement), Extendable (extend by mutual agreement)}</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="extensionPeriod" type="AdjustableOffset" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Extension period for evergreen/extendable repos, as number of days.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
+  <xsd:group name="SecurityValuation.model">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:sequence>
+        <xsd:element ref="security">
+          <xsd:annotation>
+            <xsd:appinfo>
+              <view:override view="confirmation" minOccurs="1"/>
+              <view:override view="recordkeeping" minOccurs="1"/>
+              <view:override view="reporting" minOccurs="1"/>
+            </xsd:appinfo>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:sequence>
+      <xsd:choice>
+        <xsd:sequence>
+          <xsd:element name="nominalAmount" type="Money">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Total nominal amount of the security.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="confirmation" minOccurs="1"/>
+                <view:override view="recordkeeping" minOccurs="1"/>
+                <view:override view="reporting" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="quantity" type="NonNegativeDecimal" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The number of units (securities).</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+        <xsd:element name="quantity" type="NonNegativeDecimal">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The number of units (securities).</xsd:documentation>
+            <xsd:appinfo>
+              <view:override view="confirmation" minOccurs="1"/>
+              <view:override view="recordkeeping" minOccurs="1"/>
+              <view:override view="reporting" minOccurs="1"/>
+            </xsd:appinfo>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:choice>
+      <xsd:choice>
+        <xsd:group ref="BondPriceAndYield.model">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">A model describing price of the given bonds used as collateral.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:group>
+        <xsd:sequence>
+          <xsd:element name="unitPrice" type="NonNegativeMoney">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The price of each unit (security).</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="confirmation" minOccurs="1"/>
+                <view:override view="recordkeeping" minOccurs="1"/>
+                <view:override view="reporting" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="quoteUnits" type="PriceQuoteUnits" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The optional units in which the price is expressed. If not supplied, this is assumed to be a price/value in currency units.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:choice>
+      <xsd:element name="valuationAmount" type="PositiveMoney" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Market / Fair Value amount.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
+  <!---->
 </xsd:schema>
