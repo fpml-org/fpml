@@ -33,7 +33,7 @@ rem used in: createEntities.bat
 set BUILDNUMBER=3
 rem previous version url
 rem used in: createEntities.bat
-set PREVIOUSVERSIONURL=http://www.fpml.org/spec/FpML-5-11-1-WD-2/
+set PREVIOUSVERSIONURL=http://www.fpml.org/spec/FpML-5-11-2-WD-2/
 rem base uri to build different uris
 rem used in createEntities.bat 
 set BASEURI=http://www.fpml.org/spec
@@ -545,7 +545,7 @@ SET DOCFLEX=C:\Software\docflex-xml-1.9.0
 
 rem xmlSpy directory
 rem used in do-schemaDocumentation.bat
-SET XMLSPY=C:\Program Files\Altova\XMLSpy2013
+SET XMLSPY=C:\Program Files\Altova\XMLSpy2019
 
 rem tidy exe that formats example and schema files
 rem used in tidy-example.bat
@@ -577,7 +577,7 @@ set DOCFLEXXMLJAR=docflex-xml.jar
 
 rem version of the xmlSpy
 rem used in do-schemaDocumentation.bat
-set XMLSPYVERSION=2013
+set XMLSPYVERSION=2019
 
 rem docflex main class
 rem used in do-schemaDocumentation.bat
