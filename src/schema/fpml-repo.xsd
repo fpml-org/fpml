@@ -12,7 +12,6 @@
       <view:exclusive view="recordkeeping"/>
     </xsd:appinfo>
   </xsd:annotation>
-  <!--<xsd:include schemaLocation="fpml-fixed-income-shared.xsd"/>-->
   <xsd:include schemaLocation="fpml-asset.xsd"/>
   <xsd:complexType name="CollateralValuation">
     <xsd:annotation>
@@ -428,12 +427,19 @@
       <xsd:documentation xml:lang="en">Global element representing a Repo.</xsd:documentation>
     </xsd:annotation>
   </xsd:element>
+  
   <xsd:group name="BondCollateral.model">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A group which has Collateral elements.</xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
-      <xsd:element name="nominalAmount" type="Money" minOccurs="0">
+      <xsd:annotation>
+        <xsd:appinfo>
+          <view:override view="recordkeeping" minOccurs="1"/>
+          <view:override view="confirmation" minOccurs="1"/>
+        </xsd:appinfo>
+      </xsd:annotation>
+<!--      <xsd:element name="nominalAmount" type="Money" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Total nominal amount of the given bonds used as collateral.</xsd:documentation>
           <xsd:appinfo>
@@ -441,7 +447,41 @@
             <view:override view="confirmation" minOccurs="1"/>
           </xsd:appinfo>
         </xsd:annotation>
-      </xsd:element>
+      </xsd:element>-->
+      <xsd:choice>
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+        <xsd:sequence>
+          <xsd:element name="nominalAmount" type="Money">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Total nominal amount of the security.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="confirmation" minOccurs="1"/>
+                <view:override view="recordkeeping" minOccurs="1"/>
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="quantity" type="NonNegativeDecimal" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The number of units (securities).</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+        <xsd:element name="quantity" type="NonNegativeDecimal">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The number of units (securities).</xsd:documentation>
+            <xsd:appinfo>
+              <view:override view="confirmation" minOccurs="1"/>
+              <view:override view="recordkeeping" minOccurs="1"/>
+              <view:skip view="reporting" rationale="Technical"/>
+            </xsd:appinfo>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:choice>
       <xsd:group ref="BondPriceAndYield.model" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A model describing price of the given bonds used as collateral.</xsd:documentation>
@@ -454,15 +494,7 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
-    <!--start Sec Lending-->
-<!--  <xsd:annotation>
-    <xsd:appinfo>
-      <view:exclusive view="confirmation"/>
-      <view:exclusive view="recordkeeping"/>
-      <view:exclusive view="reporting"/>
-    </xsd:appinfo>
-  </xsd:annotation>-->
-
+  
   <xsd:complexType name="AdjustableOffset">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">An adjustable offset can be used to specify a number of days, business or calendar, for example in a notice period.</xsd:documentation>
@@ -713,9 +745,14 @@
       </xsd:appinfo>
     </xsd:annotation>
     <xsd:sequence>
-      <xsd:element name="extensionStyle" type="ExtensionStyleEnum" minOccurs="0">
+      <xsd:element name="extensionStyle" type="ExtensionStyleEnum">
         <xsd:annotation>
           <xsd:documentation>Type of extension provision: {Evergreen (close by mutual agreement), Extendable (extend by mutual agreement)}</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1"/>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="reporting" minOccurs="1"/>
+          </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="extensionPeriod" type="AdjustableOffset" minOccurs="0">
