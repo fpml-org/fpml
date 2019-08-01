@@ -40,6 +40,7 @@ FpML Schemes (represented in XML)
  clearance-system
  clearing-exception-reason
  clearing-status
+ collateral-arrangement (5.11 status: "working-draft")
  collateral-asset-definitions-1-0
  collateral-dispute-resolution-method-reason
  collateral-interest-response-reason
@@ -48,6 +49,7 @@ FpML Schemes (represented in XML)
  collateral-retraction-reason
  collateral-substitution-response-reason
  collateral-type
+ collateralization-level (5.11 status: "working-draft")
  commodity-business-calendar
  commodity-coal-product-source
  commodity-coal-product-type
@@ -212,6 +214,8 @@ FpML Schemes (represented in XML)
  settlement-price-default-election
  settlement-price-source
  settlement-rate-option
+ sftr-action-type (5.11 status: "working-draft")
+ sftr-credit-quality-type (5.11 status: "working-draft")
  spread-schedule-type
  supervisory-body
  tax-form-type
