@@ -83,7 +83,7 @@ echo ---------------------
 call do-xref %GENVIEW%
 set FILE=%HTMLDIR%\%GENVIEW%\%FPML%-%TARGET_VER%-%INDEXHTMLFILE%
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %TEMPDIR%\%GENVIEW%%XREFXMLFILE% %SCRIPTDIR%\%DOCUMENTBASEXSLFILE% date="%DATE%" time="%TIME%" view="%VIEW%"
+%SAXON% -o %FILE% %TEMPDIR%\%GENVIEW%_%XREFXMLFILE% %SCRIPTDIR%\%DOCUMENTBASEXSLFILE% date="%DATE%" time="%TIME%" view="%VIEW%"
 
 if /i "%GENTYPE%" == "nocopy" goto intro
 if /i not "%GENTYPE%" == "ALL"  goto end
