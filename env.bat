@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, Gem Soup LLC for ISDA
 rem May 2003
-rem Copyright (c) 2002-2015
+rem Copyright (c) 2002-2019
 rem
 rem Set environment variables for your environment
 rem You may need to adjust your java path if you have multiple versions installed
@@ -30,7 +30,7 @@ rem used in: createEntities.bat
 set STATUSREVISION=1
 rem build numer of the current version
 rem used in: createEntities.bat
-set BUILDNUMBER=3
+set BUILDNUMBER=4
 rem previous version url
 rem used in: createEntities.bat
 set PREVIOUSVERSIONURL=http://www.fpml.org/spec/FpML-5-11-2-WD-2/
