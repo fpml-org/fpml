@@ -27,6 +27,8 @@ if /i "%GENVIEW%" == "nocopy" set GENTYPE=nocopy
 if /i "%GENVIEW%" == "nocopy" set GENVIEW=all
 if "%GENTYPE%" == "" set GENTYPE=all
 call env %GENVIEW%
+if not exist html md html
+if not exist tmp md tmp
 if /i not "%GENVIEW%" == "ALL"  goto gen
 rem if exist html del /s /q html\*.*
 if exist html rd /s /q html
