@@ -29,6 +29,60 @@
 			</xsd:appinfo>
 		</xsd:annotation>
 	</xsd:include>-->
+	<xsd:complexType name="AdditionalData">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Provides extra information not represented in the model that may be useful in processing the message i.e. diagnosing the reason for failure.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="legal" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="mimeType" type="MimeType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates the type of media used to provide the extra information. mimeType is used to determine the software product(s) that can read the content. MIME Types are described in RFC 2046.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="0" />
+						<view:override view="recordkeeping" minOccurs="0" />
+						<view:override view="confirmation" minOccurs="1" />
+						<view:override view="legal" minOccurs="1" />
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:choice minOccurs="0">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="confirmation" minOccurs="1" />
+						<view:override view="legal" minOccurs="1" />
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:element name="string" type="String">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as string. In case the extra information is in XML format, a CDATA section must be placed around the source message to prevent its interpretation as XML content.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="hexadecimalBinary" type="xsd:hexBinary">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in hexadecimal.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="base64Binary" type="xsd:base64Binary">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in base64.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:element>
+				<xsd:element name="originalMessage">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in base64.</xsd:documentation>
+					</xsd:annotation>
+					<xsd:complexType>
+						<xsd:sequence>
+							<xsd:any processContents="skip" />
+						</xsd:sequence>
+					</xsd:complexType>
+				</xsd:element>
+			</xsd:choice>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="AdmissionToTrading">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">Information about whether and when a product was admitted to trading on a facility.</xsd:documentation>
@@ -300,6 +354,19 @@
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
 				<xsd:attribute name="clearingStatusScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/clearing-status"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="ClearingExceptionReason">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The reason a trade is exempted from a clearing mandate.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="legal" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="clearingExceptionReasonScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/clearing-exception-reason"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1531,19 +1598,6 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
-	<xsd:complexType name="ClearingExceptionReason">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">The reason a trade is exempted from a clearing mandate.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="legal" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="clearingExceptionReasonScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/clearing-exception-reason"/>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
 	<xsd:complexType name="PortfolioName">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">The data type used for portfolio names.</xsd:documentation>
@@ -1565,6 +1619,23 @@
 		<xsd:simpleContent>
 			<xsd:extension base="Scheme">
 				<xsd:attribute name="pricingContextScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/pricing-context"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="ProblemLocation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Provides a lexical location (i.e. a line number and character for bad XML) or an XPath location (i.e. place to identify the bad location for valid XML).</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="legal" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="NormalizedString">
+				<xsd:attribute name="locationType" type="Token">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">The value of the locationType attribute defines which type of location has been given. It may take the values 'lexical' or 'xpath'.</xsd:documentation>
+					</xsd:annotation>
+				</xsd:attribute>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1949,6 +2020,121 @@
 			<xsd:extension base="Scheme">
 				<xsd:attribute name="reportingLevelScheme" type="NonEmptyURI" use="optional" default="http://www.fpml.org/coding-scheme/reporting-level"/>
 				<xsd:attribute name="id" type="xsd:ID"/>
+			</xsd:extension>
+		</xsd:simpleContent>
+	</xsd:complexType>
+	<xsd:complexType name="ReportingRegimeIdentifier">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type that provides identification for reporting regimes.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="pretrade" rationale="Unsupported"/>
+				<view:skip view="legal" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:choice minOccurs="0">
+				<xsd:annotation>
+					<xsd:appinfo>
+						<view:override view="transparency" minOccurs="1"/>
+						<view:override view="recordkeeping" minOccurs="1"/>
+						<view:override view="confirmation" minOccurs="1"/>
+					</xsd:appinfo>
+				</xsd:annotation>
+				<xsd:sequence>
+					<xsd:annotation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+							<view:override view="reporting" minOccurs="1"/>
+							<view:override view="transparency" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+					<xsd:element name="name" type="ReportingRegimeName">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identifies the reporting regime under which this data is reported. For example, Dodd-Frank, MiFID, HongKongOTCDRepository, ODRF</xsd:documentation>
+							<xsd:appinfo>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="reporting" minOccurs="1"/>
+								<view:override view="transparency" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="supervisorRegistration" type="SupervisorRegistration" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Identifies the specific regulator or other supervisory body for which this data is produced. For example, CFTC, SEC, UKFSA, ODRF, SFC, ESMA.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+				<xsd:element name="supervisorRegistration" type="SupervisorRegistration" maxOccurs="unbounded">
+					<xsd:annotation>
+						<xsd:documentation xml:lang="en">Identifies the specific regulator or other supervisory body for which this data is produced. For example, CFTC, SEC, UKFSA, ODRF, SFC, ESMA.</xsd:documentation>
+						<xsd:appinfo>
+							<view:override view="recordkeeping" minOccurs="1"/>
+							<view:override view="reporting" minOccurs="1"/>
+							<view:override view="transparency" minOccurs="1"/>
+						</xsd:appinfo>
+					</xsd:annotation>
+				</xsd:element>
+			</xsd:choice>
+			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade for this regulator; roles could include ReportingParty and Voluntary reporting.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="actionType" type="ActionType" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Reports a regulator-specific code for the action associated with this submission. Used, for example, to report the ESMA action type.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="Reason">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining a content model for describing the nature and possible location of a error within a previous message.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="legal" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="reasonCode" type="ReasonCode" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A machine interpretable error code.</xsd:documentation>
+					<xsd:appinfo>
+						<view:override view="confirmation" minOccurs="1" />
+					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="location" type="ProblemLocation" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A value indicating the location of the problem within the subject message.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="description" type="String" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Plain English text describing the associated error condition</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="validationRuleId" type="Validation" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A reference identifying a rule within a validation scheme</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="additionalData" type="AdditionalData" minOccurs="0" maxOccurs="unbounded">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Any string of additional data that may help the message processor, for example in a rejection message this might contain a code value or the text of any one of the messages (within a CDATA section).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ReasonCode">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">Defines a list of machine interpretable error codes.</xsd:documentation>
+			<xsd:appinfo>
+				<view:skip view="legal" rationale="Unsupported"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:simpleContent>
+			<xsd:extension base="Scheme">
+				<xsd:attribute name="reasonCodeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/reason-code" />
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -3174,191 +3360,4 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:group>
-	<!--Moving fields from fpml-msg.xsd here-->
-	<xsd:complexType name="Reason">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a content model for describing the nature and possible location of a error within a previous message.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="legal" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="reasonCode" type="ReasonCode" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A machine interpretable error code.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="confirmation" minOccurs="1" />
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="location" type="ProblemLocation" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A value indicating the location of the problem within the subject message.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="description" type="String" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Plain English text describing the associated error condition</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="validationRuleId" type="Validation" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">A reference identifying a rule within a validation scheme</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="additionalData" type="AdditionalData" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Any string of additional data that may help the message processor, for example in a rejection message this might contain a code value or the text of any one of the messages (within a CDATA section).</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="ReasonCode">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Defines a list of machine interpretable error codes.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="legal" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="Scheme">
-				<xsd:attribute name="reasonCodeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/reason-code" />
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-	<xsd:complexType name="ProblemLocation">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Provides a lexical location (i.e. a line number and character for bad XML) or an XPath location (i.e. place to identify the bad location for valid XML).</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="legal" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:simpleContent>
-			<xsd:extension base="NormalizedString">
-				<xsd:attribute name="locationType" type="Token">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">The value of the locationType attribute defines which type of location has been given. It may take the values 'lexical' or 'xpath'.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:attribute>
-			</xsd:extension>
-		</xsd:simpleContent>
-	</xsd:complexType>
-	<xsd:complexType name="AdditionalData">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">Provides extra information not represented in the model that may be useful in processing the message i.e. diagnosing the reason for failure.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="legal" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="mimeType" type="MimeType" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Indicates the type of media used to provide the extra information. mimeType is used to determine the software product(s) that can read the content. MIME Types are described in RFC 2046.</xsd:documentation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="0" />
-						<view:override view="recordkeeping" minOccurs="0" />
-						<view:override view="confirmation" minOccurs="1" />
-						<view:override view="legal" minOccurs="1" />
-					</xsd:appinfo>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:choice minOccurs="0">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="confirmation" minOccurs="1" />
-						<view:override view="legal" minOccurs="1" />
-					</xsd:appinfo>
-				</xsd:annotation>
-				<xsd:element name="string" type="String">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Provides extra information as string. In case the extra information is in XML format, a CDATA section must be placed around the source message to prevent its interpretation as XML content.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="hexadecimalBinary" type="xsd:hexBinary">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in hexadecimal.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="base64Binary" type="xsd:base64Binary">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in base64.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="originalMessage">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Provides extra information as binary contents coded in base64.</xsd:documentation>
-					</xsd:annotation>
-					<xsd:complexType>
-						<xsd:sequence>
-							<xsd:any processContents="skip" />
-						</xsd:sequence>
-					</xsd:complexType>
-				</xsd:element>
-			</xsd:choice>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="ReportingRegimeIdentifier">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type that provides identification for reporting regimes.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-				<view:skip view="legal" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:choice minOccurs="0">
-				<xsd:annotation>
-					<xsd:appinfo>
-						<view:override view="transparency" minOccurs="1"/>
-						<view:override view="recordkeeping" minOccurs="1"/>
-						<view:override view="confirmation" minOccurs="1"/>
-					</xsd:appinfo>
-				</xsd:annotation>
-				<xsd:sequence>
-					<xsd:annotation>
-						<xsd:appinfo>
-							<view:override view="recordkeeping" minOccurs="1"/>
-							<view:override view="reporting" minOccurs="1"/>
-							<view:override view="transparency" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-					<xsd:element name="name" type="ReportingRegimeName">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Identifies the reporting regime under which this data is reported. For example, Dodd-Frank, MiFID, HongKongOTCDRepository, ODRF</xsd:documentation>
-							<xsd:appinfo>
-								<view:override view="recordkeeping" minOccurs="1"/>
-								<view:override view="reporting" minOccurs="1"/>
-								<view:override view="transparency" minOccurs="1"/>
-							</xsd:appinfo>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="supervisorRegistration" type="SupervisorRegistration" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Identifies the specific regulator or other supervisory body for which this data is produced. For example, CFTC, SEC, UKFSA, ODRF, SFC, ESMA.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-				<xsd:element name="supervisorRegistration" type="SupervisorRegistration" maxOccurs="unbounded">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Identifies the specific regulator or other supervisory body for which this data is produced. For example, CFTC, SEC, UKFSA, ODRF, SFC, ESMA.</xsd:documentation>
-						<xsd:appinfo>
-							<view:override view="recordkeeping" minOccurs="1"/>
-							<view:override view="reporting" minOccurs="1"/>
-							<view:override view="transparency" minOccurs="1"/>
-						</xsd:appinfo>
-					</xsd:annotation>
-				</xsd:element>
-			</xsd:choice>
-			<xsd:element name="reportingRole" type="ReportingRole" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Identifies the role of this party in reporting this trade for this regulator; roles could include ReportingParty and Voluntary reporting.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="actionType" type="ActionType" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Reports a regulator-specific code for the action associated with this submission. Used, for example, to report the ESMA action type.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
 </xsd:schema>
