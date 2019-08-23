@@ -49,7 +49,7 @@ FpML Schemes (represented in XML)
  collateral-retraction-reason
  collateral-substitution-response-reason
  collateral-type
- collateralization-level (5.11 status: "working-draft")
+ collateral-exposure-level (5.11 status: "working-draft")
  commodity-business-calendar
  commodity-coal-product-source
  commodity-coal-product-type
