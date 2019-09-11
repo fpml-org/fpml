@@ -167,14 +167,14 @@ This data element is applicable if the termination of the transaction occurs pri
 		<xsd:sequence>
 			<xsd:element name="collateralizedExposureGrouping" type="CollateralizedExposureGrouping" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Whether the trade collateralized exposure is calculated at the individual trade aggregation level or the net aggregation level.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Whether the trade collateralized exposure is calculated at the individual (single) trade aggregation level or the net (multiple trades) aggregation level.</xsd:documentation>
 					<xsd:documentation xml:lang="en">SFTR description of the field: Collateralization of net exposure - Indicates whether the collateral has been provided for a net exposure, rather than for a single transaction ('true' or 'false').</xsd:documentation>
 				</xsd:annotation>
 				<!-- TODO: should be a type:  Trade/Portfolio -->
 			</xsd:element>
 			<xsd:element name="collateralizationType" type="CollateralizationType" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether this party posts collateral. For Recordkeeping, the collateralization type refers to collateral that is posted by this firm, and One-Way is not meaningful. In other words, if the collateralization type is Full, this trade is fully collateralized by this party. For Transparency view, the options include Full, Partial, Uncollateralized, and One-Way.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies how the transaction is collateralized by this party, fully or partially, or uncollateralised. For Transparency view, the options include Full, Partial, Uncollateralized, and One-Way. For Recordkeeping, the collateralization type refers to collateral that is posted by this firm, and One-Way option is not meaningful. In other words, if the collateralization type is Full, this trade is fully collateralized by this party. </xsd:documentation>
 					<xsd:documentation xml:lang="en">SFTR description of the field: Uncollateralised SL flag - Indicates whether the securities lending transaction is uncollateralised ('true' or 'false'). Uncollateralised SL will be 'true', if collateralizationType = 'Uncollateralized'.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
@@ -1490,13 +1490,14 @@ This data element is not applicable if the Counterparty rating trigger indicator
 			</xsd:element>-->
 			<xsd:element name="postedCollateral" type="CollateralPortfolio">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Information about the amounts of collateral actually posted by the posting party specified.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Information about the amount of collateral actually posted by the posting party as of a particular value date.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="CollateralPortfolio">
 		<xsd:annotation>
+			<xsd:documentation xml:lang="en">The CollateralPortfolio component provides the ability to specify the collateral in support of the transaction reporting as of a particular value date. It includes unbounded choice of cash or nonCash collateral. This model would allow mixing cash and non-cash collateral without any regards to order. In real life transaction, you almost always see some cash or a collection of non-cash collateral blocs.</xsd:documentation>
 			<xsd:appinfo>
 				<view:exclusive view="recordkeeping"/>
 			</xsd:appinfo>
@@ -1522,6 +1523,7 @@ This data element is not applicable if the Counterparty rating trigger indicator
 					</xsd:annotation>
 					<xsd:element name="cash" type="PositiveMoney">
 						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Represents the amount of cash posted as collateral. The cash collateral component is simple, just an instance of PositiveMoney type.</xsd:documentation>
 							<xsd:appinfo>
 								<view:override view="recordkeeping" minOccurs="1"/>
 							</xsd:appinfo>
@@ -1529,6 +1531,7 @@ This data element is not applicable if the Counterparty rating trigger indicator
 					</xsd:element>
 					<xsd:element name="nonCash" type="CollateralPosition">
 						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Represents the type and the amount of security (non-cash) posted as collateral. The nonCash collateral component uses SecurityValuation.model to state what security it is, how much and the current dirty price. It also includes optional ability to specify the margin or haircut that applies to this piece of collateral.</xsd:documentation>
 							<xsd:appinfo>
 								<view:override view="recordkeeping" minOccurs="1"/>
 							</xsd:appinfo>
@@ -1571,29 +1574,30 @@ This data element is not applicable if the Counterparty rating trigger indicator
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">A choice between margin ratio and haircut.</xsd:documentation>
 						</xsd:annotation>
-						<xsd:sequence>
-							<xsd:element name="marginRatio" type="xsd:decimal">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">An element defining an initial margin expressed as a ratio of the Market Value of the collateral to the Purchase Price. A default value of initial margin ratio of 1.00 means there is no margin and thus no risk related with the collateral. See GMRA 2000 paragraph 2(z) and GMRA 2011 paragraph 2(bb).</xsd:documentation>
-									<xsd:appinfo>
-										<view:override view="recordkeeping" minOccurs="1"/>
-									</xsd:appinfo>
-								</xsd:annotation>
-							</xsd:element>
-						</xsd:sequence>
-						<xsd:sequence>
-							<xsd:element name="haircut" type="xsd:decimal">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">An element defining a haircut expressed as the percentage difference between the Market Value of the collateral and the Purchase Price of the repo and calculated as 100 multiplied by a ratio of the difference between the Market Value of the collateral and the Purchase Price of the repo to the Market Value of the collateral. Haircut is alternative way to adjust the value of collateral sold in a repurchase agreement to initial margin ratio. Because an initial margin is a percentage of the Purchase Price, while a haircut is a percentage of the Market Value of collateral, the arithmetic of initial margins and haircuts is slightly different. For example, an initial margin of 102% is not equivalent to a haircut of 2%, but to 1.961% (ie 100/102%). See GMRA 2011 paragraph 2(aa).</xsd:documentation>
-									<xsd:appinfo>
-										<view:override view="recordkeeping" minOccurs="1"/>
-										<view:override view="confirmation" minOccurs="1"/>
-									</xsd:appinfo>
-								</xsd:annotation>
-							</xsd:element>
-						</xsd:sequence>
+						<xsd:element name="marginRatio" type="xsd:decimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">An element defining an initial margin expressed as a ratio of the Market Value of the collateral to the Purchase Price. A default value of initial margin ratio of 1.00 means there is no margin and thus no risk related with the collateral. See GMRA 2000 paragraph 2(z) and GMRA 2011 paragraph 2(bb).</xsd:documentation>
+								<xsd:appinfo>
+									<view:override view="recordkeeping" minOccurs="1"/>
+									<view:override view="confirmation" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="haircut" type="xsd:decimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">An element defining a haircut expressed as the percentage difference between the Market Value of the collateral and the Purchase Price of the repo and calculated as 100 multiplied by a ratio of the difference between the Market Value of the collateral and the Purchase Price of the repo to the Market Value of the collateral. Haircut is alternative way to adjust the value of collateral sold in a repurchase agreement to initial margin ratio. Because an initial margin is a percentage of the Purchase Price, while a haircut is a percentage of the Market Value of collateral, the arithmetic of initial margins and haircuts is slightly different. For example, an initial margin of 102% is not equivalent to a haircut of 2%, but to 1.961% (ie 100/102%). See GMRA 2011 paragraph 2(aa).</xsd:documentation>
+								<xsd:appinfo>
+									<view:override view="recordkeeping" minOccurs="1"/>
+									<view:override view="confirmation" minOccurs="1"/>
+								</xsd:appinfo>
+							</xsd:annotation>
+						</xsd:element>
 					</xsd:choice>
-					<xsd:element name="eligibleForRehypothecation" type="xsd:boolean" minOccurs="0"/>
+					<xsd:element name="eligibleForRehypothecation" type="xsd:boolean" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Indication whether the collateral taker can reuse the securities provided as a collateral.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
