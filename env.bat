@@ -43,6 +43,56 @@ set LICENSEURI=http://www.fpml.org/the_standard/fpml-public-license/
 
 if NOT "%1" == "" set VIEW=%1
 
+:validation
+
+rem validation folder name
+rem used in do-validation-handCoded-repository.bat
+set VALIDATIONDIRECTORY=validation
+rem merged schemes directory
+rem used in do-validation-handCoded-repository.bat
+set MERGED_SCHEMES_DIRECTORY=merged-schemes
+rem files repository directory
+rem used in do-validation-handCoded-repository.bat
+set FILESREPOSITORYDIRECTORY=files-repository
+rem validation errors repository directory
+rem used in do-validation-handCoded-repository.bat
+set VALIDATIONERRORSREPOSITORYDIRECTORY=validation_errors_repository
+rem pattern used to detect a file open entry
+rem used in do-validation-handCoded-repository.bat
+set fileOpenPattern="<file"
+rem pattern used to detect a file close entry
+rem used in do-validation-handCoded-repository.bat
+set fileClosePattern="/file"
+rem pattern used to detect a validation error entry
+rem used in do-validation-handCoded-repository.bat
+set validationErrorPattern="validationError"
+rem pattern used to detect a syntax error entry
+rem used in do-validation-handCoded-repository.bat
+set syntaxErrorPattern="syntaxError"
+rem name of schemes
+rem used in do-validation-handCoded-repository.bat
+set SCHEMESNAME=schemes
+
+rem syntax and business error message
+rem used in do-validation-handCoded-repository.bat
+set SYNTAXANDBUSINESSERRORMESSAGE=[ERROR] Found XSD schema and business errors in report
+rem business error message
+rem used in do-validation-handCoded-repository.bat
+set BUSINESSERRORMESSAGE=[WARNING] Found business errors in report
+rem syntax error message
+rem used in do-validation-handCoded-repository.bat
+set SYNTAXERRORMESSAGE=[ERROR] Found XSD schema errors in report
+
+rem syntax and business final error message
+rem used in do-validation-handCoded-repository.bat
+set SYNTAXERRORFINALMESSAGE=[FATAL] Generated FpML schemas are not valid and cannot be published.
+rem business final error message
+rem used in do-validation-handCoded-repository.bat
+set WARNERRORFINALMESSAGE=[WARNING] Some FpML samples contain business errors and should be revised.
+rem all valid final message
+rem used in do-validation-handCoded-repository.bat
+set INFOERRORFINALMESSAGE=[INFO] All FpML schemas and samples are valid.
+
 rem Directories containing jars, sources, etc.
 :setGenerationdirs
 rem folder where external libraries are
