@@ -1,37 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 
-  == Copyright (c) 2002-2018 All rights reserved. 
+  == Copyright (c) 2018-2019 All rights reserved. 
   == Financial Products Markup Language is subject to the FpML public license. 
   == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
-<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns="http://www.fpml.org/FpML-5/reporting" xmlns:fpml-annotation="http://www.fpml.org/annotation" targetNamespace="http://www.fpml.org/FpML-5/reporting" ecore:documentRoot="FpML" ecore:nsPrefix="rpt" ecore:package="org.fpml.reporting" version="$Revision: 11232 $" elementFormDefault="qualified" attributeFormDefault="unqualified">
-  <xsd:include schemaLocation="fpml-business-events-5-11.xsd" />
-  <xsd:complexType name="AdjustableOffset">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">An adjustable offset can be used to specify a number of days, business or calendar, for example in a notice period.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:complexContent>
-      <xsd:extension base="Offset">
-        <xsd:sequence>
-          <xsd:group ref="BusinessCentersOrReference.model" minOccurs="0" />
-        </xsd:sequence>
-      </xsd:extension>
-    </xsd:complexContent>
-  </xsd:complexType>
-  <xsd:complexType name="CollateralProfile">
-    <xsd:simpleContent>
-      <xsd:extension base="Scheme">
-        <xsd:attribute name="collateralProfileScheme" type="NonEmptyURI" />
-      </xsd:extension>
-    </xsd:simpleContent>
-  </xsd:complexType>
-  <xsd:complexType name="CollateralType">
-    <xsd:simpleContent>
-      <xsd:extension base="Scheme">
-        <xsd:attribute name="collateralTypeScheme" type="NonEmptyURI" />
-      </xsd:extension>
-    </xsd:simpleContent>
-  </xsd:complexType>
+<xsd:schema xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns="http://www.fpml.org/FpML-5/reporting" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.fpml.org/FpML-5/reporting" ecore:documentRoot="FpML" ecore:nsPrefix="rpt" ecore:package="org.fpml.reporting" version="$Revision: 11232 $" elementFormDefault="qualified" attributeFormDefault="unqualified">
+  <xsd:include schemaLocation="fpml-asset-5-11.xsd" />
   <xsd:complexType name="CollateralValuation">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">This type is used in Repo trades, to specify the valuation of a specific piece of collateral in the transaction.</xsd:documentation>
@@ -68,7 +42,7 @@
   </xsd:complexType>
   <xsd:complexType name="InitialMargin">
     <xsd:annotation>
-      <xsd:documentation xml:lang="en">Defines initial margin applied to a repo transaction. Initial margin is an agreed premium to the Purchase Price of a repo to determine the required Market Value of the collateral to be delivered on the Purchase Date. It reflects quality of the collateral. Its aim is to calculate the risk-adjusted or liquidation value of collateral.</xsd:documentation>
+      <xsd:documentation xml:lang="en">Defines initial margin applied to a repo or SBL transaction. Initial margin is an agreed premium to the Purchase Price of a repo or the Leding Price of the SBL to determine the required Market Value of the collateral to be delivered on the Purchase or Delivery Date respectfully. It reflects quality of the collateral. Its aim is to calculate the risk-adjusted or liquidation value of collateral.</xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
       <xsd:element name="marginType" type="MarginTypeEnum" minOccurs="0">
@@ -134,40 +108,6 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
-  <xsd:complexType name="PartyNoticePeriod">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A type to represent agreed period of notice to be given in advance before exercise of the open repo trade by a party requesting such exercise and reference to that party.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:element name="partyReference" type="PartyReference" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">A reference to a party who has the right to request exercise of the open repo trade and for whom noticePeriod is defined.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="noticePeriod" type="AdjustableOffset" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Notice period for open repo transactions in number of days. This element represents agreed period of notice to be given in advance before exercise of the repo trade by a party requesting such exercise.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:sequence>
-  </xsd:complexType>
-  <xsd:complexType name="RelativePrice">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A type which represents Pricing relative to a Benchmark.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:element name="spread" type="xsd:decimal" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Basis Point spread over a Benchmark.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:group ref="BondEquity.model" maxOccurs="unbounded">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The benchmark being referred to; either a bond or equity product.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:group>
-    </xsd:sequence>
-  </xsd:complexType>
   <xsd:complexType name="Repo">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A Repo, modeled as an FpML:Product. Note: this Repo model is a candidate model for further industry input.</xsd:documentation>
@@ -193,11 +133,14 @@
             </xsd:annotation>
           </xsd:element>
           <xsd:choice minOccurs="0">
-            <xsd:element name="duration" type="RepoDurationEnum">
-              <xsd:annotation>
-                <xsd:documentation xml:lang="en">A duration code for the repo transaction. This defines a type of a repo transaction with fixed duration.</xsd:documentation>
-              </xsd:annotation>
-            </xsd:element>
+            <xsd:sequence>
+              <xsd:element name="duration" type="RepoDurationEnum" minOccurs="0">
+                <xsd:annotation>
+                  <xsd:documentation xml:lang="en">A duration code for the repo transaction. This defines a type of a repo transaction with fixed duration.</xsd:documentation>
+                </xsd:annotation>
+              </xsd:element>
+              <xsd:group ref="ExtensionPeriod.model" minOccurs="0" />
+            </xsd:sequence>
             <xsd:sequence>
               <xsd:element name="callingParty" type="CallingPartyEnum" minOccurs="0">
                 <xsd:annotation>
@@ -352,6 +295,112 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
+  <xsd:element name="repo" type="Repo" substitutionGroup="product">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">Global element representing a Repo.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:group name="BondCollateral.model">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A group which has Collateral elements.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+<!--      <xsd:element name="nominalAmount" type="Money" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Total nominal amount of the given bonds used as collateral.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>-->
+      <xsd:sequence>
+        <xsd:element name="nominalAmount" type="Money" minOccurs="0">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">Total nominal amount of the security.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+        <xsd:element name="quantity" type="NonNegativeDecimal" minOccurs="0">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The number of units (securities).</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:sequence>
+      <xsd:group ref="BondPriceAndYield.model" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A model describing price of the given bonds used as collateral.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:group>
+      <xsd:element name="accrualsAmount" type="Money" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Accruals expressed as amount.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
+  <xsd:complexType name="AdjustableOffset">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">An adjustable offset can be used to specify a number of days, business or calendar, for example in a notice period.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="Offset">
+        <xsd:sequence>
+          <xsd:group ref="BusinessCentersOrReference.model" minOccurs="0" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="CollateralProfile">
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="collateralProfileScheme" type="NonEmptyURI" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="CollateralType">
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="collateralTypeScheme" type="NonEmptyURI" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="PartyNoticePeriod">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type to represent agreed period of notice to be given in advance before exercise of the open repo trade by a party requesting such exercise and reference to that party.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="partyReference" type="PartyReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A reference to a party who has the right to request exercise of the open repo trade and for whom noticePeriod is defined.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="noticePeriod" type="AdjustableOffset" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Notice period for open repo transactions in number of days. This element represents agreed period of notice to be given in advance before exercise of the repo trade by a party requesting such exercise.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="RelativePrice">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type which represents Pricing relative to a Benchmark.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="spread" type="xsd:decimal" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Basis Point spread over a Benchmark.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:group ref="BondEquity.model" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The benchmark being referred to; either a bond or equity product.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:group>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="SecurityValuation">
+    <xsd:group ref="SecurityValuation.model" />
+  </xsd:complexType>
   <xsd:complexType name="TriParty">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The tri-party terms.</xsd:documentation>
@@ -372,55 +421,13 @@
           <xsd:documentation xml:lang="en">The collateral type, which is a restriction of the collateral deemed acceptable for the purpose of the transaction.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
+      <xsd:element name="deliveryByValue" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Specifies whether the transaction was settled using the Delivery-by-Value (DBV) mechanism.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
-  <xsd:element name="repo" type="Repo" substitutionGroup="product">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">Global element representing a Repo.</xsd:documentation>
-    </xsd:annotation>
-  </xsd:element>
-  <xsd:group name="BondCollateral.model">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A group which has Collateral elements.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:element name="nominalAmount" type="Money" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Total nominal amount of the given bonds used as collateral.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:group ref="BondPriceAndYield.model" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">A model describing price of the given bonds used as collateral.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:group>
-      <xsd:element name="accrualsAmount" type="Money" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Accruals expressed as amount.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:sequence>
-  </xsd:group>
-  <xsd:group name="BondEquity.model">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A model group that allows us to specify that a repo contract can reference bond or equity instruments.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:choice>
-      <xsd:annotation>
-        <xsd:documentation xml:lang="en">Most repos are done using Bonds and Bond subclasses as collateral. However in some jurisdictions repos on equities are widely used. It is technically possible to execute a repo on an equity, as long as the mark to market is correctly done during the lifetime of the repo.</xsd:documentation>
-      </xsd:annotation>
-      <xsd:group ref="BondChoice.model">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">A bond, or bond subtype referenced by a repo contract.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:group>
-      <xsd:element ref="equity">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">An equity referenced by a repo contract.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:choice>
-  </xsd:group>
   <xsd:group name="BondPriceAndYield.model">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A group which has either Bond Price or Yield elements.</xsd:documentation>
@@ -478,5 +485,73 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
+  <xsd:group name="ExtensionPeriod.model">
+    <xsd:annotation>
+      <xsd:documentation>Extension provisions</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="extensionStyle" type="ExtensionStyleEnum">
+        <xsd:annotation>
+          <xsd:documentation>Type of extension provision: {Evergreen (close by mutual agreement), Extendable (extend by mutual agreement)}</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="extensionPeriod" type="AdjustableOffset" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Extension period for evergreen/extendable repos, as number of days.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
+  <xsd:group name="SecurityValuation.model">
+    <xsd:sequence>
+      <xsd:sequence>
+        <xsd:element ref="security" />
+      </xsd:sequence>
+      <xsd:choice>
+        <xsd:sequence>
+          <xsd:element name="nominalAmount" type="Money">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Total nominal amount of the security.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="quantity" type="NonNegativeDecimal" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The number of units (securities).</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+        <xsd:element name="quantity" type="NonNegativeDecimal">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The number of units (securities).</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:choice>
+      <xsd:choice>
+        <xsd:group ref="BondPriceAndYield.model">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">A model describing price of the given bonds used as collateral.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:group>
+        <xsd:sequence>
+          <xsd:element name="unitPrice" type="NonNegativeMoney">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The price of each unit (security).</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="quoteUnits" type="PriceQuoteUnits" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The optional units in which the price is expressed. If not supplied, this is assumed to be a price/value in currency units.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:choice>
+      <xsd:element name="valuationAmount" type="PositiveMoney" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Market / Fair Value amount.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
+<!---->
 </xsd:schema>
 
