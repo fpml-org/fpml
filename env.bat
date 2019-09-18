@@ -41,7 +41,78 @@ rem uri for the license
 rem used in createEntities.bat
 set LICENSEURI=http://www.fpml.org/the_standard/fpml-public-license/
 
+rem this year refers to the year when the first release of the current major version was published
+rem used in createEntities.bat
+set ORIGINALYEAR=2018
+
+rem this day refers to when the current build is published
+rem used in createEntities.bat
+set ORIGINALDATEDAY=29
+
+rem this month refers to when the current build is published
+rem used in createEntities.bat
+set ORIGINALDATEMONTH=August
+
+rem this month number refers to when the current build is published
+rem used in createEntities.bat
+set ORIGINALDATEMONTHNUMBER=08
+
+rem this year refers to when the current build is published
+rem used in createEntities.bat
+set ORIGINALDATEYEAR=2019
+
+
 if NOT "%1" == "" set VIEW=%1
+
+:validation
+
+rem validation folder name
+rem used in do-validation-handCoded-repository.bat
+set VALIDATIONDIRECTORY=validation
+rem merged schemes directory
+rem used in do-validation-handCoded-repository.bat
+set MERGED_SCHEMES_DIRECTORY=merged-schemes
+rem files repository directory
+rem used in do-validation-handCoded-repository.bat
+set FILESREPOSITORYDIRECTORY=files-repository
+rem validation errors repository directory
+rem used in do-validation-handCoded-repository.bat
+set VALIDATIONERRORSREPOSITORYDIRECTORY=validation_errors_repository
+rem pattern used to detect a file open entry
+rem used in do-validation-handCoded-repository.bat
+set fileOpenPattern="<file"
+rem pattern used to detect a file close entry
+rem used in do-validation-handCoded-repository.bat
+set fileClosePattern="/file"
+rem pattern used to detect a validation error entry
+rem used in do-validation-handCoded-repository.bat
+set validationErrorPattern="validationError"
+rem pattern used to detect a syntax error entry
+rem used in do-validation-handCoded-repository.bat
+set syntaxErrorPattern="syntaxError"
+rem name of schemes
+rem used in do-validation-handCoded-repository.bat
+set SCHEMESNAME=schemes
+
+rem syntax and business error message
+rem used in do-validation-handCoded-repository.bat
+set SYNTAXANDBUSINESSERRORMESSAGE=[ERROR] Found XSD schema and business errors in report
+rem business error message
+rem used in do-validation-handCoded-repository.bat
+set BUSINESSERRORMESSAGE=[WARNING] Found business errors in report
+rem syntax error message
+rem used in do-validation-handCoded-repository.bat
+set SYNTAXERRORMESSAGE=[ERROR] Found XSD schema errors in report
+
+rem syntax and business final error message
+rem used in do-validation-handCoded-repository.bat
+set SYNTAXERRORFINALMESSAGE=[FATAL] Generated FpML schemas are not valid and cannot be published.
+rem business final error message
+rem used in do-validation-handCoded-repository.bat
+set WARNERRORFINALMESSAGE=[WARNING] Some FpML samples contain business errors and should be revised.
+rem all valid final message
+rem used in do-validation-handCoded-repository.bat
+set INFOERRORFINALMESSAGE=[INFO] All FpML schemas and samples are valid.
 
 rem Directories containing jars, sources, etc.
 :setGenerationdirs
@@ -171,22 +242,6 @@ rem xsl script used to generate the xref file
 rem used in: do-xref.bat
 set GENXREFXSLFILE=gen-xref.xsl
 
-rem text file that contains the relation between the versions and its publication year
-rem used in: originalYearOfCopyright.bat and env.bat
-set copyrightVersionsYearsTextFile=originalYearOfCopyright.txt
-rem text file that contains the relation between the version and build and its publication date
-rem used in: originalPublicationDate.bat and env.bat
-set originalPublicationDateDayTextFile=originalPublicationDateDay.txt
-rem text file that contains the relation between the version and build and its publication date
-rem used in: originalPublicationDate.bat and env.bat
-set originalPublicationDateMonthTextFile=originalPublicationDateMonth.txt
-rem text file that contains the relation between the version and build and its publication date
-rem used in: originalPublicationDate.bat and env.bat
-set originalPublicationDateMonthNumberTextFile=originalPublicationDateMonthNumber.txt
-rem text file that contains the relation between the version and build and its publication date
-rem used in: originalPublicationDate.bat and env.bat
-set originalPublicationDateYearTextFile=originalPublicationDateYear.txt
-
 rem Fpml key product file name
 rem used in copyXml.bat
 set FPMLKEYPRODCUTFILES=FpML_Key_Product_Fields
@@ -206,10 +261,6 @@ set RPT=rpt
 rem env file where all enviroment variables are generated
 rem used in copyXml.bat
 set ENV=env
-
-rem master schema and keys zip file name
-rem used in moveFiles.bat
-set MASTERSCHEMAANDKEYS=-master-schema-and-key-gen-scripts
 
 :setGenerationNames
 
@@ -276,10 +327,6 @@ set MAIN=main
 rem name used to iterate throw the views if a script is called withot a view as an argument
 rem used in: do-all-pdf-confirmations.bat
 set ALLCAPS=ALL
-
-rem script used to place in the variable %OYEAR% the original year of the %TARGET_VER%. this is readed from the %copyrightVersionsYearsTextFile% file
-call originalYearOfCopyright
-call originalPublicationDate
 
 rem name used in the xml recordkeeping examples creation
 rem used in copyXml.bat
@@ -474,7 +521,7 @@ set RULESENGLISH=rules-english
 
 rem part of the name of files used in the validation rules html documentation process
 rem used in: do-validation-rules.bat
-set CREDITDERIVATIVESSHORT=cd
+set CD=cd
 
 rem asset class name
 rem used in: do-validation-rules.bat
@@ -519,85 +566,9 @@ set PR=pr
 :setPostGeneration
 
 rem folder where schema-merge is placed
-rem used in: do-schema-merge-xsd.bat and moveFiles.bat
+rem used in: do-schema-merge-xsd.bat
 set SCHEMAMERGEDDIR=merged-schema
 
-rem folder where schema-merge-annotations is placed
-rem used in: moveFiles.bat
-set SCHEMAMERGEDDIRANNOTATIONS=merged-schema-annotations
-
-rem folder where documentation files are placed
-rem used in moveFiles.bat
-set DOCUMENTSFOLDER=documents
-
-rem folder where some images are placed inside the html folder
-rem used in moveFiles.bat
-set SVG=svg
-
-:setBatFileNames
-
-rem enviroment vairables file
-rem used in moveFiles.bat
-set ENV=env
-
-rem main batch file
-rem used in moveFiles.bat
-set DO-ALL=do-all
-
-rem xml files generation file
-rem used in moveFiles.bat
-set COPYXML=copyXml
-
-rem batch file used to clean unnecessary files
-rem used in moveFiles.bat
-set DELTIDES=deltildes
-
-rem batch file used to generate the xsd schema files
-rem used in moveFiles.bat
-set ADD-SCHEMA-VERSION=add-schema-version
-
-rem batch file used to generate the xsd schema files
-rem used in moveFiles.bat
-set ADD-SCHEMA-VERSIONS=add-schema-versions
-
-rem used in moveFiles.bat
-set FpML=FpML
-
-rem batch file used to generate extension
-rem used in moveFiles.bat
-set GEN-EXTENSION-SCHEMA-FOR-VIEW=gen-extension-schema-for-view
-
-rem batch file used to generate xml hierarchy
-rem used in moveFiles.bat
-set GEN-HIERARCHY=gen-hierarchy
-
-rem batch file used to generate tranparency examples
-rem used in moveFiles.bat
-set GEN-TRANS=gen-trans
-
-rem batch file used to generate tranparency examples
-rem used in moveFiles.bat
-set GEN-TRANS-EXAMPLES=gen-trans-examples
-
-rem batch file used to tidy files
-rem used in moveFiles.bat
-set TIDY=tidy
-
-rem batch file used to tidy files
-rem used in moveFiles.bat
-set TIDY-EXAMPLE=tidy-example
-
-rem batch file used to tidy files
-rem used in moveFiles.bat
-set TIDY-EXAMPLES=tidy-examples
-
-rem batch file used to tidy files
-rem used in moveFiles.bat
-set TIDY-SCHEMA=tidy-schema
-
-rem batch file used to tidy files
-rem used in moveFiles.bat
-set TIDY-SCHEMAS=tidy-schemas
 
 :setExtension
 
@@ -611,9 +582,6 @@ set SCRIPTEXTENSION=.xsl
 set EXCELEXTENSION=.xls
 set BATEXTENSION=.bat
 set JAREXTENSION=.jar
-set ZIPEXTENSION=.zip
-set SPPEXTENSION=.spp
-set EXEEXTENSION=.exe
 
 rem Directories containing external libraries path
 :setlibs
@@ -767,10 +735,6 @@ set FOP=%JAVAEXE% %FOPINITMEM% %FOPMAXMEM% -cp %FOPCLASSPATH% org.apache.fop.app
 :batik
 
 set BATIK=%JAVAEXE% -Xms100m -Xmx200m -jar %FOPBASEDIR%\batik-rasterizer.jar 
-
-:7zip
-
-set 7zExe=extern\7-Zip\7z.exe
 
 goto :end
 :error
