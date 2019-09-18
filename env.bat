@@ -43,56 +43,6 @@ set LICENSEURI=http://www.fpml.org/the_standard/fpml-public-license/
 
 if NOT "%1" == "" set VIEW=%1
 
-:validation
-
-rem validation folder name
-rem used in do-validation-handCoded-repository.bat
-set VALIDATIONDIRECTORY=validation
-rem merged schemes directory
-rem used in do-validation-handCoded-repository.bat
-set MERGED_SCHEMES_DIRECTORY=merged-schemes
-rem files repository directory
-rem used in do-validation-handCoded-repository.bat
-set FILESREPOSITORYDIRECTORY=files-repository
-rem validation errors repository directory
-rem used in do-validation-handCoded-repository.bat
-set VALIDATIONERRORSREPOSITORYDIRECTORY=validation_errors_repository
-rem pattern used to detect a file open entry
-rem used in do-validation-handCoded-repository.bat
-set fileOpenPattern="<file"
-rem pattern used to detect a file close entry
-rem used in do-validation-handCoded-repository.bat
-set fileClosePattern="/file"
-rem pattern used to detect a validation error entry
-rem used in do-validation-handCoded-repository.bat
-set validationErrorPattern="validationError"
-rem pattern used to detect a syntax error entry
-rem used in do-validation-handCoded-repository.bat
-set syntaxErrorPattern="syntaxError"
-rem name of schemes
-rem used in do-validation-handCoded-repository.bat
-set SCHEMESNAME=schemes
-
-rem syntax and business error message
-rem used in do-validation-handCoded-repository.bat
-set SYNTAXANDBUSINESSERRORMESSAGE=[ERROR] Found XSD schema and business errors in report
-rem business error message
-rem used in do-validation-handCoded-repository.bat
-set BUSINESSERRORMESSAGE=[WARNING] Found business errors in report
-rem syntax error message
-rem used in do-validation-handCoded-repository.bat
-set SYNTAXERRORMESSAGE=[ERROR] Found XSD schema errors in report
-
-rem syntax and business final error message
-rem used in do-validation-handCoded-repository.bat
-set SYNTAXERRORFINALMESSAGE=[FATAL] Generated FpML schemas are not valid and cannot be published.
-rem business final error message
-rem used in do-validation-handCoded-repository.bat
-set WARNERRORFINALMESSAGE=[WARNING] Some FpML samples contain business errors and should be revised.
-rem all valid final message
-rem used in do-validation-handCoded-repository.bat
-set INFOERRORFINALMESSAGE=[INFO] All FpML schemas and samples are valid.
-
 rem Directories containing jars, sources, etc.
 :setGenerationdirs
 rem folder where external libraries are
@@ -256,6 +206,10 @@ set RPT=rpt
 rem env file where all enviroment variables are generated
 rem used in copyXml.bat
 set ENV=env
+
+rem master schema and keys zip file name
+rem used in moveFiles.bat
+set MASTERSCHEMAANDKEYS=-master-schema-and-key-gen-scripts
 
 :setGenerationNames
 
@@ -520,7 +474,7 @@ set RULESENGLISH=rules-english
 
 rem part of the name of files used in the validation rules html documentation process
 rem used in: do-validation-rules.bat
-set CD=cd
+set CREDITDERIVATIVESSHORT=cd
 
 rem asset class name
 rem used in: do-validation-rules.bat
@@ -565,9 +519,85 @@ set PR=pr
 :setPostGeneration
 
 rem folder where schema-merge is placed
-rem used in: do-schema-merge-xsd.bat
+rem used in: do-schema-merge-xsd.bat and moveFiles.bat
 set SCHEMAMERGEDDIR=merged-schema
 
+rem folder where schema-merge-annotations is placed
+rem used in: moveFiles.bat
+set SCHEMAMERGEDDIRANNOTATIONS=merged-schema-annotations
+
+rem folder where documentation files are placed
+rem used in moveFiles.bat
+set DOCUMENTSFOLDER=documents
+
+rem folder where some images are placed inside the html folder
+rem used in moveFiles.bat
+set SVG=svg
+
+:setBatFileNames
+
+rem enviroment vairables file
+rem used in moveFiles.bat
+set ENV=env
+
+rem main batch file
+rem used in moveFiles.bat
+set DO-ALL=do-all
+
+rem xml files generation file
+rem used in moveFiles.bat
+set COPYXML=copyXml
+
+rem batch file used to clean unnecessary files
+rem used in moveFiles.bat
+set DELTIDES=deltildes
+
+rem batch file used to generate the xsd schema files
+rem used in moveFiles.bat
+set ADD-SCHEMA-VERSION=add-schema-version
+
+rem batch file used to generate the xsd schema files
+rem used in moveFiles.bat
+set ADD-SCHEMA-VERSIONS=add-schema-versions
+
+rem used in moveFiles.bat
+set FpML=FpML
+
+rem batch file used to generate extension
+rem used in moveFiles.bat
+set GEN-EXTENSION-SCHEMA-FOR-VIEW=gen-extension-schema-for-view
+
+rem batch file used to generate xml hierarchy
+rem used in moveFiles.bat
+set GEN-HIERARCHY=gen-hierarchy
+
+rem batch file used to generate tranparency examples
+rem used in moveFiles.bat
+set GEN-TRANS=gen-trans
+
+rem batch file used to generate tranparency examples
+rem used in moveFiles.bat
+set GEN-TRANS-EXAMPLES=gen-trans-examples
+
+rem batch file used to tidy files
+rem used in moveFiles.bat
+set TIDY=tidy
+
+rem batch file used to tidy files
+rem used in moveFiles.bat
+set TIDY-EXAMPLE=tidy-example
+
+rem batch file used to tidy files
+rem used in moveFiles.bat
+set TIDY-EXAMPLES=tidy-examples
+
+rem batch file used to tidy files
+rem used in moveFiles.bat
+set TIDY-SCHEMA=tidy-schema
+
+rem batch file used to tidy files
+rem used in moveFiles.bat
+set TIDY-SCHEMAS=tidy-schemas
 
 :setExtension
 
@@ -581,6 +611,9 @@ set SCRIPTEXTENSION=.xsl
 set EXCELEXTENSION=.xls
 set BATEXTENSION=.bat
 set JAREXTENSION=.jar
+set ZIPEXTENSION=.zip
+set SPPEXTENSION=.spp
+set EXEEXTENSION=.exe
 
 rem Directories containing external libraries path
 :setlibs
@@ -734,6 +767,10 @@ set FOP=%JAVAEXE% %FOPINITMEM% %FOPMAXMEM% -cp %FOPCLASSPATH% org.apache.fop.app
 :batik
 
 set BATIK=%JAVAEXE% -Xms100m -Xmx200m -jar %FOPBASEDIR%\batik-rasterizer.jar 
+
+:7zip
+
+set 7zExe=extern\7-Zip\7z.exe
 
 goto :end
 :error

@@ -143,4 +143,7 @@ rem Merge subschemas into one master schema.
 rem echo Generating merged schema for %GENVIEW%
 rem call do-schema-merge-xsd.bat %GENVIEW%
 rem echo  --------------------------------------------------------------------
+echo Moving Files
+call moveFiles.bat %GENVIEW%
+
 :end
