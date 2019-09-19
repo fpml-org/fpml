@@ -1,6 +1,6 @@
 @echo off
+
 call env
-set GENVIEW=%1
 
 rem copy the errata files
 :errata
@@ -11,7 +11,6 @@ rem generate the master schema and generating files zip in xml folder
 :master schema
 
 set MASTERSCHEMADIR=%FPML%-%TARGET_VER%%MASTERSCHEMAANDKEYS%
-
 
 if not exist "%MASTERSCHEMADIR%" mkdir %MASTERSCHEMADIR%
 xcopy /e /s /y "%EXTERN%" "%MASTERSCHEMADIR%\%EXTERN%\"
@@ -35,38 +34,50 @@ copy /y %TIDY-EXAMPLES%%BATEXTENSION% %MASTERSCHEMADIR%\%TIDY-EXAMPLES%%BATEXTEN
 copy /y %TIDY-SCHEMA%%BATEXTENSION% %MASTERSCHEMADIR%\%TIDY-SCHEMA%%BATEXTENSION%
 copy /y %TIDY-SCHEMAS%%BATEXTENSION% %MASTERSCHEMADIR%\%TIDY-SCHEMAS%%BATEXTENSION%
 
-
-
 rem create zip
-"extern\7-Zip\7z.exe" a -tzip "%FPML%-%TARGET_VER%%MASTERSCHEMAANDKEYS%%ZIPEXTENSION%" "%FPML%-%TARGET_VER%%MASTERSCHEMAANDKEYS%"
+"extern\7-Zip\7z.exe" a -tzip "%MASTERSCHEMADIR%%ZIPEXTENSION%" "%MASTERSCHEMADIR%"
 
-move %FPML%-%TARGET_VER%%MASTERSCHEMAANDKEYS%%ZIPEXTENSION% %XMLDIR%\%FPML%-%TARGET_VER%%MASTERSCHEMAANDKEYS%%ZIPEXTENSION%
+move %MASTERSCHEMADIR%%ZIPEXTENSION% %XMLDIR%\%MASTERSCHEMADIR%%ZIPEXTENSION%
 
-rmdir /s /q %FPML%-%TARGET_VER%%MASTERSCHEMAANDKEYS%
+rmdir /s /q %MASTERSCHEMADIR%
 
 :copy xml into html
 
-xcopy /e /s /y "%XMLDIR%\%GENVIEW%" "%HTMLDIR%\%GENVIEW%\%XMLDIR%\"
+cd "%XMLDIR%"
+for /D %%A in (*) do ( 
+	xcopy /e /s /y "%%~nxA" "..\%HTMLDIR%\%%~nxA\%XMLDIR%\"
+)
+cd ..
 
 :create html and xml zip files
 
 rem xml
-cd %XMLDIR%
-"..\extern\7-Zip\7z.exe" a -tzip "%GENVIEW%-%TARGET_VER%_%XMLDIR%%ZIPEXTENSION%" "%GENVIEW%"
+cd "%XMLDIR%"
+for /D %%A in (*) do (
+	"..\extern\7-Zip\7z.exe" a -tzip "%%~nxA-%TARGET_VER%_%XMLDIR%%ZIPEXTENSION%" "%%~nxA"
+)
 cd ..
 
 rem html
 cd "%HTMLDIR%"
-	"..\extern\7-Zip\7z.exe" a -tzip "%FPML%-%TARGET_VER%-%BUILDNUMBER%-%VERSIONSTATUS%-%STATUSREVISION%-%GENVIEW%_doc%ZIPEXTENSION%" "%GENVIEW%"
+for /D %%A in (*) do (
+	if NOT "%%~nxA"=="%SVG%" (
+		if NOT "%%~nxA"=="%DOCUMENTSFOLDER%" (
+			"..\extern\7-Zip\7z.exe" a -tzip "%FPML%-%TARGET_VER%-%BUILDNUMBER%-%VERSIONSTATUS%-%STATUSREVISION%-%%~nxA_doc%ZIPEXTENSION%" "%%~nxA"
+		)
+	)
+)
 cd ..
+
 
 :create merged schema
 
-call do-schema-merge-xsd %GENVIEW%
-
+call do-schema-merge-xsd-generate-all-views
 cd "%SCHEMAMERGEDDIR%"
-	"..\extern\7-Zip\7z.exe" a -tzip "%GENVIEW%-%SCHEMAMERGEDDIR%-%TARGET_VER%%ZIPEXTENSION%" "%GENVIEW%"
-	move %GENVIEW%-%SCHEMAMERGEDDIR%-%TARGET_VER%%ZIPEXTENSION% ..\%XMLDIR%\%GENVIEW%-%SCHEMAMERGEDDIR%-%TARGET_VER%%ZIPEXTENSION%
+	for /D %%A in (*) do (
+		"..\extern\7-Zip\7z.exe" a -tzip "%%~nxA-%SCHEMAMERGEDDIR%-%TARGET_VER%%ZIPEXTENSION%" "%%~nxA"
+		move %%~nxA-%SCHEMAMERGEDDIR%-%TARGET_VER%%ZIPEXTENSION% ..\%XMLDIR%\%%~nxA-%SCHEMAMERGEDDIR%-%TARGET_VER%%ZIPEXTENSION%
+	)
 cd ..
 
 rmdir /s /q %SCHEMAMERGEDDIR%

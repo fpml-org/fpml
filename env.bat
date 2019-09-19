@@ -262,6 +262,10 @@ rem env file where all enviroment variables are generated
 rem used in copyXml.bat
 set ENV=env
 
+rem master schema and keys zip file name
+rem used in moveFiles.bat
+set MASTERSCHEMAANDKEYS=-master-schema-and-key-gen-scripts
+
 :setGenerationNames
 
 rem fpml name for different usages
@@ -521,7 +525,7 @@ set RULESENGLISH=rules-english
 
 rem part of the name of files used in the validation rules html documentation process
 rem used in: do-validation-rules.bat
-set CD=cd
+set CREDITDERIVATIVESSHORT=cd
 
 rem asset class name
 rem used in: do-validation-rules.bat
@@ -566,9 +570,85 @@ set PR=pr
 :setPostGeneration
 
 rem folder where schema-merge is placed
-rem used in: do-schema-merge-xsd.bat
+rem used in: do-schema-merge-xsd.bat and moveFiles.bat
 set SCHEMAMERGEDDIR=merged-schema
 
+rem folder where schema-merge-annotations is placed
+rem used in: moveFiles.bat
+set SCHEMAMERGEDDIRANNOTATIONS=merged-schema-annotations
+
+rem folder where documentation files are placed
+rem used in moveFiles.bat
+set DOCUMENTSFOLDER=documents
+
+rem folder where some images are placed inside the html folder
+rem used in moveFiles.bat
+set SVG=svg
+
+:setBatFileNames
+
+rem enviroment vairables file
+rem used in moveFiles.bat
+set ENV=env
+
+rem main batch file
+rem used in moveFiles.bat
+set DO-ALL=do-all
+
+rem xml files generation file
+rem used in moveFiles.bat
+set COPYXML=copyXml
+
+rem batch file used to clean unnecessary files
+rem used in moveFiles.bat
+set DELTIDES=deltildes
+
+rem batch file used to generate the xsd schema files
+rem used in moveFiles.bat
+set ADD-SCHEMA-VERSION=add-schema-version
+
+rem batch file used to generate the xsd schema files
+rem used in moveFiles.bat
+set ADD-SCHEMA-VERSIONS=add-schema-versions
+
+rem used in moveFiles.bat
+set FpML=FpML
+
+rem batch file used to generate extension
+rem used in moveFiles.bat
+set GEN-EXTENSION-SCHEMA-FOR-VIEW=gen-extension-schema-for-view
+
+rem batch file used to generate xml hierarchy
+rem used in moveFiles.bat
+set GEN-HIERARCHY=gen-hierarchy
+
+rem batch file used to generate tranparency examples
+rem used in moveFiles.bat
+set GEN-TRANS=gen-trans
+
+rem batch file used to generate tranparency examples
+rem used in moveFiles.bat
+set GEN-TRANS-EXAMPLES=gen-trans-examples
+
+rem batch file used to tidy files
+rem used in moveFiles.bat
+set TIDY=tidy
+
+rem batch file used to tidy files
+rem used in moveFiles.bat
+set TIDY-EXAMPLE=tidy-example
+
+rem batch file used to tidy files
+rem used in moveFiles.bat
+set TIDY-EXAMPLES=tidy-examples
+
+rem batch file used to tidy files
+rem used in moveFiles.bat
+set TIDY-SCHEMA=tidy-schema
+
+rem batch file used to tidy files
+rem used in moveFiles.bat
+set TIDY-SCHEMAS=tidy-schemas
 
 :setExtension
 
@@ -582,6 +662,9 @@ set SCRIPTEXTENSION=.xsl
 set EXCELEXTENSION=.xls
 set BATEXTENSION=.bat
 set JAREXTENSION=.jar
+set ZIPEXTENSION=.zip
+set SPPEXTENSION=.spp
+set EXEEXTENSION=.exe
 
 rem Directories containing external libraries path
 :setlibs
