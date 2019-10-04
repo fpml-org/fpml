@@ -13,6 +13,61 @@
     </xsd:appinfo>
   </xsd:annotation>
   <xsd:include schemaLocation="fpml-asset.xsd"/>
+  <xsd:complexType name="AdjustableOffset">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">An adjustable offset can be used to specify a number of days, business or calendar, for example in a notice period.</xsd:documentation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="Offset">
+        <xsd:sequence>
+          <xsd:group ref="BusinessCentersOrReference.model" minOccurs="0"/>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="CollateralArrangement">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">(SFTR required field.) Method used to provide collateral. Indication whether the collateral is subject to a title transfer collateral arrangement, a securities  financial collateral arrangement, or a securities  financial with the right of use.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="collateralArrangementScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/collateral-arrangement"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="CollateralProfile">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="collateralProfileScheme" type="NonEmptyURI"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="CollateralType">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="collateralTypeScheme" type="NonEmptyURI"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
   <xsd:complexType name="CollateralValuation">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">This type is used in Repo trades, to specify the valuation of a specific piece of collateral in the transaction.</xsd:documentation>
@@ -132,7 +187,7 @@
               <view:override view="recordkeeping" minOccurs="1"/>
             </xsd:appinfo>
           </xsd:annotation>
-          <xsd:element name="marginRatio" type="xsd:decimal" minOccurs="0">
+          <xsd:element name="marginRatio" type="DecimalFraction" minOccurs="0">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">An element defining an initial margin expressed as a ratio of the Market Value of the collateral to the Purchase Price. A default value of initial margin ratio of 1.00 means there is no margin and thus no risk related with the collateral. See GMRA 2000 paragraph 2(z) and GMRA 2011 paragraph 2(bb).</xsd:documentation>
               <xsd:appinfo>
@@ -141,7 +196,7 @@
               </xsd:appinfo>
             </xsd:annotation>
           </xsd:element>
-          <xsd:element name="marginRatioThreshold" type="xsd:decimal" minOccurs="0" maxOccurs="2">
+          <xsd:element name="marginRatioThreshold" type="DecimalFraction" minOccurs="0" maxOccurs="2">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">An element defining a margin ratio threshold which is the value above (when it's lower than initial margin ratio) or below (when it's higher than initial margin ratio) which parties agree they will not call a margin from each other.</xsd:documentation>
             </xsd:annotation>
@@ -153,7 +208,7 @@
               <view:override view="recordkeeping" minOccurs="1"/>
             </xsd:appinfo>
           </xsd:annotation>
-          <xsd:element name="haircut" type="xsd:decimal" minOccurs="0">
+          <xsd:element name="haircut" type="DecimalFraction" minOccurs="0">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">An element defining a haircut expressed as the percentage difference between the Market Value of the collateral and the Purchase Price of the repo and calculated as 100 multiplied by a ratio of the difference between the Market Value of the collateral and the Purchase Price of the repo to the Market Value of the collateral. Haircut is alternative way to adjust the value of collateral sold in a repurchase agreement to initial margin ratio. Because an initial margin is a percentage of the Purchase Price, while a haircut is a percentage of the Market Value of collateral, the arithmetic of initial margins and haircuts is slightly different. For example, an initial margin of 102% is not equivalent to a haircut of 2%, but to 1.961% (ie 100/102%). See GMRA 2011 paragraph 2(aa).</xsd:documentation>
               <xsd:appinfo>
@@ -162,7 +217,7 @@
               </xsd:appinfo>
             </xsd:annotation>
           </xsd:element>
-          <xsd:element name="haircutThreshold" type="xsd:decimal" minOccurs="0" maxOccurs="2">
+          <xsd:element name="haircutThreshold" type="DecimalFraction" minOccurs="0" maxOccurs="2">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">An element defining a haircut percentage threshold which is the value above (when it's lower than initial haircut) or below (when it's higher than initial haircut) which parties agree they will not call a margin from each other.</xsd:documentation>
             </xsd:annotation>
@@ -176,6 +231,66 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
+  <xsd:complexType name="PartyNoticePeriod">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type to represent agreed period of notice to be given in advance before exercise of the open repo trade by a party requesting such exercise and reference to that party.</xsd:documentation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:annotation>
+        <xsd:appinfo>
+          <view:override view="recordkeeping" minOccurs="1"/>
+        </xsd:appinfo>
+      </xsd:annotation>
+      <xsd:element name="partyReference" type="PartyReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A reference to a party who has the right to request exercise of the open repo trade and for whom noticePeriod is defined.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="noticePeriod" type="AdjustableOffset" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Notice period for open repo transactions in number of days. This element represents agreed period of notice to be given in advance before exercise of the repo trade by a party requesting such exercise.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
+  <xsd:complexType name="RelativePrice">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type which represents Pricing relative to a Benchmark.</xsd:documentation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="spread" type="xsd:decimal" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Basis Point spread over a Benchmark.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:group ref="BondEquity.model" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The benchmark being referred to; either a bond or equity product.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:group>
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="Repo">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A Repo, modeled as an FpML:Product. Note: this Repo model is a candidate model for further industry input.</xsd:documentation>
@@ -183,24 +298,14 @@
     <xsd:complexContent>
       <xsd:extension base="Product">
         <xsd:sequence>
-          <xsd:choice minOccurs="0">
+          <xsd:group ref="RateCalculation.model">
             <xsd:annotation>
               <xsd:appinfo>
                 <view:override view="recordkeeping" minOccurs="1"/>
                 <view:override view="confirmation" minOccurs="1"/>
               </xsd:appinfo>
             </xsd:annotation>
-            <xsd:element name="fixedRateSchedule" type="Schedule">
-              <xsd:annotation>
-                <xsd:documentation xml:lang="en">The fixed repo rate. It is usually fixed for the duration of the agreement but can be changed with mid-life events (rate changes) except for sell/buy-back trades.</xsd:documentation>
-              </xsd:annotation>
-            </xsd:element>
-            <xsd:element name="floatingRateCalculation" type="FloatingRateCalculation">
-              <xsd:annotation>
-                <xsd:documentation xml:lang="en">The floating rate index and tenor, with additional definitions relating to the calculation of floating rate amounts, including spread and multiplier. It is used for floating rate repos. For example, floating rate repos on European markets are made against EONIA.</xsd:documentation>
-              </xsd:annotation>
-            </xsd:element>
-          </xsd:choice>
+          </xsd:group>
           <xsd:element name="dayCountFraction" type="DayCountFraction" minOccurs="0">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">The day count fraction.</xsd:documentation>
@@ -280,19 +385,36 @@
               <xsd:documentation xml:lang="en">The far leg of the repo contract, i.e. the repurchase transaction. The BuyerSeller model in the far leg must be the exact opposite of the one found in the near leg.</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
-          <xsd:choice minOccurs="0">
+          <xsd:element name="paymentFrequency" type="Frequency" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Time period and multiplier, describing the frequency of payments for the Repo floating rate. SFTR Field 28 and 29.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:sequence>
             <xsd:annotation>
               <xsd:appinfo>
                 <view:override view="confirmation" minOccurs="1"/>
               </xsd:appinfo>
             </xsd:annotation>
-            <xsd:group ref="BondEquity.model" maxOccurs="unbounded">
+            <xsd:choice minOccurs="0">
               <xsd:annotation>
-                <xsd:documentation xml:lang="en">A list of the financial instruments that the repo contract may reference.</xsd:documentation>
+                <xsd:appinfo>
+                  <view:override view="confirmation" minOccurs="1"/>
+                </xsd:appinfo>
               </xsd:annotation>
-            </xsd:group>
-            <xsd:element name="triParty" type="TriParty"/>
-          </xsd:choice>
+              <xsd:group ref="BondEquity.model" maxOccurs="unbounded">
+                <xsd:annotation>
+                  <xsd:documentation xml:lang="en">A list of the financial instruments that the repo contract may reference.</xsd:documentation>
+                </xsd:annotation>
+              </xsd:group>
+              <xsd:element name="triParty" type="TriParty"/>
+            </xsd:choice>
+            <xsd:element name="collateralArrangement" type="CollateralArrangement" minOccurs="0">
+              <xsd:annotation>
+                <xsd:documentation xml:lang="en">(SFTR related field) Method used to provide collateral - Indication whether the collateral is subject to a title transfer collateral arrangement, a securities financial collateral arrangement, or a securities financial with the right of use.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
+          </xsd:sequence>
         </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
@@ -422,12 +544,56 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
+  <xsd:complexType name="SecurityValuation">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:group ref="SecurityValuation.model"/>
+  </xsd:complexType>
+  <xsd:complexType name="TriParty">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The tri-party terms.</xsd:documentation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="triPartyAgent" type="PartyReference" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The reference to the tri-party agent.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="collateralProfile" type="CollateralProfile" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The collateral profile specified at the tri-party agent.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="collateralType" type="CollateralType" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The collateral type, which is a restriction of the collateral deemed acceptable for the purpose of the transaction.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="deliveryByValue" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Specifies whether the transaction was settled using the Delivery-by-Value (DBV) mechanism.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:element name="repo" type="Repo" substitutionGroup="product">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">Global element representing a Repo.</xsd:documentation>
     </xsd:annotation>
   </xsd:element>
-  
   <xsd:group name="BondCollateral.model">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A group which has Collateral elements.</xsd:documentation>
@@ -494,157 +660,6 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:group>
-  
-  <xsd:complexType name="AdjustableOffset">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">An adjustable offset can be used to specify a number of days, business or calendar, for example in a notice period.</xsd:documentation>
-      <xsd:appinfo>
-        <view:exclusive view="confirmation"/>
-        <view:exclusive view="recordkeeping"/>
-        <view:exclusive view="reporting"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:complexContent>
-      <xsd:extension base="Offset">
-        <xsd:sequence>
-          <xsd:group ref="BusinessCentersOrReference.model" minOccurs="0"/>
-        </xsd:sequence>
-      </xsd:extension>
-    </xsd:complexContent>
-  </xsd:complexType>
-  <xsd:complexType name="CollateralProfile">
-    <xsd:annotation>
-      <xsd:appinfo>
-        <view:exclusive view="confirmation"/>
-        <view:exclusive view="recordkeeping"/>
-        <view:exclusive view="reporting"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="Scheme">
-        <xsd:attribute name="collateralProfileScheme" type="NonEmptyURI"/>
-      </xsd:extension>
-    </xsd:simpleContent>
-  </xsd:complexType>
-  <xsd:complexType name="CollateralType">
-    <xsd:annotation>
-      <xsd:appinfo>
-        <view:exclusive view="confirmation"/>
-        <view:exclusive view="recordkeeping"/>
-        <view:exclusive view="reporting"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="Scheme">
-        <xsd:attribute name="collateralTypeScheme" type="NonEmptyURI"/>
-      </xsd:extension>
-    </xsd:simpleContent>
-  </xsd:complexType>
-  <xsd:complexType name="PartyNoticePeriod">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A type to represent agreed period of notice to be given in advance before exercise of the open repo trade by a party requesting such exercise and reference to that party.</xsd:documentation>
-      <xsd:appinfo>
-        <view:exclusive view="confirmation"/>
-        <view:exclusive view="recordkeeping"/>
-        <view:exclusive view="reporting"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:annotation>
-        <xsd:appinfo>
-          <view:override view="recordkeeping" minOccurs="1"/>
-        </xsd:appinfo>
-      </xsd:annotation>
-      <xsd:element name="partyReference" type="PartyReference" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">A reference to a party who has the right to request exercise of the open repo trade and for whom noticePeriod is defined.</xsd:documentation>
-          <xsd:appinfo>
-            <view:override view="recordkeeping" minOccurs="1"/>
-            <view:override view="confirmation" minOccurs="1"/>
-          </xsd:appinfo>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="noticePeriod" type="AdjustableOffset" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Notice period for open repo transactions in number of days. This element represents agreed period of notice to be given in advance before exercise of the repo trade by a party requesting such exercise.</xsd:documentation>
-          <xsd:appinfo>
-            <view:override view="recordkeeping" minOccurs="1"/>
-            <view:override view="confirmation" minOccurs="1"/>
-          </xsd:appinfo>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:sequence>
-  </xsd:complexType>
-  <xsd:complexType name="RelativePrice">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A type which represents Pricing relative to a Benchmark.</xsd:documentation>
-      <xsd:appinfo>
-        <view:exclusive view="confirmation"/>
-        <view:exclusive view="recordkeeping"/>
-        <view:exclusive view="reporting"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:element name="spread" type="xsd:decimal" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Basis Point spread over a Benchmark.</xsd:documentation>
-          <xsd:appinfo>
-            <view:override view="confirmation" minOccurs="1"/>
-          </xsd:appinfo>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:group ref="BondEquity.model" maxOccurs="unbounded">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The benchmark being referred to; either a bond or equity product.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:group>
-    </xsd:sequence>
-  </xsd:complexType>
-  <xsd:complexType name="SecurityValuation">
-    <xsd:annotation>
-      <xsd:appinfo>
-        <view:exclusive view="confirmation"/>
-        <view:exclusive view="recordkeeping"/>
-        <view:exclusive view="reporting"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:group ref="SecurityValuation.model"/>
-  </xsd:complexType>
-  <xsd:complexType name="TriParty">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">The tri-party terms.</xsd:documentation>
-      <xsd:appinfo>
-        <view:exclusive view="confirmation"/>
-        <view:exclusive view="recordkeeping"/>
-        <view:exclusive view="reporting"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:element name="triPartyAgent" type="PartyReference" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The reference to the tri-party agent.</xsd:documentation>
-          <xsd:appinfo>
-            <view:override view="confirmation" minOccurs="1"/>
-          </xsd:appinfo>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="collateralProfile" type="CollateralProfile" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The collateral profile specified at the tri-party agent.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="collateralType" type="CollateralType" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The collateral type, which is a restriction of the collateral deemed acceptable for the purpose of the transaction.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="deliveryByValue" type="xsd:boolean" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Specifies whether the transaction was settled using the Delivery-by-Value (DBV) mechanism.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:sequence>
-  </xsd:complexType>
   <xsd:group name="BondPriceAndYield.model">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A group which has either Bond Price or Yield elements.</xsd:documentation>
@@ -761,6 +776,34 @@
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
+  </xsd:group>
+  <xsd:group name="RateCalculation.model">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The rate calculation for repo or security lending products.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:choice>
+      <xsd:element name="fixedRateSchedule" type="Schedule">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The fixed repo or security lending rate. It is usually fixed rebate rate for the duration of the agreement but can be changed with mid-life events (rate changes).</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:sequence>
+        <xsd:element name="floatingRateCalculation" type="FloatingRateCalculation">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The floating rate index and tenor, with additional definitions relating to the calculation of floating rate amounts, including spread and multiplier. It is used for floating rate repo or security lending. For example, most floating rate repo or security lending on European markets are against EONIA</xsd:documentation>
+            <xsd:appinfo>
+              <view:override view="recordkeeping" minOccurs="1"/>
+              <view:override view="confirmation" minOccurs="1"/>
+            </xsd:appinfo>
+          </xsd:annotation>
+        </xsd:element>
+        <xsd:element name="resetFrequency" type="Frequency" minOccurs="0">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The floating rate reset frequency.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:sequence>
+    </xsd:choice>
   </xsd:group>
   <xsd:group name="SecurityValuation.model">
     <xsd:annotation>

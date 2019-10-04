@@ -14,21 +14,43 @@
   </xsd:annotation>
   <!--<xsd:include schemaLocation="fpml-fixed-income-shared.xsd"/>-->
   <xsd:include schemaLocation="fpml-repo.xsd"/>
-  <xsd:complexType name="CollateralArrangement">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">(SFTR required field.) Method used to provide collateral. Indication whether the collateral is subject to a title transfer collateral arrangement, a securities  financial collateral arrangement, or a securities  financial with the right of use.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="Scheme">
-        <xsd:attribute name="collateralArrangementScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/collateral-arrangement"/>
-      </xsd:extension>
-    </xsd:simpleContent>
-  </xsd:complexType>
   <xsd:complexType name="SecLendCollateralProvisions">
     <xsd:annotation>
       <xsd:documentation>Parameters relating to acceptable collateral for the specified security lending transaction.</xsd:documentation>
     </xsd:annotation>
     <xsd:sequence>
+      <xsd:annotation>
+        <xsd:appinfo>
+          <view:override view="recordkeeping" minOccurs="1"/>
+          <view:override view="confirmation" minOccurs="1"/>
+        </xsd:appinfo>
+      </xsd:annotation>
+      <xsd:choice>
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:override view="recordkeeping" minOccurs="1"/>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+        <xsd:element name="collateralType" type="CollateralType">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The collateral type, which is a restriction of the collateral deemed acceptable for the purpose of the transaction.</xsd:documentation>
+            <xsd:appinfo>
+              <view:override view="recordkeeping" minOccurs="1"/>
+              <view:override view="confirmation" minOccurs="1"/>
+            </xsd:appinfo>
+          </xsd:annotation>
+        </xsd:element>
+        <xsd:element name="triParty" type="TriParty">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">Tri-party.</xsd:documentation>
+            <xsd:appinfo>
+              <view:override view="recordkeeping" minOccurs="1"/>
+              <view:override view="confirmation" minOccurs="1"/>
+            </xsd:appinfo>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:choice>
       <xsd:choice>
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A choice between margin ratio and haircut.</xsd:documentation>
@@ -37,7 +59,7 @@
             <view:override view="confirmation" minOccurs="1"/>
           </xsd:appinfo>
         </xsd:annotation>
-        <xsd:element name="marginRatio" type="xsd:decimal">
+        <xsd:element name="marginRatio" type="DecimalFraction">
           <xsd:annotation>
             <xsd:documentation xml:lang="en">An element defining an initial margin expressed as a ratio of the Market Value of the collateral to the Purchase Price. A default value of initial margin ratio of 1.00 means there is no margin and thus no risk related with the collateral. See GMRA 2000 paragraph 2(z) and GMRA 2011 paragraph 2(bb).</xsd:documentation>
             <xsd:appinfo>
@@ -46,7 +68,7 @@
             </xsd:appinfo>
           </xsd:annotation>
         </xsd:element>
-        <xsd:element name="haircut" type="xsd:decimal">
+        <xsd:element name="haircut" type="DecimalFraction">
           <xsd:annotation>
             <xsd:documentation xml:lang="en">An element defining a haircut expressed as the percentage difference between the Market Value of the collateral and the Purchase Price of the security lending and calculated as 100 multiplied by a ratio of the difference between the Market Value of the collateral and the Purchase Price of the security lending to the Market Value of the collateral. Haircut is alternative way to adjust the value of collateral sold in a repurchase agreement to initial margin ratio. Because an initial margin is a percentage of the Purchase Price, while a haircut is a percentage of the Market Value of collateral, the arithmetic of initial margins and haircuts is slightly different. For example, an initial margin of 102% is not equivalent to a haircut of 2%, but to 1.961% (ie 100/102%). See GMRA 2011 paragraph 2(aa).</xsd:documentation>
             <xsd:appinfo>
@@ -56,11 +78,6 @@
           </xsd:annotation>
         </xsd:element>
       </xsd:choice>
-      <xsd:element name="triParty" type="TriParty" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Tri-party.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
       <xsd:sequence>
         <xsd:element name="collateralArrangement" type="CollateralArrangement" minOccurs="0">
           <xsd:annotation>
@@ -323,33 +340,5 @@
       <xsd:group ref="Lender.model"/>
       <xsd:group ref="Borrower.model"/>
     </xsd:sequence>
-  </xsd:group>
-  <xsd:group name="RateCalculation.model">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">The rate calculation for security lending products.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:choice>
-      <xsd:element name="fixedRateSchedule" type="Schedule">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The fixed security lending rate. It is usually fixed rebate rate for the duration of the agreement but can be changed with mid-life events (rate changes).</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:sequence>
-        <xsd:element name="floatingRateCalculation" type="FloatingRateCalculation">
-          <xsd:annotation>
-            <xsd:documentation xml:lang="en">The floating rate index and tenor, with additional definitions relating to the calculation of floating rate amounts, including spread and multiplier. It is used for floating rate security lending. For example, most floating rate security lending on European markets are against EONIA</xsd:documentation>
-            <xsd:appinfo>
-              <view:override view="recordkeeping" minOccurs="1"/>
-              <view:override view="confirmation" minOccurs="1"/>
-            </xsd:appinfo>
-          </xsd:annotation>
-        </xsd:element>
-        <xsd:element name="resetFrequency" type="Frequency" minOccurs="0">
-          <xsd:annotation>
-            <xsd:documentation xml:lang="en">The floating rate reset frequency.</xsd:documentation>
-          </xsd:annotation>
-        </xsd:element>
-      </xsd:sequence>
-    </xsd:choice>
   </xsd:group>
 </xsd:schema>
