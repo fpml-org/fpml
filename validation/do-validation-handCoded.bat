@@ -17,10 +17,10 @@ for /D %%A in (../xml/*) do (
 			if not exist "validation_errors\%%~nxA\%%~nxB" mkdir validation_errors\%%~nxA\%%~nxB
 			rem folder
 			set isThird=true
-			java -jar toolkit.jar -t files-core -p files-fpml -S files-fpml/data -c files-fpml/catalog-fpml-5-11.xml -b 5-11 -w http://www.fpml.org/FpML-5/%%~nxA -r AllRules -i ../xml/%%~nxA/%%~nxB/%%~nxC/ -o validation_errors/%%~nxA/%%~nxB/%%~nxC.xml
+			java -jar toolkit.jar -t files-core -p files-fpml -S files-fpml/data -c files-fpml/catalog-fpml-%TARGET_VER%.xml -b 5-11 -w http://www.fpml.org/FpML-5/%%~nxA -r AllRules -i ../xml/%%~nxA/%%~nxB/%%~nxC/ -o validation_errors/%%~nxA/%%~nxB/%%~nxC.xml
 		)
 		IF NOT "!isThird!"=="true" (
-			java -jar toolkit.jar -t files-core -p files-fpml -S files-fpml/data -c files-fpml/catalog-fpml-5-11.xml -b 5-11 -w http://www.fpml.org/FpML-5/%%~nxA -r AllRules -i ../xml/%%~nxA/%%~nxB/ -o validation_errors/%%~nxA/%%~nxB.xml
+			java -jar toolkit.jar -t files-core -p files-fpml -S files-fpml/data -c files-fpml/catalog-fpml-%TARGET_VER%.xml -b 5-11 -w http://www.fpml.org/FpML-5/%%~nxA -r AllRules -i ../xml/%%~nxA/%%~nxB/ -o validation_errors/%%~nxA/%%~nxB.xml
 		)
 	)
 )

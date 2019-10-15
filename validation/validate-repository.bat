@@ -16,10 +16,10 @@ for /D %%A in (../xml/*) do (
 			if not exist "%VALERRORSDIR%\%%~nxA\%%~nxB" mkdir %VALERRORSDIR%\%%~nxA\%%~nxB
 			rem folder
 			set isThird=true
-			java -jar toolkit.jar -t files-core -p files-fpml -S %FILESREPOSITORYDIR% -c %FILESREPOSITORYDIR%/catalog-fpml-5-11.xml -b 5-11 -w http://www.fpml.org/FpML-5/confirmation -r AllRules -i ../xml/%%~nxA/%%~nxB/%%~nxC/ -o %VALERRORSDIR%/%%~nxA/%%~nxB/%%~nxC.xml
+			java -jar toolkit.jar -t files-core -p files-fpml -S %FILESREPOSITORYDIR% -c %FILESREPOSITORYDIR%/catalog-fpml-%TARGET_VER%.xml -b 5-11 -w http://www.fpml.org/FpML-5/%%~nxA -r AllRules -i ../xml/%%~nxA/%%~nxB/%%~nxC/ -o %VALERRORSDIR%/%%~nxA/%%~nxB/%%~nxC.xml
 		)
 		IF NOT "!isThird!"=="true" (
-			java -jar toolkit.jar -t files-core -p files-fpml -S %FILESREPOSITORYDIR% -c %FILESREPOSITORYDIR%/catalog-fpml-5-11.xml -b 5-11 -w http://www.fpml.org/FpML-5/confirmation -r AllRules -i ../xml/%%~nxA/%%~nxB/ -o %VALERRORSDIR%/%%~nxA/%%~nxB.xml
+			java -jar toolkit.jar -t files-core -p files-fpml -S %FILESREPOSITORYDIR% -c %FILESREPOSITORYDIR%/catalog-fpml-%TARGET_VER%.xml -b 5-11 -w http://www.fpml.org/FpML-5/%%~nxA -r AllRules -i ../xml/%%~nxA/%%~nxB/ -o %VALERRORSDIR%/%%~nxA/%%~nxB.xml
 		)
 	)
 )
