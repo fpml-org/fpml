@@ -15,7 +15,6 @@
 		</xsd:appinfo>
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-recordkeeping-processes.xsd"/>
-	<!--<xsd:include schemaLocation="fpml-reg-reporting.xsd"/>-->
 	<xsd:complexType name="PublicDisclosure">
 		<xsd:annotation>
 			<xsd:appinfo>
@@ -80,69 +79,37 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="PublicRegulationDetails">
+	<xsd:complexType name="PublicDisclosureAcknowledgement">
 		<xsd:annotation>
-			<xsd:appinfo>
-				<view:retain view="transparency"/>
-			</xsd:appinfo>
+			<xsd:documentation xml:lang="en">A type defining an acknowledgement to a regulatory reporting submission, e.g. regulatoryDisclosure or regulatoryWithdrawal.</xsd:documentation>
 		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="cftcPart43" type="PublicReporting.Part43" minOccurs="0"/>
-			<xsd:element name="cftcPart43_2019" type="PublicReporting.Part43_2019" minOccurs="0"/>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="PublicReporting.Part43">
-		<xsd:annotation>
-			<xsd:appinfo>
-				<view:retain view="transparency"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="cancellation" type="xsd:boolean" minOccurs="0"/>
-			<xsd:element name="cleared" type="xsd:token" minOccurs="0"/>
-			<xsd:element name="executionVenueType" type="ExecutionVenueType" minOccurs="0"/>
-			<xsd:element name="collateralizationType" type="CollateralizationType" minOccurs="0"/>
-			<xsd:element name="offMarketPrice" type="xsd:boolean" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Indicates that the price does not reflect the current market. For example, in a credit trade where the two counterparties are not of equal credit standing, there is no initial margin and one party pays collateral to the other in the form of an add-on to the price (say a price that would otherwise be 100 at the market is struck at 105 to include the collateral, resulting in a very off-market looking price.)</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="largeSizeTrade" type="xsd:boolean" minOccurs="0"/>
-			<xsd:element name="nonStandardTerms" type="xsd:boolean" minOccurs="0"/>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="PublicReporting.Part43_2019">
-		<xsd:annotation>
-			<xsd:appinfo>
-				<view:retain view="transparency"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="cancellation" type="xsd:boolean" minOccurs="0"/>
-			<xsd:element name="cleared" type="xsd:token" minOccurs="0"/>
-			<xsd:element name="endUserException" type="xsd:boolean" minOccurs="0"/>
-			<xsd:element name="executionVenueType" type="ExecutionVenueType" minOccurs="0"/>
-			<xsd:element name="collateralizationType" type="CollateralizationType" minOccurs="0"/>
-			<xsd:element name="largeSizeTrade" type="xsd:boolean" minOccurs="0"/>
-			<xsd:element name="nonStandardTerms" type="xsd:boolean" minOccurs="0"/>
-			<xsd:element name="clearingService" type="PartyReference" minOccurs="0"/>
-			<xsd:element name="packageInfo" type="PublicPackageInfo" minOccurs="0"/>
-			<xsd:element name="disseminationTime" type="xsd:dateTime" minOccurs="0"/>
-			<xsd:element name="disseminationId" type="xsd:token" minOccurs="0"/>
-			<xsd:element name="originalDisseminationId" type="xsd:token" minOccurs="0"/>
-			<xsd:element name="postPricedIndicator" type="xsd:boolean" minOccurs="0"/>
-		</xsd:sequence>
-	</xsd:complexType>
-	<xsd:complexType name="PublicPackageInfo">
-		<xsd:annotation>
-			<xsd:appinfo>
-				<view:retain view="transparency"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:element name="packageIdentifier" type="IssuerTradeId" minOccurs="0"/>
-			<xsd:element name="pacakageWithNonReportableComponent" type="xsd:boolean" minOccurs="0"/>
-		</xsd:sequence>
+		<xsd:complexContent>
+			<xsd:extension base="Message">
+				<xsd:sequence>
+					<xsd:element name="header" type="ResponseMessageHeader" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Standard FpML message header</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>identifies the affected trade</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="reportingStatus" type="ReportingStatus" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Information about how the position is being reported to regulators.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="additionalData" type="AdditionalData" minOccurs="0"/>
+					<xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Reference information about parties, business units, and persons involed in the trade.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="PublicExecutionReport">
 		<xsd:annotation>
@@ -217,37 +184,69 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="PublicDisclosureAcknowledgement">
+	<xsd:complexType name="PublicPackageInfo">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining an acknowledgement to a regulatory reporting submission, e.g. regulatoryDisclosure or regulatoryWithdrawal.</xsd:documentation>
+			<xsd:appinfo>
+				<view:retain view="transparency"/>
+			</xsd:appinfo>
 		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="Message">
-				<xsd:sequence>
-					<xsd:element name="header" type="ResponseMessageHeader" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Standard FpML message header</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="tradeIdentifier" type="PartyTradeIdentifier" minOccurs="0">
-						<xsd:annotation>
-							<xsd:documentation>identifies the affected trade</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="reportingStatus" type="ReportingStatus" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Information about how the position is being reported to regulators.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="additionalData" type="AdditionalData" minOccurs="0"/>
-					<xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Reference information about parties, business units, and persons involed in the trade.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
+		<xsd:sequence>
+			<xsd:element name="packageIdentifier" type="IssuerTradeId" minOccurs="0"/>
+			<xsd:element name="pacakageWithNonReportableComponent" type="xsd:boolean" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PublicRegulationDetails">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:retain view="transparency"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="cftc_part43_2012" type="PublicReporting.Part43_2012" minOccurs="0"/>
+			<xsd:element name="cftc_part43_2019" type="PublicReporting.Part43_2019" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PublicReporting.Part43_2012">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:retain view="transparency"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="cancellation" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="cleared" type="xsd:token" minOccurs="0"/>
+			<xsd:element name="executionVenueType" type="ExecutionVenueType" minOccurs="0"/>
+			<xsd:element name="collateralizationType" type="CollateralizationType" minOccurs="0"/>
+			<xsd:element name="offMarketPrice" type="xsd:boolean" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Indicates that the price does not reflect the current market. For example, in a credit trade where the two counterparties are not of equal credit standing, there is no initial margin and one party pays collateral to the other in the form of an add-on to the price (say a price that would otherwise be 100 at the market is struck at 105 to include the collateral, resulting in a very off-market looking price.)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="largeSizeTrade" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="nonStandardTerms" type="xsd:boolean" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="PublicReporting.Part43_2019">
+		<xsd:annotation>
+			<xsd:appinfo>
+				<view:retain view="transparency"/>
+			</xsd:appinfo>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="cancellation" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="cleared" type="xsd:token" minOccurs="0"/>
+			<xsd:element name="endUserException" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="executionVenueType" type="ExecutionVenueType" minOccurs="0"/>
+			<xsd:element name="collateralizationType" type="CollateralizationType" minOccurs="0"/>
+			<xsd:element name="largeSizeTrade" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="nonStandardTerms" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="clearingService" type="PartyReference" minOccurs="0"/>
+			<xsd:element name="packageInfo" type="PublicPackageInfo" minOccurs="0"/>
+			<xsd:element name="disseminationTime" type="xsd:dateTime" minOccurs="0"/>
+			<xsd:element name="disseminationId" type="xsd:token" minOccurs="0"/>
+			<xsd:element name="originalDisseminationId" type="xsd:token" minOccurs="0"/>
+			<xsd:element name="postPricedIndicator" type="xsd:boolean" minOccurs="0"/>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:element name="publicExecutionReport" type="PublicExecutionReport"/>
 	<xsd:element name="publicExecutionReportAcknowledgement" type="Acknowledgement"/>
