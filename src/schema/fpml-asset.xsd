@@ -508,10 +508,10 @@
     </xsd:simpleContent>
   </xsd:complexType>
   <!--LCWD: Sec. Lending support-->
-  <xsd:complexType name="CreditQualityType">
+  <xsd:complexType name="CreditQuality">
     <xsd:simpleContent>
       <xsd:extension base="Scheme">
-        <xsd:attribute name="creditQualityTypeScheme" type="NonEmptyURI"/>
+        <xsd:attribute name="creditQualityScheme" type="NonEmptyURI"/>
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
@@ -926,19 +926,24 @@ under MiFID RTS 22</xsd:documentation>
     <xsd:complexContent>
       <xsd:extension base="GenericAsset">
         <xsd:sequence>
+          <xsd:element name="currency" type="IdentifiedCurrency" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Trading currency of the underlyer when transacted as a cash instrument.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:element name="issuerPartyReference" type="PartyReference" minOccurs="0">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">Specifies the issuer name of a fixed income security or convertible bond. The name is specified as an href into one of the party blocks.</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
+          <xsd:element name="creditQuality" type="CreditQuality" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Credit quality type (e.g. SFTR specified types: 'INVG' - Investment grade; 'NIVG' - Non-investment grade; 'NOTR' - Non-rated). Classifies the risk of the security. Note: 'NOAP' - Not applicable value is indicated by the absence of the 'creditQuality' element.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:element name="maturity" type="xsd:date" minOccurs="0">
             <xsd:annotation>
               <xsd:documentation xml:lang="en">Credit maturity. The date when the principal amount of a security becomes due and payable.</xsd:documentation>
-            </xsd:annotation>
-          </xsd:element>
-          <xsd:element name="creditQualityType" type="CreditQualityType" minOccurs="0" maxOccurs="unbounded">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">Credit quality type (e.g. SFTR specified types: 'INVG' - Investment grade; 'NIVG' - Non-investment grade; 'NOTR' - Non-rated). Classifies the risk of the security. Note: 'NOAP' - Not applicable value is indicated by the absence of the 'creditQualityType' element.</xsd:documentation>
             </xsd:annotation>
           </xsd:element>
         </xsd:sequence>
@@ -1815,6 +1820,31 @@ under MiFID RTS 22</xsd:documentation>
       </xsd:element>
     </xsd:choice>
   </xsd:group>
+  <xsd:group name="BondEquity.model">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A model group that allows us to specify that a repo contract can reference bond or equity instruments.</xsd:documentation>
+      <xsd:appinfo>
+        <view:exclusive view="confirmation"/>
+        <view:exclusive view="recordkeeping"/>
+        <view:exclusive view="reporting"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:choice>
+      <xsd:annotation>
+        <xsd:documentation xml:lang="en">Most repos are done using Bonds and Bond subclasses as collateral. However in some jurisdictions repos on equities are widely used. It is technically possible to execute a repo on an equity, as long as the mark to market is correctly done during the lifetime of the repo.</xsd:documentation>
+      </xsd:annotation>
+      <xsd:group ref="BondChoice.model">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A bond, or bond subtype referenced by a repo contract.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:group>
+      <xsd:element ref="equity">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">An equity referenced by a repo contract.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:choice>
+  </xsd:group>
   <xsd:group name="CommodityProduct.model">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A group used to specify details of a commodity underlyer.</xsd:documentation>
@@ -2069,11 +2099,23 @@ under MiFID RTS 22</xsd:documentation>
         <xsd:element name="issuerName" type="String" />
         <xsd:element name="issuerPartyReference" type="PartyReference" />
       </xsd:choice>
-      <xsd:element name="seniority" type="CreditSeniority" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The repayment precedence of a debt instrument.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
+      <xsd:sequence>
+        <xsd:element name="seniority" type="CreditSeniority" minOccurs="0">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The repayment precedence of a debt instrument.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+        <xsd:element name="creditQuality" type="CreditQuality" minOccurs="0" maxOccurs="unbounded">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">Credit quality type (e.g. 'INVG' - Investment grade; 'NIVG' - Non-investment grade; 'NOTR' - Non-rated). Classifies the risk of the security. Note: 'NOAP' - Not applicable value is indicated by the absence of the 'creditQuality' element.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+        <xsd:element name="creditRating" type="CreditRating" minOccurs="0" maxOccurs="unbounded">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The credit rating.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:sequence>
       <xsd:element name="couponType" type="CouponType" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Specifies if the bond has a variable coupon, step-up/down coupon or a zero-coupon.</xsd:documentation>
@@ -2087,11 +2129,6 @@ under MiFID RTS 22</xsd:documentation>
       <xsd:element name="maturity" type="xsd:date" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">The date when the principal amount of a security becomes due and payable.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="creditQualityType" type="CreditQualityType" minOccurs="0" maxOccurs="unbounded">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Credit quality type (e.g. 'INVG' - Investment grade; 'NIVG' - Non-investment grade; 'NOTR' - Non-rated). Classifies the risk of the security. Note: 'NOAP' - Not applicable value is indicated by the absence of the 'creditQualityType' element.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
@@ -2202,31 +2239,4 @@ under MiFID RTS 22</xsd:documentation>
       </xsd:element>
     </xsd:choice>
   </xsd:group>
-  <!--start Sec Lending-->
-  <xsd:group name="BondEquity.model">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A model group that allows us to specify that a repo contract can reference bond or equity instruments.</xsd:documentation>
-      <xsd:appinfo>
-        <view:exclusive view="confirmation"/>
-        <view:exclusive view="recordkeeping"/>
-        <view:exclusive view="reporting"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:choice>
-      <xsd:annotation>
-        <xsd:documentation xml:lang="en">Most repos are done using Bonds and Bond subclasses as collateral. However in some jurisdictions repos on equities are widely used. It is technically possible to execute a repo on an equity, as long as the mark to market is correctly done during the lifetime of the repo.</xsd:documentation>
-      </xsd:annotation>
-      <xsd:group ref="BondChoice.model">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">A bond, or bond subtype referenced by a repo contract.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:group>
-      <xsd:element ref="equity">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">An equity referenced by a repo contract.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:choice>
-  </xsd:group>
-  <!--end Sec Lending-->
 </xsd:schema>

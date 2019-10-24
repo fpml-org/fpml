@@ -10,7 +10,6 @@
       <view:exclusive view="confirmation" />
     </xsd:appinfo>
   </xsd:annotation>
- <!-- <xsd:include schemaLocation="fpml-msg.xsd"/>-->
   <xsd:include schemaLocation="fpml-reg-reporting-shared.xsd"/>
   <xsd:complexType name="AllocationApproved">
     <xsd:annotation>
@@ -144,6 +143,11 @@
           <xsd:group ref="PartiesAndAccounts.model" minOccurs="0" />
         </xsd:sequence>
       </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="CollateralAllocationAccepted">
+    <xsd:complexContent>
+      <xsd:extension base="ResponseMessage" />
     </xsd:complexContent>
   </xsd:complexType>
   <xsd:complexType name="ConfirmationAgreed">
@@ -382,6 +386,7 @@
           <!--To support technical implementaion of SFTR reporting-->
           <xsd:element name="collateralization" type="RegulatoryReportingCollateralization" minOccurs="0" maxOccurs="2">
             <xsd:annotation>
+              <xsd:documentation>Collateralization block, that holds Regulator specific requirement about the trades' collateralization, is added here to accommodate a technical implementation of SFTR. The change aligns with the established principle that the content in recordkeeping view is now also available in the confirmation view for both functional and technical reasons. The appropriate place for this information is 'regulatoryDisclosure' and 'nonpublicExecutionReport' messages in the Recordkeeping view. </xsd:documentation>
               <xsd:appinfo>
                 <view:exclusive view="confirmation"/>
               </xsd:appinfo>
@@ -464,6 +469,7 @@
           <!--To support technical implementaion of SFTR reporting-->
           <xsd:element name="collateralization" type="RegulatoryReportingCollateralization" minOccurs="0" maxOccurs="2">
             <xsd:annotation>
+              <xsd:documentation>Collateralization block, that holds Regulator specific requirement about the trades' collateralization, is added here to accommodate a technical implementation of SFTR. The change aligns with the established principle that the content in recordkeeping view is now also available in the confirmation view for both functional and technical reasons. The appropriate place for this information is 'regulatoryDisclosure' and 'nonpublicExecutionReport' messages in the Recordkeeping view. </xsd:documentation>
               <xsd:appinfo>
                 <view:exclusive view="confirmation"/>
               </xsd:appinfo>
@@ -634,6 +640,53 @@
         </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="RequestCollateralAllocation">
+    <xsd:complexContent>
+      <xsd:extension base="CorrectableRequestMessage">
+        <xsd:sequence>
+          <xsd:element name="serviceName" type="NormalizedString" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The name of the service to which the message applies</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="requestedAction" type="RequestedCollateralAllocationAction" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The type of change requested for the collateral allocation.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="collateralGiverPartyReference" type="PartyReference" maxOccurs="1" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The party paying the margin / issuing the allocation request.</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="confirmation" minOccurs="1" />
+                <view:override view="legal" minOccurs="1" />
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="collateralAllocation" type="ProposedCollateralAllocation" maxOccurs="unbounded" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">Allocation details</xsd:documentation>
+              <xsd:appinfo>
+                <view:override view="confirmation" minOccurs="1" />
+                <view:override view="legal" minOccurs="1" />
+              </xsd:appinfo>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:group ref="PartiesAndAccounts.model" />
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="RequestedCollateralAllocationAction">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that describes the type of collateral allocation action that is requested. The purpose is to allow FCMs to specify how the allocations are to be processed.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="requestedCollateralAllocationActionScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/requested-collateral-allocation-action" />
+      </xsd:extension>
+    </xsd:simpleContent>
   </xsd:complexType>
   <xsd:complexType name="RequestConfirmation">
     <xsd:annotation>
@@ -914,58 +967,6 @@
     <xsd:sequence>
       <xsd:group ref="TradeOrInfo.model" />
     </xsd:sequence>
-  </xsd:complexType>
-  <xsd:complexType name="RequestCollateralAllocation">
-    <xsd:complexContent>
-      <xsd:extension base="CorrectableRequestMessage">
-        <xsd:sequence>
-          <xsd:element name="serviceName" type="NormalizedString" minOccurs="0">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">The name of the service to which the message applies</xsd:documentation>
-            </xsd:annotation>
-          </xsd:element>
-          <xsd:element name="requestedAction" type="RequestedCollateralAllocationAction" minOccurs="0">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">The type of change requested for the collateral allocation.</xsd:documentation>
-            </xsd:annotation>
-          </xsd:element>
-          <xsd:element name="collateralGiverPartyReference" type="PartyReference" maxOccurs="1" minOccurs="0">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">The party paying the margin / issuing the allocation request.</xsd:documentation>
-              <xsd:appinfo>
-                <view:override view="confirmation" minOccurs="1" />
-                <view:override view="legal" minOccurs="1" />
-              </xsd:appinfo>
-            </xsd:annotation>
-          </xsd:element>
-          <xsd:element name="collateralAllocation" type="ProposedCollateralAllocation" maxOccurs="unbounded" minOccurs="0">
-            <xsd:annotation>
-              <xsd:documentation xml:lang="en">Allocation details</xsd:documentation>
-              <xsd:appinfo>
-                <view:override view="confirmation" minOccurs="1" />
-                <view:override view="legal" minOccurs="1" />
-              </xsd:appinfo>
-            </xsd:annotation>
-          </xsd:element>
-          <xsd:group ref="PartiesAndAccounts.model" />
-        </xsd:sequence>
-      </xsd:extension>
-    </xsd:complexContent>
-  </xsd:complexType>
-  <xsd:complexType name="RequestedCollateralAllocationAction">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A type that describes the type of collateral allocation action that is requested. The purpose is to allow FCMs to specify how the allocations are to be processed.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="Scheme">
-        <xsd:attribute name="requestedCollateralAllocationActionScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/requested-collateral-allocation-action" />
-      </xsd:extension>
-    </xsd:simpleContent>
-  </xsd:complexType>
-  <xsd:complexType name="CollateralAllocationAccepted">
-    <xsd:complexContent>
-      <xsd:extension base="ResponseMessage" />
-    </xsd:complexContent>
   </xsd:complexType>
   <xsd:group name="ClearingResults.model">
     <xsd:annotation>
