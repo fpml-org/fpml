@@ -219,6 +219,10 @@
 			<executionDateTime field="Event Execution Datetime"/>
 			<effectiveDate field="Event Effective Date"/>
 		</eventTimestamps>
+
+		<reportingPartyReference reference="Reporting Party"/>
+		<counterPartyReference reference="Counterparty"/>
+
 		<!--
 		<sizeChange copy="//sizeChange" mode="skipelement"/>
 		<novationDetails copy="//novationDetails" mode="skipelement"/>
@@ -246,7 +250,7 @@
 			</regulatorApplicability>
 		</applicableRegulations>
 		<regulationSpecificInformation>
-			<cftcPart45 copywrapper="//reportingRegime[reportingRole and .//supervisoryBody='CFTC']">
+			<cftc_part45_2012 copywrapper="//reportingRegime[reportingRole and .//supervisoryBody='CFTC']">
 				<supervisoryBody xpath="supervisorRegistration/supervisoryBody"/>
 				<reportingRole xpath="reportingRole"/>
 				<reportingPurpose xpath="reportingPurpose[1]"/>
@@ -267,8 +271,8 @@
 				<reportingPartyOrganizationType field="Reporting Party Org Type"/>
 				<counterPartyOrganizationType field="Counterparty Org Type"/>
 				<counterPartyIsUSPerson field="Counterparty US Person"/>
-			</cftcPart45>
-		<emir copywrapper="//reportingRegime[reportingRole and .//name='EMIR']">
+			</cftc_part45_2012>
+		<esma_emirRts_2015 copywrapper="//reportingRegime[reportingRole and .//name='EMIR']">
 			<supervisoryBody xpath="supervisorRegistration/supervisoryBody"/>
 			<reportingRole xpath="reportingRole"/>
 			<reportingPurpose xpath="reportingPurpose[1]"/>
@@ -299,7 +303,7 @@
 			<!--
 			<level field="EMIR Level"/>
 			-->
-		</emir>
+		</esma_emirRts_2015>
 		<!--
 		<mifir copywrapper="//reportingRegime[reportingRole and .//name='MiFIR']">
 			<supervisoryBody xpath="supervisorRegistration/supervisoryBody"/>

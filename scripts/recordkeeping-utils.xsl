@@ -185,8 +185,7 @@
 		<xsl:if test="string-length($xpath) &gt; 1">
 			<xsl:variable name="idval">
 				<xsl:apply-templates select="." mode="evaluate-xpath">
-					<xsl:with-param name="xpath" select="concat('(',$xpath,')[1]/@xxxid')"/>
-					<xsl:with-param name="debug" select="$debug"/>
+					<xsl:with-param name="xpath" select="concat($xpath,'/@xxxid')"/>
 				</xsl:apply-templates>
 			</xsl:variable>
 			<!--

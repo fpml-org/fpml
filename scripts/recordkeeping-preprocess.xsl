@@ -59,6 +59,7 @@
 	<xsl:template match="amendment" priority="10">
 		<xsl:apply-templates select="trade"/>
 		<tradingEvent>
+			<xsl:apply-templates select="." mode="event.id"/>>
 			<eventType>Amendment</eventType>
 			<xsl:apply-templates select="." mode="event.content"/>
 		</tradingEvent>
@@ -67,6 +68,7 @@
 	<xsl:template match="termination" priority="10">
 		<xsl:apply-templates select="originalTrade"/>
 		<tradingEvent>
+			<xsl:apply-templates select="." mode="event.id"/>>
 			<eventType>Termination</eventType>
 			<xsl:apply-templates select="." mode="event.content"/>
 		</tradingEvent>
@@ -75,6 +77,7 @@
 	<xsl:template match="increase" priority="10">
 		<xsl:apply-templates select="originalTrade"/>
 		<tradingEvent>
+			<xsl:apply-templates select="." mode="event.id"/>>
 			<eventType>Increase</eventType>
 			<xsl:apply-templates select="." mode="event.content"/>
 		</tradingEvent>
@@ -83,9 +86,21 @@
 	<xsl:template match="novation" priority="10">
 		<xsl:apply-templates select="oldTrade"/>
 		<tradingEvent>
+			<xsl:apply-templates select="." mode="event.id"/>>
 			<eventType>Novation</eventType>
 			<xsl:apply-templates select="." mode="event.content"/>
 		</tradingEvent>
+	</xsl:template>	
+
+	<xsl:template match="*" mode="event.id">
+		<xsl:variable name="eid" select="//correlationId"/>
+		<xsl:variable name="party" select="//onBehalfOf/partyReference"/>
+		<xsl:if test="$eid and $party">
+			<eventIdentifier>
+				<xsl:copy-of select="//onBehalfOf/partyReference[1]"/>
+				<eventId><xsl:value-of select="$eid"/></eventId>
+			</eventIdentifier>
+		</xsl:if>
 	</xsl:template>	
 
 	<xsl:template match="*" mode="event.content">

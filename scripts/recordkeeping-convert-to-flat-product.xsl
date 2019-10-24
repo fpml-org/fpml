@@ -57,6 +57,7 @@
 				</notional>
 				<notionalSchedule children="true" copy="(.//notionalStepSchedule)[1]"/>
 				<notionalSchedule children="true" copy="(.//notionalStepSchedule)[2]"/>
+				<quantity field="Quantity"/>
 			</sizes>
 
 			<underlyers>
@@ -129,10 +130,14 @@
 			</priceTerms>
 
 			<otherCalculationTerms>
-				<dayCountFraction copy=".//dayCountFraction"/>
-				<paymentFrequency copy=".//paymentFrequency"/>
-				<calculationFrequency copy=".//calculationFrequency"/>
-				<resetFrequency copy=".//resetFrequency"/>
+				<dayCountFraction copy="(//dayCountFraction)[1]"/>
+				<dayCountFraction copy="(//dayCountFraction)[2]"/>
+				<paymentFrequency copy="(//paymentFrequency)[1]"/>
+				<paymentFrequency copy="(//paymentFrequency)[2]"/>
+				<calculationFrequency copy="(//calculationFrequency)[1]"/>
+				<calculationFrequency copy="(//calculationFrequency)[2]"/>
+				<resetFrequency copy="(//resetFrequency)[1]"/>
+				<resetFrequency copy="(//resetFrequency)[2]"/>
 			</otherCalculationTerms>
 
 			<optionDetails>
@@ -560,10 +565,12 @@
 			</xsl:if>
 			<xsl:choose>
 				<xsl:when test="count($defs) != 0">
+					<xsl:copy-of select="tradeHeader"/>
 					<xsl:comment>Found <xsl:value-of select="$product"/></xsl:comment>
 					<xsl:apply-templates mode="xpath-product-processor" select=".">
 						<xsl:with-param name="defs" select="$defs"/>
 					</xsl:apply-templates>
+					<xsl:copy-of select="*[position() &gt; 2]"/>
 				</xsl:when>
 				<xsl:otherwise>
 					<xsl:apply-templates mode="default-product-processor" select="."/>
