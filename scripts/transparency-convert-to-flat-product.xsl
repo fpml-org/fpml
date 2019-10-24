@@ -29,7 +29,7 @@
 
 
 	<xsl:variable name="templateTF">
-		<publicProductInfo>
+		<publicReportingProductInfo>
 			<primaryAssetClass copy=".//primaryAssetClass" copyatts="true"/>
 			<secondaryAssetClass copy=".//secondaryAssetClass" copyatts="true"/>
 			<productType copy=".//productType[1]" copyatts="true"/>
@@ -150,7 +150,7 @@
 			<otherPayment children="true" wrap="true" paymentstructure="Option premium structure" />
 
 
-		</publicProductInfo>
+		</publicReportingProductInfo>
 		</xsl:variable>
 	<xsl:variable name="template" select="common:node-set($templateTF)"/>
 
@@ -1047,7 +1047,7 @@
 	<xsl:template match="trade" mode="default-product-processor" priority="10">
 		<xsl:comment>Using default rules, no xpaths defined for this product</xsl:comment>
 		<xsl:variable name="prod" select="*[2]"/>
-		<publicProductInfo>
+		<publicReportingProductInfo>
 			<xsl:apply-templates mode="copy-product-classification" select="$prod/*"/>
 			<xsl:copy-of select="nonStandardTerms"/>
 			<dates>
@@ -1060,7 +1060,7 @@
 			<underlyers>
 				<xsl:apply-templates mode="get-underlying-asset" select="$prod"/>
 			</underlyers>
-		</publicProductInfo>
+		</publicReportingProductInfo>
 	</xsl:template>
 
 	<xsl:template match="productInformation" mode="default-product-processor" priority="10">
