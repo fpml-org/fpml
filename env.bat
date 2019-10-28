@@ -611,9 +611,6 @@ rem batch file used to generate the xsd schema files
 rem used in moveFiles.bat
 set ADD-SCHEMA-VERSIONS=add-schema-versions
 
-rem used in moveFiles.bat
-set FpML=FpML
-
 rem batch file used to generate extension
 rem used in moveFiles.bat
 set GEN-EXTENSION-SCHEMA-FOR-VIEW=gen-extension-schema-for-view
