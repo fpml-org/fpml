@@ -41,6 +41,31 @@ move %MASTERSCHEMADIR%%ZIPEXTENSION% %XMLDIR%\%MASTERSCHEMADIR%%ZIPEXTENSION%
 
 rmdir /s /q %MASTERSCHEMADIR%
 
+:generate xsd changes
+rem generate xsd changed.pdf 
+
+"%LIBREOFFICE%" --headless --convert-to pdf %SOURCEDIR%/changes.doc
+cd "%XMLDIR%"
+for /D %%A in (*) do ( 
+	copy /y ..\changes.pdf %%~nxA\changes.pdf
+)
+cd ..
+IF EXIST changes.pdf DEL /F changes.pdf
+
+
+:generate validation rules changes
+rem generate validation-rules/changes.pdf
+
+"%LIBREOFFICE%" --headless --convert-to pdf %SOURCEDIR%/validation/changes.doc
+cd "%HTMLDIR%"
+for /D %%A in (*) do ( 
+	copy /y ..\changes.pdf %%~nxA\validation-rules\changes.pdf
+)
+cd ..
+pause
+IF EXIST changes.pdf DEL /F changes.pdf
+
+
 :copy xml into html
 
 cd "%XMLDIR%"

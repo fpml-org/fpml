@@ -678,6 +678,9 @@ rem xmlSpy directory
 rem used in do-schemaDocumentation.bat
 SET XMLSPY=C:\Program Files\Altova\XMLSpy2019
 
+rem doc to pdf converter
+rem used in moveFiles.bat
+set LIBREOFFICE=C:\Program Files\LibreOffice\program\swriter.exe
 rem tidy exe that formats example and schema files
 rem used in tidy-example.bat
 set TIDYEXE=tidy.exe
