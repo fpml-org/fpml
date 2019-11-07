@@ -62,7 +62,7 @@ for /D %%A in (*) do (
 	copy /y ..\changes.pdf %%~nxA\validation-rules\changes.pdf
 )
 cd ..
-pause
+
 IF EXIST changes.pdf DEL /F changes.pdf
 
 
