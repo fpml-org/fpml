@@ -9,10 +9,14 @@ if /i not "%VIEW%" == "%ALLCAPS%" goto gen
 
 call do-all-pdf-confirmations %MASTER%
 call do-all-pdf-confirmations %CONFIRMATION%
+call do-all-pdf-confirmations %REPORTING%
+call do-all-pdf-confirmations %RECORDKEEPING%
 
 goto end
 :gen
-if NOT "%VIEW%" == "%CONFIRMATION%" goto end
+if "%VIEW%" == "%PRETRADE%" goto end
+if "%VIEW%" == "%LEGAL%" goto end
+if "%VIEW%" == "%TRANSPARENCY%" goto end
 
 echo ==================
 echo Generate PDF files
