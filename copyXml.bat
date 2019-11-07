@@ -53,6 +53,13 @@ call generate-view-examples %VERSION% %VIEW%
 if "%VIEW%" == "%LEGAL%" goto gen
 call tidy-examples %XMLDIR%\%VIEW%
 
+if "%VIEW%" == "%CONFIRMATION%" goto excelConfirmation
+goto gen
+
+:excelConfirmation
+copy "%SOURCEDIR%\%CONFIRMATION%%VIEWEXAMPLESDIR%\business-processes\execution-advice\Message Sequence Examples%EXCELEXTENSION%" "%XMLDIR%\%CONFIRMATION%\business-processes\execution-advice\Message Sequence Examples%EXCELEXTENSION%"
+pause
+
 :gen
 if "%VIEW%" == "%TRANSPARENCY%" goto trans
 goto nxt
