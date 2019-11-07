@@ -58,7 +58,7 @@ goto gen
 
 :excelConfirmation
 copy "%SOURCEDIR%\%CONFIRMATION%%VIEWEXAMPLESDIR%\business-processes\execution-advice\Message Sequence Examples%EXCELEXTENSION%" "%XMLDIR%\%CONFIRMATION%\business-processes\execution-advice\Message Sequence Examples%EXCELEXTENSION%"
-pause
+
 
 :gen
 if "%VIEW%" == "%TRANSPARENCY%" goto trans
