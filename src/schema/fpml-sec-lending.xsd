@@ -13,6 +13,29 @@
 		</xsd:appinfo>
 	</xsd:annotation>
 	<xsd:include schemaLocation="fpml-repo.xsd"/>
+	<xsd:complexType name="PrepaidRate">
+		<xsd:annotation>
+			<xsd:documentation>Specifies the rate which is applied to cash collateral when the cash collateral is settled ahead of the borrowed security. For example: at the initiation of the transaction, the borrow may post some cash right away, which gets returned overnight and substituted with securities, which would constitute as a collateral going forward. On T-0, you might actually hold some cash, pending the delivery of securities.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:annotation>
+				<xsd:appinfo>
+					<view:override view="recordkeeping" minOccurs="1"/>
+					<view:override view="confirmation" minOccurs="1"/>
+				</xsd:appinfo>
+			</xsd:annotation>
+			<xsd:element name="fixedRate" type="xsd:decimal">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the fixed rate which is applied to cash collateral when the cash collateral is settled ahead of the borrowed security.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:group ref="FloatingRateIndex.model">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies the floating rate which is applied to cash collateral when the cash collateral is settled ahead of the borrowed security.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:group>
+		</xsd:choice>
+	</xsd:complexType>
 	<xsd:complexType name="SecLendCollateralProvisions">
 		<xsd:annotation>
 			<xsd:documentation>Parameters relating to acceptable collateral for the specified security lending transaction.</xsd:documentation>
@@ -125,7 +148,12 @@
 		<xsd:complexContent>
 			<xsd:extension base="SecLendTransferEvent">
 				<xsd:sequence>
-					<xsd:element name="prepaidRate" type="xsd:decimal" minOccurs="0">
+					<xsd:element name="collateralSettlementDate" type="IdentifiedDate" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>Security transfer settlement date.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="prepaidRate" type="PrepaidRate" minOccurs="0">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Specifies the rate which is applied to cash collateral when the cash collateral is settled ahead of the borrowed security. For example: at the initiation of the transaction, the borrow may post some cash right away, which gets returned overnight and substituted with securities, which would constitute as a collateral going forward. On T-0, you might actually hold some cash, pending the delivery of securities.</xsd:documentation>
 						</xsd:annotation>
@@ -153,6 +181,12 @@
 			<xsd:documentation>Abstract base type for initiation, termination events.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
+			<xsd:annotation>
+				<xsd:appinfo>
+					<view:override view="recordkeeping" minOccurs="1"/>
+					<view:override view="confirmation" minOccurs="1"/>
+				</xsd:appinfo>
+			</xsd:annotation>
 			<xsd:element name="settlementDate" type="IdentifiedDate">
 				<xsd:annotation>
 					<xsd:documentation>Security transfer settlement date.</xsd:documentation>
@@ -160,6 +194,11 @@
 						<view:override view="recordkeeping" minOccurs="1"/>
 						<view:override view="confirmation" minOccurs="1"/>
 					</xsd:appinfo>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="deliveryMethod" type="DeliveryMethod" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Specifies a delivery method for the principal security in the transaction.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
