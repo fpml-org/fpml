@@ -412,6 +412,11 @@
 			</p>
 		</xsl:if>
 	</xsl:template>
+	<xsl:template match="u">
+		<u>
+			<xsl:apply-templates select="node()"/>
+		</u>
+	</xsl:template>
 	<xsl:template match="table">
 		<table>
 			<xsl:attribute name="class">table</xsl:attribute>
