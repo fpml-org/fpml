@@ -427,6 +427,7 @@
 	<xsl:template match="td">
 		<td>
 			<!--<xsl:copy-of select="@*"/>-->
+			<xsl:if test="@colspan"><xsl:attribute name="colspan"><xsl:value-of select="@colspan"/></xsl:attribute></xsl:if>
             <xsl:apply-templates/>
 		</td>
 	</xsl:template>
