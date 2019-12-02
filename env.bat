@@ -585,6 +585,28 @@ rem folder where some images are placed inside the html folder
 rem used in moveFiles.bat
 set SVG=svg
 
+:setValidation
+
+rem script file to generate a temporal file that groups the schemes from source schemes
+rem used in check-Schemes-Master-Schema.bat
+set FINDSCHEMEFROMSOURCE=findSchemeFromSource
+
+rem temporalFile that store the fpml-SchemeDefinitions schemes
+rem used in check-Schemes-Master-Schema.bat
+set SRCSCHEMES=srcSchemes
+
+rem file that stores the schemes present in the master schema but not in the fpml-schemeDefinitions.xml file
+rem used in check-Schemes-Master-Schema.bat
+set MISSINGSCHEMES=missingSchemes
+
+rem script used to extract the schemes from the master schema that are not present in the fpml-schemeDefinitions.xml file
+rem used in check-Schemes-Master-Schema.bat
+set CHECKSCHEMES=checkSchemes
+
+rem dummy schema file
+rem used in check-Schemes-Master-Schema.bat
+set DUMMY=dummy
+
 :setBatFileNames
 
 rem enviroment vairables file

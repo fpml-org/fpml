@@ -45,3 +45,4 @@ call combine_errors recordkeeping
 call combine_errors pretrade
 call combine_errors legal
 
+call check-Schemes-Master-Schema
