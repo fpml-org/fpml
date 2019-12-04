@@ -11,16 +11,16 @@
 	<xsl:variable name="srcSchemes" select="document('../srcSchemes.xml')"/>
 	
 	<xsl:template match="/">
-		
-		<xsl:for-each select="for $filename in collection(concat($directory, '?select=*.xsd')) return $filename">
-			<xsl:variable name="currentFileName" select="document-uri(.)"/>
-			<xml>
-				<xsl:attribute name="originalFile"><xsl:value-of select="$currentFileName"/></xsl:attribute>
-				
-				<xsl:apply-templates/>
-			</xml>
-		</xsl:for-each>
-		
+		<schemeErrors>
+			<xsl:for-each select="for $filename in collection(concat($directory, '?select=*.xsd')) return $filename">
+				<xsl:variable name="currentFileName" select="document-uri(.)"/>
+				<xml>
+					<xsl:attribute name="originalFile"><xsl:value-of select="$currentFileName"/></xsl:attribute>
+					
+					<xsl:apply-templates/>
+				</xml>
+			</xsl:for-each>
+		</schemeErrors>
 	</xsl:template>
  
 	<xsl:template match="xsd:attribute">
