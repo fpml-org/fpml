@@ -303,7 +303,7 @@
               </xsd:annotation>
               <xsd:element name="duration" type="RepoDurationEnum">
                 <xsd:annotation>
-                  <xsd:documentation xml:lang="en">A duration code for the repo transaction. This defines a type of a repo transaction with fixed duration.</xsd:documentation>
+                  <xsd:documentation xml:lang="en">A duration code for the repo transaction. This defines a type of a repo transaction with Term, Overnght or Open duration.</xsd:documentation>
                   <xsd:appinfo>
                     <view:override view="recordkeeping" minOccurs="1"/>
                     <view:override view="confirmation" minOccurs="1"/>
@@ -312,26 +312,31 @@
                 </xsd:annotation>
               </xsd:element>
               <xsd:group ref="ExtensionPeriod.model" minOccurs="0"/>
-            </xsd:sequence>
-            <xsd:choice>
-              <xsd:sequence>
+              <xsd:sequence minOccurs="0">
                 <xsd:element name="callingParty" type="CallingPartyEnum" minOccurs="0">
                   <xsd:annotation>
-                    <xsd:documentation xml:lang="en">The party to the open repo transaction that has a right to demand exercise of the far leg of the open repo transaction. This element represents an enumerated list that includes InitialBuyer, InitialSeller, Either, AsDefinedInMasterAgreement. In the default case either party can call for closing an open repo transaction. If electing parties are in the Master Agreement and not defined in an open repo confirmation, the value AsDefinedInMasterAgreement should be used. Exact buyer/seller related parties, including any third parties who can demand exercise of open repo transactions on behalf of the parties to the trade (calculation agent, executing broker, etc.), can be defined in the relatedParty element (tradeHeader/partyTradeInformation).</xsd:documentation>
-                    <xsd:appinfo>
-                      <view:override view="recordkeeping" minOccurs="1"/>
-                      <view:override view="confirmation" minOccurs="1"/>
-                    </xsd:appinfo>
-                  </xsd:annotation>
-                </xsd:element>
-                <xsd:element name="callDate" type="AdjustableOrRelativeDate" minOccurs="0">
-                  <xsd:annotation>
-                    <xsd:documentation xml:lang="en">Defines the latest date when the open repo transaction can and must be exercised on demand by a party to the trade indicated in the electingParty element (or in the Master Agreement, if the electingParty element has AsDefinedInMasterAgreement value). For instance, in an open repo transaction with callDate agreed as business day one year after the trade date, the far leg can be settled on any day after the near leg settlement date and before and including the callDate. If the call date is not defined in trade terms and / or not included into the trade confirmation this element can be omitted.</xsd:documentation>
-                  </xsd:annotation>
-                </xsd:element>
+                    <xsd:documentation xml:lang="en">The party to the repo transaction that has a right to demand exercise of the far leg of the open repo transaction. This element represents an enumerated list that includes InitialBuyer, InitialSeller, Either, AsDefinedInMasterAgreement. In the default case either party can call for closing an open repo transaction. If electing parties are in the Master Agreement and not defined in an open repo confirmation, the value AsDefinedInMasterAgreement should be used. Exact buyer/seller related parties, including any third parties who can demand exercise of open repo transactions on behalf of the parties to the trade (calculation agent, executing broker, etc.), can be defined in the relatedParty element (tradeHeader/partyTradeInformation).</xsd:documentation>
+                      <xsd:appinfo>
+                        <view:override view="recordkeeping" minOccurs="1"/>
+                        <view:override view="confirmation" minOccurs="1"/>
+                      </xsd:appinfo>
+                    </xsd:annotation>
+                  </xsd:element>
+                  <xsd:element name="earliestCallDate" type="AdjustableDate" minOccurs="0">
+                    <xsd:annotation>
+                      <xsd:documentation xml:lang="en">(SFTR related field) The earliest date that the cash lender has the right to call back a portion of the funds or to terminate the transaction.</xsd:documentation>
+                    </xsd:annotation>
+                  </xsd:element>
+                  <xsd:element name="callDate" type="AdjustableOrRelativeDate" minOccurs="0">
+                    <xsd:annotation>
+                      <xsd:documentation xml:lang="en">Defines the latest date when the open repo transaction can and must be exercised on demand by a party to the trade indicated in the electingParty element (or in the Master Agreement, if the electingParty element has AsDefinedInMasterAgreement value). For instance, in an open repo transaction with callDate agreed as business day one year after the trade date, the far leg can be settled on any day after the near leg settlement date and before and including the callDate. If the call date is not defined in trade terms and / or not included into the trade confirmation this element can be omitted.</xsd:documentation>
+                    </xsd:annotation>
+                  </xsd:element>
+                </xsd:sequence>
                 <xsd:choice minOccurs="0">
                   <xsd:annotation>
                     <xsd:appinfo>
+                      <view:override view="recordkeeping" minOccurs="0"/>
                       <view:override view="confirmation" minOccurs="0"/>
                     </xsd:appinfo>
                   </xsd:annotation>
@@ -345,9 +350,45 @@
                       <xsd:documentation xml:lang="en">Notice period for open repo transactions referenced to a party to the trade, in number of days. This element represents the agreed period of notice to be given in advance before exercise of the repo trade by a party requesting such exercise and reference to that party.</xsd:documentation>
                     </xsd:annotation>
                   </xsd:element>
+                </xsd:choice>  
+            </xsd:sequence>
+            <xsd:sequence fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Deprecated the Open-Repo call/notice group in favor of the relax model to allow extension and/or call/notice properties to be produced in association with duration [Open or Term or Overnight]">
+              <xsd:annotation>
+                <xsd:documentation xml:lang="en">DEPRECATED. The entire sequence of call/notice group (callingParty, callDate, noticePeriod and partyNoticePeriod), which represents an Open Repo arrangement is deprecated. It is replaced with more relaxed model, which allows extension and/or call/notice properties to be produced in association with duration [Open or Term or Overnight].</xsd:documentation>
+              </xsd:annotation>
+              <xsd:element name="callingParty" type="CallingPartyEnum" minOccurs="0">
+                <xsd:annotation>
+                  <xsd:documentation xml:lang="en">The party to the open repo transaction that has a right to demand exercise of the far leg of the open repo transaction. This element represents an enumerated list that includes InitialBuyer, InitialSeller, Either, AsDefinedInMasterAgreement. In the default case either party can call for closing an open repo transaction. If electing parties are in the Master Agreement and not defined in an open repo confirmation, the value AsDefinedInMasterAgreement should be used. Exact buyer/seller related parties, including any third parties who can demand exercise of open repo transactions on behalf of the parties to the trade (calculation agent, executing broker, etc.), can be defined in the relatedParty element (tradeHeader/partyTradeInformation).</xsd:documentation>
+                  <xsd:appinfo>
+                    <view:override view="recordkeeping" minOccurs="1"/>
+                    <view:override view="confirmation" minOccurs="1"/>
+                  </xsd:appinfo>
+                </xsd:annotation>
+              </xsd:element>
+              <xsd:element name="callDate" type="AdjustableOrRelativeDate" minOccurs="0">
+                <xsd:annotation>
+                  <xsd:documentation xml:lang="en">Defines the latest date when the open repo transaction can and must be exercised on demand by a party to the trade indicated in the electingParty element (or in the Master Agreement, if the electingParty element has AsDefinedInMasterAgreement value). For instance, in an open repo transaction with callDate agreed as business day one year after the trade date, the far leg can be settled on any day after the near leg settlement date and before and including the callDate. If the call date is not defined in trade terms and / or not included into the trade confirmation this element can be omitted.</xsd:documentation>
+                </xsd:annotation>
+              </xsd:element>
+              <xsd:choice minOccurs="0">
+                <xsd:annotation>
+                  <xsd:appinfo>
+                    <view:override view="recordkeeping" minOccurs="0"/>
+                    <view:override view="confirmation" minOccurs="0"/>
+                  </xsd:appinfo>
+                </xsd:annotation>
+                <xsd:element name="noticePeriod" type="AdjustableOffset">
+                  <xsd:annotation>
+                    <xsd:documentation xml:lang="en">Notice period for open repo transactions in number of days. This element represents the agreed period of notice to be given in advance before exercise of the repo trade by a party requesting such exercise.</xsd:documentation>
+                  </xsd:annotation>
+                  </xsd:element>
+                  <xsd:element name="partyNoticePeriod" type="PartyNoticePeriod" maxOccurs="2">
+                    <xsd:annotation>
+                      <xsd:documentation xml:lang="en">Notice period for open repo transactions referenced to a party to the trade, in number of days. This element represents the agreed period of notice to be given in advance before exercise of the repo trade by a party requesting such exercise and reference to that party.</xsd:documentation>
+                    </xsd:annotation>
+                  </xsd:element>
                 </xsd:choice>
               </xsd:sequence>
-            </xsd:choice>     
           </xsd:choice>
           <xsd:element name="initialMargin" type="InitialMargin" minOccurs="0">
             <xsd:annotation>
@@ -406,6 +447,11 @@
                 </xsd:annotation>
               </xsd:element>
             </xsd:choice>
+            <xsd:element name="generalCollateral" type="xsd:boolean" minOccurs="0">
+              <xsd:annotation>
+                <xsd:documentation xml:lang="en">(SFTR related field) Indicates whether the secured financing transaction is subject to a general collateral arrangement. If generalCollateral = ‘True’, it is 'GENE' (general collateral). If generalCollateral = 'False', it is 'SPEC' (specific collateral). If produced in connection with a triparty agent, the generalCollateral field is expected to be 'True'.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
             <xsd:element name="collateralArrangement" type="CollateralArrangement" minOccurs="0">
               <xsd:annotation>
                 <xsd:documentation xml:lang="en">(SFTR related field) Method used to provide collateral - Indication whether the collateral is subject to a title transfer collateral arrangement, a securities financial collateral arrangement, or a securities financial with the right of use.</xsd:documentation>
