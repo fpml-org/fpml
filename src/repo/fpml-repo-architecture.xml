@@ -17,9 +17,10 @@
 <!--		<paragraph>Repo versus Sell/Buy Back (Reverse Repo versus Buy/Sell Back): A Repo is technically a single transaction while a Sell/Buy Back is a pair of transactions (a sell and a buy). Any coupon payment on the underlying security during the life of the Sell/Buy Back will generally be passed back to the seller of the security by adjusting the cash paid at the termination of the Sell/Buy Back. In a Repo the coupon will be passed on immediately to the seller of the security.</paragraph>
 		<paragraph>Repo versus Security Lending: Securities Borrowing/Lending is typically done to temporarily obtain the security for other purposes, such as covering short positions or for use in complex financial structures. Securities are generally lent out for a fee.</paragraph>
 		<paragraph>Other useful links: TBC</paragraph>-->
-		<paragraph>As with all products in FpML the Repo is accessed through a global element ‘repo’ which can substitute the 'product' element used in the construction of trade structures. The following diagram outlines the product structure.</paragraph>
+		<paragraph>As with all products in FpML the Repo is accessed through a global element 'repo' which can substitute the 'product' element used in the construction of trade structures. The following diagram outlines the product structure.</paragraph>
 		<paragraph>The 'Repo' structure only defines parameters for product related information (e.g. dates, rates, underlying assets, etc.) other trade related information (e.g. trade date, identifiers, legal documentation, etc.) is held in the containing trade structure and is not specific to Repo.</paragraph>
-		<paragraph>A simple Repo contains two legs, one near and one far leg (the far leg transaction must be specified, unless the Repo is open ended) and are described later.</paragraph>
+		<paragraph>The 'Repo' related 'collateralization' structure is located outside of the trade, between the valuation and party blocs. It is recommended to use Recordkeeping view schema for regulatory reporting.</paragraph>
+		<paragraph>A simple Repo contains two legs, one near and one far leg (the far leg transaction must be specified, unless the Repo is open ended)and are described below.</paragraph>
 		<paragraph>
 			<diagramInfo name="Repo">
 				<diagram display="enlargeonmouseclick" name="Repo" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
@@ -41,13 +42,14 @@
 					<bullet> 
 						<diagram  display="annotation" name="callingParty" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
 					<bullet>
-						<diagram  display="annotation" name="earliestCallDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+						<diagram  display="documentation" name="earliestCallDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/>(SFTR related field) The earliest date that the cash lender has the right to call back a portion of the funds or to terminate the transaction.</bullet>
 					<bullet>
 						<diagram  display="annotation" name="callDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
 					<bullet> 
 						<diagram  display="annotation" name="noticePeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
 					<bullet>
 						<diagram  display="annotation" name="partyNoticePeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet>The call / notice group that represented the Open Repo in the earlier versions as one of the choices is Deprecated the Open-Repo call/notice group in favor of the relax model to allow extension and/or call/notice properties to be produced in association with duration [Open or Term or Overnight].</bullet>
 					<bullet> 
 						<diagram  display="annotation" name="initialMargin" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
 					<bullet> 
@@ -146,7 +148,6 @@
 				</diagramInfo>
 			</paragraph>
 		</section>
-		<paragraph>A choice of <diagram  display="documentation" name="duration" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/> and open Repo:</paragraph>
 		<section name="Repo -> duration">
 			<paragraph><diagram  display="annotation" name="duration" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
 			<paragraph>The possible values for the 'duration' element of type 'RepoDurationEnum' (an enumeration) are:</paragraph>
@@ -158,7 +159,11 @@
 							<paragraph>Overnight - indicates that a contract is classified as overnight, meaning that there is one business day difference between the start and end date of the contract. Business rule: When the repo is overnight, the number of business days between the spot and forward value dates must be one. Forward leg must be specified.</paragraph>
 						</bullet>
 						<bullet>
-							<paragraph>Term - indicates that a contract is a regular term contract, with a start date and an end date. When the repo is 'Term', both spot and forward legs must be specified.</paragraph>
+							<paragraph>Term - Indicates that a contract is a regular term contract, with a start date and an end date. Repo business rule: When the repo is 'Term', both spot and forward legs MUST be specified.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>Open - Indicates that the contract is an open-ended arrangement, which remains in effect unless or until terminated at the option of one or both parties. Repo business rule: When the repo is 'Open', the forward leg MUST NOT be specified.</paragraph>
+							<!--<paragraph>Indicates that a contract is open ended; this means that the end date is unspecified, and will be agreed by the two parties at a later date. Business rule: When the repo is Open, the forward transaction leg must not be present.</paragraph>-->
 						</bullet>
 					</bullets>
 				</diagramInfo>
@@ -174,19 +179,17 @@
 							<diagram  display="annotation" name="extensionStyle" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="ExtensionPeriod.model"/></bullet>
 						<bullet>
 							<diagram  display="annotation" name="extensionPeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="ExtensionPeriod.model"/></bullet>
-						<bullet>
-							<diagram  display="annotation" name="earliestCallDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="ExtensionPeriod.model"/></bullet>
 					</bullets>
 				</diagramInfo>
 			</paragraph>
 		</section>
-		<section name="Repo -> Open Repo features">
-			<paragraph>A sequence for defining 'open' repo transaction features. Indicates that a contract is open ended; this means that the end date is unspecified, and will be agreed by the two parties at a later date. Business rule: When the repo is Open, the forward transaction leg must not be present.</paragraph>
-			<section name="Repo -> earliestCallDate">
-				<bullet><diagram  display="documentation" name="earliestCallDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/>(SFTR related field) The earliest date that the cash lender has the right to call back a portion of the funds or to terminate the transaction.</bullet>
-			</section>
+		<section name="Repo -> call / notice property">
+			<paragraph>The more relaxed 'Repo' model allow a call / notice sequence to be produced with extension and in association with Open or Term duration. For example, call / notice properties can be used to define calling party and notice period for an 'open' repo transaction, or for an early termination of a 'term' repo transaction, etc.</paragraph>
 			<section name="Repo -> callingParty">
 				<bullet><diagram  display="annotation" name="callingParty" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+			</section>
+			<section name="Repo -> earliestCallDate">
+				<bullet><diagram  display="documentation" name="earliestCallDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/>(SFTR related field) The earliest date that the cash lender has the right to call back a portion of the funds or to terminate the transaction.</bullet>
 			</section>
 			<section name="Repo -> callDate">
 				<bullet><diagram  display="documentation" name="callDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/>Defines the latest date when the open repo transaction can and must be exercised on demand by a party to the trade indicated in the electingParty element (or in the Master Agreement, if the electingParty element has AsDefinedInMasterAgreement value). For instance, in an open repo transaction with callDate agreed as business day one year after the trade date, the far leg can be settled on any day after the near leg settlement date and before and including the callDate. If the call date is not defined in trade terms and / or not included into the trade confirmation this element can be omitted.</bullet>
@@ -214,6 +217,36 @@
 			</section>
 			<section name="Repo -> partyNoticePeriod">
 				<bullet><diagram  display="annotation" name="partyNoticePeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+			</section>
+		</section>
+		<section name="Repo -> Open Repo features - DEPRECATED in favor of more relaxed 'Repo' model, which would allow to do all flavors of Repo.">
+			<paragraph>A sequence for defining 'open' repo transaction features. Indicates that a contract is open ended; this means that the end date is unspecified, and will be agreed by the two parties at a later date. Business rule: When the repo is Open, the forward transaction leg must not be present.</paragraph>
+			<section name="Repo -> callingParty">
+				<bullet><diagram  display="annotation" name="callingParty" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+			</section>
+			<section name="Repo -> callDate">
+				<bullet><diagram  display="annotation" name="callDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+			</section>
+			<section name="Repo -> noticePeriod">
+				<paragraph><diagram  display="annotation" name="noticePeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+				<paragraph>The 'noticePeriod' element is of type 'AdjustableOffset'. It uses relative values to expresses the number of days to give notice for the second leg of a repo.</paragraph>
+				<paragraph>(For example: noticePeriod = 2 'Business' days subject to holidays applicable in referenced business calendar location.)</paragraph>
+				<paragraph>Notice period for open ended or long dated repos in number of days.</paragraph>
+				<paragraph>
+					<diagramInfo name="AdjustableOffset">
+						<diagram display="enlargeonmouseclick" name="AdjustableOffset" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="periodMultiplier" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Period"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="period" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Period"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="dayType" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Offset"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="BusinessCentersOrReference.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
 			</section>
 		</section>
 		<section name="Repo -> Initial Margin">
@@ -271,7 +304,7 @@
 					<diagram display="enlargeonmouseclick" name="RepoNearLeg" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
 					<bullets>
 						<bullet>
-							<diagram  display="annotation" name="BuyerSeller.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></bullet>
+							<diagram  display="annotation" name="BuyerSeller.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/> - References to the parties that sells and buys the asset(s) exchanged in the context of the containing structure.</bullet>
 						<bullet>
 							<diagram  display="annotation" name="settlementDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoLegBase"/></bullet>
 						<bullet>
@@ -356,7 +389,7 @@
 					<diagram display="enlargeonmouseclick" name="RepoFarLeg" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
 					<bullets>
 						<bullet>
-							<diagram  display="annotation" name="BuyerSeller.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></bullet>
+							<diagram  display="annotation" name="BuyerSeller.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/> - References to the parties that sells and buys the asset(s) exchanged in the context of the containing structure.</bullet>
 						<bullet>
 							<diagram  display="annotation" name="settlementDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoLegBase"/></bullet>
 						<bullet>
@@ -669,10 +702,10 @@
 					<diagram display="enlargeonmouseclick" name="duration" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending" width="200"/>
 					<bullets>
 						<bullet>
-							<paragraph>Term - Indicates that a contract is a regular term contract, with a start date and an end date. Business rule: When a security lending arrangement is 'Term', both the initiation block ("initiation/settlementDate") and the termination block ('termination/settlementDate') MUST be specified.</paragraph>
+							<paragraph>Term - Indicates that a contract is a regular term contract, with a start date and an end date. SBL business rule: When a security lending arrangement is 'Term', both the initiation block ('initiation/settlementDate') and the termination block ('termination/settlementDate') MUST be specified.</paragraph>
 						</bullet>
 						<bullet>
-							<paragraph>Open - indicates that the contract is an open arrangement, which remains in effect unless or until terminated at the option of one or both parties. Business rule: When a security lending arrangement is 'Open', the termination block ('termination/settlementDate') MUST NOT be specified.</paragraph>
+							<paragraph>Open - Indicates that the contract is an open-ended arrangement, which remains in effect unless or until terminated at the option of one or both parties. SBL business rule: When a security lending arrangement is 'Open', the termination block ('termination/settlementDate') MUST NOT be specified.</paragraph>
 						</bullet>
 					</bullets>
 				</diagramInfo>
