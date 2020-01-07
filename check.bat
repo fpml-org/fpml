@@ -9,6 +9,8 @@ rem   check [view] [ALL|SCHEMA|CODES]
 rem call all validation for each directory to check examples
 
 rem copy xml files to target locations
+call env.bat
+
 set CHKVIEW=%1
 if "%CHKVIEW%" == "" set CHKVIEW=ALL
 set CHECK=%2
@@ -51,3 +53,15 @@ if '%errorlevel%'=='1' (
 )
 
 call check-Schemes-Master-Schema
+
+:checkBuildNumber
+%SAXON8% %SOURCEDIR%/schema/fpml-doc%XSDEXTENSION% %SCRIPTDIR%/checkBuildNumber%SCRIPTEXTENSION% > extractedSchemaBuild.txt
+
+FOR /F %%i IN (extractedSchemaBuild.txt) DO set buildNumberSchema=%%i
+
+del "extractedSchemaBuild.txt" >nul 2>&1
+
+if not "%BUILDNUMBER%"=="%buildNumberSchema%" (
+	echo [ERROR] The build number present in the master schema does not correspond to the one in the enviroment variables (env.bat file)
+	pause
+)
