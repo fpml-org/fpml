@@ -97,7 +97,7 @@ set ARCH_VERSION_STATUS_EXTENDED=Recomendation
 
 rem current version url of the architecture html documentation
 rem used in createEntities.bat
-set ARCHTHISVERSIONURL=%BASEURI%/fpml-arch-%ARCH_VERSION%-%ARCH_VERSION_STATUS%-%ARCH_STATUSREVISION%
+set ARCHTHISVERSIONURL=%BASEURI%/fpml-arch-%ARCH_VERSION%-%ARCH_VERSION_STATUS%-%ARCH_BUILD_NUMBER%
 
 rem previous version url of the architecture html documentation
 rem used in createEntities.bat
@@ -105,7 +105,7 @@ set ARCHPREVIOUSVERSIONURL=https://www.fpml.org/spec/fpml-arch-3-1-tr-4
 
 rem lastest recomendation version url of the architecture html documentation
 rem used in createEntities.bat
-set ARCHLASTESTRECURI=http://www.fpml.org/spec/fpml-arch-3-1-rec-1
+set ARCHLASTESTRECURI=http://www.fpml.org/spec/fpml-arch-3-1-rec-5
 
 rem this day refers to when the current architecture build is published
 rem used in createEntities.bat
