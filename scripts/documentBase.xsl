@@ -13,9 +13,9 @@
                 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
                         <head>
                                 <title>
-                                        <xsl:value-of select="title"/>
 										<xsl:value-of select="titleArch"/>
-										<xsl:if test="@title">
+										<xsl:value-of select="title"/>
+										<xsl:if test="not(string-length(title) = 0)"> 
 											<xsl:call-template name="view.label"/>
 										</xsl:if>
 										
