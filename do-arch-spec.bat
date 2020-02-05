@@ -19,7 +19,8 @@ rem Generate HTML version of arch spec
 echo -----------------------------------------
 set FILE=%HTMLDIR%\AWG\index.html
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\architecture\fpml-arch-3-0.xml %SCRIPTDIR%\documentBase.xsl
+%SAXON% -o %FILE% %SOURCEDIR%\architecture\fpml-arch-3-0.xml %SCRIPTDIR%\documentBase.xsl date="%DATE%" time="%TIME%"
+xcopy /i /q /y src\fpml.css html\AWG
 
 rem Generate tocTab01 javascript file
 echo -------------------------------

@@ -289,6 +289,37 @@
 			<br/>
 		</p>
 	</xsl:template>
+	<xsl:template match="versionArch">
+		<xsl:param name="builddate"/>
+		<xsl:param name="buildtime"/>
+		<xsl:apply-templates select="titleArch">
+			<xsl:with-param name="date" select="@date"/>
+			<xsl:with-param name="status" select="@status"/>
+		</xsl:apply-templates>
+		<xsl:apply-templates select="subtitle"/>
+		<h4>This version: <i>
+				<xsl:value-of select="@uri"/>
+			</i>
+		</h4>
+		<xsl:apply-templates select="previousVersion"/>
+		<h4>Lastest Recommendation: <i>
+				<xsl:value-of select="@lastestRecomendationUri"/>
+			</i>
+		</h4>
+		<p>Document built: <xsl:value-of select="concat($builddate, ' ', $buildtime)"/>
+		</p>
+		<p/>
+		<xsl:apply-templates select="license"/>
+		<p>
+			<br/>
+			<br/>
+		</p>
+		<xsl:apply-templates select="disclaimer/paragraph"/>
+		<p>
+			<br/>
+			<br/>
+		</p>
+	</xsl:template>
 	<xsl:template match="license">
 		<xsl:if test="@url">
 			<xsl:apply-templates select="paragraph"/>
@@ -390,6 +421,23 @@
 				<xsl:value-of select="$date"/>
 			</xsl:if>
 			<xsl:call-template name="view.label"/>
+		</h1>
+	</xsl:template>
+	<xsl:template match="titleArch">
+		<xsl:param name="date"/>
+		<xsl:param name="status"/>
+		<h1>
+			<xsl:value-of select="."/>
+			<xsl:if test="$date and $status">
+				<xsl:choose>
+					<xsl:when test="$status='wip'"> Work In Progress </xsl:when>
+					<xsl:when test="$status='wd'"> Working Draft </xsl:when>
+					<xsl:when test="$status='lcwd'"> Last Call Working Draft </xsl:when>
+					<xsl:when test="$status='tr'"> Trial Recommendation </xsl:when>
+					<xsl:when test="$status='rec'"> Recommendation </xsl:when>
+				</xsl:choose>
+				<xsl:value-of select="$date"/>
+			</xsl:if>
 		</h1>
 	</xsl:template>
 	<xsl:template name="view.label">

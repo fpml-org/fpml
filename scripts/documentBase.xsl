@@ -14,13 +14,21 @@
                         <head>
                                 <title>
                                         <xsl:value-of select="title"/>
-					<xsl:call-template name="view.label"/>
+										<xsl:value-of select="titleArch"/>
+										<xsl:if test="@title">
+											<xsl:call-template name="view.label"/>
+										</xsl:if>
+										
                                 </title>
                                 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>                     
                                 <link rel="stylesheet" type="text/css" href="fpml.css"/>
                         </head>
                         <body>
                                 <xsl:apply-templates select="version">
+                                        <xsl:with-param name="builddate" select="$date"/>
+                                        <xsl:with-param name="buildtime" select="$time"/>
+                                </xsl:apply-templates>
+								<xsl:apply-templates select="versionArch">
                                         <xsl:with-param name="builddate" select="$date"/>
                                         <xsl:with-param name="buildtime" select="$time"/>
                                 </xsl:apply-templates>

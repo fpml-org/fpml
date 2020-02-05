@@ -61,6 +61,67 @@ rem this year refers to when the current build is published
 rem used in createEntities.bat
 set ORIGINALDATEYEAR=2019
 
+:setArchitectureVersionSection
+
+rem current major version of the architecture html documentation
+rem used in createEntities.bat
+set ARCH_MAJOR_VERSION=3
+
+rem current minor version of the architecture html documentation
+rem used in createEntities.bat
+set ARCH_MINOR_VERSION=1
+
+rem current version of the architecture html documentation
+rem used in createEntities.bat
+set ARCH_VERSION=%ARCH_MAJOR_VERSION%-%ARCH_MINOR_VERSION%
+
+rem current version of the architecture html documentation
+rem used in createEntities.bat
+set ARCH_VERSION_DOT=%ARCH_MAJOR_VERSION%.%ARCH_MINOR_VERSION%
+
+rem current build number of the architecture html documentation
+rem used in createEntities.bat
+set ARCH_BUILD_NUMBER=5
+
+rem current status revision of the architecture html documentation
+rem used in createEntities.bat
+set ARCH_STATUSREVISION=1
+
+rem current status of the architecture html documentation
+rem used in createEntities.bat
+set ARCH_VERSION_STATUS=rec
+
+rem current status of the architecture html documentation
+rem used in createEntities.bat
+set ARCH_VERSION_STATUS_EXTENDED=Recomendation
+
+rem current version url of the architecture html documentation
+rem used in createEntities.bat
+set ARCHTHISVERSIONURL=%BASEURI%/fpml-arch-%ARCH_VERSION%-%ARCH_VERSION_STATUS%-%ARCH_STATUSREVISION%
+
+rem previous version url of the architecture html documentation
+rem used in createEntities.bat
+set ARCHPREVIOUSVERSIONURL=https://www.fpml.org/spec/fpml-arch-3-1-tr-4
+
+rem lastest recomendation version url of the architecture html documentation
+rem used in createEntities.bat
+set ARCHLASTESTRECURI=http://www.fpml.org/spec/fpml-arch-3-1-rec-1
+
+rem this day refers to when the current architecture build is published
+rem used in createEntities.bat
+set ARCHPUBLICATIONDAY=17
+
+rem this month refers to when the current architecture build is published
+rem used in createEntities.bat
+set ARCHPUBLICATIONMONTH=February
+
+rem this month number refers to when the current architecture build is published
+rem used in createEntities.bat
+set ARCHPUBLICATIONMONTHNUMBER=2
+
+rem this year refers to when the current architecture build is published
+rem used in createEntities.bat
+set ARCHPUBLICATIONYEAR=2020
 
 
 if NOT "%1" == "" set VIEW=%1
@@ -478,6 +539,10 @@ set RULEGROUPEDXSLFILE=rule_grouped.xsl
 rem xml file that contains the version
 rem used in createEntities.bat
 set VERSIONFILE=fpml-version-section.xml
+
+rem xml file that contains the version
+rem used in createEntities.bat
+set VERSIONFILEARCH=fpml-version-section-arch.xml
 
 rem script used to create the updated entities in src
 call createEntities
