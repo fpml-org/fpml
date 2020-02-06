@@ -109,7 +109,7 @@ set ARCHLASTESTRECURI=http://www.fpml.org/spec/fpml-arch-3-1-rec-5
 
 rem this day refers to when the current architecture build is published
 rem used in createEntities.bat
-set ARCHPUBLICATIONDAY=17
+set ARCHPUBLICATIONDAY=20
 
 rem this month refers to when the current architecture build is published
 rem used in createEntities.bat
