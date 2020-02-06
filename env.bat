@@ -24,7 +24,7 @@ rem used in: createEntities.bat
 set VERSIONSTATUS=rec
 rem version status extended expression of the current version
 rem used in: createEntities.bat
-set VERSIONSTATUSEXTENDED=Recomendation
+set VERSIONSTATUSEXTENDED=Recommendation
 rem status revision of the current version
 rem used in: createEntities.bat
 set STATUSREVISION=1
