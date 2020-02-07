@@ -297,15 +297,9 @@
 			<xsl:with-param name="status" select="@status"/>
 		</xsl:apply-templates>
 		<xsl:apply-templates select="subtitle"/>
-		<h4>This version: <i>
-				<xsl:value-of select="@uri"/>
-			</i>
-		</h4>
+		<xsl:apply-templates select="thisVersion"/>
 		<xsl:apply-templates select="previousVersion"/>
-		<h4>Lastest Recommendation: <i>
-				<xsl:value-of select="@lastestRecomendationUri"/>
-			</i>
-		</h4>
+		<xsl:apply-templates select="lastestRecommendation"/>
 		<p>Document built: <xsl:value-of select="concat($builddate, ' ', $buildtime)"/>
 		</p>
 		<p/>
@@ -329,8 +323,38 @@
 			</p>
 		</xsl:if>
 	</xsl:template>
+	<xsl:template match="thisVersion">
+		<h4>This version: <xsl:if test="@url">
+			<a href="{@url}" target="_blank" title="Link opens in new window.">
+					<i>
+						<xsl:value-of select="@uri"/>
+					</i>
+				</a>
+			</xsl:if>
+			<xsl:if test="not(@url)">
+				<i>
+					<xsl:value-of select="@uri"/>
+				</i>
+			</xsl:if>
+		</h4>
+	</xsl:template>
 	<xsl:template match="previousVersion">
 		<h4>Previous version: <xsl:if test="@url">
+			<a href="{@url}" target="_blank" title="Link opens in new window.">
+					<i>
+						<xsl:value-of select="@uri"/>
+					</i>
+				</a>
+			</xsl:if>
+			<xsl:if test="not(@url)">
+				<i>
+					<xsl:value-of select="@uri"/>
+				</i>
+			</xsl:if>
+		</h4>
+	</xsl:template>
+	<xsl:template match="lastestRecommendation">
+		<h4>Lastest Recommendation: <xsl:if test="@url">
 			<a href="{@url}" target="_blank" title="Link opens in new window.">
 					<i>
 						<xsl:value-of select="@uri"/>
