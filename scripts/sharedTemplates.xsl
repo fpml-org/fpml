@@ -658,72 +658,16 @@
         <xsl:param name="sectionName"/>
         <xsl:param name="sectionNumber"/>
         <h4>
-            <a id="s{$sectionName}"></a>
-		</h4>	
+			<a id="s{$sectionName}">
+				<xsl:value-of select="$sectionName"/>
+				<xsl:value-of select="$space"/>
+				<xsl:value-of select="$name"/>
+			</a>
+		</h4>
 
 		<xsl:variable name="secName">
 			<xsl:value-of select="translate($name,' ','_')"/>
 		</xsl:variable>
-
-		
-		<div style="text-align:right;" >
-<!--			<input>
-				<xsl:attribute name="type">
-					<xsl:text>button</xsl:text>
-				</xsl:attribute>
-				<xsl:attribute name="onclick">
-					<xsl:text>insRow('</xsl:text>
-					<xsl:value-of select="$secName"/>
-					<xsl:text>')</xsl:text>
-				</xsl:attribute>
-				<xsl:attribute name="value">
-					<xsl:text>Toggle View</xsl:text>
-				</xsl:attribute>
-				<xsl:attribute name="class">
-					<xsl:text>togggleButton</xsl:text>
-				</xsl:attribute>
-				<xsl:attribute name="class">
-					<xsl:text>togggleButton</xsl:text>
-				</xsl:attribute>
-				</input>-->
-			<input>
-				<xsl:attribute name="type">
-					<xsl:text>button</xsl:text>
-				</xsl:attribute>
-				<xsl:attribute name="onclick">
-					<xsl:text>toggleTable()</xsl:text>
-				</xsl:attribute>
-				<xsl:attribute name="value">
-					<xsl:text>Toggle View --> Vertical</xsl:text>
-				</xsl:attribute>
-				<xsl:attribute name="name">
-					<xsl:text>toggle</xsl:text>
-				</xsl:attribute>
-				<xsl:attribute name="style">
-					<xsl:text>display:none;</xsl:text>
-				</xsl:attribute>
-			</input>
-		</div>
-		<a><xsl:text> </xsl:text></a>
-		<div class="squareboxgradientcaption"
-			style="height:15px; cursor: pointer;">
-			<xsl:attribute name="onclick">
-				<xsl:text>togglePannelStatus(this.nextSibling,'</xsl:text>
-				<xsl:value-of select="$secName"/>
-				<xsl:text>','</xsl:text>
-				<xsl:value-of select="$secName"/>
-				<xsl:text>_box')</xsl:text>
-			</xsl:attribute>
-			<xsl:value-of select="$sectionName"/>
-			<xsl:value-of select="$space"/>
-			<xsl:value-of select="$name"/>
-		</div>		
-			<div class="squareboxcontent" style="text-align:left;">	
-				<xsl:attribute name="id">
-					<xsl:value-of select="$secName"/>
-					<xsl:text>_box</xsl:text>
-				</xsl:attribute>
-			</div>		
 	</xsl:template>
     <!--End XMLSpy Documentation-->
 	<xsl:template name="heading4">
