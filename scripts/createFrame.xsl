@@ -23,8 +23,11 @@
 	<html>
 		<head>
 			<title>
+				<xsl:value-of select="titleArch"/>
 				<xsl:value-of select="title"/>
-				<xsl:call-template name="view.label"/>
+				<xsl:if test="not(string-length(title) = 0)"> 
+					<xsl:call-template name="view.label"/>
+				</xsl:if>
 			</title>
 			<script language="JavaScript" src="{$tocTabFile}"></script>
 			<script language="JavaScript" src="tocParas.js"></script>

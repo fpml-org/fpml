@@ -18,7 +18,6 @@
 										<xsl:if test="not(string-length(title) = 0)"> 
 											<xsl:call-template name="view.label"/>
 										</xsl:if>
-										
                                 </title>
                                 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>                     
                                 <link rel="stylesheet" type="text/css" href="fpml.css"/>
