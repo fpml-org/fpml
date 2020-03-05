@@ -30,7 +30,7 @@ rem used in: createEntities.bat
 set STATUSREVISION=1
 rem build numer of the current version
 rem used in: createEntities.bat
-set BUILDNUMBER=7
+set BUILDNUMBER=8
 rem previous version url
 rem used in: createEntities.bat
 set PREVIOUSVERSIONURL=http://www.fpml.org/spec/FpML-5-11-5-TR-1/
