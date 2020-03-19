@@ -47,7 +47,7 @@ call combine_errors recordkeeping
 call combine_errors legal
 
 if '%errorlevel%'=='1' (
-	echo [Error] Schema validation did not succeed. Check the report in the schema_errors folder.
+	echo [INFO] Schema validation did not succeed. Check the report in the schema_errors folder.
 	pause
 )
 
