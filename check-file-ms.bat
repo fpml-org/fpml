@@ -11,8 +11,8 @@ call env
 
 echo == MS validate %2 in %1
 rem 
-set LOG=%3_%2.txt
-set LOG2=%3_%2_err.txt
+set LOG=%3.txt
+set LOG2=%3_err.txt
 if exist %LOG% del /q %LOG%
 if exist %LOG2% del /q %LOG2%
 msxsl %1\%2.xml %SCRIPTDIR%\msvalidate.xsl -v -o %LOG% filename=%2.xml 2> %LOG2%
