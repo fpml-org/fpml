@@ -22,8 +22,8 @@ call copyxml %CHKVIEW% ALL
 echo Finsished Copy , view = %CHKVIEW%, type = %CHECK%
 
 rem create directory to output error files
-if not exist schema_errors md schema_errors
-del /q schema_errors\*.*
+if not exist check_errors md check_errors
+del /q check_errors\*.*
 if not exist tmp md tmp
 
 echo Check, view = %CHKVIEW%, type = %CHECK%
@@ -47,7 +47,7 @@ call combine_errors recordkeeping
 call combine_errors legal
 
 if '%errorlevel%'=='1' (
-	echo [INFO] Schema validation did not succeed. Check the report in the schema_errors folder.
+	echo [INFO] Schema validation did not succeed. Check the report in the check_errors folder.
 	pause
 )
 
@@ -61,6 +61,6 @@ FOR /F %%i IN (extractedSchemaBuild.txt) DO set buildNumberSchema=%%i
 del "extractedSchemaBuild.txt" >nul 2>&1
 
 if not "%BUILDNUMBER%"=="%buildNumberSchema%" (
-	echo [ERROR] The build number present in the master schema does not correspond to the one in the enviroment variables (env.bat file)
+	echo [ERROR] The build number present in the master schema does not correspond to the one in the enviroment variables
 	pause
 )

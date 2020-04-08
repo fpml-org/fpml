@@ -18,7 +18,7 @@ if "%CHECK%" == "" set CHECK=ALL
 
 set LOG=%3
 if "%LOG%" == "" set LOG=%1
-set LOGFILE=schema_errors\%LOG:\=_%_errors.txt
+set LOGFILE=check_errors\%LOG:\=_%_errors.txt
 
 set LOG_PREFIX=%3_
 if "%3" == "" set LOG_PREFIX=
@@ -43,7 +43,7 @@ echo Errors validating %1
 type %LOGFILE%
 
 :ms_val
-set LOGP=schema_errors\%LOG:\=_%
+set LOGP=check_errors\%LOG:\=_%
 
 call check-dir-ms %1 %LOGP%
 if "%CHECK%" == "SCHEMA" goto recurse

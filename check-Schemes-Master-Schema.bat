@@ -2,6 +2,8 @@
 
 call env.bat
 
+if not exist "check_errors\coding_schemes_errors" mkdir check_errors\coding_schemes_errors
+
 :findSchemeFromSource
 
 del "%SRCSCHEMES%%XMLEXTENSION%" >nul 2>&1
@@ -10,9 +12,9 @@ del "%SRCSCHEMES%%XMLEXTENSION%" >nul 2>&1
 
 :checkSchemes
 
-del "schema_errors/%MISSINGSCHEMES%%XMLEXTENSION%" >nul 2>&1
+del "check_errors/coding_schemes_errors/%MISSINGSCHEMES%%XMLEXTENSION%" >nul 2>&1
 
-%SAXON8% %DUMMY%.xsd %SCRIPTDIR%/%CHECKSCHEMES%%SCRIPTEXTENSION% >> schema_errors/%MISSINGSCHEMES%%XMLEXTENSION%
+%SAXON8% %DUMMY%.xsd %SCRIPTDIR%/%CHECKSCHEMES%%SCRIPTEXTENSION% >> check_errors/coding_schemes_errors/%MISSINGSCHEMES%%XMLEXTENSION%
 
 :lookForErrors
 
@@ -20,7 +22,7 @@ SETLOCAL EnableExtensions EnableDelayedExpansion
 
 set globalError=false
 
-for /f "delims=" %%a in ('Type "schema_errors\%MISSINGSCHEMES%%XMLEXTENSION%"') do (
+for /f "delims=" %%a in ('Type "check_errors\coding_schemes_errors\%MISSINGSCHEMES%%XMLEXTENSION%"') do (
 	rem echo %%a
 	set fileLine="%%a"
 	echo.!fileLine! | findstr /C:"<uri" 1>nul
@@ -38,7 +40,7 @@ if !globalError!==true (
 )
 
 if %globalError%==true (
-	echo [Error] Scheme errors found. Check schema_errors/%MISSINGSCHEMES%%XMLEXTENSION% for more information.
+	echo [Error] Scheme errors found. Check check_errors/coding_schemes_errors/%MISSINGSCHEMES%%XMLEXTENSION% for more information.
 	pause
 )
 
