@@ -37,7 +37,7 @@ if NOT "%CHKVIEW%" == "ALL" call check-dir xml\%CHKVIEW% %CHECK% %CHKVIEW%
 echo Finished check, view = %CHKVIEW%, type = %CHECK%, now combining errors
 rem pause
 
-call combine_errors confirmation_business_processes
+call combine_errors confirmation_business-processes
 call combine_errors confirmation_products
 call combine_errors confirmation
 call combine_errors reporting

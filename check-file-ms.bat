@@ -9,12 +9,12 @@ rem   check-file-ms [dir] [filename] [log_prefix]
 rem
 call env
 
-echo == MS validate %2 in %1
+rem echo == MS validate %2 in %1
 rem 
 set LOG=%3.txt
 set LOG2=%3_err.txt
-if exist %LOG% del /q %LOG%
-if exist %LOG2% del /q %LOG2%
+if exist %LOG% del /q %LOG%>nul 2>&1
+if exist %LOG2% del /q %LOG2%>nul 2>&1
 msxsl %1\%2.xml %SCRIPTDIR%\msvalidate.xsl -v -o %LOG% filename=%2.xml 2> %LOG2%
 
 if  ERRORLEVEL 0 goto delete
@@ -25,8 +25,8 @@ if exist %LOG% type %LOG%
 goto end
 
 :delete
-echo Delete
+rem echo Delete
 if exist %LOG2% type %LOG2%
-if exist %LOG% del /s %LOG%
+if exist %LOG% del /s %LOG%>nul 2>&1
 
 :end
