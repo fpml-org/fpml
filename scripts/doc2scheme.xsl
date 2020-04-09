@@ -78,21 +78,13 @@
 	<!-- skip this due to historical issues -->
 
 	<xsl:template match="scheme[@external = 'yes']" mode="validateUri">
-		<xsl:variable name="uri" select="substring-after(@uri, 'http://www.fpml.org/ext/')"/>
+		<xsl:variable name="uri" select="substring-after(@uri, 'http://www.fpml.org/coding-scheme/external/')"/>
 		<xsl:variable name="canUri" select="substring-after(@canUri, 'http://www.fpml.org/coding-scheme/external/')"/>
-		<xsl:variable name="futureUri" select="substring-after(@futureuri, 'http://www.fpml.org/coding-scheme/external/')"/>
 		<xsl:if test="not(starts-with($uri, $canUri))">
 			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
 			<xsl:message>Invalid uri/canonical URI combination for <xsl:value-of select="@name"/></xsl:message>
 			<xsl:message>URI is <xsl:value-of select="@uri"/></xsl:message>
 			<xsl:message>Canonical URI is <xsl:value-of select="@canUri"/></xsl:message>
-			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
-		</xsl:if>
-		<xsl:if test="not(starts-with($futureUri, $canUri))">
-			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
-			<xsl:message>Invalid canoncial uri/future URI combination for <xsl:value-of select="@name"/></xsl:message>
-			<xsl:message>Canonical URI is <xsl:value-of select="@canUri"/></xsl:message>
-			<xsl:message>Future URI is <xsl:value-of select="@futureuri"/></xsl:message>
 			<xsl:message>!!!!!!!!!!!!!!!!!!!</xsl:message>
 		</xsl:if>
 	</xsl:template>
