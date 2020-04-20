@@ -10,15 +10,15 @@ set VIEW=%1
 if "%VIEW%" == "" set VIEW=confirmation
 if not exist "check_errors\coding_schemes_errors" mkdir check_errors\coding_schemes_errors
 if not exist "check_errors\schema_errors" mkdir check_errors\schema_errors
-copy check_errors\%VIEW%_*_scheme.txt check_errors\coding_schemes_errors\%VIEW%_scheme.txt
-del /q check_errors\%VIEW%_*_scheme.txt
+copy check_errors\%VIEW%_*_scheme.txt check_errors\coding_schemes_errors\%VIEW%_scheme.txt>nul
+del /q check_errors\%VIEW%_*_scheme.txt> NUL 2>&1
 rem copy check_errors\%VIEW%_*_errors.txt check_errors\%VIEW%_schema_errs.txt
 find /v "dsig" check_errors\%VIEW%_*_errors.txt  >> check_errors\schema_errors\%VIEW%_schema_errs.txt
 
 Rem delete the result if size = 0
-for %%A in (check_errors\%VIEW%_schema_errs.txt) do if %%~zA == 0 del check_errors\%VIEW%_schema_errs.txt
-del /q check_errors\%VIEW%_*_errors.txt
+for %%A in (check_errors\%VIEW%_schema_errs.txt) do if %%~zA == 0 del check_errors\%VIEW%_schema_errs.txt> NUL 2>&1
+del /q check_errors\%VIEW%_*_errors.txt> NUL 2>&1
 
-copy check_errors\%VIEW%_*_err.txt check_errors\schema_errors\%VIEW%_ms_schema.txt
-del /q check_errors\%VIEW%_*_err.txt
+copy check_errors\%VIEW%_*_err.txt check_errors\schema_errors\%VIEW%_ms_schema.txt>nul
+del /q check_errors\%VIEW%_*_err.txt> NUL 2>&1
 rem copy check_errors\%VIEW%_*_errors.txt check_errors\%VIEW%_schema_errs.txt
