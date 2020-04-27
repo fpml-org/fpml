@@ -101,4 +101,7 @@ copy %FPMLSPP% %TARGET%
 
 call deltildes.bat
 
+rem delete empty folders
+for /f "delims=" %%d in ('dir /s /b /ad xml ^| sort /r') do rd "%%d" 2>nul
+
 :end
