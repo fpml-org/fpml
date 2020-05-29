@@ -5,7 +5,7 @@ REM Generate the XML documentation for the schema files (to be converted to PDF)
 REM set up environment variables
 
 rem assumes we are in an examples directory
-echo Tidying %1
+rem echo Tidying %1
 set TIDY=%ROOTDIR%%TIDYEXE%
 
 find  "<style>" %1 > NUL

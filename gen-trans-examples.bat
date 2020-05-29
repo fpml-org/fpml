@@ -30,12 +30,12 @@ if "%GENGROUP%" == "\" set GENGROUP=
 
 :generate
 
-echo Prefix is %GENPREFIX%
+rem echo Prefix is %GENPREFIX%
 set SRC=%SOURCEDIR%\%SRCVIEW%%VIEWEXAMPLESDIR%\%GENPREFIX%%GENGROUP%
-echo SRC1 is %SRC%
+rem echo SRC1 is %SRC%
 
 rem if NOT "%GENPREFIX%" == "" set SRC=%SOURCEDIR%\%GENPREFIX%examples\%GENGROUP%
-echo SRC2 is %SRC%
+rem echo SRC2 is %SRC%
 set BUMP=0
 if NOT "%GENPREFIX%" == "" set BUMP=1
 

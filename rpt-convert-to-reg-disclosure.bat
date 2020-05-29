@@ -21,7 +21,7 @@ call env.bat recordkeeping
 
 rem set SRC=%SCRIPTTMPDIR%
 set SRC=intermediate
-echo SRC1 is %SRC%
+rem echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
 

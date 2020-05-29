@@ -20,7 +20,7 @@ call env.bat recordkeeping
 :generate
 
 set SRC=%TARGET%\full-product
-echo SRC1 is %SRC%
+rem echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
 

@@ -530,12 +530,12 @@
 	<xsl:template match="productInformation" priority="10">
 		<xsl:copy>
 			<xsl:variable name="product" select="*[1]/productType"/>
-			<xsl:message>product = <xsl:value-of select="$product"/></xsl:message>
-			<xsl:message>file = <xsl:value-of select="$productDefs-file"/></xsl:message>
-			<xsl:message>Num products = <xsl:value-of select="count($productDefs//prod:product)"/></xsl:message>
+			<!--<xsl:message>product = <xsl:value-of select="$product"/></xsl:message>-->
+			<!--<xsl:message>file = <xsl:value-of select="$productDefs-file"/></xsl:message>-->
+			<!--<xsl:message>Num products = <xsl:value-of select="count($productDefs//prod:product)"/></xsl:message>-->
 			<xsl:variable name="defs" select="$productDefs/prod:product[@product=$product][1]"/>
 			<xsl:if test="$productDefs/prod:product[@product=$product][2]">
-				<xsl:message>******* MULTIPLE DEFS FOR <xsl:value-of select="$product"/></xsl:message>
+				<!--<xsl:message>******* MULTIPLE DEFS FOR <xsl:value-of select="$product"/></xsl:message>-->
 			</xsl:if>
 			<xsl:choose>
 				<xsl:when test="count($defs) != 0">
@@ -556,12 +556,12 @@
 		<xsl:comment>found trade</xsl:comment>
 		<xsl:copy>
 			<xsl:variable name="product" select="*[2]/productType"/>
-			<xsl:message>product = <xsl:value-of select="$product"/></xsl:message>
-			<xsl:message>file = <xsl:value-of select="$productDefs-file"/></xsl:message>
-			<xsl:message>Num products = <xsl:value-of select="count($productDefs//prod:product)"/></xsl:message>
+			<!--<xsl:message>product = <xsl:value-of select="$product"/></xsl:message>-->
+			<!--<xsl:message>file = <xsl:value-of select="$productDefs-file"/></xsl:message>-->
+			<!--<xsl:message>Num products = <xsl:value-of select="count($productDefs//prod:product)"/></xsl:message>-->
 			<xsl:variable name="defs" select="$productDefs/prod:product[@product=$product][1]"/>
 			<xsl:if test="$productDefs/prod:product[@product=$product][2]">
-				<xsl:message>******* MULTIPLE DEFS FOR <xsl:value-of select="$product"/></xsl:message>
+				<!--<xsl:message>******* MULTIPLE DEFS FOR <xsl:value-of select="$product"/></xsl:message>-->
 			</xsl:if>
 			<xsl:choose>
 				<xsl:when test="count($defs) != 0">
@@ -756,7 +756,7 @@
 		<xsl:param name="defs" />
 		<xsl:param name="doc"/>
 		<xsl:variable name="fieldname" select="@reference"/>
-		<xsl:message>[[[[[[ Working on <xsl:value-of select="$fieldname"/> ]]]]</xsl:message>
+		<!--<xsl:message>[[[[[[ Working on <xsl:value-of select="$fieldname"/> ]]]]</xsl:message>-->
 		<xsl:variable name="elem" select="local-name(.)"/>
 
 		<xsl:apply-templates mode="get-xpath-reference" select="$doc">
@@ -795,7 +795,7 @@
 		<xsl:param name="nowrap" select="@nowrap"/>
 		<xsl:variable name="fieldname" select="@paymentstructure"/>
 		<xsl:variable name="elem" select="local-name(.)"/>
-		<xsl:message>Working on payment structure <xsl:value-of select="$fieldname"/>, children=<xsl:value-of select="$children"/>, nowrap=<xsl:value-of select="$nowrap"/>, elem=<xsl:value-of select="$elem"/></xsl:message>
+		<!--<xsl:message>Working on payment structure <xsl:value-of select="$fieldname"/>, children=<xsl:value-of select="$children"/>, nowrap=<xsl:value-of select="$nowrap"/>, elem=<xsl:value-of select="$elem"/></xsl:message>-->
 
 		<xsl:variable name="pmt">
 			<xsl:apply-templates mode="get-xpath-copy-structure" select="$docWithIds">
@@ -814,7 +814,7 @@
 
 	<xsl:template match="*" mode="cleanup-payment" >
 		<xsl:param name="elem" select="local-name(.)"/>
-		<xsl:message>Cleanup payment for <xsl:value-of select="local-name(.)"/> </xsl:message>
+		<!--<xsl:message>Cleanup payment for <xsl:value-of select="local-name(.)"/> </xsl:message>-->
 		<xsl:apply-templates mode="cleanup-payment" select="*">
 			<xsl:with-param name="elem" select="$elem"/>
 		</xsl:apply-templates>
@@ -822,7 +822,7 @@
 
 	<xsl:template match="otherPayment|premium|additionalPayment|payment1|payment2" mode="cleanup-payment" priority="2">
 		<xsl:param name="elem" select="local-name(.)"/>
-		<xsl:message>Cleanup payment for <xsl:value-of select="local-name(.)"/> with elem=<xsl:value-of select="$elem"/></xsl:message>
+		<!--<xsl:message>Cleanup payment for <xsl:value-of select="local-name(.)"/> with elem=<xsl:value-of select="$elem"/></xsl:message>-->
 		<xsl:element name="{$elem}" namespace="{$target.ns}">
 			<xsl:copy-of select="payerPartyReference"/>
 			<xsl:copy-of select="receiverPartyReference"/>
@@ -854,7 +854,7 @@
 		<xsl:param name="fieldname"/>
 		<xsl:param name="elem"/>
 		<xsl:variable name="xpath" select="$defs/prod:section/prod:field[@name=$fieldname]"/>
-		<xsl:message>[[[[[ Working on <xsl:value-of select="$fieldname"/>, xpath=<xsl:value-of select="$xpath"/> ]]]]]]</xsl:message>
+		<!--<xsl:message>[[[[[ Working on <xsl:value-of select="$fieldname"/>, xpath=<xsl:value-of select="$xpath"/> ]]]]]]</xsl:message>-->
 		<!--
 		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
 		-->
@@ -865,7 +865,7 @@
 					<xsl:with-param name="xpath" select="$xpath"/>
 				</xsl:apply-templates>
 			</xsl:variable>
-			<xsl:message>[[[[[[[[  idval=<xsl:value-of select="$idval"/> ]]]]]]]]</xsl:message>
+			<!--<xsl:message>[[[[[[[[  idval=<xsl:value-of select="$idval"/> ]]]]]]]]</xsl:message>-->
 			<xsl:if test="string-length($idval) &gt; 0">
 				<xsl:element name="{$elem}">
 					<xsl:attribute name="href" select="$idval"/>
@@ -887,7 +887,7 @@
 		<xsl:param name="debug" select="0"/>
 
 		<xsl:if test="$debug=1">
-			<xsl:message><xsl:value-of select="$fieldname"/> <xsl:value-of select="$xpath"/></xsl:message>
+			<!--<xsl:message><xsl:value-of select="$fieldname"/> <xsl:value-of select="$xpath"/></xsl:message>-->
 		</xsl:if>
 
 		<xsl:apply-templates mode="xpath-copy-structure" select=".">
@@ -918,21 +918,21 @@
 			</xsl:call-template>
 		</xsl:variable>
 		<xsl:if test="contains($xpath, 'tradeHeader')">
-			<xsl:message>********* got <xsl:value-of select="$xp3"/>, <xsl:value-of select="$xp4"/> ****** <xsl:value-of select="saxon:evaluate($xp4)"/> </xsl:message>
+			<!--<xsl:message>********* got <xsl:value-of select="$xp3"/>, <xsl:value-of select="$xp4"/> ****** <xsl:value-of select="saxon:evaluate($xp4)"/> </xsl:message>-->
 		</xsl:if>
 		<xsl:if test="contains($xpath, 'fixedRateSchedule')">
-			<xsl:message>********* got <xsl:value-of select="$xp3"/>, <xsl:value-of select="$xp4"/> ******  </xsl:message>
+			<!--<xsl:message>********* got <xsl:value-of select="$xp3"/>, <xsl:value-of select="$xp4"/> ******  </xsl:message>-->
 		</xsl:if>
 		<xsl:choose>
 			<xsl:when test="contains($xp4, 'if(')">
-				<xsl:message>**** evaluating <xsl:value-of select="$xp4"/> ****</xsl:message>
+				<!--<xsl:message>**** evaluating <xsl:value-of select="$xp4"/> ****</xsl:message>-->
 				<xsl:apply-templates mode="evaluate-if-xpath" select=".">
 					<xsl:with-param name="xpath" select="$xp4"/>
 				</xsl:apply-templates>
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:if test="contains($xp4, 'additional')">
-					<xsl:message>Evaluating <xsl:value-of select="$xp4"/></xsl:message>	
+					<!--<xsl:message>Evaluating <xsl:value-of select="$xp4"/></xsl:message>	-->
 				</xsl:if>
 				<xsl:value-of select="saxon:evaluate($xp4)"/>
 			</xsl:otherwise>
@@ -959,7 +959,7 @@
 			</xsl:call-template>
 		</xsl:variable>
 		<xsl:variable name="test" select="substring($args, 1, string-length($args) - $commaloc - 1)"/>
-		<xsl:message> !!!! test has <xsl:value-of select="$test"/> </xsl:message>
+		<!--<xsl:message> !!!! test has <xsl:value-of select="$test"/> </xsl:message>-->
 		<xsl:variable name="rest" select="substring($args, string-length($args) - $commaloc + 1)"/>
 		<xsl:variable name="restchars" select="string-to-codepoints($rest)"/>
 		<xsl:variable name="commaloc2">
@@ -970,25 +970,25 @@
 			</xsl:call-template>
 		</xsl:variable>
 		<xsl:variable name="trueval" select="substring($rest, 1, string-length($rest) - $commaloc2 - 1)"/>
-		<xsl:message> !!!! true val has <xsl:value-of select="$trueval"/> </xsl:message>
+		<!--<xsl:message> !!!! true val has <xsl:value-of select="$trueval"/> </xsl:message>-->
 		<xsl:variable name="falseval" select="substring($rest, string-length($rest) - $commaloc2 + 1)"/>
-		<xsl:message> !!!! false val has <xsl:value-of select="$falseval"/> </xsl:message>
+		<!--<xsl:message> !!!! false val has <xsl:value-of select="$falseval"/> </xsl:message>-->
 		<xsl:variable name="testval" >
 			<xsl:apply-templates select="." mode="evaluate-xpath">
 				<xsl:with-param name="xpath" select="$test"/>
 			</xsl:apply-templates>
 		</xsl:variable>
 
-		<xsl:message> !!!! test val has <xsl:value-of select="$testval"/> </xsl:message>
+		<!--<xsl:message> !!!! test val has <xsl:value-of select="$testval"/> </xsl:message>-->
 		<xsl:choose>
 			<xsl:when test="string($testval) = 'true'">
-				<xsl:message> ! got true </xsl:message>
+				<!--<xsl:message> ! got true </xsl:message>-->
 				<xsl:apply-templates select="." mode="evaluate-xpath">
 					<xsl:with-param name="xpath" select="$trueval"/>
 				</xsl:apply-templates>
 			</xsl:when>
 			<xsl:otherwise>
-				<xsl:message> ! got false </xsl:message>
+				<!--<xsl:message> ! got false </xsl:message>-->
 				<xsl:apply-templates select="." mode="evaluate-xpath">
 					<xsl:with-param name="xpath" select="$falseval"/>
 				</xsl:apply-templates>
@@ -1083,7 +1083,7 @@
 		<xsl:variable name="xp2" select="replace($xp1, 'rec:\$counterPartyRef', '//rec:counterPartyReference/@href')"/>
 		<xsl:variable name="xp3" select="replace($xp2, '$counterPartyRef', '//rec:counterPartyReference/@href')"/>
 		<xsl:if test="$has">
-			<xsl:message> !!! mapped xpath = <xsl:value-of select="$xp3"/> </xsl:message>
+			<!--<xsl:message> !!! mapped xpath = <xsl:value-of select="$xp3"/> </xsl:message>-->
 		</xsl:if>
 		<xsl:value-of select="$xp3"/>
 	</xsl:template>

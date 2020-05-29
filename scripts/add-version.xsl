@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!--Script to add the version information to the schema and to example files, and translate for view-specific overrides -->
-<xsl:stylesheet version="1.0" 
+<xsl:stylesheet version="2.0" 
 	xmlns:xsl="http://www.w3.org/1999/XSL/Transform" 
 	xmlns:common="http://exslt.org/common" 
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
@@ -137,7 +137,7 @@
         </xsl:template>
 	<!-- conversion for schema files -->
 	<xsl:template match="xsd:schema" mode="add-version" >
-		<xsl:message>View is <xsl:value-of select="$view"/></xsl:message>
+		<!--<xsl:message>View is <xsl:value-of select="$view"/></xsl:message>-->
 		<!-- overrides for this view -->
 		<xsl:variable name="overrides" select="xsd:annotation/xsd:appinfo/view:override[@view=$view]"/>
 		<!-- is this skipped in this view? -->
@@ -196,7 +196,7 @@
 			<!-- recursively generate the rest of the schema -->
 			<xsl:apply-templates select="node()" mode="conv.schema"/>
 		</xsd:schema>
-		<xsl:message>done applying view <xsl:value-of select="$view"/></xsl:message>
+		<!--<xsl:message>done applying view <xsl:value-of select="$view"/></xsl:message>-->
 	</xsl:template>
 	<xsl:template name="get.view.prefix">
 		<xsl:choose>
@@ -325,7 +325,7 @@
 				<xsl:copy-of select="$cont"/>
 			</xsl:when>
 			<xsl:otherwise>
-				<xsl:message>Skipped an empty sequence.</xsl:message>
+				<!--<xsl:message>Skipped an empty sequence.</xsl:message>-->
 				<!--	<xsl:comment>View Generation: Skipped an empty sequence.</xsl:comment> -->
 			</xsl:otherwise>
 		</xsl:choose>
@@ -341,7 +341,7 @@
 				<xsl:copy-of select="$cont"/>
 			</xsl:when>
 			<xsl:when test="(count($cont/xsd:choice/*) - count($cont/xsd:choice/xsd:annotation)) = 1">
-				<xsl:message>Removed a degenerate choice.</xsl:message>
+				<!--<xsl:message>Removed a degenerate choice.</xsl:message>-->
 				<!-- <xsl:comment>View Generation: Removed a degenerate choice.</xsl:comment> -->
 				<xsl:choose>
 					<xsl:when test="xsd:annotation/xsd:appinfo/view:override[@view=$view]/@minOccurs = 1">
@@ -362,7 +362,7 @@
 				</xsl:choose>
 			</xsl:when>
 			<xsl:otherwise>
-				<xsl:message>Skipped an empty choice.</xsl:message>
+				<!--<xsl:message>Skipped an empty choice.</xsl:message>-->
 				<!-- <xsl:comment>View Generation: Skipped an empty choice.</xsl:comment> -->
 			</xsl:otherwise>
 		</xsl:choose>
@@ -387,7 +387,7 @@
 		-->
 		<xsl:choose>
 			<xsl:when test="$retain">	<!-- if "retain" option is selected ... -->
-				<xsl:message>Found retain for <xsl:value-of select="local-name(.)"/>:<xsl:value-of select="@name"/></xsl:message>
+				<!--<xsl:message>Found retain for <xsl:value-of select="local-name(.)"/>:<xsl:value-of select="@name"/></xsl:message>-->
 				<xsl:apply-templates select="." mode="migrate"/>
 			</xsl:when>
 			<xsl:when test="not($excluded) and not($skip) and not ($retain)"> <!-- if not skipped or retained -->
@@ -541,7 +541,7 @@
 	<xsl:template match="xsd:choice" mode="do.all.optional">
 		<xsl:param name="overrides"/>
 		<xsl:variable name="override" select="$overrides[@minOccurs]"/>
-		<xsl:message>working on optional in choice in <xsl:value-of select="ancestor::*/@name"/></xsl:message>
+		<!--<xsl:message>working on optional in choice in <xsl:value-of select="ancestor::*/@name"/></xsl:message>-->
 		<xsl:if test="$all.optional and not($override) and not(local-name(..)='group') and not(local-name(..)='complexType')">   <!-- if default to optional and not overridden and not one of a choice, make optional -->
 			<!--
 			<xsl:message>defaulting to optional in <xsl:value-of select="local-name(.)"/></xsl:message>
@@ -561,7 +561,7 @@
 				<xsl:variable name="isDefaulted" select="$atname='minOccurs' or $atname = 'maxOccurs'"/>
 				<xsl:variable name="isDefault" select="$override and $isDefaulted"/>
 				<!-- when attribute is overridden, adjust -->
-				<xsl:if test="not($isDefault = 'true')">
+				<xsl:if test="not($isDefault and boolean('true'))">
 					<xsl:attribute name="{$atname}">
 						<xsl:value-of select="$override"/>
 					</xsl:attribute>
@@ -587,7 +587,8 @@
 		<xsl:variable name="atname" select="local-name(.)"/>
 		<xsl:variable name="isDefaulted" select="$atname='minOccurs' or $atname = 'maxOccurs'"/>
 		<xsl:variable name="isDefault" select=". = 1 and $isDefaulted"/>
-		<xsl:if test="not($isDefault = 'true')">
+		<xsl:variable name="isDefault" select="number(.) and $isDefaulted"/>
+		<xsl:if test="not($isDefault and boolean('true'))">
 			<xsl:copy-of select="."/>
 		</xsl:if>
         </xsl:template>

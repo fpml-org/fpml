@@ -373,7 +373,7 @@
 
 	<xsl:template match="*" mode="evaluate-xpath" >
 		<xsl:param name="xpath"/>
-		<xsl:message>#### Evaluate xpath <xsl:value-of select="$xpath"/>####</xsl:message>
+		<!--<xsl:message>#### Evaluate xpath <xsl:value-of select="$xpath"/>####</xsl:message>-->
 		<xsl:variable name="xp2" select="replace($xpath, 'rec:nonpublicExecutionReport/', '')"/>
 		<xsl:variable name="xp21" select="replace($xp2, 'rec:trade/rec:tradeHeader', 'rec:transactionIdentification')"/> <!-- for trade date -->
 		<xsl:variable name="xp3" select="replace($xp21, 'rec:trade/', 'rec:productInformation/')"/>
@@ -383,12 +383,12 @@
 			</xsl:call-template>
 		</xsl:variable>
 		<xsl:if test="contains($xpath, 'tradeHeader')">
-			<xsl:message>********* got <xsl:value-of select="$xp3"/>, <xsl:value-of select="$xp4"/> ****** <xsl:value-of select="saxon:evaluate($xp4)"/> </xsl:message>
+			<!--<xsl:message>********* got <xsl:value-of select="$xp3"/>, <xsl:value-of select="$xp4"/> ****** <xsl:value-of select="saxon:evaluate($xp4)"/> </xsl:message>-->
 		</xsl:if>
 		<xsl:comment>eval xpath <xsl:value-of select="$xp4"/></xsl:comment>
 		<xsl:choose>
 			<xsl:when test="contains($xp4, 'if(')">
-				<xsl:message>**** evaluating <xsl:value-of select="$xp4"/> ****</xsl:message>
+				<!--<xsl:message>**** evaluating <xsl:value-of select="$xp4"/> ****</xsl:message>-->
 				<xsl:apply-templates mode="evaluate-if-xpath" select=".">
 					<xsl:with-param name="xpath" select="$xp4"/>
 				</xsl:apply-templates>
@@ -419,7 +419,7 @@
 			</xsl:call-template>
 		</xsl:variable>
 		<xsl:variable name="test" select="substring($args, 1, string-length($args) - $commaloc - 1)"/>
-		<xsl:message> !!!! test has <xsl:value-of select="$test"/> </xsl:message>
+		<!--<xsl:message> !!!! test has <xsl:value-of select="$test"/> </xsl:message>-->
 		<xsl:variable name="rest" select="substring($args, string-length($args) - $commaloc + 1)"/>
 		<xsl:variable name="restchars" select="string-to-codepoints($rest)"/>
 		<xsl:variable name="commaloc2">
@@ -430,25 +430,25 @@
 			</xsl:call-template>
 		</xsl:variable>
 		<xsl:variable name="trueval" select="substring($rest, 1, string-length($rest) - $commaloc2 - 1)"/>
-		<xsl:message> !!!! true val has <xsl:value-of select="$trueval"/> </xsl:message>
+		<!--<xsl:message> !!!! true val has <xsl:value-of select="$trueval"/> </xsl:message>-->
 		<xsl:variable name="falseval" select="substring($rest, string-length($rest) - $commaloc2 + 1)"/>
-		<xsl:message> !!!! false val has <xsl:value-of select="$falseval"/> </xsl:message>
+		<!--<xsl:message> !!!! false val has <xsl:value-of select="$falseval"/> </xsl:message>-->
 		<xsl:variable name="testval" >
 			<xsl:apply-templates select="." mode="evaluate-xpath">
 				<xsl:with-param name="xpath" select="$test"/>
 			</xsl:apply-templates>
 		</xsl:variable>
 
-		<xsl:message> !!!! test val has <xsl:value-of select="$testval"/> </xsl:message>
+		<!--<xsl:message> !!!! test val has <xsl:value-of select="$testval"/> </xsl:message>-->
 		<xsl:choose>
 			<xsl:when test="string($testval) = 'true'">
-				<xsl:message> ! got true </xsl:message>
+				<!--<xsl:message> ! got true </xsl:message>-->
 				<xsl:apply-templates select="." mode="evaluate-xpath">
 					<xsl:with-param name="xpath" select="$trueval"/>
 				</xsl:apply-templates>
 			</xsl:when>
 			<xsl:otherwise>
-				<xsl:message> ! got false </xsl:message>
+				<!--<xsl:message> ! got false </xsl:message>-->
 				<xsl:apply-templates select="." mode="evaluate-xpath">
 					<xsl:with-param name="xpath" select="$falseval"/>
 				</xsl:apply-templates>
@@ -464,7 +464,7 @@
 		<xsl:variable name="xp2" select="replace($xp1, 'rec:\$counterPartyRef', '//rec:counterPartyReference/@href')"/>
 		<xsl:variable name="xp3" select="replace($xp2, '$counterPartyRef', '//rec:counterPartyReference/@href')"/>
 		<xsl:if test="$has">
-			<xsl:message> !!! mapped xpath = <xsl:value-of select="$xp3"/> </xsl:message>
+			<!--<xsl:message> !!! mapped xpath = <xsl:value-of select="$xp3"/> </xsl:message>-->
 		</xsl:if>
 		<xsl:value-of select="$xp3"/>
 	</xsl:template>
@@ -525,7 +525,7 @@
 		<xsl:param name="doc"/>
 		<xsl:param name="docWIds" select="$docWithIds"/>
 		<xsl:variable name="fieldname" select="@reference"/>
-		<xsl:message>[[[[[[ Working on <xsl:value-of select="$fieldname"/> ]]]]</xsl:message>
+		<!--<xsl:message>[[[[[[ Working on <xsl:value-of select="$fieldname"/> ]]]]</xsl:message>-->
 		<xsl:variable name="elem" select="local-name(.)"/>
 
 		<xsl:apply-templates mode="get-xpath-reference" select="$doc">
@@ -540,7 +540,7 @@
 		<xsl:param name="fieldname"/>
 		<xsl:param name="elem"/>
 		<xsl:variable name="xpath" select="$defs/field:field[@name=$fieldname]/@xpath"/>
-		<xsl:message>[[[[[ Working on <xsl:value-of select="$fieldname"/>, xpath=<xsl:value-of select="$xpath"/> ]]]]]]</xsl:message>
+		<!--<xsl:message>[[[[[ Working on <xsl:value-of select="$fieldname"/>, xpath=<xsl:value-of select="$xpath"/> ]]]]]]</xsl:message>-->
 		<!--
 		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
 		-->
@@ -551,7 +551,7 @@
 					<xsl:with-param name="xpath" select="$xpath"/>
 				</xsl:apply-templates>
 			</xsl:variable>
-			<xsl:message>[[[[[[[[  idval=<xsl:value-of select="$idval"/> ]]]]]]]]</xsl:message>
+			<!--<xsl:message>[[[[[[[[  idval=<xsl:value-of select="$idval"/> ]]]]]]]]</xsl:message>-->
 			<xsl:if test="string-length($idval) &gt; 0">
 				<xsl:element name="{$elem}">
 					<xsl:attribute name="href" select="$idval"/>
@@ -567,7 +567,7 @@
 		<xsl:param name="nowrap" select="@nowrap"/>
 		<xsl:param name="docWIds" select="$docWithIds"/>
 		<xsl:variable name="fieldname" select="@structure"/>
-		<xsl:message>Working on <xsl:value-of select="$fieldname"/></xsl:message>
+		<!--<xsl:message>Working on <xsl:value-of select="$fieldname"/></xsl:message>-->
 		<xsl:variable name="elem" select="local-name(.)"/>
 
 		<xsl:apply-templates mode="get-xpath-copy-structure" select="$docWIds">
@@ -588,7 +588,7 @@
 		<xsl:param name="skipelement" select="false"/>
 		<xsl:param name="docWIds" select="$docWithIds"/>
 		<xsl:param name="xpath" select="$defs/field:field[@name=$fieldname]/@xpath"/>
-		<xsl:message>%%%% Working on <xsl:value-of select="$fieldname"/>, xpath=<xsl:value-of select="$xpath"/>, wrap=<xsl:value-of select="$wrap"/> %%%%</xsl:message>
+		<!--<xsl:message>%%%% Working on <xsl:value-of select="$fieldname"/>, xpath=<xsl:value-of select="$xpath"/>, wrap=<xsl:value-of select="$wrap"/> %%%%</xsl:message>-->
 		<!--
 		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
 		-->
@@ -613,7 +613,7 @@
 		<xsl:param name="template"/>
 		<xsl:param name="docWIds" select="$docWithIds"/>
 		<xsl:param name="xpath" select="$defs/field:field[@name=$fieldname]/@xpath"/>
-		<xsl:message>%%%% Working on <xsl:value-of select="$fieldname"/>, xpath=<xsl:value-of select="$xpath"/>, wrap=<xsl:value-of select="$wrap"/> %%%%</xsl:message>
+		<!--<xsl:message>%%%% Working on <xsl:value-of select="$fieldname"/>, xpath=<xsl:value-of select="$xpath"/>, wrap=<xsl:value-of select="$wrap"/> %%%%</xsl:message>-->
 		<!--
 		<xsl:comment> Copy wrapper <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
 		-->
@@ -631,7 +631,7 @@
 			<xsl:message>xp4=<xsl:value-of select="$xp4"/></xsl:message>
 			<xsl:variable name="idval" select="saxon:evaluate($xp4)"/>
 			-->
-			<xsl:message>%%%%%%% idval=<xsl:value-of select="$idval"/> %%%%%%%%%%%%</xsl:message>
+			<!--<xsl:message>%%%%%%% idval=<xsl:value-of select="$idval"/> %%%%%%%%%%%%</xsl:message>-->
 			<!--
 			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xpath"/>, tweaked = <xsl:value-of select="$xp4"/>, id val is <xsl:value-of select="$idval"/></xsl:comment>
 			<xsl:comment>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xpath"/>, tweaked = <xsl:value-of select="$xp3"/></xsl:comment>

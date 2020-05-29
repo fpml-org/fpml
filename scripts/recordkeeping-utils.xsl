@@ -131,7 +131,7 @@
 		<xsl:variable name="copyatts" select="@copyatts='true'"/>
 		<xsl:variable name="fieldname" select="@copy"/>
 		<xsl:variable name="children" select="@children"/>
-		<xsl:message>Working on <xsl:value-of select="$fieldname"/>, mode = <xsl:value-of select="$mode"/>, wrap=<xsl:value-of select="$wrap"/></xsl:message>
+		<!--<xsl:message>Working on <xsl:value-of select="$fieldname"/>, mode = <xsl:value-of select="$mode"/>, wrap=<xsl:value-of select="$wrap"/></xsl:message>-->
 		<!--
 		<xsl:comment>copy <xsl:value-of select="$fieldname"/>, doc has <xsl:value-of select="$docWIds"/>, wrap=<xsl:value-of select="$wrap"/></xsl:comment>
 		-->
@@ -160,7 +160,7 @@
 		<xsl:variable name="elem" select="local-name(.)"/>
 		<xsl:variable name="xpath" select="@copywrapper"/>
 		<xsl:variable name="template" select="."/>
-		<xsl:message>Working on <xsl:value-of select="$xpath"/></xsl:message>
+		<!--<xsl:message>Working on <xsl:value-of select="$xpath"/></xsl:message>-->
 
 		<xsl:apply-templates mode="get-xpath-copy-wrapper" select="$docWithIds">
 			<xsl:with-param name="fieldname" select="$fieldname"/>
@@ -195,9 +195,9 @@
 			<xsl:message>xp4=<xsl:value-of select="$xp4"/></xsl:message>
 			<xsl:variable name="idval" select="saxon:evaluate($xp4)"/>
 			-->
-			<xsl:message>%%%%%%% idval=<xsl:value-of select="$idval"/> %%%%%%%%%%%%</xsl:message>
+			<!--<xsl:message>%%%%%%% idval=<xsl:value-of select="$idval"/> %%%%%%%%%%%%</xsl:message>-->
 			<xsl:if test="number($debug)&gt;1">
-				<xsl:message>xpath= <xsl:value-of select="$xpath"/>, idval=<xsl:value-of select="$idval"/>, wrap=<xsl:value-of select="$wrap"/> children=<xsl:value-of select="$children"/>, skipelem=<xsl:value-of select="$skipelement"/>, elem=<xsl:value-of select="$elem"/> </xsl:message>
+				<!--<xsl:message>xpath= <xsl:value-of select="$xpath"/>, idval=<xsl:value-of select="$idval"/>, wrap=<xsl:value-of select="$wrap"/> children=<xsl:value-of select="$children"/>, skipelem=<xsl:value-of select="$skipelement"/>, elem=<xsl:value-of select="$elem"/> </xsl:message>-->
 				<xsl:comment>xpath= <xsl:value-of select="$xpath"/>, idval=<xsl:value-of select="$idval"/>, wrap=<xsl:value-of select="$wrap"/> children=<xsl:value-of select="$children"/> </xsl:comment>
 			</xsl:if>
 			<!--
@@ -217,7 +217,7 @@
 						<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]"/>
 					</xsl:when>
 					<xsl:when test="$children">
-						<xsl:message>doing children for <xsl:value-of select="$elem"/></xsl:message>
+						<!--<xsl:message>doing children for <xsl:value-of select="$elem"/></xsl:message>-->
 						<xsl:element name="{$elem}" namespace="{$target.ns}">
 							<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]/*"/>
 							<xsl:apply-templates mode="strip-id" select ="$docWIds//*[@xxxid = $idval]/text()"/>
@@ -260,13 +260,13 @@
 		<xsl:param name="debug" select="0"/>
 		<xsl:param name="xpath" select="(@xpath|$defs/field:field[@name=$fieldname]/@xpath|$defs/prod:section/prod:field[@name=$fieldname])[1]"/>
 		<xsl:if test="($defs/prod:section/prod:field[@name=$fieldname])[2]">
-			<xsl:message> Duplicate def for <xsl:value-of select="$fieldname"/></xsl:message>
+			<!--<xsl:message> Duplicate def for <xsl:value-of select="$fieldname"/></xsl:message>-->
 		</xsl:if>
 		<!--
 		<xsl:comment> Processing <xsl:value-of select="$fieldname"/> for <xsl:value-of select="$elem"/>, xpath = <xsl:value-of select="$xpath"/></xsl:comment>
 		-->
 		<xsl:if test="$debug &gt; 0">
-			<xsl:message> <xsl:value-of select="$fieldname"/> Xpath is <xsl:value-of select="$xpath"/></xsl:message>
+			<!--<xsl:message> <xsl:value-of select="$fieldname"/> Xpath is <xsl:value-of select="$xpath"/></xsl:message>-->
 			<xsl:comment> Xpath is <xsl:value-of select="$xpath"/></xsl:comment>
 		</xsl:if>
 
@@ -283,11 +283,11 @@
 				</xsl:apply-templates>
 			</xsl:variable>
 			<xsl:if test="$debug =2">
-			<xsl:message>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xp2"/></xsl:message>
-			<xsl:message>Current node is <xsl:value-of select="local-name(.)"/></xsl:message>
-			<xsl:message>Child node is <xsl:value-of select="local-name(*[1])"/></xsl:message>
-			<xsl:message>value= <xsl:value-of select="$val"/></xsl:message>
-			<xsl:message>element name= <xsl:value-of select="$elem"/></xsl:message>
+			<!--<xsl:message>For <xsl:value-of select="$fieldname"/>, xpath is <xsl:value-of select="$xp2"/></xsl:message>-->
+			<!--<xsl:message>Current node is <xsl:value-of select="local-name(.)"/></xsl:message>-->
+			<!--<xsl:message>Child node is <xsl:value-of select="local-name(*[1])"/></xsl:message>-->
+			<!--<xsl:message>value= <xsl:value-of select="$val"/></xsl:message>-->
+			<!--<xsl:message>element name= <xsl:value-of select="$elem"/></xsl:message>-->
 			</xsl:if>
 			<xsl:if test="string-length($val) &gt; 0">
 				<xsl:element name="{$elem}" namespace="{$target.ns}"><xsl:value-of select="$val"/></xsl:element>

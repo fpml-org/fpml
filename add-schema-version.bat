@@ -25,7 +25,7 @@ set DESTFN=%FN%-%VER%
 
 if "%FN%" == "%XMLDSIGCORESCHEMAFILEWITHOUTXSD%" goto copyfile
 
-echo Add ver %SRC%\%FN% to %DESTDIR%\%DESTFN%
+echo Generate ver %SRC%\%FN% to %DESTDIR%\%DESTFN%
 
 set VIEW_PARAM=
 if not "%VIEW%" == "" set VIEW_PARAM=view=%VIEW%

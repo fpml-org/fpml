@@ -918,7 +918,7 @@
 		<xsl:variable name="rules" select="$validation.rules[@product=$product]"/>
 		<xsl:for-each select="$rules">
 			<xsl:variable name="rule" select="concat('./',.)"/>
-			<xsl:message>Validate <xsl:value-of select="$rule"/></xsl:message>
+			<!--<xsl:message>Validate <xsl:value-of select="$rule"/></xsl:message>-->
 			<xsl:for-each select="$this">
 				<xsl:variable name="result" select="saxon:evaluate($rule)"/>
 				<xsl:if test="not(boolean($result))">

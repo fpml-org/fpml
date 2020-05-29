@@ -13,7 +13,7 @@ rem 	update-example-versions 5-0 confirmation
 rem
 
 
-echo ***** Update Examples version %1 %2 %3 %4
+rem echo ***** Update Examples version %1 %2 %3 %4
 
 set GROUP=%1
 if "%GROUP%" == "" goto end
@@ -33,12 +33,12 @@ rem if "%GROUP%" == "loan" if not "%VIEW%" == "reporting" goto skip    201502 LL
 
 :generate
 
-echo Prefix is %PREFIX%
+rem echo Prefix is %PREFIX%
 set SRC=%SOURCEDIR%\%VIEW%%VIEWEXAMPLESDIR%\%PREFIX%%GROUP%
-echo SRC1 is %SRC%
+rem echo SRC1 is %SRC%
 
 rem if NOT "%PREFIX%" == "" set SRC=%SOURCEDIR%\%PREFIX%examples\%GROUP%
-echo SRC2 is %SRC%
+rem echo SRC2 is %SRC%
 set BUMP=0
 if NOT "%PREFIX%" == "" set BUMP=1
 

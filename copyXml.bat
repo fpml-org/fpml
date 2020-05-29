@@ -37,18 +37,18 @@ if not exist %TARGET% md %TARGET%
 
 
 if /i "%SCOPE%" == "ex" goto ex
-del /q %TARGET%\*%XSDEXTENSION%
+del /q %TARGET%\*%XSDEXTENSION% > NUL 2>&1
 
 rem generate schema files from source to xml directory 
 set VERSION=%TARGET_VER%
 call add-schema-versions %VERSION% %VIEW%
 
-call tidy-schemas %XMLDIR%\%VIEW%
+rem call tidy-schemas %XMLDIR%\%VIEW%
 
 
 :ex
 if /i "%SCOPE%" == "%SCHEMA%" goto end
-del /s /q %TARGET%\*%XMLEXTENSION%
+del /s /q %TARGET%\*%XMLEXTENSION% > NUL 2>&1
 call generate-view-examples %VERSION% %VIEW%
 if "%VIEW%" == "%LEGAL%" goto gen
 call tidy-examples %XMLDIR%\%VIEW%

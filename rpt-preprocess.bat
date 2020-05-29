@@ -19,7 +19,7 @@ call env.bat recordkeeping
 :generate
 
 set SRC=%SOURCEDIR%\recordkeeping-view-examples\samples
-echo SRC1 is %SRC%
+rem echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
 

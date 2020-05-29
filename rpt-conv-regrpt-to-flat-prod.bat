@@ -1,4 +1,4 @@
-rem @echo off
+@echo off
 rem Author:  Brian Lynn, GEM, for ISDA
 rem Oct 2015
 rem Copyright (c) 2002-2015

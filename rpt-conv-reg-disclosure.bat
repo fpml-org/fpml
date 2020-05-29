@@ -1,4 +1,4 @@
-rem @echo off
+@echo off
 rem Author:  Brian Lynn, GEM, for ISDA
 rem Oct 2015
 rem Copyright (c) 2002-2015
@@ -17,8 +17,8 @@ set DESTFN=%FN%
 
 echo Generate ver %SRC%\%FN% to %DESTDIR%\%DESTFN% 
 
-echo on
+rem echo on
 %SAXON8%  -o %DESTDIR%\%DESTFN%.xml %SRC%/%FN%.xml %SCRIPTDIR%\recordkeeping-convert-to-reg-disc.xsl 
-echo off
+rem echo off
 
 if errorlevel 1 del  %DESTDIR%\%DESTFN%.xml 
