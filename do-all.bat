@@ -135,7 +135,7 @@ call do-validation-rules.bat %GENVIEW%
 echo  --------------------------------------------------------------------
 rem Merge subschemas into one master schema.
 rem echo Generating merged schema for %GENVIEW%
-rem call do-schema-merge-xsd.bat %GENVIEW%
+call do-schema-merge-xsd.bat %GENVIEW%
 rem echo  --------------------------------------------------------------------
 
 :end
