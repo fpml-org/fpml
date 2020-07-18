@@ -30,7 +30,7 @@ rem used in: createEntities.bat
 set STATUSREVISION=1
 rem build numer of the current version
 rem used in: createEntities.bat
-set BUILDNUMBER=8
+set BUILDNUMBER=9
 rem previous version url
 rem used in: createEntities.bat
 set PREVIOUSVERSIONURL=http://www.fpml.org/spec/FpML-5-11-5-TR-1/
@@ -764,7 +764,7 @@ SET DOCFLEX=C:\Software\docflex-xml-1.9.0
 
 rem xmlSpy directory
 rem used in do-schemaDocumentation.bat
-SET XMLSPY=C:\Program Files\Altova\XMLSpy2019
+SET XMLSPY=C:\Program Files\Altova\XMLSpy2013
 
 rem doc to pdf converter
 rem used in moveFiles.bat
