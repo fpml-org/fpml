@@ -11,6 +11,7 @@ if "%VIEW%" == "%REPORTING%" goto run
 if "%VIEW%" == "%RECORDKEEPING%" goto run
 if "%VIEW%" == "%TRANSPARENCY%" goto run
 if "%VIEW%" == "%PRETRADE%" goto run
+if "%VIEW%" == "%LEGAL%" goto run
 goto end
 
 :run
