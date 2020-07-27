@@ -1,0 +1,1198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="LEGAL ARCHITECTURE" view="legal">
+	<!-- the content of the scope section is gotten from the legal-scope.xml file-->&legal.scope; 
+	<section name="Introduction">
+		<paragraph>The practicability of developing an electronic representation of legal documents has been a topic for discussion among marketplace practitioners and regulators for a long time.  The general consensus has been that the more normalized the underlying legal document is, the easier it is to make an effective use of the resulting electronic representation of it.</paragraph>
+		<paragraph>In that respect, the publication by ISDA of the Standard Credit Support Annex (Standard CSA) in June 2013 was the opportunity to initiate the development of an electronic representation for legal documents, because its aim is to provide a variant of the ISDA Credit Support Annex which standardizes all terms that impact the swap pricing.</paragraph>
+		<paragraph>The development of an electronic representation for legal document was hence initiated in the fall of 2013 by the FpML Standard CSA Working Group, with two goals:</paragraph>
+		<bullets>
+			<bullet>
+				<paragraph>Provide an electronic representation of the Standard CSA document, which can help supporting the development of document matching and repository services at the marketplace level.  It is expected that this can in turn facilitate the on-boarding and usage of such document, as well as help preserve its standardized features.</paragraph>
+			</bullet>
+			<bullet>
+				<paragraph>Create an XML structure that can be extended over time to other legal documents, similar to what has been done for trade records.</paragraph>
+			</bullet>
+		</bullets>
+		<paragraph>The resulting work was published as part of the version 5.7 of FpML.</paragraph>
+		<paragraph>This initial representation was then upgraded in early 2015 to take into consideration the further version of the Standard CSA, published by ISDA in November 2014, and the resulting work was incorporated as part of the version 5.8 of FpML.</paragraph>
+		<bullets>
+			<bullet>The 2013 and 2014 versions of the Standard Credit Support Annex (SCSA) are available in the ISDA Bookstore, under the <link url="http://www.isda.org/publications/isdacredit-users.aspx" external="true">ISDA Credit Support Documentation</link> section.</bullet>			
+			<!--			
+			<bullet>November 2014 - ISDA Publishes the 2014 Standard Credit Support Annex (SCSA)</bullet>
+			<bullet><link url="http://www2.isda.org/attachment/NTYyNQ==/SCSA%20Publication%20Final%202013-06-07.pdf" external="true">June 2013 - ISDA Publishes the 2013 Standard Credit Support Annex (SCSA)</link></bullet>
+			<bullet><link url="http://www2.isda.org/attachment/NTYwMQ==/SCSA%20Media%20Slides%2011%202%202011%20(revised).pdf" external="true">May 2012 - Slide presentation about the SCSA</link></bullet>
+			<bullet><link url="http://www2.isda.org/attachment/MzcwNw==/Standard%20CSA%20Press%20Release%2011%203%202011.pdf" external="true">November 2011 - ISDA Leads Industry Effort to Standardize the Credit Support Annex </link></bullet>-->		</bullets>
+	</section>
+	<section name="The Implementation Principles">
+		<paragraph>The FpML Legal implementation has been guided by two principles: focus on representing the elections and variables, rather than the whole legal document, and provide a balance between standardization and flexibility through the usage of schemes.</paragraph>
+		<section name="The focus: elections and variables, rather than the whole legal document">
+			<paragraph>Similarly to what is in place for trades, the FpML schema focuses on representing the elections and variables associated with the underlying legal document, rather than the entirety of the legal document.  In that respect, this electronic representation explicitly references the legal document, and cannot be interpreted or executed without that context.</paragraph>
+			<paragraph>Specifically, the Standard CSA schema only supports the Elections and Variables paragraph: Paragraph 11 in the English Law variation of the Standard CSA and Paragraph 13 in the New York Law variation of it.</paragraph>
+			<paragraph>This reference to the appropriate legal document corpus is done via the documentType construct, which references the document, document publisher, document style and document version, as illustrated by the below snippet:</paragraph>
+			<programlisting><![CDATA[ 
+<documentType>
+	<name>StandardCreditSupportAnnex</name>
+	<publisher>ISDA</publisher>
+	<style>NewYorkLaw</style>
+	<version>2013</version>
+</documentType>
+]]></programlisting>
+		</section>
+		<section name="A balance between standardization and flexibility through the usage of schemes">
+			<paragraph>As previously noted, one of the drivers behind the development of an electronic representation of the Standard CSA is to preserve the standardized nature of this document.  The elections and variables in the 2013 version of the agreement contain indeed some provisions which, if used inappropriately, could result in a proliferation of bespoke documents, hence negating the objectives associated with the Standard CSA.  (The 2014 version of the document removes the most problematic of those provisions, as detailed further as part of this documentation.)</paragraph>
+			<paragraph>While the most obvious example of such risk is derived from the ability that is provided to the respective parties to specify Other Provisions as part of the 2013 version of the Standard CSA, (paragraph 11(m) of the English Law document; paragraph 13(o) of the New York Law document), a number of other elections and variables provisions also open such possibility.  (This is one of the provisions which have been removed as part of the 2014 version of the Standard CSA.)</paragraph>
+			<paragraph>The FpML Legal implementation addresses this issue via a broad use of schemes, which allow the specification of appropriate values outside of the schema context, hence providing a good level of flexibility by allowing new values to be defined without requiring a change to the FpML schema.</paragraph>
+			<paragraph>Depending of the use cases, those schemes are either specified by the FpML organization, or by other organizations.</paragraph>
+			<paragraph>A good example of a scheme developed by another marketplace organization is the currency scheme which references the ISO 4217 list of currency codes and is used to support the base currency election, to be used as the common denominator for independent amount calculation (paragraph 11(a) of the 2013 English Law document; paragraph 13(e) of the 2013 New York Law document): </paragraph>
+			<programlisting><![CDATA[ 
+<baseCurrency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">GBP</baseCurrency>
+]]></programlisting>
+			<paragraph>A related example of a scheme developed by the FpML organization is the one which has been created to specify the Transport Currencies allowed as part of the Standard CSA: </paragraph>
+			<programlisting><![CDATA[ 
+<electedTransportCurrency transportCurrencyScheme="http://www.fpml.org/coding-scheme/transport-currency">GBP</electedTransportCurrency>
+]]></programlisting>
+			<paragraph>The set of schemes developed and supported by the FpML organization is available at <link url="http://www.fpml.org/coding-scheme/" external="true">http://www.fpml.org/coding-scheme/</link>.</paragraph>
+		</section>
+	</section>
+	<section name="Structure of the FpML Legal Schema">
+		<paragraph>A new legal view has been created with the following namespace: http://www.fpml.org/FpML-5/legal .</paragraph>
+		<paragraph>The FpML Legal schema has three broad components:</paragraph>
+		<bullets>
+			<bullet>
+				<paragraph>The "document header", which contains information about the parties to the document, the agreement date and, optionally, its history (e.g. when it amends a pre-existing legal agreement between the parties).</paragraph>
+			</bullet>
+			<bullet>
+				<paragraph>The "contractual terms", which represent the elections and variables associated with a legal document.  This part of the schema is articulated through a two-level substitution group construct: the first level is at the legal document level, the Standard CSA being an example of such.  A second level of distinction has been also been developed, to accommodate different document styles and/or versions.  In the case of the Standard CSA, distinct provisions exist according to whether the document is developed according to the English Law (a.k.a. title transfer) paradigm or the New York Law (a.k.a. security interest) one.</paragraph>
+			</bullet>
+			<bullet>
+				<paragraph>The "qualification of the parties to the agreement", similarly to what is in place for the trade representation.</paragraph>
+			</bullet>
+		</bullets>
+		<paragraph>The following schema snippet shows those 3 components: documentHeader, 2 levels substitution group built upon the ContractualDocument base type, and PartiesAndAccount model to qualify the counterparties to the agreement.</paragraph>
+		<paragraph>
+			<diagramInfo name="LegalDocument">
+				<diagram display="inline" name="LegalDocument" type="complexType" xsd="fpml-doc-&fpml.version.file.number;.xsd"/>
+			</diagramInfo>
+		</paragraph>
+		<paragraph>The following developments detail each of those components.</paragraph>
+	</section>
+	<section name="The Document Header">
+		<paragraph>The documentHeader has a similar purpose and construct as the tradeHeader that in place as part of the FpML trade representation: identify the parties to the agreement, their role in relation to it and the date on which it has been agreed.  Furthermore, it contains the information about other related legal documents.</paragraph>
+		<paragraph>
+<!--			<diagramInfo name="documentHeader">
+				<diagram display="inline" name="documentHeader"  type="element" parentName="LegalDocument" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+			</diagramInfo>-->
+			<diagramInfo name="documentHeader">
+				<diagram display="inline" name="LegalDocumentHeader"  type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+			</diagramInfo>
+		</paragraph>
+		<paragraph>The below snippet illustrates a typical example as to how such document history is meant to be represented:</paragraph>
+		<bullets>
+			<bullet>
+				<paragraph>Party A and Party B are the contractual parties to the document, which is maintained at a document repository which is referenced through Party C.   This document is identified in that repository through an identifier.</paragraph>
+			</bullet>
+			<bullet>
+				<paragraph>The agreement and effective dates are October 1st, 2013.</paragraph>
+			</bullet>
+			<bullet>
+				<paragraph>This Standard CSA amends a prior Credit Support Annex document which was agreed between the parties on January 1st, 2010, and had been amended on June 30th, 2010. </paragraph>
+			</bullet>
+		</bullets>
+		<programlisting><![CDATA[ 
+<documentHeader>
+	<partyRoles>
+		 <relatedParty>
+			<partyReference href="PartyA" />
+			<role>ContractualParty</role>
+		</relatedParty>
+		 <relatedParty>
+			<partyReference href="PartyB" />
+			<role>ContractualParty</role>
+		</relatedParty>
+		<relatedParty>
+			<partyReference href="PartyC" />
+			<role>DocumentRepository</role>
+		</relatedParty>
+		</partyRoles>
+	<agreementDate>2013-10-01</agreementDate>
+	<effectiveDate>2013-10-01</effectiveDate>
+	<partyDocumentIdentifier>
+		<partyReference href="PartyC" />
+		<documentId legalDocumentIdScheme="www.legaldocumentrepository.com">L123456</documentId>
+		<documentVersion>1.0</documentVersion>
+	</partyDocumentIdentifier>
+	<!--The Standard CSA amends a prior CSA.-->
+		<amendedDocument href="Doc01" />
+	<documentHistory>
+	<!--The CSA-->
+		<documentIdentity id="Doc01">
+		<partyReference href="PartyA" />
+		<partyReference href="PartyB" />
+		<documentType>
+			<name>CreditSupportAnnex</name>
+			<publisher>ISDA</publisher>
+			<style>NewYorkLaw</style>
+			<version>1994</version>
+		</documentType>
+		<agreementDate>2010-01-01</agreementDate>
+		<!--The amendment to the CSA-->
+		<documentAmendment>
+			<agreementDate>2010-06-30</agreementDate>
+		</documentAmendment>
+		</documentIdentity>
+	</documentHistory>
+ </documentHeader>
+]]></programlisting>
+		<section name="Party Roles">
+			<paragraph>The qualification of the role that the parties have in relation to a legal document has been introduced to address the fact that there is room for more than just the contractual parties to the document.  The use case identified so far is the possible advent of a marketplace document repository where documents could be electronically executed and maintained.  This is illustrated in the above snippet.</paragraph>
+			<paragraph>The Legal schema makes use of the RelatedParty type developed for the trade representation.  We do not expect at this point to make use of the type element, which purpose is to further refine the role.</paragraph>
+			<paragraph>
+				<diagramInfo name="partyRoles">
+					<diagram display="inline" name="partyRoles"  type="element" parentName="LegalDocumentHeader" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+				</diagramInfo>
+			</paragraph>
+			<paragraph>
+				<diagramInfo name="relatedParty">
+					<diagram display="inline" name="relatedParty"  type="element" parentName="PartyRoles" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="Agreement Date and Effective Date">
+			<paragraph>The introduction of an effective date is meant to address the case where the parties would decide to have the agreement come into effect on a date that is distinct from the agreement date.</paragraph>
+		</section>
+		<section name="Party Document Identifier">
+			<paragraph>The schema provides the ability to associate one or several identifier(s) to a document.   The legal-ex01-Standard CSA-english-law-1 example illustrates quite well how it is expected to be used.</paragraph>
+			<paragraph>At the document level (See bookmark 1), it is assumed that the Standard CSA has been registered in a marketplace document repository, which assigns its identifier to the document.  On the other hand, it is assumed here that the master agreement (which this Standard CSA amends) has not been registered at this marketplace document repository, and that the respective parties have identified it via their own respective identifiers when referencing it as part of the document history (see bookmark 2).</paragraph>
+			<programlisting><![CDATA[ 
+<documentHeader>
+	<partyRoles>
+		<relatedParty>
+			<partyReference href="PartyA" />
+			<role>ContractualParty</role>
+		</relatedParty>
+		<relatedParty>
+			<partyReference href="PartyB" />
+			<role>ContractualParty</role>
+		</relatedParty>
+		<relatedParty>
+			<partyReference href="PartyC" />
+			<role>DocumentRepository</role>
+		</relatedParty>
+	</partyRoles>
+		<agreementDate>2013-09-20</agreementDate>
+		<effectiveDate>2013-09-20</effectiveDate>
+	<partyDocumentIdentifier><!-- Bookmark 1 -->
+	<!--The Standard CSA carries the identifier assigned by the document repository.-->
+		<partyReference href="PartyC" />
+		<documentId legalDocumentIdScheme="www.legaldocumentrepository.com">L123456</documentId>
+		<documentVersion>1.0</documentVersion>
+	</partyDocumentIdentifier>
+	<!--The Standard CSA amends a prior ISDA Master Agreement between the parties.-->
+	<amendedDocument href="Doc01" />
+	<documentHistory>
+	<!--The ISDA Master Agreement, as part of the document history.-->
+		<documentIdentity id="Doc01">
+	 	<partyReference href="PartyA" />
+		<partyReference href="PartyB" />
+		<documentType>
+			<name>MasterAgreement</name>
+			<publisher>ISDA</publisher>
+			<version>2002</version>
+			</documentType>
+			<agreementDate>2009-01-15</agreementDate>
+<!--In this example, the ISDA Master Agreement would not have been registered at the document repository, but that facility would maintain the reference Id in each of the respective party's internal systems.  Only Party A provides a version number.-->
+			<partyDocumentIdentifier><!-- Bookmark 2 -->
+				<partyReference href="PartyA" />
+				<documentId legalDocumentIdScheme="www.party-a.com">123456</documentId>
+				<documentVersion>5.6</documentVersion>
+			</partyDocumentIdentifier>
+				<partyDocumentIdentifier>
+				<partyReference href="PartyB" />
+				<documentId legalDocumentIdScheme="www.party-b.com">456789</documentId>
+			</partyDocumentIdentifier>
+		</documentIdentity>
+	</documentHistory>
+</documentHeader>
+
+]]></programlisting>
+			<paragraph>It can also be expected that a Standard CSA document would carry a marketplace repository identifier as well as identifiers associated with each of the respective parties’ internal document management systems.</paragraph>
+		</section>
+		<section name="Amended Document and Document History">
+			<paragraph>A Standard CSA can be executed by amending a pre-existing legal document, e.g. a Credit Support Annex.  To this effect, the CSA schema provides the ability to reference such documents, as well as the broader relationship among documents that might pre-exist that Standard CSA.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/legal/scsa-documentHistory.png"/>
+			</paragraph>
+<!--			<paragraph>
+				<diagramInfo name="documentHistory">
+					<diagram display="inline" name="documentHistory"  type="element" parentName="LegalDocumentHeader" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+				</diagramInfo>
+			</paragraph>
+			<paragraph>
+				<diagramInfo name="documentIdentity">
+					<diagram display="inline" name="documentIdentity"  type="element" parentName="LegalDocumentHistory" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+				</diagramInfo>
+			</paragraph>-->
+			<paragraph>The legal-ex04-Standard CSA-new-york-2 example illustrates how this constructs can be used to represent a situation where the Standard CSA amends a CSA, which had previously been amended.  The document history also references the ISDA master agreement.</paragraph>
+			<programlisting><![CDATA[ 
+<!--The Standard CSA amends a prior CSA.-->
+<amendedDocument href="Doc01"/>
+<documentHistory>
+<!--The CSA-->
+	<documentIdentity id="Doc01">
+		<partyReference href="PartyA"/>
+		<partyReference href="PartyB"/>
+		<documentType>
+			<name>CreditSupportAnnex</name>
+			<publisher>ISDA</publisher>
+			<style>NewYorkLaw</style>
+			<version>1994</version>
+		</documentType>
+		<agreementDate>2010-01-01</agreementDate>
+		<!--The amendment to the CSA-->
+		<documentAmendment>
+			<agreementDate>2010-06-30</agreementDate>
+		</documentAmendment>
+	</documentIdentity>
+	<!--The initial ISDA Master Agreement-->
+	<documentIdentity id="Doc02">
+		<partyReference href="PartyA"/>
+		<partyReference href="PartyB"/>
+		<documentType>
+			<name>MasterAgreement</name>
+			<publisher>ISDA</publisher>
+			<version>2002</version>
+		</documentType>
+		<agreementDate>2009-01-01</agreementDate>
+	</documentIdentity>
+</documentHistory>
+]]></programlisting>
+		</section>
+	</section>
+	<section name="The Contractual Terms">
+		<paragraph>This is the main part of the Legal schema representation.  It is articulated through 2 layers of abstracts types and substitution groups, which is best understood when considering the taxonomy structure that specifies the type of legal document: LegalDocumentType.</paragraph>
+		<paragraph>
+			<diagramInfo name="LegalDocumentType">
+				<diagram display="inline" name="LegalDocumentType" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+			</diagramInfo>
+		</paragraph>
+		<paragraph>
+			<diagramInfo name="name">
+				<diagram display="inline" name="name" type="element" parentName="LegalDocumentType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+			</diagramInfo>
+		</paragraph>
+		<paragraph>
+			<diagramInfo name="publisher">
+				<diagram display="inline" name="publisher" type="element" parentName="LegalDocumentType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+			</diagramInfo>
+		</paragraph>
+		<paragraph>
+			<diagramInfo name="style">
+				<diagram display="inline" name="style" type="element" parentName="LegalDocumentType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+			</diagramInfo>
+		</paragraph>
+		<paragraph>A legal document has 2 required attributes and 2 optional ones:</paragraph>
+		<bullets>
+			<bullet>
+				<paragraph>A (required) name, such as Credit Support Annex, Standard Credit Support Annex, Master Agreement, …</paragraph>
+			</bullet>
+			<bullet>
+				<paragraph>A (required) publisher, such as ISDA;</paragraph>
+			</bullet>
+			<bullet>
+				<paragraph>A style (optional), such as English Law vs. New York Law in the case of the Standard CSA;</paragraph>
+			</bullet>
+			<bullet>
+				<paragraph>A version (optional), typically the year or [month + year] on which the document will be published.</paragraph>
+			</bullet>
+		</bullets>
+		<paragraph>The first substitution group level is meant to specify the document as the combination of [name + publisher], while the style and version of the document can be addressed (when applicable) through a second level in the substitution group construct.  </paragraph>
+		<paragraph>This is well illustrated by the Standard CSA implementation as shown in the below diagram: the first level substitutes the ContractualDocument abstract type with the StandardCreditSupportAnnexBase, which is in turn substituted by either the StandardCreditSupportAnnex2013EnglishLaw, the StandardCreditSupportAnnex2013NewYorkLaw, the StandardCreditSupportAnnex2014EnglishLaw, or the StandardCreditSupportAnnex2014NewYorkLaw.</paragraph>
+		<paragraph>
+			<diagramInfo name="contractualDocument">
+				<diagram display="inline" name="contractualDocument"  type="element" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+			</diagramInfo>
+		</paragraph>
+		<section name="The Base Standard CSA Implementation">
+			<paragraph>As pointed out above, the base Standard CSA implementation extends the ContractualDocument base type and contains the provisions which are expected to be part of a specific style or version feature associated with the legal document.  </paragraph>
+			<paragraph>
+				<diagramInfo name="StandardCreditSupportAnnexBase">
+					<diagram display="inline" name="StandardCreditSupportAnnexBase" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+				</diagramInfo>
+			</paragraph>
+			<paragraph>These are the following provisions:</paragraph>
+			<bullets>
+				<bullet>
+					<paragraph>The qualification of the way in which the independent amount is determined;</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The base currency determination;</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The reference to the legacy CSA document;</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The settlement day determination;</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The dispute resolution provisions;</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The demand and notices;</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>Any other provision that the parties may specify.</paragraph>
+				</bullet>
+			</bullets>
+			<section name="The Independent Amounts">
+				<paragraph>The Standard CSA provides the parties with the ability to qualify the way in which the independent amount is determined (paragraph 11(c) of either the 2013 English Law document or the 2014 English Law document; paragraph 13(d) of the 2013 New York Law document; paragraph 13(b) of the 2014 New York Law document).</paragraph>
+				<paragraph>The schema controls the implementation of this provision via the independentAmountDetermination scheme.  As part of the initial schema release, the following possible values have been specified:</paragraph>
+				<bullets>
+					<bullet>
+						<paragraph>NoneUnlessSpecifiedInConfirmation - None, unless otherwise specified in a Confirmation.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>FixedAmount - A fixed amount.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>PercentageOfNotional - Percentage of notional.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>ApprovedInternalModel - Independent amount is determined according to an internal approved model.</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>IsdaSimm - Independent amount is determined according to the ISDA Standard Initial Margin Model (SIMM).</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>InAccordanceWithApplicableRegulation - In accordance with the applicable regulation.</paragraph>
+					</bullet>
+				</bullets>
+				<paragraph>If needed, additional scheme values can we added by the FpML organization.  As previously pointed out, such additions are not tied to the FpML schema release schedule.</paragraph>
+				<paragraph>Snippet example:</paragraph>
+				<programlisting><![CDATA[ 
+<independentAmounts>
+	<partyReference href="PartyA"/>
+	<independentAmountDetermination>PercentageOfNotional</independentAmountDetermination>
+</independentAmounts>
+	<independentAmounts>
+	<partyReference href="PartyB"/>
+	<independentAmountDetermination>PercentageOfNotional</independentAmountDetermination>
+</independentAmounts>
+]]></programlisting>		
+			</section>
+			<section name="The Base Currency">
+				<paragraph>The parties to the Standard CSA must specify the base currency to be used as a common denominator for Initial Amount calculations.</paragraph>
+				<paragraph>Snippet example:</paragraph>
+				<programlisting><![CDATA[ 
+<baseCurrency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">GBP</baseCurrency>
+]]></programlisting>
+			</section>
+			<section name="The Existing CSA">
+				<paragraph>The Standard CSA guidelines specify that if there is a legacy CSA between the two parties and they wish to integrate that agreement as far as possible with the new Standard CSA (which is highly recommended), then the existing document should be identified with sufficient specificity as to avoid any doubt about which document is being incorporated.</paragraph>
+				<paragraph>The schema implementation provides the ability to specify this legacy CSA via the agreement date, its name, publisher, style and version, as well as, optionally, one or several document identifier(s).</paragraph>
+				<paragraph>
+					<diagramInfo name="ExistingCreditSupportAnnex">
+						<diagram display="inline" name="ExistingCreditSupportAnnex" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>
+					<diagramInfo name="documentType">
+						<diagram display="inline" name="documentType" type="element" parentName="ExistingCreditSupportAnnex" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>
+					<diagramInfo name="partyDocumentIdentifier">
+						<diagram display="inline" name="partyDocumentIdentifier" type="element" parentName="ExistingCreditSupportAnnex" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>Snippet example:</paragraph>
+				<programlisting><![CDATA[ 
+<existingCreditSupportAnnex>
+	<agreementDate>2002-08-01</agreementDate>
+	<documentType>
+		<name>CreditSupportAnnex</name>
+		<publisher>ISDA</publisher>
+		<style>EnglishLaw</style>
+	</documentType>
+	<partyDocumentIdentifier>
+		<partyReference href="PartyA"/>
+		<documentId legalDocumentIdScheme="www.party-a.com">123456</documentId>
+		<documentVersion>2</documentVersion>
+	</partyDocumentIdentifier>
+	<partyDocumentIdentifier>
+		<partyReference href="PartyB"/>
+		<documentId legalDocumentIdScheme="www.party-b.com">456789</documentId>
+		<documentVersion>2</documentVersion>
+	</partyDocumentIdentifier>
+</existingCreditSupportAnnex>
+]]></programlisting>
+			</section>
+			<section name="The Settlement Day">
+				<paragraph>Settlement under the Standard CSA is required to be either on at T+1 basis (i.e. the day after notification of a margin call) or exceptionally on a T+2 basis.</paragraph>
+				<paragraph>This variable is supported via an FpML scheme, which has two values: T+1 and T+2.</paragraph>
+				<paragraph>Snippet example:</paragraph>
+				<programlisting><![CDATA[ 
+<settlementDay settlementDayScheme="http://www.fpml.org/coding-scheme/settlement-day">T+1</settlementDay>
+]]></programlisting>
+			</section>
+		</section>
+		<section name="The provisions that differ among the styles and versions of the Standard CSA">
+			<paragraph>Two version of the Standard CSA were planned for at inception:</paragraph>
+			<bullets>
+				<bullet>
+					<paragraph>The version that was initially developed, and published by ISDA in 2013, standardizes variation margin through cash which eligibility is limited to 17 currency silos, while the settlement is handled via a transport currency election which object is to remove cross-currency settlement risk. </paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The further version, published in 2014 an incorporated into FpML in 2015, doesn’t include such silo restriction and implied transport currency election.  It provides the ability for the parties to use a settlement mechanism that is aligned with the underlying collateral, as done traditionally as part of the non-standardized CSA agreements.  Importantly, this further version aims at further standardizing some of the terms of the CSA, which translates in the removal of some of the elections otherwise available as part of the 2013 version.</paragraph>
+				</bullet>
+			</bullets>
+			<paragraph>As a result, the provisions differ among documents as a function of the version (2013 vs. 2014) and the variation (New York law vs. English law).  As a rule of thumb, the 2013 version has more elections than the 2014 version, while the same is true for the New York law with respect to the English law variation. </paragraph>
+			<paragraph>As a result, this documentation presents successively:</paragraph>
+			<bullets>
+				<bullet>
+					<paragraph>The 2013 version of the New York Law Standard CSA (i.e. the one with most elections)</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The 2014 version of the New York Law Standard CSA</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The 2013 version of the English Law Standard CSA</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The 2014 version of the English Law Standard CSA (i.e. the one with the least number of elections)</paragraph>
+				</bullet>
+			</bullets>
+			<section name="The 2013 version of the New York Law Standard CSA">
+				<paragraph>The below picture presents the FpML construct for the Paragraph 13 elections of the 2013 Standard CSA document:</paragraph>
+				<paragraph>
+					<diagramInfo name="StandardCreditSupportAnnex2013NewYorkLaw">
+						<diagram display="inline" name="StandardCreditSupportAnnex2013NewYorkLaw" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+					</diagramInfo>
+				</paragraph>
+				<section name="The Dispute Resolution">
+					<paragraph>The Standard CSA specifies a default resolution time (1:00 p.m., either London time or New York time depending upon the document style, on the Local Business Day following the date on which the notice is given that gives rise to a dispute), while it refers by default to the existing CSA for calculation of the value of Posted Credit Support.</paragraph>
+					<paragraph>The Elections and Variables paragraph provides the ability to overwrite such default resolution time.  The schema implementation leverages a construct developed as part of the trade representations, which provides the ability to specify and time and business center.	</paragraph>
+					<paragraph>
+						<diagramInfo name="disputeResolution">
+							<diagram display="inline" name="disputeResolution"  type="element" parentName="StandardCreditSupportAnnex2013NewYorkLaw" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>Snippet example:</paragraph>
+					<programlisting><![CDATA[ 
+<disputeResolution>
+	<resolutionTime>
+		<hourMinuteTime>14:00:00</hourMinuteTime>
+<businessCenter businessCenterScheme="http://www.fpml.org/coding-scheme/business-center">USNY</businessCenter>
+	</resolutionTime>
+</disputeResolution>
+
+]]></programlisting>
+				</section>
+				<section name="The Demands and Notices">
+					<paragraph>This provision is similar to the one in place in the legacy CSA and allows the parties to specify where the demands and notices need to be addressed as part of the execution of the collateral management activity.</paragraph>
+					<paragraph>
+						<diagramInfo name="demandsAndNotices">
+							<diagram display="inline" name="demandsAndNotices"  type="element" parentName="StandardCreditSupportAnnex2013NewYorkLaw" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="contactInfo">
+							<diagram display="inline" name="contactInfo"  type="element" parentName="PartyContactInformation" xsd="fpml-shared-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="address">
+							<diagram display="inline" name="address"  type="element" parentName="ContactInformation" xsd="fpml-shared-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>Snippet example:</paragraph>
+					<programlisting><![CDATA[ 
+<demandsAndNotices>
+	<partyReference href="PartyA"/>
+	<contactInfo>
+		<telephone>
+			<number>212-901-6000</number>
+		</telephone>
+		<address>
+			<streetAddress>
+				<streetLine>360 Madison Ave</streetLine>
+			</streetAddress>
+			<city>New York</city>
+			<country>USA</country>
+			<postalCode>10017</postalCode>
+		</address>
+	</contactInfo>
+</demandsAndNotices>
+<demandsAndNotices>
+	<partyReference href="PartyB"/>
+	<contactInfo>
+		<telephone>
+			<number>20-3088-3550</number>
+		</telephone>
+		<address>
+			<streetAddress>
+				<streetLine>1 Bishops Square</streetLine>
+			</streetAddress>
+			<city>London</city>
+			<country>United Kingdom</country>
+			<postalCode>E1 6AD</postalCode>
+		</address>
+	</contactInfo>
+</demandsAndNotices>
+]]></programlisting>
+					<paragraph>While this provision applies across all versions and styles of the Standard CSA, it is not part of the base implementation because it had been positioned below the dispute resolution clause as part of the 5.7 release of the FpML standard.  At the time, both were part of the base type, because it was expected that those clauses would also exist as part of the further version of the document.  The removal of the dispute resolution clause in the 2014 version led to the need to move this provision as part of the extensions, for backward compatibility purposes among versions.</paragraph>
+				</section>
+				<section name="The Other Provisions">
+					<paragraph>The 2013 version of the Standard CSA provides the parties with the ability to specify any other provision that they deem relevant.  As previously mentioned, one of the goals of this electronic representation of the Standard CSA is to maintain the standardized features of the document, by avoiding the proliferation of free text clauses.</paragraph>
+					<paragraph>To this effect, two schemes have been developed for the purpose of providing default values for such Other Provisions.  One for the English Law and another one for the New York Law variation of the Standard CSA, as those have distinct language which might influence those Other Provisions if they overwrite some other clauses.  No value has yet been associated to those schemes, and this is something that might take place in the future if and when such need materializes. </paragraph>
+				</section>
+				<section name="The Transport Currency">
+					<paragraph>As a way to mitigate the Herstatt settlement risk, the version 2013 of the Standard CSA requires that settlement is made on a net basis in a single Transport Currency selected from a list of 7 currencies by the net deliverer of collateral.</paragraph>
+					<paragraph>Both parties make an initial election for their Transport Currency as part of paragraph 13(f).  This initial election can then be varied up to twice per month upon the giving of two days notice.  Such limitation is intended to give parties reasonable flexibility in selecting the optimal Transport Currency, while discouraging frequent changes.</paragraph>
+					<paragraph>The FpML implementation of this clause is quite simple, as it provides the ability for each of the two parties to the agreement to specify a Transport Currency from a list that is maintained via an FpML scheme, the transportCurrencyScheme.</paragraph>
+					<paragraph>
+						<diagramInfo name="transportCurrency">
+							<diagram display="inline" name="transportCurrency"  type="element" parentName="StandardCreditSupportAnnex2013NewYorkLaw" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>The 7 currencies that have been created as part of the initial implementation of that scheme are AUD, CAD, CHF, GBP, EUR, JPY and USD.</paragraph>
+					<paragraph>Snippet example:</paragraph>
+					<programlisting><![CDATA[ 
+<transportCurrency>
+	<partyReference href="PartyA"/>
+<electedTransportCurrency transportCurrencyScheme="http://www.fpml.org/coding-scheme/transport-currency">EUR</electedTransportCurrency>
+</transportCurrency>
+<transportCurrency>
+	<partyReference href="PartyB"/>
+<electedTransportCurrency transportCurrencyScheme="http://www.fpml.org/coding-scheme/transport-currency">EUR</electedTransportCurrency>
+</transportCurrency>
+]]></programlisting>
+				</section>
+				<section name="The Day Count">
+					<paragraph>The day count is the denominator for accrual calculation. </paragraph>
+					<paragraph>The schema implementation of the Standard CSA provides the ability to specify a default day count across all currencies, as well as a specific value for certain specified currencies.</paragraph>
+					<paragraph>
+						<diagramInfo name="DayCount">
+							<diagram display="inline" name="DayCount" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="defaultDayCount">
+							<diagram display="inline" name="defaultDayCount" type="element" parentName="DayCount" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="currencySpecificDayCount">
+							<diagram display="inline" name="currencySpecificDayCount" type="element" parentName="DayCount" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>Snippet example where only a default value is specified, that will apply across all currencies:</paragraph>
+					<programlisting><![CDATA[ 
+<dayCount>
+	defaultDayCount>360</defaultDayCount>
+</dayCount>
+]]></programlisting>
+					<paragraph>Snippet example where a default value is specified, alongside with specific values for some currencies:</paragraph>
+					<programlisting><![CDATA[ 
+<dayCount>
+	<defaultDayCount>360</defaultDayCount>
+	<currencySpecificDayCount>
+		<dayCountValue>365</dayCountValue>
+		<currency>GBP</currency>
+	</currencySpecificDayCount>
+	<currencySpecificDayCount>
+		<dayCountValue>365</dayCountValue>
+		<currency>JPY</currency>
+	</currencySpecificDayCount>
+</dayCount>
+]]></programlisting>
+				</section>
+				<section name="The Independent Amount Interest Rate">
+					<paragraph>This clause allows the parties to the agreement to specify the interest rate applicable to the cash held/posted as Independent Amount when expressed in currencies other than the Transport Currencies.  (In the case of Transport Currencies, the Standard CSA states that the interest rate is OIS flat.)</paragraph>
+					<paragraph>The FpML schema implementation of this election provides the parties with the ability to specify this interest rate in two broad ways:</paragraph>
+					<bullets>
+						<bullet>
+							<paragraph>Via a clause that is to be expressed through an FpML scheme.  At the time when the initial version of the schema has been released, only one such clause had been defined, which states that this interest will be defined as agreed in writing between the parties.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>As a specified rate per currency.  The construct for it leverages individual components that were developed as part of the FpML trade representation. </paragraph>
+						</bullet>
+					</bullets>
+					<paragraph>
+						<diagramInfo name="IndependentAmountInterestRate">
+							<diagram display="inline" name="IndependentAmountInterestRate" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="initialMarginInterestRateTerms">
+							<diagram display="inline" name="initialMarginInterestRateTerms" type="element" parentName="IndependentAmountInterestRate" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="specifiedRate">
+							<diagram display="inline" name="specifiedRate" type="element" parentName="IndependentAmountInterestRate" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>Snippet example of the clause specification:</paragraph>
+					<programlisting><![CDATA[ 
+<independentAmountInterestRate>
+	<initialMarginInterestRateTerms>AsAgreedInWriting</initialMarginInterestRateTerms>
+</independentAmountInterestRate>
+]]></programlisting>
+					<paragraph>Snippet example of the specific rate specification, with both a float and a fixed rate:</paragraph>
+					<programlisting><![CDATA[ 
+<independentAmountInterestRate>
+	<specifiedRate>
+<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">EUR</currency>
+<floatingRate floatingRateIndexScheme="http://www.fpml.org/coding-scheme/floating-rate-index">EUR-LIBOR-BBA</floatingRate>
+		<spread>0.20</spread>
+	</specifiedRate>
+	<specifiedRate>
+<currency currencyScheme="http://www.fpml.org/coding-scheme/external/iso4217-2001-08-15">USD</currency>
+		<fixedRate>0.03</fixedRate>
+	</specifiedRate>
+</independentAmountInterestRate>
+]]></programlisting>
+				</section>
+				<section name="The Independent Amount Eligible Collateral">
+					<paragraph>The Standard CSA doesn’t restrict the assets that may be used as Independent Amount, unlike Variation Margin which must be cash only (unless an emergency condition exists).</paragraph>
+					<paragraph>Paragraph 13(b) allows the parties to specify the assets to be used as Independent Amount.  Similarly to what has been previously described for the Independent Amount Interest Rate, the FpML schema provides each of the parties with the ability to specify such eligible collateral in two manners:</paragraph>
+					<bullets>
+						<bullet>
+							<paragraph>Via a clause that is to be expressed through an FpML scheme: the independentAmountEligibility scheme.  At the time when the initial version of the schema was released, two clauses had been defined: ‘None’, and ‘None, unless otherwise specified in a Confirmation’.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>Via a set of quite elaborate schema constructs which provide the ability to specify such eligible collateral asset(s). </paragraph>
+						</bullet>
+					</bullets>
+					<paragraph>Those two distinct approaches are well illustrated by the below schema snippet.</paragraph>
+					<paragraph>
+						<diagramInfo name="IndependentAmountEligibleCollateral">
+							<diagram display="inline" name="IndependentAmountEligibleCollateral" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="eligibleCollateral">
+							<diagram display="inline" name="eligibleCollateral" type="element" parentName="IndependentAmountEligibleCollateral" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="independentAmountEligibility">
+							<diagram display="inline" name="independentAmountEligibility" type="element" parentName="IndependentAmountEligibleCollateral" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>The below snippet example provides an example as to how this collateral election is being addressed via the clause supported by the FpML scheme:</paragraph>
+					<programlisting><![CDATA[ 
+<independentAmountEligibleCollateral>
+	<partyReference href="PartyA"/>
+<independentAmountEligibility independentAmountEligibilityScheme="http://www.fpml.org/coding-scheme/independent-amount-eligibility">NoneUnlessSpecifiedInConfirmation</independentAmountEligibility>
+</independentAmountEligibleCollateral>
+<independentAmountEligibleCollateral>
+	<partyReference href="PartyB"/>
+<independentAmountEligibility independentAmountEligibilityScheme="http://www.fpml.org/coding-scheme/independent-amount-eligibility">NoneUnlessSpecifiedInConfirmation</independentAmountEligibility>
+</independentAmountEligibleCollateral>
+]]></programlisting>
+					<paragraph>The schema implementation to support the ability to specify collateral assets as part of the Standard CSA is quite more involved.  As shown in the below schema snippet, each of the collateral assets can be characterized through 5 distinct components:</paragraph>
+					<bullets>
+						<bullet>
+							<paragraph>A (mandatory) scheme-based element to specify the eligible asset;</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>A lower and a higher maturity level;</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>A component to specify the minimum rating;</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>The valuation percentage applicable to this collateral asset.</paragraph>
+						</bullet>
+					</bullets>
+					<paragraph>
+						<diagramInfo name="EligibleCollateral">
+							<diagram display="inline" name="EligibleCollateral" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="lowerMaturity">
+							<diagram display="inline" name="lowerMaturity" type="element" parentName="EligibleCollateral" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="higherMaturity">
+							<diagram display="inline" name="higherMaturity" type="element" parentName="EligibleCollateral" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>The qualification of the eligible assets is done via the collateralAssetsDefinition scheme, which has been created as part of the initial release of the FpML representation of the Standard CSA scheme by integrating the ISDA 2004 Collateral Assets Definitions.  It is expected that those definitions will be upgraded at some point.</paragraph>
+					<paragraph>The below document snippet shows a simple utilization of this schema for qualifying USD cash as the only eligible Independent Amount collateral.</paragraph>
+					<programlisting><![CDATA[ 
+<independentAmountEligibleCreditSupport>
+	<partyReference href="PartyA"/>
+	<eligibleCollateral>
+		<eligibleAsset>US-CASH</eligibleAsset>
+	</eligibleCollateral>
+</independentAmountEligibleCreditSupport>
+<independentAmountEligibleCreditSupport>
+	<partyReference href="PartyB"/>
+	<eligibleCollateral>
+		<eligibleAsset>US-CASH</eligibleAsset>
+	</eligibleCollateral>
+</independentAmountEligibleCreditSupport>
+]]></programlisting>
+					<paragraph>In this below snippet, Generally Accepted US Government Obligations are also deemed eligible, as long as they have a minimum maturity of 6 months and a maximum maturity of 30 years.  The agreed valuation percentage applied to those government securities is 95%.</paragraph>
+					<programlisting><![CDATA[ 
+<independentAmountEligibleCollateral>
+	<partyReference href="PartyA"/>
+	<eligibleCollateral>
+		<eligibleAsset>US-CASH</eligibleAsset>
+	</eligibleCollateral>
+	<eligibleCollateral>
+		<eligibleAsset>GA-US-GOV</eligibleAsset>
+		<lowerMaturity>
+			<periodMultiplier>6</periodMultiplier>
+			<period>M</period>
+		</lowerMaturity>
+		<higherMaturity>
+			<periodMultiplier>30</periodMultiplier>
+			<period>Y</period>
+		</higherMaturity>
+		<valuationPercentage>0.95</valuationPercentage>
+	</eligibleCollateral>
+</independentAmountEligibleCollateral>
+]]></programlisting>
+					<paragraph>The schema also provides the ability to require a minimum rating condition for the eligible collateral.   This is done via the CreditNotation type, which qualifies the credit notations through four dimensions:</paragraph>
+					<bullets>
+						<bullet>
+							<paragraph>The rating agency, which allowed values are supported via an FpML scheme that identifies the various credit rating agencies.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>	The credit notation.  This element - as well as the two other ones below - is not supported by an FpML scheme because the taxonomy used is expected to be specific to each of the rating agencies.  Because FpML isn’t in a position to suggest a valid default URI (instead of, for example, the currency or country codes, where the default external URI points to ISO), the scheme is deemed mandatory.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>The scale, which can be used to qualify the exposure duration, e.g. long term, short term, ...</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>The debt, which provides the ability to distinguish between the type of debt, e.g. high yield, deposit, …</paragraph>
+						</bullet>
+					</bullets>
+					<paragraph>Implementers are expected to supply appropriate schemes for the credit notation, the credit scale and the debt type.  In the absence of a known service provider of such values across the various rating agencies, FpML suggests the following structure for such schemes:</paragraph>
+					<bullets>creditRatingNotationScheme
+						<bullet>
+							<paragraph>http://www.fpml.org/coding-scheme/external/credit-rating/standard-and-poors</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>http://www.fpml.org/coding-scheme/external/credit-rating/moodys</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>http://www.fpml.org/coding-scheme/external/credit-rating/fitch</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>...</paragraph>
+						</bullet>
+					</bullets>
+					<bullets>debtTypeScheme
+						<bullet>
+							<paragraph>http://www.fpml.org/coding-scheme/external/debt-type/standard-and-poors</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>http://www.fpml.org/coding-scheme/external/debt-type/moodys</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>http://www.fpml.org/coding-scheme/external/debt-type/fitch</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>...</paragraph>
+						</bullet>
+					</bullets>
+					<bullets>creditRatingScaleScheme 
+						<bullet>
+							<paragraph>http://www.fpml.org/coding-scheme/external/credit-rating-scale/standard-and-poors</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>http://www.fpml.org/coding-scheme/external/credit-rating-scale/moodys</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>http://www.fpml.org/coding-scheme/external/credit-rating-scale/fitch</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>...</paragraph>
+						</bullet>
+					</bullets>
+					<paragraph>The schema snippet below shows quite clearly how this credit notation has been implemented.  As it relates to the type of debt, the schema provides the ability to associate several of those with a credit rating while disambiguating (via the condition element) whether the notation needs to positively apply to all those debt types or any of those.</paragraph>
+					<paragraph>
+						<diagramInfo name="CreditNotation">
+							<diagram display="inline" name="CreditNotation" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="agency">
+							<diagram display="inline" name="agency" type="element" parentName="CreditNotation" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="notation">
+							<diagram display="inline" name="notation" type="element" parentName="CreditNotation" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="scale">
+							<diagram display="inline" name="scale" type="element" parentName="CreditNotation" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="debt">
+							<diagram display="inline" name="debt" type="element" parentName="CreditNotation" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>The further schema snippet blow shows that a similar construct has been used in order to provide with the ability to associate multiple credit notations to a collateral asset, while disambiguating as to whether the party requires that all those credit notations be positively met, or any of those.</paragraph>
+					<paragraph>
+						<diagramInfo name="minimumRating">
+							<diagram display="inline" name="minimumRating"  type="element" parentName="EligibleCollateral" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>The following sequence of document snippets illustrates how the schema can be used to accommodate a variety of collateral eligibility qualifications.</paragraph>
+					<paragraph>In the first example below, a minimum rating of AA+ by Standard And Poor’s has been added a further condition in order for Generally Accepted US Government Obligations to be deemed acceptable Independent Amount eligible collateral. </paragraph>
+					<programlisting><![CDATA[ 
+<independentAmountEligibleCollateral>
+	<partyReference href="PartyB"/>
+	<eligibleCollateral>
+		<eligibleAsset>US-CASH</eligibleAsset>
+	</eligibleCollateral>
+	<eligibleCollateral>
+		<eligibleAsset>GA-US-GOV</eligibleAsset>
+		<lowerMaturity>
+			<periodMultiplier>6</periodMultiplier>
+			<period>M</period>
+		</lowerMaturity>
+		<higherMaturity>
+			<periodMultiplier>30</periodMultiplier>
+			<period>Y</period>
+		</higherMaturity>
+		<minimumRating>
+			<creditNotation>
+				<agency>StandardAndPoors</agency>
+				<notation creditRatingNotationScheme=“http://www.fpml.org/coding-scheme/external/credit-rating/standard-and-poors”>AA+</notation>
+				<scale creditRatingScaleScheme=“http://www.fpml.org/coding-scheme/external/credit-rating-scale/standard-and-poors”>LongTerm</scale>
+			</creditNotation>
+		</minimumRating>
+		<valuationPercentage>0.95</valuationPercentage>
+	</eligibleCollateral>
+</independentAmountEligibleCollateral>
+
+]]></programlisting>
+					<paragraph>In the below snippet, the Generally Accepted US Government Obligations are required to have a minimal rating by Standard And Poor’s of AA+ on long term debt and A-1+ on short term debt.</paragraph>
+					<programlisting><![CDATA[ 
+<independentAmountEligibleCollateral>
+	<partyReference href="PartyB"/>
+	<eligibleCollateral>
+		<eligibleAsset>US-CASH</eligibleAsset>
+	</eligibleCollateral>
+	<eligibleCollateral>
+		<eligibleAsset>GA-US-GOV</eligibleAsset>
+		<lowerMaturity>
+			<periodMultiplier>6</periodMultiplier>
+			<period>M</period>
+		</lowerMaturity>
+		<higherMaturity>
+			<periodMultiplier>30</periodMultiplier>
+			<period>Y</period>
+		</higherMaturity>
+		<minimumRating>
+			<condition>All</condition>
+			<creditNotation>
+				<agency>StandardAndPoors</agency>
+				<notation creditRatingNotationScheme=“http://www.fpml.org/coding-scheme/external/credit-rating/standard-and-poors”>AA+</notation>
+				<scale creditRatingScaleScheme=“http://www.fpml.org/coding-scheme/external/credit-rating-scale/standard-and-poors”>LongTerm</scale>
+			</creditNotation>
+			<creditNotation>
+				<agency>StandardAndPoors</agency>
+				<notation creditRatingNotationScheme=“http://www.fpml.org/coding-scheme/external/credit-rating/standard-and-poors”>A-1+</notation>
+				<scale creditRatingScaleScheme=“http://www.fpml.org/coding-scheme/external/credit-rating-scale/standard-and-poors”>ShortTerm</scale>
+			</creditNotation>
+		</minimumRating>
+		<valuationPercentage>0.95</valuationPercentage>
+	</eligibleCollateral>
+</independentAmountEligibleCollateral>
+
+]]></programlisting>
+					<paragraph>In this last snippet, to illustrate this part of the schema, the Generally Accepted US Government Obligations are required to have a minimal rating of AA+ by Standard And Poor’s or Aa1 by Moody’s.</paragraph>
+					<programlisting><![CDATA[ 
+<independentAmountEligibleCollateral>
+	<partyReference href="PartyB"/>
+	<eligibleCollateral>
+		<eligibleAsset>US-CASH</eligibleAsset>
+	</eligibleCollateral>
+	<eligibleCollateral>
+		<eligibleAsset>GA-US-GOV</eligibleAsset>
+		<lowerMaturity>
+			<periodMultiplier>6</periodMultiplier>
+			<period>M</period>
+		</lowerMaturity>
+		<higherMaturity>
+			<periodMultiplier>30</periodMultiplier>
+			<period>Y</period>
+		</higherMaturity>
+		<minimumRating>
+			<condition>Any</condition>
+			<creditNotation>
+				<agency>StandardAndPoors</agency>
+				<notation creditRatingNotationScheme=“http://www.fpml.org/coding-scheme/external/credit-rating/standard-and-poors”>AA+</notation>
+			</creditNotation>
+			<creditNotation>
+				<agency>Moodys</agency>
+				<notation creditRatingNotationScheme=“http://www.fpml.org/coding-scheme/external/credit-rating/moodys”>Aa1</notation>
+			</creditNotation>
+		</minimumRating>
+		<valuationPercentage>0.95</valuationPercentage>
+	</eligibleCollateral>
+</independentAmountEligibleCollateral>
+
+]]></programlisting>
+				</section>
+				<section name="The Holding and Using Posted Collateral">
+					<paragraph>The New York Law variation of the Standard CSA provides the possibility, as part of Paragraph 13(g), for the parties to stipulate criteria under which they (and their custodians, if any) are permitted to hold posted collateral.  One notable component of this election is the ability for the parties to specify whether they have the ability to rehypothecate the Independent Amount collateral held (according to the Standard CSA terms, Variation Margin collateral is always rehypothecable).</paragraph>
+					<paragraph>The below schema snippet shows the 3 base components of the structure: (i) the identification of the party that makes the election, (ii) the terms applicable to the holding of Independent Amount collateral, and (iii) a Boolean element to characterize whether that party grants the other the ability to reuse that collateral held.</paragraph>
+					<paragraph>
+						<diagramInfo name="HoldingAndUsingPostedCollateral">
+							<diagram display="inline" name="HoldingAndUsingPostedCollateral" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="eligibilityToHoldCollateral">
+							<diagram display="inline" name="eligibilityToHoldCollateral" type="element" parentName="HoldingAndUsingPostedCollateral" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>The qualification of the criteria under which the parties are permitted to hold posted collateral is implemented via the EligibilityToHoldCollateral type, which is articulated via 3 components, shown in the below diagram snippet: </paragraph>
+					<bullets>
+						<bullet>
+							<paragraph>A required element, supported by an FpML scheme, to specify the baseline condition required by a party as it relates to the holding of its posted collateral.  At the time of release of the initial version of the Standard CSA schema, only one schema value had been identified: ‘The custodian is acceptable to the other party to the agreement’.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>An optional structure that provides the ability to specify specific eligibility requirements in relation to the custodian that will be holding the posted collateral, in terms of assets under custody and credit rating.  This structure also provides the ability for the parties to provide an initial designation of the custody agent(s) that will hold their respective posted collateral.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>An optional element to qualify the set of countries where the collateral can be held.  This is to address situations where parties might not want to see their collateral held in countries which legal regime might raise concerns of some sort.</paragraph>
+						</bullet>
+					</bullets>
+					<paragraph>
+						<diagramInfo name="custodianTerms">
+							<diagram display="inline" name="custodianTerms" parentName="EligibilityToHoldCollateral" type="element" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>In the below snippet example, Party A requires that the custodian must be deemed acceptable, that it must have a minimum of CHF 20,000,000 of assets under custody and have a minimal credit rating notation from Moody's (Baa1 on long term debt or deposits) and Standard And Poor's (BBB+ on long term debt or deposits).  Party A doesn’t grant the ability to the other party to the agreement to rehypothecate its posted collateral.</paragraph>
+					<programlisting><![CDATA[ 
+<holdingAndUsingPostedCollateral>
+	<partyReference href="PartyA"/>
+	<eligibilityToHoldCollateral>
+		<holdingPostedCollateral>AcceptableCustodian</holdingPostedCollateral>
+		<custodianTerms>
+			<minimumAssets>
+				<currency>CHF</currency>
+				<amount>20000000</amount>
+			</minimumAssets>
+			<minimumRating>
+				<condition>All</condition>
+				<creditNotation>
+					<agency>Moodys</agency>
+					<notation creditRatingNotationScheme=“http://www.fpml.org/coding-scheme/external/credit-rating/moodys”>Baa1</notation>
+					<debt>
+						<condition>Any</condition>
+						<debtType debtTypeScheme=“http://www.fpml.org/coding-scheme/external/debt-type/moodys”>LongTermDebt</debtType>
+						<debtType debtTypeScheme=“http://www.fpml.org/coding-scheme/external/debt-type/moodys”>Deposit</debtType>
+					</debt>
+				</creditNotation>
+				<creditNotation>
+					<agency>StandardAndPoors</agency>
+					<notation creditRatingNotationScheme=“http://www.fpml.org/coding-scheme/external/credit-rating/standard-and-poors”>BBB+</notation>
+					<debt>
+					<condition>Any</condition>
+						<debtType debtTypeScheme=“http://www.fpml.org/coding-scheme/external/debt-type/standard-and-poors”>LongTermDebt</debtType>
+						<debtType debtTypeScheme=“http://www.fpml.org/coding-scheme/external/debt-type/standard-and-poors”>Deposit</debtType>
+					</debt>
+				</creditNotation>
+			</minimumRating>
+		</custodianTerms>
+	</eligibilityToHoldCollateral>
+<useOfPostedCollateral>false</useOfPostedCollateral>
+]]></programlisting>
+					<paragraph>In this further example, while the custodian agent must be acceptable by both parties, Party A designates its initial custodian agent as part of the agreement, while Party B requires that the collateral be held only in United States of Switzerland.  The parties grant themselves the right to rehypothecate the collateral held.</paragraph>
+					<programlisting><![CDATA[ 
+<holdingAndUsingPostedCollateral>
+	<partyReference href="PartyA"/>
+	<eligibilityToHoldCollateral>
+		<holdingPostedCollateral>AcceptableCustodian</holdingPostedCollateral>
+		<custodianTerms>
+			<initialDesignation>Custodian Bank ABC</initialDesignation>
+		</custodianTerms>
+	</eligibilityToHoldCollateral>
+	<useOfPostedCollateral>true</useOfPostedCollateral>
+</holdingAndUsingPostedCollateral>
+<holdingAndUsingPostedCollateral>
+	<partyReference href="PartyB"/>
+	<eligibilityToHoldCollateral>
+		<holdingPostedCollateral>AcceptableCustodian</holdingPostedCollateral>
+<eligibleCountry countryScheme="http://www.fpml.org/coding-scheme/external/iso3166">US</eligibleCountry>
+<eligibleCountry countryScheme="http://www.fpml.org/coding-scheme/external/iso3166">CH</eligibleCountry>	
+	</eligibilityToHoldCollateral>
+	<useOfPostedCollateral>true</useOfPostedCollateral>
+</holdingAndUsingPostedCollateral>
+]]></programlisting>
+				</section>
+			</section>
+			<section name="The 2014 version of the New York Law Standard CSA">
+				<paragraph>The below table lists the changes introduced by the 2014 version of the Standard CSA as it relates to the New York Law paragraph 13 elections, and the implementation implication as it relates to the FpML implementation.  The elections that are crossed out are those that were removed as part of the further version of the legal document.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/legal/scsa-2014-new-york-law.png"/>
+				</paragraph>
+				<paragraph>The below picture presents the FpML construct for the Paragraph 13 elections of the 2014 Standard CSA document:</paragraph>
+				<paragraph>
+					<diagramInfo name="StandardCreditSupportAnnex2014NewYorkLaw">
+						<diagram display="inline" name="StandardCreditSupportAnnex2014NewYorkLaw" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+					</diagramInfo>
+				</paragraph>
+				<paragraph>Aside from the removal of the provisions mentioned as part of the above table, the changes with respect to the 2013 version relate to 4 set of provisions:</paragraph>
+				<bullets>
+					<bullet>
+						<paragraph>The Independent Amount Eligible Credit Support</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>The Use of IA Posted Credit Support</paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>The Valuation Date City </paragraph>
+					</bullet>
+					<bullet>
+						<paragraph>The Valuation Time City</paragraph>
+					</bullet>
+				</bullets>
+				<section name="The Demands and Notices">
+					<paragraph>The implementation is the same as described as part of the section dedicated to the 2013 version of the New York Law Standard CSA.  Please refer to section 3.6.2.1.</paragraph>
+				</section>
+				<section name="The Independent Amount Eligible Credit Support">
+					<paragraph>The 2014 version of the CSA aligns the naming of this provision with the English Law document by changing the suffix from ‘Collateral’ to ‘Credit Support’.  This change is addressed as part of the FpML implementation by keeping the naming of the complex type, while changing the name of the element:</paragraph>
+					<paragraph>2013 New York Law document:</paragraph>
+					<programlisting><![CDATA[ 
+<xsd:element name="independentAmountEligibleCollateral" type="IndependentAmountEligibleCollateral" maxOccurs="2">
+]]></programlisting>
+					<paragraph>2014 New York Law document:</paragraph>
+					<programlisting><![CDATA[ 
+<xsd:element name="independentAmountEligibleCreditSupport" type="IndependentAmountEligibleCollateral" maxOccurs="2">
+]]></programlisting>					
+				</section>
+				<section name="The Use of Independent Amount Posted Credit Support">
+					<paragraph>In the 2013 version of the Standard CSA, the rehypothecation rights are specified as part of the paragraph 13(g) provision, entitled Holding and Using Posted Collateral.</paragraph>
+					<paragraph>The 2014 version of the document removes the ability for the parties to elect for specific terms as it relates to the custody agent that is holding the collateral.  </paragraph>
+					<paragraph>As a result, the FpML implementation of the 2014 consists in positioning the rehypothecation provision as a root element of the StandardCreditSupportAnnex2014NewYorkLaw, via the UseofPostedCreditSupport construct, which has a party reference alongside the Boolean rehypothecation indicator:</paragraph>
+					<paragraph>2013 version of the schema:</paragraph>
+					<paragraph>
+						<diagramInfo name="holdingAndUsingPostedCollateral">
+							<diagram display="inline" name="holdingAndUsingPostedCollateral" type="element" parentName="StandardCreditSupportAnnex2013NewYorkLaw" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>2014 version of the schema:</paragraph>
+					<paragraph>
+						<diagramInfo name="useOfPostedCreditSupport">
+							<diagram display="inline" name="useOfPostedCreditSupport" type="element" parentName="StandardCreditSupportAnnex2014NewYorkLaw" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>Sample document snippet:</paragraph>
+					<programlisting><![CDATA[ 
+<useOfPostedCreditSupport>
+       <partyReference href="PartyA" />
+       <useOfPostedCollateral>false</useOfPostedCollateral>
+</useOfPostedCreditSupport>
+<useOfPostedCreditSupport>
+       <partyReference href="PartyB" />
+       <useOfPostedCollateral>false</useOfPostedCollateral>
+</useOfPostedCreditSupport>
+]]></programlisting>
+				</section>
+				<section name="The Valuation Date City and Valuation Time City">
+					<paragraph>The Valuation Date City holds the list of business centers which holiday schedules are considered for the purpose of determining valuation dates.  </paragraph>
+					<paragraph>The 2013 version of the SCSA doesn’t require such specification as a result of the Transport Currency: the Valuation Date is indeed defined in that document as “a day on which commercial banks are open for general business in the place where the settlement system necessary to accomplish payment in the Transport Currency of the party” that is posting collateral.</paragraph>
+					<paragraph>The Notification Time City represents the reference business center for the purpose of specifying the Notification Time.  In the 2013 version of the SCSA, default resolution time is 1pm London time in the English Law document and 1pm New York in the New York Law document, with the ability to specify alternative resolution time as part of the Dispute Resolution election.  The 2014 version is hence more sensible by not assuming that an English Law document or a New-York one imply London or New-York based business, respectively.  In the 2014 version of the SCSA, “Resolution Time means 1:00 p.m., in the place specified as the Notification Time City”.</paragraph>
+					<paragraph>
+						<diagramInfo name="valuationDateCity">
+							<diagram display="inline" name="valuationDateCity" type="element" parentName="StandardCreditSupportAnnex2014NewYorkLaw" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>
+						<diagramInfo name="notificationTimeCity">
+							<diagram display="inline" name="notificationTimeCity" type="element" parentName="StandardCreditSupportAnnex2014NewYorkLaw" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>Sample document snippet:</paragraph>
+					<programlisting><![CDATA[ 
+<valuationDateCity>
+       <businessCenter>USNY</businessCenter>
+       <businessCenter>GBLO</businessCenter>
+</valuationDateCity>
+<notificationTimeCity>USNY</notificationTimeCity>
+]]></programlisting>					
+				</section>
+			</section>
+			<section name="The 2013 version of the English Law Standard CSA">
+				<paragraph>The below picture presents the FpML construct for the Paragraph 11 elections of the 2013 Standard CSA document:</paragraph>
+				<paragraph>
+					<diagramInfo name="StandardCreditSupportAnnex2013EnglishLaw">
+						<diagram display="inline" name="StandardCreditSupportAnnex2013EnglishLaw" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+					</diagramInfo>
+				</paragraph>
+				<section name="The Dispute Resolution">
+					<paragraph>The implementation is the same as described as part of the section dedicated to the 2013 version of the New York Law Standard CSA.  Please refer to section 3.6.2.1.</paragraph>
+				</section>
+				<section name="The Demands and Notices">
+					<paragraph>The implementation is the same as described as part of the section dedicated to the 2013 version of the New York Law Standard CSA.  Please refer to section 3.6.2.1.</paragraph>
+				</section>
+				<section name="The Other Provisions">
+					<paragraph>The implementation is the same as described as part of the section dedicated to the 2013 version of the New York Law Standard CSA.  Please refer to section 3.6.2.1.</paragraph>
+				</section>
+				<section name="The Transport Currency">
+					<paragraph>The implementation is the same as described as part of the section dedicated to the 2013 version of the New York Law Standard CSA.  Please refer to section 3.6.2.1.</paragraph>
+				</section>
+				<section name="The Day Count">
+					<paragraph>The implementation is the same as described as part of the section dedicated to the 2013 version of the New York Law Standard CSA.  Please refer to section 3.6.2.1.</paragraph>
+				</section>
+				<section name="The Independent Amount Interest Rate">
+					<paragraph>The implementation is the same as described as part of the section dedicated to the 2013 version of the New York Law Standard CSA.  Please refer to section 3.6.2.1.</paragraph>
+				</section>
+				<section name="The Independent Amount Eligible Credit Support">
+					<paragraph>This election is the equivalent of the Independent Amount Eligible Collateral provision of Paragraph 13(b) in the New York Law variation of the 2013 version of the Standard CSA.  As mentioned in the developments related to the 2014 version of the New York Law document, this election just has a distinct name because of considerations that have to do with the legacy CSA.</paragraph>
+					<paragraph>The schema implementation is based upon the IndependentAmountEligibleCollateral type, similarly to this New York Law equivalent clause.  Please then refer to the above developments related to it to understand how it has been implemented as part of the schema.</paragraph>
+				</section>
+				<section name="The Exchange Date">
+					<paragraph>The Exchange Date election of Paragraph 11 specifies the date on which the Transferor will be obliged to transfer Equivalent Credit Support in accordance with Paragraph 3 (d) in the case where such date is different from the one specified in Paragraph 3(d)(ii).</paragraph>
+					<paragraph>The schema implements this provision through an element that is supported by an FpML scheme, the exchangeDate scheme.  As of March 2015, 4 possible values were defined as part of that scheme: T, T+2, T+3 and T+4 (the default provision specified in Paragraph 3(d)(ii) being a T+1 settlement).</paragraph>
+				</section>
+			</section>
+			<section name="The 2014 version of the English Law Standard CSA">
+				<paragraph>Similarly to what had been done for the New York Law document, the below table lists the changes introduced by the 2014 version of the Standard CSA as it relates to the English Law paragraph 11 elections, and the implementation implication as it relates to the FpML implementation.  The elections that are crossed out are those that were removed as part of the further version of the legal document.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/legal/scsa-2014-english-law.png"/>
+				</paragraph>
+				<paragraph>The below picture presents the FpML construct for the Paragraph 11 elections of the 2014 Standard CSA document:</paragraph>
+				<paragraph>
+					<diagramInfo name="StandardCreditSupportAnnex2014EnglishLaw">
+						<diagram display="inline" name="StandardCreditSupportAnnex2014EnglishLaw" type="complexType" xsd="fpml-legal-&fpml.version.file.number;.xsd"/>
+					</diagramInfo>
+				</paragraph>
+				<section name="The Demands and Notices">
+					<paragraph>The implementation is the same as described as part of the section dedicated to the 2013 version of the New York Law Standard CSA.  Please refer to section 3.6.2.1.</paragraph>
+				</section>
+				<section name="The Independent Amount Eligible Credit Support">
+					<paragraph>The implementation is the same as described as part of the section dedicated to the 2013 version of the English Law Standard CSA.  Please refer to section 3.6.2.1.</paragraph>
+				</section>
+				<section name="The Use of Independent Amount Posted Credit Support">
+					<paragraph>The implementation is the same as described as part of the section dedicated to the 2014 version of the New York Law Standard CSA.  Please refer to section 3.6.2.2.</paragraph>
+				</section>
+			</section>
+		</section>
+	</section>
+	<section name="The Party References">
+		<paragraph>The FpML Legal schema makes use of the building blocks developed as part of the trade representation to reference and qualify the parties to the agreement.</paragraph>
+		<paragraph>It is not expected to make use of the (optional) account structure, as legal documents are not expected to reference those.</paragraph>
+		<paragraph>
+			<diagramInfo name="LegalDocument">
+				<diagram display="inline" name="LegalDocument" type="complexType" xsd="fpml-doc-&fpml.version.file.number;.xsd"/>
+			</diagramInfo>
+		</paragraph>
+	</section>
+</section>
