@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!--Script to add the version information to the schema and to example files, and translate for view-specific overrides -->
-<xsl:stylesheet version="2.0" 
+<xsl:stylesheet version="1.0" 
 	xmlns:xsl="http://www.w3.org/1999/XSL/Transform" 
 	xmlns:common="http://exslt.org/common" 
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
@@ -561,7 +561,7 @@
 				<xsl:variable name="isDefaulted" select="$atname='minOccurs' or $atname = 'maxOccurs'"/>
 				<xsl:variable name="isDefault" select="$override and $isDefaulted"/>
 				<!-- when attribute is overridden, adjust -->
-				<xsl:if test="not($isDefault and boolean('true'))">
+				<xsl:if test="not($isDefault = 'true')">
 					<xsl:attribute name="{$atname}">
 						<xsl:value-of select="$override"/>
 					</xsl:attribute>
@@ -587,8 +587,7 @@
 		<xsl:variable name="atname" select="local-name(.)"/>
 		<xsl:variable name="isDefaulted" select="$atname='minOccurs' or $atname = 'maxOccurs'"/>
 		<xsl:variable name="isDefault" select=". = 1 and $isDefaulted"/>
-		<xsl:variable name="isDefault" select="number(.) and $isDefaulted"/>
-		<xsl:if test="not($isDefault and boolean('true'))">
+		<xsl:if test="not($isDefault = 'true')">
 			<xsl:copy-of select="."/>
 		</xsl:if>
         </xsl:template>
