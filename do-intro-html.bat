@@ -52,6 +52,7 @@ rem copy confirmations
 echo ---------------------
 echo Copying confirmations
 echo ---------------------
+xcopy /i /q /y  src\javascript\blank.htm %HTMLDIR%\%VIEW%
 xcopy /i /q /s /y %SOURCEDIR%\cd\%CONFIRMATIONS% %TARGET%\%CONFIRMATIONS%
 
 :end
