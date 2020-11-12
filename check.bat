@@ -10,7 +10,7 @@ rem call all validation for each directory to check examples
 
 rem copy xml files to target locations
 call env.bat
-
+rd /s /q check_errors
 set CHKVIEW=%1
 if "%CHKVIEW%" == "" set CHKVIEW=ALL
 set CHECK=%2
