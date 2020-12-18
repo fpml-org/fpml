@@ -608,6 +608,9 @@ set IRD=ird
 rem used in: do-all-pdf-confirmations.bat and do-validation-rules.bat
 set REPO=repo
 
+rem used in: do-validation-rules.bat
+set SECLEN=sec-lending
+
 rem business process
 rem used in: do-validation-rules.bat
 set BP=bp
