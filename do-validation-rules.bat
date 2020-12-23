@@ -57,6 +57,8 @@ echo Gen HTML for recordkeeping components
 rem java -jar extern\saxon.jar -o %TARGDIR%\rules-english-msg.html src\validation\rules-english-msg.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 rem java -jar extern\saxon.jar -o %TARGDIR%\rules-english-shared.html src\validation\rules-english-shared.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
 rem java -jar extern\saxon.jar -o %TARGDIR%\rules-english-ref.html src\validation\rules-english-ref.xml src\validation\XSL\rule_grouped.xsl view="%VIEW%"
+java -jar %EXTERNSAXONJAR% -o %TARGDIR%\%RULESENGLISH%-%REPOSFTR%%HTMLEXTENSION% %SOURCEDIR%\%VALIDATION%\%RULESENGLISH%-%REPOSFTR%%XMLEXTENSION% %SOURCEDIR%\%VALIDATION%\%XSLDIR%\%RULEGROUPEDXSLFILE% view="%VIEW%"
+java -jar %EXTERNSAXONJAR% -o %TARGDIR%\%RULESENGLISH%-%SECLENSFTR%%HTMLEXTENSION% %SOURCEDIR%\%VALIDATION%\%RULESENGLISH%-%SECLENSFTR%%XMLEXTENSION% %SOURCEDIR%\%VALIDATION%\%XSLDIR%\%RULEGROUPEDXSLFILE% view="%VIEW%"
 goto end
 :transparency
 echo Gen HTML for transparency components

@@ -611,6 +611,12 @@ set REPO=repo
 rem used in: do-validation-rules.bat
 set SECLEN=sec-lending
 
+rem used in: do-validation-rules.bat
+set REPOSFTR=repo-sftr
+
+rem used in: do-validation-rules.bat
+set SECLENSFTR=sec-lending-sftr
+
 rem business process
 rem used in: do-validation-rules.bat
 set BP=bp
