@@ -963,8 +963,24 @@
 			<tradeId tradeIdScheme="http://www.fpml.org/coding-scheme/external/unique-transaction-identifier">12345678901234567890123456789012</tradeId>
 		</partyTradeIdentifier>
 	</xsl:template>
-	<xsl:template match="*:partyTradeIdentifier[2]" mode="conv-info"/>
-	<xsl:template match="*:partyTradeIdentifier[3]" mode="conv-info"/>
+	<xsl:template match="*:partyTradeIdentifier[2]" mode="conv-info">
+		<partyTradeIdentifier>
+			<issuer issuerIdScheme="http://www.fpml.org/coding-scheme/external/cftc/issuer-identifier">1021111111</issuer>
+			<tradeId tradeIdScheme="http://www.fpml.org/coding-scheme/external/unique-transaction-identifier">12345678901234567890123456789012</tradeId>
+		</partyTradeIdentifier>
+	</xsl:template>
+	<xsl:template match="*:partyTradeIdentifier[3]" mode="conv-info">
+		<partyTradeIdentifier>
+			<issuer issuerIdScheme="http://www.fpml.org/coding-scheme/external/cftc/issuer-identifier">1021111111</issuer>
+			<tradeId tradeIdScheme="http://www.fpml.org/coding-scheme/external/unique-transaction-identifier">12345678901234567890123456789012</tradeId>
+		</partyTradeIdentifier>
+	</xsl:template>
+	<xsl:template match="*:partyTradeIdentifier[4]" mode="conv-info">
+		<partyTradeIdentifier>
+			<issuer issuerIdScheme="http://www.fpml.org/coding-scheme/external/cftc/issuer-identifier">1021111111</issuer>
+			<tradeId tradeIdScheme="http://www.fpml.org/coding-scheme/external/unique-transaction-identifier">12345678901234567890123456789012</tradeId>
+		</partyTradeIdentifier>
+	</xsl:template>
 	<!-- issues -->
 	<!-- 
 	correlation swaps have no product type

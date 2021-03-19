@@ -124,8 +124,8 @@
 		<xsl:variable name="usi" select="trans:partyTradeIdentifier[contains(trans:issuer/@issuerIdScheme, 'cftc') and contains(trans:tradeId/@tradeIdScheme, 'unique-transaction-identifier')]"/>
 		<xsl:if test="$usi">
 			<uniqueSwapIdentifier>
-				<xsl:copy-of select="$usi/trans:issuer"/>
-				<xsl:copy-of select="$usi/trans:tradeId"/>
+				<xsl:copy-of select="$usi[1]/trans:issuer"/>
+				<xsl:copy-of select="$usi[1]/trans:tradeId"/>
 			</uniqueSwapIdentifier>
 		</xsl:if>
 	</xsl:template>	
