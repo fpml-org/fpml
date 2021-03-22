@@ -773,7 +773,7 @@ SET DOCFLEX=C:\Software\docflex-xml-1.9.0
 
 rem xmlSpy directory
 rem used in do-schemaDocumentation.bat
-SET XMLSPY=C:\Program Files\Altova\XMLSpy2013
+SET XMLSPY=C:\Program Files\Altova\XMLSpy2019
 
 rem doc to pdf converter
 rem used in moveFiles.bat
