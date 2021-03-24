@@ -246,6 +246,7 @@
 		<skip>allGuarantees</skip>
 		<skip>paymentDelay</skip>
 		<skip>compoundingMethod</skip>
+		<skip>weightingPeriod</skip>
 		<skip>rateTreatment</skip>
 		<skip>linkId</skip>
 		<skip product="creditDefaultSwap">dayCountFraction</skip>
