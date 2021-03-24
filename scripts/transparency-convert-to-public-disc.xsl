@@ -54,7 +54,7 @@
 		<regulatorReport xmlns="http://www.fpml.org/FpML-5/regreporting" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" fpmlVersion="5-10" xsi:schemaLocation="http://www.fpml.org/FpML-5/regreporting ../fpml-main-5-10.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd">
 		-->
 
-		<publicDisclosure fpmlVersion="5-11" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-5-11.xsd http://www.w3.org/2000/09/xmldsig# ../../xmldsig-core-schema.xsd">
+		<publicDisclosure fpmlVersion="5-12" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-5-12.xsd http://www.w3.org/2000/09/xmldsig# ../../xmldsig-core-schema.xsd">
 			<!--
 			<xsl:copy-of select="@*"/>
 			-->
@@ -175,7 +175,7 @@
 	</xsl:template>	
 
 	<xsl:template match="@fpmlVersion" priority="10">
-		<xsl:attribute name="fpmlVersion">5-11</xsl:attribute>
+		<xsl:attribute name="fpmlVersion">5-12</xsl:attribute>
 	</xsl:template>	
 
 	<!--
