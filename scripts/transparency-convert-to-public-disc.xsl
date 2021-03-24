@@ -21,7 +21,8 @@
 
 	<xsl:param name="xpathdir" select="'../src/recordkeeping-view-examples'"/>
 	<xsl:param name="fieldDefs-file" select="concat(translate($xpathdir,'\','/'), '/NonProductFields.xml')"/>
-
+	<xsl:param name="version" select="'5-0'"/>
+	
 	<xsl:variable name="target.ns" select="'http://www.fpml.org/FpML-5/transparency'"/>
 
 	<xsl:variable name="fieldDefs" select="document($fieldDefs-file)/field:mappings"/>
@@ -54,7 +55,7 @@
 		<regulatorReport xmlns="http://www.fpml.org/FpML-5/regreporting" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" fpmlVersion="5-10" xsi:schemaLocation="http://www.fpml.org/FpML-5/regreporting ../fpml-main-5-10.xsd http://www.w3.org/2000/09/xmldsig# ../xmldsig-core-schema.xsd">
 		-->
 
-		<publicDisclosure fpmlVersion="5-12" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-5-12.xsd http://www.w3.org/2000/09/xmldsig# ../../xmldsig-core-schema.xsd">
+		<publicDisclosure fpmlVersion="{$version}" xsi:schemaLocation="http://www.fpml.org/FpML-5/transparency ../../fpml-main-{$version}.xsd http://www.w3.org/2000/09/xmldsig# ../../xmldsig-core-schema.xsd">
 			<!--
 			<xsl:copy-of select="@*"/>
 			-->
@@ -175,7 +176,7 @@
 	</xsl:template>	
 
 	<xsl:template match="@fpmlVersion" priority="10">
-		<xsl:attribute name="fpmlVersion">5-12</xsl:attribute>
+		<xsl:attribute name="fpmlVersion"><xsl:value-of select="$version"/></xsl:attribute>
 	</xsl:template>	
 
 	<!--
