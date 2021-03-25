@@ -735,7 +735,7 @@
     <xsd:attribute name="id" type="xsd:ID"/>
   </xsd:complexType>
   <!--new 2021 Defs-->
-  <xsd:complexType name="ClearedPhysicalSettlementMethod">
+  <xsd:complexType name="ClearedPhysicalSettlement">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining the parameters required for each of the ISDA defined yield curve methods for cash settlement.</xsd:documentation>
       <xsd:appinfo>
@@ -743,27 +743,15 @@
       </xsd:appinfo>
     </xsd:annotation>
     <xsd:sequence>
-      <!--
-      <xsd:element name="cashSettlementReferenceBanks" type="CashSettlementReferenceBanks" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">A container for a set of reference institutions. These reference institutions may be called upon to provide rate quotations as part of the method to determine the applicable cash settlement amount. If institutions are not specified, it is assumed that reference institutions will be agreed between the parties on the exercise date, or in the case of swap transaction to which mandatory early termination is applicable, the cash settlement valuation date.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-	    -->
-      <xsd:element name="cashSettlementCurrency" type="Currency" minOccurs="0" >
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The currency or currencies in which the cash settlement amount will be calculated and settled. (2 Currencies are supported for cross-currency settlement methods.)</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
       <xsd:element name="mutuallyAgreedClearinghouse" type="MutuallyAgreedClearinghouse">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">This may be used to specify a "mutually-agreed clearinghouse" be used to specify discount rates for cash-settlement calculations.</xsd:documentation>
+          <xsd:documentation xml:lang="en">This may be used to specify a "mutually-agreed clearinghouse"  for settlement.</xsd:documentation>
           <xsd:appinfo>
             <view:override view="confirmation" minOccurs="1"/>
           </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="agreedDiscountRate" type="DiscountRate" >
+      <xsd:element name="agreedDiscountRate" type="BenchmarkRate" >
         <xsd:annotation>
           <xsd:documentation xml:lang="en">This may be used to indicate the discount rate to be used for cash collateral for cash settlement purposes.</xsd:documentation>
           <xsd:appinfo>
@@ -782,24 +770,6 @@
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
-  </xsd:complexType>
-  <!--new 2021 Defs-->
-  <xsd:complexType name="ClearinghouseIdentifier">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">The data type used for a clearinghouse identifier.</xsd:documentation>
-      <xsd:appinfo>
-        <view:skip view="transparency" rationale="Unsupported"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="Scheme">
-        <xsd:attribute name="clearinghouseIdScheme" type="NonEmptyURI" use="optional">
-          <xsd:annotation>
-            <xsd:documentation xml:lang="en">The identifier scheme used with this accountName. A unique URI to determine the source of the account name.</xsd:documentation>
-          </xsd:annotation>
-        </xsd:attribute>
-      </xsd:extension>
-    </xsd:simpleContent>
   </xsd:complexType>
   <!--new 2021 Defs-->
   <xsd:complexType name="CollateralizedCashPriceMethod">
@@ -835,7 +805,12 @@
           </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="agreedDiscountRate" type="DiscountRate" minOccurs="0">
+      <xsd:element name="mutuallyAgreedClearinghouse" type="MutuallyAgreedClearinghouse" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">This may be used to specify a "mutually-agreed clearinghouse"  for settlement.  This is only applicable for cash-settled swaptions.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="agreedDiscountRate" type="BenchmarkRate" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">This may be used to indicate the discount rate to be used for cash collateral for cash settlement purposes.</xsd:documentation>
         </xsd:annotation>
@@ -927,24 +902,6 @@
       </xsd:element>
       <xsd:group ref="DiscountRate.model" minOccurs="0"/>
     </xsd:sequence>
-  </xsd:complexType>
-  <!--new 2021 Defs-->
-  <xsd:complexType name="DiscountRate">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">The data type used for a discount rate (agreed discount rae or collateral interst rate).</xsd:documentation>
-      <xsd:appinfo>
-        <view:skip view="transparency" rationale="Unsupported"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="Scheme">
-        <xsd:attribute name="discountRateScheme" type="NonEmptyURI" use="optional">
-          <xsd:annotation>
-            <xsd:documentation xml:lang="en">The identifier scheme used with this accountName. A unique URI to determine the source of the account name.</xsd:documentation>
-          </xsd:annotation>
-        </xsd:attribute>
-      </xsd:extension>
-    </xsd:simpleContent>
   </xsd:complexType>
   <xsd:complexType name="EarlyTerminationEvent">
     <xsd:annotation>
@@ -1903,40 +1860,17 @@
           <xsd:documentation xml:lang="en">This may be used to indicate the currency of cash collateral for cash settlement purposes.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="cashCollateralInterestRate" type="DiscountRate"  minOccurs="0">
+      <xsd:element name="cashCollateralInterestRate" type="BenchmarkRate"  minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">This may be used to indicate the interest rate to be used for cash collateral for cash settlement purposes.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="agreedDiscountRate" type="DiscountRate"  minOccurs="0">
+      <xsd:element name="agreedDiscountRate" type="BenchmarkRate"  minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">This may be used to indicate the discount rate to be used for cash collateral for cash settlement purposes.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
-  </xsd:complexType>
-  <!--new 2021 Defs-->
-  <xsd:complexType name="MutuallyAgreedClearinghouse">
-    <xsd:annotation>
-      <xsd:appinfo>
-        <view:skip view="transparency" rationale="Unsupported"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:choice>
-      <xsd:element name="partyReference" type="PartyReference">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">A reference to the party structure for the clearinghouse</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="identifier" type="ClearinghouseIdentifier" >
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">A string that identifies the clearinghouse</xsd:documentation>
-          <xsd:appinfo>
-            <view:override view="confirmation" minOccurs="1"/>
-          </xsd:appinfo>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:choice>
   </xsd:complexType>
   <xsd:complexType name="NonDeliverableSettlement">
     <xsd:annotation>
@@ -2814,6 +2748,11 @@
                 <xsd:documentation xml:lang="en">If specified, this defines physical settlement terms which apply to the transaction.</xsd:documentation>
               </xsd:annotation>
             </xsd:element>
+            <xsd:element name="clearedPhysicalSettlement" type="ClearedPhysicalSettlement">
+              <xsd:annotation>
+                <xsd:documentation xml:lang="en">If specified, this defines physical settlement terms which apply to the transaction.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
           </xsd:choice>
           <xsd:element name="swaptionStraddle" type="xsd:boolean" minOccurs="0">
             <xsd:annotation>
@@ -3000,11 +2939,6 @@
         </xsd:annotation>
       </xsd:element>
       <xsd:element name="replacementValueCalculationAgentDetermination" type="ReplacementValueCalculationAgentDeterminationMethod">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2021 ISDA Definitions, Section xx.x Cash Settlement Methods, paragraph (x).</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="clearedPhysicalSettlement" type="ClearedPhysicalSettlementMethod">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2021 ISDA Definitions, Section xx.x Cash Settlement Methods, paragraph (x).</xsd:documentation>
         </xsd:annotation>

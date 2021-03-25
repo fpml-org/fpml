@@ -854,6 +854,24 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
+  <!--new 2021 Defs-->
+  <xsd:complexType name="BenchmarkRate">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The data type used for a benchmark rate (e.g. agreed discount rate or collateral interst rate).</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="transparency" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="benchmarkRateScheme" type="NonEmptyURI" use="optional">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The identifier scheme used for this benchmark. This will be defaulted to an ISDA benchmark scheme.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:attribute>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
   <xsd:complexType name="Beneficiary">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type defining the beneficiary of the funds.</xsd:documentation>
@@ -1295,12 +1313,54 @@
           </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="predeterminedClearingOrganizationPartyReference" type="PartyReference" minOccurs="0">
+      <xsd:choice>
+        <xsd:element name="predeterminedClearingOrganizationPartyReference" type="PartyReference" minOccurs="0">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">A reference to the clearing organization (CCP, DCO) to which the trade should be cleared.  This is also known as the "Mutually Agreed Clearinghouse".</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+        <!--new 2021 Defs-->
+        <xsd:element name="mutuallyAgreedClearinghouse" type="MutuallyAgreedClearinghouse">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">This may be used to specify a "mutually-agreed clearinghouse"  for settlement.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:choice>
+      <xsd:element name="agreedDiscountRate" type="BenchmarkRate" minOccurs="0">
         <xsd:annotation>
-          <xsd:documentation xml:lang="en">A reference to the clearing organization (CCP, DCO) to which the trade should be cleared.</xsd:documentation>
+          <xsd:documentation xml:lang="en">This may be used to indicate the discount rate to be used for cash collateral for cash settlement purposes.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
+      <xsd:element name="settlementRateSource" type="SettlementRateSource" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The method for obtaining a settlement rate. This may be from some information source (e.g. Reuters) or from a set of reference banks.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="quotationRateType" type="QuotationRateTypeEnum" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Which rate quote is to be observed, either Bid, Mid, Offer or Exercising Party Pays. The meaning of Exercising Party Pays is defined in the 2000 ISDA Definitions, Section 17.2. Certain Definitions Relating to Cash Settlement, paragraph (j)</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <!--new 2021 Defs end-->
     </xsd:sequence>
+  </xsd:complexType>
+  <!--new 2021 Defs-->
+  <xsd:complexType name="ClearinghouseIdentifier">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The data type used for a clearinghouse identifier.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="transparency" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="clearinghouseIdScheme" type="NonEmptyURI" use="optional">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The identifier scheme used with this accountName. A unique URI to determine the source of the account name.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:attribute>
+      </xsd:extension>
+    </xsd:simpleContent>
   </xsd:complexType>
   <xsd:complexType name="Collateral">
     <xsd:annotation>
@@ -3506,6 +3566,29 @@
         </xsd:element>
       </xsd:choice>
     </xsd:sequence>
+  </xsd:complexType>
+  <!--new 2021 Defs-->
+  <xsd:complexType name="MutuallyAgreedClearinghouse">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="transparency" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:choice>
+      <xsd:element name="partyReference" type="PartyReference">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A reference to the party structure for the clearinghouse</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="identifier" type="ClearinghouseIdentifier" >
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">A string that identifies the clearinghouse</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:choice>
   </xsd:complexType>
   <xsd:complexType name="NonNegativeAmountSchedule">
     <xsd:annotation>
