@@ -210,6 +210,7 @@
 		<skip>fixingDateOffset</skip>
 		<skip>calculationPeriodNumberOfDays</skip>
 		<skip>resetDatesAdjustments</skip>
+		<skip>rateCutOffDaysOffset</skip>
 		<skip>stepValue</skip>
 		<skip>step</skip>
 		<skip>mainPublication</skip>
@@ -268,7 +269,6 @@
 		<skip>restructuringType</skip>
 		<skip>multipleHolderObligation</skip>
 		<skip>multipleCreditEventNotices</skip>
-
 		<skip>obligations</skip>
 		<skip>floatingAmountEvents</skip>
 		<skip>physicalSettlementTerms</skip>
