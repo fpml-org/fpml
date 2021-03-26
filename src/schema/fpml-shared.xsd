@@ -1296,72 +1296,6 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
-  <xsd:complexType name="SwaptionPhysicalSettlement">
-    <xsd:annotation>
-      <xsd:appinfo>
-        <view:skip view="transparency" rationale="Documentation" />
-        <view:skip view="legal" rationale="Unsupported" />
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:element name="clearedPhysicalSettlement" type="xsd:boolean" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Specifies whether the swap resulting from physical settlement of the swaption transaction will clear through a clearing house. The meaning of Cleared Physical Settlement is defined in the 2006 ISDA Definitions, Section 15.2 (published in Supplement number 28).</xsd:documentation>
-          <xsd:appinfo>
-            <view:override view="confirmation" minOccurs="1" />
-            <view:override view="legal" minOccurs="1" />
-          </xsd:appinfo>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:choice>
-        <xsd:element name="predeterminedClearingOrganizationPartyReference" type="PartyReference" minOccurs="0">
-          <xsd:annotation>
-            <xsd:documentation xml:lang="en">A reference to the clearing organization (CCP, DCO) to which the trade should be cleared.  This is also known as the "Mutually Agreed Clearinghouse".</xsd:documentation>
-          </xsd:annotation>
-        </xsd:element>
-        <!--new 2021 Defs-->
-        <xsd:element name="mutuallyAgreedClearinghouse" type="MutuallyAgreedClearinghouse">
-          <xsd:annotation>
-            <xsd:documentation xml:lang="en">This may be used to specify a "mutually-agreed clearinghouse"  for settlement.</xsd:documentation>
-          </xsd:annotation>
-        </xsd:element>
-      </xsd:choice>
-      <xsd:element name="agreedDiscountRate" type="BenchmarkRate" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">This may be used to indicate the discount rate to be used for cash collateral for cash settlement purposes.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="settlementRateSource" type="SettlementRateSource" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">The method for obtaining a settlement rate. This may be from some information source (e.g. Reuters) or from a set of reference banks.</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="quotationRateType" type="QuotationRateTypeEnum" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Which rate quote is to be observed, either Bid, Mid, Offer or Exercising Party Pays. The meaning of Exercising Party Pays is defined in the 2000 ISDA Definitions, Section 17.2. Certain Definitions Relating to Cash Settlement, paragraph (j)</xsd:documentation>
-        </xsd:annotation>
-      </xsd:element>
-      <!--new 2021 Defs end-->
-    </xsd:sequence>
-  </xsd:complexType>
-  <!--new 2021 Defs-->
-  <xsd:complexType name="ClearinghouseIdentifier">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">The data type used for a clearinghouse identifier.</xsd:documentation>
-      <xsd:appinfo>
-        <view:skip view="transparency" rationale="Unsupported"/>
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="Scheme">
-        <xsd:attribute name="clearinghouseIdScheme" type="NonEmptyURI" use="optional">
-          <xsd:annotation>
-            <xsd:documentation xml:lang="en">The identifier scheme used with this accountName. A unique URI to determine the source of the account name.</xsd:documentation>
-          </xsd:annotation>
-        </xsd:attribute>
-      </xsd:extension>
-    </xsd:simpleContent>
-  </xsd:complexType>
   <xsd:complexType name="Collateral">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type for defining the obligations of the counterparty subject to credit support requirements.</xsd:documentation>
@@ -3150,6 +3084,27 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
+  <xsd:complexType name="IssuerId">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The data type used for issuer identifiers.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="NonEmptyScheme">
+        <xsd:attribute name="issuerIdScheme" type="NonEmptyURI" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="IssuerTradeId">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A complex type for a two part identifier such as a USI.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:group ref="IssuerTradeId.model" />
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="Language">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">The data type used for indicating the language of the resource, described using the ISO 639-2/T Code.</xsd:documentation>
@@ -3168,39 +3123,6 @@
       <xsd:documentation xml:lang="en">A supertype of leg. All swap legs extend this type.</xsd:documentation>
     </xsd:annotation>
     <xsd:attribute name="id" type="xsd:ID" />
-  </xsd:complexType>
-  <xsd:complexType name="LegId">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">Leg identity.</xsd:documentation>
-      <xsd:appinfo>
-        <view:skip view="pretrade" rationale="Unsupported" />
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="Token60">
-        <xsd:attribute name="legIdScheme" type="NonEmptyURI" use="required" />
-      </xsd:extension>
-    </xsd:simpleContent>
-  </xsd:complexType>
-  <xsd:complexType name="LegIdentifier">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">Version aware identification of a leg.</xsd:documentation>
-      <xsd:appinfo>
-        <view:skip view="pretrade" rationale="Unsupported" />
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:element name="legId" type="LegId" minOccurs="0">
-        <xsd:annotation>
-          <xsd:documentation xml:lang="en">Identity of this leg.</xsd:documentation>
-          <xsd:appinfo>
-            <view:override view="confirmation" minOccurs="1" />
-            <view:override view="legal" minOccurs="1" />
-          </xsd:appinfo>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:group ref="VersionHistory.model" minOccurs="0" />
-    </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="LegalEntity">
     <xsd:annotation>
@@ -3246,6 +3168,39 @@
         <xsd:attribute name="href" type="xsd:IDREF" use="required" ecore:reference="LegalEntity" />
       </xsd:extension>
     </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="LegId">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">Leg identity.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Token60">
+        <xsd:attribute name="legIdScheme" type="NonEmptyURI" use="required" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="LegIdentifier">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">Version aware identification of a leg.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="pretrade" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="legId" type="LegId" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Identity of this leg.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1" />
+            <view:override view="legal" minOccurs="1" />
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:group ref="VersionHistory.model" minOccurs="0" />
+    </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="MainPublication">
     <xsd:annotation>
@@ -3453,19 +3408,6 @@
       <xsd:any namespace="##any" processContents="skip" maxOccurs="unbounded" />
     </xsd:sequence>
   </xsd:complexType>
-  <xsd:complexType name="MatrixType">
-    <xsd:annotation>
-      <xsd:appinfo>
-        <view:skip view="transparency" rationale="Documentation" />
-        <view:skip view="legal" rationale="Unsupported" />
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="Scheme">
-        <xsd:attribute name="matrixTypeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/matrix-type" />
-      </xsd:extension>
-    </xsd:simpleContent>
-  </xsd:complexType>
   <xsd:complexType name="MatrixTerm">
     <xsd:annotation>
       <xsd:appinfo>
@@ -3476,6 +3418,19 @@
     <xsd:simpleContent>
       <xsd:extension base="Scheme">
         <xsd:attribute name="matrixTermScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/credit-matrix-transaction-type" />
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:complexType name="MatrixType">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="transparency" rationale="Documentation" />
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="matrixTypeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/matrix-type" />
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
@@ -3580,7 +3535,7 @@
           <xsd:documentation xml:lang="en">A reference to the party structure for the clearinghouse</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="identifier" type="ClearinghouseIdentifier" >
+      <xsd:element name="identifier" type="OrganizationIdentifier">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">A string that identifies the clearinghouse</xsd:documentation>
           <xsd:appinfo>
@@ -3899,6 +3854,24 @@
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
+  </xsd:complexType>
+  <!--new 2021 Defs-->
+  <xsd:complexType name="OrganizationIdentifier">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">The data type used for a generic, user-defined identifier for an organization, where a full party structure is not desired or required.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="transparency" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="idScheme" type="NonEmptyURI" use="optional">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The identifier scheme used with this generic identifier.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:attribute>
+      </xsd:extension>
+    </xsd:simpleContent>
   </xsd:complexType>
   <xsd:complexType name="OrganizationType">
     <xsd:annotation>
@@ -6186,6 +6159,53 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
+  <xsd:complexType name="SwaptionPhysicalSettlement">
+    <xsd:annotation>
+      <xsd:appinfo>
+        <view:skip view="transparency" rationale="Documentation" />
+        <view:skip view="legal" rationale="Unsupported" />
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="clearedPhysicalSettlement" type="xsd:boolean" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Specifies whether the swap resulting from physical settlement of the swaption transaction will clear through a clearing house. The meaning of Cleared Physical Settlement is defined in the 2006 ISDA Definitions, Section 15.2 (published in Supplement number 28).</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1" />
+            <view:override view="legal" minOccurs="1" />
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:choice minOccurs="0">
+        <xsd:element name="predeterminedClearingOrganizationPartyReference" type="PartyReference">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">A reference to the clearing organization (CCP, DCO) to which the trade should be cleared.  This is also known as the "Mutually Agreed Clearinghouse".</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+        <!--new 2021 Defs-->
+        <xsd:element name="mutuallyAgreedClearinghouse" type="MutuallyAgreedClearinghouse">
+          <xsd:annotation><xsd:documentation xml:lang="en">This may be used to specify a "mutually-agreed clearinghouse"  for settlement.</xsd:documentation>
+          </xsd:annotation>
+        </xsd:element>
+      </xsd:choice>
+      <xsd:element name="agreedDiscountRate" type="BenchmarkRate" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">This may be used to indicate the discount rate to be used for cash collateral for cash settlement purposes.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="settlementRateSource" type="SettlementRateSource" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">The method for obtaining a settlement rate. This may be from some information source (e.g. Reuters) or from a set of reference banks.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="quotationRateType" type="QuotationRateTypeEnum" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation xml:lang="en">Which rate quote is to be observed, either Bid, Mid, Offer or Exercising Party Pays. The meaning of Exercising Party Pays is defined in the 2000 ISDA Definitions, Section 17.2. Certain Definitions Relating to Cash Settlement, paragraph (j)</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <!--new 2021 Defs end-->
+    </xsd:sequence>
+  </xsd:complexType>
   <xsd:complexType name="TelephoneNumber">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A type that represents a telephonic contact.</xsd:documentation>
@@ -6488,6 +6508,36 @@
       <xsd:element name="indexTenor" type="Period" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">The ISDA Designated Maturity, i.e. the tenor of the floating rate.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:group>
+  <xsd:group name="IssuerTradeId.model">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A model group for a two part identifier such as a USI.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:element name="issuer" type="IssuerId">
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:override view="transparency" minOccurs="1" />
+            <view:override view="recordkeeping" minOccurs="1" />
+            <view:override view="reporting" minOccurs="1" />
+            <view:override view="pretrade" minOccurs="1" />
+            <view:override view="master" minOccurs="1" />
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="tradeId" type="TradeId" minOccurs="0">
+        <xsd:annotation>
+          <xsd:appinfo>
+            <view:override view="transparency" minOccurs="1" />
+            <view:override view="recordkeeping" minOccurs="1" />
+            <view:override view="reporting" minOccurs="1" />
+            <view:override view="pretrade" minOccurs="1" />
+            <view:override view="confirmation" minOccurs="1" />
+            <view:override view="legal" minOccurs="1" />
+          </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
     </xsd:sequence>
@@ -7148,57 +7198,6 @@
             <view:override view="confirmation" minOccurs="1" />
             <view:override view="legal" minOccurs="1" />
             <view:override view="pretrade" minOccurs="1" />
-          </xsd:appinfo>
-        </xsd:annotation>
-      </xsd:element>
-    </xsd:sequence>
-  </xsd:group>
-  <xsd:complexType name="IssuerId">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">The data type used for issuer identifiers.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:simpleContent>
-      <xsd:extension base="NonEmptyScheme">
-        <xsd:attribute name="issuerIdScheme" type="NonEmptyURI" />
-      </xsd:extension>
-    </xsd:simpleContent>
-  </xsd:complexType>
-  <xsd:complexType name="IssuerTradeId">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A complex type for a two part identifier such as a USI.</xsd:documentation>
-      <xsd:appinfo>
-        <view:skip view="legal" rationale="Unsupported" />
-      </xsd:appinfo>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:group ref="IssuerTradeId.model" />
-    </xsd:sequence>
-  </xsd:complexType>
-  <xsd:group name="IssuerTradeId.model">
-    <xsd:annotation>
-      <xsd:documentation xml:lang="en">A model group for a two part identifier such as a USI.</xsd:documentation>
-    </xsd:annotation>
-    <xsd:sequence>
-      <xsd:element name="issuer" type="IssuerId">
-        <xsd:annotation>
-          <xsd:appinfo>
-            <view:override view="transparency" minOccurs="1" />
-            <view:override view="recordkeeping" minOccurs="1" />
-            <view:override view="reporting" minOccurs="1" />
-            <view:override view="pretrade" minOccurs="1" />
-            <view:override view="master" minOccurs="1" />
-          </xsd:appinfo>
-        </xsd:annotation>
-      </xsd:element>
-      <xsd:element name="tradeId" type="TradeId" minOccurs="0">
-        <xsd:annotation>
-          <xsd:appinfo>
-            <view:override view="transparency" minOccurs="1" />
-            <view:override view="recordkeeping" minOccurs="1" />
-            <view:override view="reporting" minOccurs="1" />
-            <view:override view="pretrade" minOccurs="1" />
-            <view:override view="confirmation" minOccurs="1" />
-            <view:override view="legal" minOccurs="1" />
           </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
