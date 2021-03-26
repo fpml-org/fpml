@@ -18,7 +18,7 @@ set DESTFN=%FN%
 echo Generate ver %SRC%\%FN% to %DESTDIR%\%DESTFN% 
 
 rem echo on
-%SAXON8%  -o %DESTDIR%\%DESTFN%.xml %SRC%/%FN%.xml %SCRIPTDIR%\transparency-convert-to-public-disc.xsl view=%VIEW%
+%SAXON8%  -o %DESTDIR%\%DESTFN%.xml %SRC%/%FN%.xml %SCRIPTDIR%\transparency-convert-to-public-disc.xsl version="%TARGET_VER%"
 rem echo off
 
 if errorlevel 1 del  %DESTDIR%\%DESTFN%.xml 

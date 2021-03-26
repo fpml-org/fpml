@@ -19,7 +19,7 @@
 
 	<xsl:param name="xpathdir" select="'../src/recordkeeping-view-examples'"/>
 	<xsl:param name="fieldDefs-file" select="concat(translate($xpathdir,'\','/'), '/NonProductFields.xml')"/>
-	<xsl:param name="version" select="'5-12'"/>
+	<xsl:param name="version" select="version"/>
 
 	<xsl:variable name="target.ns" select="'http://www.fpml.org/FpML-5/recordkeeping'"/>
 

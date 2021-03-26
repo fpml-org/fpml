@@ -23,7 +23,7 @@
 	<xsl:param name="date" select="current-dateTime()"/>
 	<xsl:param name="year" select="format-dateTime($date, '[Y0001]')"/>
 	<xsl:param name="oyear" select="oyear"/>
-	<xsl:param name ="version" select="'5-12'"/>
+	<xsl:param name ="version" select="version"/>
 
 	<xsl:variable name="trade.date">
 		<xsl:choose>
