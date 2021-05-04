@@ -418,6 +418,8 @@
 		<skip>synopticDataFallback</skip>
 		<skip>adjustedDate</skip>
 		<skip>stubPeriodType</skip>
+		<skip>applicableBusinessDays</skip>
+		<skip>additionalBusinessDays</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
