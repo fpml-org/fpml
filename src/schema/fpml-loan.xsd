@@ -170,43 +170,16 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="AbstractFloatingRateOptionBase" abstract="true">
+	<xsd:complexType name="AbstractLoanFloatingRateOptionBase" abstract="true">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An abstract type that specifies an underlying floating rate cash accrual option.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="AbstractAccrualOptionBase">
 				<xsd:sequence>
-					<xsd:group ref="FloatingRateIndexLoan.model">
+					<xsd:element name="rate" type="LoanFloatingRate">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Defines the underlying base rate to which the margin applies.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:group>
-					<xsd:sequence>
-						<xsd:element name="accrualCompoundingMethodType" type="AccrualCompoundingMethodTypeEnum">
-							<xsd:annotation>
-								<xsd:documentation>The compounding method applied for calculation of accruals (simple, compounding on the balance, compounding on the rate), described by an enumeration.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="lookBackPeriod" type="xsd:int">
-							<xsd:annotation>
-								<xsd:documentation>The number of days "lookback" to determine the rate applied.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="lockoutPeriod" type="xsd:int" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation>The number of days that make up the "lockout" period to be applied to the accrual period.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="isObservationShift" type="xsd:boolean" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">Indicates whether or not observation shift is applied to the accrual calculation.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-					<xsd:element name="rateAdjustment" type="RateAdjustment">
-						<xsd:annotation>
-							<xsd:documentation>A structure that represents spread adjustments to the index rate.</xsd:documentation>
+							<xsd:documentation>Defines the rate option.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -341,7 +314,11 @@
 		<xsd:complexContent>
 			<xsd:extension base="AbstractLoanServicingEvent">
 				<xsd:sequence>
-					<xsd:element name="loanContractReference" type="LoanContractReference"/>
+					<xsd:element name="loanContractReference" type="LoanContractReference">
+						<xsd:annotation>
+							<xsd:documentation>Reference to a loan contract.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -364,32 +341,6 @@
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="LoanCovenantObligationSummary"/>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanCovenantObligationNotification" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An abstract base type for all syndicated loan covenant obligation notifications.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="CorrectableRequestMessage">
-				<xsd:sequence>
-					<xsd:element name="noticeDate" type="xsd:date">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The business date on which the notice is valid (and was communicated).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="isGlobalOnly" type="xsd:boolean">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Indicates whether the embedded business event is 'global', i.e. NOT lender specific.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="eventPayment" type="EventPayment" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The payments/wiring instructions associated with all embedded loan events.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="AbstractLoanEvent" abstract="true">
@@ -433,32 +384,6 @@
 		</xsd:annotation>
 		<xsd:complexContent>
 			<xsd:extension base="LoanLegalActionSummary"/>
-		</xsd:complexContent>
-	</xsd:complexType>
-	<xsd:complexType name="AbstractLoanLegalActionNotification" abstract="true">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">An extension of the AbstractServicingNotification which includes a reference to the facility to which embedded loan events apply. This abtract type should be used to 'wrap' facility-level business events.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="CorrectableRequestMessage">
-				<xsd:sequence>
-					<xsd:element name="noticeDate" type="xsd:date">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The business date on which the notice is valid (and was communicated).</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="isGlobalOnly" type="xsd:boolean">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Indicates whether the embedded business event is 'global', i.e. NOT lender specific.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:element name="eventPayment" type="EventPayment" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The payments/wiring instructions associated with all embedded loan events.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="AbstractLoanPartyProfileStatement" abstract="true">
@@ -746,7 +671,7 @@
 									<xsd:documentation>A structure that represents the accruing fixed rate option associated within a facility.</xsd:documentation>
 								</xsd:annotation>
 							</xsd:element>
-							<xsd:element name="floatingRateOption" type="FloatingRateOption">
+							<xsd:element name="floatingRateOption" type="LoanFloatingRateOption">
 								<xsd:annotation>
 									<xsd:documentation>A structure that represents the accruing floating rate option associated within a facility.</xsd:documentation>
 								</xsd:annotation>
@@ -813,14 +738,26 @@
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:sequence minOccurs="0">
-					<xsd:element name="baseRate" type="xsd:decimal">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">The base rate applied to this period.  In the case of a loan accrual period, some examples of this rate include the prime rate, the risk-free rate, or a legacy index rate.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:sequence>
+						<xsd:element name="baseRate" type="xsd:decimal">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The base rate applied to this period.  In the case of a loan accrual period, some examples of this rate include the prime rate, the risk-free rate, or a legacy index rate.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="compoundedRate" type="xsd:decimal" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation>The calculated compounded rate applied to this period.  This element is utilized if a accrual compounding method type (from the AccrualCompoundingMethod) of 'CompoundingRate' is selected.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="spreadAdjustment" type="xsd:decimal" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation>An amount to be added to the calculated value before subsequent use, in order to more closely replicate the original term rate, by adjusting for the economic or credit spread between risk-free rates and risky term rates. </xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
 					<xsd:element name="rateAdjustment" type="RateAdjustment">
 						<xsd:annotation>
-							<xsd:documentation>A structure representing spread adjustments to the base rate</xsd:documentation>
+							<xsd:documentation>A structure representing additional adjustments to the base rate</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 				</xsd:sequence>
@@ -1146,13 +1083,13 @@
 		<xsd:sequence>
 			<xsd:element name="voteDecision" type="VoteDecisionEnum">
 				<xsd:annotation>
-					<xsd:documentation>The vote decision of the party, based on an enumeration.</xsd:documentation>
+					<xsd:documentation>The vote decision of the party, based on an enumeration.  This object represents the "functional" impact of the decision, and not the legal vernacular.  Use either documentVoteDecision or description elements below to express the legal vernacular representing the vote decision.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:choice minOccurs="0">
 				<xsd:element name="documentVoteDecision" type="DocumentVoteDecisionType">
 					<xsd:annotation>
-						<xsd:documentation>The vote decision of the party, based on a scheme.  This object represents the documented description of the vote decision (i.e. the decision as described by the legal document). </xsd:documentation>
+						<xsd:documentation>The vote decision of the party, based on a scheme.  This object represents the documented description of the vote decision (i.e. the decision as described by the legal document).</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="description" type="NonEmptyNormalizedString">
@@ -1588,7 +1525,7 @@
 		</xsd:annotation>
 		<xsd:simpleContent>
 			<xsd:extension base="NonEmptyScheme">
-				<xsd:attribute name="voteDecisionTypeScheme" type="NonEmptyURI" default="http://www.fpml.org/coding-scheme/vote-decision-type"/>
+				<xsd:attribute name="voteDecisionTypeScheme" type="NonEmptyURI"/>
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
@@ -1600,6 +1537,11 @@
 			<xsd:element name="numberOfDays" type="xsd:nonNegativeInteger">
 				<xsd:annotation>
 					<xsd:documentation>The number of days adjustment.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="dayType" type="DayTypeEnum">
+				<xsd:annotation>
+					<xsd:documentation>The type of day adjustment being applied (e.g. "business" vs. "calendar" days).</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="adjustmentType" type="DateAdjustmentType">
@@ -1991,58 +1933,6 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="FloatingRateAccrual">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A full definition of the accrual characteristics of a loan contract. This structure defines both the underlying base rate as well as any additional margins and costs associated with the loan contract.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractFloatingRateOptionBase">
-				<xsd:sequence>
-					<xsd:group ref="PeriodWithDays.model">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Defines the dates for a single accrual period. This is a period of actual (adjusted) dates.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:group>
-					<xsd:sequence minOccurs="0">
-						<xsd:sequence>
-							<xsd:element name="rateEffectiveDate" type="xsd:date">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">The date on which the underlying interest rate is repriced. It is an actual (adjusted) date. </xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-							<xsd:element name="baseRate" type="xsd:decimal" minOccurs="0">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">The actual underlying base rate associated with the period, defined as a percentage.</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-						</xsd:sequence>
-						<xsd:sequence minOccurs="0">
-							<xsd:element name="fundingLossSpread" type="xsd:decimal" minOccurs="0">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">The funding loss spread currently applied to the interest rate period.</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-							<xsd:element name="defaultSpread" type="xsd:decimal" minOccurs="0">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">The default spread currently applied to the interest rate period.</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-							<xsd:element name="mandatoryCostRate" type="xsd:decimal" minOccurs="0">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">The mandatory cost rate currently applied to the interest rate period.</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-							<xsd:element name="allInRate" type="xsd:decimal">
-								<xsd:annotation>
-									<xsd:documentation xml:lang="en">The actual percentage rate charged to the borrower. (Base Rate + Interest Spread Adjustment + Spread + Default Rate + Funding Loss Rate + Mandatory Cost Rate) = All In Rate. This rate NEVER includes PIK.</xsd:documentation>
-								</xsd:annotation>
-							</xsd:element>
-						</xsd:sequence>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="FloatingRateLoanIndex">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A placeholder for the ISDA 2021 interest rate definitions scheme</xsd:documentation>
@@ -2052,49 +1942,6 @@
 				<xsd:attribute name="floatingRateIndexScheme" type="NonEmptyURI"/>
 			</xsd:extension>
 		</xsd:simpleContent>
-	</xsd:complexType>
-	<xsd:complexType name="FloatingRateOption">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A structure that represents the accruing floating rate option associated within a facility.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractFloatingRateOptionBase">
-				<xsd:sequence>
-					<xsd:element name="currency" type="Currency"/>
-					<xsd:group ref="Period.model">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A period during which the accrual option is applicable.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:group>
-					<xsd:sequence>
-						<xsd:element name="baseRateLimits" type="RateLimits" minOccurs="0"/>
-						<xsd:element name="allInRateLimits" type="RateLimits" minOccurs="0"/>
-					</xsd:sequence>
-					<xsd:element name="borrowerPartyReference" type="PartyReference" minOccurs="0" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A party reference to the borrower(s) permitted to exercise the cash accrual option.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-					<xsd:sequence>
-						<xsd:element name="drawdownNoticeDays" type="xsd:nonNegativeInteger" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The number of business days that a lender must be notified prior to a drawdown event occurring.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="fxRateSetNoticeDays" type="xsd:nonNegativeInteger" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The number of business days that a lender must be notified prior to an FX rate set event occurring.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-						<xsd:element name="rateSetNoticeDays" type="xsd:nonNegativeInteger" minOccurs="0">
-							<xsd:annotation>
-								<xsd:documentation xml:lang="en">The number of business days that a lender must be notified prior to a rate set event occurring.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:element>
-					</xsd:sequence>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="FundingFeePayment">
 		<xsd:annotation>
@@ -2127,20 +1974,18 @@
 		<xsd:complexContent>
 			<xsd:extension base="Asset">
 				<xsd:sequence>
-					<xsd:element name="description" type="NonEmptyNormalizedString" minOccurs="0">
+					<xsd:element name="partyReference" type="PartyReference" minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Long name of the underlying asset.</xsd:documentation>
+							<xsd:documentation xml:lang="en">Reference to a party.</xsd:documentation>
 							<xsd:appinfo>
-								<view:skip view="transparency" rationale="Documentation"/>
+								<view:override view="transparency" minOccurs="1"/>
+								<view:override view="recordkeeping" minOccurs="1"/>
+								<view:override view="confirmation" minOccurs="1"/>
+								<view:override view="legal" minOccurs="1"/>
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:group ref="PartyAndAccountReferences.model">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A pointer style reference to a party identifier and optionally an account identifier defined elsewhere in the document. The party referenced has allocated the trade identifier.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:group>
-					<xsd:element name="instrumentId" type="InstrumentId" minOccurs="0" maxOccurs="unbounded">
+					<xsd:element name="instrumentId" type="InstrumentId" maxOccurs="unbounded">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Identification of the underlying asset, using public and/or private identifiers.</xsd:documentation>
 							<xsd:appinfo>
@@ -2148,6 +1993,14 @@
 								<view:override view="regreporting" minOccurs="1"/>
 								<view:override view="confirmation" minOccurs="1"/>
 								<view:override view="legal" minOccurs="1"/>
+							</xsd:appinfo>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="description" type="NonEmptyNormalizedString" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Long name of the underlying asset.</xsd:documentation>
+							<xsd:appinfo>
+								<view:skip view="transparency" rationale="Documentation"/>
 							</xsd:appinfo>
 						</xsd:annotation>
 					</xsd:element>
@@ -2669,7 +2522,7 @@
 			<xsd:documentation xml:lang="en">A structure to define a legal action identifier.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
-			<xsd:element name="description" type="NonEmptyNormalizedString" minOccurs="0">
+			<xsd:element name="name" type="NonEmptyNormalizedString" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">Long name of the underlying legal action.</xsd:documentation>
 					<xsd:appinfo>
@@ -2704,22 +2557,6 @@
 			</xsd:choice>
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
-	</xsd:complexType>
-	<xsd:complexType name="LegalActionSummary">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A legal action definition summary.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="LegalActionIdentifier">
-				<xsd:sequence>
-					<xsd:element name="actionDetails" type="LoanLegalActionDetails">
-						<xsd:annotation>
-							<xsd:documentation>Structure to describe the details of the legal action.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
 	</xsd:complexType>
 	<xsd:complexType name="LenderClassification">
 		<xsd:annotation>
@@ -3188,7 +3025,7 @@
 								<xsd:documentation xml:lang="en">Defines the base rate and additional charges associated with the loan contract.</xsd:documentation>
 							</xsd:annotation>
 						</xsd:element>
-						<xsd:element name="floatingRateAccrual" type="FloatingRateAccrual">
+						<xsd:element name="floatingRateAccrual" type="LoanFloatingRateAccrual">
 							<xsd:annotation>
 								<xsd:documentation>Defined the base rate and additional charges associated with a loan contract</xsd:documentation>
 							</xsd:annotation>
@@ -3237,7 +3074,16 @@
 							<xsd:documentation xml:lang="en">The date on which the underlying interest rate is fixed. It is an actual (adjusted) date. Note: This should default to the effective date of the loan contract in the case of a PRIME base rate.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="rate" type="xsd:decimal"/>
+					<xsd:element name="rate" type="xsd:decimal">
+						<xsd:annotation>
+							<xsd:documentation>The base rate.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="spreadAdjustment" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An amount to be added to the calculated value before subsequent use, in order to more closely replicate the original term rate, by adjusting for the economic or credit spread between risk-free rates and risky term rates. </xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -3478,32 +3324,6 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
-	<xsd:complexType name="LoanCovenantObligationNotification">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A loan notification used to convey servicing details related to a covenant obligation.</xsd:documentation>
-		</xsd:annotation>
-		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanCovenantObligationNotification">
-				<xsd:sequence>
-					<xsd:element name="covenantTask" type="LoanCovenantObligationTask" maxOccurs="unbounded"/>
-					<xsd:sequence>
-						<xsd:group ref="DealDetails.model" minOccurs="0" maxOccurs="unbounded"/>
-						<xsd:group ref="CovenantObligationDetails.model" maxOccurs="unbounded"/>
-						<xsd:group ref="FacilityDetails.model" minOccurs="0" maxOccurs="unbounded">
-							<xsd:annotation>
-								<xsd:documentation>A model used to reference a facility by either identifier or summary.</xsd:documentation>
-							</xsd:annotation>
-						</xsd:group>
-					</xsd:sequence>
-					<xsd:element name="party" type="Party" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:sequence>
-			</xsd:extension>
-		</xsd:complexContent>
-	</xsd:complexType>
 	<xsd:complexType name="LoanCovenantObligationMetric" abstract="false">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A structure to describe the metric of target criteria of a covenant obligation.</xsd:documentation>
@@ -3587,6 +3407,32 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="LoanCovenantObligationNotification">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A loan notification used to convey servicing details related to a covenant obligation.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractServicingNotification">
+				<xsd:sequence>
+					<xsd:element name="covenantTask" type="LoanCovenantObligationTask" maxOccurs="unbounded"/>
+					<xsd:sequence>
+						<xsd:group ref="DealDetails.model" minOccurs="0" maxOccurs="unbounded"/>
+						<xsd:group ref="CovenantObligationDetails.model" maxOccurs="unbounded"/>
+						<xsd:group ref="FacilityDetails.model" minOccurs="0" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation>A model used to reference a facility by either identifier or summary.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:group>
+					</xsd:sequence>
+					<xsd:element name="party" type="Party" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A legal entity or a subdivision of a legal entity.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="LoanCovenantObligationReference">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A reference to a loan covenant obligation.</xsd:documentation>
@@ -3644,11 +3490,14 @@
 							<xsd:documentation>A reference to a loan covenant obligation.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="type" type="LoanCovenantObligationTaskType">
-						<xsd:annotation>
-							<xsd:documentation>The type of the loan covenant obligation task.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
+					<xsd:sequence>
+						<xsd:element name="type" type="LoanCovenantObligationTaskType">
+							<xsd:annotation>
+								<xsd:documentation>The type of the loan covenant obligation task.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="description" type="NonEmptyNormalizedString" minOccurs="0"/>
+					</xsd:sequence>
 				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
@@ -3673,6 +3522,124 @@
 			</xsd:extension>
 		</xsd:simpleContent>
 	</xsd:complexType>
+	<xsd:complexType name="LoanFloatingRate">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">An extension of the FloatingRate object for the purposes of the loan market.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="FloatingRate">
+				<xsd:sequence>
+					<xsd:element name="isCompoundingBalance" type="xsd:boolean" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation>Defines whether the accrual calculation is based on compounding balance.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="spreadAdjustment" type="xsd:decimal" minOccurs="0">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">An amount to be added to the calculated value before subsequent use, in order to more closely replicate the original term rate, by adjusting for the economic or credit spread between risk-free rates and risky term rates. </xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:element name="allInRateLimits" type="RateLimits" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LoanFloatingRateAccrual">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A full definition of the accrual characteristics of a loan contract. This structure defines both the underlying base rate as well as any additional margins and costs associated with the loan contract.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanFloatingRateOptionBase">
+				<xsd:sequence>
+					<xsd:group ref="PeriodWithDays.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">Defines the dates for a single accrual period. This is a period of actual (adjusted) dates.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:sequence minOccurs="0">
+						<xsd:sequence>
+							<xsd:element name="rateEffectiveDate" type="xsd:date">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">The date on which the underlying interest rate is set or repriced. It is an actual (adjusted) date. </xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="baseRate" type="xsd:decimal" minOccurs="0">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">The actual underlying base rate associated with the period, defined as a percentage.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+						<xsd:sequence minOccurs="0">
+							<xsd:element name="pikSpread" type="xsd:decimal" minOccurs="0">
+								<xsd:annotation>
+									<xsd:documentation>Optionally defines a PIK spread.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="fundingLossSpread" type="xsd:decimal" minOccurs="0">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">The funding loss spread currently applied to the interest rate period.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="defaultSpread" type="xsd:decimal" minOccurs="0">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">The default spread currently applied to the interest rate period.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="mandatoryCostRate" type="xsd:decimal" minOccurs="0">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">The mandatory cost rate currently applied to the interest rate period.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+							<xsd:element name="allInRate" type="xsd:decimal">
+								<xsd:annotation>
+									<xsd:documentation xml:lang="en">The actual percentage rate charged to the borrower. (Base Rate + Interest Spread Adjustment + Spread + Default Rate + Funding Loss Rate + Mandatory Cost Rate) = All In Rate. This rate NEVER includes PIK.</xsd:documentation>
+								</xsd:annotation>
+							</xsd:element>
+						</xsd:sequence>
+					</xsd:sequence>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="LoanFloatingRateOption">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A structure that represents the accruing floating rate option associated within a facility.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="AbstractLoanFloatingRateOptionBase">
+				<xsd:sequence>
+					<xsd:element name="currency" type="Currency"/>
+					<xsd:group ref="Period.model">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A period during which the accrual option is applicable.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:group>
+					<xsd:element name="borrowerPartyReference" type="PartyReference" minOccurs="0" maxOccurs="unbounded">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">A party reference to the borrower(s) permitted to exercise the cash accrual option.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+					<xsd:sequence>
+						<xsd:element name="drawdownNoticeDays" type="xsd:nonNegativeInteger" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The number of business days that a lender must be notified prior to a drawdown event occurring.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="fxRateSetNoticeDays" type="xsd:nonNegativeInteger" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The number of business days that a lender must be notified prior to an FX rate set event occurring.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="rateSetNoticeDays" type="xsd:nonNegativeInteger" minOccurs="0">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">The number of business days that a lender must be notified prior to a rate set event occurring.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="LoanInterestPayment">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">An event representing the lender-specific payment of interest amounts for a given accrual period against a single loan contract.</xsd:documentation>
@@ -3685,12 +3652,16 @@
 							<xsd:documentation xml:lang="en">Dates defining a generic period. This is a period of actual (adjusted) dates.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:group>
-					<xsd:element name="calculationMethod" type="InterestCalculationMethodEnum">
+					<xsd:element name="lenderShareCalculationMethod" type="InterestCalculationMethodEnum">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Defines whether the agent bank is making an interest payment based on the lender pro-rata share at the end of the period (snapshot) or based on the lender position throughout the period (which is the default).</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="amount" type="MoneyWithParticipantShare"/>
+					<xsd:element name="amount" type="MoneyWithParticipantShare">
+						<xsd:annotation>
+							<xsd:documentation>Defines the total amount of the interest payment.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
 					<xsd:sequence minOccurs="0">
 						<xsd:element name="accrualSchedule" type="AccrualPeriod" minOccurs="0" maxOccurs="unbounded">
 							<xsd:annotation>
@@ -3791,7 +3762,7 @@
 			<xsd:documentation xml:lang="en">A loan servicing notification which can be used to communicate any legal action-related servicing event.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="AbstractLoanLegalActionNotification">
+			<xsd:extension base="AbstractServicingNotification">
 				<xsd:sequence>
 					<xsd:choice maxOccurs="unbounded">
 						<xsd:element ref="facilityEventGroup"/>
@@ -3925,19 +3896,26 @@
 			<xsd:documentation xml:lang="en">A syndicated bank loan legal action definition summary.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:complexContent>
-			<xsd:extension base="LegalActionSummary">
-				<xsd:choice>
-					<xsd:element name="dealReference" type="DealReference">
+			<xsd:extension base="LegalActionIdentifier">
+				<xsd:sequence>
+					<xsd:element name="actionDetails" type="LoanLegalActionDetails">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Reference to the deal impacted by the legal action.</xsd:documentation>
+							<xsd:documentation>Structure to describe the details of the legal action.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="facilityReference" type="FacilityReference" maxOccurs="unbounded">
-						<xsd:annotation>
-							<xsd:documentation>Reference to the facility or facilities impacted by the legal action.</xsd:documentation>
-						</xsd:annotation>
-					</xsd:element>
-				</xsd:choice>
+					<xsd:choice>
+						<xsd:element name="dealReference" type="DealReference">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">Reference to the deal impacted by the legal action.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="facilityReference" type="FacilityReference" maxOccurs="unbounded">
+							<xsd:annotation>
+								<xsd:documentation>Reference to the facility or facilities impacted by the legal action.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
+				</xsd:sequence>
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
@@ -4765,6 +4743,7 @@
 		<xsd:complexContent>
 			<xsd:extension base="AbstractLoanStatement">
 				<xsd:sequence>
+					<xsd:group ref="DealDetails.model" minOccurs="0"/>
 					<xsd:element name="facilityIdentifier" type="FacilityIdentifier">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">The facility to which the loan contracts and/or letter of credits belong.</xsd:documentation>
@@ -5120,11 +5099,6 @@
 			<xsd:element name="margin" type="xsd:decimal">
 				<xsd:annotation>
 					<xsd:documentation>The adjustment to the base rate related to the credit risk of the issuer or borrower.  Commonly referred to as the "rate margin" or "margin."</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="spreadAdjustment" type="xsd:decimal" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation>The adjustment to the base rate to account for the difference between the discontinued index and the selected index (e.g. the difference between USD LIBOR and USD SOFR), commonly referred to as the "spread adjustment."</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="pikSpread" type="xsd:decimal" minOccurs="0"/>
@@ -5651,7 +5625,7 @@
 						<xsd:documentation xml:lang="en">A structure that represents the accruing fixed rate option associated within a facility.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-				<xsd:element name="floatingRateOption" type="FloatingRateOption">
+				<xsd:element name="floatingRateOption" type="LoanFloatingRateOption">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">A structure that represents the accruing floating rate option associated within a facility.</xsd:documentation>
 					</xsd:annotation>
