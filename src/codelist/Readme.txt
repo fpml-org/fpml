@@ -37,6 +37,7 @@ FpML Schemes (represented in XML)
  cdx-index-annex-source
  cftc-commodity-code - (The CFTC based code for Large Trader Position Reporting (Part 20) purposes)
  cftc-commodity-reference-price  - (Deleted. Replaced by The CFTC based code for Large Trader Position Reporting (Part 20) purposes is no longer supported by CFTC. Replaced with ISDA commodity-reference-price)
+ cftc-organization-type (status-working-draft)
  clearance-system
  clearing-exception-reason
  clearing-status
@@ -94,6 +95,7 @@ FpML Schemes (represented in XML)
  csa-dealer-status-entity-classification
  csa-local-party-status-entity-classification
  cut-name
+ date-adjustment-type (status-working-draft)
  day-count
  day-count-fraction
  declear-reason
@@ -135,6 +137,7 @@ FpML Schemes (represented in XML)
  holding-posted-collateral
  independent-amount-determination
  independent-amount-eligibility
+ ineligible-party-reason-type- (status-working-draft)
  inflation-index-description
  inflation-index-source
  inflation-main-publication
@@ -149,6 +152,16 @@ FpML Schemes (represented in XML)
  lender-classification
  link-type
  loan-floating-rate-index
+ loan-covenant-obligation-category-type (status-working-draft)
+ loan-covenant-obligation-metric-adjustment-type (status-working-draft)
+ loan-covenant-obligation-metric-type (status-working-draft)
+ loan-covenant-obligation-numerator-denominator-type (status-working-draft)
+ loan-covenant-obligation-task-type (status-working-draft)
+ loan-covenant-obligation-type (status-working-draft)
+ loan-legal-action-approval-status-type (status-working-draft)
+ loan-legal-action-status-type (status-working-draft)
+ loan-legal-action-type (status-working-draft)
+ loan-legal-action-task-type (status-working-draft)
  local-jurisdiction
  local-status
  margin-quote-type
