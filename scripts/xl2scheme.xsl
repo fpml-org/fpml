@@ -17,6 +17,8 @@
 	<xsl:variable name="smallcase" select="'abcdefghijklmnopqrstuvwxyz1234567890_-'" />
 	<xsl:variable name="uppercase" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890_-'" />
 
+	<xsl:variable name="is.extended" select="$extended = 'full'" />
+
 	<xsl:variable name="demo.extended.currencies.TF">
 		<currency>CAD</currency>
 	</xsl:variable>
@@ -89,7 +91,7 @@
 		<xsl:message>uri is <xsl:value-of select="@uri"/></xsl:message>
 		<xsl:variable name="filename">
 			<xsl:value-of select="substring-before(@fileName,'.')"/>
-			<xsl:value-of select="$filename.suffix"/>
+			<!-- <xsl:value-of select="$filename.suffix"/> -->
 			<xsl:text>.</xsl:text>
 			<xsl:value-of select="substring-after(@fileName,'.')"/>
 		</xsl:variable>
@@ -227,25 +229,18 @@
 	</xsl:template>
 
 	<xsl:template match="*" mode="generate-metadata-description" priority="-1">
+		<xsl:if test="$is.extended">
 			<Column Id="Metadata" Use="optional">
 				<ShortName>Metadata</ShortName>
 				<Data Type="structured">
 					<Annotation>
-						<xsl:choose>
-							<xsl:when test="string-length($extended) &gt; 1">
-								<Description>
-									<doc:description>Full metadata is supplied.</doc:description>
-								</Description>
-							</xsl:when>
-							<xsl:otherwise>
-								<Description>
-									<doc:description>No metadata is supplied.  </doc:description>
-								</Description>
-							</xsl:otherwise>
-						</xsl:choose>
+						<Description>
+							<doc:description>Full metadata is supplied.</doc:description>
+						</Description>
 					</Annotation>
 				</Data>
 			</Column>
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template match="*" mode="generate-rows" priority = "-1"/>
@@ -644,6 +639,16 @@
 
 	<xsl:template match="*" mode="generate-row-description-value" priority="-1" >Per 2021 ISDA Definitions.</xsl:template>
 
+	<xsl:template match="*[definition]" mode="generate-row-description-value" priority="5" >
+		<xsl:value-of select="definition"/>
+	</xsl:template>
+
+	<xsl:template match="administrator" mode="generate-row-description-value" priority="3" >2021 ISDA Interest Rate Derivatives Definitions Floating Rate Matrix, column Administrator.</xsl:template>
+
+	<xsl:template match="benchmark" mode="generate-row-description-value" priority="10" >
+		<xsl:value-of select="definition1"/>
+	</xsl:template>
+
 	<xsl:template match="*[description]" mode="generate-row-description-value" priority="2">
 		<xsl:value-of select="description"/>
 	</xsl:template>
@@ -653,9 +658,15 @@
 	</xsl:template>
 
 
-	<xsl:template match="*" mode="generate-row-metadata" priority="-1" />
+	<xsl:template match="*" mode="generate-row-metadata" priority="-1" >
+		<xsl:if test="$is.extended">
+			<xsl:apply-templates mode="output-row-metadata" select="."/>
+		</xsl:if>
+	</xsl:template>
 
-	<xsl:template match="currency" mode="generate-row-metadata" >
+	<xsl:template match="*" mode="output-row-metadata" priority="-1" />
+
+	<xsl:template match="currency" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
 				<xsl:apply-templates mode="copy-metadata-field" select="name"/>
@@ -667,7 +678,7 @@
 		</Value>
 	</xsl:template>
 
-	<xsl:template match="administrator" mode="generate-row-metadata" >
+	<xsl:template match="administrator" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
 				<xsl:apply-templates mode="copy-metadata-field" select="administratorWebsite"/>
@@ -675,7 +686,7 @@
 		</Value>
 	</xsl:template>
 
-	<xsl:template match="benchmark" mode="generate-row-metadata" >
+	<xsl:template match="benchmark" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
 				<xsl:apply-templates mode="copy-metadata-field" select="definition"/>
@@ -686,11 +697,10 @@
 		</Value>
 	</xsl:template>
 
-	<xsl:template match="businessCenter" mode="generate-row-metadata" >
+	<xsl:template match="businessCenter" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
 				<xsl:apply-templates mode="copy-metadata-field" select="notes"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="description"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="cityName"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="countryName"/>
 			</ComplexValue>

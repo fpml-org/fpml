@@ -11,8 +11,8 @@ set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
 call env %VIEW%
 
-%SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="codelist"  
-%SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="codelist" extended="full" 
-%SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="codelist" extended="majors" 
-%SAXON% -o iso_extract.txt codelist\floating-rate-index-3-00-full.xml %SCRIPTDIR%\floating-rate-index.extract.xsl pwd="codelist" 
+%SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="codelist"  extended="demo"
+%SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="codelist_enh" extended="full" 
+rem %SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="codelist" extended="majors" 
+%SAXON% -o iso_extract.txt codelist\floating-rate-index-3-0.xml %SCRIPTDIR%\floating-rate-index.extract.xsl pwd="codelist_enh" 
 
