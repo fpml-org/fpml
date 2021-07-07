@@ -69,8 +69,16 @@
 </xsl:template>
 
 <xsl:template match = "codingSchemes" >
-	<xsl:apply-templates select = "*"  mode="generate-file"/>
+	<xsl:choose>
+		<xsl:when test="$is.extended">
+			<xsl:apply-templates select = "*[@inEnhanced='YES']"  mode="generate-file"/>
+		</xsl:when>
+		<xsl:otherwise>
+			<xsl:apply-templates select = "*[@inBasic='YES']"  mode="generate-file"/>
+		</xsl:otherwise>
+	</xsl:choose>
 </xsl:template>
+	
 	
 	
 <xsl:template match="*" priority="-2" mode="generate-file">

@@ -9,22 +9,22 @@ set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
 call env %VIEW%
 
+if not exist codelist mkdir codelist
+if not exist codelist_enh mkdir codelist_enh
+del /q codelist\*.*
+del /q codelist_enh\*.*
+
 %SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="codelist"
+copy src\codelist\*.xsd codelist\
+copy src\codelist\*.txt codelist\
+rem call sort-scheme-files codelist   
+rem already sorted!!
+
+copy codelist\*.* codelist_enh
+
+call do-xl-codes.bat
 
 rem copy files (readme and schema) from codelist source to generated codelist directory
 
-copy src\codelist\*.xsd codelist\
-copy src\codelist\*.txt codelist\
-
-rem CREATE NEW FOLDER
-md codelisttemp
-
-rem COPY ALL THE FILES FROM THE CODELIST FOLDER AND SORT THE CODELIST VALUES IN THEM IN A LEXICAL ORDER
-FOR %%I IN (codelist\*.xml) DO call do-sortcode-xml %%~nI
 
 
-rem REPLACE ALL THE XML FILES FROM CODELIST WITH THE FILES WITH CORRECT LEXICAL ORDER FOR CODEVALUES FORM COLDELISTTEMP.
-copy /Y codelisttemp\*.xml codelist\*.xml 
-
-rem DELETE THE TEMP FOLDER CREATED
-rmdir /s /q codelisttemp
