@@ -201,6 +201,7 @@
 		<skip>calculationPeriodDatesAdjustments</skip>
 		<skip>calculationPeriodFrequency</skip>
 		<skip>rollConvention</skip>
+		<skip>weeklyRollConvention</skip>
 		<skip>calculationPeriodDatesReference</skip>
 		<skip>payRelativeTo</skip>
 		<skip>paymentDatesAdjustments</skip>

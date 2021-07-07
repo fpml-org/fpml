@@ -151,6 +151,10 @@
 		 <doc:definition>FpML Business Centers.</doc:definition>
 	</xsl:template>
 
+	<xsl:template match="publicationCalendars" mode="generate-definition" >
+		 <doc:definition>FpML Rate Publication Calendars.</doc:definition>
+	</xsl:template>
+
 
 
 	<xsl:template match="floatingRateOptions" mode="generate-description" >
@@ -460,6 +464,7 @@
 		<xsl:apply-templates mode="copy-metadata-field" select="style"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="method"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="daycount"/>
+		<xsl:apply-templates mode="copy-metadata-field" select="publicationCalendar"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="fixingTimeDefinition"/>
 		<xsl:if test="fixingTime | fixingTimeBusinessCenter | fixingTimeDefinition"> <doc:fixing>
 				<xsl:apply-templates mode="copy-metadata-field" select="fixingTime">
@@ -630,6 +635,7 @@
 	<xsl:template match="currency" mode="row-code" priority="10"><xsl:value-of select="currencyCode"/></xsl:template>
 	<xsl:template match="businessCenter" mode="row-code" priority="10"><xsl:value-of select="code"/></xsl:template>
 	<xsl:template match="administrator" mode="row-code" priority="10"><xsl:value-of select="administrator"/></xsl:template>
+	<xsl:template match="publicationCalendar" mode="row-code" priority="10"><xsl:value-of select="code"/></xsl:template>
 	<xsl:template match="benchmark" mode="row-code" priority="10"><xsl:value-of select="name"/></xsl:template>
 
 	<xsl:template match="*" mode="generate-simple-value" >
@@ -699,13 +705,19 @@
 		</Value>
 	</xsl:template>
 
+	<xsl:template match="publicationCalendar" mode="output-row-metadata" >
+		<Value>
+			<ComplexValue>
+				<xsl:apply-templates mode="copy-metadata-field" select="notes"/>
+			</ComplexValue>
+		</Value>
+	</xsl:template>
+
 	<xsl:template match="benchmark" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
 				<xsl:apply-templates mode="copy-metadata-field" select="definition"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="administratorWebsite"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="definition1"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="definition2"/>
 			</ComplexValue>
 		</Value>
 	</xsl:template>
