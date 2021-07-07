@@ -66,15 +66,26 @@
 			<invalid href="invalid-ln-5-01.xml"/>
 		</testcases>
 	</rule>
+	<!--Previous version business validation rule ln-6
 	<rule id="ln-6" version-min="5.11" severity="Mandatory">
 		<context datatype="yes">LoanContract</context>
 		<englishDescription><el>*/startDate</el> is greater than or equal to <el>effectiveDate</el></englishDescription>
 		<description><el>*/startDate</el> ge <el>effectiveDate</el></description>
 		<testcases>
+			<!-\-<valid href="valid-ln-6-01.xml"/>-\->
+			<invalid href="invalid-ln-6-01.xml"/>
+		</testcases>
+	</rule>-->	
+	<rule id="ln-6" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">LoanContract</context>
+		<englishDescription>The <el>fixedRateAccrual/startDate</el> or <el>floatingRateAccrual/startDate</el> or <el>legacyFloatingRateAccrual/startDate</el> for a <el>loanContract</el> must be the same date or after the <el>effectiveDate</el>. The <el>startDate</el> of a <el>loanContract</el> cannot be before the <el>effectiveDate</el>.</englishDescription>
+		<description>(<el>fixedRateAccrual/startDate</el> or <el>floatingRateAccrual/startDate</el> or <el>legacyFloatingRateAccrual/startDate</el>) ge <el>effectiveDate</el></description>
+		<testcases>
 			<!--<valid href="valid-ln-6-01.xml"/>-->
 			<invalid href="invalid-ln-6-01.xml"/>
 		</testcases>
 	</rule>	
+	<!--Previous version business validation rule ln-7 
 	<rule id="ln-7" version-min="5.11" severity="Mandatory">
 		<context datatype="yes">LoanContract</context>
 		<englishDescription>If <el>floatingRateAccrual/rateFixingDate</el> exists, and if <el>floatingRateAccrual/floatingRateIndex</el> contains the string <value type="string">PRIME</value> then <el>floatingRateAccrual/rateFixingDate</el>  is equal to <el>effectiveDate</el>.</englishDescription>
@@ -82,24 +93,53 @@
 		<condition><el>floatingRateAccrual/floatingRateIndex</el> eq <value type="string">PRIME</value></condition>
 		<description><el>floatingRateAccrual/rateFixingDate</el> eq <el>effectiveDate</el></description>
 		<testcases>
+			<!-\-<valid href="valid-ln-7-01.xml"/>-\->
+			<invalid href="invalid-ln-7-01.xml"/>
+		</testcases>
+	</rule>-->
+	<rule id="ln-7" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">LoanContract</context>
+		<englishDescription>For loan outstandings set to accrue interest at the <value type="string">PRIME</value> rate, the <el>legacyFloatingRateAccrual/rateFixingDate</el> on which the rate for interest accruals is set (or 'fixed') must be the same as the <el>effectiveDate</el>.</englishDescription>
+		<description><el>legacyFloatingRateAccrual/rateFixingDate</el> eq <el>effectiveDate</el></description>
+		<testcases>
 			<!--<valid href="valid-ln-7-01.xml"/>-->
 			<invalid href="invalid-ln-7-01.xml"/>
 		</testcases>
-	</rule>		
+	</rule>
+	<!-- Previous business validation rule ln-8
 	<rule id="ln-8" version-min="5.11" severity="Mandatory">
 		<context datatype="yes">FloatingRateAccrual</context>
 		<englishDescription>If <el>rateFixingDate</el> exists then <el>endDate</el> is greater than or equal to <el>startDate</el> is greater than or equal to <el>rateFixingDate</el>.</englishDescription>
 		<condition>exists(<el>rateFixingDate</el>)</condition>
 		<description><el>endDate</el> ge <el>startDate</el> ge <el>rateFixingDate</el></description>
 		<testcases>
+			<!-\-<valid href="valid-ln-8-01.xml"/>-\->
+			<invalid href="invalid-ln-8-01.xml"/>
+		</testcases>
+	</rule>-->
+	<rule id="ln-8" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">LegacyFloatingRateAccrual</context>
+		<englishDescription>For a floating rate loan accrual period, the <el>endDate</el> must be greater than or equal to the <el>startDate</el>, which must be greater than or equal to the <el>rateFixingDate</el>. In other words, it is not possible to have a period <el>endDate</el> that is earlier than the <el>startDate</el>. And it is impossible to have an accrual period <el>startDate</el> that is earlier than its <el>rateFixingDate</el>.</englishDescription>
+		<description><el>endDate</el> ge <el>startDate</el> ge <el>rateFixingDate</el></description>
+		<testcases>
 			<!--<valid href="valid-ln-8-01.xml"/>-->
 			<invalid href="invalid-ln-8-01.xml"/>
 		</testcases>
 	</rule>
+	<!-- Previous business validation rule ln-9
 	<rule id="ln-9" version-min="5.11" severity="Mandatory">
 		<context datatype="yes">FloatingRateAccrual</context>
 		<englishDescription><el>allInRate</el>  is equal to <el>baseRate</el> plus <el>spread</el> plus <el>mandatoryCostRate</el> plus <el>defaultSpread</el> plus <el>penaltySpread</el>.</englishDescription>
 		<description> <el>allInRate</el> eq <el>baseRate</el> + <el>spread</el> + <el>mandatoryCostRate</el> + <el>defaultSpread</el> + <el>penaltySpread</el></description>
+		<testcases>
+			<!-\-<valid href="valid-ln-9-01.xml"/>-\->
+			<invalid href="invalid-ln-9-01.xml"/>
+		</testcases>
+	</rule>-->
+	<rule id="ln-9" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">LegacyFloatingRateAccrual</context>
+		<englishDescription>For a floating rate loan accrual, the <el>allInRate</el> (which is the actual percentage rate charged to the borrower) must be equal to the sum of the <el>baseRate</el>, the <el>spread</el> and, as applicable, the <el>mandatoryCostRate</el>, the <el>defaultSpread</el>, and the <el>penaltySpread</el>.</englishDescription>
+		<description><el>allInRate</el> eq sum(<el>baseRate</el> and <el>spread</el> and <el>mandatoryCostRate</el> and <el>defaultSpread</el> and <el>penaltySpread</el>)</description>
 		<testcases>
 			<!--<valid href="valid-ln-9-01.xml"/>-->
 			<invalid href="invalid-ln-9-01.xml"/>
@@ -508,9 +548,7 @@
 		<condition>exists(//element(*, <el>AbstractLoanServicingEvent/parentEventIdentifier</el>))</condition>
 		<description> every $childEventIdentifier in //element(*, <el>AbstractLoanServicingEvent/parentEventIdentifier/childEventIdentifier</el>) satisfies $childEventIdentifier eq a $eventIdentifer in //element(*, <el>AbstractLoanServicingEvent/eventIdentifier</el>)</description>
 		<testcases>
-		<!--	<valid href="valid-ln-21-01.xml"/>-->
 			<invalid href="invalid-ln-21-01.xml"/>
-			<invalid href="invalid-ln-21-02.xml"/>
 		</testcases>
 	</rule>
 	<rule id="ln-22" version-min="5.11" severity="Mandatory">
@@ -681,5 +719,96 @@
 <!--			<valid href="valid-ln-36-01.xml"/>-->
 			<invalid href="invalid-ln-36-01.xml"/>
 		</testcases>
+	</rule>
+	<rule id="ln-37" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">AbstractApproval</context>
+		<englishDescription>The <el>finalApprovalDate</el> element cannot be populated with a value that is later than today's date. The intention of the <el>finalApprovalDate</el> is to convey when the approval process completed, not when it is projected to complete.</englishDescription>
+		<description>[today's date] ge <el>finalApprovalDate</el></description>
+		<!--<testcases>
+			<valid href="valid-ln-37-01.xml"/>
+			<invalid href="invalid-ln-37-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="ln-38" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">AbstractApproval</context>
+		<englishDescription>The <el>finalApprovalDate</el> element cannot be populated with a value that is later than the effective date. The intention of the <el>finalApprovalDate</el> is to convey when the approval process completed, not when it is projected to complete.</englishDescription>
+		<description><el>effectiveDate</el> ge <el>finalApprovalDate</el></description>
+		<!--<testcases>
+			<valid href="valid-ln-38-01.xml"/>
+			<invalid href="invalid-ln-38-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="ln-39" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">AbstractTask</context>
+		<englishDescription>The <el>dates/expectedDate</el> and the <el>dates/clearedDate</el> for a task cannot be earlier than the <el>dates/raisedDate</el> of that task.</englishDescription>
+		<description><el>dates/expectedDate</el> ge <el>dates/raisedDate</el> and <el>dates/clearedDate</el> ge <el>dates/raisedDate</el></description>
+		<!--<testcases>
+			<valid href="valid-ln-39-01.xml"/>
+			<invalid href="invalid-ln-39-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="ln-40" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">Deal</context>
+		<englishDescription>The <el>covenant/effectiveDate</el> cannot be earlier than the <el>creditAgreementDate</el>, even if the <el>covenant</el> is a "deemed covenant" based on another credit agreement.</englishDescription>
+		<description><el>covenant/effectiveDate</el> ge <el>creditAgreementDate</el></description>
+		<!--<testcases>
+			<valid href="valid-ln-40-01.xml"/>
+			<invalid href="invalid-ln-40-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="ln-41" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">LoanFloatingRate</context>
+		<englishDescription>If the <el>calculationParameters/calculationMethod</el> selected is <value type="string">Averaging</value>, then the <el>isCompoundingBalance</el> flag, if included, must be <value type="string">false</value>.</englishDescription>
+		<condition><el>calculationParameters/calculationMethod</el> eq <value type="string">Averaging</value></condition>
+		<description><el>isCompoundingBalance</el> eq <value type="string">false</value></description>
+		<!--<testcases>
+			<valid href="valid-ln-41-01.xml"/>
+			<invalid href="invalid-ln-41-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="ln-42" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">LoanFloatingRate</context>
+		<englishDescription>The sum of the margin plus the cap on the index rate must equal the all-in rate cap. The sum of the margin plus the floor on the index rate must equal the all-in rate floor.</englishDescription>
+		<description>sum(<el>spreadSchedule/step</el> and <el>capRateSchedul/step</el>) eq <el>allInRateLimits/capRate</el> or sum(<el>spreadSchedule/step</el> and <el>floorRateSchedule/step</el>) eq <el>allInRateLimits/floorRate</el></description>
+		<!--<testcases>
+			<valid href="valid-ln-42-01.xml"/>
+			<invalid href="invalid-ln-42-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="ln-43" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">LoanFloatingRateAccrual</context>
+		<englishDescription>For a floating rate loan accrual period, the <el>endDate</el> cannot be earlier than the <el>startDate</el>, and the <el>startDate</el> cannot be ealier than the <el>rateEffectiveDate</el>.</englishDescription>
+		<description><el>endDate</el> ge <el>startDate</el> ge <el>rateEffectiveDate</el></description>
+		<!--<testcases>
+			<valid href="valid-ln-43-01.xml"/>
+			<invalid href="invalid-ln-43-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="ln-44" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">LoanFloatingRateAccrual</context>
+		<englishDescription>For a floating rate loan accrual, the <el>allInRate</el> (which is the actual percentage rate charged to the borrower) must be equal to the sum of the <el>baseRate</el>, the <el>rate/spreadSchedule/step</el> and, as applicable, the <el>mandatoryCostRate</el>, and the <el>defaultSpread</el>.</englishDescription>
+		<description><el>allInRate</el> eq sum(<el>baseRate</el> and <el>rate/spreadSchedule/step</el> and <el>mandatoryCostRate</el> and <el>defaultSpread</el>)</description>
+		<!--<testcases>
+			<valid href="valid-ln-44-01.xml"/>
+			<invalid href="invalid-ln-44-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="ln-45" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">LoanFloatingRateOption</context>
+		<englishDescription>The <el>startDate</el> for a period cannot exceed the <el>endDate</el>.</englishDescription>
+		<description><el>endDate</el> ge <el>startDate</el></description>
+		<!--<testcases>
+			<valid href="valid-ln-45-01.xml"/>
+			<invalid href="invalid-ln-45-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="ln-46" version-min="5.12" severity="Mandatory">
+		<context datatype="yes">LegacyFloatingRateOption</context>
+		<englishDescription>The <el>startDate</el> for a period cannot exceed the <el>endDate</el>.</englishDescription>
+		<description><el>endDate</el> ge <el>startDate</el></description>
+		<!--<testcases>
+			<valid href="valid-ln-46-01.xml"/>
+			<invalid href="invalid-ln-46-01.xml"/>
+		</testcases>-->
 	</rule>
 </rules>
