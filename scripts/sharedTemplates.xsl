@@ -69,7 +69,7 @@
 			</a>) </xsl:if>
 		<!-- 20070912 LL: modified to open URL in new browser window when source <link> contains attribute "external" e.g., <link external="true"... -->
 		<xsl:if test="@url and not(@uri) and not(@external)">
-			<a class="web" href="{@url}">
+			<a class="web" target="#" href="{@url}">
 				<xsl:value-of select="."/>
 			</a>
 		</xsl:if>
@@ -79,7 +79,7 @@
 			</a>
 		</xsl:if>
 		<xsl:if test="@href ">
-			<a class="web" href="{@href}">
+			<a class="web" target="#" href="{@href}">
 				<xsl:value-of select="."/>
 			</a>
 		</xsl:if>
