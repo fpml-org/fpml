@@ -491,39 +491,39 @@
 	<!--new 2021 ISDA Defs-->
 	<xsd:complexType name="CalculationParameters">
 		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A type defining a rate that is calculated based on a number of observations of an underlying rate that are averaged or compounded using a specified method.  (See "Approaches to compounded RFRs" memo.)</xsd:documentation>
+			<xsd:documentation xml:lang="en">A type defining a rate that is calculated based on a number of observations of an underlying rate that are averaged or compounded using a specified method. These are sometimes called modular calculated rates. These are described in the 2021 ISDA Definitions in Section 7.</xsd:documentation>
 		</xsd:annotation>
 		<xsd:sequence>
 			<xsd:element name="calculationMethod" type="CalculationMethodEnum">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies whether the calculation is a compounding or an averaging calculation.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies the type of calculation, e.g. whether the calculation is a compounding or an averaging calculation. This element distinguishes between the applicable subsections of Section 7 (7.3, 7.4, and 7.7).  If the calculationMethod is Componding or Averaging, this implies that a daily compounded calculation will be done, i.e. that the underlying rate will be observed eacy applicalbe business day during the observation period and then compounded or averaged.  If it is CompoundedIndex, this means that the rate administrator is doing the compounding each day and publishing the resulting index value.  In this case the calculation agent is responsible for observing the index and the start and at the end of the observation period, and then backing out the implied rate by following the formula in section 7.7.  (This formula divides the index value at the end by the index value at the beginning, subtracts 1, and then scales the resulting value based on the year fraction to annualize the rate.)  In other words, for CompoundedIndex the observation frequency is effectively 1T, where for Compounding and Averaging, it is 1D.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="applicableBusinessDays" minOccurs="0" type="BusinessCentersOrReference">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the applicable business days to be used for this calculation.  If omitted, the business days should be defaulted from the FRO Matrix, as represented in the FRO metadata.  Failing that, it should be defaulted from the default business center for the relevant currency.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies the applicable business days to be used for this calculation.  If omitted, the business days should be defaulted from the FRO Matrix, as represented in the FRO metadata.  Failing that, it should be defaulted from the default business center for the relevant currency.  See the ISDA 2021 Definitions Section 7.2.1.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:choice minOccurs="0">
 				<xsd:element name="lookback" type="ObservationOffset">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies that lookback calculation is in effect, and supplies parameters needed to support that.</xsd:documentation>
+						<xsd:documentation xml:lang="en">Specifies that lookback calculation is in effect, and supplies parameters needed to support that.  See the ISDA 2021 Definitions Section 7.3.2 and 7.4.2.  This should not be used when the calculationMethod is CompoundedIndex. </xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="observationShift" type="ObservationShiftParameters">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies that observation shift calculation is in effect, and supplies parameters needed to support that.</xsd:documentation>
+						<xsd:documentation xml:lang="en">Specifies that observation shift calculation is in effect, and supplies parameters needed to support that.  See the ISDA 2021 Definitions Section 7.3.3 and 7.4.3 and 7.7.3.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 				<xsd:element name="lockout" type="ObservationOffset">
 					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Specifies that lockout calculation is in effect, and supplies parameters needed to support that.</xsd:documentation>
+						<xsd:documentation xml:lang="en">Specifies that lockout calculation is in effect, and supplies parameters needed to support that.  See the ISDA 2021 Definitions Section 7.3.4 and 7.4.4.  This should not be used when the calculationMethod is CompoundedIndex.</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
 			</xsd:choice>
 			<xsd:group ref="ObservationParameters.model" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies any parameters to be applied to each individual observation, such as caps or floors.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies any parameters to be applied to each individual observation, such as caps or floors.  This should not be used when the calculationMethod is CompoundedIndex.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:group>
 		</xsd:sequence>
@@ -1084,7 +1084,11 @@
 					<xsd:documentation xml:lang="en">The date upon which the fallback rate becomes effective, which is typically the cessation date of the associated term rate.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
-			<xsd:element name="calculationParameters" type="CalculationParameters" minOccurs="0"/>
+			<xsd:element name="calculationParameters" type="CalculationParameters" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This provides a representation of the approximate value of the fallback rate, i.e. a calculated rate that quite closely mimics the value anticipated to be published by the fallback rate administrator (once the spread adjustment is added).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
 			<xsd:element name="spreadAdjustment" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
 					<xsd:documentation xml:lang="en">An amount to be added to the calculated value before subsequent use, in order to more closely replicate the original term rate, by adjusting for the economic or credit spread between risk-free rates and risky term rates. </xsd:documentation>
@@ -1697,7 +1701,7 @@
 		<xsd:sequence>
 			<xsd:element name="offsetDays" type="xsd:nonNegativeInteger" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The number of business days before the base date that the observations are to be shifted.</xsd:documentation>
+					<xsd:documentation xml:lang="en">The number of business days before the base date that the observations are to be shifted.  If this element is omitted, the number of offset days will be as specified in the 2021 ISDA Definitions, which is typically 5.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -1712,7 +1716,7 @@
 				<xsd:sequence>
 					<xsd:element name="observationPeriodDates" type="ObservationPeriodDatesEnum">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">Specifies how the observation period is to be determined relative to the basic calculation period.  Options include "standard" (observation period aligns with the calculation period except for any shifts/lookbacks/lockouts), "InAdvance" (observation period is based on the prior or deemed prior calculation period plus any shifts), or "FixingDate" (observation period is based on a fixing date defined the the FpML resetDates structure).</xsd:documentation>
+							<xsd:documentation xml:lang="en">Specifies how the observation period is to be determined relative to the basic calculation period.  Options include "standard" (observation period aligns with the calculation period except for any shifts/lookbacks/lockouts, i.e. it is set in arrears), "InAdvance" (observation period is based on the prior or deemed prior calculation period plus any shifts), or "FixingDate" (observation period is based on a fixing date defined the the FpML resetDates structure; this is used only for fallback rate definitions that reference existing resetDates structures.).</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
 					<xsd:element name="additionalBusinessDays"  minOccurs="0" type="BusinessCentersOrReference">
@@ -2027,7 +2031,7 @@
 			<!--new 2021 ISDA Defs-->
 			<xsd:element name="fallback" type="FallbackRateObservation" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Observation Parameters for IBOR fallback rates.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Observation Parameters for IBOR fallback rates. These allow recording information about how the fallback rate was</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -2646,12 +2650,12 @@
 		<xsd:sequence>
 			<xsd:element name="observationCapRate" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation>A maximum rate for an rate observation; optionally applied for daily averaged rates.</xsd:documentation>
+					<xsd:documentation>A maximum rate for an rate observation; optionally applied for daily averaged rates. These are described in the 2021 ISDA Definitions in Section 7.2.4</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="observationFloorRate" type="xsd:decimal" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation>A minimum rate for an rate observation; optionally applied for daily averaged rates.</xsd:documentation>
+					<xsd:documentation>A minimum rate for an rate observation; optionally applied for daily averaged rates. These are described in the 2021 ISDA Definitions in Section 7.2.3</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
