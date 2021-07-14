@@ -455,6 +455,7 @@
 	<xsl:template match="index" mode="output-extended-definitions" priority="10">
 		<xsl:apply-templates mode="copy-metadata-field" select="startDate"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="updateDate"/>
+		<xsl:apply-templates mode="copy-metadata-field" select="lastUpdatedSupplement"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="endDate"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="administrator"/>
 		<!--
