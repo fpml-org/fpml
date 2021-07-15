@@ -2,8 +2,11 @@
 <!-- Author: Steven Lord -->
 <!--Modified by Marc Gratacos to generate valid xhtml-->
 <xsl:transform version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-        xmlns="http://www.w3.org/1999/xhtml" xmlns:saxon="http://icl.com/saxon" exclude-result-prefixes="saxon">
+	xmlns:common="http://exslt.org/common" 
+	xmlns:doc="http://www.fpml.org/coding-scheme/documentation"
+        xmlns="http://www.w3.org/1999/xhtml" xmlns:saxon="http://icl.com/saxon" exclude-result-prefixes="common saxon doc">
         <xsl:import href="sharedTemplates.xsl"/>
+        <xsl:import href="xl2scheme.xsl"/>
         <xsl:param name="date" select="'default value'"/>
         <xsl:param name="time" select="'default value'"/>
         <xsl:output method="xml" indent="yes" encoding="UTF-8"
@@ -12,8 +15,78 @@
         <xsl:variable name="title">SCHEMES</xsl:variable>
         <xsl:variable name="schemeDefinitions">FpML SCHEME DEFINITIONS</xsl:variable>
         <xsl:variable name="extschemeDefinitions">EXTERNAL SCHEME DEFINITIONS</xsl:variable>
+	<xsl:variable name="excel.data.file.name" select="'../fpml_reference_data.xml'"/>
         
-        <xsl:template match="schemeDefinitions">
+
+        <xsl:template match="*" >
+		<xsl:apply-templates select="." mode="do-html"/>
+	</xsl:template>
+
+<!-- html -->
+        <xsl:template match="schemeDefinitions" mode="do-html">
+		<xsl:variable name="external.doc" select="document($excel.data.file.name)"/>
+		<xsl:message>Got <xsl:value-of select="count($external.doc/*)"/></xsl:message>
+		<xsl:message>file is  <xsl:value-of select="$excel.data.file.name"/></xsl:message>
+		<xsl:variable name="content">
+			<xsl:element xmlns="" name="schemeDefinitions">
+				<xsl:copy-of select="version"/>
+				<xsl:copy-of select="section"/>
+				<xsl:copy-of select="scheme"/>
+				<xsl:apply-templates select="$external.doc/*" mode="construct-scheme"/>
+			</xsl:element>
+		</xsl:variable>
+		<xsl:apply-templates select="common:node-set($content)/*" mode="generate-doc"/>
+		<!--
+		<xsl:copy-of select="common:node-set($content)"/>
+		-->
+	</xsl:template>
+
+        <xsl:template match="codingSchemes" mode="construct-scheme">
+		<xsl:message>Working on Excel data root</xsl:message>
+		<xsl:apply-templates select="*" mode="construct-scheme"/>
+	</xsl:template>
+
+	<xsl:template match="*" mode="construct-scheme" priority="-1"/>
+
+        <xsl:template match="*[@inBasic='YES']" mode="construct-scheme">
+		<xsl:variable name="def">
+			<xsl:apply-templates select="." mode="generate-description"/>
+		</xsl:variable>
+		<xsl:variable name="deftext" select="common:node-set($def)//doc:definition/text()"/>
+
+		<xsl:element xmlns="" name="scheme">
+			<xsl:copy-of select = "@*"/>
+			<xsl:message>Doing <xsl:value-of select="@name"/> with element <xsl:value-of select="local-name(.)"/></xsl:message>
+			<xsl:message>Def: <xsl:value-of select="$deftext"/></xsl:message>
+			<xsl:element xmlns="" name="schemeDefinition">
+				<xsl:value-of select="$deftext"/>
+			</xsl:element>
+			<xsl:element xmlns="" name="schemeValues">
+				<xsl:for-each select="*">
+					<xsl:variable name="code">
+						<xsl:apply-templates select="." mode="generate-row-code"/>
+					</xsl:variable> 
+					<xsl:variable name="desc">
+						<xsl:apply-templates select="." mode="generate-row-description"/>
+					</xsl:variable> 
+
+					<xsl:element xmlns="" name="schemeValue">
+						<xsl:attribute name="name"><xsl:value-of select="common:node-set($code)"/></xsl:attribute>
+						<xsl:attribute name="schemeValueSource"><xsl:value-of select="'ISDA'"/></xsl:attribute>
+						<xsl:element xmlns="" name="paragraph">
+							<xsl:value-of select="common:node-set($desc)"/>
+						</xsl:element>
+					</xsl:element>
+				</xsl:for-each>
+			</xsl:element>
+		</xsl:element>
+	</xsl:template>
+	
+        <xsl:template match="*" mode="generate-doc" priority="-1">
+		<xsl:apply-templates select="*" mode="generate-doc"/>
+	</xsl:template>
+
+        <xsl:template match="schemeDefinitions" mode="generate-doc">
                 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
                         <head>
                                 <title>

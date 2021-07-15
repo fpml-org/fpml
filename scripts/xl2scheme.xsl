@@ -647,6 +647,7 @@
 
 	<xsl:template match="*" mode="row-code" priority="-1">TBD</xsl:template>
 
+	<xsl:template match="index" mode="row-code" priority="10"><xsl:value-of select="name"/></xsl:template>
 	<xsl:template match="currency" mode="row-code" priority="10"><xsl:value-of select="currencyCode"/></xsl:template>
 	<xsl:template match="businessCenter" mode="row-code" priority="10"><xsl:value-of select="code"/></xsl:template>
 	<xsl:template match="administrator" mode="row-code" priority="10"><xsl:value-of select="administrator"/></xsl:template>
@@ -668,6 +669,12 @@
 	<xsl:template match="*" mode="generate-row-description" >
 		<Value>
 			<SimpleValue><xsl:apply-templates select="." mode="generate-row-description-value"/></SimpleValue>
+		</Value>
+	</xsl:template>
+
+	<xsl:template match="index" mode="generate-row-description" >
+		<Value>
+			<xsl:apply-templates select="." mode="description"/>
 		</Value>
 	</xsl:template>
 
@@ -746,5 +753,7 @@
 			</ComplexValue>
 		</Value>
 	</xsl:template>
+
+
 
 </xsl:stylesheet>
