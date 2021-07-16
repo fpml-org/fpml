@@ -32,7 +32,9 @@
 				<xsl:copy-of select="version"/>
 				<xsl:copy-of select="section"/>
 				<xsl:copy-of select="scheme"/>
+				<!--
 				<xsl:apply-templates select="$external.doc/*" mode="construct-scheme"/>
+				-->
 			</xsl:element>
 		</xsl:variable>
 		<xsl:apply-templates select="common:node-set($content)/*" mode="generate-doc"/>
@@ -62,26 +64,31 @@
 				<xsl:value-of select="$deftext"/>
 			</xsl:element>
 			<xsl:element xmlns="" name="schemeValues">
-				<xsl:for-each select="*">
-					<xsl:variable name="code">
-						<xsl:apply-templates select="." mode="generate-row-code"/>
-					</xsl:variable> 
-					<xsl:variable name="desc">
-						<xsl:apply-templates select="." mode="generate-row-description"/>
-					</xsl:variable> 
-
-					<xsl:element xmlns="" name="schemeValue">
-						<xsl:attribute name="name"><xsl:value-of select="common:node-set($code)"/></xsl:attribute>
-						<xsl:attribute name="schemeValueSource"><xsl:value-of select="'ISDA'"/></xsl:attribute>
-						<xsl:element xmlns="" name="paragraph">
-							<xsl:value-of select="common:node-set($desc)"/>
-						</xsl:element>
-					</xsl:element>
-				</xsl:for-each>
+				<xsl:apply-templates select="*" mode="generate-row-html"/>
 			</xsl:element>
 		</xsl:element>
 	</xsl:template>
 	
+	<!-- skip fros that are not linked to any Definition -->
+	<xsl:template match="index[not(supportedDefinition)]" mode="generate-row-html" priority="10"/>
+
+        <xsl:template match="*" mode="generate-row-html" priority="-1">
+		<xsl:variable name="code">
+			<xsl:apply-templates select="." mode="generate-row-code"/>
+		</xsl:variable> 
+		<xsl:variable name="desc">
+			<xsl:apply-templates select="." mode="generate-row-description"/>
+		</xsl:variable> 
+
+		<xsl:element xmlns="" name="schemeValue">
+			<xsl:attribute name="name"><xsl:value-of select="common:node-set($code)"/></xsl:attribute>
+			<xsl:attribute name="schemeValueSource"><xsl:value-of select="'ISDA'"/></xsl:attribute>
+			<xsl:element xmlns="" name="paragraph">
+				<xsl:value-of select="common:node-set($desc)"/>
+			</xsl:element>
+		</xsl:element>
+	</xsl:template>
+
         <xsl:template match="*" mode="generate-doc" priority="-1">
 		<xsl:apply-templates select="*" mode="generate-doc"/>
 	</xsl:template>
