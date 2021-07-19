@@ -277,12 +277,12 @@
 			<Column Id="Code" Use="required">
 				<ShortName>Code</ShortName>
 				<Data Type="token">
-					<Parameter ShortName="maxLength">63</Parameter>
 					<Annotation>
 						<Description>
 							<doc:field name="FRO Name" >The unique string/code identifying the ISDA floating rate option, e.g. USD-LIBOR-BBA</doc:field>
 						</Description>
 					</Annotation>
+					<Parameter ShortName="maxLength">63</Parameter>
 				</Data>
 			</Column>
 			<Column Id="Source" Use="optional">
