@@ -9,22 +9,45 @@ set VIEW=%1
 if "%VIEW%" == "" set VIEW=master
 call env %VIEW%
 
-if not exist codelist mkdir codelist
-if not exist codelist_enh mkdir codelist_enh
-del /q codelist\*.*
-del /q codelist_enh\*.*
 
-%SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="codelist"
-copy src\codelist\*.xsd codelist\
-copy src\codelist\*.txt codelist\
-rem call sort-scheme-files codelist   
-rem already sorted!!
+if not "%REF_DATA_LOCATION%" == "" copy /y "%REF_DATA_LOCATION%"\fpml_reference_data.xml .
 
-copy codelist\*.* codelist_enh
+rem basic ones from schemeDefinitions only 
+set WD=codelist
+if not exist %WD% mkdir %WD%
+del /q %WD%\*.*
+%SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="codelist" scope="no.excel"
+copy src\codelist\*.xsd %WD%\
+copy src\codelist\*.txt %WD%\
 
-call do-xl-codes.bat
+rem code lists from schemeDefinitions and Excel, no metadata at all
+set WD=codelist_2_0_wd
+if not exist %WD% mkdir %WD%
+del /q %WD%\*.*
+%SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="basic.excel" extended="none"
+%SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="none"
+copy src\codelist\*.xsd %WD%\
+copy src\codelist\*.txt %WD%\
 
-rem copy files (readme and schema) from codelist source to generated codelist directory
+rem code lists from schemeDefinitions and Excel, basic metadata 
+set WD=codelist_2_0_wd_free_metadata
+if not exist %WD% mkdir %WD%
+del /q %WD%\*.*
+%SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="basic.excel" extended="demo"
+%SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="demo"
+copy src\codelist\*.xsd %WD%\
+copy src\codelist\*.txt %WD%\
+
+rem code lists from schemeDefinitions and Excel, full metadata 
+set WD=codelist_2_0_wd_enhanced_metadata
+if not exist %WD% mkdir %WD%
+del /q %WD%\*.*
+%SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="enhanced.excel" extended="full"
+%SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="full"
+copy src\codelist\*.xsd %WD%\
+copy src\codelist\*.txt %WD%\
+
+
 
 
 

@@ -8,9 +8,13 @@
 
 <xsl:import href = "floating-rate-index-esma.xsl" />
 
+	<xsl:variable name="excel.data.file.name" select="'../fpml_reference_data.xml'"/>
+
 	<xsl:param name="pwd"/>
 	<xsl:param name="extended" select="'demo'" />
 	<xsl:param name="filter.currency" />
+	<xsl:param name="scope"/>
+	<xsl:variable name="notscope" select="concat('!', $scope)"/>
 
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"/>
 
@@ -49,6 +53,7 @@
 	<xsl:variable name="filename.suffix">
 		<xsl:choose>
 			<xsl:when test="$extended='demo'"/>
+			<xsl:when test="$extended='none'"/>
 			<xsl:when test="$extended='majors'">-majors</xsl:when>
 			<xsl:otherwise>-full</xsl:otherwise>
 		</xsl:choose>
@@ -63,6 +68,73 @@
 	<!-- skip this due to historical issues -->
 	<xsl:template match="scheme[@name = 'instrumentIdScheme']" mode="validateUri" priority="10"/>
 	<!-- skip this due to historical issues -->
+
+<!-- HTML and catalog processing -->
+
+	<xsl:template name="construct-excel-schemes">
+		<xsl:variable name="external.doc" select="document($excel.data.file.name)"/>
+		<xsl:message>Excel file is  <xsl:value-of select="$excel.data.file.name"/>, loaded= <xsl:value-of select="count($external.doc/*)"/></xsl:message>
+		<xsl:apply-templates mode="construct-schemes" select="$external.doc"/>
+	</xsl:template>
+
+	<xsl:template match="*" mode="construct-schemes" priority="-1">
+		<xsl:apply-templates mode="construct-schemes" select="*"/>
+	</xsl:template>
+
+        <xsl:template match="codingSchemes" mode="construct-schemes">
+		<xsl:message>Working on Excel data root</xsl:message>
+		<xsl:choose>
+			<xsl:when test="$scope='enhanced.excel'">
+				<xsl:apply-templates select="*[@inEnhanced='YES']" mode="do-construct-scheme"/>
+			</xsl:when>
+			<xsl:when test="$scope='basic.excel'">
+				<xsl:apply-templates select="*[@inBasic='YES']" mode="do-construct-scheme"/>
+			</xsl:when>
+			<xsl:otherwise />
+		</xsl:choose>
+	</xsl:template>
+
+
+        <xsl:template match="*" mode="do-construct-scheme">
+		<xsl:variable name="def">
+			<xsl:apply-templates select="." mode="generate-description"/>
+		</xsl:variable>
+		<xsl:variable name="deftext" select="common:node-set($def)//doc:definition/text()"/>
+
+		<xsl:element xmlns="" name="scheme">
+			<xsl:copy-of select = "@*"/>
+			<xsl:message>Doing <xsl:value-of select="@name"/> with element <xsl:value-of select="local-name(.)"/></xsl:message>
+			<xsl:message>Def: <xsl:value-of select="$deftext"/></xsl:message>
+			<xsl:element xmlns="" name="schemeDefinition">
+				<xsl:value-of select="$deftext"/>
+			</xsl:element>
+			<xsl:element xmlns="" name="schemeValues">
+				<xsl:apply-templates select="*" mode="generate-row-html"/>
+			</xsl:element>
+		</xsl:element>
+	</xsl:template>
+	
+	<!-- skip fros that are not linked to any Definition -->
+	<xsl:template match="index[not(supportedDefinition)]" mode="generate-row-html" priority="10"/>
+
+        <xsl:template match="*" mode="generate-row-html" priority="-1">
+		<xsl:variable name="code">
+			<xsl:apply-templates select="." mode="generate-row-code"/>
+		</xsl:variable> 
+		<xsl:variable name="desc">
+			<xsl:apply-templates select="." mode="generate-row-description"/>
+		</xsl:variable> 
+
+		<xsl:element xmlns="" name="schemeValue">
+			<xsl:attribute name="name"><xsl:value-of select="common:node-set($code)"/></xsl:attribute>
+			<xsl:attribute name="schemeValueSource"><xsl:value-of select="'ISDA'"/></xsl:attribute>
+			<xsl:element xmlns="" name="paragraph">
+				<xsl:value-of select="common:node-set($desc)"/>
+			</xsl:element>
+		</xsl:element>
+	</xsl:template>
+
+<!-- file processing -->
 
 <xsl:template match = "/" >
 	<xsl:apply-templates select = "*" />
@@ -206,6 +278,11 @@
 				<ShortName>Code</ShortName>
 				<Data Type="token">
 					<Parameter ShortName="maxLength">63</Parameter>
+					<Annotation>
+						<Description>
+							<doc:field name="FRO Name" >The unique string/code identifying the ISDA floating rate option, e.g. USD-LIBOR-BBA</doc:field>
+						</Description>
+					</Annotation>
 				</Data>
 			</Column>
 			<Column Id="Source" Use="optional">
@@ -214,7 +291,13 @@
 			</Column>
 			<Column Id="Description" Use="optional">
 				<ShortName>Description</ShortName>
-				<Data Type="string"/>
+				<Data Type="string">
+					<Annotation>
+						<Description>
+							<doc:field name="FRO annotations" >Does not provide the actual FRO Definitions, but rather point the user to the place where the FRO definitions can be found, e.g. Per 2021 ISDA Interest Rate Derivatives Definitions Floating Rate Matrix, as amended through the date on which parties enter into the relevant transaction.</doc:field>
+						</Description>
+					</Annotation>
+				</Data>
 			</Column>
 			<xsl:apply-templates mode="generate-metadata-description" select="."/>
 			<Key Id="PrimaryKey">
@@ -224,7 +307,8 @@
 		</ColumnSet>
 	</xsl:template>
 
-	<xsl:template match="floatingRateIndex" mode="generate-metadata-description" >
+	<xsl:template match="floatingRateOptions" mode="generate-metadata-description" >
+		<xsl:if test="$extended != 'none'">
 			<Column Id="Metadata" Use="optional">
 				<ShortName>Metadata</ShortName>
 				<Data Type="structured">
@@ -235,6 +319,9 @@
 									<doc:description>Full metadata is supplied for 2021 ISDA FROs in all currencies. Partial metada is provided for non-2021 FROs.</doc:description>
 									<doc:disclaimer>This metadata is only relevant if the floating rate index code is used as an ISDA-defined Floating Rate Option as part of a Transaction as defined under the ISDA Definitions.  For any other use of this floating rate index code (for instance as part of a loan transaction), the metadata is not applicable.</doc:disclaimer>
 								</Description>
+								<AppInfo>
+									<xsl:call-template name="document-fro-metadata"/>
+								</AppInfo>
 							</xsl:when>
 							<xsl:otherwise>
 								<Description>
@@ -245,12 +332,62 @@
 									<doc:currencies>
 										<xsl:copy-of select="$extended.currencies"/>
 									</doc:currencies>
+									<xsl:call-template name="document-fro-metadata"/>
 								</AppInfo>
 							</xsl:otherwise>
 						</xsl:choose>
 					</Annotation>
 				</Data>
 			</Column>
+		</xsl:if>
+	</xsl:template>
+
+	<xsl:template name="document-fro-metadata" >
+
+		<doc:field name="In 2006 Defs" section="doc:definition" tagName="doc:reference[@version='2006']" source="ISDA 2006 Supps">Is the FRO included in the 2006 Definitions or supplements? e.g. No</doc:field>
+		<doc:field name="In 2021 Defs" section="doc:definition" tagName="doc:reference[@version='2021']" source="2021 FRO Matrix">Is the FRO included in the 2021 Definitions or supplements? e.g. No</doc:field>
+		<doc:field name="In Broker Rate" section="doc:definition" tagName="doc:reference[@source='BR Matrix']" source="BR Matrix">A Yes/No flag that clarify if the rate is a broker rate or FRO, also helps to avoid confusion with the defined terms in the 2021 ISDA Definitions, e.g. No</doc:field>
+
+		<doc:field name="First Defined In" section="doc:definition" tagName="doc:firstDefinedIn" source="ISDA 2006 Supps and 2021 Matrix">Which definitions or supplement the FRO first appeared in, e.g. S52</doc:field>
+		<doc:field name="Added Date (Start Date)" section="doc:definition" tagName="doc:startDate" source="ISDA 2006 Supps and 2021 Matrix">The date the rate was added to the ISDA FRO definitions/supplements, e.g.  2017/4/6</doc:field>
+		<doc:field name="Update Date" section="doc:definition" tagName="doc:updateDate" source="ISDA 2006 Supps and 2021 Matrix">The date the rate was last updated in the ISDA 2006 Supplements or 2021 Matrix, e.g.  2013/8/29</doc:field>
+		<doc:field name="Last Updated Supplement" section="doc:definition" tagName="doc:lastUpdatedSupplement" source="ISDA 2006 Supps and 2021 Matrix">Which definitions or supplement the FRO last was updated in, e.g.  S36 </doc:field>
+		<doc:field name="Added Date (Start Date)" section="doc:definition" tagName="doc:startDate" source="ISDA 2006 Supps and 2021 Matrix">The date the rate was added to the ISDA FRO definitions/supplements, e.g.  2017/4/6</doc:field>
+		<doc:field name="End Date" section="doc:definition" tagName="doc:endDate" source="ISDA 2006 Supps and 2021 Matrix">The date the rate was removed from the ISDA 2006 Supplements or 2021 Matrix, e.g.  2014/1/1 </doc:field>
+
+		<doc:field name="Administrator" section="doc:definition" tagName="doc:administrator" source="2021 FRO Matrix">"Administrator" means: (i) in respect of a Floating Rate Option for which an "Administrator" is included in the Floating Rate Matrix and the Underlying Benchmark, the administrator specified in the Floating Rate Matrix for such Floating Rate Option; and (ii) in respect of any other Applicable Benchmark, the administrator for that rate or benchmark or, if there is no administrator, the provider of that rate or benchmark; or in either case, any successor administrator or, as applicable, any successor administrator or provider., e.g.  ICE Benchmark Administration. </doc:field>
+		<doc:field name="Designated Maturity" section="doc:definition" tagName="doc:designatedMaturity" source="2021 FRO Matrix">Whether Designated Maturity is Applicable/ Not Applicable in the Floating Rate Matrix, e.g. Applicable</doc:field>
+		<doc:field name="Broker Rate Description" section="doc:definition" tagName="TBD" source="BR Matrix" available="no">Broker Rate Description, e.g. 'Mid-market yield-to-maturity of the current "on-the-run" United States Treasury.</doc:field>
+		<doc:field name="In Loan" section="doc:definition" tagName="doc:inLoan" source="FpML">YES / NO to flag FROs that are used in commercial Loans.</doc:field>
+		<doc:field name="Broker Rate Publication Page/Screen" section="doc:definition" tagName="TBD" source="BR Matrix">Broker Rate Publication Page/Screen, e.g. Bloomberg Screen BCMP1 Page under the column heading "Yield Mid".</doc:field>
+
+
+		<doc:field name="Maps-to" section="doc:mapping" tagName="doc:to" source="ISDA mapping document">If this code is removed and a similar code has been created, the new code, e.g. this fro is mapped to USD-LIBOR</doc:field>
+		<doc:field name="Maps-from" section="doc:mapping" tagName="doc:from" source="ISDA mapping document">If this code is similar to a previously defined code, the previous code, e.g. this fro is mapped from USD-LIBOR-BBA</doc:field>
+		<doc:field name="ISOcode" section="doc:external" tagName="doc:code[@target='iso20022']" source="External">4-character ISO code for floating rate indexes mapped to ISDA FROs for Regulatory purposes, e.g. "BBSW" ISO code is mapped to "AUD-BBSW" FRO</doc:field>
+		<doc:field name="Category" section="doc:calculationParameters" tagName="doc:category" source="2021 FRO Matrix">Top level FRO category (Screen Rate, Calculated Rate, Reference Bank Rate), e.g. Screen Rate, from the ISDA 2021 FRO Matrix.</doc:field>
+		<doc:field name="Style" section="doc:calculationParameters" tagName="doc:style" source="2021 FRO Matrix">Second level FRO category (values depend on "Category"), e.g. Overnight Rate.</doc:field>
+		<doc:field name="Method" section="doc:calculationParameters" tagName="doc:method" source="2021 FRO Matrix">If there is an embedded formula (calculation method), what is it? e.g. OIS Compounding.</doc:field>
+		<doc:field name="FRO Method (2006)" section="doc:calculationParameters" tagName="doc:calculationMethod" source="2021 FRO Matrix">For 2006 FROs only. If there is an embedded OIS formula? e.g. OIS</doc:field>
+		<doc:field name="Daycount" section="doc:calculationParameters" tagName="doc:daycount" source="2021 FRO Matrix">The day count fraction to use by default with this FRO, e.g. ACT/365.FIXED.</doc:field>
+		<doc:field name="Fixing Time Definition" section="doc:calculationParameters" tagName="doc:fixingTimeDefinition" source="2021 FRO Matrix">The wording set out in the column 'Fixing Time' for the relevant FRO in the FRO Matrix e.g.  15:50, Istanbul time, unless the Fixing Day is a "half day" (as described by the Administrator in the benchmark methodology for the Underlying Benchmark), in which case, 12:35, Istanbul time.</doc:field>
+		<doc:field name="Fixing Time" section="doc:calculationParameters/doc:fixing" tagName="doc:time" source="2021 FRO Matrix">The time of day in the Fixing Time Business Center at which the rate is generally expected to be published/fixed (in the example above, 15:50)</doc:field>
+		<doc:field name="Fixing Time Business Center" section="doc:calculationParameters/doc:fixing" tagName="doc:businessCenter" source="2021 FRO Matrix">The business center used for the fixing time (in the example above, TRIS).</doc:field>
+		<doc:field name="(Alternative) Fixing Time" section="doc:calculationParameters/doc:fixing[doc:reason or doc:indexTenor]" tagName="doc:time" source="2021 FRO Matrix">Any alternative Fixing Time that might apply under any specified scenario (in the example above, 12:35).</doc:field>
+		<doc:field name="(Alternative) Fixing Time Business Center" section="doc:calculationParameters/doc:fixing[doc:reason or doc:indexTenor]" tagName="doc:businessCenter" source="2021 FRO Matrix">The business center used for any alternative fixing time (in the example above, TRIS)</doc:field>
+		<doc:field name="(Alternative) Fixing Time Business Designated Maturity" section="doc:calculationParameters/doc:fixing" tagName="doc:indexTenor" source="2021 FRO Matrix">The description of a specific designated maturity  (index tenor) that may cause the fixing time to differ from the usual, e.g. tenor = 1D for "overnight" rates.</doc:field>
+		<doc:field name="(Alternative) Fixing Time Business Reason" section="doc:calculationParameters/doc:fixing" tagName="doc:reason" source="2021 FRO Matrix">The description of the specified scenario that would result in the alternative fixing time being used (in the example above, EarlyClose)</doc:field>
+
+		<doc:field name="Fixing Offset Definition" section="doc:calculationParameters" tagName="doc:fixingOffsetDefinition" source="2021 FRO Matrix">The wording set out in the column 'Fixing Day' in the Floating Rate Matrix e.g.  (1) if the Designated Maturity is "overnight", two Singapore, London and New York City Business Days preceding the Reset Date  (2) if the Designated Maturity is 1 month, 3 months or 6 months, two Singapore and London Business Days preceding the Reset Date.
+		</doc:field>
+		<doc:field name="Fixing Offset Period Multiplier" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:periodMultiplier" source="2021 FRO Matrix">Default fixing offset period multiplier, e.g. -2</doc:field>
+		<doc:field name="Fixing Offset Period" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:period" source="2021 FRO Matrix">Default fixing offset period (typically Days), e.g. D</doc:field>
+
+		<doc:field name="(Alternative) Fixing Offset Period Multiplier" section="doc:calculationParameters/doc:fixingOffset[doc:indexTenor]" tagName="doc:periodMultiplier" source="2021 FRO Matrix">Alternative fixing offset period multiplier where any specified condition applies e.g.  1 </doc:field>
+		<doc:field name="(Alternative) Fixing Offset Period" section="doc:calculationParameters/doc:fixingOffset[doc:indexTenor]" tagName="doc:period" source="2021 FRO Matrix">When special condition/ reason  may apply (e.g. specific designated maturity), fixing offset period (typically Days), e.g. D</doc:field>
+		<doc:field name="(Alternative) Fixing Offset Business Center" section="doc:calculationParameters/doc:fixingOffset[doc:indexTenor]" tagName="doc:period" source="2021 FRO Matrix">Business Center for alternative fixing offset period, e.g.  SGSI, GBLO </doc:field>
+		<doc:field name="(Alternative) Fixing Offset Business Designated Maturity" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:indexTenor" source="2021 FRO Matrix">The description of a specific designated maturity  (index tenor) that may cause the fixing offset to differ from the usual, e.g. tenor = 1D for "overnight" rates.</doc:field>
+		<doc:field name="Applicable Business Day" section="doc:calculationParameters" tagName="doc:applicableBusinessDay" source="2021 FRO Matrix">The default applicable business days from the FRO Matrix to be used for FRO calculation, if the applicable business days omitted from confirmation, e.g. GBLO </doc:field>
 	</xsl:template>
 
 	<xsl:template match="*" mode="generate-metadata-description" priority="-1">
@@ -260,7 +397,7 @@
 				<Data Type="structured">
 					<Annotation>
 						<Description>
-							<doc:description>Full metadata is supplied.</doc:description>
+							<doc:description>All available metadata is supplied.</doc:description>
 						</Description>
 					</Annotation>
 				</Data>
@@ -345,7 +482,9 @@
 			<Value>
 				<xsl:apply-templates mode="description" select="."/>
 			</Value>
-			<xsl:apply-templates mode="format-metadata" select="."/>
+			<xsl:if test="$extended != 'none'">
+				<xsl:apply-templates mode="format-metadata" select="."/>
+			</xsl:if>
 		</Row>
 	</xsl:template>
 
@@ -394,7 +533,9 @@
 			<xsl:if test="inBrMatrix='true'">
 				<doc:reference source="Broker Matrix" version="2021"/>
 			</xsl:if>
-			<xsl:apply-templates mode="extended-definitions" select="."/>
+			<xsl:if test="$extended != 'none'">
+				<xsl:apply-templates mode="extended-definitions" select="."/>
+			</xsl:if>
 		</doc:definition>
 	</xsl:template>
 
@@ -453,6 +594,7 @@
 	</xsl:template>
 
 	<xsl:template match="index" mode="output-extended-definitions" priority="10">
+		<xsl:apply-templates mode="copy-metadata-field" select="firstDefineIn"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="startDate"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="updateDate"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="lastUpdatedSupplement"/>

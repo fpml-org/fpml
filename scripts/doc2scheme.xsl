@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xsl:stylesheet version="1.1" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:doc="http://www.fpml.org/coding-scheme/documentation">
+<xsl:stylesheet version="1.1" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" 
+	xmlns:common="http://exslt.org/common" 
+	xmlns:doc="http://www.fpml.org/coding-scheme/documentation">
+
+        <xsl:import href="xl2scheme.xsl"/>
+
 	<xsl:param name="pwd"/>
 	<xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes"/>
 
@@ -7,7 +12,18 @@
 	<xsl:variable name="uppercase" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890_-'" />
 
 	<xsl:template match="schemeDefinitions">
-		<xsl:variable name="catalog.version" select="version/@catalogVersion"/>
+		<xsl:variable name="content">
+			<schemeDefinitions>
+				<xsl:copy-of select="*"/>
+				<xsl:call-template name="construct-excel-schemes"/>
+			</schemeDefinitions>
+		</xsl:variable>
+		<xsl:apply-templates select="common:node-set($content)" mode="process-files"/>
+	</xsl:template>
+
+
+	<xsl:template match="*" mode="process-files">
+		<xsl:variable name="catalog.version" select="version[contains(@scope, $scope)]/@catalogVersion"/>
 		<xsl:variable name="catalog.date" select="version/@catalogDate"/>
 		<xsl:document href="{$pwd}\set-of-schemes-{$catalog.version}.xml">
 			<gcl:CodeListSet xmlns:gcl="http://xml.genericode.org/2004/ns/CodeList/0.2/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xml.genericode.org/2004/ns/CodeList/0.2/ CodeList.xsd">
@@ -63,7 +79,7 @@
 	<xsl:template mode="copy-changes" match="schemeDefinitions">
 		<xsl:variable name="changes" select="section[@name = 'CHANGES IN THIS VERSION']"/>
 		<doc:changeDescription>
-			<xsl:copy-of select="$changes"/>
+			<xsl:apply-templates select="$changes"/>
 		</doc:changeDescription>
 	</xsl:template>
 
@@ -101,6 +117,8 @@
 	<!-- file generation -->
 	<xsl:template match="scheme" mode="bigFile">
 		<xsl:choose>
+			<xsl:when test="@scope and (not(contains(@scope,$scope)))">
+			</xsl:when>
 			<xsl:when test="schemeValues">
 				<CodeListRef>
 					<Annotation>
@@ -152,6 +170,8 @@
 
 	<xsl:template match="scheme">
 		<xsl:choose>
+			<xsl:when test="@scope and (not(contains(@scope,$scope)))">
+			</xsl:when>
 			<xsl:when test="schemeValues">
 				<xsl:document href="{$pwd}\{@fileName}">
 					<gcl:CodeList xmlns:gcl="http://xml.genericode.org/2004/ns/CodeList/0.2/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xml.genericode.org/2004/ns/CodeList/0.2/ CodeList.xsd">
@@ -361,4 +381,20 @@
 			</LocationUri>
 		</CodeListRef>
 	</xsl:template>
+
+	<xsl:template match="bullets" priority="10">
+		<xsl:if test="not(@scope)  or (not(contains(@scope, $notscope)) and (contains(@scope, '!') or contains(@scope, $scope)))">
+		<ul class="bulleted">
+			<xsl:apply-templates/>
+		</ul>
+		</xsl:if>
+	</xsl:template>
+	<xsl:template match="bullet" priority="10">
+		<xsl:if test="not(@scope)  or (not(contains(@scope, $notscope)) and (contains(@scope, '!') or contains(@scope, $scope)))">
+		<li>
+			<xsl:apply-templates/>
+		</li>
+		</xsl:if>
+	</xsl:template>
+
 </xsl:stylesheet>

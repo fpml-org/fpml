@@ -58,7 +58,7 @@
 	<xsl:choose>
 
 		<xsl:when test =  "not($this.indx)">
-			<doc:code target="iso20222" method="CompressedIndexCode" >
+			<doc:code target="iso20022" method="CompressedIndexCode" >
 				<xsl:if test="$style"><xsl:attribute name="style"><xsl:value-of select="$styletxt"/></xsl:attribute></xsl:if>
 				<xsl:apply-templates select = "$froName" mode = "compress" />
 			</doc:code>
@@ -76,7 +76,7 @@
 			<xsl:value-of select = "$delim" />
 			-->
 
-			<doc:code target="iso20222" method="BenchmarkCurveNameCode" >
+			<doc:code target="iso20022" method="BenchmarkCurveNameCode" >
 				<xsl:if test="$style"><xsl:attribute name="style"><xsl:value-of select="$styletxt"/></xsl:attribute></xsl:if>
 				<!-- <xsl:copy-of select="$style"/> -->
 				<xsl:apply-templates select = "$this.indx[not(@priority&lt;$this.indx/@priority)]" />
