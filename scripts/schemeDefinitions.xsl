@@ -254,7 +254,6 @@
                                  <xsl:apply-templates select="."/>                                
                         </xsl:for-each>
                 </xsl:if>
-               
                 <br/>
         </xsl:template>
         
@@ -274,18 +273,20 @@
                 </ul>
 	</xsl:template>
 
-	<xsl:template match="bullets" priority="10">
-		<xsl:if test="not(@scope)  or (not(contains(@scope, $notscope)) and (contains(@scope, '!') or contains(@scope, $scope)))">
-		<ul class="bulleted">
-			<xsl:apply-templates/>
-		</ul>
+	<xsl:template match="bullets" priority="100"/>
+
+	<xsl:template match="bullets" mode="main" priority="10">
+		<xsl:if test="not(@scope)  or contains(@scope, $scope)">
+			<ul class="bulleted">
+				<xsl:apply-templates mode="main"/>
+			</ul>
 		</xsl:if>
 	</xsl:template>
-	<xsl:template match="bullet" priority="10">
-		<xsl:if test="not(@scope)  or (not(contains(@scope, $notscope)) and (contains(@scope, '!') or contains(@scope, $scope)))">
-		<li>
-			<xsl:apply-templates/>
-		</li>
+	<xsl:template match="bullet"  mode="main" priority="10">
+		<xsl:if test="not(@scope)  or contains(@scope, $scope)">
+			<li>
+				<xsl:apply-templates mode="main"/>
+			</li>
 		</xsl:if>
 	</xsl:template>
 

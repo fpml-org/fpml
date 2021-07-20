@@ -32,7 +32,7 @@ set FILE=%TARGET%\fpml-schemes.html
 if exist %FILE% del %FILE%
 echo Generate scheme definitions
 echo ---------------------------
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\schemeDefinitions.xsl date="%DATE%" time="%TIME%"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\schemeDefinitions.xsl date="%DATE%" time="%TIME%" scope="no.excel"
 
 rem Generate HTML Schemes frame
 echo -----------------------
