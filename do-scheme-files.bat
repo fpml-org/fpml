@@ -22,8 +22,9 @@ del /q %WD%\*.*
 copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.txt %WD%\
 
-FOR %%I IN (codelist\*.xml) DO call do-sortcode-xml %%~nI 
+FOR %%I IN (codelist\*.xml) DO call do-sortcode-xml %%~nI %WD%
 copy codelisttemp\*.xml %WD%\
+
 
 rem code lists from schemeDefinitions and Excel, no metadata at all
 set WD=codelist_2_0_wd
