@@ -1,5 +1,5 @@
 REM do-scheme-xml.bat
-rem Copyright (c) 2002-2015
+rem Copyright (c) 2002-2021
 REM Generate the XML files for the schemes
 REM Modified by Maithili Koli ISDA January 2013
 echo Do XML files for the FpML Schemes

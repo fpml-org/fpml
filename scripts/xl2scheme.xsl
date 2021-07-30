@@ -195,9 +195,9 @@
 		<Annotation>
 			<Description>
 				<xsl:apply-templates select="." mode="generate-definition"/>
-				 <doc:publicationDate><xsl:value-of select="@publicationDate"/></doc:publicationDate>
-				 <xsl:if test="@status = 'working draft'"><doc:status>working-draft</doc:status></xsl:if>
-				 <xsl:call-template name="confidentiality"/>
+				<doc:publicationDate><xsl:value-of select="@publicationDate"/></doc:publicationDate>
+				<xsl:if test="@status = 'working draft'"><doc:status>working-draft</doc:status></xsl:if>
+				<xsl:call-template name="confidentiality"/>
 			</Description>
 		</Annotation>
 	</xsl:template>
@@ -236,15 +236,16 @@
 	</xsl:template>
 
 
-
+	<!--Adds Difinition, Publication Date and Disclaimers to the floating-rate-index-3-x -->
 	<xsl:template match="floatingRateOptions" mode="generate-description" >
 		<Annotation>
 			<Description>
-				 <doc:definition>The FpML floating rate index codes contained in this document are based on the ISDA Floating Rate Options as published by ISDA in the 2021 ISDA Definitions, the 2006 ISDA Definitions, the Annex to the 2000 Definitions, Section 7.1. Rate Options, and other sources, including broker rates.  The codes correspond to their respective ISDA FRO only in the context of a transaction incorporating the corresponding contractual definitions.</doc:definition>
-				 <doc:publicationDate><xsl:value-of select="@publicationDate"/></doc:publicationDate>
-				 <xsl:if test="@status = 'working draft'"><doc:status>working-draft</doc:status></xsl:if>
-				 <xsl:call-template name="confidentiality"/>
-				 <doc:disclaimer>IMPORTANT: This document maps certain Floating Rate Option labels in the 2006 ISDA Definitions against Floating Rate Option labels in the 2021 ISDA Interest Rate Derivatives Definitions to the extent that they derive from the same underlying benchmark and is provided for information purposes on an 'as is' basis only.  It does not signify that one Floating Rate Option is a successor to another Floating Rate Option or that the definition of such Floating Rate Options are identical.  Among other differences, Floating Rate Options under the 2021 ISDA Interest Rate Derivatives Definitions may have updated fixing dates and fixing times, administrator names and fallback provisions in comparison to mapped Floating Rate Options under the 2006 ISDA Definitions. No representation is made as to its accuracy or completeness and the information it contains should not be relied on for any particular purpose. None of ISDA, FpML, their directors, staff or agents accept any responsibility for any inaccuracy or any loss incurred by any party as a result of any use to which it may be put. Consumers of this document should undertake their own due diligence on the subject matter it contains, in combination with such professional advisors as may be appropriate.</doc:disclaimer>
+				<doc:definition>The FpML floating rate index codes contained in this document are based on the ISDA Floating Rate Options as published by ISDA in the 2021 ISDA Definitions, the 2006 ISDA Definitions, the Annex to the 2000 Definitions, Section 7.1. Rate Options, and other sources, including broker rates.  The codes correspond to their respective ISDA FRO only in the context of a transaction incorporating the corresponding contractual definitions.</doc:definition>
+				<doc:publicationDate><xsl:value-of select="@publicationDate"/></doc:publicationDate>
+				<xsl:if test="@status = 'working draft'"><doc:status>working-draft</doc:status></xsl:if>
+				<xsl:call-template name="confidentiality"/>
+				<doc:aggregateInformationDisclaimer>This content aggregates individual data submissions received by ISDA from third party participants. ISDA does not warrant that such aggregated data is comprehensive, and makes no warranty or guarantees to the accuracy of the underlying data provided by third parties.</doc:aggregateInformationDisclaimer>
+				<doc:disclaimer>IMPORTANT: This document maps certain Floating Rate Option labels in the 2006 ISDA Definitions against Floating Rate Option labels in the 2021 ISDA Interest Rate Derivatives Definitions to the extent that they derive from the same underlying benchmark and is provided for information purposes on an 'as is' basis only.  It does not signify that one Floating Rate Option is a successor to another Floating Rate Option or that the definition of such Floating Rate Options are identical.  Among other differences, Floating Rate Options under the 2021 ISDA Interest Rate Derivatives Definitions may have updated fixing dates and fixing times, administrator names and fallback provisions in comparison to mapped Floating Rate Options under the 2006 ISDA Definitions. No representation is made as to its accuracy or completeness and the information it contains should not be relied on for any particular purpose. None of ISDA, FpML, their directors, staff or agents accept any responsibility for any inaccuracy or any loss incurred by any party as a result of any use to which it may be put. Consumers of this document should undertake their own due diligence on the subject matter it contains, in combination with such professional advisors as may be appropriate.</doc:disclaimer>
 			</Description>
 		</Annotation>
 	</xsl:template>
@@ -344,50 +345,52 @@
 
 	<xsl:template name="document-fro-metadata" >
 
-		<doc:field name="In 2006 Defs" section="doc:definition" tagName="doc:reference[@version='2006']" source="ISDA 2006 Supps">Is the FRO included in the 2006 Definitions or supplements? e.g. No</doc:field>
-		<doc:field name="In 2021 Defs" section="doc:definition" tagName="doc:reference[@version='2021']" source="2021 FRO Matrix">Is the FRO included in the 2021 Definitions or supplements? e.g. No</doc:field>
-		<doc:field name="In Broker Rate" section="doc:definition" tagName="doc:reference[@source='BR Matrix']" source="BR Matrix">A Yes/No flag that clarify if the rate is a broker rate or FRO, also helps to avoid confusion with the defined terms in the 2021 ISDA Definitions, e.g. No</doc:field>
+		<doc:field name="Reference in 2006 Defs" section="doc:definition" tagName="doc:reference[@version='2006']" source="ISDA 2006 or Supps">2006 Definitions includes the FRO.</doc:field>
+		<doc:field name="Reference in 2021 Defs" section="doc:definition" tagName="doc:reference[@version='2021']" source="2021 FRO Matrix">2021 Definitions includes the FRO.</doc:field>
+		<doc:field name="Reference in Broker Rate" section="doc:definition" tagName="doc:reference[@source='BR Source']" source="BR Source">Broker Rate Source includes the BR.</doc:field>
 
-		<doc:field name="First Defined In" section="doc:definition" tagName="doc:firstDefinedIn" source="ISDA 2006 Supps and 2021 Matrix">Which definitions or supplement the FRO first appeared in, e.g. S52</doc:field>
-		<doc:field name="Added Date (Start Date)" section="doc:definition" tagName="doc:startDate" source="ISDA 2006 Supps and 2021 Matrix">The date the rate was added to the ISDA FRO definitions/supplements, e.g.  2017/4/6</doc:field>
-		<doc:field name="Update Date" section="doc:definition" tagName="doc:updateDate" source="ISDA 2006 Supps and 2021 Matrix">The date the rate was last updated in the ISDA 2006 Supplements or 2021 Matrix, e.g.  2013/8/29</doc:field>
-		<doc:field name="Last Updated Supplement" section="doc:definition" tagName="doc:lastUpdatedSupplement" source="ISDA 2006 Supps and 2021 Matrix">Which definitions or supplement the FRO last was updated in, e.g.  S36 </doc:field>
-		<doc:field name="Added Date (Start Date)" section="doc:definition" tagName="doc:startDate" source="ISDA 2006 Supps and 2021 Matrix">The date the rate was added to the ISDA FRO definitions/supplements, e.g.  2017/4/6</doc:field>
-		<doc:field name="End Date" section="doc:definition" tagName="doc:endDate" source="ISDA 2006 Supps and 2021 Matrix">The date the rate was removed from the ISDA 2006 Supplements or 2021 Matrix, e.g.  2014/1/1 </doc:field>
+		<doc:field name="First Defined In" section="doc:definition" tagName="doc:firstDefinedIn" source="2006 ISDA Defs and 2021 Floating Rate Matrix">The supplement or version the FRO was first added to the 2006 Definitions or 2021 Floating Rate Matrix. e.g. S52</doc:field>
+		<doc:field name="Start Date" section="doc:definition" tagName="doc:startDate" source="2006 ISDA Defs and 2021 Floating Rate Matrix">The date the Floating Rate Option was added to the 2006 Definitions or 2021 Floating Rate Matrix. e.g.  2017/4/6</doc:field>
+		<doc:field name="Update Date" section="doc:definition" tagName="doc:updateDate" source="2006 ISDA Defs and 2021 Floating Rate Matrix">The date the Floating Rate Option was last updated in the 2006 Definitions or 2021 Floating Rate Matrix. e.g.  2013/8/29</doc:field>
+		<doc:field name="Last Updated Supplement" section="doc:definition" tagName="doc:lastUpdatedIn" source="2006 ISDA Defs and 2021 Floating Rate Matrix">The supplement or version the FRO was last updated in the 2006 Definitions or 2021 Floating Rate Matrix. e.g.  S36 </doc:field>
+		<doc:field name="End Date" section="doc:definition" tagName="doc:endDate" source="2006 ISDA Defs and 2021 Floating Rate Matrix">The date the Floating Rate Option was removed from the 2006 Definitions or 2021 Floating Rate Matrix. e.g.  2014/1/1 </doc:field>
 
-		<doc:field name="Administrator" section="doc:definition" tagName="doc:administrator" source="2021 FRO Matrix">"Administrator" means: (i) in respect of a Floating Rate Option for which an "Administrator" is included in the Floating Rate Matrix and the Underlying Benchmark, the administrator specified in the Floating Rate Matrix for such Floating Rate Option; and (ii) in respect of any other Applicable Benchmark, the administrator for that rate or benchmark or, if there is no administrator, the provider of that rate or benchmark; or in either case, any successor administrator or, as applicable, any successor administrator or provider., e.g.  ICE Benchmark Administration. </doc:field>
-		<doc:field name="Designated Maturity" section="doc:definition" tagName="doc:designatedMaturity" source="2021 FRO Matrix">Whether Designated Maturity is Applicable/ Not Applicable in the Floating Rate Matrix, e.g. Applicable</doc:field>
-		<doc:field name="Broker Rate Description" section="doc:definition" tagName="TBD" source="BR Matrix" available="no">Broker Rate Description, e.g. 'Mid-market yield-to-maturity of the current "on-the-run" United States Treasury.</doc:field>
-		<doc:field name="In Loan" section="doc:definition" tagName="doc:inLoan" source="FpML">YES / NO to flag FROs that are used in commercial Loans.</doc:field>
-		<doc:field name="Broker Rate Publication Page/Screen" section="doc:definition" tagName="TBD" source="BR Matrix">Broker Rate Publication Page/Screen, e.g. Bloomberg Screen BCMP1 Page under the column heading "Yield Mid".</doc:field>
+		<doc:field name="Administrator" section="doc:definition" tagName="doc:administrator" source="2021 FRO Matrix">The administrator for that rate or benchmark or, if there is no administrator, the provider of that rate or benchmark.</doc:field>
+		<doc:field name="Designated Maturity" section="doc:definition" tagName="doc:designatedMaturity" source="2021 FRO Matrix">Whether Designated Maturity is Applicable/ Not Applicable in the Floating Rate Matrix.</doc:field>
+		<doc:field name="Broker Rate Description" section="doc:definition" tagName="brokerRateDescription" source="BR Source" available="no">Broker Rate Description from ISDA Broker Rate Source.</doc:field>
+		<doc:field name="Broker Rate Publication Page/Screen" section="doc:definition" tagName="brokerRateScreen" source="BR Source">Broker Rate Publication Page/Screen from ISDA Broker Rate Source.</doc:field>
+		<doc:field name="In Loan" section="doc:definition" tagName="doc:inLoan" source="FpML">YES / NO to flag FROs identified by the FpML Syndicated Loan WG as having underlying benchmark that may also be referenced in syndicated loans, e.g.NO.</doc:field>
+		
+		<doc:field name="Maps-to" section="doc:mapping" tagName="doc:to" source="ISDA mapping document">Where FROs under the 2006 ISDA Definitions map to FROs under the 2021 Definitions; 'mapping' means that the FROs share a common underlying benchmark, not that the Floating Rates Options are identical.</doc:field>
+		<doc:field name="Maps-from" section="doc:mapping" tagName="doc:from" source="ISDA mapping document">Where FROs under the 2021 Definitions from Floating Rate Options under the 2006 ISDA Definitions map; 'mapping' means that the FROs share a common underlying benchmark, not that the Floating Rates Options are identical.</doc:field>
+		<doc:field name="ISOcode" section="doc:external" tagName="doc:code[@target='iso20022']" source="External">4-character ISO codes mapped to ISDA FROs for Regulatory purposes. e.g. "BBSW" ISO code is mapped to "AUD-BBSW" FRO</doc:field>
+		<doc:field name="Category" section="doc:calculationParameters" tagName="doc:category" source="2021 FRO Matrix">The 'Category' as set out in such column for the FRO in the Floating Rate Matrix.</doc:field>
+		<doc:field name="Style" section="doc:calculationParameters" tagName="doc:style" source="2021 FRO Matrix">The 'Style' as set out in such column for the FRO in the Floating Rate Matrix.</doc:field>
+		<doc:field name="Method" section="doc:calculationParameters" tagName="doc:method" source="2021 FRO Matrix">The method or formula as set out in the Category/Style column for the FRO in the Floating Rate Matrix.</doc:field>
+		<doc:field name="FRO Method (2006)" section="doc:calculationParameters" tagName="doc:calculationMethod" source="2021 FRO Matrix">Applicable to 2006 FROs only. 'OIS' indicates that an OIS formula is embedded in the FRO.</doc:field>
+		<doc:field name="Daycount" section="doc:calculationParameters" tagName="doc:daycount" source="2021 FRO Matrix">The default Floating Rate Day Count Fraction as set out in such column for the FRO in the Floating Rate Matrix.</doc:field>
+		
+		<doc:field name="Fixing Time Definition" section="doc:calculationParameters" tagName="doc:fixingTimeDefinition" source="2021 FRO Matrix">Fixing Time as defined in the Fixing Time column for the FRO in the Floating Rate Matrix.</doc:field>
+		<doc:field name="Fixing Time" section="doc:calculationParameters/doc:fixing" tagName="doc:time" source="2021 FRO Matrix">The Fixing Time in the Fixing Time Business Center as defined in the Fixing Time Definition.</doc:field>
+		<doc:field name="Fixing Time Business Center" section="doc:calculationParameters/doc:fixing" tagName="doc:businessCenter" source="2021 FRO Matrix">The business center specified for the Fixing Time as defined in the Fixing Time Definition.</doc:field>
+		
+		<doc:field name="(Alternative) Fixing Time" section="doc:calculationParameters/doc:fixing[doc:reason or doc:indexTenor]" tagName="doc:time" source="2021 FRO Matrix">Any alternative Fixing Time that might apply under any specified scenario as defined in the Fixing Time Definition.</doc:field>
+		<doc:field name="(Alternative) Fixing Time Business Center" section="doc:calculationParameters/doc:fixing[doc:reason or doc:indexTenor]" tagName="doc:businessCenter" source="2021 FRO Matrix">The business center used for any alternative Fixing Time as defined in the Fixing Time Definition.</doc:field>
+		<doc:field name="(Alternative) Fixing Time Business Designated Maturity" section="doc:calculationParameters/doc:fixing" tagName="doc:indexTenor" source="2021 FRO Matrix">The Designated Maturity (index tenor) for which the Alternative Fixing Time applies as defined in the Fixing Time Definition.</doc:field>
+		<doc:field name="(Alternative) Fixing Time Business Reason" section="doc:calculationParameters/doc:fixing" tagName="doc:reason" source="2021 FRO Matrix">The description of the specified scenario that would result in the alternative Fixing Time being used as defined in the Fixing Time Definition.</doc:field>
 
-
-		<doc:field name="Maps-to" section="doc:mapping" tagName="doc:to" source="ISDA mapping document">If this code is removed and a similar code has been created, the new code, e.g. this fro is mapped to USD-LIBOR</doc:field>
-		<doc:field name="Maps-from" section="doc:mapping" tagName="doc:from" source="ISDA mapping document">If this code is similar to a previously defined code, the previous code, e.g. this fro is mapped from USD-LIBOR-BBA</doc:field>
-		<doc:field name="ISOcode" section="doc:external" tagName="doc:code[@target='iso20022']" source="External">4-character ISO code for floating rate indexes mapped to ISDA FROs for Regulatory purposes, e.g. "BBSW" ISO code is mapped to "AUD-BBSW" FRO</doc:field>
-		<doc:field name="Category" section="doc:calculationParameters" tagName="doc:category" source="2021 FRO Matrix">Top level FRO category (Screen Rate, Calculated Rate, Reference Bank Rate), e.g. Screen Rate, from the ISDA 2021 FRO Matrix.</doc:field>
-		<doc:field name="Style" section="doc:calculationParameters" tagName="doc:style" source="2021 FRO Matrix">Second level FRO category (values depend on "Category"), e.g. Overnight Rate.</doc:field>
-		<doc:field name="Method" section="doc:calculationParameters" tagName="doc:method" source="2021 FRO Matrix">If there is an embedded formula (calculation method), what is it? e.g. OIS Compounding.</doc:field>
-		<doc:field name="FRO Method (2006)" section="doc:calculationParameters" tagName="doc:calculationMethod" source="2021 FRO Matrix">For 2006 FROs only. If there is an embedded OIS formula? e.g. OIS</doc:field>
-		<doc:field name="Daycount" section="doc:calculationParameters" tagName="doc:daycount" source="2021 FRO Matrix">The day count fraction to use by default with this FRO, e.g. ACT/365.FIXED.</doc:field>
-		<doc:field name="Fixing Time Definition" section="doc:calculationParameters" tagName="doc:fixingTimeDefinition" source="2021 FRO Matrix">The wording set out in the column 'Fixing Time' for the relevant FRO in the FRO Matrix e.g.  15:50, Istanbul time, unless the Fixing Day is a "half day" (as described by the Administrator in the benchmark methodology for the Underlying Benchmark), in which case, 12:35, Istanbul time.</doc:field>
-		<doc:field name="Fixing Time" section="doc:calculationParameters/doc:fixing" tagName="doc:time" source="2021 FRO Matrix">The time of day in the Fixing Time Business Center at which the rate is generally expected to be published/fixed (in the example above, 15:50)</doc:field>
-		<doc:field name="Fixing Time Business Center" section="doc:calculationParameters/doc:fixing" tagName="doc:businessCenter" source="2021 FRO Matrix">The business center used for the fixing time (in the example above, TRIS).</doc:field>
-		<doc:field name="(Alternative) Fixing Time" section="doc:calculationParameters/doc:fixing[doc:reason or doc:indexTenor]" tagName="doc:time" source="2021 FRO Matrix">Any alternative Fixing Time that might apply under any specified scenario (in the example above, 12:35).</doc:field>
-		<doc:field name="(Alternative) Fixing Time Business Center" section="doc:calculationParameters/doc:fixing[doc:reason or doc:indexTenor]" tagName="doc:businessCenter" source="2021 FRO Matrix">The business center used for any alternative fixing time (in the example above, TRIS)</doc:field>
-		<doc:field name="(Alternative) Fixing Time Business Designated Maturity" section="doc:calculationParameters/doc:fixing" tagName="doc:indexTenor" source="2021 FRO Matrix">The description of a specific designated maturity  (index tenor) that may cause the fixing time to differ from the usual, e.g. tenor = 1D for "overnight" rates.</doc:field>
-		<doc:field name="(Alternative) Fixing Time Business Reason" section="doc:calculationParameters/doc:fixing" tagName="doc:reason" source="2021 FRO Matrix">The description of the specified scenario that would result in the alternative fixing time being used (in the example above, EarlyClose)</doc:field>
-
-		<doc:field name="Fixing Offset Definition" section="doc:calculationParameters" tagName="doc:fixingOffsetDefinition" source="2021 FRO Matrix">The wording set out in the column 'Fixing Day' in the Floating Rate Matrix e.g.  (1) if the Designated Maturity is "overnight", two Singapore, London and New York City Business Days preceding the Reset Date  (2) if the Designated Maturity is 1 month, 3 months or 6 months, two Singapore and London Business Days preceding the Reset Date.
-		</doc:field>
-		<doc:field name="Fixing Offset Period Multiplier" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:periodMultiplier" source="2021 FRO Matrix">Default fixing offset period multiplier, e.g. -2</doc:field>
-		<doc:field name="Fixing Offset Period" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:period" source="2021 FRO Matrix">Default fixing offset period (typically Days), e.g. D</doc:field>
-
-		<doc:field name="(Alternative) Fixing Offset Period Multiplier" section="doc:calculationParameters/doc:fixingOffset[doc:indexTenor]" tagName="doc:periodMultiplier" source="2021 FRO Matrix">Alternative fixing offset period multiplier where any specified condition applies e.g.  1 </doc:field>
-		<doc:field name="(Alternative) Fixing Offset Period" section="doc:calculationParameters/doc:fixingOffset[doc:indexTenor]" tagName="doc:period" source="2021 FRO Matrix">When special condition/ reason  may apply (e.g. specific designated maturity), fixing offset period (typically Days), e.g. D</doc:field>
-		<doc:field name="(Alternative) Fixing Offset Business Center" section="doc:calculationParameters/doc:fixingOffset[doc:indexTenor]" tagName="doc:period" source="2021 FRO Matrix">Business Center for alternative fixing offset period, e.g.  SGSI, GBLO </doc:field>
-		<doc:field name="(Alternative) Fixing Offset Business Designated Maturity" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:indexTenor" source="2021 FRO Matrix">The description of a specific designated maturity  (index tenor) that may cause the fixing offset to differ from the usual, e.g. tenor = 1D for "overnight" rates.</doc:field>
-		<doc:field name="Applicable Business Day" section="doc:calculationParameters" tagName="doc:applicableBusinessDay" source="2021 FRO Matrix">The default applicable business days from the FRO Matrix to be used for FRO calculation, if the applicable business days omitted from confirmation, e.g. GBLO </doc:field>
+		<doc:field name="Fixing Offset Definition" section="doc:calculationParameters" tagName="doc:fixingOffsetDefinition" source="2021 FRO Matrix">Fixing Day offset as defined in the Fixing Day column for the FRO in the Floating Rate Matrix.</doc:field>
+		<doc:field name="Fixing Offset Period Multiplier" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:periodMultiplier" source="2021 FRO Matrix">Default fixing offset period multiplier as defined in the Fixing Offset Definition.</doc:field>
+		<doc:field name="Fixing Offset Period" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:period" source="2021 FRO Matrix">Default fixing offset period (typically days) as defined in the Fixing Offset Definition.</doc:field>
+		<!--<doc:field name="Fixing Offset Business Center" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:businessCenter" source="2021 FRO Matrix">Business Centers for fixing offset as defined Fixing Offset Definition.</doc:field>-->
+		
+		<doc:field name="(Alternative) Fixing Offset Period Multiplier" section="doc:calculationParameters/doc:fixingOffset[doc:indexTenor]" tagName="doc:periodMultiplier" source="2021 FRO Matrix">Alternative fixing offset period multiplier where any specified condition applies as defined Fixing Offset Definition.</doc:field>
+		<doc:field name="(Alternative) Fixing Offset Period" section="doc:calculationParameters/doc:fixingOffset[doc:indexTenor]" tagName="doc:period" source="2021 FRO Matrix">Alternative fixing offset period where any specified condition applies (typically days) as defined Fixing Offset Definition.</doc:field>
+		<doc:field name="(Alternative) Fixing Offset Business Center" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:businessCenter" source="2021 FRO Matrix">Business Center for alternative fixing offset period as defined Fixing Offset Definition.</doc:field>
+		<doc:field name="(Alternative) Fixing Offset Designated Maturity" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:indexTenor" source="2021 FRO Matrix">The Designated Maturity (index tenor) for which the Fixing Day offset applies as defined in the Fixing Offset Definition.</doc:field>
+		<doc:field name="(Alternative) Fixing Offset Reason" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:reason" source="2021 FRO Matrix">The specific condition that would result in an alternative fixing offset period applying as defined in the Fixing Offset Definition.</doc:field>
+		
+		<doc:field name="Applicable Business Day" section="doc:calculationParameters" tagName="doc:applicableBusinessDay" source="2021 FRO Matrix">Applicability of Designated Maturity as set out in such column for FRO in the Floating Rate Matrix, in case the applicable business days omitted from confirmation.</doc:field>
 	</xsl:template>
 
 	<xsl:template match="*" mode="generate-metadata-description" priority="-1">
