@@ -220,7 +220,7 @@
 	</xsl:template>
 
 	<xsl:template match="administrators" mode="generate-definition" >
-		 <doc:definition>FpML Administrators and metadata</doc:definition>
+		 <doc:definition>FpML Administrators and administrator metadata</doc:definition>
 	</xsl:template>
 
 	<xsl:template match="benchmarks" mode="generate-definition" >
@@ -228,7 +228,13 @@
 	</xsl:template>
 
 	<xsl:template match="businessCenters" mode="generate-definition" >
-		 <doc:definition>FpML Business Centers.</doc:definition>
+		 <doc:definition>The coding-scheme accepts a 4 character code of the real geographical business calendar location or FpML format of the rate publication calendar. While the 4 character codes of the business calendar location are implicitly locatable and used for identifying a bad business day for the purpose of payment and rate calculation day adjustments, the rate publication calendar codes are used in the context of the fixing day offsets.</doc:definition>
+		 <doc:description>
+		    <doc:paragraph>The 4 character codes are based on the business calendar location some of which based on the ISO country code or exchange code, or some other codes.</doc:paragraph>
+		    <doc:paragraph>Additional business day calendar location codes could be built according to the following rules: the first two characters represent the ISO 3166 country code [https://www.iso.org/obp/ui/#search/code/], the next two characters represent either a) the first two letters of the location, if the location name is one word, b) the first letter of the first word followed by the first letter of the second word, if the location name consists of at least two words. Note: for creating new city codes for US and Canada: the two-letter combinations used in postal US states (http://pe.usps.gov/text/pub28/28apb.htm ) and Canadian provinces (http://www.canadapost.ca/tools/pg/manual/PGaddress-e.asp) abbreviations cannot be utilized (e.g. the code for Denver, United States is USDN and not USDE, because of the DE is the abbreviation for Delaware state ). </doc:paragraph>
+		    <doc:paragraph>Exchange codes could be added based on the ISO 10383 MIC code [https://www.iso20022.org/sites/default/files/ISO10383_MIC/ISO10383_MIC.xls] according to the following rules: 1. it would be the acronym of the MIC. If acronym is not available, 2. it would be the MIC code. If the MIC code starts with an 'X', 3. the FpML AWG will compose the code.</doc:paragraph>
+		    <doc:paragraph>'Publication Calendar Day', per 2021 ISDA Interest Rate Derivatives Definitions, means, in respect of a benchmark, any day on which the Administrator is due to publish the rate for such benchmark pursuant to its publication calendar, as updated from time to time. FpML format of the rate publication calendar. The construct: CCY-[short codes to identify the publisher], e.g. GBP-ICESWAP. The FpML XAPWG will compose the code.</doc:paragraph>
+		 </doc:description>
 	</xsl:template>
 
 	<xsl:template match="publicationCalendars" mode="generate-definition" >
@@ -273,6 +279,13 @@
 		</Identification>
 	</xsl:template>
 
+	<xsl:template match="floatingRateOptions" mode="code-description" >The unique string/code identifying the ISDA floating rate option, e.g. USD-LIBOR-BBA</xsl:template>
+	<xsl:template match="currencies" mode="code-description" >The unique ISO 3-character currency code identifying the currency, e.g. USD</xsl:template>
+	<xsl:template match="businessCenters" mode="code-description" >The unique string/code identifying the business center, usually a 4-character code based on a 2-character ISO country code and a 2 character code for the city, but with exceptions for special cases such as index publication calendars, as described above.</xsl:template>
+	<xsl:template match="administrators" mode="code-description" >The unique string/code identifying the administrator</xsl:template>
+	<xsl:template match="benchmarks" mode="code-description" >The unique string/code identifying the benchmark rate.</xsl:template>
+	<xsl:template match="*" mode="code-description" >The unique string/code identifying the value</xsl:template>
+
 	<xsl:template match="*" mode="generate-columnset" >
 		<ColumnSet>
 			<Column Id="Code" Use="required">
@@ -280,7 +293,7 @@
 				<Data Type="token">
 					<Annotation>
 						<Description>
-							<doc:field name="FRO Name" >The unique string/code identifying the ISDA floating rate option, e.g. USD-LIBOR-BBA</doc:field>
+							<doc:field name="Code Name" ><xsl:apply-templates select="." mode="code-description"/></doc:field>
 						</Description>
 					</Annotation>
 					<Parameter ShortName="maxLength">63</Parameter>
@@ -293,11 +306,13 @@
 			<Column Id="Description" Use="optional">
 				<ShortName>Description</ShortName>
 				<Data Type="string">
-					<Annotation>
-						<Description>
-							<doc:field name="FRO annotations" >Does not provide the actual FRO Definitions, but rather point the user to the place where the FRO definitions can be found, e.g. Per 2021 ISDA Interest Rate Derivatives Definitions Floating Rate Matrix, as amended through the date on which parties enter into the relevant transaction.</doc:field>
-						</Description>
-					</Annotation>
+					<xsl:if test="local-name(.) = 'floatingRateOptions'">
+						<Annotation>
+							<Description>
+								<doc:field name="FRO annotations" >Does not provide the actual FRO Definitions, but rather point the user to the place where the FRO definitions can be found, e.g. Per 2021 ISDA Interest Rate Derivatives Definitions Floating Rate Matrix, as amended through the date on which parties enter into the relevant transaction.</doc:field>
+							</Description>
+						</Annotation>
+					</xsl:if>
 				</Data>
 			</Column>
 			<xsl:apply-templates mode="generate-metadata-description" select="."/>
@@ -307,6 +322,7 @@
 			</Key>
 		</ColumnSet>
 	</xsl:template>
+
 
 	<xsl:template match="floatingRateOptions" mode="generate-metadata-description" >
 		<xsl:if test="$extended != 'none'">
