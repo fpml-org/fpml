@@ -198,6 +198,9 @@
 				<doc:publicationDate><xsl:value-of select="@publicationDate"/></doc:publicationDate>
 				<xsl:if test="@status = 'working draft'"><doc:status>working-draft</doc:status></xsl:if>
 				<xsl:call-template name="confidentiality"/>
+				<xsl:if test="local-name(.) = 'administrators'">
+					<doc:aggregateInformationDisclaimer>This content aggregates individual data submissions received by ISDA from third party participants. ISDA does not warrant that such aggregated data is comprehensive, and makes no warranty or guarantees to the accuracy of the underlying data provided by third parties.</doc:aggregateInformationDisclaimer>
+				</xsl:if>
 			</Description>
 		</Annotation>
 	</xsl:template>
