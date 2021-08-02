@@ -279,12 +279,12 @@
 		</Identification>
 	</xsl:template>
 
-	<xsl:template match="floatingRateOptions" mode="code-description" >The unique string/code identifying the ISDA floating rate option, e.g. USD-LIBOR-BBA</xsl:template>
-	<xsl:template match="currencies" mode="code-description" >The unique ISO 3-character currency code identifying the currency, e.g. USD</xsl:template>
-	<xsl:template match="businessCenters" mode="code-description" >The unique string/code identifying the business center, usually a 4-character code based on a 2-character ISO country code and a 2 character code for the city, but with exceptions for special cases such as index publication calendars, as described above.</xsl:template>
-	<xsl:template match="administrators" mode="code-description" >The unique string/code identifying the administrator</xsl:template>
-	<xsl:template match="benchmarks" mode="code-description" >The unique string/code identifying the benchmark rate.</xsl:template>
-	<xsl:template match="*" mode="code-description" >The unique string/code identifying the value</xsl:template>
+	<xsl:template match="floatingRateOptions" mode="code-definition" >The unique string/code identifying the ISDA floating rate option, e.g. USD-LIBOR-BBA</xsl:template>
+	<xsl:template match="currencies" mode="code-definition" >The unique ISO 3-character currency code identifying the currency, e.g. USD</xsl:template>
+	<xsl:template match="businessCenters" mode="code-definition" >The unique string/code identifying the business center, usually a 4-character code based on a 2-character ISO country code and a 2 character code for the city, but with exceptions for special cases such as index publication calendars, as described above.</xsl:template>
+	<xsl:template match="administrators" mode="code-definition" >The unique string/code identifying the administrator</xsl:template>
+	<xsl:template match="benchmarks" mode="code-definition" >The unique string/code identifying the benchmark rate.</xsl:template>
+	<xsl:template match="*" mode="code-definition" >The unique string/code identifying the value</xsl:template>
 
 	<xsl:template match="*" mode="generate-columnset" >
 		<ColumnSet>
@@ -293,7 +293,7 @@
 				<Data Type="token">
 					<Annotation>
 						<Description>
-							<doc:field name="Code Name" ><xsl:apply-templates select="." mode="code-description"/></doc:field>
+							<doc:field name="Code Name" ><xsl:apply-templates select="." mode="code-definition"/></doc:field>
 						</Description>
 					</Annotation>
 					<Parameter ShortName="maxLength">63</Parameter>
@@ -788,7 +788,10 @@
 
 
 	<xsl:template match="*" mode="generate-row" priority="-1">
-		<Row>
+		<xsl:variable name="sortcode">
+			<xsl:apply-templates select="." mode="row-code"/>
+		</xsl:variable>
+		<Row sortval="{translate($sortcode, $uppercase, $smallcase)}" >
 			<xsl:apply-templates mode="code-description" select="codeDescription"/>
 			<xsl:apply-templates select="." mode="generate-row-code"/>
 			<xsl:apply-templates select="." mode="generate-row-source"/>
