@@ -240,10 +240,6 @@
 		 </doc:description>
 	</xsl:template>
 
-	<xsl:template match="publicationCalendars" mode="generate-definition" >
-		 <doc:definition>FpML Rate Publication Calendars.</doc:definition>
-	</xsl:template>
-
 
 	<!--Adds Difinition, Publication Date and Disclaimers to the floating-rate-index-3-x -->
 	<xsl:template match="floatingRateOptions" mode="generate-description" >
