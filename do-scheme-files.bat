@@ -19,7 +19,7 @@ set WD=codelist
 if not exist %WD% mkdir %WD%
 del /q %WD%\*.*
 %SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="no.excel"
-FOR %%I IN (codelist\*.xml) DO call do-sortcode-xml %%~nI %WD%
+FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
 copy codelisttemp\*.xml %WD%\
 copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.txt %WD%\
@@ -40,7 +40,7 @@ if not exist %WD% mkdir %WD%
 del /q %WD%\*.*
 %SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="basic.excel" extended="demo"
 %SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="demo"
-FOR %%I IN (codelist\*.xml) DO call do-sortcode-xml %%~nI %WD%
+FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
 copy codelisttemp\*.xml %WD%\
 copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.txt %WD%\
@@ -51,7 +51,7 @@ if not exist %WD% mkdir %WD%
 del /q %WD%\*.*
 %SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="enhanced.excel" extended="full"
 %SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="full"
-FOR %%I IN (codelist\*.xml) DO call do-sortcode-xml %%~nI %WD%
+FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
 copy codelisttemp\*.xml %WD%\
 copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.txt %WD%\
