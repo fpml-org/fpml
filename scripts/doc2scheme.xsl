@@ -25,7 +25,7 @@
 	<xsl:template match="*" mode="process-files">
 		<xsl:variable name="catalog.version" select="version[contains(@scope, $scope)]/@catalogVersion"/>
 		<xsl:variable name="catalog.date" select="version/@catalogDate"/>
-		<xsl:document href="{$pwd}\set-of-schemes-{$catalog.version}.xml">
+		<xsl:result-document href="{$pwd}/set-of-schemes-{$catalog.version}.xml">
 			<gcl:CodeListSet xmlns:gcl="http://xml.genericode.org/2004/ns/CodeList/0.2/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xml.genericode.org/2004/ns/CodeList/0.2/ CodeList.xsd">
 				<Annotation>
 					<Description>
@@ -67,7 +67,7 @@
 				<xsl:apply-templates select="scheme" mode="list-drafts"/>
 				<xsl:message/>
 			</gcl:CodeListSet>
-		</xsl:document>
+		</xsl:result-document>
 	</xsl:template>
 
 	<xsl:template mode="list-drafts" match="node()" priority="-1"/>
@@ -173,7 +173,7 @@
 			<xsl:when test="@scope and (not(contains(@scope,$scope)))">
 			</xsl:when>
 			<xsl:when test="schemeValues">
-				<xsl:document href="{$pwd}\{@fileName}">
+				<xsl:result-document href="{$pwd}/{@fileName}">
 					<gcl:CodeList xmlns:gcl="http://xml.genericode.org/2004/ns/CodeList/0.2/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xml.genericode.org/2004/ns/CodeList/0.2/ CodeList.xsd">
 						<Annotation>
 							<Description>
@@ -267,7 +267,7 @@
 							-->
 						</xsl:if>
 					</gcl:CodeList>
-				</xsl:document>
+				</xsl:result-document>
 			</xsl:when>
 		</xsl:choose>
 	</xsl:template>

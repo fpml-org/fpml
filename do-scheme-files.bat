@@ -18,9 +18,9 @@ rem basic ones from schemeDefinitions only
 set WD=codelist
 if not exist %WD% mkdir %WD%
 del /q %WD%\*.*
-%SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="no.excel"
-FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
-copy codelisttemp\*.xml %WD%\
+%SAXON8OLD% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="no.excel"
+rem FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
+rem copy codelisttemp\*.xml %WD%\
 copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.txt %WD%\
 
@@ -38,10 +38,10 @@ rem code lists from schemeDefinitions and Excel, basic metadata
 set WD=codelist_2_0_wd_free_metadata
 if not exist %WD% mkdir %WD%
 del /q %WD%\*.*
-%SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="basic.excel" extended="demo"
-%SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="demo"
-FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
-copy codelisttemp\*.xml %WD%\
+%SAXON8OLD% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="basic.excel" extended="demo"
+%SAXON8OLD% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="demo"
+rem FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
+rem copy codelisttemp\*.xml %WD%\
 copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.txt %WD%\
 
@@ -49,13 +49,13 @@ rem code lists from schemeDefinitions and Excel, full metadata
 set WD=codelist_2_0_wd_enhanced_metadata
 if not exist %WD% mkdir %WD%
 del /q %WD%\*.*
-%SAXON% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="enhanced.excel" extended="full"
-%SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="full"
-FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
-copy codelisttemp\*.xml %WD%\
+%SAXON8OLD% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="enhanced.excel" extended="full"
+%SAXON8OLD% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="full"
+rem FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
+rem copy codelisttemp\*.xml %WD%\
 copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.txt %WD%\
 
 
 
-
+:end 

@@ -159,9 +159,9 @@
 
 
 <xsl:template match="*[@fileName]" priority="1" mode="generate-file">
-	<xsl:document href="{$pwd}\{@fileName}">
+	<xsl:result-document href="{$pwd}/{@fileName}">
 		<xsl:apply-templates select="." mode="generate-data"/>
-	</xsl:document>
+	</xsl:result-document>
 </xsl:template>
 
 
@@ -176,9 +176,9 @@
 			<xsl:value-of select="substring-after(@fileName,'.')"/>
 		</xsl:variable>
 		<xsl:message>file name is <xsl:value-of select="$filename"/></xsl:message>
-		<xsl:document href="{$pwd}\{$filename}">
+		<xsl:result-document href="{$pwd}/{$filename}">
 			<xsl:apply-templates select="." mode="generate-data"/>
-		</xsl:document>
+		</xsl:result-document>
 	</xsl:template>
 
 
@@ -216,7 +216,7 @@
 		</xsl:choose>
 	</xsl:template>
 
-	<xsl:template match="*" mode="generate-definition" prority="-1" />
+	<xsl:template match="*" mode="generate-definition" priority="-1" />
 
 	<xsl:template match="currencies" mode="generate-definition" >
 		 <doc:definition>FpML currencies and currency metadata</doc:definition>
