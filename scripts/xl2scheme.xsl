@@ -579,11 +579,16 @@
 		<xsl:variable name="index" select="."/>
 		<xsl:variable name="ccy" select="currency"/>
 
+		<doc:external>
+			<xsl:apply-templates mode="gen-iso" select="."/>
+		</doc:external>
+		<!--
 		<xsl:if test="count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy]">
 			<doc:external>
 				<xsl:apply-templates mode="gen-iso" select="."/>
 			</doc:external>
 		</xsl:if>
+		-->
 	</xsl:template>
 
 	<xsl:template match="index" mode="format-calc-params" priority="10">
