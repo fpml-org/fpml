@@ -199,7 +199,7 @@
 				<xsl:if test="@status = 'working draft'"><doc:status>working-draft</doc:status></xsl:if>
 				<xsl:call-template name="confidentiality"/>
 				<xsl:if test="local-name(.) = 'administrators'">
-					<doc:aggregateInformationDisclaimer>This content aggregates individual data submissions received by ISDA from third party participants. ISDA does not warrant that such aggregated data is comprehensive, and makes no warranty or guarantees to the accuracy of the underlying data provided by third parties.</doc:aggregateInformationDisclaimer>
+					<doc:disclaimer>Aggregate Information Disclaimer: This content aggregates individual data submissions received by ISDA from third party participants. ISDA does not warrant that such aggregated data is comprehensive, and makes no warranty or guarantees to the accuracy of the underlying data provided by third parties.</doc:disclaimer>
 				</xsl:if>
 			</Description>
 		</Annotation>
@@ -249,7 +249,7 @@
 				<doc:publicationDate><xsl:value-of select="@publicationDate"/></doc:publicationDate>
 				<xsl:if test="@status = 'working draft'"><doc:status>working-draft</doc:status></xsl:if>
 				<xsl:call-template name="confidentiality"/>
-				<doc:aggregateInformationDisclaimer>This content aggregates individual data submissions received by ISDA from third party participants. ISDA does not warrant that such aggregated data is comprehensive, and makes no warranty or guarantees to the accuracy of the underlying data provided by third parties.</doc:aggregateInformationDisclaimer>
+				<doc:disclaimer>Aggregate Information Disclaimer: This content aggregates individual data submissions received by ISDA from third party participants. ISDA does not warrant that such aggregated data is comprehensive, and makes no warranty or guarantees to the accuracy of the underlying data provided by third parties.</doc:disclaimer>
 				<doc:disclaimer>IMPORTANT: This document maps certain Floating Rate Option labels in the 2006 ISDA Definitions against Floating Rate Option labels in the 2021 ISDA Interest Rate Derivatives Definitions to the extent that they derive from the same underlying benchmark and is provided for information purposes on an 'as is' basis only.  It does not signify that one Floating Rate Option is a successor to another Floating Rate Option or that the definition of such Floating Rate Options are identical.  Among other differences, Floating Rate Options under the 2021 ISDA Interest Rate Derivatives Definitions may have updated fixing dates and fixing times, administrator names and fallback provisions in comparison to mapped Floating Rate Options under the 2006 ISDA Definitions. No representation is made as to its accuracy or completeness and the information it contains should not be relied on for any particular purpose. None of ISDA, FpML, their directors, staff or agents accept any responsibility for any inaccuracy or any loss incurred by any party as a result of any use to which it may be put. Consumers of this document should undertake their own due diligence on the subject matter it contains, in combination with such professional advisors as may be appropriate.</doc:disclaimer>
 			</Description>
 		</Annotation>
