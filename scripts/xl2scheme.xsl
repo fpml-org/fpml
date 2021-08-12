@@ -607,10 +607,10 @@
 	</xsl:template>
 
 	<xsl:template match="index" mode="output-extended-definitions" priority="10">
-		<xsl:apply-templates mode="copy-metadata-field" select="firstDefinedIn"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="startDate"/>
+		<xsl:apply-templates mode="copy-metadata-field" select="firstDefinedIn"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="updateDate"/>
-		<xsl:apply-templates mode="copy-metadata-field" select="lastUpdatedSupplement"/>
+		<xsl:apply-templates mode="copy-metadata-field" select="lastUpdatedIn"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="endDate"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="administrator"/>
 		<!--
@@ -644,7 +644,7 @@
 			<doc:calculationMethod version="2006">OIS</doc:calculationMethod>
 		</xsl:if>
 		<xsl:apply-templates mode="copy-metadata-field" select="daycount"/>
-		<xsl:apply-templates mode="copy-metadata-field" select="publicationCalendar"/>
+		<!--<xsl:apply-templates mode="copy-metadata-field" select="publicationCalendar"/>-->
 		<xsl:apply-templates mode="copy-metadata-field" select="fixingTimeDefinition"/>
 		<xsl:if test="fixingTime | fixingTimeBusinessCenter | fixingTimeDefinition"> <doc:fixing>
 				<xsl:apply-templates mode="copy-metadata-field" select="fixingTime">
@@ -820,7 +820,7 @@
 	<xsl:template match="currency" mode="row-code" priority="10"><xsl:value-of select="currencyCode"/></xsl:template>
 	<xsl:template match="businessCenter" mode="row-code" priority="10"><xsl:value-of select="code"/></xsl:template>
 	<xsl:template match="administrator" mode="row-code" priority="10"><xsl:value-of select="administrator"/></xsl:template>
-	<xsl:template match="publicationCalendar" mode="row-code" priority="10"><xsl:value-of select="code"/></xsl:template>
+	<!--<xsl:template match="publicationCalendar" mode="row-code" priority="10"><xsl:value-of select="code"/></xsl:template>-->
 	<xsl:template match="benchmark" mode="row-code" priority="10"><xsl:value-of select="name"/></xsl:template>
 
 	<xsl:template match="*" mode="generate-simple-value" >
@@ -896,13 +896,13 @@
 		</Value>
 	</xsl:template>
 
-	<xsl:template match="publicationCalendar" mode="output-row-metadata" >
+<!--	<xsl:template match="publicationCalendar" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
 				<xsl:apply-templates mode="copy-metadata-field" select="notes"/>
 			</ComplexValue>
 		</Value>
-	</xsl:template>
+	</xsl:template>-->
 
 	<xsl:template match="benchmark" mode="output-row-metadata" >
 		<Value>
