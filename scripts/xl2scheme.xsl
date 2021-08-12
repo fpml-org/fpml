@@ -595,29 +595,19 @@
 		<xsl:variable name="index" select="."/>
 
 		<doc:calculationParameters>
-			<xsl:if test="$index[froType='OIS']">
-				<doc:calculationMethod>OIS</doc:calculationMethod>
-			</xsl:if>
 			<xsl:apply-templates mode="extended-calc-params" select="."/>
 		</doc:calculationParameters>
 	</xsl:template>
 
 	<xsl:template match="index" mode="extended-definitions" priority="-1">
 		<xsl:variable name="ccy" select="currency"/>
-		<xsl:choose>
-			<xsl:when test="count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy]">
-				<xsl:apply-templates mode="output-extended-definitions" select="."/>
-			</xsl:when>
-			<xsl:otherwise>
-				<xsl:if test="method='OIS Compounding'">
-					<doc:method>OIS Compounding</doc:method>
-				</xsl:if>
-			</xsl:otherwise>
-		</xsl:choose>
+		<xsl:if test="count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy]">
+			<xsl:apply-templates mode="output-extended-definitions" select="."/>
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template match="index" mode="output-extended-definitions" priority="10">
-		<xsl:apply-templates mode="copy-metadata-field" select="firstDefineIn"/>
+		<xsl:apply-templates mode="copy-metadata-field" select="firstDefinedIn"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="startDate"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="updateDate"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="lastUpdatedSupplement"/>
@@ -633,15 +623,26 @@
 
 	<xsl:template match="index" mode="extended-calc-params" priority="-1">
 		<xsl:variable name="ccy" select="currency"/>
-		<xsl:if test="count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy]">
-			<xsl:apply-templates mode="output-extended-calc-params" select="."/>
-		</xsl:if>
+		<xsl:choose>
+			<xsl:when test="count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy]">
+				<xsl:apply-templates mode="output-extended-calc-params" select="."/>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:apply-templates mode="copy-metadata-field" select="method"/>
+				<xsl:if test="froType='OIS'">
+					<doc:calculationMethod version="2006">OIS</doc:calculationMethod>
+				</xsl:if>
+			</xsl:otherwise>
+		</xsl:choose>
 	</xsl:template>
 
 	<xsl:template match="index" mode="output-extended-calc-params" priority="10">
 		<xsl:apply-templates mode="copy-metadata-field" select="category"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="style"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="method"/>
+		<xsl:if test="froType='OIS'">
+			<doc:calculationMethod version="2006">OIS</doc:calculationMethod>
+		</xsl:if>
 		<xsl:apply-templates mode="copy-metadata-field" select="daycount"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="publicationCalendar"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="fixingTimeDefinition"/>
