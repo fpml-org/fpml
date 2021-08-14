@@ -554,6 +554,7 @@
 			<xsl:if test="$extended != 'none'">
 				<xsl:apply-templates mode="extended-definitions" select="."/>
 			</xsl:if>
+			<xsl:apply-templates mode="copy-metadata-field" select="inLoan"/>
 		</doc:definition>
 	</xsl:template>
 
@@ -615,8 +616,8 @@
 		<xsl:apply-templates mode="copy-metadata-field" select="administrator"/>
 		<!--
 		<xsl:apply-templates mode="copy-metadata-field" select="administratorWebsite"/>
-		-->
 		<xsl:apply-templates mode="copy-metadata-field" select="inLoan"/>
+		-->
 		<xsl:apply-templates mode="copy-metadata-field" select="designatedMaturity"/>
 	</xsl:template>
 
