@@ -23,16 +23,19 @@
 
 <!-- html -->
         <xsl:template match="schemeDefinitions" mode="do-html">
+		<xsl:variable name="excel">
+			<xsl:call-template name="construct-excel-schemes"/>
+		</xsl:variable>
+		<xsl:message>Excel schemes generated:  <xsl:value-of select="count(common:node-set($excel)/scheme[@source='excel'])"/></xsl:message>
 		<xsl:variable name="content">
 			<xsl:element xmlns="" name="schemeDefinitions">
 				<xsl:copy-of select="version"/>
 				<xsl:copy-of select="section"/>
-				<xsl:copy-of select="scheme"/>
-				<!--
-				<xsl:call-template name="construct-excel-schemes"/>
-				-->
+				<xsl:copy-of select="scheme[not(@scope) or contains(@scope, $scope)]"/>
+				<xsl:copy-of select="common:node-set($excel)/*"/>
 			</xsl:element>
 		</xsl:variable>
+		<xsl:message>!!! Generate doc !!!</xsl:message>
 		<xsl:apply-templates select="common:node-set($content)/*" mode="generate-doc"/>
 		<!--
 		<xsl:copy-of select="common:node-set($content)"/>
@@ -44,6 +47,7 @@
 	</xsl:template>
 
         <xsl:template match="schemeDefinitions" mode="generate-doc">
+		<xsl:message>Got <xsl:value-of select="count(scheme)"/> schemes and <xsl:value-of select="count(scheme[@source='excel'])"/> excel schemes</xsl:message>
                 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
                         <head>
                                 <title>
@@ -95,8 +99,9 @@
                                         </b>                                        
                                         <br/>
                                         <xsl:for-each select="scheme"> 
+                                                <xsl:sort select="@name"/> 
                                                 <xsl:if test="schemeValues">
-                                                <!-- <xsl:sort select="@name"/> -->
+						<xsl:if test="@source='excel'"><xsl:message>Doing TOC for excel scheme <xsl:value-of select="@name"/></xsl:message></xsl:if>
                                                 <xsl:apply-templates select="." mode="toc">
                                                   <xsl:with-param name="sectionNumber" select="$schemeSectionNumber"/>
                                                   <xsl:with-param name="subSectionNumber" select="position()"/>
@@ -117,13 +122,12 @@
                                         
                                         <xsl:for-each select="scheme"> 
                                                 <xsl:if test="count(schemeValues) &lt; 1">
-                                                <!-- <xsl:sort select="@name"/> -->
-                                                <xsl:apply-templates select="." mode="toc">
-                                                        <xsl:with-param name="sectionNumber" select="$extschemeSectionNumber"/>
-                                                        <xsl:with-param name="subSectionNumber" select="position()"/>
-                                                </xsl:apply-templates>
-                                                <br/>
-                                        </xsl:if>
+							<xsl:apply-templates select="." mode="toc">
+								<xsl:with-param name="sectionNumber" select="$extschemeSectionNumber"/>
+								<xsl:with-param name="subSectionNumber" select="position()"/>
+							</xsl:apply-templates>
+							<br/>
+						</xsl:if>
                                         </xsl:for-each>
                                         
                                 </p>
@@ -148,7 +152,9 @@
                                 </h2>                                
                                
                                 <xsl:for-each select="scheme">
+					<xsl:sort select="@name"/> 
                                  <xsl:if test="schemeValues">
+					<xsl:if test="@source='excel'"><xsl:message>Doing content for excel scheme <xsl:value-of select="@name"/></xsl:message></xsl:if>
                                         <!-- <xsl:sort select="@name"/> -->
                                         <xsl:apply-templates select="." mode="main">
                                                 <xsl:with-param name="sectionNumber" select="$schemeSectionNumber"/>

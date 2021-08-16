@@ -72,9 +72,11 @@
 <!-- HTML and catalog processing -->
 
 	<xsl:template name="construct-excel-schemes">
-		<xsl:variable name="external.doc" select="document($excel.data.file.name)"/>
-		<xsl:message>Excel file is  <xsl:value-of select="$excel.data.file.name"/>, loaded= <xsl:value-of select="count($external.doc/*)"/></xsl:message>
-		<xsl:apply-templates mode="construct-schemes" select="$external.doc"/>
+		<xsl:if test="$scope!='no.excel'">
+			<xsl:variable name="external.doc" select="document($excel.data.file.name)"/>
+			<xsl:message>Excel file is  <xsl:value-of select="$excel.data.file.name"/>, loaded= <xsl:value-of select="count($external.doc/*)"/></xsl:message>
+			<xsl:apply-templates mode="construct-schemes" select="$external.doc"/>
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template match="*" mode="construct-schemes" priority="-1">
@@ -101,9 +103,10 @@
 		</xsl:variable>
 		<xsl:variable name="deftext" select="common:node-set($def)//doc:definition/text()"/>
 
-		<xsl:element xmlns="" name="scheme">
+		<xsl:element xmlns="" name="scheme" >
 			<xsl:copy-of select = "@*"/>
-			<xsl:message>Doing <xsl:value-of select="@name"/> with element <xsl:value-of select="local-name(.)"/></xsl:message>
+			<xsl:attribute name="source">excel</xsl:attribute>
+			<xsl:message>Constructing Excel scheme <xsl:value-of select="@name"/> with element <xsl:value-of select="local-name(.)"/></xsl:message>
 			<xsl:message>Def: <xsl:value-of select="$deftext"/></xsl:message>
 			<xsl:element xmlns="" name="schemeDefinition">
 				<xsl:value-of select="$deftext"/>
@@ -128,6 +131,9 @@
 		<xsl:element xmlns="" name="schemeValue">
 			<xsl:attribute name="name"><xsl:value-of select="common:node-set($code)"/></xsl:attribute>
 			<xsl:attribute name="schemeValueSource"><xsl:value-of select="'ISDA'"/></xsl:attribute>
+			<xsl:if test="froType or method">
+				<xsl:attribute name="style">OIS</xsl:attribute>
+			</xsl:if>
 			<xsl:element xmlns="" name="paragraph">
 				<xsl:value-of select="common:node-set($desc)"/>
 			</xsl:element>

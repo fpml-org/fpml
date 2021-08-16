@@ -1,13 +1,22 @@
 rem Copyright (c) 2002-2015
-@echo off
+rem @echo off
 rem
 echo Do HTML for Scheme descriptions
+echo "usage:  do-scheme-html [no.excel | basic.excel | enhanced.excel ] "
 echo ================================
 call env
 
 
-set TARGET=%SCHEMEDIR%
-set IMAGES=%SCHEMEDIR%\images
+set SCOPE=%1
+if "%SCOPE%" == "" set SCOPE=no.excel
+if "%SCOPE%" == "no.excel" set PATH=
+if "%SCOPE%" == "basic.excel" set PATH=_2_0_wd_free_metadata
+if "%SCOPE%" == "enhanced.excel" set PATH=_2_0_wd_enhanced_metadata
+
+set TARGET=%SCHEMEDIR%%PATH%
+echo TARGET is %TARGET%
+md %TARGET%
+set IMAGES=%TARGET%\images
 md %IMAGES%
 
 rem copy files from source to images directory
@@ -32,7 +41,7 @@ set FILE=%TARGET%\fpml-schemes.html
 if exist %FILE% del %FILE%
 echo Generate scheme definitions
 echo ---------------------------
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\schemeDefinitions.xsl date="%DATE%" time="%TIME%" scope="no.excel"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\schemeDefinitions.xsl date="%DATE%" time="%TIME%" scope="%SCOPE%"
 
 rem Generate HTML Schemes frame
 echo -----------------------
