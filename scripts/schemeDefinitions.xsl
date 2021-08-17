@@ -98,16 +98,14 @@
                                                 </a>
                                         </b>                                        
                                         <br/>
-                                        <xsl:for-each select="scheme"> 
+                                        <xsl:for-each select="scheme[count(schemeValues)&gt;0]"> 
                                                 <xsl:sort select="@name"/> 
-                                                <xsl:if test="schemeValues">
 						<xsl:if test="@source='excel'"><xsl:message>Doing TOC for excel scheme <xsl:value-of select="@name"/></xsl:message></xsl:if>
                                                 <xsl:apply-templates select="." mode="toc">
                                                   <xsl:with-param name="sectionNumber" select="$schemeSectionNumber"/>
                                                   <xsl:with-param name="subSectionNumber" select="position()"/>
                                                 </xsl:apply-templates>
                                                 <br/>
-                                        </xsl:if>
                                         </xsl:for-each>
                                         <!--#### Begin Table of Contents for External Schemes (Section FpML+1) ####-->
                                         <b>
@@ -120,14 +118,12 @@
                                         </b>                                        
                                         <br/>
                                         
-                                        <xsl:for-each select="scheme"> 
-                                                <xsl:if test="count(schemeValues) &lt; 1">
+                                        <xsl:for-each select="scheme[count(schemeValues) &lt; 1]"> 
 							<xsl:apply-templates select="." mode="toc">
 								<xsl:with-param name="sectionNumber" select="$extschemeSectionNumber"/>
 								<xsl:with-param name="subSectionNumber" select="position()"/>
 							</xsl:apply-templates>
 							<br/>
-						</xsl:if>
                                         </xsl:for-each>
                                         
                                 </p>
@@ -151,16 +147,14 @@
                                         </a>
                                 </h2>                                
                                
-                                <xsl:for-each select="scheme">
+                                <xsl:for-each select="scheme[count(schemeValues) &gt; 0]">
 					<xsl:sort select="@name"/> 
-                                 <xsl:if test="schemeValues">
 					<xsl:if test="@source='excel'"><xsl:message>Doing content for excel scheme <xsl:value-of select="@name"/></xsl:message></xsl:if>
                                         <!-- <xsl:sort select="@name"/> -->
                                         <xsl:apply-templates select="." mode="main">
                                                 <xsl:with-param name="sectionNumber" select="$schemeSectionNumber"/>
                                                 <xsl:with-param name="subSectionNumber" select="position()"/>
                                         </xsl:apply-templates>
-                                 </xsl:if>                                       
                                 </xsl:for-each>
                                 <!--#### Create Header for External Schemes in Documentation (Maintain Subsection Number) ####-->
                                 <h2>
@@ -172,14 +166,12 @@
                                        
                                 </h2>                                
                                 
-                                <xsl:for-each select="scheme">
-                                        <xsl:if test="count(schemeValues) &lt; 1">
+                                <xsl:for-each select="scheme[count(schemeValues) &lt; 1]">
                                                <!-- <xsl:sort select="@name"/> -->
                                                 <xsl:apply-templates select="." mode="main">
                                                         <xsl:with-param name="sectionNumber" select="$extschemeSectionNumber"/>
                                                         <xsl:with-param name="subSectionNumber" select="position()"/>
                                                 </xsl:apply-templates>
-                                        </xsl:if>                                       
                                 </xsl:for-each>
                                 
                                 <!--#### End Headers ####-->

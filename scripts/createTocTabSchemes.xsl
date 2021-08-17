@@ -8,8 +8,10 @@
 
 <!-- Created by Marc Gratacos (ISDA), February 2004, in order to generate the lef-side menu in the specifications -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+	xmlns:common="http://exslt.org/common" 
         xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:drw="xalan://com.ibm.fpml.xslt.Diagram"
-        xmlns:fmt="xalan://com.ibm.fpml.xslt.Format" exclude-result-prefixes="xsl xsd drw fmt">
+        xmlns:fmt="xalan://com.ibm.fpml.xslt.Format" exclude-result-prefixes="common xsl xsd drw fmt">
+        <xsl:import href="xl2scheme.xsl"/>
         <xsl:variable name="startLevel" select="'1'"/>
         <xsl:variable name="space" select="' '"/>
         <!-- The targetFile parameter gets its value from the do-left-menu.bat script. -->
@@ -23,7 +25,23 @@
         <xsl:variable name="extschemeDefinitions">EXTERNAL SCHEME DEFINITIONS</xsl:variable>
         <xsl:output method="text" indent="no"/>
         <!-- This template creates tocTab.js. This javascript file has a specific format to show the left side menu-->
-        <xsl:template
+	<xsl:template match="schemeDefinitions">
+		<xsl:variable name="excel">
+			<xsl:call-template name="construct-excel-schemes"/>
+		</xsl:variable>
+		<xsl:message>Excel schemes generated:  <xsl:value-of select="count(common:node-set($excel)/scheme[@source='excel'])"/></xsl:message>
+		<xsl:variable name="content">
+			<xsl:element xmlns="" name="schemeDefinitions">
+				<xsl:copy-of select="version"/>
+				<xsl:copy-of select="section"/>
+				<xsl:copy-of select="scheme[not(@scope) or contains(@scope, $scope)]"/>
+				<xsl:copy-of select="common:node-set($excel)/*"/>
+			</xsl:element>
+		</xsl:variable>
+		<xsl:message>!!! Generate doc !!!</xsl:message>
+		<xsl:apply-templates select="common:node-set($content)/*" mode="create-toc"/>
+	</xsl:template>
+        <xsl:template mode="create-toc"
                         match="schemeDefinitions"><![CDATA[var tocTab = new Array();var ir=0;tocTab[ir++] = new Array ("Top", "]]><xsl:value-of
                         select="$schemeTitle"/><![CDATA[", "]]><xsl:value-of
                         select="$targetFile"/><![CDATA[");]]>
@@ -44,15 +62,13 @@
                         select="$targetFile"/><![CDATA[#s]]><xsl:value-of
                         select="$schemeSectionNumber"/><![CDATA[");]]>
                 
-                <xsl:for-each select="scheme">
-                        <xsl:if test="schemeValues">
-                       <!-- <xsl:sort select="@name"/> -->
+                <xsl:for-each select="scheme[count(schemeValues) &gt; 0]">
+                       <xsl:sort select="@name"/> 
                         <xsl:apply-templates select="." mode="frame">
                                 <xsl:with-param name="sectionNumber" select="$schemeSectionNumber"/>
                                 <xsl:with-param name="subSectionNumber" select="position()"/>
                         </xsl:apply-templates>
                         <br/>
-                        </xsl:if>
                 </xsl:for-each>
                 
                 <!-- #### Create Table of Contents Array for External Schemes (add nCols) #### -->
@@ -63,15 +79,12 @@
                         select="$targetFile"/><![CDATA[#s]]><xsl:value-of
                         select="$extschemeSectionNumber"/><![CDATA[");]]>
                 
-                <xsl:for-each select="scheme">
-                        <xsl:if test="count(schemeValues) &lt; 1">
-                        <!-- <xsl:sort select="@name"/> -->
+                <xsl:for-each select="scheme[count(schemeValues) &lt; 1]">
                         <xsl:apply-templates select="." mode="frame">
                                 <xsl:with-param name="sectionNumber" select="$extschemeSectionNumber"/>
                                 <xsl:with-param name="subSectionNumber" select="position()"/>
                         </xsl:apply-templates>
                         <br/>
-                        </xsl:if>
                 </xsl:for-each>
                 
                 <![CDATA[var nCols = 5;]]>
