@@ -9,11 +9,11 @@ call env
 
 set SCOPE=%1
 if "%SCOPE%" == "" set SCOPE=no.excel
-if "%SCOPE%" == "no.excel" set PATH=
-if "%SCOPE%" == "basic.excel" set PATH=_2_0_wd_free_metadata
-if "%SCOPE%" == "enhanced.excel" set PATH=_2_0_wd_enhanced_metadata
+if "%SCOPE%" == "no.excel" set SCHEMEPATH=
+if "%SCOPE%" == "basic.excel" set SCHEMEPATH=_2_0_wd_free_metadata
+if "%SCOPE%" == "enhanced.excel" set SCHEMEPATH=_2_0_wd_enhanced_metadata
 
-set TARGET=%SCHEMEDIR%%PATH%
+set TARGET=%SCHEMEDIR%%SCHEMEPATH%
 echo TARGET is %TARGET%
 md %TARGET%
 set IMAGES=%TARGET%\images
@@ -49,7 +49,7 @@ echo Generate HTML Schemes frame
 echo -----------------------
 set FILE=%TARGET%\index.html
 if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemes.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js" scope="%SCOPE%"
+%SAXON% -o %FILE% %SOURCEDIR%\fpml-schemes.xml %SCRIPTDIR%\createFrame.xsl tocTabFile="tocTab4.js" 
 
 rem Generate tocTab4 javascript file
 echo -------------------------------
