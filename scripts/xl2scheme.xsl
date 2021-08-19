@@ -118,7 +118,7 @@
 	</xsl:template>
 	
 	<!-- skip fros that are not linked to any Definition -->
-	<xsl:template match="index[not(supportedDefinition)]" mode="generate-row-html" priority="10"/>
+	<xsl:template match="index[not(supportedDefinition) and not(inOtherDoc='YES')]" mode="generate-row-html" priority="10"/>
 
         <xsl:template match="*" mode="generate-row-html" priority="-1">
 		<xsl:variable name="code">
@@ -492,7 +492,7 @@
 	</xsl:template>
 
 
-	<xsl:template match="index[supportedDefinition]" >
+	<xsl:template match="index[supportedDefinition or inOtherDoc]" >
 		<Row sortval="{translate(name, $uppercase, $smallcase)}" >
 			<xsl:apply-templates mode="code-description" select="codeDescription"/>
 			<Value>

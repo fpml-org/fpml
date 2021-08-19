@@ -49,8 +49,9 @@
 <xsl:template name = "generate-iso-code">
 	<xsl:param name="froName"/>
 	<xsl:param name="style"/>
+	<xsl:variable name = "fro.upper"	select = "translate($froName,$alpha.lower,$alpha.upper)" />
 
-	<xsl:variable name = "this.indx" select = "$Indx[normalize-space(@token)!=''][contains($froName,@token)][not($style=exclude/@style)][not(normalize-space(exclude/@token)!='' and contains($froName,exclude/@token))]" />
+	<xsl:variable name = "this.indx" select = "$Indx[normalize-space(@token)!=''][contains($fro.upper,@token)][not($style=exclude/@style)][not(normalize-space(exclude/@token)!='' and contains($fro.upper,exclude/@token))]" />
 
 	<xsl:variable name="styletxt" select="$style/text()"/>
 		<!--  We are not including the compressed code at the moment -->
