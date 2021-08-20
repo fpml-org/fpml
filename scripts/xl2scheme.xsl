@@ -6,7 +6,6 @@
 	xmlns:saxon="http://icl.com/saxon"
 	exclude-result-prefixes="common saxon">
 
-<xsl:import href = "floating-rate-index-esma.xsl" />
 
 	<xsl:variable name="excel.data.file.name" select="'../fpml_reference_data.xml'"/>
 
@@ -587,7 +586,9 @@
 		<xsl:variable name="ccy" select="currency"/>
 
 		<doc:external>
-			<xsl:apply-templates mode="gen-iso" select="."/>
+			<xsl:if test="isoCode">
+				<doc:code target="iso2022" method="BenchmarkCurveNameCode"><xsl:value-of select="isoCode"/></doc:code>
+			</xsl:if>
 		</doc:external>
 		<!--
 		<xsl:if test="count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy]">
