@@ -1,7 +1,7 @@
 @echo off
 rem Author:  Brian Lynn, Gem Soup LLC for ISDA
 rem May 2003
-rem Copyright (c) 2002-2019
+rem Copyright (c) 2002-2021
 rem
 rem Set environment variables for your environment
 rem You may need to adjust your java path if you have multiple versions installed
@@ -21,19 +21,19 @@ rem used in: createEntities.bat
 set MINOR_VERSION=12
 rem current status of the current version
 rem used in: createEntities.bat
-set VERSIONSTATUS=tr
+set VERSIONSTATUS=rec
 rem version status extended expression of the current version
 rem used in: createEntities.bat
-set VERSIONSTATUSEXTENDED=Trial Recommendation
+set VERSIONSTATUSEXTENDED=Recommendation
 rem status revision of the current version
 rem used in: createEntities.bat
 set STATUSREVISION=1
 rem build numer of the current version
 rem used in: createEntities.bat
-set BUILDNUMBER=3
+set BUILDNUMBER=4
 rem previous version url
 rem used in: createEntities.bat
-set PREVIOUSVERSIONURL=https://www.fpml.org/spec/fpml-5-12-2-lcwd-1/
+set PREVIOUSVERSIONURL=https://www.fpml.org/spec/fpml-5-12-3-tr-1/
 rem base uri to build different uris
 rem used in createEntities.bat 
 set BASEURI=http://www.fpml.org/spec
@@ -47,15 +47,15 @@ set ORIGINALYEAR=2021
 
 rem this day refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEDAY=15
+set ORIGINALDATEDAY=20
 
 rem this month refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEMONTH=July
+set ORIGINALDATEMONTH=September
 
 rem this month number refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEMONTHNUMBER=7
+set ORIGINALDATEMONTHNUMBER=9
 
 rem this year refers to when the current build is published
 rem used in createEntities.bat
@@ -773,7 +773,7 @@ SET DOCFLEX=C:\Software\docflex-xml-1.9.0
 
 rem xmlSpy directory
 rem used in do-schemaDocumentation.bat
-SET XMLSPY=C:\Program Files\Altova\XMLSpy2019
+SET XMLSPY=C:\Program Files\Altova\XMLSpy2021
 
 rem doc to pdf converter
 rem used in moveFiles.bat
