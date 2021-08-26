@@ -383,11 +383,13 @@
 		
 		<doc:field name="Maps-to" section="doc:mapping" tagName="doc:to" source="ISDA mapping document">Where FROs under the 2006 ISDA Definitions map to FROs under the 2021 Definitions; 'mapping' means that the FROs share a common underlying benchmark, not that the Floating Rates Options are identical.</doc:field>
 		<doc:field name="Maps-from" section="doc:mapping" tagName="doc:from" source="ISDA mapping document">Where FROs under the 2021 Definitions from Floating Rate Options under the 2006 ISDA Definitions map; 'mapping' means that the FROs share a common underlying benchmark, not that the Floating Rates Options are identical.</doc:field>
-		<doc:field name="ISOcode" section="doc:external" tagName="doc:code[@target='iso20022']" source="External">4-character ISO codes mapped to ISDA FROs for Regulatory purposes. e.g. "BBSW" ISO code is mapped to "AUD-BBSW" FRO</doc:field>
+		<doc:field name="ISOcode" section="doc:external" tagName="doc:code[@target='iso20022']" source="External">4-character ISO BenchmarkCurveNameCode(s) mapped to ISDA FROs for Regulatory purposes. e.g. "BBSW" ISO code is mapped to "AUD-BBSW" FRO</doc:field>
+
 		<doc:field name="Category" section="doc:calculationParameters" tagName="doc:category" source="2021 FRO Matrix">The 'Category' as set out in such column for the FRO in the Floating Rate Matrix.</doc:field>
 		<doc:field name="Style" section="doc:calculationParameters" tagName="doc:style" source="2021 FRO Matrix">The 'Style' as set out in such column for the FRO in the Floating Rate Matrix.</doc:field>
 		<doc:field name="Method" section="doc:calculationParameters" tagName="doc:method" source="2021 FRO Matrix">The method or formula as set out in the Category/Style column for the FRO in the Floating Rate Matrix.</doc:field>
-		<doc:field name="FRO Method (2006)" section="doc:calculationParameters" tagName="doc:calculationMethod" source="2021 FRO Matrix">Applicable to 2006 FROs only. 'OIS' indicates that an OIS formula is embedded in the FRO.</doc:field>
+		<doc:field name="Calculation Method (2006)" section="doc:calculationParameters" tagName="doc:calculationMethod" source="2006 ISDA Defs">Applicable to 2006 FROs only. 'OIS' indicates that an OIS formula is embedded in the FRO.</doc:field>
+
 		<doc:field name="Daycount" section="doc:calculationParameters" tagName="doc:daycount" source="2021 FRO Matrix">The default Floating Rate Day Count Fraction as set out in such column for the FRO in the Floating Rate Matrix.</doc:field>
 		
 		<doc:field name="Fixing Time Definition" section="doc:calculationParameters" tagName="doc:fixingTimeDefinition" source="2021 FRO Matrix">Fixing Time as defined in the Fixing Time column for the FRO in the Floating Rate Matrix.</doc:field>
@@ -587,7 +589,7 @@
 
 		<doc:external>
 			<xsl:if test="isoCode">
-				<doc:code target="iso2022" method="BenchmarkCurveNameCode"><xsl:value-of select="isoCode"/></doc:code>
+				<doc:code target="iso20022" method="BenchmarkCurveNameCode"><xsl:value-of select="isoCode"/></doc:code>
 			</xsl:if>
 		</doc:external>
 		<!--
