@@ -130,8 +130,19 @@
 		<xsl:element xmlns="" name="schemeValue">
 			<xsl:attribute name="name"><xsl:value-of select="common:node-set($code)"/></xsl:attribute>
 			<xsl:attribute name="schemeValueSource"><xsl:value-of select="'ISDA'"/></xsl:attribute>
-			<xsl:if test="froType or method">
-				<xsl:attribute name="style">OIS</xsl:attribute>
+			<xsl:choose>
+				<xsl:when test="froType and method = 'OIS Compounding'">
+					<xsl:attribute name="style">OIS/OIS Compounding</xsl:attribute>
+				</xsl:when>
+				<xsl:when test="froType and not(method)">
+					<xsl:attribute name="style">OIS</xsl:attribute>
+				</xsl:when>
+				<xsl:when test="method = 'OIS Compounding' and not(froType)">
+					<xsl:attribute name="style">OIS Compounding</xsl:attribute>
+				</xsl:when>
+			</xsl:choose>
+			<xsl:if test="inLoan = 'YES'">
+				<xsl:attribute name="inLoan">YES</xsl:attribute>
 			</xsl:if>
 			<xsl:element xmlns="" name="paragraph">
 				<xsl:value-of select="common:node-set($desc)"/>

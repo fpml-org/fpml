@@ -353,7 +353,8 @@
                                         <th>CODE</th>
                                         <th>SOURCE</th>
                                         <th>DESCRIPTION</th>
-                                        <th>STYLE</th>
+					<th>(CALCULATION) METHOD</th>
+					<th>IN LOAN?</th>
                                 </tr>
                                 <xsl:for-each select="schemeValue">
                                         <xsl:sort select="@name"/>
@@ -400,6 +401,9 @@
                                                 </td>
                                                 <td>
                                                         <xsl:value-of select="@style"/>
+                                                </td>
+                                                <td>
+                                                        <xsl:value-of select="@inLoan"/>
                                                 </td>
                                         </tr>
                                 </xsl:for-each>
