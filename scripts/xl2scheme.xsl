@@ -141,9 +141,7 @@
 					<xsl:attribute name="style">OIS Compounding</xsl:attribute>
 				</xsl:when>
 			</xsl:choose>
-			<xsl:if test="inLoan = 'YES'">
-				<xsl:attribute name="inLoan">YES</xsl:attribute>
-			</xsl:if>
+			<xsl:attribute name="inLoan"><xsl:value-of select="inLoan"/></xsl:attribute>
 			<xsl:element xmlns="" name="paragraph">
 				<xsl:value-of select="common:node-set($desc)"/>
 			</xsl:element>
@@ -524,8 +522,13 @@
 		</Row>
 	</xsl:template>
 
+	<xsl:template mode="source" match="index[source]" priority="1000"><xsl:value-of select="source"/></xsl:template>
 	<xsl:template mode="source" match="index[name='CLP-TNA']">EMT-ISDA</xsl:template>
 	<xsl:template mode="source" match="index">ISDA</xsl:template>
+
+	<xsl:template mode="description" match="index[description]" priority="100">
+		<SimpleValue><xsl:value-of select="description"/></SimpleValue>
+	</xsl:template>
 
 	<xsl:template mode="description" match="index[name='CLP-TNA']" priority="100">
 		<SimpleValue>Refers to the Indice Camara Promedio ("ICP") rate for Chilean Pesos which, for a Reset Date, is determined and published by the Asociacion de Bancos e Instituciones Financieras de Chile A.G. ("ABIF") in accordance with the "Reglamento Indice de Camara Promedio" of the ABIF as published in the Diario Oficial de la Republica de Chile (the "ICP Rules") and which is reported on the ABIF website by not later than 10:00 a.m., Santiago time, on that Reset Date.</SimpleValue>
