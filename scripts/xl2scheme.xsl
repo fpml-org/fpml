@@ -526,7 +526,7 @@
 	<xsl:template mode="source" match="index[name='CLP-TNA']">EMT-ISDA</xsl:template>
 	<xsl:template mode="source" match="index">ISDA</xsl:template>
 
-	<xsl:template mode="description" match="index[description]" priority="100">
+	<xsl:template mode="description" match="index[description]" priority="1000">
 		<SimpleValue><xsl:value-of select="description"/></SimpleValue>
 	</xsl:template>
 
