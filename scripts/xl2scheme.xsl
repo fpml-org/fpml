@@ -129,7 +129,14 @@
 
 		<xsl:element xmlns="" name="schemeValue">
 			<xsl:attribute name="name"><xsl:value-of select="common:node-set($code)"/></xsl:attribute>
-			<xsl:attribute name="schemeValueSource"><xsl:value-of select="'ISDA'"/></xsl:attribute>
+			<xsl:choose>
+				<xsl:when test="source">
+					<xsl:attribute name="schemeValueSource"><xsl:value-of select="source"/></xsl:attribute>
+				</xsl:when>
+				<xsl:otherwise>
+					<xsl:attribute name="schemeValueSource"><xsl:value-of select="'ISDA'"/></xsl:attribute>
+				</xsl:otherwise>
+			</xsl:choose>
 			<xsl:choose>
 				<xsl:when test="froType and method = 'OIS Compounding'">
 					<xsl:attribute name="style">OIS/OIS Compounding</xsl:attribute>
