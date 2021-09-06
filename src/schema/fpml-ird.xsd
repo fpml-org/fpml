@@ -403,6 +403,13 @@
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:choice minOccurs="0">
+				<!--new 2021 Defs cash settlement methods -->
+				<xsd:group ref="CashSettlementMethods2021.model"/>
+				<xsd:group ref="CashSettlementMethods2006and2021.model"/>
+				<xsd:group ref="CashSettlementMethods2006.model"/>
+				<!--new 2021 Defs cash settlement methods end-->
+			</xsd:choice>
+			<!--<xsd:choice minOccurs="0">
 				<xsd:element name="cashPriceMethod" type="CashPriceMethod">
 					<xsd:annotation>
 						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2000 ISDA Definitions, Section 17.3. Cash Settlement Methods, paragraph (a).</xsd:documentation>
@@ -428,7 +435,7 @@
 						<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2000 ISDA Definitions, Section 17.3. Cash Settlement Methods, paragraph (e).</xsd:documentation>
 					</xsd:annotation>
 				</xsd:element>
-			</xsd:choice>
+			</xsd:choice>-->
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
@@ -454,6 +461,58 @@
 			</xsd:element>
 		</xsd:choice>
 		<xsd:attribute name="id" type="xsd:ID"/>
+	</xsd:complexType>
+	<!--new 2021 Defs-->
+	<xsd:complexType name="CollateralizedCashPriceMethod">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">A type defining the parameters required for each of the ISDA defined yield curve methods for cash settlement. See the 2021 ISDA Definitions, section 18.2.6.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="cashSettlementCurrency" type="Currency" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency or currencies in which the cash settlement amount will be calculated and settled. (2 Currencies are supported for cross-currency settlement methods.)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="settlementRateSource" type="SettlementRateSource" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The method for obtaining a settlement rate. This may be from some information source (e.g. Reuters) or from a set of reference banks.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="quotationRateType" type="QuotationRateTypeEnum">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Which rate quote is to be observed, either Bid, Mid, Offer or Exercising Party Pays. The meaning of Exercising Party Pays is defined in the 2000 ISDA Definitions, Section 17.2. Certain Definitions Relating to Cash Settlement, paragraph (j)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="mutuallyAgreedClearinghouse" type="MutuallyAgreedClearinghouse" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This may be used to specify a "mutually-agreed clearinghouse"  for settlement.  This is only applicable for cash-settled swaptions.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="agreedDiscountRate" type="BenchmarkRate" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This may be used to indicate the discount rate to be used for cash collateral for cash settlement purposes.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="CrossCurrencyMethod">
+		<xsd:sequence>
+			<xsd:element name="cashSettlementReferenceBanks" type="CashSettlementReferenceBanks" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A container for a set of reference institutions. These reference institutions may be called upon to provide rate quotations as part of the method to determine the applicable cash settlement amount. If institutions are not specified, it is assumed that reference institutions will be agreed between the parties on the exercise date, or in the case of swap transaction to which mandatory early termination is applicable, the cash settlement valuation date.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="cashSettlementCurrency" type="Currency" maxOccurs="2" minOccurs="1">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency, or currencies, in which the cash settlement amount(s) will be calculated and settled. While the order in which the currencies are stated is unimportant, the cash settlement currency or currencies must correspond to one or both of the constituent currencies of the swap transaction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="quotationRateType" type="QuotationRateTypeEnum" minOccurs="1">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">Which rate quote is to be observed, either Bid, Mid, Offer or Exercising Party Pays. The meaning of Exercising Party Pays is defined in the 2000 ISDA Definitions, Section 17.2. Certain Definitions Relating to Cash Settlement, paragraph (j)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
 	</xsd:complexType>
 	<xsd:complexType name="DateRelativeToPaymentDates">
 		<xsd:annotation>
@@ -1025,6 +1084,67 @@
 			</xsd:element>
 		</xsd:sequence>
 	</xsd:complexType>
+	<!--new 2021 Defs-->
+	<xsd:complexType name="MidMarketValuation">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">This type is a wrapper holding several different mid-market valuation methods described in the 2021 ISDA Definitions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="indicativeQuotations" type="MidMarketValuationMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2021 ISDA Definitions, Section 18.2.1.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="indicativeQuotationsAlternate" type="MidMarketValuationMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2021 ISDA Definitions, Section 18.2.2.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="calculationAgentDetermination" type="MidMarketValuationMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2021 ISDA Definitions, Section 18.2.3.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:complexType>
+	<!--new 2021 Defs-->
+	<xsd:complexType name="MidMarketValuationMethod">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">This type is a generic structure that can represent the fields of several mid-market valuation methods described in the 2021 ISDA Definitions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="cashSettlementCurrency" type="Currency" maxOccurs="2">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency, or currencies, in which the cash settlement amount(s) will be calculated and settled. While the order in which the currencies are stated is unimportant, the cash settlement currency or currencies must correspond to one or both of the constituent currencies of the swap transaction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="applicableCsa" type="CsaTypeEnum" minOccurs="0" >
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This may be used to whaty type of CSA (credit support annex/agreement) is to be used for cash settlement purposes.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="cashSettlementReferenceBanks" type="CashSettlementReferenceBanks" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A container for a set of reference institutions. These reference institutions may be called upon to provide rate quotations as part of the method to determine the applicable cash settlement amount. If institutions are not specified, it is assumed that reference institutions will be agreed between the parties on the exercise date, or in the case of swap transaction to which mandatory early termination is applicable, the cash settlement valuation date.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="cashCollateralCurrency" type="Currency"  minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This may be used to indicate the currency of cash collateral for cash settlement purposes.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="cashCollateralInterestRate" type="BenchmarkRate"  minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This may be used to indicate the interest rate to be used for cash collateral for cash settlement purposes.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="agreedDiscountRate" type="BenchmarkRate"  minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This may be used to indicate the discount rate to be used for cash collateral for cash settlement purposes.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
 	<xsd:complexType name="NonDeliverableSettlement">
 		<xsd:annotation>
 			<xsd:documentation xml:lang="en">A type defining the parameters used when the reference currency of the swapStream is non-deliverable.</xsd:documentation>
@@ -1165,6 +1285,17 @@
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
+	</xsd:complexType>
+	<!--new 2021 Defs-->
+	<xsd:complexType name="PartySelector">
+		<xsd:choice>
+			<xsd:element name="partyReference" type="PartyReference">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The party specific party that is referenced.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="partyDetermination" type="PartyDeterminationEnum"/>
+		</xsd:choice>
 	</xsd:complexType>
 	<xsd:complexType name="PaymentCalculationPeriod">
 		<xsd:annotation>
@@ -1313,6 +1444,75 @@
 		</xsd:sequence>
 		<xsd:attribute name="id" type="xsd:ID"/>
 	</xsd:complexType>
+	<!--new 2021 Defs-->
+	<xsd:complexType name="ReplacementValue">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">This type is a wrapper holding several different replacement value cash settlement methods described in the 2021 ISDA Definitions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="firmQuotations" type="ReplacementValueFirmQuotationsMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2021 ISDA Definitions, Section 18.2.4.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="calculationAgentDetermination" type="ReplacementValueCalculationAgentDeterminationMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2021 ISDA Definitions, Section 18.2.5.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:complexType>
+	<!--new 2021 Defs-->
+	<xsd:complexType name="ReplacementValueMethodBase">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">This type is a generic base type holding shared data fields several different replacement value cash settlement methods described in the 2021 ISDA Definitions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="cashSettlementCurrency" type="Currency">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">The currency, or currencies, in which the cash settlement amount(s) will be calculated and settled. While the order in which the currencies are stated is unimportant, the cash settlement currency or currencies must correspond to one or both of the constituent currencies of the swap transaction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="cashSettlementReferenceBanks" type="CashSettlementReferenceBanks" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">A container for a set of reference institutions. These reference institutions may be called upon to provide rate quotations as part of the method to determine the applicable cash settlement amount. If institutions are not specified, it is assumed that reference institutions will be agreed between the parties on the exercise date, or in the case of swap transaction to which mandatory early termination is applicable, the cash settlement valuation date.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="protectedParty" type="PartySelector" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This may be used to specify which party is protected (e.g. under Replacement Value cash settlement methods).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="cashCollateralCurrency" type="Currency" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">This may be used to indicate the currency of cash collateral for cash settlement purposes.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!--new 2021 Defs-->
+	<xsd:complexType name="ReplacementValueCalculationAgentDeterminationMethod">
+		<xsd:complexContent>
+			<xsd:extension base="ReplacementValueMethodBase"/>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<!--new 2021 Defs-->
+	<xsd:complexType name="ReplacementValueFirmQuotationsMethod">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">This type is a specific type holding the data fields for the replacement value firm quotations cash settlement method described in the 2021 ISDA Definitions, section 18.2.4.  It adds an additional field to the shared replacement value data fields.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexContent>
+			<xsd:extension base="ReplacementValueMethodBase">
+				<xsd:sequence>
+					<xsd:element name="prescribedDocumentationAdjustment" type="xsd:boolean">
+						<xsd:annotation>
+							<xsd:documentation xml:lang="en">This may be used to indicate that "prescribed documentation adjustment" is applicable.</xsd:documentation>
+						</xsd:annotation>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
 	<xsd:complexType name="RelevantUnderlyingDateReference">
 		<xsd:annotation>
 			<xsd:documentation>Reference to relevant underlying date.</xsd:documentation>
@@ -1344,7 +1544,8 @@
 			</xsd:element>
 			<xsd:element name="rateCutOffDaysOffset" type="Offset" minOccurs="0">
 				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Specifies the number of business days before the period end date when the rate cut-off date is assumed to apply. The financial business centers associated with determining the rate cut-off date are those specified in the reset dates adjustments. The rate cut-off number of days must be a negative integer (a value of zero would imply no rate cut off applies in which case the rateCutOffDaysOffset element should not be included). The relevant rate for each reset date in the period from, and including, a rate cut-off date to, but excluding, the next applicable period end date (or, in the case of the last calculation period, the termination date) will (solely for purposes of calculating the floating amount payable on the next applicable payment date) be deemed to be the relevant rate in effect on that rate cut-off date. For example, if rate cut-off days for a daily averaging deal is -2 business days, then the refix rate applied on (period end date - 2 days) will also be applied as the reset on (period end date - 1 day), i.e. the actual number of reset dates remains the same but from the rate cut-off date until the period end date, the same refix rate is applied. Note that in the case of several calculation periods contributing to a single payment, the rate cut-off is assumed only to apply to the final calculation period contributing to that payment. The day type associated with the offset must imply a business days offset.</xsd:documentation>
+					<xsd:documentation xml:lang="en">Specifies the number of business days before the period end date when the rate cut-off date is assumed to apply. The financial business centers associated with determining the rate cut-off date are those specified in the reset dates adjustments. The rate cut-off number of days must be a negative integer (a value of zero would imply no rate cut off applies in which case the rateCutOffDaysOffset element should not be included). The relevant rate for each reset date in the period from, and including, a rate cut-off date to, but excluding, the next applicable period end date (or, in the case of the last calculation period, the termination date) will (solely for purposes of calculating the floating amount payable on the next applicable payment date) be deemed to be the relevant rate in effect on that rate cut-off date. For example, if rate cut-off days for a daily averaging deal is -2 business days, then the refix rate
+						applied on (period end date - 2 days) will also be applied as the reset on (period end date - 1 day), i.e. the actual number of reset dates remains the same but from the rate cut-off date until the period end date, the same refix rate is applied. Note that in the case of several calculation periods contributing to a single payment, the rate cut-off is assumed only to apply to the final calculation period contributing to that payment. The day type associated with the offset must imply a business days offset.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="resetFrequency" type="ResetFrequency">
@@ -1504,11 +1705,21 @@
 							<xsd:documentation xml:lang="en">The ISDA Calculation Agent responsible for performing duties associated with an optional early termination.</xsd:documentation>
 						</xsd:annotation>
 					</xsd:element>
-					<xsd:element name="cashSettlement" type="CashSettlement" minOccurs="0">
+					<xsd:choice minOccurs="0">
 						<xsd:annotation>
-							<xsd:documentation xml:lang="en">If specified, this means that cash settlement is applicable to the transaction and defines the parameters associated with the cash settlement prodcedure. If not specified, then physical settlement is applicable.</xsd:documentation>
+							<xsd:documentation xml:lang="en">In the absence of both cashSettlement and (explicit) physicalSettlement terms, physical settlement is inferred.</xsd:documentation>
 						</xsd:annotation>
-					</xsd:element>
+						<xsd:element name="cashSettlement" type="CashSettlement">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">If specified, this means that cash settlement is applicable to the transaction and defines the parameters associated with the cash settlement procedure. If not specified, then physical settlement is applicable.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+						<xsd:element name="physicalSettlement" type="SwaptionPhysicalSettlement">
+							<xsd:annotation>
+								<xsd:documentation xml:lang="en">If specified, this defines physical settlement terms which apply to the transaction.</xsd:documentation>
+							</xsd:annotation>
+						</xsd:element>
+					</xsd:choice>
 					<xsd:element name="swaptionStraddle" type="xsd:boolean">
 						<xsd:annotation>
 							<xsd:documentation xml:lang="en">Whether the option is a swaption or a swaption straddle.</xsd:documentation>
@@ -1607,6 +1818,75 @@
 			<xsd:documentation xml:lang="en">A swaption product definition.</xsd:documentation>
 		</xsd:annotation>
 	</xsd:element>
+	<!-- 2006 cash settlement methods omitted from 2021-->
+	<xsd:group name="CashSettlementMethods2006.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">This model group holds cash settlement methods that were defined in the 2006 Definitions and were not carried over to the 2021 Definitions.  These methods should not be used in trades based on the 2021 Definitions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="cashPriceMethod" type="CashPriceMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (a).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="cashPriceAlternateMethod" type="CashPriceMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (b).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="parYieldCurveAdjustedMethod" type="YieldCurveMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (c).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="zeroCouponYieldAdjustedMethod" type="YieldCurveMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (d).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="crossCurrencyMethod" type="CrossCurrencyMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (f) (published in Supplement number 58).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:group>
+	<!-- 2006 cash settlement methods carried over to 2021 -->
+	<xsd:group name="CashSettlementMethods2006and2021.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">This model group holds cash settlement methods that are defined in the 2021 Definitions that were also defined in the 2006 Definitions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="parYieldCurveUnadjustedMethod" type="YieldCurveMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. This method is defined in the 2021 ISDA Definitions, section 18.2.7. The method is also defined in the 2006 ISDA Definitions, Section 18.3. Cash Settlement Methods, paragraph (e).</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="collateralizedCashPriceMethod" type="CollateralizedCashPriceMethod">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">An ISDA defined cash settlement method used for the determination of the applicable cash settlement amount. The method is defined in the 2021 ISDA Definitions, Section 18.2.6.  Note: the 2021 Definition has different fields than appeared in the 2006 Definitions; this sctructure handles both methods.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:group>
+	<!--new 2021 Defs changes-->
+	<xsd:group name="CashSettlementMethods2021.model">
+		<xsd:annotation>
+			<xsd:documentation xml:lang="en">This model group holds cash settlement methods that are defined in the 2021 Definitions that were not previously defined in the ISDA Definitions. These methods should not be used for trades based on the 2006 Definitions.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:choice>
+			<xsd:element name="midMarketValuation" type="MidMarketValuation">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">ISDA defined cash settlement methods based on mid-market valuation.  These methods are defined in the 2021 ISDA Definitions, Section 18.2.1-3, Cash Settlement Methods.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="replacementValue" type="ReplacementValue">
+				<xsd:annotation>
+					<xsd:documentation xml:lang="en">ISDA defined cash settlement methods based on replacement value.  These methods are defined in the 2021 ISDA Definitions, Section 18.2.4-5, Cash Settlement Methods. </xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:choice>
+	</xsd:group>
 	<xsd:group name="MandatoryEarlyTermination.model">
 		<xsd:choice>
 			<xsd:element name="mandatoryEarlyTermination" type="MandatoryEarlyTermination">
