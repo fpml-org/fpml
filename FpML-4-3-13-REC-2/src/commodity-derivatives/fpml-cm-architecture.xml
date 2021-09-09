@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="COMMODITY DERIVATIVE PRODUCT ARCHITECTURE">
+	<section name="Introduction">
+		<paragraph>This section provides a detailed decription of the product architecture for commodity derivatives. FpML version 4.3 provides support for a single product, a commodity swap, but others will be added in future releases.</paragraph>
+	</section>
+	<section name="commoditySwap">
+		<paragraph>The commodity swap product has been principally developed to represent financial natural gas swaps. There is no support at present for describing the attributes of physical commodity delivery. Its design is fully compatible with other FpML products and reuses standard common types.</paragraph>
+		<paragraph>As with all products in FpML the commodity swaps are accessed through a global element 'commoditySwap' which can substitute the 'product' element used in the construction of trade structures. The following diagram outlines the product structure.</paragraph>
+		<diagram imageSource="images/commodity-derivatives/commoditySwap.jpg" title="commoditySwap"/>
+		<paragraph>The 'commoditySwap' structure only defines parameters for product related information (e.g. dates, rates, underlying commodity, price source, etc.) other trade related information (e.g. trade date, indentifiers, legal documentation, etc.) is held in the containing trade structure.</paragraph>
+		<paragraph>The repeating 'fixedLeg' and 'floatingLeg' elements contain the details of any scheduled payments or exchanges during the life of the instrument and are described later. A simple commodity swap would contain two legs, typically one fixed and one floating, but the repetition allows more complex multi-legged exchanges to be described.</paragraph>
+		<paragraph>The optional 'marketDisruption' structure defines how the product should behave if there is a market disruption as defined in the 'ISDA 2005 Commodity Definitions'.</paragraph>
+		<diagram imageSource="images/commodity-derivatives/CommodityMarketDisruption.jpg" title="CommodityMarketDisruption"/>
+		<paragraph>The commodity swap's 'rounding' element, if present, defines the direction and number of decimal places to which rounding should be performed in all amount calculations.</paragraph>
+		<section name="CommodityReferencePrice">
+			<paragraph>A common structure is used in the market disruption section and within the floating legs to define which price is used to calculate the value of the trade.</paragraph>
+			<diagram imageSource="images/commodity-derivatives/CommodityReferencePrice.jpg" title="CommodityReferencePrice"/>
+			<paragraph>The 'specifiedPrice' element contains a scheme based code value to indicate which of many possible prices for the commodity (e.g. exchange open/close, spot, derived by averaging, etc.) is to be used and its associated currency and units.</paragraph>
+			<paragraph>The optional 'rounding' element defines how a price value, especially those derived by calculation, should be rounded for use in subsequent calculations.</paragraph>
+		</section>
+		<section name="fixedLeg">
+			<paragraph>A schedule of fixed payments associated with a commodity swap are defined within a 'fixedLeg' using the following structure.</paragraph>
+			<diagram imageSource="images/commodity-derivatives/FixedPriceLeg.jpg" title="FixedPriceLeg"/>
+			<paragraph>As with other FpML leg structures the payer and reciever parties are explicitly indicated in the 'payerPartyReference' and 'receiverPartyReference'.</paragraph>
+			<paragraph>The role of the remaining elements is as follows:</paragraph>
+			<bullets>
+				<bullet>
+					<paragraph>The optional 'paymentFrequency' structure define how often a fixed payment will be made. The payment interval is expressed as a multiple of a unit of time (e.g. 6 months, 2 weeks, etc.).</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The 'fixedPrice' structure defines the price for a given unit of the underlying commodity.</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The 'notional' structure describes the amount that payments are derived from.</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The 'paymentDates' structure supports either the definition of dates as either a series of unadjusted dates along with a date roll convention and business center list for adjustment, or as set of adjusted dates relative to some other date schedule defined elsewhere in the product (e.g. in the floating leg).</paragraph>
+				</bullet>
+			</bullets>
+		</section>
+		<section name="floatingLeg">
+			<paragraph>Each 'floatingLeg' defines a series of physical deliveries or financial payments for a commodity who's value is derived from a floating price source such as an exhange.</paragraph>
+			<diagram imageSource="images/commodity-derivatives/FloatingPriceLeg.jpg" title="FloatingPriceLeg"/>
+			<paragraph>As with the 'fixedLeg' they parties obligation to pay and recieve the payments are explicitly indicated by the 'payerPartyReference' and 'receiverPartyReference' elements.</paragraph>
+			<paragraph>The role of the remaining elements is as follows:</paragraph>
+			<bullets>
+				<bullet>
+					<paragraph>The optional 'paymentFrequency' structure define how often a fixed payment will be made. The payment interval is expressed as a multiple of a unit of time (e.g. 6 months, 2 weeks, etc.).</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The 'effectiveDate' structure indicates the starting date for this floating leg. The 'AdjustableOrRelative' type used to define its content allows a single date to be specified as either an unadjusted date plus (optional) date adjustments against a business day calendar or as an offset relative to some other date (e.g. two days after some other date, etc.).</paragraph>
+					<diagram imageSource="images/commodity-derivatives/AdjustableOrRelativeDate.jpg" title="AdjustableOrRelativeDate"/>
+				</bullet>
+				<bullet>
+					<paragraph>The 'terminationDate' structure indicates the end date for this floating leg. It uses the same standard type for its definition as the 'effectiveDate'.</paragraph>
+				</bullet>
+				<bullet>
+					<paragraph>The data structure and content within the 'underlyer' element identifies the commodity which is the subject of the trade.</paragraph>
+					<diagram imageSource="images/commodity-derivatives/Underlyer.jpg" title="Underlyer"/>
+					<paragraph>For commodity swaps the 'singleUnderlyer' child branch is used to specify the actual commodity. A number of global elements are already defined in the FpML schema for various asset types including indices that can be used to substitute for the 'underlyingAsset' element </paragraph>
+					<diagram imageSource="images/commodity-derivatives/UnderlyingAsset.jpg" title="UnderlyingAsset"/>
+				</bullet>
+				<bullet>
+					<paragraph>The 'return' element contains information describing how prices are to be acquired and when payments will be made.</paragraph>
+					<diagram imageSource="images/commodity-derivatives/FloatLegValuation.jpg" title="FloatLegValuation"/>
+					<paragraph>The 'priceSource' element uses the following standard FpML structure to allow the electronic display page or physical information source to be referenced.</paragraph>
+					<diagram imageSource="images/commodity-derivatives/InformationSource.jpg" title="InformationSource"/>
+				</bullet>
+				<bullet>
+					<paragraph>The 'notional' element contains information describing the economic scale of the trade in terms of the quantities involved in each calculation period and for the entire contract period.</paragraph>
+					<diagram imageSource="images/commodity-derivatives/CommodityNotional.jpg" title="CommodityNotional"/>
+				</bullet>
+				<bullet>
+					<paragraph>The 'amount' element describes how the payment amounts are calculated.</paragraph>
+					<diagram imageSource="images/commodity-derivatives/FloatLegAmount.jpg" title="FloatLegAmount"/>
+				</bullet>
+				<bullet>
+					<paragraph>When the trade is denominated in a currency other than that naturally associated with the underlying commodity the 'fxFeature' element can be used to describle how a foreign exchange rate will be used to convert prices.</paragraph>
+					<diagram imageSource="images/commodity-derivatives/FxFeature.jpg" title="FxFeature"/>
+				</bullet>
+			</bullets>
+		</section>
+	</section>
+</section>

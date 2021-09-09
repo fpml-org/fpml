@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="EQUITY DERIVATIVE OPTIONS PRODUCT ARCHITECTURE">
+	<section name="Overall Architecture">
+		<paragraph>In FpML version 3.0 the equityOption component was defined to describe "vanilla" options with the following characteristics:</paragraph>
+		<bullets>
+			<bullet>put and call options;</bullet>
+			<bullet>with American or European exercise styles;</bullet>
+			<bullet>on single stocks or indices; and</bullet>
+			<bullet>delivery being either cash or physical stock.</bullet>
+		</bullets>
+		<paragraph>FpML 4.0 extended this component to encompass more exotic types of options, including:</paragraph>
+		<bullets>
+			<bullet>Bermudan exercise style;</bullet>
+			<bullet>basket underlyings;</bullet>
+			<bullet>forward starts;</bullet>
+			<bullet>quantos and composites;</bullet>
+			<bullet>averaging; and</bullet>
+			<bullet>barriers, knock-ins, knock-outs and binary (digital) options.</bullet>
+		</bullets>
+		<paragraph> FpML 4.1 introduced additional components for both "short form" transacation supplement and broker equity option representations, and a "long form" Equity Forward. All long and short form instances are derived by extension from long and short form base types:</paragraph>
+		<bullets>
+			<bullet>brokerEquityOption</bullet>
+			<bullet> equityForward</bullet>
+			<bullet>equityOption</bullet>
+			<bullet>equityOptionTransactionSupplement</bullet>
+		</bullets>
+		<paragraph>
+			<diagram imageSource="images/equity-options/ClassHierarchy.gif" width="600"/>
+		</paragraph>
+		<paragraph>these components provide support for:</paragraph>
+		<bullets>
+			<bullet>Broker Equity Options;</bullet>
+			<bullet>Long Form Equity Forwards;</bullet>
+			<bullet>Long Form Equity Options;</bullet>
+			<bullet>Short Form Equity Options represented as Transaction Supplements under ISDA Master Agreements.</bullet>
+		</bullets>
+		<paragraph>Many of the above can be combined through the use of a single component architecture that has a number of optional features. Compound options (such as Butterfly and Straddle structures) can be represented by combining two or more <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_equityOption">equityOption</link> components in a <link url="../html/fpml-main-&fpml.version.file.number;.html#Element_strategy">strategy</link> component. Simple strike or calendar spread strategies can be represented using the Strategy Feature component.</paragraph>
+		<paragraph>Through a combination of derivation by extension, and composing the available features, the vast majority of equity option structures that are used between wholesale market counterparties can be represented in FpML.</paragraph>
+		<paragraph>The product architecture draws directly on ISDA's 1996 and 2002 definitions for equity derivatives. Wherever possible the terminology and practice of the ISDA definitions has been adopted to ensure consistency between traditional and FpML contract representations.</paragraph>
+		<paragraph>
+			<diagram imageSource="images/equity-options/brokerEquityOption.jpg"/>
+		</paragraph>
+		<paragraph>brokerEquityOption component implements the work of the ISDA Broker Standardization Subgroup by providing a short form representation suitable for use in broker confirmations. Support for the simple strategies Strike Spread and Calendar Spread is provided by strategyFeature.</paragraph>
+		<paragraph>
+			<diagram imageSource="images/equity-options/equityForward.jpg"/>
+		</paragraph>
+		<paragraph>equityForward component implements ISDA 2002 Equity Derivative Long Form Forward.</paragraph>
+		<paragraph>
+			<diagram imageSource="images/equity-options/EquityOption.jpg"/>
+		</paragraph>
+		<paragraph> In the <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_equityOption">equityOption</link> component <link url="fpml-shared-&fpml.version.file.number;.html#Element_buyerPartyReference">buyerPartyReference</link> and <link url="../html/fpml-shared-&fpml.version.file.number;.html#Element_sellerPartyReference">sellerPartyReference</link> are pointer style references to <link url="../html/fpml-doc-&fpml.version.file.number;.html#Element_party">party</link> components that specify the option buyer and seller respectively. The type of the option (call or put) is specified in <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_optionType">optionType</link>. The effective date for a forward starting option is specified in <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_equityEffectiveDate">equityEffectiveDate</link>
+		</paragraph>		
+		<paragraph>
+			<diagram imageSource="images/equity-options/equityOptionTransactionSupplement.jpg" width="600"/>
+		</paragraph>
+		<paragraph>equityOptionTransactionSupplement implements Equity Derivative Transaction Supplements by providing a short form representation for use in trades governed by a Master Confirmation Agreement.</paragraph>
+		<paragraph>The underlyer of an equity option may be either a single underlyer, or basket, specified using the <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_underlyer">underlyer</link> component specified below</paragraph>
+		<paragraph>The strike is expressed either as a price (<link url="../html/fpml-eq-shared-&fpml.version.file.number;.html#Element_strikePrice">strikePrice</link>) or as a percentage (<link url="../html/fpml-eq-shared-&fpml.version.file.number;.html#Element_strikePercentage">strikePercentage</link>) of the forward starting spot price. An optional <link url="../html/fpml-eq-shared-&fpml.version.file.number;.html#Element_currency">currency</link> element caters for the case where the strike price is expressed as a monetary amount, rather than as a level.</paragraph>
+		<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_numberOfOptions">numberOfOptions</link> element specifies the number of options in the option transaction. The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_optionEntitlement">optionEntitlement</link> element specifies the number of shares per option. The number of options, strike price and notional are linked by the equation:</paragraph>
+		<paragraph>notional amount = number of options <code>x</code> option entitlement <code>x</code> strike price</paragraph>
+		<paragraph>Provided that two of notional amount, number of options and option entitlement are specified, then the third may be omitted.</paragraph>
+		<paragraph>
+			<link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_spotPrice">spotPrice</link> is the price per share, index or basket observed on the trade or effective date. It is only used for forward starting options.</paragraph>
+		<paragraph>The exercise provisions for the option are specified in the <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_equityExercise">equityExercise</link> component. American, European and Bermudan styles are all catered for. The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_equityExercise">equityExercise</link> component is described in more detail below.</paragraph>
+		<paragraph>Quanto and Composite options are handled using the FxFeature Component.</paragraph>
+		<paragraph>Where necessary many other non-vanilla features are specified in the optional equity <link url="../html/fpml-eq-shared-&fpml.version.file.number;.html#Complex_OptionFeatures">feature</link> component. This component is described in more detail below.</paragraph>
+		<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_equityPremium">equityPremium</link> component specifies the amount and timing of the premium payment that is made for the equity option. It is described in more detail below.</paragraph>
+		<paragraph>Where the underlying is shares, the <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_extraordinaryEvents">extraordinaryEvents</link> component specifies marketevents affecting the issuer of those shares that may require the terms of the transaction to be adjusted. The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_methodOfAdjustment">methodOfAdjustment</link> component specifies how adjustments will be made to the contract should one or more of the extraordinary events occur.</paragraph>
+	</section>
+	<section name="Component Descriptions">
+		<section name="underlyer">
+			<diagram imageSource="images/equity-options/Underlyer.jpg"/>
+			<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_underlyer">underlyer</link> component specifies the asset(s) on which the option is granted, which can be either on either a <link url="../html/fpml-asset-&fpml.version.file.number;.html#Element_singleUnderlyer">singleUnderlyer</link> or <link url="../html/fpml-asset-&fpml.version.file.number;.html#Element_basket">basket</link>, and consist of equity, index, or convertible bond components, or some combination of these</paragraph>
+			<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_description">description</link> element is used to provide a free-form text description of the asset, whereas <code>instrumentId</code> contains a short-form, unique identifier (e.g. ISIN, CUSIP) for the asset. At least one <code>instrumentId</code> must be present.</paragraph>
+			<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_exchangeId">exchangeId</link> element contains a short form unique identifier for an exchange. If omitted then the exchange shall be the primary exchange on which the underlying is listed. The<link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_relatedExchangeId">relatedExchangeId</link> element contains a short form unique identifier for a related exchange. If omitted then the exchange shall be the primary exchange on which listed futures and options on the underlying are listed.</paragraph>
+			<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_clearanceSystem">clearanceSystem</link> element contains the identity of the clearance system to be used. If omitted, the principal clearance system customarily used for settling trades in the relevant underlying shall be assumed.</paragraph>
+		</section>
+		<section name="equityExercise">
+			<diagram imageSource="images/equity-options/EquityExercise.jpg"/>
+			<paragraph> FpML supports three styles of equity option: European, American and Bermudan. For consistency of representation with interest rate derivatives each of these styles is represented using its own component. Each of these components is described more fully below. The<link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_automaticExerciseApplicable">automaticExerciseApplicable</link> element contains a boolean value to indicate whether or not the option (or any remaining portion of the option, if multiple exercise is permitted) is exercised automatically if it expires in the money.</paragraph>
+			<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_equityValuation">equityValuation</link> component specifies the date and time on which the option is valued. The element <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_valuationTimeType">valuationTimeType</link> enables the valuation time to be expressed as relative to some other event, such as the close of business for the exchange. Alternatively if its value is "Specific" then the element <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_valuationTime">valuationTime</link> is used to specify an explicit time of day.</paragraph>
+			<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_futuresPriceValuationApplicable">futuresPriceValuationApplicable</link> element contains a boolean value to indicate whether or not the official settlement price as announced by the related exchange is applicable, in accordance with the ISDA 2002 definitions.</paragraph>
+			<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_settlementDate">settlementDate</link> component specifies when the option is to be settled relative to the valuation date. If the settlement date is not specified explicitly then settlement will take place on the valuation date. The <code>settlementType</code> component is used to specify whether the option is settled in cash or physically.</paragraph>
+			<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_settlementPriceSource">settlementPriceSource</link> element specifies the source from which the settlement price is to be obtained, e.g. a Reuters page, Prezzo di Riferimento, etc.</paragraph>
+			<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_failureToDeliverApplicable">failureToDeliverApplicable</link> element is used where the underlying is shares and the transaction is to be physically settled. The element contains a boolean value that, if "true", then a failure to deliver the shares on the settlement date shall not be an event of default for the purposes of the master agreement.</paragraph>
+		</section>
+		<section name="equityEuropeanExercise">
+			<diagram imageSource="images/equity-options/EquityEuroExercise.jpg"/>
+			<paragraph> The sub-components of the <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_equityEuropeanExercise">equityEuropeanExercise</link> component specify the date and time when the option will expire. The element <link url="../html/#Element_equityExpirationTimeType">equityExpirationTimeType</link> enables the expiration time to be expressed as relative to some other event, such as the close of business for the exchange. Alternatively if its value is "Specific" then the element <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_equityExerciseTime">equityExerciseTime</link> is used to specify an explicit time of day.</paragraph>
+		</section>
+		<section name="equityAmericanExercise">
+			<diagram imageSource="images/equity-options/EquityAmerExercise.jpg"/>
+			<paragraph> The <link url="../html/fpml-shared-&fpml.version.file.number;.html#Element_commencementDate">commencementDate</link> and <link url="fpml-shared-&fpml.version.file.number;.html#Element_expirationDate">expirationDate</link> are used to specify the period during which the option may be exercised (more than once if permitted by the<link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_equityMultipleExercise">equityMultipleExercise</link> component). The option may be exercised on any business day in this period up to the latest time specified for exercise. The element <link url="../html/#Element_equityExpirationTimeType">equityExpirationTimeType</link> enables the expiration time to be expressed as relative to some other event, such as the close of business for the exchange. Alternatively if its value is "Specific" then the element <link url="../html/#Element_equityExerciseTime">equityExerciseTime</link> is used to specify an explicit time of day.</paragraph>
+			<paragraph>The element <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_latestExerciseTimeType">latestExerciseTimeType</link> enables the latest exercise time to be expressed as relative to some other event, such as the close of business for the exchange. Alternatively if its value is "Specific" then the element <link url="../html/fpml-shared-&fpml.version.file.number;.html#Element_latestExerciseTime">latestExerciseTime</link> is used to specify an explicit time of day.</paragraph>
+		</section>
+		<section name="equityBermudaExercise (old equityBermudanExercise)">
+			<paragraph>equityBermundanExercise has been re-named equityBermudaExercise to conform to ISDA definitions.</paragraph>
+			<diagram imageSource="images/equity-options/EquityBermExercise.jpg"/>
+			<paragraph> The <link url="../html/fpml-shared-&fpml.version.file.number;.html#Element_commencementDate">commencementDate</link> and<link url="../html/fpml-shared-&fpml.version.file.number;.html#Element_expirationDate">expirationDate</link> components are used to specify the period during which the option may be exercised (more than once if permitted by the  <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_equityMultipleExercise">equityMultipleExercise</link> component). The option may be exercised on any of the days in the list <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_bermudaExerciseDates">bermudaExerciseDates</link> up to the latest time specified for exercise (this element has been re-named too). The element <link url="../html/#Element_equityExpirationTimeType">equityExpirationTimeType</link> enables the expiration time to be expressed as relative to some other event, such as the close of business for the exchange. Alternatively if its value is "Specific" then the element <link
+					url="../html/#Element_equityExerciseTime">equityExerciseTime</link> is used to specify an explicit time of day.</paragraph>
+			<paragraph>The element <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Element_latestExerciseTimeType">latestExerciseTimeType</link> enables the latest exercise time to be expressed as relative to some other event, such as the close of business for the exchange. Alternatively if its value is "Specific" then the element <link url="../html/fpml-shared-&fpml.version.file.number;.html#Element_latestExerciseTime">latestExerciseTime</link> is used to specify an explicit time of day.</paragraph>
+		</section>
+		<section name="FxFeature">
+			<diagram imageSource="images/equity-options/EquityFXFeature.jpg"/>
+			<paragraph>FxFeature specifies the reference currency, then either a Composite or Quanto feature:</paragraph>
+			<bullets>
+				<bullet>
+					<b>Composite</b> - where multiple currencies can be involved. An option is struck on a foreign underlying at a value of the underlying in the investor's base currency. The payout is based on the investor's base currency at exercise.</bullet>
+				<bullet>
+					<b>Quanto</b> - where two currencies are involved. To adjust the investor's base currency protection on an underlying position which varies in value in the non-base currency.</bullet>
+			</bullets>
+		</section>
+		<section name=" feature (equityFeatures is Deprecated)" >
+			<diagram imageSource="images/equity-options/equityFeatures.jpg"/>
+			<paragraph>equityOptionFeatures has been re-named equityFeatures (type OptionFeatures).</paragraph>
+			<paragraph>equityFeatures element is now deprecated and will be removed in the next FpML major version. As part of SOTF remodeling work, equity option <link url="../html/fpml-eq-shared-&fpml.version.file.number;.html#Complex_OptionFeatures">feature</link>' s content is accessible in the complex type <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Complex_EquityDerivativeBase">EquityDerivativeBase</link> through the model group <link url="../html/fpml-eq-shared-&fpml.version.file.number;.html##Group_Feature.model">Feature.model</link></paragraph>
+			<paragraph> Four types of option features are catered for: asians, barriers, knocks, and pass through payments. All of these are path-dependent options. Asian features are described below. Barriers may be caps or floors; knocks may be knock-ins or knock-outs - these share a common architecture that is described below.</paragraph>
+			<paragraph>A binary option (also known as a digital option) is a special case of a barrier where the payout is specified to be a fixed amount rather than a percentage of the value of the underlying on the date that the option is triggered.</paragraph>
+			<section name="asian">
+				<diagram imageSource="images/equity-options/Asian.jpg"/>
+				<paragraph> An <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_Asian">asian</link> option is one in which an average price is used to derive the strike price ("averaging in") or the expiration price ("averaging out") or both. The type of averaging is specified in the <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_Asian">averagingInOut</link> element.</paragraph>
+				<paragraph>The period over which the averaging is calculated is specified in the component <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_Asian">averagingPeriodIn</link> or <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_Asian">averagingPeriodOut</link> as appropriate. Both components have the same structure. The period is specified either as a calculation, using one or more <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_AveragingPeriod">schedule</link> components (which permits specifications such as every Friday from and including 24 May 2002 to and including 22 November 2002), and/or as a list of explicit dates and times, using the <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_AveragingPeriod">averagingDateTimes</link> component. It is permissible to use the list of dates and times to specify averaging points that are additional to those derived from the calculation rule specified in <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_AveragingPeriod">schedule</link>
+					components. In the event that any of the dates is not a business day then it is assumed that it will be rolled forward to the next business day in accordance with ISDA convention.</paragraph>
+				<paragraph>The <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_AveragingPeriod">marketDisruption</link> element specifies the action to be taken if it is not possible to obtain a price on one of the days used for averaging.</paragraph>
+			</section>
+			<section name="barrierCap">
+				<diagram imageSource="images/equity-options/BarrierCap.jpg"/>
+				<paragraph> A barrier option is one in which, if the option expires in the money, an additional payment will occur. With a barrier cap the additional payment will be made if the trigger level is approached from below, whereas with a barrier floor the additional payment will be made if the trigger level is approached from above.</paragraph>
+				<paragraph>Knock options are of two types. A knock-in option does not come into effect until the trigger level has been reached, if it is never reached then the option expires worthless. Conversely, a knock-out option expires immediately the trigger level is reached.</paragraph>
+				<paragraph>A common structure is used to specify barrier caps, barrier floor, knock-ins and knock-outs. The diagram shows the <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_Barrier">barrierCap</link> structure.</paragraph>
+				<paragraph>The dates on which the underlying is valued to test for the occurrence of the trigger event are either expressed in one or more <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_TriggerEvent">schedule</link> components and/or as a list of explicit dates, using the <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_TriggerEvent">triggerDates</link> component. It is permissible to use the list of dates to specify trigger dates that are additional to those derived from the calculation rule specified in <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_TriggerEvent">schedule</link> components. In the event that any of the dates is not a business day then it is assumed that it will be rolled forward to the next business day in accordance with ISDA convention.</paragraph>
+				<paragraph>The <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_TriggerEvent">trigger</link> component specifies that the trigger event either as a <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_Trigger">level</link> or as a <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_Trigger">levelPercentage</link> (of the strike).</paragraph>
+				<paragraph>The optional <link url="../html/fpml-option-shared-&fpml.version.file.number;.html#Complex_TriggerEvent">featurePayment</link> component specifies a payment to be made if the trigger event occurs. The payment date can be expressed either as an explicit date or as relative to some other date, such as the trigger date or the contractual expiry date.</paragraph>
+			</section>
+			<section name="Pass Through">
+				<paragraph>
+				<diagram imageSource="images/equity-options/passThrough.jpg"/>
+				</paragraph>
+				<paragraph>This structure supports pass through payments from underlyers, such as dividend payments from equity underlyers. The structure is designed to support single options and baskets of options.</paragraph>
+				<paragraph>Example of pass through feature in a basket</paragraph>
+				<programlisting><![CDATA[		
+<passThrough>
+	<passThroughItem>
+		<payerPartyReference href="PartyA"/>
+		<receiverPartyReference href="PartyB"/>
+		<underlyerReference href="AholdEquity"/>
+		<passThroughPercentage>0.80</passThroughPercentage>
+	</passThroughItem>
+	<passThroughItem>
+		<payerPartyReference href="PartyA"/>
+		<receiverPartyReference href="PartyB"/>
+		<underlyerReference href="RoyalDutchEquity"/>
+		<passThroughPercentage>1.20</passThroughPercentage>
+	</passThroughItem>
+</passThrough>
+					             ]]></programlisting>
+				<section name="Alternate Approaches">
+					<paragraph>This feature was also considered as a fully formed hybrid product, which could be characterised as a combination of an equity option, however the consensus opinion was that pass through was a simple feature, which could be added to the existing option feature block.</paragraph>
+				</section>
+			</section>
+		</section>
+		<section name="equityPremium">
+			<diagram imageSource="images/equity-options/EquityPremium.jpg"/>
+			<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Complex_EquityPremium">equityPremium</link> component specifies the amount and timing of the premium payment that is made for the equity option. <link url="../html/fpml-shared-&fpml.version.file.number;.html#Complex_PartyOrAccountReference">payerPartyReference</link> and <link url="../html/fpml-shared-&fpml.version.file.number;.html#Complex_PartyOrAccountReference">receiverPartyReference</link> are pointer style references to <link url="../html/fpml-main-&fpml.version.file.number;.html#Element_party">party</link> components that specify the payer and receiver of the premium respectively.</paragraph>
+			<paragraph>In FpML the premium amount can be expressed in a number of ways: as a monetary amount (<link url="../html/fpml-eqd-&fpml.version.file.number;.html#Complex_EquityPremium">paymentAmount</link>), as a price per option or as a percentage of the notional - if more than one method is used then they must be mutually consistent. There are circumstances in which no premium would be specified, for example if the trade formed part of a put/call combo structure.</paragraph>
+			<paragraph>The <link url="../html/fpml-eqd-&fpml.version.file.number;.html#Complex_EquityPremium">swapPremium</link> element holds a boolean value that, if "true" specifies that the premium is to be paid in the style of payments under an interest rate swap contract.</paragraph>
+		</section>
+		<section name="Adjustment of dates in Equity Options">
+			<paragraph>When a date specified in an equity option contract falls on a non-business day then it may be necessary to adjust it to be a business day. At the time the contract is agreed it is not always possible to determine whether or not a particular date in the future will be a business day.</paragraph>
+			<paragraph>The meaning of "business day" varies according to the context in which it is used. When the context is the payments of monetary amounts then the rules for adjustment according to currency business days apply, and the equity option product architecture uses the same <link url="../html/fpml-shared-&fpml.version.file.number;.html#Complex_AdjustableOrRelativeDate">AdjustableOrRelativeDate</link> component ( or derivations ) as the interest rate and foreign exchange products.</paragraph>
+			<paragraph>However, when the context is the valuation or settlement of equities or equity indices then the term "business day" means "exchange business day". In this case the equity option product architecture specifies the use of unadjusted dates with the adjustment rules being implicitly inherited from the ISDA definitions.</paragraph>
+		</section>
+	</section>
+</section>

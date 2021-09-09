@@ -1,0 +1,671 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="XSL/rule_grouped.xsl"?>
+<!DOCTYPE version [
+
+<!-- version definitions (in XML entities) -->
+<!ENTITY % fpml.version.entities SYSTEM "../fpml-version-entities.ent">
+%fpml.version.entities;
+
+]>
+<!--
+  Author: Christian Nentwich, Systemwire Ltd. for ISDA
+  CHANGES:
+  
+    2004-04-02: Removed ird-13, which was incompleted
+                Added ird-57 and ird-58 to replace ird-13
+                Updated introduction for latest release.
+-->
+<rules status="Released" testCaseBase="testcases/" name="Rules for Interest Rate Derivatives (IRD)" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="rules.xsd">
+	<introduction>
+		<para> This is the Interest Rate Derivatives part of the validation rule set accompanying the &fpml.spec.title;. The introductory section in the draft contains background information and documentation for this page. </para>
+		<para> The rules contained on this page contain links to cut down versions of valid and invalid test cases. These test cases have been analysed using Systemwire's xlinkit rule engine to highlight relevant document portions accessed by a rule. The cut down test cases are <emph>non-normative</emph> and are provided for the purpose of documentation only. </para>
+	</introduction>
+	<namespace> 
+		&fpml.version.uri;
+	</namespace>
+	<definitions>
+		<termdef id="regularperiod" name="regular period"> The regular period of a set of calculation period dates is the period between a start date and an end date. The start date is <el>firstRegularPeriodStartDate</el>, if present, or <el>effectiveDate/unadjustedDate</el> otherwise. The end date is <el>lastRegularPeriodEndDate</el>, if present, or <el>terminationDate/unadjustedDate</el> otherwise. </termdef>
+		<termdef id="frequencyequiv" name="frequency equivalence"> A frequency is specified as a tuple of <el>period</el>, which is an integer, and <el>periodMultiplier</el>, which is one of <value>D</value>, <value>M</value>, <value>Y</value>, <value>W</value> or <value>T</value>, standing for day, month, year, week and term. Between any pair of frequencies, the following is the complete list of equivalences where the period multipliers differ: <bullets>
+				<bullet>12M=1Y</bullet>
+				<bullet>7D=1W</bullet>
+			</bullets>If the period multipliers of a pair of frequencies are equivalent, then they are equal if and only if the <el>period</el> elements are equal. For the purpose of calculating multiples of periods, the following additional rule holds: <bullets>
+				<bullet>Any frequency &gt; 0 is a multiple of 1D</bullet>
+			</bullets>
+		</termdef>
+		<!--    
+    <termdef id="dateadjustment" name="date adjustment">
+    	Some dates are specified as unadjusted dates plus a set of 
+    	<el>dateAdjustments</el>. Some rules require these dates to be adjusted,
+    	that is, if they fall on days that are not business days, they need to
+    	follow a roll convention to determine an alternative date. For the purpose
+    	of the reference implementation, the check whether adjustment is required
+    	is carried out as follows: 
+    	<bullets>
+      		<bullet>A check is carried out to determine whether the date falls on a
+      			weekend. If this is the case, the date is adjusted.</bullet>
+		<bullet>A check is carried out to determine whether the date falls on a
+      			holiday. Holidays are defined in a reference XML file that is included
+      			with the reference implementation. If there is a match, the date is
+      			adjusted.</bullet>
+      		<bullet>In all other cases, the unadjusted date is the adjusted date.</bullet>
+    	</bullets>
+    </termdef>
+-->
+		<termdef id="unadjcalcperioddates" name="unadjusted calculation period dates"> This applies in the context of an <el>InterestRateStream</el>. For the purpose of validation, the unadjusted calculation period dates are determined as follows: <bullets>
+				<bullet>
+					<el>cashflows</el> element not present: the unadjusted calculation period dates are calculated by stepping through the <term ref="regularperiod"/> at the frequency specified in <el>calculationPeriodDates/calculationPeriodFrequency</el>. The first date is the start date of the <term ref="regularperiod"/> and the last date is the end date of the <term ref="regularperiod"/>. </bullet>
+				<bullet>
+					<el>cashflows</el> element exists and <el>cashflowsMatchParameters</el> is <value>true</value>: the unadjusted calculation period dates are calculated from the <term ref="regularperiod"/> as in the previous case. </bullet>
+				<bullet>
+					<el>cashflows</el> element exists and <el>cashflowsMatchParameters</el> is <value>false</value>: rules that relate elements to unadjusted calculation period dates <emph>do not apply</emph>. Instead, the cash flows must be validated internally. </bullet>
+			</bullets>
+		</termdef>
+	</definitions>
+	<preconditions>
+		<para>The Validation Preconditions only apply when specific rules reference them. The following preconditions are always to be executed relative to the root of the FpML document being validated. The context of the rule is NOT carried through to the precondition.</para>
+		<precondition id="isParametric"> 
+			<context datatype="yes">InterestRateStream</context>
+			If  <el>cashflows</el> is not present , or <el>cashflows/cashflowsMatchParameters</el> contains true.
+		</precondition>
+	</preconditions>
+	<rule id="ird-1" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+	<context datatype="yes">InterestRateStream</context>
+		<description><el>resetDates</el> must be present if and only if a <el>floatingRateCalculation</el> or <el>inflationRateCalculation</el> is present in the <el>calculationPeriodAmount/calculation</el> element.</description>
+		<testcases>
+			<valid href="valid-ird-1-01.xml"/>
+			<valid href="valid-ird-1-02.xml"/>
+			<invalid href="invalid-ird-1-01.xml"/>
+			<invalid href="invalid-ird-1-02.xml"/>
+			<invalid href="invalid-ird-1-03.xml"/>
+			<invalid href="invalid-ird-1-04.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-2" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">InterestRateStream</context>
+		<precondition href="isParametric"/>
+		<description>
+			<el>paymentDates/paymentFrequency</el> must be an integer multiple (could be 1) of <el>calculationPeriodDates/calculationPeriodFrequency</el>. See also: <term ref="frequencyequiv"/>.</description>
+		<testcases>
+			<valid href="valid-ird-2-01.xml"/>
+			<valid href="valid-ird-2-02.xml"/>
+			<valid href="valid-ird-2-03.xml"/>
+			<invalid href="invalid-ird-2-01.xml"/>
+			<invalid href="invalid-ird-2-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-3" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">InterestRateStream</context>
+		<precondition href="isParametric"/>
+		<description>
+			<el>paymentDates/firstPaymentDate</el> must match one of the <term ref="unadjcalcperioddates"/>.</description>
+		<testcases>
+			<valid href="valid-ird-3-01.xml"/>
+			<valid href="valid-ird-3-02.xml"/>
+			<valid href="valid-ird-3-03.xml"/>
+			<invalid href="invalid-ird-3-01.xml"/>
+			<invalid href="invalid-ird-3-02.xml"/>
+			<invalid href="invalid-ird-3-03.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-4" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">InterestRateStream</context>
+		<precondition href="isParametric"/>
+		<description>
+			<el>paymentDates/lastRegularPaymentDate</el> must match one of the <term ref="unadjcalcperioddates"/></description>
+		<testcases>
+			<valid href="valid-ird-4-01.xml"/>
+			<valid href="valid-ird-4-02.xml"/>
+			<valid href="valid-ird-4-03.xml"/>
+			<invalid href="invalid-ird-4-01.xml"/>
+			<invalid href="invalid-ird-4-02.xml"/>
+			<invalid href="invalid-ird-4-03.xml"/>
+			<invalid href="invalid-ird-4-04.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-5" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">InterestRateStream</context>
+		<precondition href="isParametric"/>
+		<description>The frequency in <el>calculationPeriodDates/calculationPeriodFrequency</el>must be an integer multiple of the frequency in <el>resetDates/resetFrequency</el>. See also: <term ref="frequencyequiv"/></description>
+		<testcases>
+			<valid href="valid-ird-5-01.xml"/>
+			<valid href="valid-ird-5-02.xml"/>
+			<invalid href="invalid-ird-5-01.xml"/>
+			<invalid href="invalid-ird-5-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-6" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">InterestRateStream</context>
+		<precondition href="isParametric"/>
+		<description>
+			<el>paymentDates/firstPaymentDate</el> &gt; <el>calculationPeriodDates/effectiveDate/unadjustedDate</el>. </description>
+		<testcases>
+			<valid href="valid-ird-6-01.xml"/>
+			<invalid href="invalid-ird-6-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-7" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">InterestRateStream</context>
+		<precondition href="isParametric"/>
+		<description>
+			<el>calculationPeriodAmount/calculation/compoundingMethod</el> exists if and only if the frequencies in <el>paymentDates/paymentFrequency</el> and <el>calculationPeriodDates/calculationPeriodFrequency</el> are different. See also: <term ref="frequencyequiv"/>.</description>
+		<testcases>
+			<valid href="valid-ird-7-01.xml"/>
+			<valid href="valid-ird-7-02.xml"/>
+			<invalid href="invalid-ird-7-01.xml"/>
+			<invalid href="invalid-ird-7-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-8" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>InterestRateStream</context>
+		<description>
+			<el>payerPartyReference/@href</el> and <el>receiverPartyReference/@href</el> must not be the same.</description>
+		<testcases>
+			<valid href="valid-ird-8-01.xml"/>
+			<invalid href="invalid-ird-8-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-9" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">InterestRateStream</context>
+		<description>
+			<el>calculationPeriodAmount/calculation/compoundingMethod</el> can only be present if a <el>resetDates</el> element exists.</description>
+		<testcases>
+			<valid href="valid-ird-9-01.xml"/>
+			<invalid href="invalid-ird-9-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-10" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description>This rule applies when <el>calculationPeriodFrequency/rollConvention</el> is a number. Let the start date be <el>firstRegularPeriodStartDate</el> if it exists, or <el>effectiveDate/unadjustedDate</el> otherwise: If <el>calculationPeriodFrequency/rollConvention</el> is less than or equal to the last day of the month in the start date, then the day of the start date must match it. Otherwise the day of the start date must be the last day of the month of that date. </description>
+		<testcases>
+			<valid href="valid-ird-10-01.xml"/>
+			<valid href="valid-ird-10-02.xml"/>
+			<valid href="valid-ird-10-03.xml"/>
+			<valid href="valid-ird-10-04.xml"/>
+			<valid href="valid-ird-10-05.xml"/>
+			<invalid href="invalid-ird-10-01.xml"/>
+			<invalid href="invalid-ird-10-02.xml"/>
+			<invalid href="invalid-ird-10-04.xml"/>
+			<invalid href="invalid-ird-10-05.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-11" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description>This rule applies when <el>calculationPeriodFrequency/rollConvention</el> is a number. Let the end date be <el>lastRegularPeriodEndDate</el> if it exists, or <el>terminationDate/unadjustedDate</el> otherwise: If <el>calculationPeriodFrequency/rollConvention</el> is less than or equal to the last day of the month in the end date, then the day of the end date must match it. Otherwise the day of the end date must be the last day of the month of that date. </description>
+		<testcases>
+			<valid href="valid-ird-11-01.xml"/>
+			<valid href="valid-ird-11-02.xml"/>
+			<valid href="valid-ird-11-03.xml"/>
+			<valid href="valid-ird-11-04.xml"/>
+			<valid href="valid-ird-11-05.xml"/>
+			<invalid href="invalid-ird-11-01.xml"/>
+			<invalid href="invalid-ird-11-02.xml"/>
+			<invalid href="invalid-ird-11-03.xml"/>
+			<invalid href="invalid-ird-11-04.xml"/>
+			<invalid href="invalid-ird-11-05.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-12" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description>The frequency specified in <el>calculationPeriodFrequency</el> must divide the <term ref="regularperiod"/> precisely. This means that by stepping through the period from the start date at the specified frequency, it must be possible to reach the end date.</description>
+		<testcases>
+			<valid href="valid-ird-12-01.xml"/>
+			<valid href="valid-ird-12-02.xml"/>
+			<valid href="valid-ird-12-03.xml"/>
+			<valid href="valid-ird-12-04.xml"/>
+			<invalid href="invalid-ird-12-01.xml"/>
+			<invalid href="invalid-ird-12-02.xml"/>
+			<invalid href="invalid-ird-12-03.xml"/>
+			<invalid href="invalid-ird-12-04.xml"/>
+			<invalid href="invalid-ird-12-05.xml"/>
+			<invalid href="invalid-ird-12-06.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-14" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description>
+			<el>terminationDate/unadjustedDate</el> &gt; <el>effectiveDate/unadjustedDate</el>. </description>
+		<testcases>
+			<valid href="valid-ird-14-00.xml"/>
+			<invalid href="invalid-ird-14-00.xml"/>
+			<invalid href="invalid-ird-14-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-15" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description>
+			<el>terminationDate/unadjustedDate</el> &gt; <el>firstPeriodStartDate/unadjustedDate</el>. </description>
+		<testcases>
+			<valid href="valid-ird-15-00.xml"/>
+			<invalid href="invalid-ird-15-00.xml"/>
+			<invalid href="invalid-ird-15-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-16" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description>
+			<el>terminationDate/unadjustedDate</el> &gt; <el>firstRegularPeriodStartDate</el>.</description>
+		<testcases>
+			<valid href="valid-ird-16-00.xml"/>
+			<invalid href="invalid-ird-16-00.xml"/>
+			<invalid href="invalid-ird-16-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-17" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description>
+			<el>terminationDate/unadjustedDate</el> &gt; <el>lastRegularPeriodEndDate</el>.</description>
+		<testcases>
+			<valid href="valid-ird-17-00.xml"/>
+			<invalid href="invalid-ird-17-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-18" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description>
+			<el>lastRegularPeriodEndDate</el> &gt; <el>firstRegularPeriodStartDate</el>.</description>
+		<testcases>
+			<valid href="valid-ird-18-00.xml"/>
+			<invalid href="invalid-ird-18-00.xml"/>
+			<invalid href="invalid-ird-18-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-19" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description>
+			<el>lastRegularPeriodEndDate</el> &gt; <el>firstPeriodStartDate/unadjustedDate</el>.</description>
+		<testcases>
+			<valid href="valid-ird-19-00.xml"/>
+			<invalid href="invalid-ird-19-00.xml"/>
+			<invalid href="invalid-ird-19-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-20" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description><el>lastRegularPeriodEndDate</el> &gt; <el>effectiveDate/unadjustedDate</el></description>
+		<testcases>
+			<valid href="valid-ird-20-00.xml"/>
+			<invalid href="invalid-ird-20-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-21" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description><el>firstPeriodStartDate/unadjustedDate</el> &lt; <el>effectiveDate/unadjustedDate</el></description>
+		<testcases>
+			<valid href="valid-ird-21-01.xml"/>
+			<invalid href="invalid-ird-21-01.xml"/>
+			<invalid href="invalid-ird-21-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-22" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description><el>firstPeriodStartDate/unadjustedDate</el> &lt; <el>firstRegularPeriodStartDate</el></description>
+		<testcases>
+			<valid href="valid-ird-22-01.xml"/>
+			<invalid href="invalid-ird-22-01.xml"/>
+			<invalid href="invalid-ird-22-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-23" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>stubCalculationPeriodAmount</context>
+		<description>
+			<el>initialStub</el> should only be present if the <el>calculationPeriodDates</el> element referenced by <el>calculationPeriodDates/@href</el> contains at least one of: <bullets>
+				<bullet>
+					<el>firstPeriodStartDate</el>
+				</bullet>
+				<bullet>
+					<el>firstRegularPeriodStartDate</el>
+				</bullet>
+			</bullets></description>
+		<testcases>
+			<valid href="valid-ird-23-01.xml"/>
+			<valid href="valid-ird-23-02.xml"/>
+			<invalid href="invalid-ird-23-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-24" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>stubCalculationPeriodAmount</context>
+		<description>
+			<el>finalStub</el> should only be present if the <el>calculationPeriodDates</el> element referenced by <el>calculationPeriodDates/@href</el> contains a <el>lastRegularPeriodEndDate</el> element.</description>
+		<testcases>
+			<valid href="valid-ird-24-01.xml"/>
+			<invalid href="invalid-ird-24-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-25" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">Schedule</context>
+		<description>If there are no <el>step</el> elements then <el>initialValue</el> must be non-zero.</description>
+		<testcases>
+			<valid href="valid-ird-25-00.xml"/>
+			<valid href="valid-ird-25-01.xml"/>
+			<invalid href="invalid-ird-25-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-26" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>businessCentersReference</context>
+		<description>The <el>@href</el> attribute must match the <el>@id</el> attribute of a <el>businessCenters</el> element somewhere within the document.</description>
+		<testcases>
+			<valid href="valid-ird-26-00.xml"/>
+			<valid href="valid-ird-26-01.xml"/>
+			<invalid href="invalid-ird-26-00.xml"/>
+			<invalid href="invalid-ird-26-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-27" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">MandatoryEarlyTermination</context>
+		<description>
+			<el>cashSettlement/cashSettlementPaymentDate</el> must not be present.</description>
+		<testcases>
+			<valid href="valid-ird-27-00.xml"/>
+			<invalid href="invalid-ird-27-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-28" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">MandatoryEarlyTermination</context>
+		<description>In <el>cashSettlement/cashSettlementValuationDate/dateRelativeTo</el>, the <el>@href</el> attribute must point to the <el>@id</el> attribute of <el>mandatoryEarlyTerminationDate</el>.</description>
+		<testcases>
+			<valid href="valid-ird-28-01.xml"/>
+			<invalid href="invalid-ird-28-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-29" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">Calculation</context>
+		<description>If <el>compoundingMethod</el> exists then <el>fixedRateSchedule</el> must not be present.</description>
+		<testcases>
+			<valid href="valid-ird-29-00.xml"/>
+			<invalid href="invalid-ird-29-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-30" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">CalculationPeriod</context>
+		<description>Must contain <el>unadjustedStartDate</el> and/or <el>adjustedStartDate</el>.</description>
+		<testcases>
+			<valid href="valid-ird-30-00.xml"/>
+			<valid href="valid-ird-30-01.xml"/>
+			<invalid href="invalid-ird-30-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-31" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">CalculationPeriod</context>
+		<description>Must contain <el>unadjustedEndDate</el> and/or <el>adjustedEndDate</el>.</description>
+		<testcases>
+			<valid href="valid-ird-31-00.xml"/>
+			<valid href="valid-ird-31-01.xml"/>
+			<invalid href="invalid-ird-31-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-32" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">Discounting</context>
+		<description>If <el>discountRate</el> is absent then <el>discountRateDayCountFraction</el> must also be absent.</description>
+		<testcases>
+			<valid href="valid-ird-32-00.xml"/>
+			<valid href="valid-ird-32-01.xml"/>
+			<invalid href="invalid-ird-32-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-33" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">Fra</context>
+		<description>
+			<el>adjustedTerminationDate</el>&gt; <el>adjustedEffectiveDate</el>.</description>
+		<testcases>
+			<valid href="valid-ird-33-00.xml"/>
+			<invalid href="invalid-ird-33-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-34" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">PaymentCalculationPeriod</context>
+		<description>Either <el>unadjustedPaymentDate</el> or <el>adjustedPaymentDate</el> must be present.</description>
+		<testcases>
+			<valid href="valid-ird-34-00.xml"/>
+			<valid href="valid-ird-34-01.xml"/>
+			<invalid href="invalid-ird-34-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-35" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">PaymentDates</context>
+		<description>
+			<el>firstPaymentDate</el> &lt; <el>lastRegularPaymentDate</el>.</description>
+		<testcases>
+			<valid href="valid-ird-35-00.xml"/>
+			<invalid href="invalid-ird-35-00.xml"/>
+			<invalid href="invalid-ird-35-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-36" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">PaymentDates</context>
+		<description>If both <el>firstPaymentDate</el> and <el>lastRegularPaymentDate</el> are present then the period defined by these dates must be an integer multiple of <el>paymentFrequency</el>.</description>
+		<testcases>
+			<valid href="valid-ird-36-00.xml"/>
+			<invalid href="invalid-ird-36-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-38" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">StubCalculationPeriodAmount</context>
+		<description>Either <el>initialStub</el> or <el>finalStub</el> must be present.</description>
+		<testcases>
+			<valid href="valid-ird-38-00.xml"/>
+			<valid href="valid-ird-38-01.xml"/>
+			<valid href="valid-ird-38-02.xml"/>
+			<invalid href="invalid-ird-38-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-39" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">EarlyTerminationEvent</context>
+		<description>
+			<el>adjustedExerciseDate</el> &lt;= <el>adjustedEarlyTerminationDate</el></description>
+		<testcases>
+			<valid href="valid-ird-39-00.xml"/>
+			<valid href="valid-ird-39-01.xml"/>
+			<invalid href="invalid-ird-39-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-40" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">EarlyTerminationEvent</context>
+		<description>
+			<el>adjustedExerciseDate</el> &lt;= <el>adjustedCashSettlementValuationDate</el></description>
+		<testcases>
+			<valid href="valid-ird-40-00.xml"/>
+			<valid href="valid-ird-40-01.xml"/>
+			<invalid href="invalid-ird-40-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-41" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">EarlyTerminationEvent</context>
+		<description>
+			<el>adjustedCashSettlementValuationDate</el> &lt;= <el>adjustedCashSettlementPaymentDate</el></description>
+		<testcases>
+			<valid href="valid-ird-41-00.xml"/>
+			<valid href="valid-ird-41-01.xml"/>
+			<invalid href="invalid-ird-41-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-42" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">ExtensionEvent</context>
+		<description>
+			<el>adjustedExerciseDate</el> &lt; <el>adjustedExtendedTerminationDate</el></description>
+		<testcases>
+			<valid href="valid-ird-42-00.xml"/>
+			<invalid href="invalid-ird-42-00.xml"/>
+			<invalid href="invalid-ird-42-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-43" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">FxLinkedNotionalAmount</context>
+		<description>At least one element must be present</description>
+		<testcases>
+			<valid href="valid-ird-43-00.xml"/>
+			<invalid href="invalid-ird-43-00.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-44" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">MandatoryEarlyTerminationAdjustedDates</context>
+		<description>
+			<el>adjustedEarlyTerminationDate</el> &lt;= <el>adjustedCashSettlementValuationDate</el> &lt;= <el>adjustedCashSettlementPaymentDate</el></description>
+		<testcases>
+			<valid href="valid-ird-44-00.xml"/>
+			<invalid href="invalid-ird-44-00.xml"/>
+			<invalid href="invalid-ird-44-01.xml"/>
+			<invalid href="invalid-ird-44-02.xml"/>
+			<invalid href="invalid-ird-44-03.xml"/>
+			<invalid href="invalid-ird-44-04.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-46" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">OptionalEarlyTermination</context>
+		<description>In <el>cashSettlement/cashSettlementValuationDate/dateRelativeTo</el>, the <el>@href</el> attribute must point to the <el>@id</el> attribute of <el>cashSettlement/cashSettlementPaymentDate</el>.</description>
+		<testcases>
+			<valid href="valid-ird-46-01.xml"/>
+			<invalid href="invalid-ird-46-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-47" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">OptionalEarlyTermination</context>
+		<description>In <el>cashSettlement/cashSettlementPaymentDate/relativeDate/dateRelativeTo</el>, the <el>@href</el> attribute must point to the <el>@id</el> attribute of <el>americanExercise</el>, <el>bermudaExercise</el> or <el>europeanExercise</el>, whichever one exists.</description>
+		<testcases>
+			<valid href="valid-ird-47-01.xml"/>
+			<invalid href="invalid-ird-47-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-48" version-min="2" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">Swaption</context>
+		<description>In <el>cashSettlement/cashSettlementPaymentDate/relativeDate/dateRelativeTo</el>, the <el>@href</el> attribute must point to the <el>@id</el> attribute of <el>americanExercise</el>, <el>bermudaExercise</el> or <el>europeanExercise</el>, whichever one exists. </description>
+		<testcases>
+			<valid href="valid-ird-48-01.xml"/>
+			<invalid href="invalid-ird-48-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-49" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context datatype="yes">ResetFrequency</context>
+		<description>
+			<el>weeklyRollConvention</el>should be present if and only if the period is <value>W</value></description>
+		<testcases>
+			<valid href="valid-ird-49-01.xml"/>
+			<valid href="valid-ird-49-02.xml"/>
+			<invalid href="invalid-ird-49-01.xml"/>
+			<invalid href="invalid-ird-49-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-50" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>notionalStepSchedule</context>
+		<precondition href="isParametric"/>
+		<description>The dates in <el>step/stepDate</el> must be <term ref="unadjcalcperioddates"/> in <el>../../../../calculationPeriodDates</el>. </description>
+		<testcases>
+			<valid href="valid-ird-50-01.xml"/>
+			<valid href="valid-ird-50-02.xml"/>
+			<invalid href="invalid-ird-50-01.xml"/>
+			<invalid href="invalid-ird-50-02.xml"/>
+			<invalid href="invalid-ird-50-03.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-51" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>fixedRateSchedule</context>
+		<precondition href="isParametric"/>
+		<description>The dates in <el>step/stepDate</el> must be <term ref="unadjcalcperioddates"/> in <el>../../../calculationPeriodDates</el>.</description>
+		<testcases>
+			<valid href="valid-ird-51-01.xml"/>
+			<valid href="valid-ird-51-02.xml"/>
+			<invalid href="invalid-ird-51-01.xml"/>
+			<invalid href="invalid-ird-51-02.xml"/>
+			<invalid href="invalid-ird-51-03.xml"/>
+			<invalid href="invalid-ird-51-04.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-52" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>capRateSchedule</context>
+		<precondition href="isParametric"/>
+		<description>The dates in <el>step/stepDate</el> must be <term ref="unadjcalcperioddates"/> in <el>../../../../calculationPeriodDates</el>.</description>
+		<testcases>
+			<valid href="valid-ird-52-01.xml"/>
+			<valid href="valid-ird-52-02.xml"/>
+			<invalid href="invalid-ird-52-01.xml"/>
+			<invalid href="invalid-ird-52-02.xml"/>
+			<invalid href="invalid-ird-52-03.xml"/>
+			<invalid href="invalid-ird-52-04.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-53" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>floorRateSchedule</context>
+		<precondition href="isParametric"/>
+		<description>The dates in <el>step/stepDate</el> must be <term ref="unadjcalcperioddates"/> in <el>../../../../calculationPeriodDates</el>.</description>
+		<testcases>
+			<valid href="valid-ird-53-01.xml"/>
+			<valid href="valid-ird-53-02.xml"/>
+			<invalid href="invalid-ird-53-01.xml"/>
+			<invalid href="invalid-ird-53-02.xml"/>
+			<invalid href="invalid-ird-53-03.xml"/>
+			<invalid href="invalid-ird-53-04.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-54" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>knownAmountSchedule</context>
+		<precondition href="isParametric"/>
+		<description>The dates in <el>step/stepDate</el> must be <term ref="unadjcalcperioddates"/> in <el>../../calculationPeriodDates</el>.</description>
+		<testcases>
+			<valid href="valid-ird-54-01.xml"/>
+			<valid href="valid-ird-54-02.xml"/>
+			<invalid href="invalid-ird-54-01.xml"/>
+			<invalid href="invalid-ird-54-02.xml"/>
+			<invalid href="invalid-ird-54-03.xml"/>
+			<invalid href="invalid-ird-54-04.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-55" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>paymentDates</context>
+		<description>If <el>calculationPeriodDatesReference</el> exists, the <el>@href</el> attribute must point to the <el>@id</el> attribute of <el>calculationPeriodDates</el> in the same <el>swapStream</el>.</description>
+		<testcases>
+			<valid href="valid-ird-55-01.xml"/>
+			<invalid href="invalid-ird-55-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-56" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>paymentDates</context>
+		<description>If <el>resetDatesReference</el> exists, the <el>@href</el> attribute must point to the <el>@id</el> attribute of <el>resetDates</el> in the same <el>swapStream</el>.</description>
+		<testcases>
+			<valid href="valid-ird-56-01.xml"/>
+			<invalid href="invalid-ird-56-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-57" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description> If <el>rollConvention</el> is neither <value>NONE</value> nor <value>SFE</value>, nor a day of the week ( <value>MON</value>, <value>TUE</value>, <value>WED</value>, <value>THU</value>, <value>FRI</value>, <value>SAT</value> or <value>SUN</value>) then the period must be <value>M</value> or <value>Y</value>. </description>
+		<testcases>
+			<valid href="valid-ird-57-01.xml"/>
+			<valid href="valid-ird-57-02.xml"/>
+			<valid href="valid-ird-57-03.xml"/>
+			<valid href="valid-ird-57-04.xml"/>
+			<invalid href="invalid-ird-57-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-58" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>calculationPeriodDates</context>
+		<precondition href="isParametric"/>
+		<description> If <el>rollConvention</el> is a day of the week ( <value>MON</value>, <value>TUE</value>, <value>WED</value>, <value>THU</value>, <value>FRI</value>, <value>SAT</value> or <value>SUN</value>) then the period must be <value>W</value>. </description>
+		<testcases>
+			<valid href="valid-ird-57-01.xml"/>
+			<valid href="valid-ird-57-02.xml"/>
+			<valid href="valid-ird-57-03.xml"/>
+			<valid href="valid-ird-57-04.xml"/>
+			<invalid href="invalid-ird-57-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="ird-59" version-min="1" version-max="&fpml.version.number;"  severity="Mandatory">
+		<context>resetDates</context>
+		<description>In <el>calculationPeriodDatesReference</el>, the <el>@href</el> attribute must point to the <el>@id</el> attribute of <el>calculationPeriodDates</el> in the same <el>swapStream</el>.</description>
+	<!--	<testcases>
+			<valid href="valid-ird-59-01.xml"/>
+			<invalid href="invalid-ird-59-01.xml"/>
+		</testcases>-->
+	</rule>
+</rules>

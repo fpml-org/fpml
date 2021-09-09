@@ -1,0 +1,1628 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="CREDIT DERIVATIVE PRODUCT ARCHITECTURE">
+	<section name="Introduction">
+		<paragraph>This section provides an in-depth review of the product architecture of &fpml.version.string; Credit Derivatives. The products covered by &fpml.version.string; Credit Derivatives are the single name credit default swap, the credit default swap index, the credit default swap basket, the credit default swap on a mortgage, and the credit default swap on a loan.</paragraph>
+		<section name="credit default swap">
+			<paragraph>In order to define the scope of the credit default swap work FpML adopted the definition used in the <b>ISDA Year End 2001 Flash Survey</b>:</paragraph>
+			<paragraph>&quot;In a credit default swap one counterparty (the protection seller) agrees to compensate another counterparty (the protection buyer) if a specified company or Sovereign (the reference entity) experiences a credit event, indicating it is or may be unable to service its debts. The protection seller is paid a fee and/or premium, expressed as an annualized percent of the notional in basis points, regularly over the life of the transaction.&quot;</paragraph>
+			<paragraph>The &fpml.version.string; Credit Derivatives Product Architecture draws heavily on the <b>2003 ISDA Credit Derivatives Definitions </b>(hereafter referred to as the &quot;2003 Definitions&quot;). Wherever feasible the terminology and practice of the ISDA definitions has been adopted to ensure consistency between traditional and FpML contract representations. Appendix A lists the elements in &fpml.version.string; Credit Derivatives that differ in name from their corresponding terms in the 2003 Definitions. In &fpml.version.string; it is possible to represent credit default swap trades done under either the 1999 or the 2003 definitions.</paragraph>
+			<paragraph>The &fpml.version.string; Credit Derivatives Subschema supports both a full confirmation and a transaction supplement (i.e. economics of the trade) representation of the credit default swap. The transaction supplement representation is a subset of the elements contained in the full confirmation representation. This flexible approach makes &fpml.version.string; Credit Derivatives usable in all stages of the credit default swap trade lifecycle.</paragraph>
+		</section>
+		<section name="credit default swap index">
+			<paragraph>Product support for the credit default swap index was added to FpML in version 4.1. The FpML representation for this product is closely based on the credit default swap work that first appeared in FpML 4.0. In fact, the index trade itself is described using the creditDefaultSwap element. Only a transaction supplement representation of a credit default swap index is supported.</paragraph>
+			<paragraph>Support for tranches on credit default swap indices was added in version 4.2.</paragraph>
+		</section>
+		<section name="credit default swap basket">
+			<paragraph>Product support for the credit default swap basket was added to FpML in version 4.2. The FpML representation for this product is based on the existing creditDefaultSwap product element and it includes the support for tranches.</paragraph>
+		</section>
+		<section name="mortgage credit default swap">
+			<paragraph>Product support for the credit default swap on a mortgage was added to FpML in version 4.3. The support includes the representation of a mortgage underlyer and the addition of additional structures within the creditDefaultSwap product representation.</paragraph>
+			<section name="Main differences between Mortgage and Corporate CDS">
+				<table>
+					<tr>
+						<td>
+							<b>Underlying product</b>
+						</td>
+						<td>
+							<b>Mortgage</b>
+						</td>
+						<td>
+							<b>Corporate</b>
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Traded on</i>
+						</td>
+						<td>Reference obligation</td>
+						<td>Reference entity</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Credit Events</i>
+						</td>
+						<td>Failure to pay principal; Write down – occurs when the reference obligation is written down (realized losses usually); Distressed ratings downgrade; Maturity extension; Failure to Pay Interest</td>
+						<td>Bankruptcy; Failure to pay; Restructuring; Sovereign failure to pay, in case of emerging market underlyers</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Interest Shortfall</i>
+						</td>
+						<td>Interest does not have to be fully paid, and can be reimbursed at a later time</td>
+						<td>Not applicable</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Factors</i>
+						</td>
+						<td>Bonds factor down, as mortgages are paid down</td>
+						<td>No factor issues</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Payment frequency</i>
+						</td>
+						<td>Monthly</td>
+						<td>Quarterly</td>
+					</tr>
+					<tr>
+						<td>
+							<i>Maturity</i>
+						</td>
+						<td>Generally 30 year bonds. The CDS trade terminates with the maturity of the underlyer</td>
+						<td>Five or ten years are most common. CDS trades terminate with the maturity of the underlyer or a credit event</td>
+					</tr>
+				</table>
+			</section>
+			<section name="The Pay-As-You-Go model">
+				<paragraph>While single name corporate CDS are terminated once a credit event occurs, mortgage CDS persist. </paragraph>
+				<paragraph>A failure to pay principal or interest by some underlying mortgagors results in a shortfall, which is then compensated by the protection seller, in accordance to the contract terms. If those mortgagors reimburse those defaults at a later point, this will result into a corresponding ‘additional fixed payment amount’ that will be returned by the production buyer. </paragraph>
+				<paragraph>Those ‘floating rate payment events’ and ‘additional fixed payments’ can exist without occurrence of a credit event. A typical case would be when a failure to pay interests is not eligible as a credit event (but specified as an eligible floating rate payment event).</paragraph>
+				<paragraph>
+					<diagram imageSource="images/credit-derivatives/pay-as-you-go.jpg" title="Pay-as-you-go model"/>
+				</paragraph>
+			</section>
+		</section>
+		<section name="loan credit default swap">
+			<paragraph>Product support for the credit default swap on a loan was added to FpML in version 4.3. The support includes the representation of a loan underlyer and the addition of additional structures within the creditDefaultSwap product representation.</paragraph>
+			<paragraph>The Loan CDS approach is tackled through two extensions to the reference information:</paragraph>
+			<bullets>
+				<bullet>the securedList element as an optional last child of Reference Information, which means that the reference obligation is not required if Secured List is present and true; this follows the normal naming convention in FpML for elements relating to ISDA Applicable or Non Applicable Legal Terms.</bullet>
+				<bullet>the loan underlyer to the list of available products as part of the Reference Obligation.</bullet>
+			</bullets>
+		</section>
+		<section name="credit default swap option">
+			<paragraph>Product support for credit default swap option was added to FpML in version 4.3. The support is based on the creation of a new creditDefaultSwapOption product. As part of this work, some option structures have been generalized to be reused across multiple types of options.</paragraph>
+			<paragraph>The credit default swap underlyer is supported by referencing the existing creditDefaultSwap product element within the new creditDefaultSwapOption product.</paragraph>
+		</section>
+	</section>
+	<section name="creditDefaultSwap">
+		<paragraph>Like all other derivative products supported by FpML, the type used to represent the credit default swap, the credit default swap index, and the credit default swap basket, CreditDefaultSwap, is defined as an extension of the Product type and the corresponding creditDefaultSwap element belongs to the product substitution group. The creditDefaultSwap element appears in Figure 1.</paragraph>
+		<paragraph>
+			<diagram imageSource="images/credit-derivatives/creditDefaultSwap.jpg" title="creditDefaultSwap"/>
+		</paragraph>
+		<paragraph>Figure 1: creditDefaultSwap element</paragraph>
+		<paragraph>The structure of the creditDefaultSwap element corresponds to the structure of the Confirmation that appears in Exhibit A of the 2003 Definitions (hereafter referred to as the &quot;2003 Confirmation&quot;). The six sections that comprise the 2003 Confirmation and their corresponding FpML elements appear in Figure 2.</paragraph>
+		<table>
+			<tc column-width="9cm"/>
+			<tc column-width="9cm"/>
+			<tr>
+				<td>
+					<paragraph>
+						<b>2003 Confirmation</b>
+					</paragraph>
+				</td>
+				<td>
+					<paragraph>
+						<b>FpML creditDefaultSwap Element</b>
+					</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>General Terms</paragraph>
+				</td>
+				<td>
+					<paragraph> generalTerms</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>Fixed Rate Payments</paragraph>
+				</td>
+				<td>
+					<paragraph> feeLeg</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>Floating Payment</paragraph>
+				</td>
+				<td>
+					<paragraph> protectionTerms</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>Settlement Terms</paragraph>
+				</td>
+				<td>
+					<paragraph> physicalSettlementTerms or cashSettlementTerms </paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>Notice and Account Details</paragraph>
+				</td>
+				<td>
+					<paragraph>N/A</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>Offices</paragraph>
+				</td>
+				<td>
+					<paragraph>N/A</paragraph>
+				</td>
+			</tr>
+		</table>
+		<paragraph>Figure 2: Sections of the 2003 Confirmation and their corresponding FpML creditDefaultSwap elements.</paragraph>
+		<paragraph>Additional points to note:</paragraph>
+		<bullets>
+			<bullet> The id attribute and the productType and productId elements are inherited from the product type. They are not credit derivatives specific. Each product supported by FpML contains these elements.</bullet>
+			<bullet> Although <i>Settlement Terms</i> are specified on a full confirmation, they are not necessarily required for a transaction supplement or other activities in the trade lifecycle. Therefore, the equivalent element (physicalSettlementTerms or cashSettlementTerms) is optional in &fpml.version.string;.</bullet>
+			<bullet> The <i>Notice and Account Details</i> and <i>Offices</i> sections of the confirmation do not have a direct analog in the &fpml.version.string; definition of the credit default swap. In FpML, the party elements that appear under the FpML root element serve the purpose these sections do in the traditional confirm.</bullet>
+		</bullets>
+		<paragraph>The remainder of this document reviews each child element of the creditDefaultSwap.</paragraph>
+	</section>
+	<section name="generalTerms">
+		<paragraph>The generalTerms element, which appears in Figure 3, represents the information specified in the <i>General Terms</i> section of the 2003 Confirmation.</paragraph>
+		<paragraph>
+			<diagram imageSource="images/credit-derivatives/generalTerms.jpg" title="generalTerms"/>
+		</paragraph>
+		<paragraph>Figure 3: generalTerms Element</paragraph>
+		<paragraph>The effectiveDate element represents the <i>Effective Date </i>term. In order to optionally allow the explicit specification of a particular business day convention per the 2003 Definitions this element is of type AdjustableDate2. The effectiveDate is optional for the transaction supplement representation of some credit default swap indices.</paragraph>
+		<paragraph>The scheduledTerminationDate element represents the <i>Scheduled Termination Date </i>term. This element can be specified as either an adjustable date or a relative date. For confirmation purposes a specific date will always be specified. Again, the AdjustableDate2 type allows the parties to explicitly specify a particular business day convention per the 2003 Definitions. The Interval type (e.g. 5 Y for a five year deal) is included because this way of expressing a scheduled termination date is quite commonly used in historical price databases. The scheduled termination date is optional for the transaction supplement representation of some credit default swap indices. The effectiveDate and scheduledTerminationDate should always be included for a credit default swap.</paragraph>
+		<paragraph>The sellerPartyReference element represents the protection seller. This party is referred to as the <i>Floating Rate Payer</i> in the 2003 Definitions. Similarly, the buyerPartyReference element represents the protection buyer and is referred to as the <i>Fixed Rate Payer</i> in the 2003 Definitions. These elements reference the party elements underneath the FpML root element.</paragraph>
+		<paragraph>The optional elements dateAdjustments.businessCenters and dateAdjustments.businessDayConvention are used to represent the terms <i>Business Day</i> and <i>Business Day Convention</i> respectively.</paragraph>
+		<paragraph>The referenceInformation element is used in the representation of a credit default swap. The indexReferenceInformation element is used in the representation of a credit default swap index. The basketReferenceInformation element is used in the representation of a credit default swap basket.</paragraph>
+		<paragraph>The full expansion of the referenceInformation element appears in figure 4. Two of its child elements, referenceEntity and referenceObligation, are used to represent the <i>Reference Entity </i>and <i>Reference Obligation(s) </i>terms respectively. </paragraph>
+		<paragraph>The referenceEntity element is of type LegalEntity and is required. The LegalEntity type requires an entityName and/or an entityId to be provided. Both the entityName and the entityId are represented using schemes, which allow the source (e.g. reference database) of the information to be recorded.</paragraph>
+		<section name="referenceObligation">
+			<paragraph>A referenceObligation element has either a bond, a convertibleBond, a mortgage, or loan as one of its child elements. The bond, convertibleBond, mortgage, and loan elements are shared FpML elements. In other words, they were not created specifically to support credit derivatives and are also used in other asset classes. </paragraph>
+			<section name="bond and convertibleBond">
+				<paragraph>For a credit default swap, bond or convertibleBond is used to specify a <i>Reference Obligation's CUSIP/ISIN</i>, <i>Maturity </i>and<i>Coupon</i> values. The instrumentId element is used to specify <i>CUSIP/ISIN</i>. The mandatory instrumentIdScheme is used to specify whether the id provided is a CUSIP or an ISIN. Since multiple occurrences of instrumentId are allowed, the schema supports the specification of both the obligation's CUSIP and ISIN, if they both exist. The couponRate and maturity elements are used to represent the <i>Coupon</i>and <i>Maturity</i> terms respectively.</paragraph>
+			</section>
+			<section name="mortgage">
+				<paragraph>A mortgage underlyer was added to the underlying classes that are part of the ReferenceObligation structure in order to support cds on mortgage. This Mortgage type uses most of the structures present at other underlying assets.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/main/mortgage.jpg" title="mortgage"/>
+				</paragraph>
+				<paragraph>The extensions specific to the mortgage structure are the following:</paragraph>
+				<bullets>
+					<bullet>The originalPrincipalAmount element, which schema definition is 'The initial issued amount of the mortgage obligation'.</bullet>
+					<bullet>The pool, which specifies the underlying mortgage pool through an initialFactor and a currentFactor elements. An optional versionHistory group provides the ability to indicate the version of the pool. In the ISDA long form definition, this initialFactor is used as an input for specifying the 'Applicable Percentage' that is used throughout the life the trade for representing the effect of the mortgage factor updates.</bullet>
+					<bullet>The sector, defined in the schema as 'The sector classification of mortgage obligations'. This element is specified as a normalized string that optionally refers to the mortgageSectorScheme. This scheme contains the mortgage typology currently in use by the marketplace: ABS, CDO, CMBS and RMBS.</bullet>
+					<bullet>The tranche specifies the mortgage obligation tranche that is subject to the derivative transaction. There can only be one tranche. No scheme is associated with the tranche, as there is no current classification or normalization of those mortgage tranches.</bullet>
+				</bullets>
+			</section>
+			<section name="loan">
+				<paragraph>A loan underlyer was added to the list of available product classes as part of the Reference Obligation. This Loan type extends Underlying Asset structure.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/main/loan.jpg" title="loan"/>
+				</paragraph>
+				<paragraph>The extensions specific to the loan structure are the following:</paragraph>
+				<bullets>
+					<bullet>The borrowerName or borrowerPartyReference on Loan CDS is meant to be used in the event that there is no Bloomberg Id or the Secured List isn't applicable, and has been modeled in the same way as the insurerName or insurerPartyReference on Mortgage CDS.</bullet>
+					<bullet>The lien specifies the seniority level of the lien..</bullet>
+					<bullet>The facilityType describes the type of the loan facility and is specified through the facility-type-1-0.xml scheme file. Defined values are “BridgeLoan”, “LetterOfCredit”, “RevolvingLoan”, “SwinglineFunding”, “TermLoan” and “TradeClaim”.</bullet>
+					<bullet>The maturity is the maturity date of the loan.</bullet>
+					<bullet>The creditAgreementDate is the closing date (the date where the agreement has been signed) for the loans in the credit agreement. Funding of the facilities occurs on (or sometimes a little after) the Credit Agreement date. This underlyer attribute is used to help identify which of the company's outstanding loans are being referenced by knowing to which credit agreement it belongs. ISDA Standards Terms Supplement term: Date of Original Credit Agreement.</bullet>
+					<bullet>While the tranche element is present for both the mortgage and loan extensions, its usage is different across those 2 underlyers: </bullet>
+					<bullets>
+						<bullet>In the mortgage case, the instrument Id is used to indicate the Bloomberg reference number of the mortgage, while the tranche element is used to qualify the specific tranche that is subject to the derivative transaction.</bullet>
+						<bullet>With the loan, the Bloomberg number qualifies both the loan and the tranche. As a result, the instrument Id is used to specify the loan’s Cusip, while the tranche is used to specify the Bloomberg number. Consequently, a transcheIdScheme is being associated to the tranche element.</bullet>
+					</bullets>
+				</bullets>
+			</section>
+			<paragraph>To represent the <i>Primary Obligor </i>term a referenceObligation element may optionally have either a primaryObligor or a primaryObligationReference element. If the <i>Primary Obligor </i>is the <i>Reference Entity</i>, then primaryObligorReference should be used. Its href attribute will contain the id attribute of the referenceEntity. Otherwise, the primaryObligor element, which is of type LegalEntity, should be used.</paragraph>
+			<paragraph>Similarly, to represent the <i>Guarantor </i>term a referenceObligation element may optionally have either a guarantor or a primaryObligationReference element. If the <i>Guarantor </i>is the <i>Reference Entity</i>, then guarantorReference should be used. Its href attribute will contain the id attribute of the referenceEntity. Otherwise, the guarantor element, which is of type LegalEntity, should be used.</paragraph>
+		</section>
+		<paragraph>The optional allGuarantees and referencePrice are used to represent the terms <i>All Guarantees</i> and <i>Reference Price</i> respectively. </paragraph>
+		<section name="referenceInformation">
+			<paragraph>
+				<diagram imageSource="images/credit-derivatives/referenceInformation.jpg" title="referenceInformation"/>
+			</paragraph>
+			<paragraph>Figure 4: referenceInformation element</paragraph>
+			<paragraph>Although the structure of referenceInformation appears to be somewhat complex, the specification of Reference Entity and Reference Obligation information in FpML documents is quite simple, straightforward and flexible. An example bears this out:</paragraph>
+			<bullets>
+				<bullet>Reference Entity: Bundesrepublic Deutschland</bullet>
+				<bullet>Primary Obligor: Reference Entity</bullet>
+				<bullet>Guarantor: None</bullet>
+				<bullet>Coupon Rate: 5%</bullet>
+				<bullet>Date Maturity: 2012-7-4</bullet>
+				<bullet>ISIN/Cusip: DE0001135200</bullet>
+				<bullet>Reference Price: 100%</bullet>
+			</bullets>
+			<paragraph>In order to support the full credit default swap trade lifecycle, the schema allows this information to be expressed in various degrees of detail:</paragraph>
+			<paragraph>Example 1 - Reference Entity only:</paragraph>
+			<programlisting><![CDATA[
+<referenceInformation>
+  <referenceEntity>
+    <entityName>Bundesrepublic Deutschland</entityName>
+  </referenceEntity>
+  <noReferenceObligation/>  
+</referenceInformation>
+                ]]></programlisting>
+			<paragraph>Example 2 - Reference Entity and ISIN of the Reference Obligation with optional scheme attributes:</paragraph>
+			<programlisting><![CDATA[
+<referenceInformation>
+  <referenceEntity>
+    <entityName>Bundesrepublic Deutschland</entityName>
+    </referenceEntity>
+  <referenceObligation>
+    <bond>
+      <instrumentId instrumentIdScheme =
+"http://www.fpml.org/spec/2002/instrument-id-ISIN-1-0">DE0001135200</instrumentId>
+    </bond>
+  </referenceObligation>
+</referenceInformation>
+                ]]></programlisting>
+			<paragraph>Example 3 - Full Representation of Reference Entity and Reference Obligation terms:</paragraph>
+			<programlisting><![CDATA[
+<referenceInformation>
+   <referenceEntity id ="DBR">
+	<entityName>Bundesrepublic Deutschland</entityName>
+  </referenceEntity>
+  <referenceObligation>
+    <bond>
+      <instrumentId 
+        instrumentIdScheme =
+"http://www.fpml.org/spec/2002/instrument-id-ISIN-1-0">DE0001135200</instrumentId>
+      <couponRate>.05</couponRate>
+      <maturity>2012-07-04</maturity>
+    </bond>
+    <primaryObligorReference href =
+"DBR"/>
+  </referenceObligation>
+  <referencePrice>1</referencePrice>
+</referenceInformation>
+		]]></programlisting>
+			<paragraph>The <b>referencePolicy</b> element is applicable to the transactions on mortgage-backed security, which can make use of a reference policy. Presence of the element indicates that the reference policy is applicable; absence implies that it is not.</paragraph>
+		</section>
+		<section name="indexReferenceInformation">
+			<paragraph>The indexReferenceInformation element appears in the Figure 5. This element is used to identify the index referenced by a credit default swap index trade. </paragraph>
+			<paragraph>The indexReferenceInformation element is structurally very similar to the referenceEntity element. The indexReferenceInformation element identifies a collection of (Reference Entity, Reference Obligation) pairs issued by an index sponsor (e.g. iBoxx, TRAC-X). The referenceEntity element, on the other hand, identifies a specific Reference Entity.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/credit-derivatives/indexReferenceInformation.jpg" title="indexReferenceInformation"/>
+			</paragraph>
+			<paragraph>Figure 5: indexReferenceInformation element</paragraph>
+			<paragraph>The identification is accomplished by a combination of the indexId and the indexName elements. There are optional elements to explicitly define the index series number, the version number of the index series annex, the annex publication date and the source of the relevant annex (the elements indexSeries, indexAnnexVersion, indexAnnexDate and indexAnnexSource respectively) (for a given series, multiple versions of the “annex” may be published over time). The indexSeries and indexAnnexVersion elements are of integer type, the indexAnnexDate element is of date type and the indexAnnexSource element is of complex type IndexAnnexSource (which is of base type string).</paragraph>
+			<paragraph>The indexAnnexSource element corresponds to the field ‘Source of Relevant Annex’ that appears in the Dow Jones CDX form of Transaction Supplement and it is proposed an FpML-defined Scheme is defined with initial possible values of “Publisher” and “Master Confirmation”. These values have the meanings ascribed to them in the Dow Jones CDX General Terms Confirmation (A value of “Publisher” implies the relevant annex for a transaction is the list for the relevant index with the relevant annex date published by Mark-it Partners).</paragraph>
+			<paragraph>See the Mark-it Partners website (<link url="http://www.mark-it.com">http://www.mark-it.com</link>) for examples of published annexes for the CDX and iTraxx index families.</paragraph>
+			<paragraph>An additional optional repeating element excludedReferenceEntity is also proposed to support the iTraxx and CDX forms of Transaction Supplement which allow for specific reference entities in the index to be excluded by making reference to them in the Transaction Supplement. This element uses the existing LegalEntity type.</paragraph>
+			<paragraph>Identifying a credit default swap index with indexReferenceInformation is quite straightforward. Like referenceInformation, it allows for this information to be expressed in various degrees of detail.</paragraph>
+			<paragraph>Some illustrative example FpML snippets including the optional elements follow:</paragraph>
+			<programlisting><![CDATA[
+<generalTerms>
+  ...
+  <indexReferenceInformation>
+    <indexName>Dow Jones CDX.NA.IG.3 Version 1</indexName>
+    <indexId indexIdScheme="http://www.fpml.org/spec/2003/instrument-id-RED-pair-1-0">123456789</indexId>
+    <indexSeries>3</indexSeries>
+    <indexAnnexVersion>1</indexAnnexVersion>
+    <indexAnnexDate>2004-09-20</indexAnnexDate>
+    <indexAnnexSource>Publisher</indexAnnexSource>
+  </indexReferenceInformation>
+  ...
+</generalTerms>
+
+
+<generalTerms>
+  ...
+  <indexReferenceInformation>
+    <indexName>Dow Jones iTraxx Europe Series 2 Version 1</indexName>
+    <indexId indexIdScheme="http://www.fpml.org/spec/2003/instrument-id-RED-pair-1-0">123456789</indexId>
+    <indexSeries>2</indexSeries>
+    <indexAnnexVersion>1</indexAnnexVersion>
+    <indexAnnexDate>2004-09-17</indexAnnexDate>
+    <excludedReferenceEntity>
+      <entityName>Acme Inc.</entityName>
+      <entityId entityIdScheme="http://www.fpml.org/spec/2003/entity-id-RED-1-0">123456</entityId>
+    </excludedReferenceEntity>
+  </indexReferenceInformation>
+  ...
+</generalTerms>
+				]]></programlisting>
+			<section name="Index Tranche">
+				<paragraph>The optional tranche element allows the specification of index tranches. The structure requires an attachment point and an exhaustion point and optionally the applicability of the legal term Incurred Recovery.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/credit-derivatives/tranche.jpg" title="tranche"/>
+				</paragraph>
+				<paragraph>The Dow Jones CDX Tranche Transactions Standard Terms Supplement requires the "Source of Relevant Settled Entity Matrix" field on a Confirmation. The optional settledEntityMatrix element supports it. It contains a required matrixSource element and an optional publicationDate element.</paragraph>
+			</section>
+			<programlisting><![CDATA[	
+<generalTerms>
+  ...
+  <indexReferenceInformation>
+	<indexName>Dow Jones iTraxx Europe Consumers Series 2 Version 1</indexName>
+	<indexSeries>2</indexSeries>
+	<indexAnnexVersion>1</indexAnnexVersion>
+	<tranche>
+		<attachmentPoint>0.03</attachmentPoint>
+		<exhaustionPoint>0.07</exhaustionPoint>
+	</tranche>
+	<settledEntityMatrix>
+		<matrixSource>NotApplicable</matrixSource>
+	</settledEntityMatrix>
+  </indexReferenceInformation>
+  ...
+</generalTerms>			
+			]]></programlisting>
+		</section>
+		<section name="basketReferenceInformation">
+			<paragraph>The basketReferenceInformation element appears in the figure below. This element is used to define the composition of the basket by a credit default swap basket.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/credit-derivatives/basketReferenceInformation.jpg" title="basketReferenceInformation"/>
+			</paragraph>
+			<paragraph>The identification of the basket using basketId and/or basketName is optional since each component of the basket must be specified using the referencePoolItem element.</paragraph>
+			<paragraph>The constituentWeight (weight of each component of the basket) is optional since if the element is not present, it means that flat weight is assumed.</paragraph>
+			<section name="Basket Tranche and Nth to Default ">
+				<paragraph>The ability to specify either Nth and Mth to default or tranche details on baskets has been included within basketReferenceInformation.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/credit-derivatives/tranchebasket.jpg" title="tranchebasket"/>
+				</paragraph>
+				<paragraph>The tranche element is available to specify an attachment and exhaustion point as well as the legal applicability of Incurred Recovery. The Nth and Mth to Default sequence is available to express trades in which there is a triggered reference obligation to payout. The tranche and nthToDefault are features are both optional structures.</paragraph>
+			</section>
+			<paragraph>Some illustrative example FpML snippets follow:</paragraph>
+			<programlisting><![CDATA[
+<generalTerms>
+  ...
+  <basketReferenceInformation>
+   <referencePool>
+     <referencePoolItem>
+	<referencePair>
+		<referenceEntity id="agriumEntity">
+			<entityName>Agrium Inc.</entityName>
+			<entityId entityIdScheme="http://www.fpml.org/spec/2003/entity-id-RED-1-0">
+008HA7</entityId>
+		</referenceEntity>
+		<referenceObligation>
+			<bond>
+				<instrumentId instrumentIdScheme="http://www.fpml.org/spec/2002/
+instrument-id-CUSIP-1-0">008916AB4</instrumentId>
+				<couponRate>0.077</couponRate>
+				<maturity>2017-02-01</maturity>
+			</bond>
+			<primaryObligorReference href="agriumEntity"/>
+		</referenceObligation>
+		<entityType>NorthAmericanInvestmentGrade</entityType>
+	</referencePair>
+   </referencePoolItem>
+   <referencePoolItem>
+	<referencePair>
+		<referenceEntity id="tenetEntity">
+			<entityName>Tenet Healthcare Corporation</entityName>
+			<entityId entityIdScheme="http://www.fpml.org/spec/2003/entity-id-RED-1-0">
+8G836J</entityId>
+		</referenceEntity>
+		<referenceObligation>
+			<bond>
+				<instrumentId instrumentIdScheme="http://www.fpml.org/spec/2002/
+instrument-id-CUSIP-1-0">88033GAT7</instrumentId>
+				<couponRate>0.06</couponRate>
+				<maturity>2011-12-01</maturity>
+			</bond>
+			<primaryObligorReference href="tenetEntity"/>
+		</referenceObligation>
+		<entityType>NorthAmericanInvestmentGrade</entityType>
+	</referencePair>
+     </referencePoolItem>
+   </referencePool>
+   <nthToDefault>1</nthToDefault>
+  </basketReferenceInformation>
+  ...
+</generalTerms>
+		]]></programlisting>
+		</section>
+		<paragraph>Several terms that appear in the <i>General Terms</i> section of the 2003 Confirmation do not appear in the generalTerms element because elements to represent these terms already existed in the FpML trade element. The terms that belong to this category appear in Figure 6 along with their corresponding FpML element.</paragraph>
+		<paragraph/>
+		<table>
+			<tc column-width="5cm"/>
+			<tc column-width="14cm"/>
+			<tr>
+				<td>
+					<paragraph>
+						<b> ISDA Confirmation Term</b>
+					</paragraph>
+				</td>
+				<td>
+					<paragraph>
+						<b>FpML Element</b>
+					</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph> Trade Date</paragraph>
+				</td>
+				<td>
+					<paragraph> trade.tradeHeader.tradeDate</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>Calculation Agent</paragraph>
+				</td>
+				<td>
+					<paragraph>trade.calculationAgent.calculationAgentPartyReference</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>Calculation Agent City</paragraph>
+				</td>
+				<td>
+					<paragraph>trade.calculationAgentBusinessCenter</paragraph>
+				</td>
+			</tr>
+		</table>
+		<paragraph>Figure 6 General Terms that do not appear in creditDefaultSwap.generalTerms element.</paragraph>
+	</section>
+	<section name="feeLeg">
+		<section name="Credit default swap">
+			<paragraph>The feeLeg element represents the information specified in the<i>Fixed Payments</i> section of the 2003 Confirmation. In other words, this is where the payment stream from <i>Fixed Rate Payer</i> to the<i>Floating Rate Payer</i> is specified. This element reuses types and elements from &fpml.version.string; Interest Rate Derivatives.</paragraph>
+			<paragraph>The feeLeg allows representation of the following types of payment schedules for a credit default swap using a combination of the singlePayment and periodicPayment elements:</paragraph>
+			<bullets>
+				<bullet>Fixed Amount, Regular Schedule</bullet>
+				<bullet>Fixed Rate, Regular Schedule</bullet>
+				<bullet>Fixed Rate, Month-End Rolls</bullet>
+				<bullet>Fixed Rate, Initial (Short) Stub</bullet>
+				<bullet>Fixed Rate, Initial (Long) Stub</bullet>
+				<bullet>Fixed Rate, Final (Short) Stub</bullet>
+				<bullet>Fixed Rate, Final (Long) Stub</bullet>
+				<bullet>Fixed Amount, Single Payment</bullet>
+				<bullet>Upfront Fee and Fixed Rate, Regular Schedule </bullet>
+				<bullet>Irregular Payment Schedule </bullet>
+			</bullets>
+			<paragraph>In addition, it's important to note that the use of initialPayment allows the representation of the situation when the seller of protection pays a fee to the buyer as an upfront payment. An example of this scenario is the payment in exchange for an agreed modification of the first period start date.</paragraph>
+			<paragraph> An optional cashflow representation is also permitted. The feeLeg element appears in Figure 7.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/credit-derivatives/feeLeg.jpg" title="feeLeg"/>
+			</paragraph>
+			<paragraph>Figure 7: feeLeg element</paragraph>
+			<paragraph>This structure allows specification of a single payment (zero or more) or a periodic series of payments. Therefore, it allows representation of a single upfront payment, a single upfront payment combined with a schedule of regular payments or a schedule of totally irregular payment dates and amounts. Note that payments specified in the singlePayment and periodicPayment elements are always assumed to be payments made by the Fixed Rate Payer (protection buyer) to the Floating Rate Payer (protection seller).</paragraph>
+			<paragraph>When a ‘New Transaction’ arises following a Novation it is market practice for a CDS that the initial Calculation Period with respect to the New Transaction shall commence on and include the (a) the Fixed Rate Payer Period End Date of the ‘Old Transaction’ that immediately precedes the Novation Date; or (b) in the event the Novation Date occurs during the initial Calculation Period of the Old Transaction, the Effective Date (see 2004 ISDA Novation Definitions at <link url="http://www.isda.org/publications/pdf/2004-Novation-Definitions.pdf">http://www.isda.org/publications/pdf/2004-Novation-Definitions.pdf</link> for further background, specifically Section 1.20).</paragraph>
+			<paragraph>firstPeriodStartDate supports a CDS FpML representation for a New Transaction arising from a Novation to be useful as a standalone document (without needing reference to the Old Transaction). It allows specification of the initial Calculation Period Start Date where it is not equal to the trade’s Effective Date. </paragraph>
+			<paragraph>The periodicPayment.rollConvention element is used to address the ambiguities that can otherwise occur with regard to the actual payment dates, particularly when considering month-end rolls and any initial stub. The rollConvention element typically takes a value of 1-30 or EOM. It represents the actual <u>unadjusted</u> day in the month on which payments would occur.</paragraph>
+			<paragraph>As in &fpml.version.string; Interest Rate Derivatives, the periodicPayment.firstPaymentDate element is only needed when the first period is irregular, i.e. there is a short or long initial stub. For a regular set of payment periods knowing the Effective Date, Scheduled Termination Date, payment frequency and roll convention is sufficient to define the schedule.</paragraph>
+			<paragraph>In keeping with the 2003 Definitions either a Fixed Rate Calculation or known Fixed Amount may be specified. The optional periodicPayment.fixedAmountCalculation.dayCountFraction element should be omitted in the case of a Transaction Supplement. Similarly, the optional periodicPayment.fixedAmountCalculation.calculationAmount element provides support for the full confirmation but should be omitted in the case of a Transaction Supplement.</paragraph>
+			<paragraph> The addition of the adjustedPaymentDate element within singlePayment and adjustedPaymentDates component in periodicPayment allows the optional inclusion of a 'cashflows' like structure consistent with what was done in &fpml.version.string; Interest Rate Derivatives. Note these structures are intended more for internal application integration use rather than external communication, i.e. Wouldn't be applicable for confirmations.</paragraph>
+			<paragraph> Here are some example fee schedules:</paragraph>
+			<paragraph> Example 1 - Fixed Rate - Regular Schedule:</paragraph>
+			<bullets>
+				<bullet>Effective Date: 1 November, 2002</bullet>
+				<bullet>Scheduled Termination Date: 1 November, 2007</bullet>
+				<bullet>Notional Amount: USD 5,000,000</bullet>
+				<bullet>Fixed Rate: .85%</bullet>
+				<bullet>Payment Frequency: Quarterly</bullet>
+				<bullet>Day Count Fraction: ACT/360 </bullet>
+			</bullets>
+			<programlisting><![CDATA[
+<feeLeg>
+  <periodicPayment>
+    <paymentFrequency>
+      <periodMultiplier>3</periodMultiplier>
+      <period>M</period>
+    </paymentFrequency>
+    <rollConvention>1</rollConvention>
+    <fixedAmountCalculation>
+	    <calculationAmount>
+		    <currency>USD</currency>
+		    <amount>5000000</amount>
+	    </calculationAmount>
+      <fixedRate>0.0085</fixedRate>
+      <dayCountFraction dayCountFractionScheme="http://www.fpml.org/spec/2004/
+day-count-fraction-1-0">ACT/360</dayCountFraction>
+    </fixedAmountCalculation>
+  </periodicPayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph>or in a Transaction Supplement</paragraph>
+			<programlisting><![CDATA[
+<feeLeg>
+  <periodicPayment>
+    <paymentFrequency>
+      <periodMultiplier>3</periodMultiplier>
+      <period>M</period>
+    </paymentFrequency>
+    <rollConvention>1</rollConvention>
+    <fixedAmountCalculation>
+      <fixedRate>0.0085</fixedRate>
+    </fixedAmountCalculation>
+  </periodicPayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph> Example 2 - Fixed Amount - Regular Schedule:</paragraph>
+			<bullets>
+				<bullet>Effective Date: 1 November, 2002</bullet>
+				<bullet>Scheduled Termination Date: 1 November, 2007 </bullet>
+				<bullet>Notional Amount: USD 5,000,000</bullet>
+				<bullet>Fixed Amount: USD 10,625</bullet>
+				<bullet>Payment Frequency: Quarterly</bullet>
+				<bullet>Day Count Fraction: ACT/360 </bullet>
+			</bullets>
+			<programlisting><![CDATA[
+<feeLeg>
+  <periodicPayment>
+    <paymentFrequency>
+      <periodMultiplier>3</periodMultiplier>
+      <period>M</period>
+    </paymentFrequency>
+    <rollConvention>1</rollConvention>
+    <fixedAmount>
+      <currency>USD</currency>
+      <amount>10625.00</amount>
+    </fixedAmount>
+  </periodicPayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph> Example 3 - Fixed Rate - Month-End Rolls:</paragraph>
+			<bullets>
+				<bullet>Effective Date: 30 September, 2002</bullet>
+				<bullet>Scheduled Termination Date: 30 September, 2007</bullet>
+				<bullet>Notional Amount: USD 5,000,000</bullet>
+				<bullet>Fixed Rate: .85%</bullet>
+				<bullet>Payment Frequency: Quarterly on each December 31, March 31, June 30 and September 30</bullet>
+				<bullet>Day Count Fraction: ACT/360</bullet>
+			</bullets>
+			<programlisting><![CDATA[
+<feeLeg>
+  <periodicPayment>
+    <paymentFrequency>
+      <periodMultiplier>3</periodMultiplier>
+      <period>M</period>
+    </paymentFrequency>
+    <rollConvention>EOM</rollConvention>
+    <fixedAmountCalculation>
+      <calculationAmount>
+        <currency>USD</currency>
+        <amount>5000000</amount>
+      </calculationAmount>
+      <fixedRate>0.0085</fixedRate>
+      <dayCountFraction dayCountFractionScheme="http://www.fpml.org/spec/2004/
+day-count-fraction-1-0">ACT/360</dayCountFraction>
+    </fixedAmountCalculation>
+  </periodicPayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph> or in a Transaction Supplement</paragraph>
+			<programlisting><![CDATA[
+<feeLeg>
+  <periodicPayment>
+    <paymentFrequency>
+      <periodMultiplier>3</periodMultiplier>
+      <period>M</period>
+    </paymentFrequency>
+    <rollConvention>EOM</rollConvention>
+    <fixedAmountCalculation>
+      <fixedRate>0.0085</fixedRate>
+    </fixedAmountCalculation>
+  </periodicPayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph> Example 4 - Fixed Rate - Initial (Short) Stub:</paragraph>
+			<bullets>
+				<bullet>Effective Date: 30 September, 2002</bullet>
+				<bullet>Scheduled Termination Date: 1 November, 2007</bullet>
+				<bullet>Notional Amount: USD 5,000,000</bullet>
+				<bullet>Fixed Rate: .85%</bullet>
+				<bullet>Payment Frequency: 1 November 2002 and each February 1, May 1, August 1 and November 1</bullet>
+				<bullet>Day Count Fraction: ACT/360</bullet>
+			</bullets>
+			<programlisting><![CDATA[
+<feeLeg>
+  <periodicPayment>
+    <paymentFrequency>
+      <periodMultiplier>3</periodMultiplier>
+      <period>M</period>
+    </paymentFrequency>
+    <firstPaymentDate>2002-11-01</firstPaymentDate>
+    <rollConvention>1</rollConvention>
+    <fixedAmountCalculation>
+      <fixedRate>0.0085</fixedRate>
+    </fixedAmountCalculation>
+  </periodicPayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph/>
+			<paragraph> Example 5 - Fixed Rate - Initial (Long) Stub:</paragraph>
+			<bullets>
+				<bullet>Effective Date: 30 September, 2002</bullet>
+				<bullet>Scheduled Termination Date: 1 November, 2007</bullet>
+				<bullet>Notional Amount: USD 5,000,000</bullet>
+				<bullet>Fixed Rate: .85%</bullet>
+				<bullet>Payment Frequency: 1 February 2003 and each May 1, August 1, November 1 and February 1</bullet>
+				<bullet>Day Count Fraction: ACT/360</bullet>
+			</bullets>
+			<programlisting><![CDATA[
+<feeLeg>
+ <periodicPayment>
+    <firstPaymentDate>2003-02-01</firstPaymentDate>
+    <paymentFrequency>
+      <periodMultiplier>3</periodMultiplier>
+      <period>M</period>
+    </paymentFrequency>
+    <firstPaymentDate>2002-11-01</firstPaymentDate>
+    <rollConvention>1</rollConvention>
+    <fixedAmountCalculation>
+      <fixedRate>0.0085</fixedRate>
+    </fixedAmountCalculation>
+  </periodicPayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph> Example 6 - Fixed Amount - Single Payment:</paragraph>
+			<bullets>
+				<bullet>Effective Date: 1 November, 2002</bullet>
+				<bullet>Scheduled Termination Date: 1 November, 2007</bullet>
+				<bullet>Notional Amount: USD 5,000,000</bullet>
+				<bullet>Fixed Amount: USD 100,000</bullet>
+				<bullet>Payment Date: 2 November 2002</bullet>
+			</bullets>
+			<programlisting><![CDATA[
+<feeLeg>
+  <singlePayment>
+    <adjustablePaymentDate>2002-11-02</adjustablePaymentDate>
+    <fixedAmount>
+      <currency>USD</currency>
+      <amount>100000.00</amount>
+    </fixedAmount>
+  </singlePayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph> Example 7 - Upfront Fee combined with Fixed Rate Regular Schedule</paragraph>
+			<bullets>
+				<bullet>Effective Date: 1 November, 2002</bullet>
+				<bullet>Scheduled Termination Date: 1 November, 2007</bullet>
+				<bullet>Notional Amount: USD 5,000,000</bullet>
+				<bullet>Upfront Payment Amount: USD 100,000</bullet>
+				<bullet>Upfront Payment Date: 2 November 2002</bullet>
+				<bullet>Fixed Rate: .85%</bullet>
+				<bullet>Payment Frequency: Quarterly</bullet>
+				<bullet>Day Count Fraction: ACT/360</bullet>
+			</bullets>
+			<programlisting><![CDATA[
+<feeLeg>
+  <singlePayment>
+    <adjustablePaymentDate>2002-11-02</adjustablePaymentDate>
+    <fixedAmount>
+      <currency>USD</currency>
+      <amount>100000.00</amount>
+    </fixedAmount>
+  </singlePayment>
+  <periodicPayment>
+    <paymentFrequency>
+      <periodMultiplier>3</periodMultiplier>
+      <period>M</period>
+    </paymentFrequency>
+    <rollConvention>1</rollConvention>
+    <fixedAmountCalculation>
+      <fixedRate>0.0085</fixedRate>
+    </fixedAmountCalculation>
+  </periodicPayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph> Example 8 - Irregular Payment Schedule</paragraph>
+			<bullets>
+				<bullet>Effective Date: 1 November, 2002</bullet>
+				<bullet>Scheduled Termination Date: 1 November, 2007</bullet>
+				<bullet>Notional Amount: USD 5,000,000</bullet>
+				<bullet>Fixed Amount of USD 100,000 on 2 November 2002 and USD 50,000 on 2 December 2002 .</bullet>
+			</bullets>
+			<programlisting><![CDATA[
+<feeLeg>
+  <singlePayment>
+    <adjustablePaymentDate>2002-11-02</adjustablePaymentDate>
+    <fixedAmount>
+      <currency>USD</currency>
+      <amount>100000.00</amount>
+    </fixedAmount>
+  </singlePayment>
+  <singlePayment>
+    <adjustablePaymentDate>2002-12-02</adjustablePaymentDate>
+    <fixedAmount>
+      <currency>USD</currency>
+      <amount>50000.00</amount>
+    </fixedAmount>
+  </singlePayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph> Example 9 - Fixed Rate - Final (Short) Stub:</paragraph>
+			<bullets>
+				<bullet>Effective Date: 18 February, 2003</bullet>
+				<bullet>Scheduled Termination Date: 20 March, 2008</bullet>
+				<bullet>Notional Amount: USD 5,000,000</bullet>
+				<bullet>Fixed Rate: .9%</bullet>
+				<bullet>Payment Frequency: 20 March 2003 and each June 20, September 20 and March 20.</bullet>
+				<bullet>Day Count Fraction: ACT/360</bullet>
+			</bullets>
+			<programlisting><![CDATA[
+<feeLeg>
+  <periodicPayment>
+    <paymentFrequency>
+      <periodMultiplier>3</periodMultiplier>
+      <period>M</period>
+    </paymentFrequency>
+    <lastRegularPaymentDate>2003-03-20</lastRegularPaymentDate>
+    <rollConvention>20</rollConvention>
+    <fixedAmountCalculation>
+      <fixedRate>0.009</fixedRate>
+    </fixedAmountCalculation>
+  </periodicPayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph> Example 10 - Fixed Rate - Regular Schedule (Including Optional Cashflows):</paragraph>
+			<bullets>
+				<bullet>Effective Date: 1 November, 2002</bullet>
+				<bullet>Scheduled Termination Date: 1 November, 2003</bullet>
+				<bullet>Notional Amount: USD 5,000,000</bullet>
+				<bullet>Fixed Rate: .85%</bullet>
+				<bullet>Payment Frequency: Quarterly</bullet>
+				<bullet>Day Count Fraction: ACT/360</bullet>
+			</bullets>
+			<paragraph> Note that the adjustedPaymentDate element values have not been adjusted for any applicable business days.</paragraph>
+			<programlisting><![CDATA[
+<feeLeg>
+  <periodicPayment>
+    <paymentFrequency>
+      <periodMultiplier>3</periodMultiplier>
+      <period>M</period>
+    </paymentFrequency>
+    <rollConvention>1</rollConvention>
+    <fixedAmountCalculation>
+      <calculationAmount>
+        <currency>USD</currency>
+        <amount>5000000</amount>
+      </calculationAmount>
+      <fixedRate>0.0085</fixedRate>
+      <dayCountFraction dayCountFractionScheme="http://www.fpml.org/spec/2004/
+day-count-fraction-1-0">ACT/360</dayCountFraction>
+    </fixedAmountCalculation>
+    <adjustedPaymentDates>
+      <adjustedPaymentDate>2003-02-01</adjustedPaymentDate>
+      <fixedAmount>
+        <currency>USD</currency>
+        <amount>10625.00</amount>
+      </fixedAmount>
+    </adjustedPaymentDates>
+    <adjustedPaymentDates>
+      <adjustedPaymentDate>2003-05-01</adjustedPaymentDate>
+      <fixedAmount>
+        <currency>USD</currency>
+        <amount>10625.00</amount>
+      </fixedAmount>
+    </adjustedPaymentDates>
+    <adjustedPaymentDates>
+      <adjustedPaymentDate>2003-08-01</adjustedPaymentDate>
+      <fixedAmount>
+        <currency>USD</currency>
+        <amount>10625.00</amount>
+      </fixedAmount>
+    </adjustedPaymentDates>
+    <adjustedPaymentDates>
+      <adjustedPaymentDate>2003-11-01</adjustedPaymentDate>
+      <fixedAmount>
+        <currency>USD</currency>
+        <amount>10625.00</amount>
+      </fixedAmount>
+    </adjustedPaymentDates>
+  </periodicPayment>
+</feeLeg>
+                        ]]></programlisting>
+			<paragraph>Example 11 - firstPeriodStartDate - Novations Support</paragraph>
+			<paragraph>Suppose the following Old Transaction is Novated with the following information:</paragraph>
+			<bullets>
+				<bullet>Effective Date: 9 June, 2004</bullet>
+				<bullet>Scheduled Termination Date: 20 June, 2009</bullet>
+				<bullet>First Fixed Rate Payer Payment Date: 20 September, 2004</bullet>
+				<bullet>Novation Trade Date: 21 September, 2004</bullet>
+				<bullet>Novation Date: 22 September, 2004</bullet>
+			</bullets>
+			<paragraph>Old Transaction FpML (abbreviated) representation:</paragraph>
+			<programlisting><![CDATA[
+<creditDefaultSwap>
+  <generalTerms>
+    <effectiveDate>
+      <unadjustedDate>2004-06-09</unadjustedDate>
+      <dateAdjustments>
+        <businessDayConvention>NONE</businessDayConvention>
+      </dateAdjustments>
+    </effectiveDate>
+    <scheduledTerminationDate>
+      <adjustableDate>
+        <unadjustedDate>2009-06-20</unadjustedDate>
+        <dateAdjustments>
+          <businessDayConvention>NONE</businessDayConvention>
+        </dateAdjustments>
+      </adjustableDate>
+    </scheduledTerminationDate>
+    ...
+  </generalTerms>
+  <feeLeg>
+    <periodicPayment>
+      <paymentFrequency>
+        <periodMultiplier>3</periodMultiplier>
+        <period>M</period>
+      </paymentFrequency>
+      <firstPaymentDate>2004-09-20</firstPaymentDate>
+      <rollConvention>20</rollConvention>
+      <fixedAmountCalculation>
+        <calculationAmount>
+          <currency>EUR</currency>
+          <amount>5000000.0</amount>
+        </calculationAmount>
+        <fixedRate>0.0125</fixedRate>
+        <dayCountFraction dayCountFractionScheme="http://www.fpml.org/spec/2004/
+day-count-fraction-1-0">ACT/360</dayCountFraction>
+      </fixedAmountCalculation>
+    </periodicPayment>
+  </feeLeg>
+  ...
+</creditDefaultSwap>
+                        ]]></programlisting>
+			<paragraph>For the New Transaction the FpML representation would show:</paragraph>
+			<bullets>
+				<bullet>Effective Date: 22 September, 2004 (the Novation Date)</bullet>
+				<bullet>Scheduled Termination Date: 20 June, 2009</bullet>
+				<bullet>Scheduled Termination Date: 20 June, 2009</bullet>
+				<bullet>First Fixed Rate Payer Payment Date: 20 December, 2004</bullet>
+				<bullet>Initial Calculation Period Start Date (element firstPeriodStartDate): 20 September, 2004</bullet>
+			</bullets>
+			<paragraph>New Transaction FpML (abbreviated) representation:</paragraph>
+			<programlisting><![CDATA[
+<creditDefaultSwap>
+  <generalTerms>
+    <effectiveDate>
+      <unadjustedDate>2004-09-22</unadjustedDate>
+      <dateAdjustments>
+        <businessDayConvention>NONE</businessDayConvention>
+      </dateAdjustments>
+    </effectiveDate>
+    <scheduledTerminationDate>
+      <adjustableDate>
+        <unadjustedDate>2009-06-20</unadjustedDate>
+        <dateAdjustments>
+          <businessDayConvention>NONE</businessDayConvention>
+        </dateAdjustments>
+      </adjustableDate>
+    </scheduledTerminationDate>
+    ...
+  </generalTerms>
+  <feeLeg>
+    <periodicPayment>
+      <paymentFrequency>
+        <periodMultiplier>3</periodMultiplier>
+        <period>M</period>
+      </paymentFrequency>
+      <firstPeriodStartDate>2004-09-20</firstPeriodStartDate>
+      <firstPaymentDate>2004-12-20</firstPaymentDate>
+      <rollConvention>20</rollConvention>
+      <fixedAmountCalculation>
+        <calculationAmount>
+          <currency>EUR</currency>
+          <amount>5000000.0</amount>
+        </calculationAmount>
+        <fixedRate>0.0125</fixedRate>
+        <dayCountFraction dayCountFractionScheme="http://www.fpml.org/spec/2004/
+day-count-fraction-1-0">ACT/360</dayCountFraction>
+      </fixedAmountCalculation>
+    </periodicPayment>
+  </feeLeg>
+  ...
+</creditDefaultSwap>
+                      ]]></programlisting>
+			<paragraph>Example 12 - Periodic payments - stepping notional</paragraph>
+			<paragraph>A credit default swap pays 100bp every 3 months. The notional starts at 5M but steps down twice throughout the life of the deal (only the relevant portions of FpML are shown):</paragraph>
+			<programlisting><![CDATA[
+<feeLeg>
+  <periodicPayment>
+    <paymentFrequency>
+      <periodMultiplier>3</periodMultiplier>
+      <period>M</period>
+    </paymentFrequency>
+    <rollConvention>1</rollConvention>
+    <fixedAmountCalculation>
+      <calculationAmount>
+        <currency>USD</currency>
+        <amount>5000000</amount>
+        <step>
+          <stepDate>2002-03-01</stepDate>
+          <stepValue>4000000</stepValue>
+        </step>
+        <step>
+          <stepDate>2002-09-01</stepDate>
+          <stepValue>3000000</stepValue>
+        </step>
+      </calculationAmount>
+      <fixedRate>0.010</fixedRate>
+      <dayCountFraction>ACT/360</dayCountFraction>
+    </fixedAmountCalculation>
+  </periodicPayment>
+</feeLeg>
+<protectionTerms>
+  <calculationAmount>
+    <currency>USD</currency>
+    <amount>5000000</amount>
+    <step>
+      <stepDate>2002-03-01</stepDate>
+      <stepValue>4000000</stepValue>
+    </step>
+    <step>
+      <stepDate>2002-09-01</stepDate>
+      <stepValue>3000000</stepValue>
+    </step>
+  </calculationAmount>
+  <creditEvents>
+    <defaultRequirement>
+      <currency>USD</currency>
+      <amount>10000000</amount>
+    </defaultRequirement>
+	...
+				]]></programlisting>
+			<paragraph>Example 13 - Irregular Payments, stepping notional</paragraph>
+			<paragraph>In this example, payments are made at irregular intervals (note that there is no June payment). Also the amount of each payment is determined based on notional that change over time:</paragraph>
+			<programlisting><![CDATA[
+<feeLeg>
+  <singlePayment>
+    <adjustablePaymentDate>2001-12-01</adjustablePaymentDate>
+    <fixedAmount>
+      <currency>USD</currency>
+      <amount>230.50</amount>
+    </fixedAmount>
+  </singlePayment>
+  <singlePayment>
+    <adjustablePaymentDate>2002-03-01</adjustablePaymentDate>
+    <fixedAmount>
+      <currency>USD</currency>
+      <amount>219.20</amount>
+    </fixedAmount>
+  </singlePayment>
+  <singlePayment>
+    <adjustablePaymentDate>2002-9-01</adjustablePaymentDate>
+    <fixedAmount>
+      <currency>USD</currency>
+      <amount>500.00</amount>
+    </fixedAmount>
+</singlePayment>
+  <periodicPayment>
+     <fixedAmountCalculation>
+      <calculationAmount>
+        <currency>USD</currency>
+        <amount>5000000</amount>
+        <step>
+          <stepDate>2002-03-01</stepDate>
+          <stepValue>4000000</stepValue>
+        </step>
+        <step>
+          <stepDate>2002-09-01</stepDate>
+          <stepValue>3000000</stepValue>
+        </step>
+      </calculationAmount>
+      <fixedRate>0.010</fixedRate>
+      <dayCountFraction>ACT/360</dayCountFraction>
+    </fixedAmountCalculation>
+  </periodicPayment>
+</feeLeg>
+<protectionTerms>
+  <calculationAmount>
+    <currency>USD</currency>
+    <amount>5000000</amount>
+    <step>
+      <stepDate>2002-03-01</stepDate>
+      <stepValue>4000000</stepValue>
+    </step>
+    <step>
+      <stepDate>2002-09-01</stepDate>
+      <stepValue>3000000</stepValue>
+    </step>
+  </calculationAmount>
+	...
+				]]></programlisting>
+		</section>
+		<section name="Credit default swap index">
+			<paragraph>The payment information that appears in the transaction supplement representation of a credit default swap index trade is expressed in FpML by using the initialPayment and periodicPayment/fixedAmountCalculation elements.</paragraph>
+			<paragraph>Trades on credit default swap indices generally have an upfront payment associated with them. Unlike upfront payments on credit default swap trades, the initial payment can be from either protection buyer to protection seller or from protection seller to protection buyer. To address this requirement, an additional optional element called initialPayment has been added to feeLeg in FpML 4.1. This element is intended to be used solely in the representation of a credit default swap index trade.</paragraph>
+			<paragraph>The structure of initialPayment can be seen in figure 6. The major difference between initialPayment and singlePayment is that initialPayment allows the specification of which party is making the payment (payerPartyReference) and which is receiving it (receiverPartyReference).</paragraph>
+			<paragraph>Unlike a credit default swap trade, a credit index trade has two fixed rates associated with it:</paragraph>
+			<bullets>
+				<bullet>
+					<i>Fixed Rate</i>: Credit spread (“premium”) set at the time the index series is issued. Payments from the protection buyer to the protection seller are based on this value. It’s roughly analogous to the coupon on a fixed rate bond.</bullet>
+				<bullet>
+					<i>Market Fixed Rate</i>: Credit spread (“fair value”) of the index at a particular time. Varies over the life of the index depending on market conditions. This is the price quoted by the trading desks. It’s roughly analogous to the yield on a fixed rate bond.</bullet>
+			</bullets>
+			<paragraph>The present value of the difference between these two fixed rates is one of the two inputs to the calculation of the initial (e.g. upfront) payment. The other component is accrued interest.</paragraph>
+			<paragraph>Here is an example of the payment information associated with a trade and how that information appears in FpML:</paragraph>
+			<bullets>
+				<bullet>Initial Payment: EUR 10,000</bullet>
+				<bullet>Initial Payment Payer: XYZ Bank</bullet>
+				<bullet>Fixed Rate: .70%</bullet>
+				<bullet>Market Fixed Rate: .40%</bullet>
+			</bullets>
+			<programlisting><![CDATA[
+<feeLeg> 
+        <initialPayment> 
+                <payerPartyReference href="partyA"/> 
+                <receiverPartyReference href="partyB"/> 
+                <paymentAmount> 
+                        <currency>EUR</currency> 
+                        <amount>10000</amount>                 
+                </paymentAmount>             
+        </initialPayment> 
+        <periodicPayment> 
+                <fixedAmountCalculation> 
+                        <fixedRate>0.0070</fixedRate> 
+                </fixedAmountCalculation> 
+        </periodicPayment> 
+        <marketFixedRate>0.0040</marketFixedRate>   
+</feeLeg> 
+                        ]]></programlisting>
+		</section>
+		<section name="Mortgage derivatives">
+			<paragraph>The paymentDelay has been added as a boolean element as part of the feeLeg construct to support the ISDA definition associated with the fixed amount:</paragraph>
+			<table>
+				<tc column-width="5cm"/>
+				<tc column-width="8cm"/>
+				<tr>
+					<td>Fixed Amount:</td>
+					<td>[Fixed Amount definition for underlying with no payment delay]/[Fixed Amount definition for underlying with payment delay]</td>
+				</tr>
+			</table>
+			<paragraph>Parties should make a selection that is appropriate in view of the interest basis of the Reference Obligation as set out in the Underlying Instruments. The former version may be preferred if the Reference Obligation does not have a payment delay, and the latter if it is a security with a payment delay.</paragraph>
+			<paragraph>The schema definition states: “Applicable to CDS on MBS to specify whether payment delays are applicable to the fixed Amount. RMBS typically have a payment delay of 5 days between the coupon date of the reference obligation and the payment date of the synthetic swap. CMBS do not, on the other hand, with both payment dates being on the 25th of each month.”</paragraph>
+		</section>
+	</section>
+	<section name="protectionTerms">
+		<paragraph>The protectionTerms element, which appears in Figure 8, represents the information specified in the <i>FloatingPayment</i> section of the 2003 Confirmation. This is where the credit events and obligations that are applicable to the credit default swap trade are specified.</paragraph>
+		<paragraph>
+			<diagram imageSource="images/credit-derivatives/protectionTerms.jpg" title="protectionTerms"/>
+		</paragraph>
+		<paragraph>Figure 8: protectionTerms element</paragraph>
+		<paragraph>The only required child element of protectionTerms is calculationAmount. It represents the term <i>Floating Rate Payer Calculation Amount </i>in the 2003 Definitions.</paragraph>
+		<paragraph>In order to indicate that a particular Credit Event is applicable in an FpML credit default swap trade, an element whose name is the <i>Credit Event </i>it represents appears as a child of the creditEvents element. If a particular <i>Credit Event </i>has no attributes of its own (e.g. Bankruptcy), it appears as an empty element. On the other hand, if it does have attributes (e.g. Failure to Pay - Grace Period, Payment Requirement) then those attributes appear as child elements of the creditEvent.</paragraph>
+		<paragraph>In the following example, these credit events are applicable:</paragraph>
+		<bullets>
+			<bullet>Bankruptcy</bullet>
+			<bullet>Failure to Pay with Grace Period Extension not applicable and Payment Requirement of USD 1,000,000.</bullet>
+			<bullet>Restructuring (R)</bullet>
+			<bullet>Default Requirement of USD 10,000,000.</bullet>
+		</bullets>
+		<paragraph>And these conditions to credit event notice settlement apply:</paragraph>
+		<bullets>
+			<bullet>Both the Buyer and Seller are notifying parties.</bullet>
+			<bullet>Notice of Publicly Available Information is a Condition to Payment - defaults apply for Public Source(s) and Specified Number.</bullet>
+		</bullets>
+		<programlisting><![CDATA[
+<creditEvents>
+  <bankruptcy/>
+  <failureToPay>
+    <paymentRequirement>
+      <currency>USD</currency>
+      <amount>1000000</amount>
+    </paymentRequirement>
+  </failureToPay>
+  <restructuring>
+    <restructuringType restructuringScheme =
+      "http://www.fpml.org/spec/2003/restructuring-1-0">R</restructuringType>
+  </restructuring>
+  <creditEventNotice>
+    <notifyingParty>
+      <buyerPartyReference href = "abc"/>
+      <sellerPartyReference href = "def"/>
+    </notifyingParty>
+    <publiclyAvailableInformation>
+      <standardPublicSources/>
+      <specifiedNumber>2</specifiedNumber>
+    </publiclyAvailableInformation>
+  </creditEventNotice>
+</creditEvents>
+                ]]></programlisting>
+		<paragraph>Please note the following regarding the representation of the <i>Restructuring </i>credit event:</paragraph>
+		<bullets>
+			<bullet>If the <i>Restructuring </i>credit event is not applicable, no restructuring element should appear in the creditEvents element.</bullet>
+			<bullet>If <i>Restructuring</i> as defined in the 2003 Definitions is applicable and a full confirmation is being represented, then the restructuring element should appear and the restructuringType element contains one of the three restructuring codes (see below).</bullet>
+			<bullet>If <i>Restructuring</i> as defined in the 2003 Definitions is applicable and a transaction supplement is being represented, then only the restructuring element should appear (the actual restructuring type will be defined in the relevant master confirmation associated with the transaction supplement).</bullet>
+			<bullet>If the 1999 Definitions are used and a transaction supplement is being represented, the actual restructuring type needs to be explicitly specified in the XML instance using the restructuringType element (same as one would do for a long form) since the 1999 master agreements are silent on the actual restructuring type.</bullet>
+			<!-- text edited by BAL to eliminate nested list, which xsl-fo doesn't support -->
+		</bullets>
+		<paragraph>The legal restructuring codes are:</paragraph>
+		<bullets>
+			<bullet>
+				<b>ModR</b>: If <i> Restructuring Maturity Limitation and Fully Transferable Obligation</i> (Section 2.32 of the 2003 Definitions) applies.</bullet>
+			<bullet>
+				<b>ModModR</b>: If <i> Modified Restructuring Maturity Limitation and Conditionally Transferable Obligation</i> (Section 2.33 of the 2003 Definitions) applies. </bullet>
+			<bullet>
+				<b>R</b>: If neither <i>Restructuring Maturity Limitation and</i>
+				<i> Fully Transferable Obligation</i> or <i>Modified Restructuring Maturity</i>
+				<i>Limitation and Conditionally Transferable Obligation</i> are applicable.</bullet>
+		</bullets>
+		<section name="Mortgage derivatives">
+			<paragraph>Five credit event elements have been added as part of the CreditEvents container in order to support cds on derivatives: failureToPayPrincipal, failureToPayInterest, distressedRatingsDowngrade, maturityExtension and writedown. </paragraph>
+			<bullets>
+				<bullet><b>failureToPayInterest</b> and <b>failureToPayPrincipal</b> have been positioned as eligible credit events besides the pre-existing failureToPay element. The idea is that those new elements are distincts from this latter one, as they qualify the failure to pay in a manner that is explicit as part of the ISDA definitions. As such, there is no ambiguity. An alternative approach that consisted in qualifying this pre-existing failureToPay element was considered, but rejected because of its perceived level of indirection vis-à-vis the ISDA definitions.</bullet>
+				<bullet><b>distressedRatingsDowngrade</b>, <b>maturityExtension</b> and <b>writedown</b>: these three additional credit events have similarly been specified as empty elements, using the Empty type. Presence of the element as part of the instance document will then suffice to qualify any of those as an applicable credit event.</bullet>
+			</bullets>
+			<paragraph>Mortgage CDS introduce the concept of floating amount events, which is not applicable to corporate CDS contracts.</paragraph>
+			<paragraph>
+				<diagram imageSource="images/credit-derivatives/floatingAmountEvents.jpg" title="floatingAmountEvents"/>
+			</paragraph>
+			<bullets>
+				<bullet>Specifies the eligible floating rate payment events through the following elements which are contained within the FloatingAmountEvents complex type: <bullets>
+						<bullet>principalShortfall;</bullet>
+						<bullet>interestShortfall;</bullet>
+						<bullet>writedown.</bullet>
+					</bullets>
+				</bullet>
+				<bullet>The provisions that might be applicable in case the interest short fall applies (non-optional <b>floatingAmountProvision</b> extension).</bullet>
+				<bullet>The events that can constitute to additional fixed payments (non-optional <b>additionalFixedPayment</b> extension): <bullets>
+						<bullet>interestShortfallReimbursement;</bullet>
+						<bullet>principalShortfallReimbursement;</bullet>
+						<bullet>The writedownReimbursement.</bullet>
+					</bullets>
+				</bullet>
+			</bullets>
+		</section>
+		<paragraph>The optional obligations element has a category child element that represents the <i>Obligation Category </i>term. The ObligationCategory type is an enumeration that consists of values representing the following categories:</paragraph>
+		<bullets>
+			<bullet>Payment</bullet>
+			<bullet>Borrowed Money</bullet>
+			<bullet>Reference Obligations Only</bullet>
+			<bullet>Bond</bullet>
+			<bullet>Loan</bullet>
+			<bullet>Bond or Loan</bullet>
+		</bullets>
+		<paragraph/>
+		<paragraph>ISDA published in September 2004 additional provisions for U.S. Municipal Entity as Reference Entity (see <link url="http://www.isda.org/publications/pdf/additionalprovisions.pdf">http://www.isda.org/publications/pdf/additionalprovisions.pdf</link>) and the associated form of confirmation (see <link url="http://www.isda.org/publications/docs/municdsconfirmation.doc">http://www.isda.org/publications/docs/municdsconfirmation.doc</link>) introduced three additional terms which could be selected as Obligation Characteristics and Deliverable Obligation Characteristics. These were:</paragraph>
+		<bullets>
+			<bullet>Full Faith and Credit Obligation Liability</bullet>
+			<bullet>General Fund Obligation Liability</bullet>
+			<bullet>Revenue Obligation Liability</bullet>
+		</bullets>
+		<paragraph>The confirmation implied only one can be selected at a time.</paragraph>
+		<paragraph>These three elements were added as empty elements within an optional choice group to the corresponding Obligations and DeliverableObligations complex types.</paragraph>
+		<paragraph>
+			<i>Obligation Characteristics</i> are defined in a manner similar to credit events. In other words, each <i>Obligation Characteristic</i> has its own element. The applicability of the characteristic is indicated by the appearance of its corresponding obligationCharactersitic element. </paragraph>
+		<paragraph/>
+	</section>
+	<section name="physicalSettlementTerms and cashSettlementTerms">
+		<paragraph>If settlement terms are specified in an &fpml.version.string; credit default swap, then the settlement method of <i>Physical Settlement </i>or <i>Cash Settlement </i>is specified by the presence of either the physicalSettlementTerms or the cashSettlementTerms element respectively.</paragraph>
+		<paragraph>The physicalSettlementTerms element, which appears in Figure 8, represents the information specified in the <i>Settlement Terms- Terms Relating to Physical Settlement </i>section of the 2003 Confirmation. </paragraph>
+		<paragraph>The physicalSettlementPeriod contains one of three elements to represent the following conditions:</paragraph>
+		<bullets>
+			<bullet>businessDaysNotSpecified: Section 8.5/8.6 of the 1999/2003 CD Definitions applicable.</bullet>
+			<bullet>businessDays: Explicit number of business days.</bullet>
+			<bullet>maximumBusinessDays: Section 8.5/8.6 of the 1999/2003 CD Definitions capped at a specific number of business days, e.g. 10 days.</bullet>
+		</bullets>
+		<paragraph/>
+		<paragraph>The optional deliverableObligations element is defined in a manner similar to the obligations element. The <i>Deliverable Obligation Category</i> is specified with the category element, which is of type ObligationCategory. Similar to an <i>Obligation Characteristic</i>, the applicability of a <i>Deliverable Obligation Characteristic</i> is indicated by the appearance of its corresponding element. It also bears mentioning that the applicability of <i>Partial Cash Settlement</i>appears as child element of the corresponding <i>Deliverable Obligation Characteristic</i> element.</paragraph>
+		<paragraph>
+			<diagram imageSource="images/credit-derivatives/physicalSettlementTerms.jpg" title="physicalSettlementTerms" width="600"/>
+		</paragraph>
+		<paragraph>Figure 9: physicalSettlementTerms element</paragraph>
+		<paragraph>The cashSettlementTerms element, which appears in Figure 10, represents the information specified in the <i>Settlement Terms- Terms Relating to Cash Settlement </i>section of the 2003 Confirmation. The mapping between this element and its corresponding section of the confirm is very straightforward. </paragraph>
+		<paragraph>
+			<diagram imageSource="images/credit-derivatives/cashSettlementTerms.jpg" title="cashSettlementTerms"/>
+		</paragraph>
+		<paragraph>Figure 10: cashSettlementTerms element</paragraph>
+	</section>
+	<section name="creditDefaultSwapOption">
+		<paragraph>The creditDefaultSwapOption element defines the CDS option product in FpML.</paragraph>
+		<paragraph>The strike can be defined as spread, price or as the fixed rate. </paragraph>
+		<paragraph>
+			<diagram imageSource="images/credit-derivatives/creditDefaultSwapOption.jpg" title="creditDefaultSwapOption"/>
+		</paragraph>
+		<section name="Option Components">
+			<section name="OptionBase">
+				<paragraph>
+					<diagram imageSource="images/bond-options/OptionBase.jpg" title="OptionBase"/>
+				</paragraph>
+				<paragraph>The OptionBase type defines the schema structure associated with optionType: The type of option transaction. From a usage standpoint, put/call is the default option type, while payer/receiver indicator is used for options index credit default swaps as well as the swaptions. Straddle is used for the case of straddle strategy, which combines a call and a put with the same strike. The optionType is to be used if the underlyer does not carry any mention of the resulting trade direction as well as in the case of a straddle. The forward entry will be deprecated as part of the 5.0 version and the integration of the equity option into this schema.</paragraph>
+			</section>
+			<section name="OptionBaseExtended">
+				<paragraph>Incorporates features that are not underlyer-specific and cannot be integrated as part of the OptionBase because of backward compatibility reasons with the eqd schema.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/bond-options/OptionBaseExtended.jpg" title="OptionBaseExtended"/>
+				</paragraph>
+				<section name="Premium">
+					<paragraph>The premium construct has a similar approach than the swaption (i.e. premium based upon a premium construct), but introduces a simplified payment that does not incorporate the settlement features. In order to make this construct forward applicable to the equity options, this new SimplePayment is then extended to incorporate some premium-specific concepts that currently exist as part of the eqd schema.</paragraph>
+					<paragraph>
+						<diagram imageSource="images/bond-options/premium.jpg" title="premium"/>
+					</paragraph>
+				</section>
+			</section>
+		</section>
+	</section>
+	<section name="Credit Event Notice">
+		<section name="Background">
+			<paragraph>The 2003 ISDA Credit Derivatives Definitions define "Credit Event Notice" as an irrevocable notice from a Notifying Party to the other party that describes a Credit Event that occurred.</paragraph>
+			<paragraph>A Credit Event Notice must contain a description in reasonable detail of the facts relevant to the determination that a Credit Event has occurred.</paragraph>
+			<bullets>
+				<bullet>
+					<link url="confirmations/cd-ExhibitB2003CDDefinitions.pdf">EXHIBIT B to 2003 Credit Derivatives Definitions (pdf file)</link>
+				</bullet>
+			</bullets>
+			<paragraph>&fpml.version.string; supports Credit Event Notices. Credit Event Notice is implemented in FpML as static document (DataDocument) and notification message ( both described below).</paragraph>
+			<paragraph>The existence of a static document representation (DataDocument) was a result of two main requirements defined by the Credit Derivatives Working Group:</paragraph>
+			<bullets>
+				<bullet>It makes the relationship to the corresponding ISDA legal framework more understandable.</bullet>
+				<bullet>Other messaging standards allow an FpML document as payload.</bullet>
+			</bullets>
+		</section>
+		<section name="Implementation">
+			<bullets>
+				<bullet>The representation as static document required the introduction of a new "event" element in the DataDocument. As mentioned before, Credit Event Notice is also modeled in the messaging framework as notification message.</bullet>
+				<bullet>The static document approach constrains the current DataDocument structure, introducing an "xsd:choice" element. The reason for that was to avoid permutations between the existing elements.</bullet>
+			</bullets>
+			<paragraph>
+				<diagram imageSource="images/main/DataDocument.jpg" title="DataDocument"/>
+			</paragraph>
+			<programlisting><![CDATA[
+<xsd:complexType name="DataDocument">
+        <xsd:annotation>
+            <xsd:documentation xml:lang="en">A type defining a content model that is backwards
+                compatible with older FpML releases and which can be used to contain sets of data
+                without expressing any processing intention.</xsd:documentation>
+        </xsd:annotation>
+        <xsd:complexContent>
+            <xsd:extension base="Document">
+                <xsd:sequence>
+                    <xsd:group ref="Validation.model"/>
+                    <xsd:choice>
+                        <xsd:sequence>
+                            <xsd:element name="trade" type="Trade"  minOccurs=”0” maxOccurs="unbounded">
+                                <xsd:annotation>
+                                    <xsd:documentation xml:lang="en">The root element in an FpML
+                                        trade document.</xsd:documentation>
+                                </xsd:annotation>
+                            </xsd:element>
+                            <xsd:element name="portfolio" type="Portfolio" minOccurs="0" maxOccurs="unbounded">
+                                <xsd:annotation>
+                                    <xsd:documentation xml:lang="en">An arbitrary grouping of trade
+                                        references (and possibly other portfolios).</xsd:documentation>
+                                </xsd:annotation>
+                            </xsd:element>
+                        </xsd:sequence>
+                        <xsd:sequence>
+                            <xsd:element ref="event" maxOccurs="unbounded">
+                                <xsd:annotation>
+                                    <xsd:documentation xml:lang="en">A business event.</xsd:documentation>
+                                </xsd:annotation>
+                            </xsd:element>
+                        </xsd:sequence>
+                    </xsd:choice>
+                    <xsd:element name="party" type="Party" minOccurs="0" maxOccurs="unbounded">
+                        <xsd:annotation>
+                            <xsd:documentation xml:lang="en">The parties obligated to make payments
+                                from time to time during the term of the trade. This will include,
+                                at a minimum, the principal parties involved in the swap or forward
+                                rate agreement. Other parties paying or receiving fees, commissions
+                                etc. must also be specified if referenced in other party payments.</xsd:documentation>
+                        </xsd:annotation>
+                    </xsd:element>
+                </xsd:sequence>
+            </xsd:extension>
+        </xsd:complexContent>
+    </xsd:complexType>
+                ]]></programlisting>
+			<bullets>
+				<bullet>The “event” element is a substitution group for "creditEventNotice". This means that "creditEventNotice will appear in the instance document, not "event".</bullet>
+				<bullet>The "creditEventNotification" message is an extension of a "NotificationMessage". It adds a single element called "creditEventNotice" with type "CreditEventNoticeDocument" to the notification message content.</bullet>
+			</bullets>
+			<paragraph>
+				<diagram imageSource="images/credit-derivatives/CreditEventNotification.jpg" title="CreditEventNotification"/>
+			</paragraph>
+			<bullets>
+				<bullet>Why "CreditEventNoticeDocument" type? Because the "CreditEventNotice" type was already defined in the Credit Derivatives subschema (This type is used to represent the Credit Event Notice information specified on a full confirmation. It is used to specify things like the notifying party and number of public sources. There was a name collision so the group decided to define "CreditEventNoticeDocument" as type containing the business document model. </bullet>
+				<bullet>"creditEventNoticeDocument" is an extension of "Event" type. "Event" type is a container of events. It only contains "eventId" (an optional element to provide a unique id for each event). The idea is that this container will group other event structures.</bullet>
+			</bullets>
+			<paragraph>
+				<diagram imageSource="images/main/event.jpg" title="event"/>
+			</paragraph>
+			<paragraph>The "creditEventNotice" element defines the content model for Credit Event Notice:</paragraph>
+			<paragraph>
+				<diagram imageSource="images/credit-derivatives/creditEventNotice.jpg" title="creditEventNotice"/>
+			</paragraph>
+			<section name="Description of some of the elements">
+				<paragraph>
+					<b>eventId</b> - An event reference identifier allocated by a party. FpML does not define the domain values associated with this element. Note that the domain values for this element are not strictly an enumerated list.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/main/eventId.jpg" title="eventId"/>
+				</paragraph>
+				<paragraph>
+					<b>affectedTransactions</b> - Trades affected by this event.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/credit-derivatives/AffectedTransactions.jpg" title="AffectedTransactions"/>
+				</paragraph>
+				<paragraph>The rationale for introducing a container for trade identifiers is because an individual trade can be referenced by 2 different partyTradeIdentifier elements - each allocated by a different party. So Bank A may know the trade as 123 and also know that their counterparty Bank B knows it as 567 and they'd wish to include both identifiers in the credit event notice but need to make it clear that 123 and 567 refer to the same trade.</paragraph>
+				<paragraph>
+					<b>referenceEntity:</b>
+				</paragraph>
+				<paragraph>
+					<diagram imageSource="images/credit-derivatives/referenceEntity.jpg" title="referenceEntity"/>
+				</paragraph>
+				<paragraph>
+					<b>creditEvent</b> - Modeled as a substitution group in order to facilitate its extension. Each one of the possible values (bankruptcy, failureToPay, obligationDefault, obligationAcceleration, repudiationMoratorium, and restructuring) has its own complex type which extends the CreditEvent type. It has exactly the same behavior as an xsd:choice but it’s more extensible.</paragraph>
+				<paragraph>
+					<diagram imageSource="images/credit-derivatives/creditEvent.jpg" title="creditEvent"/>
+				</paragraph>
+				<paragraph>
+					<b>publiclyAvailableInformation</b> - Modeled to describe the resource that contains the media representation of the business event. For example, can describe a file or a URL that represents the resource. This is the description of the different elements describing the resource:</paragraph>
+				<bullets>
+					<bullet>resourceId (mandatory): The unique identifier of the resource within the event.</bullet>
+					<bullet>language (optional): Indicates the language of the resource, described using the ISO 639-2/T Code.</bullet>
+					<bullet>sizeInBytes (optional): Indicates the size of the resource in bytes. Could be used by the end user to estimate the download time and storage needs.</bullet>
+					<bullet>length (optional): Indicates the length of the product. For example, if the product were a PDF file, the length would be in pages.</bullet>
+					<bullet>mimeType (mandatory): Indicates the type of media used to store the content. mimeType is used to determine the software product(s) that can read the content. MIME Types are described in RFC 2046.</bullet>
+					<bullet>name (optional): The name of the resource.</bullet>
+					<bullet>comments (optional): Any additional comments that are deemed necessary. For example, which software version is required to open the document? Or, how does this resource relate to the others for this event?</bullet>
+					<bullet>url (optional): Indicates the URL at which the resource can be found.</bullet>
+				</bullets>
+				<paragraph>
+					<diagram imageSource="images/credit-derivatives/publiclyAvailableInformation.jpg" title="publiclyAvailableInformation"/>
+				</paragraph>
+			</section>
+			<section name="Examples">
+				<paragraph>This is an example of Credit Event Notice document: <link url="confirmations/cd-example-credit-event-notice.pdf">Credit Event Notice Sample (pdf file)</link>
+				</paragraph>
+				<paragraph>The following two FpML instance documents are based on this example:</paragraph>
+				<bullets>
+					<bullet>
+						<link url="../xml/credit-derivatives/cdcen-ex01-credit-event-notice-message.xml">Credit Event Notice as notification message (xml file)</link>
+					</bullet>
+					<bullet>
+						<link url="../xml/credit-derivatives/cdcen-ex01-credit-event-notice-document.xml">Credit Event Notice as static document (xml file)</link>
+					</bullet>
+				</bullets>
+			</section>
+		</section>
+	</section>
+	<section name="Appendix A: Naming differences between &fpml.version.string; Credit Derivatives Subschema and 2003 ISDA Credit Derivatives Definitions">
+		<paragraph>There are several places in the &fpml.version.string; Credit Derivatives Subschema where the element names diverge from the names used for terms in the 2003 Definitions. These names are listed in the table that appear in Figure 11.</paragraph>
+		<table>
+			<tc column-width="5cm"/>
+			<tc column-width="8cm"/>
+			<tc column-width="3cm"/>
+			<tc column-width="2cm"/>
+			<tr>
+				<td>
+					<paragraph>
+						<b>FpML Element Name</b>
+					</paragraph>
+				</td>
+				<td>
+					<paragraph>
+						<b>2003 Definitions</b>
+					</paragraph>
+				</td>
+				<td>
+					<paragraph>
+						<b>Existing FpML</b>
+						<b>Element</b>
+					</paragraph>
+				</td>
+				<td>
+					<paragraph>
+						<b>Clarity</b>
+					</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>sellerPartyReference</paragraph>
+				</td>
+				<td>
+					<paragraph>Floating Rate Payer</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>buyerPartyReference</paragraph>
+				</td>
+				<td>
+					<paragraph>Fixed Rate Payer</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>dateAdjustments</paragraph>
+				</td>
+				<td>
+					<paragraph>Business Day, Business Day Convention</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+				<td/>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>obligationId</paragraph>
+				</td>
+				<td>
+					<paragraph>CUSIP/ISIN</paragraph>
+				</td>
+				<td/>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>feeLeg</paragraph>
+				</td>
+				<td>
+					<paragraph>Fixed Payments</paragraph>
+				</td>
+				<td/>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>protectionTerms</paragraph>
+				</td>
+				<td>
+					<paragraph>Floating Payment</paragraph>
+				</td>
+				<td/>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>calculationAmount</paragraph>
+				</td>
+				<td>
+					<paragraph>Fixed Rate Payer Calculation Amount, Floating Rate Payer Calculation Amount</paragraph>
+				</td>
+				<td/>
+				<td>
+					<paragraph> X</paragraph>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>valuationDate</paragraph>
+				</td>
+				<td>
+					<paragraph>Valuation Date</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+				<td>
+					<paragraph/>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>valuationTime</paragraph>
+				</td>
+				<td>
+					<paragraph>Valuation Time</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+				<td>
+					<paragraph/>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>accruedInterest</paragraph>
+				</td>
+				<td>
+					<paragraph>Quotations</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+				<td>
+					<paragraph/>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>excluded</paragraph>
+				</td>
+				<td>
+					<paragraph>Excluded Obligations</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+				<td>
+					<paragraph/>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>excluded</paragraph>
+				</td>
+				<td>
+					<paragraph>Excluded Deliverable Obligations</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+				<td>
+					<paragraph/>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>category</paragraph>
+				</td>
+				<td>
+					<paragraph>Obligation Category</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+				<td>
+					<paragraph/>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>category</paragraph>
+				</td>
+				<td>
+					<paragraph>Deliverable Obligation Category</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+				<td>
+					<paragraph/>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<paragraph>calculationAgentPartyReference</paragraph>
+				</td>
+				<td>
+					<paragraph>Calculation Agent</paragraph>
+				</td>
+				<td>
+					<paragraph>X</paragraph>
+				</td>
+				<td>
+					<paragraph/>
+				</td>
+			</tr>
+		</table>
+		<paragraph>Figure 11: Naming differences between &fpml.version.string; and the 2003 definitions (incomplete).</paragraph>
+		<paragraph>The table also indicates the reason why the FpML name diverges from the name used in the 2003 definitions. There are only two reasons for diverging:</paragraph>
+		<paragraph/>
+		<bullets>
+			<bullet> An appropriate FpML element already existed, but this element did not have the same name as the corresponding term in the 2003 Definitions.</bullet>
+			<bullet> WG members thought a different name would provide greater clarity to FpML users. </bullet>
+		</bullets>
+	</section>
+</section>

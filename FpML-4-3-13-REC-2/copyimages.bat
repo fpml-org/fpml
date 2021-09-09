@@ -1,0 +1,34 @@
+@echo off
+rem Author:  Brian Lynn, Gem Soup LLC for ISDA
+rem March. 2003
+rem copyright ISDA, 2003
+rem
+echo Copy Image Files
+echo ================
+call env
+set TARGET=%HTMLDIR%\images
+
+rem clear out the directory
+if exist %TARGET% rd /s /q %TARGET%
+md %TARGET%
+
+rem copy files from source to images directory
+
+copy src\*.gif %TARGET%
+xcopy /i /q /y  src\credit-derivatives\images %TARGET%\credit-derivatives
+rem xcopy /i /q /y  src\commodity-derivatives\images %TARGET%\commodity-derivatives
+xcopy /i /q /y  src\interest-rate-derivatives\images %TARGET%\interest-rate-derivatives
+xcopy /i /q /y  src\fx-derivatives\images %TARGET%\fx-derivatives
+xcopy /i /q /y  src\equity-options\images %TARGET%\equity-options
+xcopy /i /q /y  src\equity-swaps\images %TARGET%\equity-swaps
+xcopy /i /q /y  src\correlation-swaps\images %TARGET%\correlation-swaps
+xcopy /i /q /y  src\variance-swaps\images %TARGET%\variance-swaps
+xcopy /i /q /y  src\dividend-swaps\images %TARGET%\dividend-swaps
+xcopy /i /q /y  src\main\images %TARGET%\main
+rem xcopy /i /q /y  src\architecture\images %TARGET%\architecture
+xcopy /i /q /y  src\messaging\images %TARGET%\messaging
+rem xcopy /i /q /y  src\repo\images %TARGET%\repo
+xcopy /i /q /y  src\bond-options\images %TARGET%\bond-options
+xcopy /i /q /y  src\valuation\images %TARGET%\valuation
+xcopy /i /q /y  src\images %TARGET%
+xcopy /i /q /y  src\images %HTMLDIR%\svg
