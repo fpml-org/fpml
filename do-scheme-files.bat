@@ -15,14 +15,14 @@ if not "%REF_DATA_LOCATION%" == "" copy /y "%REF_DATA_LOCATION%"\fpml_reference_
 md codelisttemp
 
 rem basic ones from schemeDefinitions only 
-set WD=codelist
-if not exist %WD% mkdir %WD%
-del /q %WD%\*.*
+rem set WD=codelist
+rem if not exist %WD% mkdir %WD%
+rem del /q %WD%\*.*
 %SAXON8OLD% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="no.excel"
 rem FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
 rem copy codelisttemp\*.xml %WD%\
-copy src\codelist\*.xsd %WD%\
-copy src\codelist\*.txt %WD%\
+rem copy src\codelist\*.xsd %WD%\
+rem copy src\codelist\*.txt %WD%\
 
 
 rem code lists from schemeDefinitions and Excel, no metadata at all
@@ -35,7 +35,7 @@ rem copy src\codelist\*.xsd %WD%\
 rem copy src\codelist\*.txt %WD%\
 
 rem code lists from schemeDefinitions and Excel, basic metadata 
-set WD=codelist_2_0_wd_free_metadata
+set WD=codelist
 if not exist %WD% mkdir %WD%
 del /q %WD%\*.*
 %SAXON8OLD% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="basic.excel" extended="demo"
@@ -46,7 +46,7 @@ copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.txt %WD%\
 
 rem code lists from schemeDefinitions and Excel, full metadata 
-set WD=codelist_2_0_wd_enhanced_metadata
+set WD=codelist_enhanced_metadata
 if not exist %WD% mkdir %WD%
 del /q %WD%\*.*
 %SAXON8OLD% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="enhanced.excel" extended="full"

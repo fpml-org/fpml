@@ -10,8 +10,8 @@ call env
 set SCOPE=%1
 if "%SCOPE%" == "" set SCOPE=no.excel
 if "%SCOPE%" == "no.excel" set SCHEMEPATH=
-if "%SCOPE%" == "basic.excel" set SCHEMEPATH=_2_0_wd_free_metadata
-if "%SCOPE%" == "enhanced.excel" set SCHEMEPATH=_2_0_wd_enhanced_metadata
+if "%SCOPE%" == "basic.excel" set SCHEMEPATH=
+if "%SCOPE%" == "enhanced.excel" set SCHEMEPATH=_enhanced_metadata
 
 set TARGET=%SCHEMEDIR%%SCHEMEPATH%
 echo TARGET is %TARGET%
