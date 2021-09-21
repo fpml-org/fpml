@@ -654,15 +654,21 @@
 				<xsl:apply-templates mode="output-extended-calc-params" select="."/>
 			</xsl:when>
 			<xsl:otherwise>
-				<xsl:apply-templates mode="copy-metadata-field" select="method"/>
-				<xsl:if test="froType='OIS'">
-					<doc:calculationMethod version="2006">OIS</doc:calculationMethod>
-				</xsl:if>
+				<xsl:apply-templates mode="output-basic-calc-params" select="."/>
 			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>
 
-	<xsl:template match="index[not(supportedDefinition='2021')]" mode="output-extended-calc-params" priority="100"/>
+	<xsl:template match="index[not(supportedDefinition='2021')]" mode="output-extended-calc-params" priority="100">
+		<xsl:apply-templates mode="output-basic-calc-params" select="."/>
+	</xsl:template>
+
+	<xsl:template match="index" mode="output-basic-calc-params" priority="100">
+		<xsl:apply-templates mode="copy-metadata-field" select="method"/>
+		<xsl:if test="froType='OIS'">
+			<doc:calculationMethod version="2006">OIS</doc:calculationMethod>
+		</xsl:if>
+	</xsl:template>
 
 	<xsl:template match="index" mode="output-extended-calc-params" priority="10">
 		<xsl:apply-templates mode="copy-metadata-field" select="category"/>
