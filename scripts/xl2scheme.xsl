@@ -623,6 +623,8 @@
 		</doc:calculationParameters>
 	</xsl:template>
 
+	<xsl:template match="index[not(supportedDefinition='2021')]" mode="extended-definitions" priority="100"/>
+
 	<xsl:template match="index" mode="extended-definitions" priority="-1">
 		<xsl:variable name="ccy" select="currency"/>
 		<xsl:if test="count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy]">
@@ -659,6 +661,8 @@
 			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>
+
+	<xsl:template match="index[not(supportedDefinition='2021')]" mode="output-extended-calc-params" priority="100"/>
 
 	<xsl:template match="index" mode="output-extended-calc-params" priority="10">
 		<xsl:apply-templates mode="copy-metadata-field" select="category"/>
