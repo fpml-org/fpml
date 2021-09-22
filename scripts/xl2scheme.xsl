@@ -696,7 +696,7 @@
 				<xsl:apply-templates mode="copy-metadata-field" select="fixingOffsetPeriod">
 					<xsl:with-param name="name" select="'period'"/>
 				</xsl:apply-templates>
-				<xsl:apply-templates mode="fixing-offset-business-center" select="*"/>
+				<xsl:apply-templates mode="fixing-offset-business-center" select="."/>
 			</doc:fixingOffset>
 			<xsl:apply-templates mode="alternative-fixing-offset" select="."/>
 		</xsl:if>
@@ -786,7 +786,7 @@
 			<xsl:apply-templates mode="copy-metadata-field" select="alternativeFixingOffsetPeriod">
 				<xsl:with-param name="name" select="'period'"/>
 			</xsl:apply-templates>
-			<xsl:apply-templates mode="fixing-offset-business-center" select="*"/>
+			<xsl:apply-templates mode="fixing-offset-business-center" select="."/>
 			<xsl:choose>
 				<xsl:when test="alternativeFixingOffsetBusinessCenter">
 					<xsl:apply-templates mode="copy-metadata-field" select="alternativeFixingOffsetBusinessCenter">
