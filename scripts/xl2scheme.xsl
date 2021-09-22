@@ -623,7 +623,6 @@
 		</doc:calculationParameters>
 	</xsl:template>
 
-	<xsl:template match="index[not(supportedDefinition='2021')]" mode="extended-definitions" priority="100"/>
 
 	<xsl:template match="index" mode="extended-definitions" priority="-1">
 		<xsl:variable name="ccy" select="currency"/>
