@@ -295,7 +295,7 @@
 	<xsl:template match="floatingRateOptions" mode="code-definition" >The unique string/code identifying the ISDA floating rate option, e.g. USD-LIBOR-BBA</xsl:template>
 	<xsl:template match="currencies" mode="code-definition" >The unique ISO 3-character currency code identifying the currency, e.g. USD</xsl:template>
 	<xsl:template match="businessCenters" mode="code-definition" >The unique string/code identifying the business center, usually a 4-character code based on a 2-character ISO country code and a 2 character code for the city, but with exceptions for special cases such as index publication calendars, as described above.</xsl:template>
-	<xsl:template match="administrators" mode="code-definition" >The unique string/code identifying the administrator</xsl:template>
+	<xsl:template match="administrators" mode="code-definition" >The unique string/code identifying the administrator.</xsl:template>
 	<xsl:template match="benchmarks" mode="code-definition" >The unique string/code identifying the benchmark rate.</xsl:template>
 	<xsl:template match="*" mode="code-definition" >The unique string/code identifying the value</xsl:template>
 
@@ -413,7 +413,7 @@
 		<doc:field name="Fixing Offset Definition" section="doc:calculationParameters" tagName="doc:fixingOffsetDefinition" source="2021 FRO Matrix">Fixing Day offset as defined in the Fixing Day column for the FRO in the Floating Rate Matrix.</doc:field>
 		<doc:field name="Fixing Offset Period Multiplier" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:periodMultiplier" source="2021 FRO Matrix">Default fixing offset period multiplier as defined in the Fixing Offset Definition.</doc:field>
 		<doc:field name="Fixing Offset Period" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:period" source="2021 FRO Matrix">Default fixing offset period (typically days) as defined in the Fixing Offset Definition.</doc:field>
-		<!--<doc:field name="Fixing Offset Business Center" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:businessCenter" source="2021 FRO Matrix">Business Centers for fixing offset as defined Fixing Offset Definition.</doc:field>-->
+		<doc:field name="Fixing Offset Business Center" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:fixingOffsetBusinessCenter" source="2021 FRO Matrix">Business Centers for fixing offset as defined Fixing Offset Definition.</doc:field>
 		
 		<doc:field name="(Alternative) Fixing Offset Period Multiplier" section="doc:calculationParameters/doc:fixingOffset[doc:indexTenor]" tagName="doc:periodMultiplier" source="2021 FRO Matrix">Alternative fixing offset period multiplier where any specified condition applies as defined Fixing Offset Definition.</doc:field>
 		<doc:field name="(Alternative) Fixing Offset Period" section="doc:calculationParameters/doc:fixingOffset[doc:indexTenor]" tagName="doc:period" source="2021 FRO Matrix">Alternative fixing offset period where any specified condition applies (typically days) as defined Fixing Offset Definition.</doc:field>
