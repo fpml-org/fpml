@@ -637,12 +637,10 @@
 		<xsl:apply-templates mode="copy-metadata-field" select="updateDate"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="lastUpdatedIn"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="endDate"/>
-		<xsl:apply-templates mode="copy-metadata-field" select="administrator"/>
-		<!--
-		<xsl:apply-templates mode="copy-metadata-field" select="administratorWebsite"/>
-		<xsl:apply-templates mode="copy-metadata-field" select="inLoan"/>
-		-->
-		<xsl:apply-templates mode="copy-metadata-field" select="designatedMaturity"/>
+		<xsl:if test="supportedDefinition = '2021'"> 
+			<xsl:apply-templates mode="copy-metadata-field" select="administrator"/>
+			<xsl:apply-templates mode="copy-metadata-field" select="designatedMaturity"/>
+		</xsl:if>
 	</xsl:template>
 
 
