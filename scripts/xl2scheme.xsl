@@ -525,7 +525,7 @@
 	<xsl:template mode="source" match="index[source]" priority="1000"><xsl:value-of select="source"/></xsl:template>
 	<xsl:template mode="source" match="index[name='CLP-TNA']">EMTA-ISDA</xsl:template>
 	<xsl:template mode="source" match="index">ISDA</xsl:template>
-	<xsl:template mode="source" match="*[souurce" priority="1"><xsl:value-of select="source"/></xsl:template>
+	<xsl:template mode="source" match="*[source]" priority="1"><xsl:value-of select="source"/></xsl:template>
 	<xsl:template mode="source" match="*" priority="-1">FpML</xsl:template>
 
 	<xsl:template mode="description" match="index[description]" priority="1000">
