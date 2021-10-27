@@ -29,6 +29,7 @@ FpML Schemes (represented in XML)
  asset-class 
  asset-measure
  assignment-fee-rule
+ benchmark-rate
  broker-confirmation-type
  bullion-delivery-location
  business-center
@@ -95,6 +96,7 @@ FpML Schemes (represented in XML)
  csa-dealer-status-entity-classification
  csa-local-party-status-entity-classification
  cut-name
+ currency-defaults (available only in value-added set-of schemes)
  date-adjustment-type (status-working-draft)
  day-count
  day-count-fraction
@@ -151,7 +153,7 @@ FpML Schemes (represented in XML)
  legal-document-style
  lender-classification
  link-type
- loan-floating-rate-index
+ loan-floating-rate-index (Deprecated in FpML 5-12. Replaced by floating-rate-index + metadata field "InLoan")
  loan-covenant-obligation-category-type (status-working-draft)
  loan-covenant-obligation-metric-adjustment-type (status-working-draft)
  loan-covenant-obligation-metric-type (status-working-draft)
@@ -184,6 +186,7 @@ FpML Schemes (represented in XML)
  party-relationship-type
  party-role
  party-role-type
+ rate-administrator (available only in value-added set-of schemes)
  person-role
  perturbation-type
  position-change-type
