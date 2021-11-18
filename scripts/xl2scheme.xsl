@@ -663,7 +663,7 @@
 	</xsl:template>
 
 	<xsl:template match="index" mode="output-basic-calc-params" priority="100">
-		<xsl:apply-templates mode="copy-metadata-field" select="method"/>
+		<xsl:apply-templates mode="copy-metadata-field" select="method[.='OIS Compounding']"/>
 		<xsl:if test="froType='OIS'">
 			<doc:calculationMethod version="2006">OIS</doc:calculationMethod>
 		</xsl:if>
@@ -731,6 +731,7 @@
 		</doc:time>
 	</xsl:template>
 
+
 	<xsl:template match="*[contains(alternativeFixingReason, 'overnight')]" mode="alternative-fixing"  priority="8">
 		<doc:fixing>
 			<xsl:call-template name="overnight" />
@@ -773,6 +774,7 @@
 	</xsl:template>
 
 
+
 	<!-- fixing offset -->
 
 	<xsl:template match="*" mode="alternative-fixing-offset" priority="-1"/>
@@ -786,7 +788,6 @@
 			<xsl:apply-templates mode="copy-metadata-field" select="alternativeFixingOffsetPeriod">
 				<xsl:with-param name="name" select="'period'"/>
 			</xsl:apply-templates>
-			<xsl:apply-templates mode="fixing-offset-business-center" select="."/>
 			<xsl:choose>
 				<xsl:when test="alternativeFixingOffsetBusinessCenter">
 					<xsl:apply-templates mode="copy-metadata-field" select="alternativeFixingOffsetBusinessCenter">
@@ -799,6 +800,30 @@
 			</xsl:choose>
 		</doc:fixingOffset>
 	</xsl:template>
+
+	<xsl:template match="*[alternativeFixingOffsetReason]" mode="alternative-fixing-offset"  priority="5">
+		<doc:fixingOffset >
+			<doc:reason><xsl:value-of select="alternativeFixingOffsetReason"/></doc:reason>
+			<xsl:apply-templates mode="copy-metadata-field" select="alternativeFixingOffsetPeriodMultiplier">
+				<xsl:with-param name="name" select="'periodMultiplier'"/>
+			</xsl:apply-templates>
+			<xsl:apply-templates mode="copy-metadata-field" select="alternativeFixingOffsetPeriod">
+				<xsl:with-param name="name" select="'period'"/>
+			</xsl:apply-templates>
+			<xsl:choose>
+				<xsl:when test="alternativeFixingOffsetBusinessCenter">
+					<xsl:apply-templates mode="copy-metadata-field" select="alternativeFixingOffsetBusinessCenter">
+						<xsl:with-param name="name" select="'businessCenter'"/>
+					</xsl:apply-templates>
+				</xsl:when>
+				<xsl:otherwise>
+					<xsl:apply-templates mode="fixing-offset-business-center" select="*"/>
+				</xsl:otherwise>
+			</xsl:choose>
+		</doc:fixingOffset>
+	</xsl:template>
+
+
 
 
 	<xsl:template match="*" mode="fixing-offset-business-center" >
