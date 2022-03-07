@@ -383,7 +383,7 @@
 		<doc:field name="Update Date" section="doc:definition" tagName="doc:updateDate" source="2006 ISDA Defs and 2021 Floating Rate Matrix">The date the Floating Rate Option was last updated in the 2006 Definitions or 2021 Floating Rate Matrix. e.g.  2013/8/29</doc:field>
 		<doc:field name="Last Updated Supplement" section="doc:definition" tagName="doc:lastUpdatedIn" source="2006 ISDA Defs and 2021 Floating Rate Matrix">The supplement or version the FRO was last updated in the 2006 Definitions or 2021 Floating Rate Matrix. e.g.  S36 </doc:field>
 		<doc:field name="End Date" section="doc:definition" tagName="doc:endDate" source="2006 ISDA Defs and 2021 Floating Rate Matrix">The date the Floating Rate Option was removed from the 2006 Definitions or 2021 Floating Rate Matrix. e.g.  2014/1/1 </doc:field>
-
+		<doc:field name="Cessation Date" section="doc:definition" tagName="doc:cessationDate" source="2021 FRO Matrix">The effective cessation date for the Floating Rate Option.</doc:field>
 		<doc:field name="Administrator" section="doc:definition" tagName="doc:administrator" source="2021 FRO Matrix">The administrator for that rate or benchmark or, if there is no administrator, the provider of that rate or benchmark.</doc:field>
 		<doc:field name="Designated Maturity" section="doc:definition" tagName="doc:designatedMaturity" source="2021 FRO Matrix">Whether Designated Maturity is Applicable/ Not Applicable in the Floating Rate Matrix.</doc:field>
 		<doc:field name="Broker Rate Description" section="doc:definition" tagName="brokerRateDescription" source="BR Source" available="no">Broker Rate Description from ISDA Broker Rate Source.</doc:field>
@@ -639,6 +639,7 @@
 		<xsl:apply-templates mode="copy-metadata-field" select="updateDate"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="lastUpdatedIn"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="endDate"/>
+		<xsl:apply-templates mode="copy-metadata-field" select="cessationDate"/>
 		<xsl:if test="supportedDefinition = '2021'"> 
 			<xsl:apply-templates mode="copy-metadata-field" select="administrator"/>
 			<xsl:apply-templates mode="copy-metadata-field" select="designatedMaturity"/>
