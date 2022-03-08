@@ -876,6 +876,7 @@
 	<xsl:template match="*" mode="row-code" priority="-1">TBD</xsl:template>
 
 	<xsl:template match="index" mode="row-code" priority="10"><xsl:value-of select="name"/></xsl:template>
+	<xsl:template match="*[name]" mode="row-code" priority="2"><xsl:value-of select="name"/></xsl:template>
 	<xsl:template match="currency" mode="row-code" priority="10"><xsl:value-of select="currencyCode"/></xsl:template>
 	<xsl:template match="businessCenter" mode="row-code" priority="10"><xsl:value-of select="code"/></xsl:template>
 	<xsl:template match="administrator" mode="row-code" priority="10"><xsl:value-of select="administrator"/></xsl:template>
@@ -912,6 +913,10 @@
 		<xsl:value-of select="definition"/>
 	</xsl:template>
 
+	<xsl:template match="*[definition]" mode="generate-row-description-value" priority="5" >
+		<xsl:value-of select="definition"/>
+	</xsl:template>
+
 	<xsl:template match="administrator" mode="generate-row-description-value" priority="3" >2021 ISDA Interest Rate Derivatives Definitions Floating Rate Matrix, column Administrator.</xsl:template>
 
 	<xsl:template match="benchmark" mode="generate-row-description-value" priority="10" >
@@ -922,7 +927,7 @@
 		<xsl:value-of select="description"/>
 	</xsl:template>
 
-	<xsl:template match="currency" mode="generate-row-description-value" priority="2">
+	<xsl:template match="*[name]" mode="generate-row-description-value" priority="2">
 		<xsl:value-of select="name"/>
 	</xsl:template>
 
@@ -947,6 +952,19 @@
 		</Value>
 	</xsl:template>
 
+	<xsl:template match="unit" mode="output-row-metadata" >
+		<Value>
+			<ComplexValue>
+				<xsl:apply-templates mode="copy-metadata-field" select="name"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="description"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="baseType"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="domain"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="unitsSystem"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="unitsSystemEquivalent"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="siEquivalent"/>
+			</ComplexValue>
+		</Value>
+	</xsl:template>
 	<xsl:template match="administrator" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
