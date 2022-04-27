@@ -394,6 +394,10 @@
 		<skip>weatherStationSecondFallback</skip>
 		<skip>alternativeDataProvider</skip>
 		<skip>synopticDataFallback</skip>
+		<skip fail="true">calculationParameters</skip>
+		<skip fail="true">weeklyRollConvention</skip>
+		<skip product="swaption" fail="true">physicalSettlement</skip>
+		<skip fail="true">rateCutOffDaysOffset</skip>
 	</xsl:variable>
 	<xsl:variable name="skipped.tags" select="common:node-set($skipped.tags.tf)"/>
 
