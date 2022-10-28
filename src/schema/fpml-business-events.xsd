@@ -380,6 +380,78 @@
       </xsd:extension>
     </xsd:simpleContent>
   </xsd:complexType>
+  <xsd:complexType name="CreditChangeEventBase">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A structure indicating that a trade has changed due to a credit event and containing only components shared by single name, index and basket.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="ChangeEvent">
+        <xsd:sequence>
+          <xsd:element name="creditEventType" type="CreditEventType">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">Specifies the type of credit event taking place.</xsd:documentation>
+          </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="eventDeterminationDate" type="xsd:date">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The date at which a Credit Event Resolution Request Date (CERD) or Notice Delivery Date occurs.</xsd:documentation>
+          </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="auctionDate" type="xsd:date" minOccurs="0">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The date on which the auction is scheduled to occur.</xsd:documentation>
+          </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="settlementMethod" type="CashOrPhysicalSettlementEnum" minOccurs="0">
+          <xsd:annotation>
+          <xsd:documentation xml:lang="en">Specifies whether the process is to be physically settled or cash settled.</xsd:documentation>
+          </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="settlementDate" type="xsd:date" minOccurs="0">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The date on which settlement is scheduled to occur.</xsd:documentation>
+          </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="finalPrice" type="xsd:decimal" minOccurs="0">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">The final price resulting from the auction.</xsd:documentation>
+          </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="recoveryPercent" type="xsd:decimal" minOccurs="0">
+          <xsd:annotation>
+          <xsd:documentation xml:lang="en">The percentage of the original value of the asset affected by the credit event that can be recovered.</xsd:documentation>
+          </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="publiclyAvailableInformation" type="Resource" minOccurs="0" maxOccurs="unbounded">
+           <xsd:annotation>
+             <xsd:documentation xml:lang="en">A public information source, e.g. a particular newspaper or electronic news service, that may publish relevant information used in the determination of whether or not a credit event has occurred.</xsd:documentation>
+          </xsd:annotation>
+          </xsd:element>
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+  <xsd:complexType name="CreditChangeEvent">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A structure indicating that a trade has changed due to a credit event, including both shared (by single name, index and basket) and index specific components.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexContent>
+      <xsd:extension base="CreditChangeEventBase">
+        <xsd:choice minOccurs="0">
+          <xsd:element name="newIndexReferenceInformation" type="NewIndexReferenceInformation">
+          <xsd:annotation>
+            <xsd:documentation xml:lang="en">A type defining a Credit Default Swap Index.</xsd:documentation>
+          </xsd:annotation>
+          </xsd:element> 
+          <xsd:element name="excludedReferenceEntity" type="ReferenceInformation">
+            <xsd:annotation>
+              <xsd:documentation xml:lang="en">The corporate or sovereign entity (and, optionally, associated obligations) in a basket impacted by the credit event.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
   <xsd:complexType name="CreditLimitBase">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">A structure describing a basic credit limit.</xsd:documentation>
@@ -1679,7 +1751,7 @@
           </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="payment" type="Payment" minOccurs="0">
+      <xsd:element name="payment" type="Payment" minOccurs="0" maxOccurs="unbounded">
         <xsd:annotation>
           <xsd:documentation xml:lang="en">Describes a payment made in settlement of the change.</xsd:documentation>
         </xsd:annotation>
@@ -2244,6 +2316,11 @@
   <xsd:element name="changeEvent" type="ChangeEvent">
     <xsd:annotation>
       <xsd:documentation xml:lang="en">Abstract substitutable place holder for specific change details.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="creditChangeEvent" type="CreditChangeEvent" substitutionGroup="changeEvent">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">Describes a change due to a credit event.</xsd:documentation>
     </xsd:annotation>
   </xsd:element>
   <xsd:element name="corporateAction" type="CorporateActionEvent" substitutionGroup="changeEvent">
@@ -3675,4 +3752,21 @@
       </xsd:extension>
     </xsd:complexContent>
   </xsd:complexType>
+  <xsd:complexType name="CreditEventType">
+    <xsd:annotation>
+      <xsd:documentation xml:lang="en">A type that describes which credit event is taking place, e.g. Bankruptcy, FailureToPay, etc.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:simpleContent>
+      <xsd:extension base="Scheme">
+        <xsd:attribute name="creditEventTypeScheme" type="NonEmptyURI"
+          default="http://www.fpml.org/coding-scheme/credit-event-type"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
+  <xsd:simpleType name="CashOrPhysicalSettlementEnum">
+    <xsd:restriction base="xsd:token">
+      <xsd:enumeration value="Cash"/>
+      <xsd:enumeration value="Physical"/>
+    </xsd:restriction>
+  </xsd:simpleType>
 </xsd:schema>
