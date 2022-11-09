@@ -882,19 +882,19 @@
 	<xsl:template match="administrator" mode="row-code" priority="10"><xsl:value-of select="administrator"/></xsl:template>
 	<!--<xsl:template match="publicationCalendar" mode="row-code" priority="10"><xsl:value-of select="code"/></xsl:template>-->
 	<xsl:template match="benchmark" mode="row-code" priority="10"><xsl:value-of select="name"/></xsl:template>
-
+	
 	<xsl:template match="*" mode="generate-simple-value" >
 		<Value>
 			<SimpleValue><xsl:value-of select="."/></SimpleValue>
 		</Value>
 	</xsl:template>
-
+	
 	<xsl:template match="*" mode="generate-row-source" >
 		<Value>
 			<SimpleValue>ISDA</SimpleValue>
 		</Value>
 	</xsl:template>
-
+	
 	<xsl:template match="*" mode="generate-row-description" >
 		<Value>
 			<SimpleValue><xsl:apply-templates select="." mode="generate-row-description-value"/></SimpleValue>
@@ -923,7 +923,7 @@
 		<xsl:value-of select="definition1"/>
 	</xsl:template>
 
-	<xsl:template match="*[description]" mode="generate-row-description-value" priority="2">
+	<xsl:template match="*[description]" mode="generate-row-description-value" priority="3">
 		<xsl:value-of select="description"/>
 	</xsl:template>
 
@@ -965,6 +965,30 @@
 			</ComplexValue>
 		</Value>
 	</xsl:template>
+	
+	<xsl:template match="priceQuoteUnit" mode="output-row-metadata" >
+		<Value>
+			<ComplexValue>
+				<xsl:apply-templates mode="copy-metadata-field" select="name"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="description"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="common_code"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="synonyms"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="cdmCurrentCategory"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="baseType"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="domain"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="source"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="status"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="unitSystem"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="nonSISameSystemEquivalent1"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="nonSISameSystemEquivalent2"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="siEquivalent"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="otherEquivalents1"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="otherEquivalents2"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="additionalInformation"/>
+			</ComplexValue>
+		</Value>
+	</xsl:template>
+	
 	<xsl:template match="administrator" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
