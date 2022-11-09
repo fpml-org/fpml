@@ -19,7 +19,7 @@
                                               
                                
                                 <xsl:for-each select="scheme">
-                                 <xsl:if test="schemeValues">
+                                 <xsl:if test="schemeValues and (not(@scope) or (contains(@scope, 'enhanced.excel')))">
                                         <!-- <xsl:sort select="@name"/> -->
                                         <xsl:apply-templates select="." mode="main">
                                                 <xsl:with-param name="sectionNumber" select="$schemeSectionNumber"/>
