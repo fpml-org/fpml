@@ -4,7 +4,7 @@ rem March. 2003
 rem Copyright (c) 2002-2015
 rem
 rem Usage:
-rem   check [view] [ALL|SCHEMA|CODES]
+rem   check [view] [ALL|SCHEMA|CODES] [nocopy]
 
 rem call all validation for each directory to check examples
 
@@ -15,19 +15,32 @@ set CHKVIEW=%1
 if "%CHKVIEW%" == "" set CHKVIEW=ALL
 set CHECK=%2
 if "%CHECK%" == "" set CHECK=ALL
+set GENTYPE=%3
+if "%GENTYPE%" == "" set GENTYPE=ALL
+
+if /i "%GENTYPE%" == "nocopy" goto nocopy
 
 echo Copy , view = %CHKVIEW%, type = %CHECK%
 rem pause
 call copyxml %CHKVIEW% ALL
 echo Finsished Copy , view = %CHKVIEW%, type = %CHECK%
 
+:nocopy
+
 rem create directory to output error files
 if not exist check_errors md check_errors
 del /q check_errors\*.*
 if not exist tmp md tmp
 
+if /i "%CHECK%" == "SCHEMA" goto checkSchemas
+
+:checkSchemes
+call check-Schemes-Master-Schema
 echo Check, view = %CHKVIEW%, type = %CHECK%
 
+if /i "%CHECK%" == "CODES" goto end
+
+:checkSchemas
 rem check each directory
 rem if "%CHKVIEW%" == "ALL" call check-dir src %CHECK%
 if "%CHKVIEW%" == "ALL" call check-dir xml confirmation-view-examples
@@ -47,11 +60,9 @@ call combine_errors recordkeeping
 call combine_errors legal
 
 if '%errorlevel%'=='1' (
-	echo [INFO] Schema validation did not succeed. Check the report in the check_errors folder.
+	echo [INFO] Validation did not succeed. Check the report in the check_errors folder.
 	pause
 )
-
-call check-Schemes-Master-Schema
 
 :checkBuildNumber
 %SAXON8% %SOURCEDIR%/schema/fpml-doc%XSDEXTENSION% %SCRIPTDIR%/checkBuildNumber%SCRIPTEXTENSION% > extractedSchemaBuild.txt
@@ -64,3 +75,5 @@ if not "%BUILDNUMBER%"=="%buildNumberSchema%" (
 	echo [ERROR] The build number present in the master schema does not correspond to the one in the enviroment variables
 	pause
 )
+
+:end
