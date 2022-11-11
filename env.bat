@@ -12,28 +12,28 @@ rem env [view]
 :setGeneralVersionInformation
 rem current version
 rem used in: copyXml.bat, do-intro-html-multiple-files.bat, do-intro-html.bat and do-left-menu.bat
-set TARGET_VER=5-12
+set TARGET_VER=5-13
 rem current major version of the current version
 rem used in: createEntities.bat
 set MAJOR_VERSION=5
 rem current minor version of the current version
 rem used in: createEntities.bat
-set MINOR_VERSION=12
+set MINOR_VERSION=13
 rem current status of the current version
 rem used in: createEntities.bat
-set VERSIONSTATUS=rec
+set VERSIONSTATUS=wd
 rem version status extended expression of the current version
 rem used in: createEntities.bat
-set VERSIONSTATUSEXTENDED=Recommendation
+set VERSIONSTATUSEXTENDED=Working Draft
 rem status revision of the current version
 rem used in: createEntities.bat
 set STATUSREVISION=1
 rem build numer of the current version
 rem used in: createEntities.bat
-set BUILDNUMBER=4
+set BUILDNUMBER=1
 rem previous version url
 rem used in: createEntities.bat
-set PREVIOUSVERSIONURL=https://www.fpml.org/spec/fpml-5-12-3-tr-1/
+set PREVIOUSVERSIONURL=https://www.fpml.org/spec/fpml-5-12-4-rec-1/
 rem base uri to build different uris
 rem used in createEntities.bat 
 set BASEURI=http://www.fpml.org/spec
@@ -43,23 +43,23 @@ set LICENSEURI=http://www.fpml.org/the_standard/fpml-public-license/
 
 rem this year refers to the year when the first release of the current major version was published
 rem used in createEntities.bat
-set ORIGINALYEAR=2021
+set ORIGINALYEAR=2022
 
 rem this day refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEDAY=20
+set ORIGINALDATEDAY=18
 
 rem this month refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEMONTH=September
+set ORIGINALDATEMONTH=November
 
 rem this month number refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEMONTHNUMBER=9
+set ORIGINALDATEMONTHNUMBER=11
 
 rem this year refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEYEAR=2021
+set ORIGINALDATEYEAR=2022
 
 :setArchitectureVersionSection
 
