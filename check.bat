@@ -34,12 +34,6 @@ if not exist tmp md tmp
 
 if /i "%CHECK%" == "SCHEMA" goto checkSchemas
 
-:checkSchemes
-call check-Schemes-Master-Schema
-echo Check, view = %CHKVIEW%, type = %CHECK%
-
-if /i "%CHECK%" == "CODES" goto end
-
 :checkSchemas
 rem check each directory
 rem if "%CHKVIEW%" == "ALL" call check-dir src %CHECK%
@@ -75,5 +69,11 @@ if not "%BUILDNUMBER%"=="%buildNumberSchema%" (
 	echo [ERROR] The build number present in the master schema does not correspond to the one in the enviroment variables
 	pause
 )
+
+:checkSchemes
+call check-Schemes-Master-Schema
+echo Check, view = %CHKVIEW%, type = %CHECK%
+
+if /i "%CHECK%" == "CODES" goto end
 
 :end
