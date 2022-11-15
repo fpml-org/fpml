@@ -4,7 +4,7 @@ set VALERRORSDIR=validation_errors_repository
 set FILESREPOSITORYDIR=files-repository
 
 
-cd validation
+
 SETLOCAL EnableDelayedExpansion
 for /D %%A in (../xml/*) do ( 
 	rem view

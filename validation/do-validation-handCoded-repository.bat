@@ -20,13 +20,13 @@ rem a readme for its execution in the validation directory.
 rem Usage:
 rem 	call_do-validation-handCoded-repository [INFO|WARNING]
 
-
-call ../env
+cd ..
+call env.bat
 set logLevel=%1
 if "%logLevel%" == "" set logLevel=INFO
 
 
-if not exist ../%XMLDIR% (
+if not exist %XMLDIR% (
 	echo missing %XMLDIR% directory
 	goto end
 )
@@ -36,7 +36,7 @@ if not exist ../%XMLDIR% (
 ECHO Generating the last version of coding-schemes...
 call do-scheme-merge.bat
 cd %VALIDATIONDIRECTORY%
-move ../%MERGED_SCHEMES_DIRECTORY%/%SCHEMESNAME%%TARGET_VER%%XMLEXTENSION% %FILESREPOSITORYDIRECTORY%
+move ../%MERGED_SCHEMES_DIRECTORY%/%SCHEMESNAME%%TARGET_VER%_basic%XMLEXTENSION% %FILESREPOSITORYDIRECTORY%/%SCHEMESNAME%%TARGET_VER%%XMLEXTENSION%
 
 call validate-repository
 
