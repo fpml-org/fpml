@@ -971,7 +971,7 @@
 			<ComplexValue>
 				<xsl:apply-templates mode="copy-metadata-field" select="name"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="description"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="unece_common_code"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="uneceCommonCode"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="synonyms"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="cdmCurrentCategory"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="baseType"/>
