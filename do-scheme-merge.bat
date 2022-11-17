@@ -90,4 +90,3 @@ for %%f in (mergedSchemeErrors/*.txt) do (
 
 
 :end
-pause

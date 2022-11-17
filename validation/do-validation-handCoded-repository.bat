@@ -115,11 +115,18 @@ if !globalSyntax!==false (
 )
 
 
-if %globalSyntax%==true echo %SYNTAXERRORFINALMESSAGE%
+if %globalSyntax%==true (
+	echo %SYNTAXERRORFINALMESSAGE%
+	echo %SYNTAXERRORFINALMESSAGE% > toolkitValidationSummary.txt
+)
 if %globalSyntax%==false (
-	if %globalBusiness%==true (echo %WARNERRORFINALMESSAGE%
-	)else echo %INFOERRORFINALMESSAGE%
+	if %globalBusiness%==true (
+		echo %WARNERRORFINALMESSAGE%
+		echo %WARNERRORFINALMESSAGE% > toolkitValidationSummary.txt
+	)else (
+		echo %INFOERRORFINALMESSAGE%
+		echo %INFOERRORFINALMESSAGE% > toolkitValidationSummary.txt
+	)
 )
 
 :end
-pause

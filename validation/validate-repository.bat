@@ -16,16 +16,16 @@ for /D %%A in (../xml/*) do (
 			if not exist "%VALERRORSDIR%\%%~nxA\%%~nxB" mkdir %VALERRORSDIR%\%%~nxA\%%~nxB
 			rem folder
 			set isThird=true
-			java -jar toolkit.jar -t files-core -p files-fpml -S %FILESREPOSITORYDIR% -c %FILESREPOSITORYDIR%/catalog-fpml-%TARGET_VER%-%VERSIONSTATUS%-%STATUSREVISION%.xml -b %TARGET_VER% -w http://www.fpml.org/FpML-5/%%~nxA -r AllRules -i ../xml/%%~nxA/%%~nxB/%%~nxC/ -o %VALERRORSDIR%/%%~nxA/%%~nxB/%%~nxC.xml
+			java -jar toolkit.jar -t files-core -p files-fpml -S %FILESREPOSITORYDIR% -c %FILESREPOSITORYDIR%/catalog-fpml-%TARGET_VER%.xml -b %TARGET_VER% -w http://www.fpml.org/FpML-5/%%~nxA -r AllRules -i ../xml/%%~nxA/%%~nxB/%%~nxC/ -o %VALERRORSDIR%/%%~nxA/%%~nxB/%%~nxC.xml
 		)
 		IF NOT "!isThird!"=="true" (
 			rem java -jar toolkit.jar -t files-core -p files-fpml -S %FILESREPOSITORYDIR% -c %FILESREPOSITORYDIR%/catalog-fpml-%TARGET_VER%.xml -b 5-11 -w http://www.fpml.org/FpML-5/%%~nxA -r AllRules -i ../xml/%%~nxA/%%~nxB/ -o %VALERRORSDIR%/%%~nxA/%%~nxB.xml
 			
 			if %%~nxB==new-events (
 				rem java -jar toolkit.jar -t files-core -p files-fpml -S files-fpml/data -c files-fpml/catalog-fpml-%TARGET_VER%-tr-1.xml -b 5-11 -w http://www.fpml.org/FpML-5/recordkeeping -s Ext -v 5-11 -n http://www.sdr.com/regreporting -r AllRules -i ../xml/recordkeeping/new-events -o validation_errors/%%~nxA/%%~nxB.xml
-				java -jar toolkit.jar -t files-core -p files-fpml -S %FILESREPOSITORYDIR% -c %FILESREPOSITORYDIR%/catalog-fpml-%TARGET_VER%-%VERSIONSTATUS%-%STATUSREVISION%.xml -b %TARGET_VER% -w http://www.fpml.org/FpML-5/%%~nxA -s Ext -v %TARGET_VER% -n http://www.sdr.com/regreporting -r AllRules -i ../xml/%%~nxA/%%~nxB/ -o %VALERRORSDIR%/%%~nxA/%%~nxB.xml
+				java -jar toolkit.jar -t files-core -p files-fpml -S %FILESREPOSITORYDIR% -c %FILESREPOSITORYDIR%/catalog-fpml-%TARGET_VER%.xml -b %TARGET_VER% -w http://www.fpml.org/FpML-5/%%~nxA -s Ext -v %TARGET_VER% -n http://www.sdr.com/regreporting -r AllRules -i ../xml/%%~nxA/%%~nxB/ -o %VALERRORSDIR%/%%~nxA/%%~nxB.xml
 			)else (
-				java -jar toolkit.jar -t files-core -p files-fpml -S %FILESREPOSITORYDIR% -c %FILESREPOSITORYDIR%/catalog-fpml-%TARGET_VER%-%VERSIONSTATUS%-%STATUSREVISION%.xml -b %TARGET_VER% -w http://www.fpml.org/FpML-5/%%~nxA -r AllRules -i ../xml/%%~nxA/%%~nxB/ -o %VALERRORSDIR%/%%~nxA/%%~nxB.xml
+				java -jar toolkit.jar -t files-core -p files-fpml -S %FILESREPOSITORYDIR% -c %FILESREPOSITORYDIR%/catalog-fpml-%TARGET_VER%.xml -b %TARGET_VER% -w http://www.fpml.org/FpML-5/%%~nxA -r AllRules -i ../xml/%%~nxA/%%~nxB/ -o %VALERRORSDIR%/%%~nxA/%%~nxB.xml
 			)
 		)
 	)
