@@ -55,7 +55,6 @@ call combine_errors legal
 
 if '%errorlevel%'=='1' (
 	echo [INFO] Validation did not succeed. Check the report in the check_errors folder.
-	pause
 )
 
 :checkBuildNumber
@@ -67,7 +66,7 @@ del "extractedSchemaBuild.txt" >nul 2>&1
 
 if not "%BUILDNUMBER%"=="%buildNumberSchema%" (
 	echo [ERROR] The build number present in the master schema does not correspond to the one in the enviroment variables
-	pause
+	echo [ERROR] The build number present in the master schema does not correspond to the one in the enviroment variables >> check_errors\schema_errors\schema_errors_summary.txt
 )
 
 :checkSchemes
