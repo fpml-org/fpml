@@ -1,0 +1,969 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="REPO AND SECURITY LENDING PRODUCT ARCHITECTURE" view="!legal !transparency">
+	<section name="Out of Scope" view="pretrade">
+		<paragraph>The REPO AND SECURITY LENDING PRODUCTS are out of the scope of the Pretrade view at this stage. For more information, please see the <link url="http://www.fpml.org/docs/roadmap.pdf">FpML Roadmap</link>.</paragraph>
+	</section>
+	<!-- the content of the scope section is gotten from the repo-scope.xml file--> &repo.scope;
+	<section name="Repo" view="!pretrade">
+		<paragraph>In 'Repurchase Agreement' or 'Repo', the Repo Seller sells securities now, in return for cash to the Repo Buyer, and agrees to repurchase those securities from the Repo Buyer at a later time for the original cash amount and an additional sum, determine by the repo rate.</paragraph>
+		<paragraph>A Reverse Repo is a Repurchase Agreement described from the Repo Buyer's perspective.</paragraph>
+		<paragraph>In a Repo there is the transfer of ownership of the securities from Repo Seller to Repo Buyer, but without any economic loss on the underlyer - coupons on the securities get directly passed on to the Repo Seller.</paragraph>
+		<paragraph>Repos are short-term instrument.</paragraph>
+<!--		<paragraph>Repo versus Sell/Buy Back (Reverse Repo versus Buy/Sell Back): A Repo is technically a single transaction while a Sell/Buy Back is a pair of transactions (a sell and a buy). Any coupon payment on the underlying security during the life of the Sell/Buy Back will generally be passed back to the seller of the security by adjusting the cash paid at the termination of the Sell/Buy Back. In a Repo the coupon will be passed on immediately to the seller of the security.</paragraph>
+		<paragraph>Repo versus Security Lending: Securities Borrowing/Lending is typically done to temporarily obtain the security for other purposes, such as covering short positions or for use in complex financial structures. Securities are generally lent out for a fee.</paragraph>
+		<paragraph>Other useful links: TBC</paragraph>-->
+		<paragraph>As with all products in FpML the Repo is accessed through a global element 'repo' which can substitute the 'product' element used in the construction of trade structures. The following diagram outlines the product structure.</paragraph>
+		<paragraph>The 'Repo' structure only defines parameters for product related information (e.g. dates, rates, underlying assets, etc.) other trade related information (e.g. trade date, identifiers, legal documentation, etc.) is held in the containing trade structure and is not specific to Repo.</paragraph>
+		<paragraph>The 'Repo' related 'collateralization' structure is located outside of the trade, between the valuation and party blocs. It is recommended to use Recordkeeping view schema for regulatory reporting.</paragraph>
+		<paragraph>A simple Repo contains two legs, one near and one far leg (the far leg transaction must be specified, unless the Repo is open ended) and are described below.</paragraph>
+		<paragraph>
+			<diagramInfo name="Repo">
+				<diagram display="enlargeonmouseclick" name="Repo" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+				<bullets>
+					<bullet>
+						<diagram  display="annotation" name="fixedRateSchedule" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RateCalculation.model"/></bullet>
+					<bullet>
+						<diagram  display="annotation" name="floatingRateCalculation" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RateCalculation.model"/></bullet>		
+					<bullet>
+						<diagram  display="annotation" name="resetFrequency" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RateCalculation.model"/></bullet>
+					<bullet>
+						<diagram  display="annotation" name="dayCountFraction" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="duration" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet>
+						<diagram  display="annotation" name="extensionStyle" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="ExtensionPeriod.model"/></bullet>	
+					<bullet>
+						<diagram  display="annotation" name="extensionPeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="ExtensionPeriod.model"/></bullet>	
+					<bullet> 
+						<diagram  display="annotation" name="callingParty" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet>
+						<diagram  display="documentation" name="earliestCallDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/>(SFTR related field) The earliest date that the cash lender has the right to call back a portion of the funds or to terminate the transaction.</bullet>
+					<bullet>
+						<diagram  display="annotation" name="callDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="noticePeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet>
+						<diagram  display="annotation" name="partyNoticePeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet>The call / notice group that represented the Open Repo in the earlier versions as one of the choices is Deprecated the Open-Repo call/notice group in favor of the relax model to allow extension and/or call/notice properties to be produced in association with duration [Open or Term or Overnight].</bullet>
+					<bullet> 
+						<diagram  display="annotation" name="initialMargin" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="nearLeg" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="farLeg" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<!--<bullet> 
+						<diagram  display="annotation" name="midLifeEvent" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></bullet>-->
+					<bullet> 
+						<diagram  display="annotation" name="BondEquity.model" type="group" xsd="fpml-asset-&fpml.version.file.number;.xsd"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="security" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="triParty" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="generalCollateral" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="collateralArrangement" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="eligibleForRehypothecation" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+				</bullets>
+			</diagramInfo>
+		</paragraph>
+		<section name="Repo -> fixedRateSchedule">
+			<paragraph><diagram  display="annotation" name="fixedRateSchedule" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RateCalculation.model"/></paragraph>
+			<paragraph>The fixedRateSchedule element specifies the repo rate initial value. The rate can change during the life of the repo.  The changes are expressed through the step element. In case of with Sell/Buy Back, the cardinality for the step element is always ‘0’ as in this case the initial value will not change.</paragraph>
+			<paragraph>
+				<diagramInfo name="Schedule">
+					<diagram display="enlargeonmouseclick" name="Schedule" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="initialValue" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Schedule"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="step" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Schedule"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="Repo -> floatingRateCalculation and resetFrequency">
+			<paragraph><diagram  display="annotation" name="floatingRateCalculation" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RateCalculation.model"/></paragraph>
+			<paragraph>The 'floatingRateCalculation' element is used to detail a floating Repo rate. In Europe, EONIA is the most commonly used floating index for Repos. Sell/Buy Backs do not have floating repo rate. The floatingRateCalculation element is reusing the IR’s ‘FloatingRateCalculation’ structure. In most case, ‘floatingRateIndex’, ‘indexTenor’ and ‘spreadSchedule’ structures will be used.</paragraph>
+			<paragraph>
+				<diagramInfo name="FloatingRateCalculation">
+					<diagram display="enlargeonmouseclick" name="FloatingRateCalculation" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="floatingRateIndex" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateIndex.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="indexTenor" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateIndex.model"/></bullet>
+						<bullet view="!transparency !pretrade">
+							<diagram  display="annotation" name="floatingRateMultiplierSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="spreadSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+						<bullet view="!transparency !pretrade">
+							<diagram  display="annotation" name="rateTreatment" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+						<bullet view="!pretrade">
+							<diagram  display="annotation" name="capRateSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+						<bullet view="!pretrade">
+							<diagram  display="annotation" name="floorRateSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+						<bullet view="transparency">
+							<diagram  display="annotation" name="capFloorStraddle" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+						<bullet view="!transparency">
+							<diagram  display="annotation" name="initialRate" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation"/></bullet>
+						<bullet view="!transparency">
+							<diagram  display="annotation" name="finalRateRounding" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation"/></bullet>
+						<bullet view="!transparency">
+							<diagram  display="annotation" name="averagingMethod" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation"/></bullet>
+						<bullet view="!transparency">
+							<diagram  display="annotation" name="negativeInterestRateTreatment" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+			<paragraph><diagram  display="annotation" name="resetFrequency" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RateCalculation.model"/></paragraph>
+			<paragraph>
+				<diagramInfo name="ResetFrequency">
+					<diagram display="enlargeonmouseclick" name="Frequency" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="300"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="periodMultiplier" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Frequency"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="period" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Frequency"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>		
+		</section>
+		<section name="Repo -> dayCountFraction">
+			<paragraph><diagram  display="annotation" name="dayCountFraction" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+			<paragraph>The 'dayCountFraction' element is of type 'DayCountFraction'. It uses the 'dayCountFractionScheme' scheme of values for specifying how the number of days between two dates is calculated for purposes of calculation of a fixed or floating payment amount and the basis for how many days are assumed to be in a year (e.g ACT/356.FIXED).</paragraph>
+			<paragraph>
+				<diagramInfo name="DayCountFraction">
+					<diagram display="enlargeonmouseclick" name="DayCountFraction" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="DayCountFraction" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="Repo -> duration">
+			<paragraph><diagram  display="annotation" name="duration" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+			<paragraph>The possible values for the 'duration' element of type 'RepoDurationEnum' (an enumeration) are:</paragraph>
+			<paragraph>
+				<diagramInfo name="RepoDurationEnum">
+					<diagram display="enlargeonmouseclick" name="duration" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo" width="200"/>
+					<bullets>
+						<bullet>
+							<paragraph>Overnight - indicates that a contract is classified as overnight, meaning that there is one business day difference between the start and end date of the contract. Business rule: When the repo is overnight, the number of business days between the spot and forward value dates must be one. Forward leg must be specified.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>Term - Indicates that a contract is a regular term contract, with a start date and an end date. Repo business rule: When the repo is 'Term', both spot and forward legs MUST be specified.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>Open - Indicates that the contract is an open-ended arrangement, which remains in effect unless or until terminated at the option of one or both parties. Repo business rule: When the repo is 'Open', the forward leg MUST NOT be specified.</paragraph>
+							<!--<paragraph>Indicates that a contract is open ended; this means that the end date is unspecified, and will be agreed by the two parties at a later date. Business rule: When the repo is Open, the forward transaction leg must not be present.</paragraph>-->
+						</bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="Repo -> ExtensionPeriod">
+			<paragraph>A sequence for defining 'term' repo transaction features. <diagram  display="annotation" name="ExtensionPeriod.model" type="group" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+			<paragraph>
+				<diagramInfo name="ExtensionPeriod">
+					<diagram display="enlargeonmouseclick" name="ExtensionPeriod.model" type="group" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="extensionStyle" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="ExtensionPeriod.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="extensionPeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="ExtensionPeriod.model"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="Repo -> call / notice property">
+			<paragraph>The more relaxed 'Repo' model allow a call / notice sequence to be produced with extension and in association with Open or Term duration. For example, call / notice properties can be used to define calling party and notice period for an 'open' repo transaction, or for an early termination of a 'term' repo transaction, etc.</paragraph>
+			<section name="Repo -> callingParty">
+				<bullet><diagram  display="annotation" name="callingParty" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+			</section>
+			<section name="Repo -> earliestCallDate">
+				<bullet><diagram  display="documentation" name="earliestCallDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/>(SFTR related field) The earliest date that the cash lender has the right to call back a portion of the funds or to terminate the transaction.</bullet>
+			</section>
+			<section name="Repo -> callDate">
+				<bullet><diagram  display="documentation" name="callDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/>Defines the latest date when the open repo transaction can and must be exercised on demand by a party to the trade indicated in the electingParty element (or in the Master Agreement, if the electingParty element has AsDefinedInMasterAgreement value). For instance, in an open repo transaction with callDate agreed as business day one year after the trade date, the far leg can be settled on any day after the near leg settlement date and before and including the callDate. If the call date is not defined in trade terms and / or not included into the trade confirmation this element can be omitted.</bullet>
+			</section>
+			<section name="Repo -> noticePeriod">
+				<paragraph><diagram  display="annotation" name="noticePeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+				<paragraph>The 'noticePeriod' element is of type 'AdjustableOffset'. It uses relative values to expresses the number of days to give notice for the second leg of a repo.</paragraph>
+				<paragraph>(For example: noticePeriod = 2 'Business' days subject to holidays applicable in referenced business calendar location.)</paragraph>
+				<paragraph>Notice period for open ended or long dated repos in number of days.</paragraph>
+				<paragraph>
+					<diagramInfo name="AdjustableOffset">
+						<diagram display="enlargeonmouseclick" name="AdjustableOffset" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="periodMultiplier" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Period"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="period" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Period"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="dayType" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Offset"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="BusinessCentersOrReference.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="Repo -> partyNoticePeriod">
+				<bullet><diagram  display="annotation" name="partyNoticePeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+			</section>
+		</section>
+		<section name="Repo -> Open Repo features - DEPRECATED in favor of more relaxed 'Repo' model, which would allow to do all flavors of Repo.">
+			<paragraph>A sequence for defining 'open' repo transaction features. Indicates that a contract is open ended; this means that the end date is unspecified, and will be agreed by the two parties at a later date. Business rule: When the repo is Open, the forward transaction leg must not be present.</paragraph>
+			<section name="Repo -> callingParty">
+				<bullet><diagram  display="annotation" name="callingParty" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+			</section>
+			<section name="Repo -> callDate">
+				<bullet><diagram  display="annotation" name="callDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></bullet>
+			</section>
+			<section name="Repo -> noticePeriod">
+				<paragraph><diagram  display="annotation" name="noticePeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+				<paragraph>The 'noticePeriod' element is of type 'AdjustableOffset'. It uses relative values to expresses the number of days to give notice for the second leg of a repo.</paragraph>
+				<paragraph>(For example: noticePeriod = 2 'Business' days subject to holidays applicable in referenced business calendar location.)</paragraph>
+				<paragraph>Notice period for open ended or long dated repos in number of days.</paragraph>
+				<paragraph>
+					<diagramInfo name="AdjustableOffset">
+						<diagram display="enlargeonmouseclick" name="AdjustableOffset" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="periodMultiplier" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Period"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="period" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Period"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="dayType" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Offset"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="BusinessCentersOrReference.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
+			</section>
+		</section>
+		<section name="Repo -> Initial Margin">
+<!--			<paragraph><diagram  display="annotation" name="initialMargin" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>-->
+			<paragraph><diagram  display="annotation" name="InitialMargin" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+			<paragraph>
+				<diagramInfo name="initialMargin">
+					<diagram display="enlargeonmouseclick" name="InitialMargin" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="marginType" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="InitialMargin"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="margin" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="InitialMargin"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="marginThreshold" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="InitialMargin"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="minimumTransferAmount" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="InitialMargin"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+			<section name="Repo -> Initial Margin -> Margin Type">
+				<paragraph><diagram  display="documentation" name="marginType" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="InitialMargin"/> - is of type 'MarginTypeEnum' that defines if a margin (also called haircut in repo and sec lending literature) applies to cash or to the financial instrument being exchanged.The possible values are:</paragraph>
+<!--				<paragraph>
+					<bullets>
+						<bullet>'Cash' - When the margin type is Cash, the margin factor is applied to the cash value of the transaction.</bullet>
+						<bullet>'Instrument' - When the margin type is Instrument, the margin factor is applied to the instrument value for the transaction. In the “instrument” case, the haircut would be applied to the securities.</bullet>
+					</bullets>
+				</paragraph>-->
+			</section>
+			<section name="Repo -> Initial Margin -> Margin">
+				<diagramInfo name="InitialMarginCalculation">
+					<diagram display="enlargeonmouseclick" name="InitialMarginCalculation" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="marginRatio" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="InitialMarginCalculation"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="marginRatioThreshold" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="InitialMarginCalculation"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="haircut" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="InitialMarginCalculation"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="haircutThreshold" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="InitialMarginCalculation"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="assetReference" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="InitialMarginCalculation"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</section>
+		</section>
+		<section name="Repo -> nearLeg">
+			<paragraph><diagram  display="annotation" name="nearLeg" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+			<paragraph><diagram  display="annotation" name="RepoNearLeg" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+			<!--<paragraph>The Settlement.model group has cash settlement elements and includes: The 'settlementDate' and  ‘SettlementAmountOrCurrency.model’.  The 'settlementDate' structure supports either the definition of dates as either a series of unadjusted dates along with a date roll convention and business calendar location list for adjustment, or as set of adjusted dates relative to some other date schedule defined elsewhere in the product (e.g. in the ‘forwardLeg’). The ‘SettlementAmountOrCurrency.model’ group uses either ‘settlementAmount’ structure of ‘Money’ type where the settlement amount and currency are explicitly expressed, or the ‘settlementCurrency’ structure for use where the Settlement Amount cannot be known in advance.</paragraph>
+			<paragraph>The 'collateral' element type ‘CollateralValuation’ is used to carry the quantity and price details that are required to ensure that a repo contract is executed at fair value, with the value of the collateral matching the cash amount of the repo. Collateral is declared as optional here, with multiple cardinalities, since we can do a repo "Multi", with multiple instruments specified, or a "Cash Borrow/Loan" and “TriPartyRepo” with no collateral. In general cases, however it should be specified.</paragraph>-->
+			<paragraph>
+				<diagramInfo name="RepoNearLeg">
+					<diagram display="enlargeonmouseclick" name="RepoNearLeg" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="documentation" name="BuyerSeller.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/> - References to the parties that sells and buys the asset(s) exchanged in the context of the containing structure.</bullet>
+						<bullet>
+							<diagram  display="annotation" name="settlementDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoLegBase"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="settlementAmount" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoNearLeg"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="fxRate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoNearLeg"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="deliveryMethod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoNearLeg"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="deliveryDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoNearLeg"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="collateral" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoNearLeg"/></bullet>
+<!--						<bullet>
+							<diagram  display="annotation" name="settlementTransfer" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoTransactionLeg"/></bullet>
+-->					</bullets>
+				</diagramInfo>
+			</paragraph>
+			<section name="Repo -> nearLeg -> settlement amount">
+				<paragraph><diagram  display="annotation" name="settlementAmount" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoNearLeg"/></paragraph>
+				<paragraph>
+					<diagramInfo name="settlementAmount">
+						<diagram display="enlargeonmouseclick" name="Money" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="currency" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="MoneyBase"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="amount" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Money"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="Repo -> nearLeg -> FX rate">
+				<paragraph><diagram  display="annotation" name="fxRate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoNearLeg"/></paragraph>
+				<paragraph>
+					<diagramInfo name="FxRate">
+						<diagram display="enlargeonmouseclick" name="FxRate" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="quotedCurrencyPair" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FxRate"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="rate" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FxRate"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="Repo -> nearLeg -> delivery method">
+				<paragraph><diagram  display="annotation" name="deliveryMethod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoNearLeg"/> This coding scheme defines the possible delivery methods for securities and the possible values are:</paragraph>
+				<paragraph>
+					<bullets>
+						<bullet>'DeliveryVersusPayment' - Indicates that a securities delivery must be made against payment in simultaneous transmissions and stipulate each other.</bullet>
+						<bullet>'FreeOfPayment' - Indicates that a securities delivery can be made without a simultaneous cash payment in exchange and not depending on if payment obligations are fulfilled or not and vice versa.</bullet>
+						<bullet>'PreDelivery' - Indicates that a securities delivery must be made in full before the payment for the securities; fulfillment of payment obligations depends on securities delivery obligations fulfillment.</bullet>
+						<bullet>'PrePayment' - Indicates that a payment in full amount must be made before the securities delivery; fulfillment of securities delivery obligations depends on payment obligations fulfillment.</bullet>
+					</bullets>
+				</paragraph>
+			</section>
+			<section name="Repo -> nearLeg -> collateral">
+				<paragraph><diagram  display="annotation" name="collateral" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoNearLeg"/></paragraph>
+				<paragraph><diagram  display="annotation" name="CollateralValuation" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+				<paragraph>
+					<diagramInfo name="CollateralValuation">
+						<diagram display="enlargeonmouseclick" name="CollateralValuation" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="BondCollateral.model" type="group" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="UnitContract.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="assetReference" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="CollateralValuation"/></bullet>
+							<bullet view="!confirmation !recordkeeping !reporting">
+								<diagram  display="annotation" name="MarginRatioOrHaircut.model" type="group" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
+			</section>
+		</section>
+		<section name="Repo -> far leg">
+			<paragraph><diagram  display="annotation" name="farLeg" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+			<paragraph><diagram  display="annotation" name="RepoFarLeg" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+			<paragraph>
+				<diagramInfo name="RepoFarLeg">
+					<diagram display="enlargeonmouseclick" name="RepoFarLeg" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="documentation" name="BuyerSeller.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/> - References to the parties that sells and buys the asset(s) exchanged in the context of the containing structure.</bullet>
+						<bullet>
+							<diagram  display="annotation" name="settlementDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoLegBase"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="settlementAmount" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="SettlementAmountOrCurrency.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="settlementCurrency" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="SettlementAmountOrCurrency.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="fxRate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoFarLeg"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="deliveryMethod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoFarLeg"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="deliveryDate" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoFarLeg"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="collateral" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoFarLeg"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="repoInterest" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RepoFarLeg"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="Repo -> floating rate payment frequency">
+			<paragraph><diagram  display="annotation" name="paymentFrequency" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+			<paragraph>
+				<diagramInfo name="PaymentFrequency">
+					<diagram display="enlargeonmouseclick" name="Frequency" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="300"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="periodMultiplier" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Frequency"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="period" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Frequency"/></bullet>
+						</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<!--needs to be approved by the group -->
+<!--		<section name="Repo -> midLifeEvent">
+			<paragraph>The optional 'midLifeEvent' element of the ‘MidLifeEvent’ type - is a placeholder for Repo’s mid life events that occur during the lifetime of the Repo.</paragraph>
+			<paragraph><diagram  display="annotation" name="midLifeEvent" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+			<paragraph>Midlife events include:</paragraph>
+			<section name="Repo -> midLifeEvent -> BillingEvent">
+				<paragraph><diagram  display="annotation" name="billingEvent" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+				<paragraph>
+					<diagramInfo name="BillingEvent">
+						<diagram display="enlargeonmouseclick" name="BillingEvent" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="Repo -> midLifeEvent -> CashRepricingEvent">
+				<paragraph><diagram  display="annotation" name="cashRepricing" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+				<!-\-<paragraph>A global element ‘cashRepricing’ of type ‘CashRepricingEvent’ -  is representing a collateral substitution. ‘CashRepricingEvent’ structure is an adjustment of the price of the underlying collateral done to reflect current market conditions. The par amount is preserved constant, which means that the collateral quantity is unchanged. It is the settlement amount that changes after cash repricing, so a cash repricing will trigger a cash movement.</paragraph>-\->
+				<paragraph>
+					<diagramInfo name="CashRepricingEvent">
+						<diagram display="enlargeonmouseclick" name="CashRepricingEvent" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="Repo -> midLifeEvent -> MarkToMarketEvent">
+				<paragraph><diagram  display="annotation" name="markToMarketEvent" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+				<!-\-<paragraph>A global element 'markToMarketEvent' of type 'MarkToMarketEvent' – is Global element representing a nominal repricing. A mark to market event. This type of event is an adjustment of the price of the underlying collateral done to reflect current market conditions. Depending on the direction of the collateral valuation, one of the contracting parties will either pledge more/less collateral in the contract, or add/substract cash from the contract value.</paragraph>-\->
+				<paragraph>
+					<diagramInfo name="MarkToMarketEvent">
+						<diagram display="enlargeonmouseclick" name="MarkToMarketEvent" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="Repo -> midLifeEvent -> PartialReturnEvent">
+				<paragraph><diagram  display="annotation" name="partialReturnEvent" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+				<paragraph>
+					<diagramInfo name="PartialReturnEvent">
+						<diagram display="enlargeonmouseclick" name="PartialReturnEvent" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="Repo -> midLifeEvent -> RateChangeEvent">
+				<paragraph><diagram  display="annotation" name="rateChange" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+				<!-\-<paragraph>A global element 'rateChange' is a mid life event where on a given date, the Repo rate to apply is changed as a result of a bilateral agreement between the two parties. There is no cash or security movement associated with a rate change. The repo structure allows you to specify repo rates as a schedule, so this type is not strictly required within the repo. We need it for consistency and to allow a discrete event message to declare a rate change on a trade.</paragraph>-\->
+				<paragraph>
+					<diagramInfo name="RateChangeEvent">
+						<diagram display="enlargeonmouseclick" name="RateChangeEvent" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="Repo -> midLifeEvent -> rateObservationEvent">
+				<paragraph><diagram  display="annotation" name="rateObservation" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></paragraph>
+				<!-\-<paragraph>A global element ‘rateObservation’ type of ‘RateObservationEvent’ is representing a rate change. ‘RateObservationEvent’ structure is used only when a Repo is done against an index (typically EONIA Repos) and we want to record the observed rates during the lifetime of the trade. This is similar in structure to a rate change, but the application context is different. A rate observation has no cash or security movement attached, so there is no transfer structure here. Rate observations are required on floating rate Repos to calculate the accrued Repo Interest.</paragraph>-\->
+				<paragraph>
+					<diagramInfo name="RateObservationEvent">
+						<diagram display="enlargeonmouseclick" name="RateObservationEvent" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<!-\-<section>
+				<paragraph>Other midlife events </paragraph>
+				<bullet>
+					<paragraph>A global element ‘collateralSubstitution’ of type ‘CollateralSubstitutionEvent’ - is representing a collateral substitution. ‘CollateralSubstitutionEvent’ structure is used by Buy/Sell Backs trades to describe when a coupon is paid and what reinvestment rate will be applied. The amount is in the instrument currency. To be able to represent a Buy/Sell Backs with more than one collateral we use a ‘href’ link to the underlying asset. This enables us to represent multiple coupons during the life of the trade, with different reinvestment rates, and possibly different instruments.</paragraph>
+					<diagram imageSource="images/repo/collateralSubstitution.jpg" title="collateralSubstitution"/>
+				</bullet>
+				<bullet>
+					<paragraph>A global element ‘couponEvent’ of type 'CouponEvent’ - is representing a coupon event. ‘CouponEvent’ structure is used for Buy/Sell Back trades to describe when a coupon is paid and what reinvestment rate will be applied. The amount is in the instrument currency. To be able to represent a Buy/Sell Backs with more than one collateral we use an ‘href’ link to the underlying asset. This enables us to represent multiple coupons during the life of the trade, with different reinvestment rates, and possibly different instruments.</paragraph>
+					<diagram imageSource="images/repo/couponEvent.jpg" title="couponEvent"/>
+				</bullet>
+				<bullet>
+					<paragraph>A global element 'interestPayout’ of type ‘InterestPayoutEvent’ is representing an interest payout. ‘InterestPayoutEvent’ structure is used the amount to be paid. Note that we do not specify who is paying the amount. Implicitly, the party that pays the Repo Interest at maturity is the only party that can do an interest payout. When necessary, it is possible to make the interest payout fully explicit, with parties and settlement instructions. Note that the ‘transfer’ date may differ from the ‘eventDate’ specified by the event; for example the date the payment is made can be 1 or 2 days after the interest has been calculated. Note that for an interest payout the transfer can only contain a ‘cashTransfer’ as there are no security movements for an interest payout.</paragraph>
+					<diagram imageSource="images/repo/interestPayout.jpg" title="interestPayout"/>
+				</bullet>
+			</section>-\->
+		</section>-->
+		<section name="Repo -> underlying asset">
+			<paragraph>Most Repos are done using Bonds and Bond subclasses as collateral. However, it is technically possible to execute a repo on equity as long as the mark to market is correctly done during the lifetime of the repo.</paragraph>
+			<paragraph>The 'bond', 'convertibleBond' and 'equity' elements are used to substitute for the 'underlyingAsset' element of the 'UnderlyingAsset' type and are defined in fpml-asset-&fpml.version.file.number;.sxd.</paragraph>
+			<paragraph><diagram  display="annotation" name="BondEquity.model" type="group" xsd="fpml-asset-&fpml.version.file.number;.xsd"/></paragraph>
+			<paragraph>
+				<diagramInfo name="BondEquity.model">
+					<diagram display="enlargeonmouseclick" name="BondEquity.model" type="group" xsd="fpml-asset-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="BondChoice.model" type="group" xsd="fpml-asset-&fpml.version.file.number;.xsd"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="equity" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+			<paragraph><diagram  display="annotation" name="GenericSecurity" type="complexType" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+			<paragraph>
+				<diagramInfo name="GenericSecurity">
+					<diagram display="enlargeonmouseclick" name="GenericSecurity" type="complexType" xsd="fpml-asset-&fpml.version.file.number;.xsd" width="400"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="instrumentId" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="IdentifiedAsset"/></bullet>
+						<bullet>
+							<diagram  display="documentation" name="InstrumentType" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="IdentifiedAsset"/>-Classification of the asset, using public and/or private typologies e.g. ISO 10962 CFI code.</bullet>
+						<bullet>
+							<diagram  display="annotation" name="description" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="IdentifiedAsset"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="currency" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="GenericSecurity"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="issuerPartyReference" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="GenericSecurity"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="creditQuality" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="GenericSecurity"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="maturity" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="GenericSecurity"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="Repo -> Tri-Party">
+			<paragraph><diagram  display="annotation" name="TriParty" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+			<paragraph>
+				<diagramInfo name="TriParty">
+					<diagram display="enlargeonmouseclick" name="TriParty" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="triPartyAgent" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="TriParty"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="collateralProfile" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="TriParty"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="collateralType" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="TriParty"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="deliveryByValue" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="TriParty"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="Repo -> Collateral specific fields">
+			<paragraph><diagram  display="annotation" name="generalCollateral" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+			<paragraph><diagram  display="annotation" name="collateralArrangement" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+			<paragraph><diagram  display="annotation" name="eligibleForRehypothecation" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="Repo"/></paragraph>
+		</section>
+	</section>
+	<section name="Security Lending" view="!pretrade">
+		<paragraph>Securities Lending or "stock lending" refers to the lending of securities by one party to another.</paragraph> 
+		<paragraph>The terms of the loan will be governed by a "Securities Lending Agreement", which require the borrower provide the lender with collateral in the form of cash, government securities, or a Letter of Credit of value equal to or greater than the loaned securities.</paragraph> 
+	
+		<paragraph>As payment for the loan, the parties negotiate a fee, quoted as an annualized percentage of the value of the loaned securities. If the agreed form of collateral is cash, then the fee may be quoted as a 'rebate', meaning that the lender will earn all of the interest which accrues on the cash collateral, and will 'rebate' an agreed rate of interest to the borrower.</paragraph>
+		<paragraph>As part of the lending process, the title of the security transfers to the borrower. This means that the borrower has the right (temporarily) of the owner of the security, just as though they owned it. Specifically, the borrower will receive all coupon and/or dividend payments, and any other rights such as voting rights. In most cases, these dividends or coupons must be passed back to the lender in the form of what is referred to as a 'manufactured dividend'.</paragraph>
+		<paragraph>Security Lending is a short-term instrument.</paragraph>
+		<paragraph>The Security Lending model is accessed through a global element 'securityLending', which can substitute the 'product' element used in the construction of trade structures.</paragraph>
+		<paragraph>The 'SecurityLending' structure only defines parameters for product related information (e.g. dates, rates, fees, underlying assets, etc.) Other trade or mid-life events related information (e.g. trade date, identifiers, legal documentation, etc.) is held in the containing trade or specific event structures and is not specific to Security Lending.</paragraph>
+		<paragraph>A simple Security Lending contains a lender and a borrower, a principal security, initiation and termination component (the termination component must be specified, unless the Security Lending is open-ended), duration, fee or rebate and collateral that are described later.</paragraph>
+		<paragraph>The following diagram outlines the product structure.</paragraph>
+		<paragraph>
+			<diagramInfo name="SecurityLending">
+				<diagram display="enlargeonmouseclick" name="SecurityLending" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+				<bullets>
+					<bullet>
+						<diagram  display="documentation" name="LenderBorrower.model" type="group" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/>References to the parties that lends and borrows the asset(s) exchanged in the context of the containing structure.</bullet>
+					<bullet>
+						<diagram  display="annotation" name="principal" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="initiation" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="termination" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="duration" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></bullet>
+					<bullet> 
+						<diagram  display="annotation" name="ExtensionPeriod.model" type="group" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></bullet>
+					<bullet> 
+						<diagram  display="documentation" name="callingParty" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/>-The party to the open security lending transaction that has a right to demand exercise of the far leg of the open security lending transaction. This element represents an enumerated list that includes: Borrower, Lender, Either and AsDefinedInMasterAgreement. In the default case either party can call for closing an open security lending transaction. If electing parties are defined in the Master Agreement and not in the open security lending confirmation, the value AsDefinedInMasterAgreement should be used. Exact borrower/lender related parties, including any third parties who can demand exercise of open security lending transactions on behalf of the parties to the trade (calculation agent, executing broker, etc.), can be defined in the relatedParty element (tradeHeader/partyTradeInformation).</bullet>
+					<bullet>
+						<diagram  display="documentation" name="callDate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/>-Defines the latest date when the open security lending transaction can and must be exercised on demand by a party to the trade indicated in the electingParty element (or in the Master Agreement, if the electingParty element has AsDefinedInMasterAgreement value). For instance, in an open security lending transaction with the callDate agreed as business day one year after the trade date, the far leg can be settled on any day after the near leg settlement date and before and including the callDate. If the call date is not defined in trade terms and / or not included into the trade confirmation this element can be omitted.</bullet>
+					<bullet> 
+						<diagram  display="documentation" name="noticePeriod" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/>-Notice period for open security lending transactions in number of days. This element represents the agreed period of notice to be given in advance before exercise of the security lending trade by a party requesting such exercise.</bullet>
+					<bullet>
+						<diagram  display="documentation" name="partyNoticePeriod" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/>-Notice period for open security lending transactions referenced to a party to the trade, in number of days. This element represents the agreed period of notice to be given in advance before exercise of the security lending trade by a party requesting such exercise and the reference to that party.</bullet>
+					<bullet>
+						<diagram  display="documentation" name="fee" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/>-Under a non-cash collateralised transaction, the borrower pays a fee on the security being lent.</bullet>
+					<bullet>
+						<diagram  display="documentation" name="rebate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/>-Under a cash collateralised transaction: a portion of re-investment interest paid to the security borrower (rebate).</bullet>
+					<bullet>
+						<diagram  display="annotation" name="dayCountFraction" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></bullet>
+					<bullet>
+						<diagram  display="annotation" name="dividendRate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="DividendsAndPayment.model"/></bullet>
+					<bullet>
+						<diagram  display="annotation" name="minimumBillingAmount" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="DividendsAndPayment.model"/></bullet>
+					<bullet>
+						<diagram  display="annotation" name="rebatePaymentFrequency" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="DividendsAndPayment.model"/></bullet>
+					<bullet>
+						<diagram  display="annotation" name="collateralProvisions" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></bullet>
+				</bullets>
+			</diagramInfo>
+		</paragraph>
+		<section name="SecurityLending -> Principal">
+			<paragraph><diagram  display="annotation" name="principal" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></paragraph>
+			<!--<paragraph>The principal element specifies the security lending principal security.</paragraph>-->
+			<paragraph>
+				<diagramInfo name="SecLendSecurityValuation">
+					<diagram display="enlargeonmouseclick" name="SecurityValuation.model" type="group" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="security" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="nominalAmount" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="SecurityValuation.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="quantity" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="SecurityValuation.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="BondPriceAndYield.model" type="group" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="unitPrice" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="SecurityValuation.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="quoteUnits" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="SecurityValuation.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="valuationAmount" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="SecurityValuation.model"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+			<section name="SecurityLending -> principal -> security">
+				<paragraph><diagram  display="annotation" name="GenericSecurity" type="complexType" xsd="fpml-asset-&fpml.version.file.number;.xsd"/></paragraph>
+				<paragraph>
+					<diagramInfo name="GenericSecurity">
+						<diagram display="enlargeonmouseclick" name="GenericSecurity" type="complexType" xsd="fpml-asset-&fpml.version.file.number;.xsd" width="400"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="instrumentId" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="IdentifiedAsset"/></bullet>
+							<bullet>
+								<diagram  display="documentation" name="InstrumentType" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="IdentifiedAsset"/>-Classification of the asset, using public and/or private typologies e.g. ISO 10962 CFI code.</bullet>
+							<bullet>
+								<diagram  display="annotation" name="description" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="IdentifiedAsset"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="currency" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="GenericSecurity"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="issuerPartyReference" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="GenericSecurity"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="creditQuality" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="GenericSecurity"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="maturity" type="element" xsd="fpml-asset-&fpml.version.file.number;.xsd" parentName="GenericSecurity"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
+			</section>
+		</section>
+		<section name="SecurityLending -> initiation">
+			<paragraph><diagram  display="annotation" name="initiation" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></paragraph>
+			<!--<paragraph>The principal element specifies the security lending principal security.</paragraph>-->
+			<paragraph>
+				<diagramInfo name="SecLendInitiation">
+					<diagram display="enlargeonmouseclick" name="SecLendInitiation" type="complexType" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="settlementDate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendTransferEvent"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="deliveryMethod" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendTransferEvent"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="collateralSettlementDate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendInitiation"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="prepaidRate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendInitiation"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="SecurityLending -> termination">
+			<paragraph><diagram  display="annotation" name="termination" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></paragraph>
+			<!--<paragraph>The principal element specifies the security lending principal security.</paragraph>-->
+			<paragraph>
+				<diagramInfo name="SecLendTermination">
+					<diagram display="enlargeonmouseclick" name="SecLendTermination" type="complexType" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="settlementDate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendTransferEvent"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="deliveryMethod" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendTransferEvent"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="SecurityLending -> duration">
+			<paragraph><diagram  display="annotation" name="duration" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></paragraph>
+			<paragraph>The duration of Security Lending transaction can be only Term or Open. There are many business and market rules that are derived from the duration of the transaction.</paragraph>
+			<paragraph>
+				<diagramInfo name="SecurityLendingDurationEnum">
+					<diagram display="enlargeonmouseclick" name="duration" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending" width="200"/>
+					<bullets>
+						<bullet>
+							<paragraph>Term - Indicates that a contract is a regular term contract, with a start date and an end date. SBL business rule: When a security lending arrangement is 'Term', both the initiation block ('initiation/settlementDate') and the termination block ('termination/settlementDate') MUST be specified.</paragraph>
+						</bullet>
+						<bullet>
+							<paragraph>Open - Indicates that the contract is an open-ended arrangement, which remains in effect unless or until terminated at the option of one or both parties. SBL business rule: When a security lending arrangement is 'Open', the termination block ('termination/settlementDate') MUST NOT be specified.</paragraph>
+						</bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="SecurityLending -> ExtensionPeriod">
+			<paragraph><diagram  display="annotation" name="ExtensionPeriod.model" type="group" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></paragraph>
+			<!--<paragraph>The principal element specifies the security lending principal security.</paragraph>-->
+			<paragraph>
+				<diagramInfo name="ExtensionPeriod">
+					<diagram display="enlargeonmouseclick" name="ExtensionPeriod.model" type="group" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="extensionStyle" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="ExtensionPeriod.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="extensionPeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="ExtensionPeriod.model"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="SecurityLending -> Open or Callable Arrangement">
+			<paragraph><diagram  display="documentation" name="callingParty" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/> - The party to the open security lending transaction that has a right to demand exercise of the far leg of the open security lending transaction. This element represents an enumerated list that includes: Borrower, Lender, Either and AsDefinedInMasterAgreement. In the default case either party can call for closing an open security lending transaction. If electing parties are defined in the Master Agreement and not in the open security lending confirmation, the value AsDefinedInMasterAgreement should be used. Exact borrower/lender related parties, including any third parties who can demand exercise of open security lending transactions on behalf of the parties to the trade (calculation agent, executing broker, etc.), can be defined in the relatedParty element (tradeHeader/partyTradeInformation).</paragraph>
+			<paragraph>
+				<diagramInfo name="SecLendCallingPartyEnum">
+					<diagram display="enlargeonmouseclick" name="callingParty" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending" width="200"/>
+					<bullets>
+						<bullet>
+							<paragraph>Borrower - Initial borrower to the SBL transaction.</paragraph></bullet>
+						<bullet>
+							<paragraph>Lender - Initial lender to SBL transaction.</paragraph></bullet>
+						<bullet>
+							<paragraph>Either - Either Lender or Borrower to the SBL transaction.</paragraph></bullet>
+						<bullet>
+							<paragraph>AsDefinedInMasterAgreement - As defined in Master Agreement.</paragraph></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+			<paragraph><diagram  display="documentation" name="callDate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/> - Defines the latest date when the open security lending transaction can and must be exercised on demand by a party to the trade indicated in the electingParty element (or in the Master Agreement, if the electingParty element has AsDefinedInMasterAgreement value). For instance, in an open security lending transaction with the callDate agreed as business day one year after the trade date, the far leg can be settled on any day after the near leg settlement date and before and including the callDate. If the call date is not defined in trade terms and / or not included into the trade confirmation this element can be omitted.</paragraph>
+			<paragraph>
+				<diagramInfo name="callDate">
+					<diagram display="enlargeonmouseclick" name="AdjustableOrRelativeDate" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="adjustableDate" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="AdjustableOrRelativeDate"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="relativeDate" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="AdjustableOrRelativeDate"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+			<paragraph><diagram  display="documentation" name="noticePeriod" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/> - Notice period for open security lending transactions in number of days. This element represents the agreed period of notice to be given in advance before exercise of the security lending trade by a party requesting such exercise.</paragraph>
+			<paragraph>
+				<diagramInfo name="noticePeriod">
+					<diagram display="enlargeonmouseclick" name="AdjustableOffset" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="periodMultiplier" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Period"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="period" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Period"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="dayType" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Offset"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="BusinessCentersOrReference.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+			<paragraph><diagram  display="documentation" name="partyNoticePeriod" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/> - Notice period for open security lending transactions referenced to a party to the trade, in number of days. This element represents the agreed period of notice to be given in advance before exercise of the security lending trade by a party requesting such exercise and the reference to that party.</paragraph>
+			<paragraph>
+				<diagramInfo name="partyNoticePeriod">
+					<diagram display="enlargeonmouseclick" name="PartyNoticePeriod" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="partyReference" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="PartyNoticePeriod"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="noticePeriod" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="PartyNoticePeriod"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+		</section>
+		<section name="SecurityLending -> fee and rebate">
+			<paragraph><diagram  display="documentation" name="fee" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/> - Under a non-cash collateralised transaction, the borrower pays a fee on the security being lent.</paragraph>
+			<paragraph>
+				<diagramInfo name="SecLendFeeCalculation">
+					<diagram display="enlargeonmouseclick" name="SecLendFeeCalculation" type="complexType" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="RateCalculation.model" type="group" xsd="fpml-repo-&fpml.version.file.number;.xsd"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="minimumFee" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendFeeCalculation"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+			<paragraph><diagram  display="documentation" name="rebate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/> - Under a cash collateralised transaction: a portion of re-investment interest paid to the security borrower (rebate).</paragraph>
+			<paragraph>
+				<diagramInfo name="SecLendRebateCalculation">
+					<diagram display="enlargeonmouseclick" name="SecLendRebateCalculation" type="complexType" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="fixedRateSchedule" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RateCalculation.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="floatingRateCalculation" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RateCalculation.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="resetFrequency" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="RateCalculation.model"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+			<section name="SecurityLending -> fee and rebate -> floatingRateCalculation">
+				<paragraph>The floating rate Security Lending component is reusing Interest Rate’s floating rate calculation structure.</paragraph>
+				<paragraph><diagram  display="annotation" name="FloatingRateCalculation" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></paragraph>
+				<paragraph>
+					<diagramInfo name="FloatingRateCalculation">
+						<diagram display="enlargeonmouseclick" name="FloatingRateCalculation" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="FloatingRateIndex.model" type="group" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="floatingRateMultiplierSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="spreadSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="rateTreatment" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="capRateSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="floorRateSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+							<bullet view="!confirmation !recordkeeping !reporting">
+								<diagram  display="annotation" name="capFloorStraddle" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="initialRate" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="finalRateRounding" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="averagingMethod" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="negativeInterestRateTreatment" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="SecurityLending -> fee and rebate -> fixedRateSchedule">
+				<paragraph>The fixed rate Security Lending component is reusing Interest Rate’s floating rate calculation structure.</paragraph>
+				<paragraph><diagram  display="annotation" name="Schedule" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd"/></paragraph>
+				<paragraph>
+					<diagramInfo name="Schedule">
+						<diagram display="enlargeonmouseclick" name="Schedule" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="initialValue" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Schedule"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="step" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Schedule"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="SecurityLending -> fee and rebate -> dayCountFraction">
+				<paragraph><diagram  display="annotation" name="dayCountFraction" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecurityLending"/></paragraph>
+			</section>
+		</section>
+		<section name="SecurityLending -> Dividend Rate">
+			<paragraph><diagram  display="annotation" name="dividendRate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="DividendsAndPayment.model"/></paragraph>
+		</section>
+		<section name="SecurityLending -> Billing">
+			<paragraph><diagram  display="annotation" name="DividendsAndPayment.model" type="group" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd"/></paragraph>
+			<paragraph>
+				<diagramInfo name="DividendsAndPayment.model">
+					<diagram display="enlargeonmouseclick" name="DividendsAndPayment.model" type="group" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="dividendRate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="DividendsAndPayment.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="minimumBillingAmount" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="DividendsAndPayment.model"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="rebatePaymentFrequency" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="DividendsAndPayment.model"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>	
+			<section name="SecurityLending -> Billing - > minimumBillingAmount">
+				<paragraph><diagram  display="annotation" name="minimumBillingAmount" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="DividendsAndPayment.model"/></paragraph>
+				<paragraph>
+					<diagramInfo name="MinimumBillingAmount">
+						<diagram display="enlargeonmouseclick" name="PositiveMoney" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="currency" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="MoneyBase"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="amount" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="PositiveMoney"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="SecurityLending -> Billing - > rebatePaymentFrequency">
+				<paragraph><diagram  display="annotation" name="rebatePaymentFrequency" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="DividendsAndPayment.model"/></paragraph>
+				<paragraph>
+					<diagramInfo name="RebatePaymentFrequency">
+						<diagram display="enlargeonmouseclick" name="Frequency" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="300"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="periodMultiplier" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Frequency"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="period" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="Frequency"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>	
+			</section>
+		</section>
+		<section name="SecurityLending -> collateralProvisions">
+			<paragraph><diagram  display="annotation" name="SecLendCollateralProvisions" type="complexType" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd"/></paragraph>
+			<paragraph>
+				<diagramInfo name="SecLendCollateralProvisions">
+					<diagram display="enlargeonmouseclick" name="SecLendCollateralProvisions" type="complexType" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" width="500"/>
+					<bullets>
+						<bullet>
+							<diagram  display="annotation" name="collateralType" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendCollateralProvisions"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="triParty" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendCollateralProvisions"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="marginRatio" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendCollateralProvisions"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="haircut" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendCollateralProvisions"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="collateralCurrency" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendCollateralProvisions"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="fxRate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendCollateralProvisions"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="collateralArrangement" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendCollateralProvisions"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="exclusiveArrangements" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendCollateralProvisions"/></bullet>
+						<bullet>
+							<diagram  display="annotation" name="eligibleForRehypothecation" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendCollateralProvisions"/></bullet>
+					</bullets>
+				</diagramInfo>
+			</paragraph>
+			<section name="SecurityLending -> collateralProvisions - triParty">
+				<paragraph><diagram  display="annotation" name="TriParty" type="complexType" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd"/></paragraph>
+				<paragraph>
+					<diagramInfo name="TriParty">
+						<diagram display="enlargeonmouseclick" name="TriParty" type="complexType" xsd="fpml-repo-&fpml.version.file.number;.xsd" width="500"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="triPartyAgent" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="TriParty"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="collateralProfile" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="TriParty"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="collateralType" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="TriParty"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="deliveryByValue" type="element" xsd="fpml-repo-&fpml.version.file.number;.xsd" parentName="TriParty"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
+			</section>
+			<section name="SecurityLending -> collateralProvisions -> FX rate">
+				<paragraph><diagram  display="annotation" name="fxRate" type="element" xsd="fpml-sec-lending-&fpml.version.file.number;.xsd" parentName="SecLendCollateralProvisions"/></paragraph>
+				<paragraph>
+					<diagramInfo name="FxRate">
+						<diagram display="enlargeonmouseclick" name="FxRate" type="complexType" xsd="fpml-shared-&fpml.version.file.number;.xsd" width="500"/>
+						<bullets>
+							<bullet>
+								<diagram  display="annotation" name="quotedCurrencyPair" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FxRate"/></bullet>
+							<bullet>
+								<diagram  display="annotation" name="rate" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FxRate"/></bullet>
+						</bullets>
+					</diagramInfo>
+				</paragraph>
+			</section>
+		</section>
+	</section>
+</section>
