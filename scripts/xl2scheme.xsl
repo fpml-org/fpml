@@ -377,7 +377,7 @@
 		<doc:field name="Reference in 2006 Defs" section="doc:definition" tagName="doc:reference[@version='2006']" source="ISDA 2006 or Supps">2006 Definitions includes the FRO.</doc:field>
 		<doc:field name="Reference in 2021 Defs" section="doc:definition" tagName="doc:reference[@version='2021']" source="2021 FRO Matrix">2021 Definitions includes the FRO.</doc:field>
 		<doc:field name="Reference in Broker Rate" section="doc:definition" tagName="doc:reference[@source='BR Source']" source="BR Source">Broker Rate Source includes the BR.</doc:field>
-
+		
 		<doc:field name="Start Date" section="doc:definition" tagName="doc:startDate" source="2006 ISDA Defs and 2021 Floating Rate Matrix">The date the Floating Rate Option was added to the 2006 Definitions or 2021 Floating Rate Matrix. e.g.  2017/4/6</doc:field>
 		<doc:field name="First Defined In" section="doc:definition" tagName="doc:firstDefinedIn" source="2006 ISDA Defs and 2021 Floating Rate Matrix">The supplement or version the FRO was first added to the 2006 Definitions or 2021 Floating Rate Matrix. e.g. S52</doc:field>
 		<doc:field name="Update Date" section="doc:definition" tagName="doc:updateDate" source="2006 ISDA Defs and 2021 Floating Rate Matrix">The date the Floating Rate Option was last updated in the 2006 Definitions or 2021 Floating Rate Matrix. e.g.  2013/8/29</doc:field>
@@ -422,6 +422,8 @@
 		<doc:field name="(Alternative) Fixing Offset Reason" section="doc:calculationParameters/doc:fixingOffset" tagName="doc:reason" source="2021 FRO Matrix">The specific condition that would result in an alternative fixing offset period applying as defined in the Fixing Offset Definition.</doc:field>
 		
 		<doc:field name="Applicable Business Day" section="doc:calculationParameters" tagName="doc:applicableBusinessDay" source="2021 FRO Matrix">Applicability of Designated Maturity as set out in such column for FRO in the Floating Rate Matrix, in case the applicable business days omitted from confirmation.</doc:field>
+		
+		<doc:field name="Rounding" section="doc:calculationParameters" tagName="doc:rounding" source="2021 FRO Matrix">Rounding for Overnight Rate Compounding/Averaging: To support changes to the 2021 ISDA Definitions (V8 published March 10), a new “Rounding” column has been added for those Floating Rate Options which apply a specific rounding convention for the purposes of the Overnight Rate Compounding Methods, the Overnight Rate Averaging Methods and the Index Methods (as applicable). This column previously existed in the Compounding/Averaging Matrix, which has now been ‘retired’.</doc:field>
 	</xsl:template>
 
 	<xsl:template match="*" mode="generate-metadata-description" priority="-1">
