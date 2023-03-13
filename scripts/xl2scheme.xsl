@@ -423,7 +423,7 @@
 		
 		<doc:field name="Applicable Business Day" section="doc:calculationParameters" tagName="doc:applicableBusinessDay" source="2021 FRO Matrix">Applicability of Designated Maturity as set out in such column for FRO in the Floating Rate Matrix, in case the applicable business days omitted from confirmation.</doc:field>
 		
-		<doc:field name="Rounding" section="doc:calculationParameters" tagName="doc:rounding" source="2021 FRO Matrix">Rounding for Overnight Rate Compounding/Averaging: To support changes to the 2021 ISDA Definitions (V8 published March 10), a new “Rounding” column has been added for those Floating Rate Options which apply a specific rounding convention for the purposes of the Overnight Rate Compounding Methods, the Overnight Rate Averaging Methods and the Index Methods (as applicable). This column previously existed in the Compounding/Averaging Matrix, which has now been ‘retired’.</doc:field>
+		<doc:field name="Rounding" section="doc:calculationParameters" tagName="doc:rounding" source="2021 FRO Matrix">Rounding for Overnight Rate Compounding/Averaging has been added for those Floating Rate Options which apply a specific rounding convention for the purposes of the Overnight Rate Compounding Methods, the Overnight Rate Averaging Methods and the Index Methods (as applicable). This column previously existed in the Compounding/Averaging Matrix, which has now been ‘retired’.</doc:field>
 	</xsl:template>
 
 	<xsl:template match="*" mode="generate-metadata-description" priority="-1">
