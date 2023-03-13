@@ -678,6 +678,7 @@
 			<doc:calculationMethod version="2006">OIS</doc:calculationMethod>
 		</xsl:if>
 		<xsl:apply-templates mode="copy-metadata-field" select="daycount"/>
+		<xsl:apply-templates mode="copy-metadata-field" select="rounding"/>
 		<!--<xsl:apply-templates mode="copy-metadata-field" select="publicationCalendar"/>-->
 		<xsl:apply-templates mode="copy-metadata-field" select="fixingTimeDefinition"/>
 		<xsl:if test="fixingTime | fixingTimeBusinessCenter | fixingTimeDefinition"> <doc:fixing>
