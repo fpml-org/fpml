@@ -992,6 +992,32 @@
 		</Value>
 	</xsl:template>
 	
+	<xsl:template match="crp" mode="output-row-metadata" >
+		<Value>
+			<ComplexValue>
+				<xsl:apply-templates mode="copy-metadata-field" select="name"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="descriptionBasic"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="currency"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="unit"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="firstDefinedIn"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="inISDA2022"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="inISDA2005"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="priceSource"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="exchange_BenchmarkAdmin"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="timePeriod"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="location"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="source"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="publication"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="prodType_ContractSpec1"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="prodType_ContractSpec2"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="prodType_ContractSpec3"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="product"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="number"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="assetClass"/>
+			</ComplexValue>
+		</Value>
+	</xsl:template>
+	
 	<xsl:template match="administrator" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
