@@ -530,6 +530,10 @@
 	<xsl:template mode="source" match="*[source]" priority="1"><xsl:value-of select="source"/></xsl:template>
 	<xsl:template mode="source" match="*" priority="-1">FpML</xsl:template>
 
+	<xsl:template mode="description" match="index[descriptionBasic]" priority="10000">
+		<SimpleValue><xsl:value-of select="descriptionBasic"/></SimpleValue>
+	</xsl:template>
+
 	<xsl:template mode="description" match="index[description]" priority="1000">
 		<SimpleValue><xsl:value-of select="description"/></SimpleValue>
 	</xsl:template>
@@ -926,6 +930,10 @@
 		<xsl:value-of select="definition1"/>
 	</xsl:template>
 
+	<xsl:template match="*[descriptionBasic]" mode="generate-row-description-value" priority="4">
+		<xsl:value-of select="descriptionBasic"/>
+	</xsl:template>
+
 	<xsl:template match="*[description]" mode="generate-row-description-value" priority="3">
 		<xsl:value-of select="description"/>
 	</xsl:template>
@@ -996,7 +1004,7 @@
 		<Value>
 			<ComplexValue>
 				<xsl:apply-templates mode="copy-metadata-field" select="name"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="descriptionBasic"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="description"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="currency"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="unit"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="firstDefinedIn"/>
@@ -1014,6 +1022,8 @@
 				<xsl:apply-templates mode="copy-metadata-field" select="product"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="number"/>
 				<xsl:apply-templates mode="copy-metadata-field" select="assetClass"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="replaces"/>
+				<xsl:apply-templates mode="copy-metadata-field" select="replacedBy"/>
 			</ComplexValue>
 		</Value>
 	</xsl:template>
