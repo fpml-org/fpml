@@ -371,6 +371,38 @@
 			</Column>
 		</xsl:if>
 	</xsl:template>
+	
+	<xsl:template match="commodityReferencePrices" mode="generate-metadata-description" >
+		<xsl:if test="$extended != 'none'">
+			<Column Id="Metadata" Use="optional">
+				<ShortName>Metadata</ShortName>
+				<Data Type="structured">
+					<Annotation>
+						<xsl:choose>
+							<xsl:when test="count($extended.currencies/*) =0">
+								<Description>
+									<doc:description>Metadata for Commodity Reference Prices</doc:description>
+									<doc:disclaimer>This metadata is only relevant for the enhanced version of the CRP coding scheme.</doc:disclaimer>
+								</Description>
+								<AppInfo>
+									<xsl:call-template name="document-crp-metadata"/>
+								</AppInfo>
+							</xsl:when>
+							<xsl:otherwise>
+								<Description>
+									<doc:description>Metadata for Commodity Reference Prices</doc:description>
+									<doc:disclaimer>This metadata is only relevant for the enhanced version of the CRP coding scheme.</doc:disclaimer>
+								</Description>
+								<AppInfo>
+									<xsl:call-template name="document-crp-metadata"/>
+								</AppInfo>
+							</xsl:otherwise>
+						</xsl:choose>
+					</Annotation>
+				</Data>
+			</Column>
+		</xsl:if>
+	</xsl:template>
 
 	<xsl:template name="document-fro-metadata" >
 
@@ -425,7 +457,14 @@
 		
 		<doc:field name="Rounding" section="doc:calculationParameters" tagName="doc:rounding" source="2021 FRO Matrix">Rounding for Overnight Rate Compounding/Averaging has been added for those Floating Rate Options which apply a specific rounding convention for the purposes of the Overnight Rate Compounding Methods, the Overnight Rate Averaging Methods and the Index Methods (as applicable). This column previously existed in the Compounding/Averaging Matrix, which has now been ‘retired’.</doc:field>
 	</xsl:template>
-
+	
+	<xsl:template name="document-crp-metadata" >
+		<doc:field name="CRP" section="doc:definition" tagName="doc:name">xxxxxxx</doc:field>
+        <doc:field name="Description" section="doc:definition" tagName="doc:definition">xxxxxxxx</doc:field>
+        <doc:field name="First Defined In" section="doc:definition" tagName="doc:firstDefinedIn">xxxxxxxx</doc:field>
+        <doc:field name="In ISDA 2005" section="doc:definition" tagName="doc:inISDA2005">xxxxxxx</doc:field>
+	</xsl:template>
+	
 	<xsl:template match="*" mode="generate-metadata-description" priority="-1">
 		<xsl:if test="$is.extended">
 			<Column Id="Metadata" Use="optional">
