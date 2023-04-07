@@ -460,9 +460,20 @@
 	
 	<xsl:template name="document-crp-metadata" >
 		<doc:field name="CRP" section="doc:definition" tagName="doc:name">xxxxxxx</doc:field>
-        <doc:field name="Description" section="doc:definition" tagName="doc:definition">xxxxxxxx</doc:field>
-        <doc:field name="First Defined In" section="doc:definition" tagName="doc:firstDefinedIn">xxxxxxxx</doc:field>
-        <doc:field name="In ISDA 2005" section="doc:definition" tagName="doc:inISDA2005">xxxxxxx</doc:field>
+            <doc:field name="Asset Class" section="doc:definition" tagName="doc:assetClass">xxxxxxx</doc:field>
+            <doc:field name="Product" section="doc:definition" tagName="doc:product">xxxxxxx</doc:field>
+            <doc:field name="Price Quotation" section="doc:definition" tagName="doc:priceQuotation">xxxxxxx</doc:field>
+            <doc:field name="Price Source" section="doc:definition" tagName="doc:priceSource">xxxxxxx</doc:field>
+            <doc:field name="Exchange Or Benchmark Administrator" section="doc:definition" tagName="doc:exchangeOrBenchmarkAdministrator">xxxxxxx</doc:field>
+            <doc:field name="Product Type Or Contract Specification 1" section="doc:definition" tagName="doc:productTypeOrContractSpecification1">xxxxxxxx</doc:field>
+            <doc:field name="Product Type Or Contract Specification 2" section="doc:definition" tagName="doc:productTypeOrContractSpecification2">xxxxxxxx</doc:field>
+            <doc:field name="Product Type Or Contract Specification 3" section="doc:definition" tagName="doc:productTypeOrContractSpecification3">xxxxxxxx</doc:field>
+            <doc:field name="Description" section="doc:definition" tagName="doc:description">xxxxxxxx</doc:field>
+            <doc:field name="Currency" section="doc:priceQuotation" tagName="doc:currency">xxxxxxx</doc:field>
+            <doc:field name="Unit" section="doc:priceQuotation" tagName="doc:unit">xxxxxxx</doc:field>
+            <doc:field name="Source" section="doc:reference" tagName="doc:source">The publisher of the CRP</doc:field>
+            <doc:field name="In ISDA documentation" section="doc:reference" tagName="doc:inISDA">xxxxxxx</doc:field>
+            <doc:field name="First Defined In" section="doc:reference" tagName="doc:firstDefinedIn">The version the CRP was first added to the 2005 Commodities Definitions or Sub-Annex A</doc:field>
 	</xsl:template>
 	
 	<xsl:template match="*" mode="generate-metadata-description" priority="-1">
@@ -879,7 +890,21 @@
 		</xsl:apply-templates>
 	</xsl:template>
 
-
+	<xsl:template match="*[contains(name(), 'inISDA')]" mode="copy-metadata-field" priority="20">
+		<xsl:param name="name" select="local-name(.)"/>
+		
+		<xsl:variable name="second_part" select="substring-after(name(), '_')"/>
+		
+		
+		<xsl:if test="text() = 'true' and string-length($second_part) > 0">
+			<xsl:element name="doc:inISDA">
+				<xsl:attribute name="version">
+					<xsl:value-of select="$second_part"/>
+				</xsl:attribute>
+				<xsl:value-of select="text()"/>
+			</xsl:element>
+		</xsl:if>
+	</xsl:template>
 
 	<xsl:template match="*" mode="copy-metadata-field" priority="10">
 		<xsl:param name="name" select="local-name(.)"/>
@@ -894,6 +919,12 @@
 
 	<xsl:template match="fixingTime[contains(.,'Underlying Benchmark')]" mode="copy-metadata-field" priority="20">
 		<doc:timeType souce="ISDA">UnderlyingBenchmarkPublication</doc:timeType>
+	</xsl:template>
+	
+	<xsl:template match="replaces" mode="crp_mapping" priority="20">
+		<doc:mapping>
+			<xsl:apply-templates mode="copy-metadata-field" select="."/>
+		</doc:mapping>
 	</xsl:template>
 
 
@@ -1042,31 +1073,30 @@
 	<xsl:template match="crp" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
-				<xsl:apply-templates mode="copy-metadata-field" select="name"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="description"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="currency"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="unit"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="firstDefinedIn"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="inISDA2022"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="inISDA2005"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="priceSource"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="exchange_BenchmarkAdmin"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="timePeriod"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="location"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="source"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="publication"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="prodType_ContractSpec1"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="prodType_ContractSpec2"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="prodType_ContractSpec3"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="product"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="number"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="assetClass"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="replaces"/>
-				<xsl:apply-templates mode="copy-metadata-field" select="replacedBy"/>
+				<doc:definition>
+					<xsl:apply-templates mode="copy-metadata-field" select="name"/>
+					<xsl:apply-templates mode="copy-metadata-field" select="assetClass"/>
+					<xsl:apply-templates mode="copy-metadata-field" select="product"/>
+					<doc:priceQuotation>
+						<xsl:apply-templates mode="copy-metadata-field" select="currency"/>
+						<xsl:apply-templates mode="copy-metadata-field" select="unit"/>
+					</doc:priceQuotation>
+					<xsl:apply-templates mode="copy-metadata-field" select="priceSource"/>
+					<xsl:apply-templates mode="copy-metadata-field" select="exchangeOrBenchmarkAdministrator"/>
+					<xsl:apply-templates mode="copy-metadata-field" select="productTypeOrContractSpecification1 "/>
+					<xsl:apply-templates mode="copy-metadata-field" select="description"/>
+				</doc:definition>
+				<xsl:apply-templates mode="crp_mapping" select="replaces"/>
+				<doc:reference>
+					<xsl:apply-templates mode="copy-metadata-field" select="source"/>
+					<xsl:apply-templates mode="copy-metadata-field" select="firstDefinedIn"/>
+					<xsl:apply-templates mode="copy-metadata-field" select="./*[contains(name(), 'inISDA')]"/> 
+				</doc:reference>
 			</ComplexValue>
 		</Value>
 	</xsl:template>
 	
+
 	<xsl:template match="administrator" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
