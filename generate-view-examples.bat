@@ -31,7 +31,15 @@ set SRC=src\%VIEW%%VIEWEXAMPLESDIR%
 
 echo generate examples for version = %VERSION%
 
-FOR /d %%I IN (%SRC%\*) DO call generate-examples %%~nI %VERSION% %VIEW%
+FOR /d %%I IN (%SRC%\*) DO (
+    call generate-examples %%~nI %VERSION% %VIEW%
+    FOR /d %%J IN (%%I\*) DO (
+        call generate-examples %%~nJ %VERSION% %VIEW% %%~nI
+        FOR /d %%K IN (%%J\*) DO (
+            call generate-examples %%~nK %VERSION% %VIEW% %%~nI\%%~nJ
+        )
+    )
+)
 
 
 
