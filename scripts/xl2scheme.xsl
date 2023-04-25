@@ -459,21 +459,23 @@
 	</xsl:template>
 	
 	<xsl:template name="document-crp-metadata" >
-		<doc:field name="CRP" section="doc:definition" tagName="doc:name">xxxxxxx</doc:field>
-            <doc:field name="Asset Class" section="doc:definition" tagName="doc:assetClass">xxxxxxx</doc:field>
-            <doc:field name="Product" section="doc:definition" tagName="doc:product">xxxxxxx</doc:field>
-            <doc:field name="Price Quotation" section="doc:definition" tagName="doc:priceQuotation">xxxxxxx</doc:field>
-            <doc:field name="Price Source" section="doc:definition" tagName="doc:priceSource">xxxxxxx</doc:field>
-            <doc:field name="Exchange Or Benchmark Administrator" section="doc:definition" tagName="doc:exchangeOrBenchmarkAdministrator">xxxxxxx</doc:field>
-            <doc:field name="Product Type Or Contract Specification 1" section="doc:definition" tagName="doc:productTypeOrContractSpecification1">xxxxxxxx</doc:field>
-            <doc:field name="Product Type Or Contract Specification 2" section="doc:definition" tagName="doc:productTypeOrContractSpecification2">xxxxxxxx</doc:field>
-            <doc:field name="Product Type Or Contract Specification 3" section="doc:definition" tagName="doc:productTypeOrContractSpecification3">xxxxxxxx</doc:field>
-            <doc:field name="Description" section="doc:definition" tagName="doc:description">xxxxxxxx</doc:field>
-            <doc:field name="Currency" section="doc:priceQuotation" tagName="doc:currency">xxxxxxx</doc:field>
-            <doc:field name="Unit" section="doc:priceQuotation" tagName="doc:unit">xxxxxxx</doc:field>
-            <doc:field name="Source" section="doc:reference" tagName="doc:source">The publisher of the CRP</doc:field>
-            <doc:field name="In ISDA documentation" section="doc:reference" tagName="doc:inISDA">xxxxxxx</doc:field>
-            <doc:field name="First Defined In" section="doc:reference" tagName="doc:firstDefinedIn">The version the CRP was first added to the 2005 Commodities Definitions or Sub-Annex A</doc:field>
+		<doc:field name="Core attributes of the CRP" section="doc:definition" tagName="doc:definition"/>
+        <doc:field name="CRP" section="doc:definition" tagName="doc:name">The name of the Commodity Reference Price (CRP)</doc:field>
+        <doc:field name="Asset Class" section="doc:definition" tagName="doc:assetClass">The name of the commodity asset class to which the CRP pertains, as per the sections of Sub-Annex A</doc:field>
+        <doc:field name="Product" section="doc:definition" tagName="doc:product">The name of the underlying commodity product that the CRP references</doc:field>
+        <doc:field name="Price Quotation" section="doc:definition" tagName="doc:priceQuotation"/>
+        <doc:field name="Price Source" section="doc:definition" tagName="doc:priceSource">The entity that disseminates prices for relevant benchmarks</doc:field>
+        <doc:field name="Exchange Or Benchmark Administrator" section="doc:definition" tagName="doc:exchangeOrBenchmarkAdministrator">The marketplace where the financial instrument related to the CRP is traded or the entity that carries out administrative activities for the benchmark to which the CRP relates</doc:field>
+        <doc:field name="Product Type Or Contract Specification 1" section="doc:definition" tagName="doc:productTypeOrContractSpecification1">The first level descriptive feature or attribute of a CRP</doc:field>
+        <doc:field name="Product Type Or Contract Specification 2" section="doc:definition" tagName="doc:productTypeOrContractSpecification2">The second level descriptive feature or attribute of a CRP</doc:field>
+        <doc:field name="Product Type Or Contract Specification 3" section="doc:definition" tagName="doc:productTypeOrContractSpecification3">The third level descriptive feature or attribute of a CRP</doc:field>
+        <doc:field name="Description" section="doc:definition" tagName="doc:description">The textual definition of the CRP as shown in Sub-Annex A</doc:field>
+        <doc:field name="Currency" section="doc:priceQuotation" tagName="doc:currency">The currency in which the CRP is quoted</doc:field>
+        <doc:field name="Unit" section="doc:priceQuotation" tagName="doc:unit">The unit of measure in which the CRP is quoted</doc:field>
+        <doc:field name="Reference to the legal documentation" section="doc:reference" tagName="doc:reference"/>
+        <doc:field name="Source" section="doc:reference" tagName="doc:source">The publisher of the CRP</doc:field>
+        <doc:field name="In ISDA documentation" section="doc:reference" tagName="doc:inISDA">The publisher of the documentation in which the CRP definition is found [Lyteck: should probably say e.g. The reference to the ISDA legal documentation</doc:field>
+        <doc:field name="First Defined In" section="doc:reference" tagName="doc:firstDefinedIn">The version the CRP was first added to the 2005 Commodities Definitions or Sub-Annex A</doc:field>
 	</xsl:template>
 	
 	<xsl:template match="*" mode="generate-metadata-description" priority="-1">
