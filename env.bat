@@ -771,6 +771,10 @@ rem docflex directory
 rem used in do-schemaDocumentation.bat
 SET DOCFLEX=C:\Software\docflex-xml-1.9.0
 
+rem flexdoc directory
+rem used in do-schemaDocumentation_remote.bat
+SET FLEXDOC=C:\Software\flexdoc-xml-1.12.2
+
 rem xmlSpy directory
 rem used in do-schemaDocumentation.bat
 SET XMLSPY=C:\Program Files\Altova\XMLSpy2021

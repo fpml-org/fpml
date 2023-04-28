@@ -10,11 +10,16 @@ rem Copyright (c) 2002-2015, ISDA
 rem
 rem Generate Documentation for FpML spec 
 rem Usage:
-rem 	do-all [all|master|<view>|intro]  [intro|xref|schema|misc|nocopy]
+rem 	do-all [all|master|<view>|intro]  [intro|xref|schema|misc|nocopy] [remote]
 rem
 set GENVIEW=%1
 set GENTYPE=%2
+set GENMODE=%3
+
 if "%GENVIEW%" == "" set GENVIEW=all
+
+if "%GENTYPE%" == "remote" set GENMODE=remote
+
 if /i "%GENVIEW%" == "intro" set GENTYPE=intro
 if /i "%GENVIEW%" == "intro" set GENVIEW=all
 if /i "%GENVIEW%" == "xref" set GENTYPE=xref
@@ -26,7 +31,14 @@ if /i "%GENVIEW%" == "misc" set GENVIEW=all
 if /i "%GENVIEW%" == "nocopy" set GENTYPE=nocopy
 if /i "%GENVIEW%" == "nocopy" set GENVIEW=all
 if "%GENTYPE%" == "" set GENTYPE=all
-call env %GENVIEW%
+
+if /i "%GENVIEW%" == "remote" (
+	set GENVIEW=all
+	set GENTYPE=all
+	set GENMODE=remote
+)
+
+call env %GENVIEW% %GENMODE%
 if not exist html md html
 if not exist tmp md tmp
 if /i not "%GENVIEW%" == "ALL"  goto gen
@@ -38,12 +50,12 @@ if exist tmp rd /s /q tmp
 md tmp
 
 
-call do-all %REPORTING%  %GENTYPE%
-call do-all %CONFIRMATION% %GENTYPE%
-call do-all %TRANSPARENCY% %GENTYPE%
-call do-all %RECORDKEEPING% %GENTYPE%
-call do-all %PRETRADE% %GENTYPE%
-call do-all %LEGAL% %GENTYPE%
+call do-all %REPORTING%  %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
+call do-all %CONFIRMATION% %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
+call do-all %TRANSPARENCY% %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
+call do-all %RECORDKEEPING% %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
+call do-all %PRETRADE% %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
+call do-all %LEGAL% %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
 rem **** The generation of Master or Pre-trade schemas have been disabled as they are not currently being distributed. 
 rem **** You can re-enable the following commands if  you need to generate your own extensions based on these views.
 rem call do-all master
@@ -76,6 +88,7 @@ call copyXml %GENVIEW%
 
 if /i "%GENTYPE%" == "nocopy" goto xref
 if /i not "%GENTYPE%" == "ALL"  goto end
+if /i "%GENMODE%" == "remote" goto xrefRemote
 
 :xref
 rem Generate cross-refs
@@ -83,6 +96,19 @@ echo ---------------------
 echo Generating cross-refs for %GENVIEW%
 echo ---------------------
 call do-xref %GENVIEW%
+set FILE=%HTMLDIR%\%GENVIEW%\%FPML%-%TARGET_VER%-%INDEXHTMLFILE%
+if exist %FILE% del %FILE%
+%SAXON% -o %FILE% %TEMPDIR%\%GENVIEW%_%XREFXMLFILE% %SCRIPTDIR%\%DOCUMENTBASEXSLFILE% date="%DATE%" time="%TIME%" view="%VIEW%"
+
+if /i "%GENTYPE%" == "nocopy" goto intro
+if /i not "%GENTYPE%" == "ALL"  goto end
+
+:xrefRemote
+
+echo  --------------------------------------------------------------------
+echo Generating remote cross-refs for %GENVIEW%
+echo  --------------------------------------------------------------------
+call do-xref_remote %GENVIEW%
 set FILE=%HTMLDIR%\%GENVIEW%\%FPML%-%TARGET_VER%-%INDEXHTMLFILE%
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %TEMPDIR%\%GENVIEW%_%XREFXMLFILE% %SCRIPTDIR%\%DOCUMENTBASEXSLFILE% date="%DATE%" time="%TIME%" view="%VIEW%"
@@ -118,10 +144,18 @@ rem DISABLED (switch to oXygen documentation) call generate-all-schema-doc HTML 
 
 if /i "%GENTYPE%" == "nocopy" goto schema
 if /i not "%GENTYPE%" == "ALL"  goto end
+if /i "%GENMODE%" == "remote" goto schemaRemote
 :schema
+
 echo  --------------------------------------------------------------------
-echo Generate schema documentation using XMLSpy  for %GENVIEW%
+echo Generate schema documentation using XMLSpy for %GENVIEW%
 call do-schemaDocumentation.bat %GENVIEW%
+echo  --------------------------------------------------------------------
+goto misc
+:schemaRemote
+echo  --------------------------------------------------------------------
+echo Generate schema documentation using remote mode for %GENVIEW%
+call do-schemaDocumentation_remote.bat %GENVIEW%
 echo  --------------------------------------------------------------------
 if /i "%GENTYPE%" == "nocopy" goto misc
 if /i not "%GENTYPE%" == "ALL"  goto end
@@ -136,8 +170,16 @@ rem echo Generating coding scheme documentation for %GENVIEW%
 rem call do-scheme-files.bat %GENVIEW%
 echo  --------------------------------------------------------------------
 rem Generate individual HTML files for validation rules
+
+if /i "%GENMODE%" == "remote" goto validationRulesRemote
+:validationRules
 echo Generating validation rules documentation for %GENVIEW%
 call do-validation-rules.bat %GENVIEW%
+echo  --------------------------------------------------------------------
+
+:validationRulesRemote
+echo Generating validation rules documentation for %GENVIEW%
+call do-validation-rules_remote.bat %GENVIEW%
 echo  --------------------------------------------------------------------
 rem Merge subschemas into one master schema.
 rem echo Generating merged schema for %GENVIEW%
