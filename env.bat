@@ -810,6 +810,10 @@ rem jar name of the docflex library (related to the xmlSpy library)
 rem used in do-schemaDocumentation.bat
 set DOCFLEXXMLJAR=docflex-xml.jar
 
+rem jar name of the flexdoc library
+rem used in do-schemaDocumentation_remote.bat
+set FLEXDOCXMLJAR=flexdoc-xml.jar
+
 rem version of the xmlSpy
 rem used in do-schemaDocumentation.bat
 set XMLSPYVERSION=2019

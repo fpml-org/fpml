@@ -50,12 +50,12 @@ if exist tmp rd /s /q tmp
 md tmp
 
 
-call do-all %REPORTING%  %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
-call do-all %CONFIRMATION% %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
-call do-all %TRANSPARENCY% %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
-call do-all %RECORDKEEPING% %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
-call do-all %PRETRADE% %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
-call do-all %LEGAL% %GENTYPE% %GENMODE% %REMOTEJAVAHOME%
+call do-all %REPORTING%  %GENTYPE% %GENMODE%
+call do-all %CONFIRMATION% %GENTYPE% %GENMODE%
+call do-all %TRANSPARENCY% %GENTYPE% %GENMODE%
+call do-all %RECORDKEEPING% %GENTYPE% %GENMODE%
+call do-all %PRETRADE% %GENTYPE% %GENMODE%
+call do-all %LEGAL% %GENTYPE% %GENMODE%
 rem **** The generation of Master or Pre-trade schemas have been disabled as they are not currently being distributed. 
 rem **** You can re-enable the following commands if  you need to generate your own extensions based on these views.
 rem call do-all master
@@ -102,6 +102,7 @@ if exist %FILE% del %FILE%
 
 if /i "%GENTYPE%" == "nocopy" goto intro
 if /i not "%GENTYPE%" == "ALL"  goto end
+if /i not "%GENMODE%" == "remote" goto intro
 
 :xrefRemote
 
