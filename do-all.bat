@@ -88,7 +88,6 @@ call copyXml %GENVIEW%
 
 if /i "%GENTYPE%" == "nocopy" goto xref
 if /i not "%GENTYPE%" == "ALL"  goto end
-if /i "%GENMODE%" == "remote" goto xrefRemote
 
 :xref
 rem Generate cross-refs
@@ -96,20 +95,6 @@ echo ---------------------
 echo Generating cross-refs for %GENVIEW%
 echo ---------------------
 call do-xref %GENVIEW%
-set FILE=%HTMLDIR%\%GENVIEW%\%FPML%-%TARGET_VER%-%INDEXHTMLFILE%
-if exist %FILE% del %FILE%
-%SAXON% -o %FILE% %TEMPDIR%\%GENVIEW%_%XREFXMLFILE% %SCRIPTDIR%\%DOCUMENTBASEXSLFILE% date="%DATE%" time="%TIME%" view="%VIEW%"
-
-if /i "%GENTYPE%" == "nocopy" goto intro
-if /i not "%GENTYPE%" == "ALL"  goto end
-if /i not "%GENMODE%" == "remote" goto intro
-
-:xrefRemote
-
-echo  --------------------------------------------------------------------
-echo Generating remote cross-refs for %GENVIEW%
-echo  --------------------------------------------------------------------
-call do-xref_remote %GENVIEW%
 set FILE=%HTMLDIR%\%GENVIEW%\%FPML%-%TARGET_VER%-%INDEXHTMLFILE%
 if exist %FILE% del %FILE%
 %SAXON% -o %FILE% %TEMPDIR%\%GENVIEW%_%XREFXMLFILE% %SCRIPTDIR%\%DOCUMENTBASEXSLFILE% date="%DATE%" time="%TIME%" view="%VIEW%"
@@ -172,15 +157,10 @@ rem call do-scheme-files.bat %GENVIEW%
 echo  --------------------------------------------------------------------
 rem Generate individual HTML files for validation rules
 
-if /i "%GENMODE%" == "remote" goto validationRulesRemote
+
 :validationRules
 echo Generating validation rules documentation for %GENVIEW%
 call do-validation-rules.bat %GENVIEW%
-echo  --------------------------------------------------------------------
-
-:validationRulesRemote
-echo Generating validation rules documentation for %GENVIEW%
-call do-validation-rules_remote.bat %GENVIEW%
 echo  --------------------------------------------------------------------
 rem Merge subschemas into one master schema.
 rem echo Generating merged schema for %GENVIEW%
