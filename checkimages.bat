@@ -7,6 +7,7 @@ rem Usage:
 rem checkImages [view]
 
 set VIEW=%1
+call env
 if "%VIEW%" == "" goto all
 goto run
 

@@ -43,7 +43,7 @@
 			</xsl:call-template>
 		</xsl:variable>
 		<xsl:variable name="source" select="concat('html\',$view, '\',normalize-space($flipped))"/>
-		<xsl:text>IF NOT EXIST </xsl:text><xsl:value-of select="$source"/><xsl:text> ECHO Missing file </xsl:text><xsl:value-of select="$source"/><xsl:text>
+		<xsl:text>IF NOT EXIST "</xsl:text><xsl:value-of select="$source"/><xsl:text>" ECHO Missing file "</xsl:text><xsl:value-of select="$source"/><xsl:text>"
 </xsl:text>
 	</xsl:if>
 </xsl:template>
