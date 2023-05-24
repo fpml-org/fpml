@@ -1093,7 +1093,8 @@
 				<doc:reference>
 					<xsl:apply-templates mode="copy-metadata-field" select="source"/>
 					<xsl:apply-templates mode="copy-metadata-field" select="firstDefinedIn"/>
-					<xsl:apply-templates mode="copy-metadata-field" select="./*[contains(name(), 'inISDA')]"/> 
+					<xsl:apply-templates mode="copy-metadata-field" select="lastUpdatedIn"/>
+					<!--<xsl:apply-templates mode="copy-metadata-field" select="./*[contains(name(), 'inISDA')]"/> -->
 				</doc:reference>
 			</ComplexValue>
 		</Value>
