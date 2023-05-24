@@ -474,7 +474,7 @@
 		<doc:field name="Unit" section="doc:priceQuotation" tagName="doc:unit">The unit of measure in which the CRP is quoted</doc:field>
 		<doc:field name="Reference to the legal documentation" section="doc:reference" tagName="doc:reference"/>
 		<doc:field name="Source" section="doc:reference" tagName="doc:source">The publisher of the CRP</doc:field>
-		<doc:field name="In ISDA documentation" section="doc:reference" tagName="doc:inISDA">The reference to the ISDA legal documentation</doc:field>
+		<!-- <doc:field name="In ISDA documentation" section="doc:reference" tagName="doc:inISDA">The reference to the ISDA legal documentation</doc:field> -->
 		<doc:field name="First Defined In" section="doc:reference" tagName="doc:firstDefinedIn">The version of Sub-Annex A in which the CRP was first added</doc:field>
 		<doc:field name="Last Updated In" section="doc:reference" tagName="doc:lastUpdatedIn">The version of Sub-Annex A in which the CRP was last updated</doc:field>
 	</xsl:template>
