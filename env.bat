@@ -40,7 +40,7 @@ set JAVAEXE="%JAVA_HOME%\bin\java"
 set JAVA_VER=1.4
 
 :xerces
-set XERCESPATH=%LIBDIR%\xercesImpl-2.2.1.jar;%LIBDIR%\xercesSamples.jar;%LIBDIR%\xml-apis.jar
+set XERCESPATH=%LIBDIR%\xercesImpl-2.11.0.jar;%LIBDIR%\xercesSamples.jar;%LIBDIR%\xml-apis.jar
 
 :saxon
 rem Saxon
