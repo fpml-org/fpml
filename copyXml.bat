@@ -34,13 +34,13 @@ echo target is %TARGET%, version is %TARGET_VER%
 echo ======================
 
 if not exist %TARGET% md %TARGET%
+set VERSION=%TARGET_VER%
 
 
 if /i "%SCOPE%" == "ex" goto ex
 del /q %TARGET%\*%XSDEXTENSION% > NUL 2>&1
 
 rem generate schema files from source to xml directory 
-set VERSION=%TARGET_VER%
 call add-schema-versions %VERSION% %VIEW%
 
 rem call tidy-schemas %XMLDIR%\%VIEW%
