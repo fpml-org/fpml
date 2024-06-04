@@ -18,9 +18,14 @@
 	<xsl:param name="date" select="current-dateTime()"/>
 	<xsl:param name="year" select="format-dateTime($date, '[Y0001]')"/>
 	<xsl:param name="oyear" select="oyear"/>
-
+	
 	<xsl:variable name="prefix">
-		<xsl:if test="$bump.level &gt; 0">../</xsl:if>
+		<xsl:choose>
+			<xsl:when test="$bump.level = 1">../</xsl:when>
+			<xsl:when test="$bump.level = 2">../../</xsl:when>
+			<xsl:when test="$bump.level = 3">../../../</xsl:when>
+			<xsl:when test="$bump.level = 4">../../../../</xsl:when>
+		</xsl:choose>
 	</xsl:variable>
 	<!-- BAL 2009-07-06 added for defaulting reporting view to optional-->
 	<xsl:variable name="all.optional" select="$view = 'reporting' or $view = 'transparency' or $view='recordkeeping' or $view='pretrade' "/>
