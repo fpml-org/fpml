@@ -40,7 +40,18 @@ rem echo SRC1 is %SRC%
 rem if NOT "%PREFIX%" == "" set SRC=%SOURCEDIR%\%PREFIX%examples\%GROUP%
 rem echo SRC2 is %SRC%
 set BUMP=0
-if NOT "%PREFIX%" == "" set BUMP=1
+setlocal enabledelayedexpansion
+set charToCount=\
+
+set count=0
+for /l %%i in (0, 1, 999) do (
+    set char=!PREFIX:~%%i,1!
+    if "!char!"=="" goto endLoop
+    if "!char!"=="%charToCount%" set /a count+=1
+)
+
+:endLoop
+endlocal & set BUMP=%count%
 
 if NOT EXIST %SRC% set SRC=%GROUP%
 if NOT EXIST %SRC% goto notfound
