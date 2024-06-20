@@ -26,7 +26,7 @@
 		<xsl:variable name="catalog.version" select="version[contains(@scope, $scope)]/@catalogVersion"/>
 		<xsl:variable name="catalog.date" select="version/@catalogDate"/>
 		<xsl:result-document href="{$pwd}/set-of-schemes-{$catalog.version}.xml">
-			<gcl:CodeListSet xmlns:gcl="https://docs.oasis-open.org/codelist/ns/genericode/1.0/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://docs.oasis-open.org/codelist/ns/genericode/1.0/ CodeList.xsd">
+			<gcl:CodeListSet xmlns:gcl="https://docs.oasis-open.org/codelist/ns/genericode/1.0/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://docs.oasis-open.org/codelist/ns/genericode/1.0/ CodeList.xsd">
 				<Annotation>
 					<Description>
 						<doc:definition>
