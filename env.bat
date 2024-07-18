@@ -27,13 +27,13 @@ rem used in: createEntities.bat
 set VERSIONSTATUSEXTENDED=Working Draft
 rem status revision of the current version
 rem used in: createEntities.bat
-set STATUSREVISION=3
+set STATUSREVISION=4
 rem build numer of the current version
 rem used in: createEntities.bat
-set BUILDNUMBER=3
+set BUILDNUMBER=4
 rem previous version url
 rem used in: createEntities.bat
-set PREVIOUSVERSIONURL=https://www.fpml.org/spec/fpml-5-13-2-Wd-2/
+set PREVIOUSVERSIONURL=https://www.fpml.org/spec/fpml-5-13-3-Wd-3/
 rem base uri to build different uris
 rem used in createEntities.bat 
 set BASEURI=http://www.fpml.org/spec
@@ -47,19 +47,19 @@ set ORIGINALYEAR=2022
 
 rem this day refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEDAY=20
+set ORIGINALDATEDAY=31
 
 rem this month refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEMONTH=November
+set ORIGINALDATEMONTH=July
 
 rem this month number refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEMONTHNUMBER=11
+set ORIGINALDATEMONTHNUMBER=7
 
 rem this year refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEYEAR=2023
+set ORIGINALDATEYEAR=2024
 
 :setArchitectureVersionSection
 
