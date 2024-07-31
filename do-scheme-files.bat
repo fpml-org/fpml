@@ -44,6 +44,7 @@ rem FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
 rem copy codelisttemp\*.xml %WD%\
 copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.txt %WD%\
+copy src\codelist\*.css %WD%\
 
 rem code lists from schemeDefinitions and Excel, full metadata 
 set WD=codelist_enhanced_metadata
@@ -55,6 +56,7 @@ rem FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
 rem copy codelisttemp\*.xml %WD%\
 copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.txt %WD%\
+copy src\codelist\*.css %WD%\
 
 
 
