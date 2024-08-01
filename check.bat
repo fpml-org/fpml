@@ -66,7 +66,7 @@ del "extractedSchemaBuild.txt" >nul 2>&1
 
 if not "%BUILDNUMBER%"=="%buildNumberSchema%" (
 	echo [ERROR] The build number present in the master schema does not correspond to the one in the enviroment variables
-	echo [ERROR] The build number present in the master schema does not correspond to the one in the enviroment variables >> check_errors\schema_errors\schema_errors_summary.txt
+	echo [ERROR] The build number present in the master schema does not correspond to the one in the enviroment variables >> check_errors\example_errors\schema_errors_summary.txt
 )
 
 :checkSchemes
@@ -74,5 +74,13 @@ call check-Schemes-Master-Schema
 echo Check, view = %CHKVIEW%, type = %CHECK%
 
 if /i "%CHECK%" == "CODES" goto end
+
+:checkSchema
+java -jar %SCHEMACHECKERJAR% confirmation
+java -jar %SCHEMACHECKERJAR% legal
+java -jar %SCHEMACHECKERJAR% pretrade
+java -jar %SCHEMACHECKERJAR% recordkeeping
+java -jar %SCHEMACHECKERJAR% reporting
+java -jar %SCHEMACHECKERJAR% transparency
 
 :end

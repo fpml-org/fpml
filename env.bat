@@ -786,6 +786,10 @@ rem tidy exe that formats example and schema files
 rem used in tidy-example.bat
 set TIDYEXE=tidy.exe
 
+rem jar name of the schema checker
+rem used in check.bat
+set SCHEMACHECKERJAR=th-fpml-schema-checker-1.0.jar
+
 rem jar name of the xmlSpy library
 rem used in do-schemaDocumentation.bat
 set XMLSPYAPIJAR=XMLSpyAPI.jar

@@ -41,6 +41,5 @@ if !globalError!==true (
 
 if %globalError%==true (
 	echo [Error] Scheme errors found. Check check_errors/coding_schemes_errors/%MISSINGSCHEMES%%XMLEXTENSION% for more information.
-	pause
 )
 
