@@ -212,6 +212,7 @@
 		<skip>calculationPeriodNumberOfDays</skip>
 		<skip>resetDatesAdjustments</skip>
 		<skip>rateCutOffDaysOffset</skip>
+		<skip>settlementType</skip>
 		<skip>stepValue</skip>
 		<skip>step</skip>
 		<skip>mainPublication</skip>
