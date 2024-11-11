@@ -399,7 +399,7 @@
 		<xsl:param name="uri" select="@uri"/>
 		<xsl:param name="url" select="@url"/>
 		<h4>Errata for this version: <xsl:if test="$url">
-				<a href="{$url}" target="_blank" title="Link opens in new window.>
+				<a href="{$url}" target="_blank" title="Link opens in new window.">
 					<i>
 						<xsl:value-of select="$uri"/>
 					</i>
