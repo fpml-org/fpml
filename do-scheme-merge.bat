@@ -57,12 +57,10 @@ if exist %FILE_ENHANCED% del %FILE_ENHANCED%
 echo Merged schemes generated
 echo -------------
 
-
-
 echo -------------
 echo Generating codelist
 call do-scheme-files
-rem %SAXON% -o placeHolderOutputFilet.txt %BASICFILE% %SCRIPTDIR%\validateMergeSchemeProcess.xsl generatedBasicCodelistFolder="../codelist" generatedMergedBasicSchemesFile="../merged-schemes/%BASICFILE%"
+
 echo -------------
 echo Starting merged schemes validation process
 echo -------------
@@ -71,11 +69,12 @@ FOR %%f in (codelist/*.xml) DO (
 	echo validating %%f
 	%SAXON% -o mergedSchemeErrors/%%f_basic_errors.txt %BASICFILE% %SCRIPTDIR%\validateMergeSchemeProcess.xsl generatedCodelistFile="codelist/%%f" generatedMergedSchemesFile="../%BASICFILE%"
 )
+
 echo -------------
 echo Validating enhanced schemes
-FOR %%f in (codelist/*.xml) DO (
+FOR %%f in (codelist_enhanced_metadata/*.xml) DO (
 	echo validating %%f
-	%SAXON% -o mergedSchemeErrors/%%f_enhanced_errors.txt %ENHANCEDFILE% %SCRIPTDIR%\validateMergeSchemeProcess.xsl generatedCodelistFile="codelist_enhanced_metadata/%%f" generatedMergedSchemesFile="../%BASICFILE%"
+	%SAXON% -o mergedSchemeErrors/%%f_enhanced_errors.txt %ENHANCEDFILE% %SCRIPTDIR%\validateMergeSchemeProcess.xsl generatedCodelistFile="codelist_enhanced_metadata/%%f" generatedMergedSchemesFile="../%ENHANCEDFILE%"
 )
 
 echo -------------
@@ -85,8 +84,6 @@ for %%f in (mergedSchemeErrors/*.txt) do (
 	(for /f usebackq^ eol^= %%a in ("mergedSchemeErrors/%%f") do break) && echo %%f contains errors && IF exist merged-schemes ren "merged-schemes" "merged-schemes_withErrors" || echo empty
 	
 )
-
-
 
 
 :end

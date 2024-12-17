@@ -54,11 +54,17 @@
 	
 	<xsl:template name="getNameValue">
 		<xsl:choose>
+			<xsl:when test="./currencyCode">
+				<xsl:value-of select ="./currencyCode"/>
+			</xsl:when>
 			<xsl:when test="./name">
 				<xsl:value-of select ="./name"/>
 			</xsl:when>
 			<xsl:when test="./code">
 				<xsl:value-of select ="./code"/>
+			</xsl:when>
+			<xsl:when test="./administrator">
+				<xsl:value-of select ="./administrator"/>
 			</xsl:when>
 		</xsl:choose>
 	</xsl:template>
