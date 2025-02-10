@@ -209,6 +209,7 @@
 				</xsl:attribute>
 			</xsl:if>
 			<xsl:copy-of select="@version"/>
+			<xsl:copy-of select="@xml:lang"/>
 			<xsl:copy-of select="@attributeFormDefault|@elementFormDefault"/>
 			<!-- recursively generate the rest of the schema -->
 			<xsl:apply-templates select="node()" mode="conv.schema"/>
