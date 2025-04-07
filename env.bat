@@ -186,6 +186,10 @@ rem base folder for fop jar and external libraries
 rem used in: env.bat
 set FOPBASEDIR=extern\fop
 
+rem schema-validation related external resources
+rem used in: env.bat check.bat
+set SCHEMAVALIDATIONDIR=extern\fop\schema-validation
+
 rem folder where saxon jar files are
 rem used in: env.bat
 set SAXONDIR=extern
@@ -661,6 +665,36 @@ rem used in moveFiles.bat
 set SVG=svg
 
 :setValidation
+
+rem directory that holds the checker validation logs
+rem used in check.bat, check-schema-circular-dependencies.bat, check-schema-individually.bat and check-schema-unused.bat
+set CHECKERERRORSDIR=check_errors
+
+rem directory that holds the 
+set SCHEMAERRORS=schema_errors
+
+rem directory that holds the schema checker circular dependencies validation logs
+rem used in check-schema-circular-dependencies.bat
+set SCHEMACIRCULARDEPENDENCIES=schema_circular_dependencies
+
+rem directory that holds the schema checker individual validation logs
+rem used in check-schema-individually.bat
+set SCHEMAINDIVIDUALVALIDATION=schema_individual_validation
+rem directory that holds the schema checker unused files validation logs
+rem used in check-schema-unused.bat
+set SCHEMAUNUSEDFILES=schema_unused_files
+
+rem class file fot the schema circular dependencies validation
+rem used in check-schema-circular-dependencies.bat
+set XSDCIRCULARDEPENDENCIESCHECKER=XsdCircularDependenciesChecker
+
+rem class file fot the schema individual validation
+rem used in check-schema-individually.bat
+set INDIVIDUALXSDVALIDATOR=IndividualXSDValidator
+
+rem class file fot the schema unused files validation
+rem used in check-schema-unused.bat
+set XSDDEPENDENCYCHECKER=XsdDependencyChecker
 
 rem script file to generate a temporal file that groups the schemes from source schemes
 rem used in check-Schemes-Master-Schema.bat

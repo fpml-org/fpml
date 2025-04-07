@@ -76,11 +76,21 @@ echo Check, view = %CHKVIEW%, type = %CHECK%
 if /i "%CHECK%" == "CODES" goto end
 
 :checkSchema
+rem Schema checker
 java -jar %SCHEMACHECKERJAR% confirmation
 java -jar %SCHEMACHECKERJAR% legal
 java -jar %SCHEMACHECKERJAR% pretrade
 java -jar %SCHEMACHECKERJAR% recordkeeping
 java -jar %SCHEMACHECKERJAR% reporting
 java -jar %SCHEMACHECKERJAR% transparency
+
+rem Circular dependencies
+call check-schema-circular-dependencies.bat
+
+rem Individual schema validation
+call check-schema-individually.bat
+
+rem Check unused xsd schema files
+check-schema-unused-xsd-files.bat
 
 :end
