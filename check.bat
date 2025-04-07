@@ -91,6 +91,6 @@ rem Individual schema validation
 call check-schema-individually.bat
 
 rem Check unused xsd schema files
-check-schema-unused-xsd-files.bat
+call check-schema-unused-xsd-files.bat
 
 :end
