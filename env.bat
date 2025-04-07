@@ -433,7 +433,7 @@ set XSLDIR=XSL
 
 rem part of some target files generated in the html documentation process
 rem used in: do-intro-html.bat, do-left-menu-multiple-files.bat and do-left-menu.bat
-set INTROHTMLFILE=-intro.html
+set INTROHTMLFILE=intro.html
 
 rem source file used in the html documentation process
 rem used in: do-intro-html-multiple-files.bat, do-intro-html.bat, do-left-menu-multiple-files.bat and do-left-menu.bat

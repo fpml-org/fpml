@@ -18,7 +18,7 @@ rem Generate HTML version of intro file
 echo -----------------------
 echo Generate intro sections
 echo -----------------------
-set FILE=%TARGET%\%FPML%-%TARGET_VER%%INTROHTMLFILE%
+set FILE=%TARGET%\%FPML%-%TARGET_VER%-%INTROHTMLFILE%
 if exist %FILE% del %FILE%
 set STRIPVER=0
 if /i "%VIEW%" == "%MASTERCAPS%" set STRIPVER=1
