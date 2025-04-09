@@ -680,9 +680,14 @@ set SCHEMACIRCULARDEPENDENCIES=schema_circular_dependencies
 rem directory that holds the schema checker individual validation logs
 rem used in check-schema-individually.bat
 set SCHEMAINDIVIDUALVALIDATION=schema_individual_validation
+
 rem directory that holds the schema checker unused files validation logs
 rem used in check-schema-unused.bat
 set SCHEMAUNUSEDFILES=schema_unused_files
+
+rem directory that holds the schema checker validation logs
+rem used in check.bat
+set SCHEMACHECKERERRORS=schema_checker_errors
 
 rem class file fot the schema circular dependencies validation
 rem used in check-schema-circular-dependencies.bat
