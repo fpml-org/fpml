@@ -422,6 +422,7 @@
 		<doc:field name="Broker Rate Description" section="doc:definition" tagName="brokerRateDescription" source="BR Source" available="no">Broker Rate Description from ISDA Broker Rate Source.</doc:field>
 		<doc:field name="Broker Rate Publication Page/Screen" section="doc:definition" tagName="brokerRateScreen" source="BR Source">Broker Rate Publication Page/Screen from ISDA Broker Rate Source.</doc:field>
 		<doc:field name="In Loan" section="doc:definition" tagName="doc:inLoan" source="FpML">YES / NO to flag FROs identified by the FpML Syndicated Loan WG as having underlying benchmark that may also be referenced in syndicated loans, e.g.NO.</doc:field>
+		<doc:field name="Fallbacks under 2021 ISDA Defs" section="doc:definition" tagName="doc:fallback2021Defs" source="FpML">Fallback defined under the 2021 ISDA Definitions</doc:field>
 		
 		<doc:field name="Maps-to" section="doc:mapping" tagName="doc:to" source="ISDA mapping document">Where FROs under the 2006 ISDA Definitions map to FROs under the 2021 Definitions; 'mapping' means that the FROs share a common underlying benchmark, not that the Floating Rates Options are identical.</doc:field>
 		<doc:field name="Maps-from" section="doc:mapping" tagName="doc:from" source="ISDA mapping document">Where FROs under the 2021 Definitions from Floating Rate Options under the 2006 ISDA Definitions map; 'mapping' means that the FROs share a common underlying benchmark, not that the Floating Rates Options are identical.</doc:field>
@@ -701,6 +702,7 @@
 		<xsl:apply-templates mode="copy-metadata-field" select="lastUpdatedIn"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="endDate"/>
 		<xsl:apply-templates mode="copy-metadata-field" select="cessationDate"/>
+		<xsl:apply-templates mode="copy-metadata-field" select="fallback2021Defs"/>
 		<xsl:if test="supportedDefinition = '2021'"> 
 			<xsl:apply-templates mode="copy-metadata-field" select="administrator"/>
 			<xsl:apply-templates mode="copy-metadata-field" select="designatedMaturity"/>
