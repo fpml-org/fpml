@@ -198,7 +198,7 @@
 
 	<xsl:template match="*" mode="generate-data">
 		<xsl:processing-instruction name="xml-stylesheet">type="text/css" href="FpML.CodeList.genericode.css"</xsl:processing-instruction>
-		<gcl:CodeList xmlns:gcl="https://docs.oasis-open.org/codelist/ns/genericode/1.0/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://docs.oasis-open.org/codelist/ns/genericode/1.0/ genericode.xsd">
+		<gcl:CodeList xmlns:gcl="http://docs.oasis-open.org/codelist/ns/genericode/1.0/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://docs.oasis-open.org/codelist/ns/genericode/1.0/ genericode.xsd">
 			<xsl:apply-templates select="." mode="generate-description"/>
 			<xsl:apply-templates select="." mode="generate-identification"/>
 			<xsl:apply-templates select="." mode="generate-columnset"/>
@@ -472,6 +472,7 @@
 		<doc:field name="Product Type Or Contract Specification 2" section="doc:definition" tagName="doc:productTypeOrContractSpecification2">The second level descriptive feature or attribute of a CRP</doc:field>
 		<doc:field name="Product Type Or Contract Specification 3" section="doc:definition" tagName="doc:productTypeOrContractSpecification3">The third level descriptive feature or attribute of a CRP</doc:field>
 		<doc:field name="Description" section="doc:definition" tagName="doc:description">The textual definition of the CRP as shown in Sub-Annex A</doc:field>
+		<doc:field name="Start date" section="doc:definition" tagName="doc:startDate">The publication date of its definition</doc:field>
 		<doc:field name="End date" section="doc:definition" tagName="doc:endDate">The deprecation date of a commodity reference price, indicating that the code is no longer valid or in use as of the specified date due to the release of version 4-1</doc:field>
 		<doc:field name="Currency" section="doc:priceQuotation" tagName="doc:currency">The currency in which the CRP is quoted</doc:field>
 		<doc:field name="Unit" section="doc:priceQuotation" tagName="doc:unit">The unit of measure in which the CRP is quoted</doc:field>
