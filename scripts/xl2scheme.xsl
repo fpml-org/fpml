@@ -479,8 +479,8 @@
 		<doc:field name="Reference to the legal documentation" section="doc:reference" tagName="doc:reference"/>
 		<doc:field name="Source" section="doc:reference" tagName="doc:source">The publisher of the CRP</doc:field>
 		<!-- <doc:field name="In ISDA documentation" section="doc:reference" tagName="doc:inISDA">The reference to the ISDA legal documentation</doc:field> -->
-		<doc:field name="First Defined In" section="doc:reference" tagName="doc:firstDefinedIn">The version of Sub-Annex A in which the CRP was first added</doc:field>
-		<doc:field name="Last Updated In" section="doc:reference" tagName="doc:lastUpdatedIn">The version of Sub-Annex A in which the CRP was last updated</doc:field>
+		<doc:field name="First Defined In" section="doc:reference" tagName="doc:firstDefinedIn">The version of Sub-Annex A to the 2005 ISDA Commodities Definitions in which the CRP was first added: 2005v1 means the original version V1 published (2005-06-30); 2005v2 means the (2006 Supplement to the 2005 Commodities definitions); 2005v3 means V3 published in MyLibrary (2023-08-07); 2005v4 means V4 published in MyLibrary (2025-04-25)</doc:field>
+		<doc:field name="Last Updated In" section="doc:reference" tagName="doc:lastUpdatedIn">The version of Sub-Annex A to the 2005 ISDA Commodities Definitions in which the CRP was last modified: 2005v1 means the original version V1 published (2005-06-30); 2005v2 means the (2006 Supplement to the 2005 Commodities definitions); 2005v3 means V3 published in MyLibrary (2023-08-07); 2005v4 means V4 published in MyLibrary (2025-04-25)</doc:field>
 	</xsl:template>
 	
 	<xsl:template match="*" mode="generate-metadata-description" priority="-1">
