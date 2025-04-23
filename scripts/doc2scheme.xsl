@@ -27,7 +27,7 @@
 		<xsl:variable name="catalog.date" select="version/@catalogDate"/>
 		<xsl:result-document href="{$pwd}/set-of-schemes-{$catalog.version}.xml">
 			<xsl:processing-instruction name="xml-stylesheet">type="text/css" href="FpML.CodeListSet.genericode.css"</xsl:processing-instruction>
-			<gcl:CodeListSet xmlns:gcl="https://docs.oasis-open.org/codelist/ns/genericode/1.0/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://docs.oasis-open.org/codelist/ns/genericode/1.0/ genericode.xsd">
+			<gcl:CodeListSet xmlns:gcl="http://docs.oasis-open.org/codelist/ns/genericode/1.0/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://docs.oasis-open.org/codelist/ns/genericode/1.0/ genericode.xsd">
 				<Annotation>
 					<Description>
 						<doc:definition>
@@ -176,7 +176,7 @@
 			<xsl:when test="schemeValues">
 				<xsl:result-document href="{$pwd}/{@fileName}">
 					<xsl:processing-instruction name="xml-stylesheet">type="text/css" href="FpML.CodeList.genericode.css"</xsl:processing-instruction>
-					<gcl:CodeList xmlns:gcl="https://docs.oasis-open.org/codelist/ns/genericode/1.0/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://docs.oasis-open.org/codelist/ns/genericode/1.0/ genericode.xsd">
+					<gcl:CodeList xmlns:gcl="http://docs.oasis-open.org/codelist/ns/genericode/1.0/" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://docs.oasis-open.org/codelist/ns/genericode/1.0/ genericode.xsd">
 						<Annotation>
 							<Description>
 								<xsl:apply-templates select="schemeDefinition"/>
