@@ -22,18 +22,19 @@
 		<!-- this first for-each is a hack to set the context node and copy the namespace and other key attributes -->
 		<xsl:for-each select="file[contains(@name,'main')][1]/xsd:schema">
 			<xsl:copy>
+				
 				<xsl:copy-of select="@*"/>
-
-			<!-- copy any xsd:import at the top of the schema -->
-				<xsl:copy-of select="../..//xsd:import"/>
-
-			<!-- copy the content of each subschema inside the new schema root element -->
-				<xsl:for-each select="../../file/xsd:schema">
+				
+				<!-- copy any xsd:import at the top of the schema (except for the reg reporting example extension one) -->
+				<xsl:copy-of select="../..//xsd:import[not(ancestor::file/@name='reg-reporting-example-extension-5-13.xsd')]"/>
+				
+				<!-- copy the content of each subschema inside the new schema root element (except for the reg reporting example extension one) -->
+				 <xsl:for-each select="../../file[not(@name='reg-reporting-example-extension-5-13.xsd')]/xsd:schema">
 					<xsl:apply-templates/>
-				</xsl:for-each>
-			<!--
-		-->
+				 </xsl:for-each>
+				 
 			</xsl:copy>
+		
 		</xsl:for-each>
 	</xsl:template>
 
