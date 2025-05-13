@@ -1,0 +1,790 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<?xml-stylesheet type="text/xsl" href="XSL/rule_grouped.xsl"?>
+<!DOCTYPE version [
+
+<!-- version definitions (in XML entities) -->
+<!ENTITY % fpml.version.entities SYSTEM "../fpml-version.ent">
+%fpml.version.entities;
+
+]>
+<rules status="Released" name="Rules for FX Derivatives" shortname="FX rules" testCaseBase="testcases/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="rules.xsd">
+	<introduction>
+		<para> This is the FX part of the validation rule set accompanying the &fpml.spec.title;. The introductory section in the validation section of the specifications contains background information and documentation for this page. </para>
+		<para> The rules contained on this page contain links to cut down versions of valid and invalid test cases. The cut down test cases are <emph>non-normative</emph> and are provided for the purpose of documentation only. </para>
+		<para> As part of the redesign of the existing FX product model, FX business validation rules were simplified (some of the existing rules were removed and a couple of new rules were added). Note: a few of the  FX business validation rules are still under review and will be added with the next release.</para>
+	</introduction>
+	<namespace>
+		<para>default element namespace = &fpml.version.uri;</para>
+		<para>namespace xs = http://www.w3.org/2001/XMLSchema</para>
+	</namespace>
+	<definitions>
+		<termdef id="calculatedscheduledates" name="calculated schedule dates"> Correctly evaluating rule fx-12 requires generation of a schedule of observation dates based on the observation start date, the observation end date, a calculation period frequency, a date roll convention, and a business day calendar for business calendar location where fixing occurs. The calculation should proceed as follows: <bullets>
+				<bullet>generatedDates := [null];</bullet>
+				<bullet>unadjustedDate := observationStartDate;</bullet>
+				<bullet>while unadjustedDate le observationEndDate do <bullets>
+						<bullet>begin <bullets>
+								<bullet>adjustedDate := dateRoll (unadjustedDate,dateRollConvention,businessDayCalendar);</bullet>
+								<bullet>if adjustedDate [doesn't belong at] generatedDates then <bullets>
+										<bullet>generatedDates := generatedDate [union] adjustedDate;</bullet>
+									</bullets>
+								</bullet>
+								<bullet>unadjustedDate := unadjustedDate + calculationPeriodFrequency;</bullet>
+							</bullets>
+						</bullet>
+						<bullet>end;</bullet>
+					</bullets>
+				</bullet>
+				<bullet>return (generatedDates);</bullet>
+			</bullets> The algorithm assumes that implementations can add a time period (e.g. 1D, 1W, 2M, 6M, 1Y, etc.) to dates and understands how perform standard financial date rolls (e.g. following, modified preceding, etc.) against a business day calendar. Implementations must be capable of working with dates that MAY contain time zone offset information.
+			<bullets>
+				<bullet>More information on calculated schedule dates can be found in the Schedules section of the <link url="https://www.fpml.org/asset/6b17c710/ec68f4dc.doc" external="true">Financial Date Calculations in FpML (Word doc)</link>.</bullet>
+			</bullets>
+		</termdef>
+	</definitions>
+<!--	<globalConditions>
+		<para>The Validation Conditions only apply when specific rules reference them. The following conditions are always to be executed relative to the root of the FpML document being validated. The context of the rule is NOT carried through to the condition.</para>
+		<condition id="SameCurrencyScheme"> Elements containing currency code values (e.g. GBP, USD, etc.) can only be tested for equality or inequality if they are both reference the same currency scheme URI in their <el>currencyScheme</el> attribute. </condition>
+	</globalConditions>-->
+	<rule id="fx-1" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>ExchangeRate; Description: <el>rate</el> must be positive.</paragraph>
+			<paragraph>Rationale for removal: fx-1 is not needed. In 5.x redesign model, <el>rate</el> is of type <el>PositiveDecimal</el>.</paragraph>
+		</removed>
+		<!--context datatype="yes">ExchangeRate</context>
+		<englishDescription> <el>rate</el> must be positive</englishDescription>
+		<description> <el>rate</el> gt <value>0</value></description>
+		<testcases>
+			<invalid href="invalid-fx-1-01.xml"/>
+			<invalid href="invalid-fx-1-02.xml"/>
+			<invalid href="invalid-fx-1-03.xml"/>
+			<invalid href="invalid-fx-1-04.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-2" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>ExchangeRate; Description: If <el>forwardPoints</el> exists, then <el>spotRate</el> must exist.</paragraph>
+			<paragraph>Rationale for removal: fx-2 is not needed. 5.x redesigned model has stricter grammar - <el>spotRate</el> and <el>forwardRate</el> are grouped in optional sequence where <el>spotRate</el> is required.</paragraph>
+		</removed>
+		<!--context datatype="yes">ExchangeRate</context>
+		<englishDescription>If <el>forwardPoints</el> exists, then <el>spotRate</el> must exist</englishDescription>
+		<condition>exists(<el>forwardPoints</el>)</condition>
+		<description>exists(<el>spotRate</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-2-01.xml"/>
+			<invalid href="invalid-fx-2-02.xml"/>
+			<invalid href="invalid-fx-2-03.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-3" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">ExchangeRate</context>
+		<englishDescription>If <el>spotRate</el> exists, and if <el>forwardPoints</el> exists, then <el>rate</el> is equal to the sum of <el>spotRate</el> and <el>forwardPoints</el></englishDescription>
+		<condition>exists(<el>spotRate</el>)</condition>
+		<condition>exists(<el>forwardPoints</el>)</condition>
+		<description> <el>rate</el> eq <el>spotRate</el> + <el>forwardPoints</el></description>
+		<testcases>
+			<invalid href="invalid-fx-3-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-4" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>ExchangeRate; Description: If <el>sideRates/baseCurrency</el>, <el>quotedCurrencyPair/currency1</el> and <el>quotedCurrencyPair/currency2</el> have the same <function href="same-currency-scheme"/>, then <el>sideRates/baseCurrency</el> is not equal to the values of both <el>quotedCurrencyPair/currency1</el> and <el>quotedCurrencyPair/currency2</el></paragraph>
+			<paragraph>Rationale for removal: fx-4 is not needed. 5.x redesigned model has a new CrossRate structure for which the new rules are created.</paragraph>
+		</removed>
+<!--		<context datatype="yes">ExchangeRate</context>
+		<englishDescription>If <el>sideRates/baseCurrency</el>, <el>quotedCurrencyPair/currency1</el> and <el>quotedCurrencyPair/currency2</el> have the same <function href="same-currency-scheme"/>, then <el>sideRates/baseCurrency</el> is not equal to the values of both <el>quotedCurrencyPair/currency1</el> and <el>quotedCurrencyPair/currency2</el></englishDescription>
+		<condition><function href="same-currency-scheme"/>((<el>sideRates/baseCurrency</el>,<el>quotedCurrencyPair/currency1</el>,<el>quotedCurrencyPair/currency2</el>))</condition>
+		<description><el>sideRates/baseCurrency</el> ne the values of both <el>quotedCurrencyPair/currency1</el> and <el>quotedCurrencyPair/currency2</el></description>
+		<testcases>
+			<invalid href="invalid-fx-4-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-5" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>ExchangeRate; Description: If <el>sideRates/currency1SideRate/currency</el> and <el>quotedCurrencyPair/currency1</el> have the <function href="same-currency-scheme"/>, then <el>sideRates/currency1SideRate/currency</el> must be equal to <el>quotedCurrencyPair/currency1</el></paragraph>
+			<paragraph>Rationale for removal: fx-5 is not needed. 5.x redesigned model has a new CrossRate structure for which the new rules are created.</paragraph>
+		</removed>
+<!--		<context datatype="yes">ExchangeRate</context>
+		<englishDescription>If <el>sideRates/currency1SideRate/currency</el> and <el>quotedCurrencyPair/currency1</el> have the <function href="same-currency-scheme"/>, then <el>sideRates/currency1SideRate/currency</el> must be equal to <el>quotedCurrencyPair/currency1</el></englishDescription>
+		<condition><function href="same-currency-scheme"/>((<el>sideRates/currency1SideRate/currency</el>,<el>quotedCurrencyPair/currency1</el>))</condition>
+		<description><el>sideRates/currency1SideRate/currency</el> eq <el>quotedCurrencyPair/currency1</el></description>
+		<testcases>
+			<invalid href="invalid-fx-5-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-6" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>ExchangeRate; Description: If <el>sideRates/currency2SideRate/currency</el> and <el>quotedCurrencyPair/currency2</el> have the <function href="same-currency-scheme"/>, then <el>sideRates/currency2SideRate/currency</el> must be equal to <el>quotedCurrencyPair/currency2</el></paragraph>
+			<paragraph>Rationale for removal: fx-6 is not needed. 5.x redesigned model has a new CrossRate structure for which the new rules are created.</paragraph>
+		</removed>
+<!--		<context datatype="yes">ExchangeRate</context>
+		<englishDescription>If <el>sideRates/currency2SideRate/currency</el> and <el>quotedCurrencyPair/currency2</el> have the <function href="same-currency-scheme"/>, then <el>sideRates/currency2SideRate/currency</el> must be equal to <el>quotedCurrencyPair/currency2</el></englishDescription>
+		<condition><function href="same-currency-scheme"/>((<el>sideRates/currency2SideRate/currency</el>,<el>quotedCurrencyPair/currency2</el>))</condition>
+		<description><el>sideRates/currency2SideRate/currency</el> eq <el>quotedCurrencyPair/currency2</el></description>
+		<testcases>
+			<invalid href="invalid-fx-6-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-7" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>FxAmericanTrigger; Description: <el>triggerRate</el> must be positive.</paragraph>
+			<paragraph>Rationale for removal: fx-7 is not needed. In 5.x redesign model, <el>triggerRate</el> is of type <el>PositiveDecimal</el>.</paragraph>
+		</removed>
+<!--		<context datatype="yes">FxAmericanTrigger</context>
+		<englishDescription><el>triggerRate</el> must be positive</englishDescription>
+		<description><el>triggerRate</el> gt <value>0</value></description>
+		<testcases>
+			<invalid href="invalid-fx-7-05.xml"/>
+			<invalid href="invalid-fx-7-06.xml"/>
+			<invalid href="invalid-fx-7-07.xml"/>
+			<invalid href="invalid-fx-7-08.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-8" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxTouch</context>
+		<englishDescription>If <el>observationStartDate</el> exists, then <el>observationStartDate</el> must be before <el>observationEndDate</el>.</englishDescription>
+		<condition>exists(<el>observationStartDate</el>)</condition>
+		<description><el>observationStartDate</el> le <el>observationEndDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-8-01.xml"/>
+			<invalid href="invalid-fx-8-02.xml"/>
+			<invalid href="invalid-fx-8-03.xml"/>
+			<invalid href="invalid-fx-8-04.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-9" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxAverageRateObservationSchedule</context>
+		<englishDescription><el>startDate</el> must be before <el>endDate</el></englishDescription>
+		<description> <el>startDate</el> le <el>endDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-9-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-10" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxAverageRateObservationSchedule</context>
+		<englishDescription>The observation period defined by <el>startDate</el> and <el>endDate</el> should be an integer multiple of the <el>calculationPeriodFrequency</el>.</englishDescription>
+		<comment>See "Calculating Unadjusted Schedule Dates" section (p.10) of the "Financial Date Calculation Paper" available at: http://www.fpml.org/documents/technical.html</comment>
+		<testcases>
+			<invalid href="invalid-fx-10-01.xml"/>
+			<invalid href="invalid-fx-10-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-11" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxAsianFeature</context>
+		<englishDescription>The value of each <el>rateObservation/date</el> must be unique</englishDescription>
+		<description>count(distinct-values(<el>rateObservation/date</el>)) eq count(<el>rateObservation/date</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-11-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-12" version-min="4.0" version-max="&fpml.version.number;" severity="Implementation-specific">
+		<context datatype="yes">FxAsianFeature</context>
+		<englishDescription>If <el>observationSchedule</el> exists and If <el>rateObservation</el> exists, then the values of <el>observedRates/date</el> must be equal to a date in the <term ref="calculatedscheduledates"/> derived from parameters defined within the <el>observationSchedule</el> element and the business day calendar implied by <el>fixingTime/businessCenter</el></englishDescription>
+		<comment>See "Calculating Unadjusted Schedule Dates" section (p.10) of the "Financial Date Calculation Paper" available at: http://www.fpml.org/documents/technical.html</comment>
+		<testcases>
+			<invalid href="invalid-fx-12-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-13" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>FxAverageRateOption; Description: If <el>averageRateObservationDate</el> exists, then each <el>observedRates/observationDate</el> must match one of the dates defined by <el>averageRateObservationDate/observationDate</el>.</paragraph>
+			<paragraph>Rationale for removal: fx-13 does not make any sense in the 5.x redesigned model where <el>observationDate</el> and <el>observedRate/observationDate</el> are combined within <el>FxAverageRateObservation</el> complex type under <el>rateObsevation/date</el>.</paragraph>
+		</removed>
+<!--		<context datatype="yes">FxAverageRateOption</context>
+		<englishDescription>If <el>averageRateObservationDate</el> exists, then each <el>observedRates/observationDate</el> must match one of the dates defined by <el>averageRateObservationDate/observationDate</el></englishDescription>
+		<testcases>
+			<invalid href="invalid-fx-13-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-14" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxBarrierFeature</context>
+		<englishDescription>If <el>observationEndDate</el> exists, then <el>observationStartDate</el> must be before <el>observationEndDate</el></englishDescription>
+		<condition>exists(<el>observationEndDate</el>)</condition>
+		<description> <el>observationStartDate</el> le <el>observationEndDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-14-01.xml"/>
+			<invalid href="invalid-fx-14-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-15" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>FxBarrierOption; Description: If <el>spotRate</el> exists, then <el>spotRate</el> must be positive.</paragraph>
+			<paragraph>Rationale for removal: fx-15 is not needed. In 5.x redesign model, <el>spotRate</el> is of type <el>PositiveDecimal</el>.</paragraph>
+		</removed>
+<!--		<context datatype="yes">FxBarrierOption</context>
+		<englishDescription>If <el>spotRate</el> exists, then <el>spotRate</el> must be positive</englishDescription>
+		<condition>exists(<el>spotRate</el>)</condition>
+		<description> <el>spotRate</el> gt <value>0</value></description>
+		<testcases>
+			<invalid href="invalid-fx-15-01.xml"/>
+			<invalid href="invalid-fx-15-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-16" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>FxDigitalOption; Description: If <el>spotRate</el> exists, then <el>spotRate</el> must be positive.</paragraph>
+			<paragraph>Rationale for removal: fx-16 is not needed. In 5.x redesign model, <el>touch/spotRate</el> is of type <el>PositiveDecimal</el>.</paragraph>
+		</removed>
+<!--		<context datatype="yes">FxDigitalOption</context>
+		<englishDescription>If <el>spotRate</el> exists, then <el>spotRate</el> must be positive</englishDescription>
+		<condition>exists(<el>spotRate</el>)</condition>
+		<description> <el>spotRate</el> gt <value>0</value></description>
+		<testcases>
+			<invalid href="invalid-fx-16-01.xml"/>
+			<invalid href="invalid-fx-16-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-17" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>FxEuropeanTrigger; Description: <el>triggerRate</el> must be positive.</paragraph>
+			<paragraph>Rationale for removal: fx-17 is not needed. In 5.x redesign model, <el>triggerRate</el> is of type <el>PositiveDecimal</el>.</paragraph>
+		</removed>
+<!--		<context datatype="yes">FxEuropeanTrigger</context>
+		<englishDescription><el>triggerRate</el> must be positive</englishDescription>
+		<description> <el>triggerRate</el> gt <value>0</value></description>
+		<testcases>
+			<invalid href="invalid-fx-17-01.xml"/>
+			<invalid href="invalid-fx-17-02.xml"/>
+		</testcases>-->
+	</rule>
+	<!--As part of 5-1 redesign model, Val WG is working on this rule- (IY)-->
+<!--	<rule id="fx-18" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxLeg</context>
+		<englishDescription> <el>exchangedCurrency1/payerPartyReference/@href</el> must be equal to <el>exchangedCurrency2/receiverPartyReference/@href</el> and <el>exchangedCurrency1/receiverPartyReference/@href</el> must be equal to <el>exchangedCurrency2/payerPartyReference/@href</el></englishDescription>
+		<description>(<el>exchangedCurrency1/payerPartyReference/@href</el> eq <el>exchangedCurrency2/receiverPartyReference/@href</el>) and (<el>exchangedCurrency1/receiverPartyReference/@href</el> eq <el>exchangedCurrency2/payerPartyReference/@href</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-18-01.xml"/>
+		</testcases>
+		</rule>-->
+	<!--As part of 5-1 redesign model, Val WG is working on this rule (IY)-->
+	<rule id="fx-18" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxSingleLeg </context>
+		<englishDescription>The payer and receiver of exchangedCurrency1 must have the reverse role in exchangedCurrency2.</englishDescription>
+		<condition><function href="same-currency-scheme"/>((<el>exchangedCurrency1/paymentAmount/currency</el>,<el>exchangedCurrency2/paymentAmount/currency</el>))</condition>
+		<description>
+			<el>exchangedCurrency1/payerPartyReference/@href</el> eq <el>exchangedCurrency2/receiverPartyReference/@href</el> and 
+			<el>exchangedCurrency2/payerPartyReference/@href</el> eq <el>exchangedCurrency1/receiverPartyReference/@href</el> and 
+			((empty(<el>exchangedCurrency1/payerAccountReference/@href</el>) and empty (<el>exchangedCurrency2/receiverAccountReference/@href</el>)) or
+			(<el>exchangedCurrency1/payerAccountReference/@href</el> eq <el>exchangedCurrency2/receiverAccountReference/@href</el>)) and 
+			((empty(<el>exchangedCurrency2/payerAccountReference/@href</el>) and empty(<el>exchangedCurrency1/receiverAccountReference/@href</el>)) or			
+			(<el>exchangedCurrency2/payerAccountReference/@href</el> eq <el>exchangedCurrency1/receiverAccountReference/@href</el>))
+		</description>
+		<testcases>
+			<invalid href="invalid-fx-18-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-19" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxSingleLeg </context>
+		<englishDescription>If <el>exchangedCurrency1/paymentAmount/currency</el> and <el>exchangedCurrency2/paymentAmount/currency</el> have the <function href="same-currency-scheme"/>, then <el>exchangedCurrency1/paymentAmount/currency</el> must not be equal to <el>exchangedCurrency2/paymentAmount/currency</el></englishDescription>
+		<condition><function href="same-currency-scheme"/>((<el>exchangedCurrency1/paymentAmount/currency</el>,<el>exchangedCurrency2/paymentAmount/currency</el>))</condition>
+		<description><el>exchangedCurrency1/paymentAmount/currency</el> ne <el>exchangedCurrency2/paymentAmount/currency</el></description>
+		<testcases>
+			<invalid href="invalid-fx-19-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-20" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxSingleLeg</context>
+		<englishDescription>If <el>currency1ValueDate</el> exists, then <el>currency1ValueDate</el> must not be equal to <el>currency2ValueDate</el>.</englishDescription>
+		<condition>exists(<el>currency1ValueDate</el>)</condition>
+		<description> <el>currency1ValueDate</el> ne <el>currency2ValueDate</el></description>
+		<comment>This rule is similar in its implementation to the rule fx-50, but used for a different type of FX product.</comment>
+		<testcases>
+			<invalid href="invalid-fx-20-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-21" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxSingleLeg</context>
+		<englishDescription>If <el>nonDeliverableSettlement </el> exists, then <el>exchangeRate/forwardPoints</el> must exist</englishDescription>
+		<condition>exists(<el>nonDeliverableSettlement </el>)</condition>
+		<description>exists(<el>exchangeRate/forwardPoints</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-21-01.xml"/>
+		</testcases>
+	</rule>
+	<!--As part of 5-1 redesign model, Val WG is working on XPath for this rule (IY)-->
+	<rule id="fx-22" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxOption</context>
+		<englishDescription>If <el>premium</el> exists, then 
+			If <el>buyerPartyReference/@href </el> equal to <el>sellerPartyReference/@href</el>, then 
+				<el>buyerAccountReference/@href</el> and <el>sellerAccountReference/@href</el> must exist and
+				<el>buyerAccountReference/@href</el> must be equal to <el>premium/payerPartyReference/@href</el> and <el>sellerAccountReference/@href</el> must be equal to <el>premium/receiverPartyReference/@href</el>
+			otherwise,
+				<el>buyerPartyReference/@href</el> must be equal to <el>premium/payerPartyReference/@href</el> and <el>sellerPartyReference/@href</el> must be equal to <el>premium/receiverPartyReference/@href</el></englishDescription>
+		<!--<condition>exists(<el>premium</el>)</condition>
+		<description>(<el>buyerPartyReference/@href</el> eq <el>premium/payerPartyReference/@href</el>) and (<el>sellerPartyReference/@href</el> eq <el>premium/receiverPartyReference/@href</el>)</description>-->
+		<testcases>
+			<invalid href="invalid-fx-22-01.xml"/>
+			<invalid href="invalid-fx-22-02.xml"/>
+			<invalid href="invalid-fx-22-03.xml"/>
+		</testcases>
+		</rule>
+	<!--As part of 5-1 redesign model, Val WG is working on this rule (IY)-->
+	<rule id="fx-23" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxOption</context>
+		<englishDescription>If <el>putCurrencyAmount/currency</el> and <el>callCurrencyAmount/currency</el> have the <function href="same-currency-scheme"/>, then <el>putCurrencyAmount/currency</el> must not be equal to <el>callCurrencyAmount/currency</el></englishDescription>
+		<condition><function href="same-currency-scheme"/>((<el>putCurrencyAmount/currency</el>,<el>callCurrencyAmount/currency</el>))</condition>
+		<description><el>putCurrencyAmount/currency</el> ne <el>callCurrencyAmount/currency</el></description>
+		<testcases>
+			<invalid href="invalid-fx-23-01.xml"/>
+			<invalid href="invalid-fx-23-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-24" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>FxStrikePrice; Description: <el>rate</el> must be positive.</paragraph>
+			<paragraph>Rationale for removal: fx-24 is not needed. In 5.x redesign model, <el>rate</el> is of type <el>PositiveDecimal</el>.</paragraph>
+		</removed>
+<!--		<context datatype="yes">FxStrikePrice</context>
+		<englishDescription><el>rate</el> must be positive</englishDescription>
+		<description><el>rate</el> gt <value>0</value></description>
+		<testcases>
+			<invalid href="invalid-fx-24-01.xml"/>
+			<invalid href="invalid-fx-24-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-25" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>FxSwap; Description: Two or more <el>fxSingleLeg</el> elements must exist.</paragraph>
+			<paragraph>Rationale for removal: fx-25 is not needed. In 5.x redesign model, the FxSwap component allows only two legs: <el>nearLeg/FxSwapLeg</el> and <el>farLeg/FxSwapLeg</el>.</paragraph>
+		</removed>
+<!--		<context datatype="yes">FxSwap</context>
+		<englishDescription>Two or more <el>fxSingleLeg</el> elements must exist</englishDescription>
+		<description>count(<el>fxSingleLeg</el>) ge <value>2</value></description>
+		<testcases>
+			<invalid href="invalid-fx-25-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-26" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxSwap</context>
+		<englishDescription>The value of <el>nearLeg\valueDate</el> must be before <el>farLeg\valueDate</el>.</englishDescription>
+		<description><el>nearLeg\valueDate</el> le <el>farLeg\valueDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-26-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-27" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">QuotedCurrencyPair</context>
+		<englishDescription>If <el>currency1</el> and <el>currency2</el> have the <function href="same-currency-scheme"/>, then <el>currency1</el> must not be equal to <el>currency2</el>.</englishDescription>
+		<condition><function href="same-currency-scheme"/>((<el>currency1</el>,<el>currency2</el>))</condition>
+		<description><el>currency1</el> ne <el>currency2</el></description>
+		<testcases>
+			<invalid href="invalid-fx-27-01.xml"/>
+			<invalid href="invalid-fx-27-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-28" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>SideRate; Description: <el>rate</el> must be positive.</paragraph>
+			<paragraph>Rationale for removal: fx-28 is not needed.   In 4.x the <el>rate</el> was type of <el>xsd:decimal</el> and then  used a validation rule to restrict <el>rate</el> value to positive. In 5.x redesign model, the schema controls its value eliminating the rule fx-28.</paragraph>
+		</removed>
+<!--		<context datatype="yes">SideRate</context>
+		<englishDescription><el>rate</el> must be positive</englishDescription>
+		<description><el>rate</el> gt <value>0</value></description>
+		<testcases>
+			<invalid href="invalid-fx-28-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-29" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>SideRate; Description: If <el>forwardPoints</el> exists, then <el>spotRate</el> must exist.</paragraph>
+			<paragraph>Rationale for removal: fx-29 is not needed.  In 5.x redesigned model has stricter grammar - <el>spotRate</el> and <el>forwardRate</el> are grouped in optional sequence where <el>spotRate</el> is required, eliminating the rule fx-29.</paragraph>
+		</removed>
+<!--		<context datatype="yes">SideRate</context>
+		<englishDescription>If <el>forwardPoints</el> exists, then <el>spotRate</el> must exist</englishDescription>
+		<condition>exists(<el>forwardPoints</el>)</condition>
+		<description>exists(<el>spotRate</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-29-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-30" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">CrossRate</context>
+		<englishDescription>If <el>forwardPoints</el> exists, then <el>rate</el> must be equal to the sum of <el>spotRate</el> and <el>forwardPoints</el>.</englishDescription>
+		<condition>exists(<el>forwardPoints</el>)</condition>
+		<description> <el>rate</el> eq <el>spotRate</el> + <el>forwardPoints</el></description>
+		<testcases>
+			<invalid href="invalid-fx-30-01.xml"/>
+		</testcases>
+	</rule>
+	<!--As part of 5-1 redesign model, Val WG is working on this rule (DD)-->
+<!--	<rule id="fx-31" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">SideRates</context>
+		<englishDescription>If <el>baseCurrency</el>, <el>currency1SideRate/currency</el>, <el>currency2SideRate/currency</el> have the <function href="same-currency-scheme"/>, then <el>baseCurrency</el> must not be equal to <el>currency1SideRate/currency</el>, and <el>baseCurrency</el> must not be equal to <el>currency2SideRate/currency</el></englishDescription>
+		<condition><function href="same-currency-scheme"/>((<el>baseCurrency</el>,<el>currency1SideRate/currency</el>,<el>currency2SideRate/currency</el>))</condition>
+		<description> (<el>baseCurrency</el> ne <el>currency1SideRate/currency</el>) and (<el>baseCurrency</el> ne <el>currency2SideRate/currency</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-31-01.xml"/>
+		</testcases>
+		</rule>-->
+	<!--As part of 5-1 redesign model, Val WG is working on XPath description for this rule (IY)-->
+	<rule id="fx-32" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">TermDeposit</context>
+		<englishDescription>
+			If <el>payerPartyReference/@href</el> equal to  <el>receiverPartyReference/@href</el>, then
+				<el>payerAccountReference/@href</el> and  <el>receiverAccountReference/@href</el> must exist and
+				the <el>@href</el> attribute of <el>payerAccountReference</el> must not be equal to the <el>@href</el> attribute of <el>receiverAccountReference</el>
+			otherwise, 	
+				the <el>@href</el> attribute of <el>payerPartyReference</el> must not be equal to the <el>@href</el> attribute of <el>receiverPartyReference</el></englishDescription>
+		<!--<description><el>payerPartyReference/@href</el> ne <el>receiverPartyReference/@href</el> </description>-->
+		<testcases>
+			<invalid href="invalid-fx-32-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-33" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">TermDeposit</context>
+		<englishDescription><el>maturityDate</el> must be after <el>startDate</el></englishDescription>
+		<description><el>maturityDate</el> gt <el>startDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-33-01.xml"/>
+			<invalid href="invalid-fx-33-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-34" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>TermDeposit; Description: <el>principal/amount</el> must be positive.</paragraph>
+			<paragraph>Rationale for removal: fx-34 is not needed. In 4.x <el>principal/amount</el> was of type <el>xsd:decimal</el> and then used a validation rule to restrict <el>principal/amount</el> value to positive. In 5.x redesign model, the schema controls its value eliminating the rule fx-34.</paragraph>
+		</removed>
+<!--		<context datatype="yes">TermDeposit</context>
+		<englishDescription> <el>principal/amount</el> must be positive</englishDescription>
+		<description> <el>principal/amount</el> gt <value>0</value></description>
+		<testcases>
+			<invalid href="invalid-fx-34-01.xml"/>
+			<invalid href="invalid-fx-34-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-35" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>TermDeposit; Description: <el>fixedRate</el> must be positive.</paragraph>
+			<paragraph>Rationale for removal: fx-35 is not needed. In 5.x redesign model, <el>fixedRate</el> is of type <el>PositiveDecimal</el>.</paragraph>
+		</removed>
+<!--		<context datatype="yes">TermDeposit</context>
+		<englishDescription> <el>fixedRate</el> must be positive</englishDescription>
+		<description> <el>fixedRate</el> gt <value>0</value></description>
+		<testcases>
+			<invalid href="invalid-fx-35-01.xml"/>
+			<invalid href="invalid-fx-35-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-36" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">Trade</context>
+		<englishDescription>If <el>fxOption/europeanExercise</el> exists, then <el>fxOption/europeanExercise/expiryDate</el> must be after <el>tradeHeader/tradeDate</el></englishDescription>
+		<condition>exists(<el>fxOption/europeanExercise</el>)</condition>
+		<description><el>fxOption/europeanExercise/expiryDate</el> gt <el>tradeHeader/tradeDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-36-01.xml"/>
+			<invalid href="invalid-fx-36-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-36b" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>Contract; Description: If <el>fxAverageRateOption</el> exists, then <el>fxAverageRateOption/expiryDateTime/expiryDate</el> must be after <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: fx-36b is not needed.  In 5.x , <el>Contract</el> has been removed.</paragraph>
+		</removed>
+<!--		<context datatype="yes">Contract</context>
+		<englishDescription>If <el>fxAverageRateOption</el> exists, then <el>fxAverageRateOption/expiryDateTime/expiryDate</el> must be after <el>header/contractDate</el></englishDescription>
+		<condition>exists(<el>fxAverageRateOption</el>)</condition>
+		<description><el>fxAverageRateOption/expiryDateTime/expiryDate</el> gt <el>header/contractDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-36b-01.xml"/>
+			<invalid href="invalid-fx-36b-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-37" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>Trade; Description: If <el>fxBarrierOption</el> exists, then <el>fxBarrierOption/expiryDateTime/expiryDate</el> must be after <el>tradeHeader/tradeDate</el>.</paragraph>
+			<paragraph>Rationale for removal: fx-37 is not needed. In 5.x  redesign model, this rule is covered under rule fx-36 and a new rule fx-52 for <el>fxOption/americanExercise/expiryDate</el>.</paragraph>
+		</removed>
+<!--		<context datatype="yes">Trade</context>
+		<description>If <el>fxBarrierOption</el> exists, then <el>fxBarrierOption/expiryDateTime/expiryDate</el> must be after <el>tradeHeader/tradeDate</el></description>
+		<condition>exists(<el>fxBarrierOption</el>)</condition>
+		<description><el>fxBarrierOption/expiryDateTime/expiryDate</el> gt <el>tradeHeader/tradeDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-37-01.xml"/>
+			<invalid href="invalid-fx-37-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-37b" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>Contract; Description: If <el>fxBarrierOption</el> exists, then <el>fxBarrierOption/expiryDateTime/expiryDate</el> must be after <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: fx-37b is not needed. In 5.x , <el>Contract</el> has been removed.</paragraph>
+		</removed>
+<!--		<context datatype="yes">Contract</context>
+		<englishDescription>If <el>fxBarrierOption</el> exists, then <el>fxBarrierOption/expiryDateTime/expiryDate</el> must be after <el>header/contractDate</el></englishDescription>
+		<condition>exists(<el>fxBarrierOption</el>)</condition>
+		<description><el>fxBarrierOption/expiryDateTime/expiryDate</el> gt <el>header/contractDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-37b-01.xml"/>
+			<invalid href="invalid-fx-37b-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-38" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">Trade</context>
+		<englishDescription>If <el>fxDigitalOption/europeanExercise</el> exists, then <el>fxDigitalOption/europeanExercise/expiryDate</el> must be after <el>tradeHeader/tradeDate</el></englishDescription>
+		<condition>exists(<el>fxDigitalOption/europeanExercise</el>)</condition>
+		<description> <el>fxDigitalOption/europeanExercise/expiryDate</el> gt <el>tradeHeader/tradeDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-38-01.xml"/>
+			<invalid href="invalid-fx-38-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-38b" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>Contract; Description: If <el>fxDigitalOption</el> exists, then <el>fxDigitalOption/expiryDateTime/expiryDate</el> must be after <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: fx-38b is not needed. In 5.x , <el>Contract</el> has been removed.</paragraph>
+		</removed>
+<!--		<context datatype="yes">Contract</context>
+		<englishDescription>If <el>fxDigitalOption</el> exists, then <el>fxDigitalOption/expiryDateTime/expiryDate</el> must be after <el>header/contractDate</el></englishDescription>
+		<condition>exists(<el>fxDigitalOption</el>)</condition>
+		<description><el>fxDigitalOption/expiryDateTime/expiryDate</el> gt <el>header/contractDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-38b-01.xml"/>
+			<invalid href="invalid-fx-38b-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-39" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">Trade</context>
+		<englishDescription>If <el>fxSingleLeg</el> exists, then the value of <el>fxSingleLeg/valueDate</el> or the value of both <el>fxSingleLeg/currency1ValueDate</el> and <el>fxSingleLeg/currency2ValueDate</el> must be equal to or after <el>tradeHeader/tradeDate</el></englishDescription>
+		<condition>exists(<el>fxSingleLeg</el>)</condition>
+		<description>(<el>fxSingleLeg/valueDate</el> gte <el>tradeHeader/tradeDate</el>) or ((<el>fxSingleLeg/currency1ValueDate</el>, <el>fxSingleLeg/currency2ValueDate</el>) gte <el>tradeHeader/tradeDate</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-39-01.xml"/>
+			<invalid href="invalid-fx-39-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-39b" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>Contract; Description: If <el>fxSingleLeg</el> exists, then the value of <el>fxSingleLeg/valueDate</el> or the value of both <el>fxSingleLeg/currency1ValueDate</el> and <el>fxSingleLeg/currency2ValueDate</el> must be after <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: fx-39b is not needed. In 5.x , <el>Contract</el> has been removed.</paragraph>
+		</removed>
+<!--		<context datatype="yes">Contract</context>
+		<englishDescription>If <el>fxSingleLeg</el> exists, then the value of <el>fxSingleLeg/valueDate</el> or the value of both <el>fxSingleLeg/currency1ValueDate</el> and <el>fxSingleLeg/currency2ValueDate</el> must be after <el>header/contractDate</el></englishDescription>
+		<condition>exists(<el>fxSingleLeg</el>)</condition>
+		<description><el>fxSingleLeg/valueDate</el> gt <el>header/contractDate</el>) or ((<el>fxSingleLeg/currency1ValueDate</el>, <el>fxSingleLeg/currency2ValueDate</el>) gt <el>header/contractDate</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-39b-01.xml"/>
+			<invalid href="invalid-fx-39b-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-40" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">Trade</context>
+		<englishDescription>If <el>fxSwap</el> exists, then the value of all <el>fxSwap/nearLeg/valueDate</el>, or the value of both <el>fxSwap/ nearLeg/currency1ValueDate</el> and <el>fxSwap/ nearLeg/currency2ValueDate</el> must be after <el>tradeHeader/tradeDate</el>.</englishDescription>
+		<condition>exists(<el>fxSwap</el>)</condition>
+		<description>(<el>fxSwap/nearLeg/valueDate</el> gt <el>tradeHeader/tradeDate</el>) or ((<el>fxSwap/nearLeg/currency1ValueDate</el>, <el>fxSwap/nearLeg/currency2ValueDate</el>) gt <el>tradeHeader/tradeDate</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-40-01.xml"/>
+			<invalid href="invalid-fx-40-02.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-40b" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>Contract; Description: The value of all <el>fxSwap/fxSingleLeg/valueDate</el>, <el>fxswap/fxSingleLeg/currency1ValueDate</el> and <el>fxSwap/fxSingleLeg/currency2ValueDate</el> instances must be after <el>header/contractDate</el>.</paragraph>
+			<paragraph>Rationale for removal: fx-40b is not needed. In 5.x , <el>Contract</el> has been removed.</paragraph>
+		</removed>
+<!--		<context datatype="yes">Contract</context>
+		<englishDescription>The value of all <el>fxSwap/fxSingleLeg/valueDate</el>, <el>fxswap/fxSingleLeg/currency1ValueDate</el> and <el>fxSwap/fxSingleLeg/currency2ValueDate</el> instances must be after <el>header/contractDate</el></englishDescription>
+		<description>for all <el>$vd</el> in <el>fxSwap/fxSingleLeg/(valueDate|currency1ValueDate|currency2ValueDate)</el> satisfies <el>$vd</el> gt <el>header/contractDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-40b-01.xml"/>
+			<invalid href="invalid-fx-40b-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-41" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>FxBarrier; Description: <el>triggerRate</el> must be positive.</paragraph>
+			<paragraph>Rationale for removal: fx-41 is not needed. In 5.x redesign model, <el>triggerRate</el> is of type <el>PositiveDecimal</el>.</paragraph>
+		</removed>
+<!--		<context datatype="yes">FxBarrier</context>
+		<englishDescription><el>triggerRate</el> must be positive</englishDescription>
+		<description><el>triggerRate</el> gt <value>0</value></description>
+		<testcases>
+			<invalid href="invalid-fx-41-01.xml"/>
+			<invalid href="invalid-fx-41-02.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-42" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>FxAverageRateOption; Description: The value of each <el>averageRateObservationDate/observationDate</el> must be unique.</paragraph>
+			<paragraph>Rationale for removal: fx-42 is not needed: As per 5.1 Redesign model, it is covered under fx-11 rule.</paragraph>
+		</removed>
+<!--		<context datatype="yes">FxAverageRateOption</context>
+		<englishDescription>The value of each <el>averageRateObservationDate/observationDate</el> must be unique</englishDescription>
+		<description>count(distinct-values(<el>averageRateObservationDate/observationDate</el>)) eq count(<el>averageRateObservationDate/observationDate</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-42-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-43" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>FxAverageRateOption; Description: If <el>putCurrencyAmount</el> and <el>callCurrencyAmount</el> have the <function href="same-currency-scheme"/>, then <el>putCurrencyAmount/currency</el> must not be equal to <el>callCurrencyAmount/currency</el>.</paragraph>
+			<paragraph>Rationale for removal: fx-43 is not needed: 5.1 Redesign model combines vanilla and averaging options, therefore rule fx-43 covering averaging option is eliminated in favor of rule fx-23.</paragraph>
+		</removed>
+<!--		<context datatype="yes">FxAverageRateOption</context>
+		<englishDescription>If <el>putCurrencyAmount</el> and <el>callCurrencyAmount</el> have the <function href="same-currency-scheme"/>, then <el>putCurrencyAmount/currency</el> must not be equal to <el>callCurrencyAmount/currency</el></englishDescription>
+		<condition><function href="same-currency-scheme"/>((<el>putCurrencyAmount</el>,<el>callCurrencyAmount</el>))</condition>
+		<description><el>putCurrencyAmount/currency</el> ne <el>callCurrencyAmount/currency</el></description>
+		<testcases>
+			<invalid href="invalid-fx-43-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-44" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>FxAverageRateOption; Description: If <el>fxOptionPremium</el> exists, then <el>buyerPartyReference/@href</el> must be equal to <el>fxOptionPremium/payerPartyReference/@href</el> and <el>sellerPartyReference/@href</el> must be equal to <el>fxOptionPremium/receiverPartyReference/@href</el>.</paragraph>
+			<paragraph>Rationale for removal: fx-44 is not needed: 5.1 Redesign model combines vanilla and averaging options, therefore rule fx-44 covering averaging option is eliminated in favor of rule fx-22.</paragraph>
+		</removed>
+<!--		<context datatype="yes">FxAverageRateOption</context>
+		<englishDescription>If <el>fxOptionPremium</el> exists, then <el>buyerPartyReference/@href</el> must be equal to <el>fxOptionPremium/payerPartyReference/@href</el> and <el>sellerPartyReference/@href</el> must be equal to <el>fxOptionPremium/receiverPartyReference/@href</el></englishDescription>
+		<condition>exists(<el>fxOptionPremium</el>)</condition>
+		<description>(<el>buyerPartyReference/@href</el> eq <el>fxOptionPremium/payerPartyReference/@href</el>) and (<el>sellerPartyReference/@href</el> eq <el>fxOptionPremium/receiverPartyReference/@href</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-44-01.xml"/>
+		</testcases>-->
+	</rule>
+	<!--As part of 5-1 redesign model, Val WG is working on XPath description for this rule-->
+	<rule id="fx-45" version-min="4.0" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxDigitalOption</context>
+		<englishDescription>If <el>premium</el> exists, then 
+			if <el>buyerPartyReference/@href</el> equal to <el>sellerPartyReference/@href</el>, then 
+				<el>buyerAccountReference/@href</el> and <el>sellerAccountReference/@href</el> must exist and 
+				<el>buyerAccountReference/@href</el> must be equal to <el>premium/payerAccountReference/@href</el> and
+				<el>sellerAccountReference/@href</el> must be equal to <el>premium/receiverAccountReference/@href</el>
+			otherwise, 
+				<el>buyerPartyReference/@href</el> must be equal to <el>premium/payerPartyReference/@href</el>, and <el>sellerPartyReference/@href</el> must be equal to <el>premium/receiverPartyReference/@href</el></englishDescription>
+		<!--<condition>exists(<el>premium</el>)</condition>
+		<description> <el>buyerPartyReference/@href</el> eq <el>premium/payerPartyReference/@href</el> and <el>sellerPartyReference/@href</el> eq <el>premium/receiverPartyReference/@href</el></description>-->
+		<testcases>
+			<invalid href="invalid-fx-45-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-46" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>SideRates; Description: <el>currency1SideRate/sideRateBasis</el> is equal to either "BaseCurrencyPerCurrency1" or "Currency1PerBaseCurrency".</paragraph>
+			<paragraph>Rationale for removal: fx-46 is not needed: 5.1 Redesign model does not use sideRateBase enumeration, therefore rule fx-46 is no longer needed.</paragraph>
+		</removed>
+<!--		<context datatype="yes">SideRates</context>
+		<englishDescription><el>currency1SideRate/sideRateBasis</el> is equal to either "BaseCurrencyPerCurrency1" or "Currency1PerBaseCurrency".</englishDescription>
+		<description><el>currency1SideRate/sideRateBasis</el> = (<value type="string">BaseCurrencyPerCurrency1</value> , <value type="string">Currency1PerBaseCurrency</value>)</description>
+		<testcases>
+			<invalid href="invalid-fx-46-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-47" version-min="4.0" version-max="4.10" severity="Mandatory">
+		<removed>
+			<paragraph>SideRates; Description: <el>currency2SideRate/sideRateBasis</el> is equal to either "BaseCurrencyPerCurrency2" or "Currency2PerBaseCurrency".</paragraph>
+			<paragraph>Rationale for removal: fx-47 is not needed: 5.1 Redesign model does not use sideRateBase enumeration, therefore rule fx-47 is no longer needed.</paragraph>
+		</removed>
+<!--		<context datatype="yes">SideRates</context>
+		<englishDescription><el>currency2SideRate/sideRateBasis</el> is equal to either "BaseCurrencyPerCurrency2" or "Currency2PerBaseCurrency".</englishDescription>
+		<description><el>currency2SideRate/sideRateBasis</el> = (<value type="string">BaseCurrencyPerCurrency2</value> , <value type="string">Currency2PerBaseCurrency</value>)</description>
+		<testcases>
+			<invalid href="invalid-fx-47-01.xml"/>
+		</testcases>-->
+	</rule>
+	<rule id="fx-48" version-min="5.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxAsianFeature</context>
+		<englishDescription>If one <el>rateObsevation/rate</el> exists, then <el>rateObservationQuoteBasis</el> must exist</englishDescription>
+		<condition>exists(<el>rateObsevation/rate</el>)</condition>
+		<description>exists(<el>rateObservationQuoteBasis</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-48-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-49" version-min="5.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxSwapLeg</context>
+		<englishDescription>If <el>exchangedCurrency1/paymentAmount/currency</el> and <el>exchangedCurrency2/paymentAmount/currency</el> have the <function href="same-currency-scheme"/>, then <el>exchangedCurrency1/paymentAmount/currency</el> must not be equal to <el>exchangedCurrency2/paymentAmount/currency</el></englishDescription>
+		<condition><function href="same-currency-scheme"/>((<el>exchangedCurrency1/paymentAmount/currency</el>,<el>exchangedCurrency2/paymentAmount/currency</el>))</condition>
+		<description><el>exchangedCurrency1/paymentAmount/currency</el> ne <el>exchangedCurrency2/paymentAmount/currency</el></description>
+		<testcases>
+			<invalid href="invalid-fx-49-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-50" version-min="5.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxSwapLeg</context>
+		<englishDescription>If <el>currency1ValueDate</el> exists, then <el>currency1ValueDate</el> must not be equal to <el>currency2ValueDate</el>.</englishDescription>
+		<condition>exists(<el>currency1ValueDate</el>)</condition>
+		<description> <el>currency1ValueDate</el> ne <el>currency2ValueDate</el></description>
+		<comment>This rule is similar in its implementation to the rule fx-20, but used for a different type of FX product.</comment>
+		<testcases>
+			<invalid href="invalid-fx-50-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-51" version-min="5.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">FxSwapLeg</context>
+		<englishDescription>If <el>nonDeliverableSettlement </el> exists, then <el>exchangeRate/forwardPoints</el> must exist</englishDescription>
+		<condition>exists(<el>nonDeliverableSettlement </el>)</condition>
+		<description>exists(<el>exchangeRate/forwardPoints</el>)</description>
+		<testcases>
+			<invalid href="invalid-fx-51-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-52" version-min="5.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">Trade</context>
+		<englishDescription>If <el>fxOption/americanExercise</el> exists, then <el>fxOption/americanExercise/expiryDate</el> must be after <el>tradeHeader/tradeDate</el></englishDescription>
+		<condition>exists(<el>fxOption/americanExercise</el>)</condition>
+		<description><el>fxOption/americanExercise/expiryDate</el> gt <el>tradeHeader/tradeDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-52-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-53" version-min="5.1" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">Trade</context>
+		<englishDescription>If <el>fxDigitalOption/americanExercise</el> exists, then <el>fxDigitalOption/americanExercise/expiryDate</el> must be after <el>tradeHeader/tradeDate</el></englishDescription>
+		<condition>exists(<el>fxDigitalOption/americanExercise</el>)</condition>
+		<description> <el>fxDigitalOption/americanExercise/expiryDate</el> gt <el>tradeHeader/tradeDate</el></description>
+		<testcases>
+			<invalid href="invalid-fx-53-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-54a" version-min="5.11" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">ExchangeRate</context>
+		<englishDescription>If <el>crossRate</el> exists, for a <el>quotedCurrencyPair/currency1</el> there is only one <el>crossRate/currency1</el> or <el>crossRate/currency2</el> that equals to <el>quotedCurrencyPair/currency1</el></englishDescription>
+		<condition>exists(<el>crossRate</el>)</condition>
+		<description>count(<el>quotedCurrencyPair/currency1</el> = ( <el>crossRate/currency1</el> | <el>crossRate/currency2</el> ) ) eq 1</description>
+		<testcases>
+			<invalid href="invalid-fx-54a-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-54b" version-min="5.11" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">ExchangeRate</context>
+		<englishDescription>If <el>crossRate</el> exists, for a <el>quotedCurrencyPair/currency2</el> there is only one <el>crossRate/currency1</el> or <el>crossRate/currency2</el> that equals to <el>quotedCurrencyPair/currency2</el></englishDescription>
+		<condition>exists(<el>crossRate</el>)</condition>
+		<description>count(<el>quotedCurrencyPair/currency2</el> = ( <el>crossRate/currency1</el> | <el>crossRate/currency2</el> ) ) eq 1</description>
+		<testcases>
+			<invalid href="invalid-fx-54b-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-54c" version-min="5.11" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">GenericProductExchangeRate</context>
+		<englishDescription>If <el>crossRate</el> exists, for a <el>quotedCurrencyPair/currency1</el> there is only one <el>crossRate/currency1</el> or <el>crossRate/currency2</el> that equals to <el>quotedCurrencyPair/currency1</el></englishDescription>
+		<condition>exists(<el>crossRate</el>)</condition>
+		<description>count(<el>quotedCurrencyPair/currency1</el> = ( <el>crossRate/currency1</el> | <el>crossRate/currency2</el> ) ) eq 1</description>
+		<testcases>
+			<invalid href="invalid-fx-54b-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-54d" version-min="5.11" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">GenericProductExchangeRate</context>
+		<englishDescription>If <el>crossRate</el> exists, for a <el>quotedCurrencyPair/currency2</el> there is only one <el>crossRate/currency1</el> or <el>crossRate/currency2</el> that equals to <el>quotedCurrencyPair/currency2</el></englishDescription>
+		<condition>exists(<el>crossRate</el>)</condition>
+		<description>count(<el>quotedCurrencyPair/currency2</el> = ( <el>crossRate/currency1</el> | <el>crossRate/currency2</el> ) ) eq 1</description>
+		<testcases>
+			<invalid href="invalid-fx-54b-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-55" version-min="5.11" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">ExchangeRate</context>
+		<englishDescription>If <el>crossRate</el> exists, for a $currency in (<el>crossRate/currency1</el> or <el>crossRate/currency2</el>) not equal to (<el>quotedCurrencyPair/currency1</el> or <el>quotedCurrencyPair/currency2</el>) then this $currency  is equal to only one another (<el>crossRate/currency1</el> or <el>crossRate/currency2</el>)</englishDescription>
+		<condition>exists(<el>crossRate</el>)</condition>
+		<description>every $currency in ( ( <el>crossRate/currency1</el> | <el>crossRate/currency2</el> ) ne ( <el>quotedCurrencyPair/currency1</el> or <el>quotedCurrencyPair/currency2</el> ) ) satisfies count ( $currency eq (<el>crossRate/currency1</el> | <el>crossRate/currency2</el> ) ) eq 1</description>
+		<testcases>
+			<invalid href="invalid-fx-55-01.xml"/>
+		</testcases>
+	</rule>
+	<rule id="fx-55b" version-min="5.11" version-max="&fpml.version.number;" severity="Mandatory">
+		<context datatype="yes">GenericProductExchangeRate</context>
+		<englishDescription>If <el>crossRate</el> exists, for a $currency in (<el>crossRate/currency1</el> or <el>crossRate/currency2</el>) not equal to (<el>quotedCurrencyPair/currency1</el> or <el>quotedCurrencyPair/currency2</el>) then this $currency  is equal to only one another (<el>crossRate/currency1</el> or <el>crossRate/currency2</el>)</englishDescription>
+		<condition>exists(<el>crossRate</el>)</condition>
+		<description>every $currency in ( ( <el>crossRate/currency1</el> | <el>crossRate/currency2</el> ) ne ( <el>quotedCurrencyPair/currency1</el> or <el>quotedCurrencyPair/currency2</el> ) ) satisfies count ( $currency eq (<el>crossRate/currency1</el> | <el>crossRate/currency2</el> ) ) eq 1</description>
+		<testcases>
+			<invalid href="invalid-fx-55b-01.xml"/>
+		</testcases>
+	</rule>
+</rules>
