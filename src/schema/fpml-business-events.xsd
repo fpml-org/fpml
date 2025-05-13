@@ -80,56 +80,76 @@
 			</xsd:extension>
 		</xsd:complexContent>
 	</xsd:complexType>
-	<xsd:complexType name="ClearingStatusItem">
-		<xsd:annotation>
-			<xsd:documentation xml:lang="en">A component of a clearing status report.  This provides the clearing status for a single trade.</xsd:documentation>
-			<xsd:appinfo>
-				<view:skip view="transparency" rationale="PartySpecific"/>
-				<view:skip view="pretrade" rationale="Unsupported"/>
-				<view:skip view="recordkeeping" rationale="Unsupported"/>
-			</xsd:appinfo>
-		</xsd:annotation>
-		<xsd:sequence>
-			<xsd:choice>
-				<xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Identifier(s) for the trade which is the subject of the clearing request to which this status relates.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:group ref="TradeReferenceInformation.model">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Identifying information for the trade which is the subject of the clearing request to which this status relates.</xsd:documentation>
-					</xsd:annotation>
-				</xsd:group>
-				<xsd:element name="trade" type="Trade">
-					<xsd:annotation>
-						<xsd:documentation xml:lang="en">Complete economics of the trade</xsd:documentation>
-					</xsd:annotation>
-				</xsd:element>
-				<xsd:element name="tradePackage" type="TradePackage"/>
-			</xsd:choice>
-			<xsd:element name="clearingStatusValue" type="ClearingStatusValue">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">The status of the clearing process for the identified trade. For example, Received, Pending (Approval), Registered (i.e. cleared), Rejected, etc.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="updatedDateTime" type="xsd:dateTime" minOccurs="0">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">When the clearing status changed to the current value.  This is mostly useful if the clearing status messages could be delayed from when the status actually changes; this could be important if the status date is used as the basis of any settlement calculations.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Supporting information which may be produced to explain the clearing process status. This may be a business reason e.g. failed eligibility criteria for a trade in Rejected status.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-			<xsd:element name="statusAppliesTo" type="PartyReference" minOccurs="0" maxOccurs="2">
-				<xsd:annotation>
-					<xsd:documentation xml:lang="en">Reference to parties currently in this status, e.g. parties for which we are awaiting approval.  For example, if a trade is in "Pending" status, this would identify which parties' approval the trade was pending.</xsd:documentation>
-				</xsd:annotation>
-			</xsd:element>
-		</xsd:sequence>
-	</xsd:complexType>
+  <xsd:complexType name="ClearingStatusItem">
+    <xsd:annotation>
+      <xsd:documentation>A component of a clearing status report. This provides the clearing status for a single trade.</xsd:documentation>
+      <xsd:appinfo>
+        <view:skip view="transparency" rationale="PartySpecific"/>
+        <view:skip view="pretrade" rationale="Unsupported"/>
+        <view:skip view="recordkeeping" rationale="Unsupported"/>
+      </xsd:appinfo>
+    </xsd:annotation>
+    <xsd:sequence>
+      <xsd:sequence>
+        <xsd:choice minOccurs="0">
+          <xsd:annotation>
+            <xsd:appinfo>
+              <view:override view="confirmation" minOccurs="1"/>
+              <view:override view="legal" minOccurs="1"/>
+            </xsd:appinfo>
+          </xsd:annotation>
+          <xsd:element name="tradeIdentifier" type="TradeIdentifier" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation>Identifier(s) for the trade which is the subject of the clearing request to which this status relates.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:group ref="TradeReferenceInformation.model">
+            <xsd:annotation>
+              <xsd:documentation>Identifying information for the trade which is the subject of the clearing request to which this status relates.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:group>
+          <xsd:element name="trade" type="Trade">
+            <xsd:annotation>
+              <xsd:documentation>Complete economics of the trade</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="tradePackage" type="TradePackage"/>
+        </xsd:choice>
+        <xsd:group ref="EventValuation.model" minOccurs="0">
+          <xsd:annotation>
+            <xsd:documentation>Optional quote to capture e.g. trade-level NPV, PAI and variation margin information.</xsd:documentation>
+            <xsd:appinfo>
+              <view:skip view="reporting" rationale="Unsupported"/>
+            </xsd:appinfo>
+          </xsd:annotation>          
+        </xsd:group>
+      </xsd:sequence>
+      <xsd:element name="clearingStatusValue" type="ClearingStatusValue" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation>The status of the clearing process for the identified trade. For example, Received, Pending (Approval), Registered (i.e. cleared), Rejected, etc.</xsd:documentation>
+          <xsd:appinfo>
+            <view:override view="confirmation" minOccurs="1"/>
+            <view:override view="legal" minOccurs="1"/>
+          </xsd:appinfo>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="updatedDateTime" type="xsd:dateTime" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation>When the clearing status changed to the current value. This is mostly useful if the clearing status messages could be delayed from when the status actually changes; this could be important if the status date is used as the basis of any settlement calculations.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation>Supporting information which may be produced to explain the clearing process status. This may be a business reason e.g. failed eligibility criteria for a trade in Rejected status.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="statusAppliesTo" type="PartyReference" minOccurs="0" maxOccurs="2">
+        <xsd:annotation>
+          <xsd:documentation>Reference to parties currently in this status, e.g. parties for which we are awaiting approval. For example, if a trade is in "Pending" status, this would identify which parties' approval the trade was pending.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
+  </xsd:complexType>
 	<xsd:complexType name="ClearingInstructions">
 		<xsd:annotation>
 			<xsd:appinfo>
