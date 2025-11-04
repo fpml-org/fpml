@@ -239,12 +239,17 @@
                 </xsl:if>
                 </ul>
                 <!-- For the floating rate index scheme we otput the Style column to show OIS, etc. -->
-                <xsl:if test="@canUri='http://www.fpml.org/coding-scheme/floating-rate-index'">
-                        <xsl:apply-templates select="schemeValues" mode="style"/>
-                </xsl:if>
-                <xsl:if test="@canUri!='http://www.fpml.org/coding-scheme/floating-rate-index'">
-                        <xsl:apply-templates select="schemeValues"/>
-                </xsl:if>
+				<xsl:choose>
+					<xsl:when test="@canUri='http://www.fpml.org/coding-scheme/floating-rate-index'">
+						<xsl:apply-templates select="schemeValues" mode="fro"/>
+					</xsl:when>
+					<xsl:when test="@canUri='http://www.fpml.org/coding-scheme/commodity-reference-price'">
+						<xsl:apply-templates select="schemeValues" mode="crp"/>
+					</xsl:when>
+					<xsl:otherwise>
+						<xsl:apply-templates select="schemeValues"/>
+					</xsl:otherwise>
+				</xsl:choose>
                 <!--<xsl:apply-templates select="schemeValues"/>-->
                 <xsl:if test="alternateURI">
                         <h4>Alternate Scheme Identification:</h4>
@@ -345,7 +350,7 @@
                         </table>
                 </xsl:if>
         </xsl:template>
-        <xsl:template match="schemeValues" mode="style">
+        <xsl:template match="schemeValues" mode="fro">
                 <xsl:if test="schemeValue">
                         <h4>Coding Scheme</h4>
                         <table class="table">
@@ -404,6 +409,67 @@
                                                 </td>
                                                 <td>
                                                         <xsl:value-of select="@inLoan"/>
+                                                </td>
+                                        </tr>
+                                </xsl:for-each>
+                        </table>
+                </xsl:if>
+        </xsl:template>
+		<xsl:template match="schemeValues" mode="crp">
+                <xsl:if test="schemeValue">
+                        <h4>Coding Scheme</h4>
+                        <table class="table">
+                                <tr>
+                                        <th>CODE</th>
+                                        <th>SOURCE</th>
+                                        <th>DESCRIPTION</th>
+										<th>Deprecated</th>
+                                </tr>
+                                <xsl:for-each select="schemeValue">
+                                        <xsl:sort select="@name"/>
+                                        <tr>
+                                                <td>
+                                                        <xsl:value-of select="@name"/>
+                                                </td>
+                                                <td>
+                                                        <xsl:value-of select="@schemeValueSource"/>
+                                                </td>
+                                                <td>
+                                                        <br/>
+                                                        <!--    
+                                                  <xsl:for-each select="paragraph|bullets">
+                                                  <xsl:apply-templates/>
+                                                  <br/>
+                                                  <br/>
+                                                  </xsl:for-each>
+                                                  -->
+                                                        <xsl:value-of select="substring-after(substring-after(codeDescription/paragraph, '&quot;'),'&quot;')"/>
+                                                        <!--  <xsl:apply-templates/>-->
+                                                        <!-- <br/>-->
+                                                        
+                                                        <xsl:for-each select="codeDescription">
+                                                                <xsl:apply-templates/>
+                                                                <br/>
+                                                                <br/>
+                                                        </xsl:for-each>
+                                                        <xsl:for-each select="paragraph">
+                                                                <xsl:apply-templates/>
+                                                                <br/>
+                                                                <br/>
+                                                        </xsl:for-each>                                                   
+                                                        <xsl:for-each select="bullets">
+                                                                <ul class="bulleted">
+                                                                        <xsl:apply-templates/>
+                                                                </ul>
+                                                        </xsl:for-each>
+                                                        <xsl:for-each select="bullet">
+                                                                <li>
+                                                                        <xsl:apply-templates/>
+                                                                </li>
+                                                        </xsl:for-each>
+                                                </td>
+                                                <td>
+                                                        <xsl:value-of select="@deprecated"/>
                                                 </td>
                                         </tr>
                                 </xsl:for-each>
