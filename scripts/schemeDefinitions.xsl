@@ -468,9 +468,17 @@
                                                                 </li>
                                                         </xsl:for-each>
                                                 </td>
-                                                <td>
-                                                        <xsl:value-of select="@deprecated"/>
-                                                </td>
+												<td>
+													<xsl:choose>
+														<xsl:when test="@deprecated='TRUE' or  @deprecated='True' or @deprecated='true'">
+															<xsl:text>Deprecated</xsl:text>
+														</xsl:when>
+														<xsl:otherwise>
+															<xsl:text></xsl:text>
+														</xsl:otherwise>
+													</xsl:choose>
+												</td>
+												
                                         </tr>
                                 </xsl:for-each>
                         </table>
