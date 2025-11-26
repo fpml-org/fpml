@@ -142,6 +142,7 @@
 				</xsl:when>
 			</xsl:choose>
 			<xsl:attribute name="inLoan"><xsl:value-of select="inLoan"/></xsl:attribute>
+			<xsl:attribute name="deprecated"><xsl:value-of select="deprecated"/></xsl:attribute>
 			<xsl:element xmlns="" name="paragraph">
 				<xsl:value-of select="common:node-set($desc)"/>
 			</xsl:element>
@@ -933,6 +934,33 @@
 		<doc:mapping>
 			<xsl:apply-templates mode="copy-metadata-field" select="."/>
 		</doc:mapping>
+	</xsl:template>
+	
+
+	
+	<xsl:template match="deprecated[translate(normalize-space(.), 'TRUE', 'true') = 'true']" mode="crp-deprecated" priority="-1">
+		<Annotation>
+			<Description>
+				<doc:description>
+					<!-- <doc:paragraph><xsl:value-of select="."/></doc:paragraph> -->
+					<xsl:text>deprecated</xsl:text>
+				</doc:description>
+			</Description>
+		</Annotation>
+	</xsl:template>
+
+	
+	<xsl:template match="crp" mode="generate-row" priority="1">
+		<xsl:variable name="sortcode">
+			<xsl:apply-templates select="." mode="row-code"/>
+		</xsl:variable>
+		<Row sortval="{translate($sortcode, $uppercase, $smallcase)}" >
+			<xsl:apply-templates mode="crp-deprecated" select="deprecated"/>
+			<xsl:apply-templates select="." mode="generate-row-code"/>
+			<xsl:apply-templates select="." mode="generate-row-source"/>
+			<xsl:apply-templates select="." mode="generate-row-description"/>
+			<xsl:apply-templates select="." mode="generate-row-metadata"/>
+		</Row>
 	</xsl:template>
 
 
