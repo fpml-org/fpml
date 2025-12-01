@@ -13,6 +13,9 @@
   </xsd:annotation>
   <xsd:include schemaLocation="fpml-msg.xsd" />
   <xsd:complexType name="ClearingEligibility">
+    <xsd:annotation>
+      <xsd:documentation>Determines whether a trade is eligible for clearing through a central clearinghouse.</xsd:documentation>
+    </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="ResponseMessage">
         <xsd:sequence>
@@ -39,10 +42,15 @@
                 </xsd:appinfo>
               </xsd:annotation>
             </xsd:element>
-            <xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" />
+            <xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier">
+              <xsd:annotation>
+                <xsd:documentation>Uniquely identifies a trade from the perspective of a specific party involved in the transaction.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
           </xsd:choice>
           <xsd:element name="eligibleForClearing" type="xsd:boolean" minOccurs="0">
             <xsd:annotation>
+              <xsd:documentation>A boolean flag that indicates whether the trade is eligible for clearing through a clearinghouse.</xsd:documentation>
               <xsd:appinfo>
                 <view:override view="pretrade" minOccurs="1" />
                 <view:override view="confirmation" minOccurs="1" />
@@ -50,7 +58,11 @@
               </xsd:appinfo>
             </xsd:annotation>
           </xsd:element>
-          <xsd:element name="clearingRequirements" type="ClearingRequirements" minOccurs="0" maxOccurs="unbounded" />
+          <xsd:element name="clearingRequirements" type="ClearingRequirements" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation>Specifies the regulatory rules governing whether a trade must be cleared.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:group ref="PartiesAndAccounts.model">
             <xsd:annotation>
               <xsd:appinfo>
@@ -63,6 +75,9 @@
     </xsd:complexContent>
   </xsd:complexType>
   <xsd:complexType name="ClearingRequirements">
+    <xsd:annotation>
+      <xsd:documentation>Specifies the regulatory rules governing whether a trade must be cleared.</xsd:documentation>
+    </xsd:annotation>
     <xsd:sequence>
       <xsd:element name="supervisoryBody" type="SupervisoryBody" minOccurs="0">
         <xsd:annotation>
@@ -101,6 +116,7 @@
     <xsd:sequence>
       <xsd:element name="margin" type="BasicQuotation" maxOccurs="unbounded" minOccurs="0">
         <xsd:annotation>
+          <xsd:documentation>A quoted value associated with a financial contract, typically referring to the margin applied to an interest rate, credit spread, or other financial measure. It is a basic quotation, meaning it consists of a numerical value and associated metadata that describe how the value should be interpreted.</xsd:documentation>
           <xsd:appinfo>
             <view:override view="confirmation" minOccurs="1" />
             <view:override view="legal" minOccurs="1" />
@@ -119,6 +135,7 @@
     <xsd:sequence>
       <xsd:element name="fxRate" type="FxRate" maxOccurs="unbounded" minOccurs="0">
         <xsd:annotation>
+          <xsd:documentation>Represents a foreign exchange (FX) rate between two currencies at a given point in time, and is used to store FX rates within a set of market data.</xsd:documentation>
           <xsd:appinfo>
             <view:override view="confirmation" minOccurs="1" />
             <view:override view="legal" minOccurs="1" />
@@ -137,6 +154,7 @@
     <xsd:sequence>
       <xsd:element name="valueDate" type="xsd:date" minOccurs="0">
         <xsd:annotation>
+          <xsd:documentation>The date on which a margin quote is applicable or settled.</xsd:documentation>
           <xsd:appinfo>
             <view:override view="confirmation" minOccurs="1" />
             <view:override view="legal" minOccurs="1" />
@@ -145,6 +163,7 @@
       </xsd:element>
       <xsd:element name="valueTime" type="xsd:time" minOccurs="0">
         <xsd:annotation>
+          <xsd:documentation>The specific time of day at which the margin valuation applies. Used alongside valueDate to provide precise timing.</xsd:documentation>
           <xsd:appinfo>
             <view:override view="confirmation" minOccurs="1" />
             <view:override view="legal" minOccurs="1" />
@@ -153,15 +172,28 @@
       </xsd:element>
       <xsd:element name="tradeIdentifier" type="TradeIdentifier" minOccurs="0">
         <xsd:annotation>
+          <xsd:documentation>A unique identifier that links the margin quote to a specific trade. This helps in tracking which trade the margin valuation corresponds to.</xsd:documentation>
           <xsd:appinfo>
             <view:override view="confirmation" minOccurs="1" />
             <view:override view="legal" minOccurs="1" />
           </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
-      <xsd:element name="valuations" type="ValuationsBasicQuotation" minOccurs="0" maxOccurs="unbounded" />
-      <xsd:element name="margins" type="Margins" minOccurs="0" maxOccurs="unbounded" />
-      <xsd:element name="marketData" type="MarketData" minOccurs="0" maxOccurs="unbounded" />
+      <xsd:element name="valuations" type="ValuationsBasicQuotation" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation>A collection of price quotations or valuation figures that represent the margin amount or collateral requirement at a given time.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="margins" type="Margins" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation>Specifies the actual margin amounts required or posted for a trade or portfolio.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="marketData" type="MarketData" minOccurs="0" maxOccurs="unbounded">
+        <xsd:annotation>
+          <xsd:documentation>Represents the FX rates that influence the margin valuation.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="MarginQuoteAcknowledgement">
@@ -174,7 +206,11 @@
     <xsd:complexContent>
       <xsd:extension base="ResponseMessage">
         <xsd:sequence>
-          <xsd:element name="originalMessage" type="UnprocessedElementWrapper" minOccurs="0" />
+          <xsd:element name="originalMessage" type="UnprocessedElementWrapper" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation>Contains the unprocessed raw content of the original margin quote request that triggered this acknowledgement. This element is useful for auditing, debugging, or preserving the full structure of the initial message before processing.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:group ref="TradeReferenceInformation.model" minOccurs="0" />
           <xsd:group ref="PartiesAndAccounts.model">
             <xsd:annotation>
@@ -214,9 +250,17 @@
                 </xsd:appinfo>
               </xsd:annotation>
             </xsd:element>
-            <xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier" />
+            <xsd:element name="partyTradeIdentifier" type="PartyTradeIdentifier">
+              <xsd:annotation>
+                <xsd:documentation>Uniquely identifies the trade associated with a confirmed margin quote. It consolidates various trade-related identifiers, linking the original trade details with any subsequent modifications, allocations, or resulting trades.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
           </xsd:choice>
-          <xsd:element name="marginQuote" type="MarginQuote" minOccurs="0" maxOccurs="unbounded" />
+          <xsd:element name="marginQuote" type="MarginQuote" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation>Provides a detailed breakdown of the margin valuation at a specific point in time, including trade references, valuation metrics, and market data inputs.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:group ref="PartiesAndAccounts.model">
             <xsd:annotation>
               <xsd:appinfo>
@@ -264,7 +308,11 @@
               </xsd:appinfo>
             </xsd:annotation>
           </xsd:group>
-          <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded" />
+          <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation>A detailed explanation for why a margin quote request was refused. It includes a structured set of attributes that specify the cause, location, and validation details of the rejection.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
         </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
@@ -283,10 +331,17 @@
     </xsd:simpleContent>
   </xsd:complexType>
   <xsd:complexType name="RequestClearingEligibility">
+    <xsd:annotation>
+      <xsd:documentation>A formal request to determine whether a financial trade is eligible for central clearing. This request is typically sent to clearinghouses or regulatory entities to assess whether a trade meets clearing requirements under applicable regulations.</xsd:documentation>
+    </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="CorrectableRequestMessage">
         <xsd:sequence>
-          <xsd:element name="requestingPartyReference" type="PartyReference" minOccurs="0" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Deprecated in favor of existing onBehalfOf element." />
+          <xsd:element name="requestingPartyReference" type="PartyReference" minOccurs="0" fpml-annotation:deprecated="true" fpml-annotation:deprecatedReason="Deprecated in favor of existing onBehalfOf element.">
+            <xsd:annotation>
+              <xsd:documentation>The party that originally submitted the clearing eligibility request. It references a specific entity using a PartyReference, which links to a party definition elsewhere in the FpML message. However, this element is deprecated in favor of onBehalfOf, which provides a more structured way to indicate that the request is submitted on behalf of another entity.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:choice minOccurs="0">
             <xsd:annotation>
               <xsd:appinfo>
@@ -334,6 +389,7 @@
         <xsd:sequence>
           <xsd:element name="portfolioReference" type="PortfolioReference" minOccurs="0">
             <xsd:annotation>
+              <xsd:documentation>Identifies a specific portfolio involved in a margin quote request or other financial processes. It serves as a reference to a portfolio entity within a system, allowing for tracking and valuation of its associated trades or assets.</xsd:documentation>
               <xsd:appinfo>
                 <view:override view="confirmation" minOccurs="1" />
                 <view:override view="legal" minOccurs="1" />
@@ -342,6 +398,7 @@
           </xsd:element>
           <xsd:element name="marginQuoteType" type="MarginQuoteType" minOccurs="0">
             <xsd:annotation>
+              <xsd:documentation>Specifies the type of margin quote being requested. It uses a standardized coding scheme to distinguish between different margin quote requests, thus ensuring consistency.</xsd:documentation>
               <xsd:appinfo>
                 <view:override view="confirmation" minOccurs="1" />
                 <view:override view="legal" minOccurs="1" />
@@ -387,6 +444,7 @@
     <xsd:sequence>
       <xsd:element name="valuation" type="BasicQuotation" maxOccurs="unbounded" minOccurs="0">
         <xsd:annotation>
+          <xsd:documentation>Represents a single quoted value associated with an asset or financial instrument, typically used for margin calculations or risk assessments.</xsd:documentation>
           <xsd:appinfo>
             <view:override view="confirmation" minOccurs="1" />
             <view:override view="legal" minOccurs="1" />
@@ -395,12 +453,29 @@
       </xsd:element>
     </xsd:sequence>
   </xsd:complexType>
-  <xsd:element name="requestClearingEligibility" type="RequestClearingEligibility" />
-  <xsd:element name="clearingEligibility" type="ClearingEligibility" />
-  <xsd:element name="clearingEligibilityException" type="Exception" />
-  <xsd:element name="clearingEligibilityAcknowledgement" type="Acknowledgement" />
+  <xsd:element name="requestClearingEligibility" type="RequestClearingEligibility">
+    <xsd:annotation>
+      <xsd:documentation>A formal request to determine whether a financial trade is eligible for central clearing. This request is typically sent to clearinghouses or regulatory entities to assess whether a trade meets clearing requirements under applicable regulations.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="clearingEligibility" type="ClearingEligibility">
+    <xsd:annotation>
+      <xsd:documentation>Determines whether a trade is eligible for clearing through a central clearinghouse.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="clearingEligibilityException" type="Exception">
+    <xsd:annotation>
+      <xsd:documentation>Represents a formal notification of an exception encountered when determining whether a financial transaction is eligible for central clearing.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="clearingEligibilityAcknowledgement" type="Acknowledgement">
+    <xsd:annotation>
+      <xsd:documentation>Represents a formal response confirming receipt and processing of a clearing eligibility request or decision.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
   <xsd:element name="requestMarginQuote" type="RequestMarginQuote">
     <xsd:annotation>
+      <xsd:documentation>Represents a request for a margin quote, typically used in clearing and settlement processes within the financial markets. It includes details about the portfolio being referenced and the specific margin quote type, allowing recipients to understand the request context and process accordingly.</xsd:documentation>
       <xsd:appinfo>
         <view:skip view="confirmation" rationale="Unsupported" />
       </xsd:appinfo>
@@ -408,6 +483,7 @@
   </xsd:element>
   <xsd:element name="marginQuoteAcknowledgement" type="MarginQuoteAcknowledgement">
     <xsd:annotation>
+      <xsd:documentation>Acknowledges the receipt and/or processing of a margin quote request. This element is typically part of the response message and provides feedback regarding the margin quote request, confirming whether it was received successfully and providing any additional related information.</xsd:documentation>
       <xsd:appinfo>
         <view:skip view="confirmation" rationale="Unsupported" />
       </xsd:appinfo>
@@ -415,6 +491,7 @@
   </xsd:element>
   <xsd:element name="marginQuoteConfirmed" type="MarginQuoteConfirmed">
     <xsd:annotation>
+      <xsd:documentation>Confirms the margin quote that has been agreed upon or processed. It serves as part of the response message, indicating that the margin quote has been confirmed and may provide additional details about the trade, margin quote, and parties involved.</xsd:documentation>
       <xsd:appinfo>
         <view:skip view="confirmation" rationale="Unsupported" />
       </xsd:appinfo>
@@ -422,6 +499,7 @@
   </xsd:element>
   <xsd:element name="marginQuoteRefused" type="MarginQuoteRefused">
     <xsd:annotation>
+      <xsd:documentation>A refusal or rejection of a margin quote in the context of a margin agreement. This element is part of a notification message, indicating that a previously requested margin quote is not being accepted or processed for some reason.</xsd:documentation>
       <xsd:appinfo>
         <view:skip view="confirmation" rationale="Unsupported" />
       </xsd:appinfo>
@@ -429,6 +507,7 @@
   </xsd:element>
   <xsd:element name="marginQuoteException" type="Exception">
     <xsd:annotation>
+      <xsd:documentation>Handles exceptions or issues related to margin quotes. It is structured as an exception message, indicating that an error or special condition has occurred during the margin quote process.</xsd:documentation>
       <xsd:appinfo>
         <view:skip view="confirmation" rationale="Unsupported" />
       </xsd:appinfo>

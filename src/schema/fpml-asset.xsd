@@ -8,7 +8,7 @@
     xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
     xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views"
     targetNamespace="http://www.fpml.org/FpML-5/master" elementFormDefault="qualified"
-    attributeFormDefault="unqualified" version="$Revision$" ecore:nsPrefix="fpml"
+    attributeFormDefault="unqualified" version="$Revision: 14958 $" ecore:nsPrefix="fpml"
     ecore:package="org.fpml" ecore:documentRoot="FpML"
 	xml:lang="en">
     <xsd:include schemaLocation="fpml-shared.xsd"/>
@@ -695,6 +695,7 @@
     </xsd:complexType>
     <xsd:complexType name="Deposit">
         <xsd:annotation>
+            <xsd:documentation>A term deposit as an underlying asset in financial transactions. It includes key attributes such as the deposit term, the frequency of interest payments, and the method used to calculate accrued interest.</xsd:documentation>
             <xsd:appinfo>
                 <view:skip view="pretrade" rationale="Unsupported"/>
                 <view:skip view="transparency" rationale="Unsupported"/>
@@ -891,7 +892,11 @@
                         the quotation relationship between the two currencies.</xsd:documentation>
                 </xsd:annotation>
             </xsd:element>
-            <xsd:element ref="underlyingAsset" maxOccurs="unbounded"/>
+            <xsd:element ref="underlyingAsset" maxOccurs="unbounded">
+                <xsd:annotation>
+                    <xsd:documentation>One or more assets that serve as the basis for an exchange-traded contract. As an abstract element of type Asset, it can reference various asset classes, such as commodities, equities, or fixed-income securities, that determine the contract’s value and performance. This structure allows for flexibility in defining different types of underlying instruments in exchange-traded derivatives and structured financial products.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
         </xsd:choice>
     </xsd:complexType>
     <xsd:complexType name="ExchangeTradedFund">
@@ -1080,12 +1085,17 @@
     </xsd:complexType>
     <xsd:complexType name="FxConversion">
         <xsd:annotation>
+            <xsd:documentation>The currency conversion rate applicable to a financial amount. It allows for two possible representations: referencing an existing amount in the document that determines the conversion or explicitly defining one or more foreign exchange rates. This structure supports scenarios such as quanto swaps, where the conversion rate is predetermined, or cases where explicit FX rates are provided within the transaction details.</xsd:documentation>
             <xsd:appinfo>
                 <view:skip view="pretrade" rationale="Unsupported"/>
             </xsd:appinfo>
         </xsd:annotation>
         <xsd:choice>
-            <xsd:element name="amountRelativeTo" type="AmountReference"/>
+            <xsd:element name="amountRelativeTo" type="AmountReference">
+                <xsd:annotation>
+                    <xsd:documentation>A reference to an existing amount within the document that determines the basis for currency conversion. Instead of explicitly defining an exchange rate, this element links the conversion to a previously stated amount, commonly used in structured transactions such as quanto swaps where the applicable conversion rate is derived from another contract term.</xsd:documentation>
+                </xsd:annotation>
+            </xsd:element>
             <xsd:element name="fxRate" type="FxRate" maxOccurs="unbounded">
                 <xsd:annotation>
                     <xsd:documentation>Specifies a currency conversion
@@ -1096,6 +1106,7 @@
     </xsd:complexType>
     <xsd:complexType name="FxRateAsset">
         <xsd:annotation>
+            <xsd:documentation>Represents a foreign exchange (FX) rate as an underlying asset in financial transactions. It defines the currency pair being quoted and may include a reference to the source of the FX spot rate via the rateSource element.</xsd:documentation>
             <xsd:appinfo>
                 <view:skip view="pretrade" rationale="Unsupported"/>
                 <view:skip view="transparency" rationale="Unsupported"/>
@@ -1281,8 +1292,16 @@
                                 <view:override view="legal" minOccurs="0"/>
                             </xsd:appinfo>
                         </xsd:annotation>
-                        <xsd:element name="borrower" type="LegalEntity"/>
-                        <xsd:element name="borrowerReference" type="LegalEntityReference"/>
+                        <xsd:element name="borrower" type="LegalEntity">
+                            <xsd:annotation>
+                                <xsd:documentation>The legal entity that has received a loan and is obligated to repay it under the agreed terms. It includes the entity's name and may reference one or more identifiers for precise identification.</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="borrowerReference" type="LegalEntityReference">
+                            <xsd:annotation>
+                                <xsd:documentation>A reference to a previously defined legal entity that has received a loan, ensuring consistency and avoiding duplication in the identification of the borrower.</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
                     </xsd:choice>
                     <xsd:element name="lien" type="Lien" minOccurs="0">
                         <xsd:annotation>
@@ -1350,8 +1369,16 @@
                                 <view:override view="legal" minOccurs="0"/>
                             </xsd:appinfo>
                         </xsd:annotation>
-                        <xsd:element name="insurer" type="LegalEntity"/>
-                        <xsd:element name="insurerReference" type="LegalEntityReference"/>
+                        <xsd:element name="insurer" type="LegalEntity">
+                            <xsd:annotation>
+                                <xsd:documentation>Identifies the legal entity that provides insurance coverage for the mortgage. This entity is responsible for mitigating the lender's risk by insuring against potential borrower defaults or other financial risks associated with the mortgage.</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
+                        <xsd:element name="insurerReference" type="LegalEntityReference">
+                            <xsd:annotation>
+                                <xsd:documentation>A reference to a previously defined legal entity that serves as the insurer for the mortgage. This ensures consistency and avoids redundancy in identifying the insurer within the document.</xsd:documentation>
+                            </xsd:annotation>
+                        </xsd:element>
                     </xsd:choice>
                     <xsd:group ref="FixedIncomeSecurityContent.model"/>
                     <xsd:group ref="BondCalculation.model"/>
@@ -1396,6 +1423,9 @@
         </xsd:simpleContent>
     </xsd:complexType>
     <xsd:complexType name="MutualFund">
+        <xsd:annotation>
+            <xsd:documentation>An asset type that refers to a mutual fund, which is a pooled investment vehicle managed by a professional fund manager. This asset typically involves a collection of stocks, bonds, or other securities. The mutual fund may be open-ended, allowing investors to buy or redeem shares at any time, or closed-ended, with a fixed number of shares.</xsd:documentation>
+        </xsd:annotation>
         <xsd:complexContent>
             <xsd:extension base="UnderlyingAsset">
                 <xsd:sequence>
@@ -1582,6 +1612,9 @@
         </xsd:simpleContent>
     </xsd:complexType>
     <xsd:complexType name="QuantityUnit">
+        <xsd:annotation>
+            <xsd:documentation>The unit of measure applicable to a quantity in a financial transaction. It includes the quantityUnitScheme attribute, which specifies the identification scheme used to define the unit of measure. This ensures standardized representation of measurement units across financial documents.</xsd:documentation>
+        </xsd:annotation>
         <xsd:simpleContent>
             <xsd:extension base="Scheme">
                 <xsd:attribute name="quantityUnitScheme" type="NonEmptyURI"
@@ -1615,6 +1648,7 @@
     </xsd:complexType>
     <xsd:complexType name="RateIndex">
         <xsd:annotation>
+            <xsd:documentation>An interest rate index used as an underlying asset in financial instruments.</xsd:documentation>
             <xsd:appinfo>
                 <view:skip view="pretrade" rationale="Unsupported"/>
                 <view:skip view="transparency" rationale="Unsupported"/>
@@ -1625,6 +1659,7 @@
                 <xsd:sequence>
                     <xsd:element name="floatingRateIndex" type="FloatingRateIndex" minOccurs="0">
                         <xsd:annotation>
+                            <xsd:documentation>The reference rate used in floating-rate financial instruments, such as interest rate swaps or floating-rate options. It identifies standard benchmarks that determine the variable interest payments in these instruments. It also aligns with the ISDA Floating Rate Option conventions.</xsd:documentation>
                             <xsd:appinfo>
                                 <view:override view="confirmation" minOccurs="1"/>
                                 <view:override view="legal" minOccurs="1"/>
@@ -1672,6 +1707,7 @@
     </xsd:complexType>
     <xsd:complexType name="SimpleCreditDefaultSwap">
         <xsd:annotation>
+            <xsd:documentation>A straightforward credit default swap (CDS) used as an underlying asset. This structure allows for the representation of a basic CDS within the FpML framework, capturing essential details about the reference entity, contract term, and payment schedule.</xsd:documentation>
             <xsd:appinfo>
                 <view:skip view="pretrade" rationale="Unsupported"/>
                 <view:skip view="transparency" rationale="Unsupported"/>
@@ -1708,6 +1744,7 @@
     </xsd:complexType>
     <xsd:complexType name="SimpleFra">
         <xsd:annotation>
+            <xsd:documentation>A simple Forward Rate Agreement (FRA) as an underlying asset in financial transactions. A Forward Rate Agreement is a financial contract between two parties that determines the interest rate to be paid or received on an agreed-upon notional amount for a future period. The SimpleFra includes attributes specific to FRAs, such as the start and end terms of the agreement and the day count fraction used for interest calculations.</xsd:documentation>
             <xsd:appinfo>
                 <view:skip view="pretrade" rationale="Unsupported"/>
                 <view:skip view="transparency" rationale="Unsupported"/>
@@ -1748,6 +1785,7 @@
     </xsd:complexType>
     <xsd:complexType name="SimpleIRSwap">
         <xsd:annotation>
+            <xsd:documentation>A simple Interest Rate Swap (IRS) as an underlying asset in financial transactions. An Interest Rate Swap is a financial derivative contract in which two parties agree to exchange interest payments based on a specified notional amount. The SimpleIRSwap type extends the UnderlyingAsset base type to include attributes specific to IRS, such as the term of the swap, the payment frequency, and the day count fraction used for interest calculations.</xsd:documentation>
             <xsd:appinfo>
                 <view:skip view="pretrade" rationale="Unsupported"/>
                 <view:skip view="transparency" rationale="Unsupported"/>
@@ -1794,6 +1832,7 @@
         <xsd:sequence>
             <xsd:element ref="underlyingAsset" minOccurs="0">
                 <xsd:annotation>
+                    <xsd:documentation>An abstract component that serves as a placeholder for various asset types. It must be substituted by a concrete element representing a specific asset class, such as equity, bond, or commodity. This design allows for flexibility in specifying the particular asset underlying a financial product.</xsd:documentation>
                     <xsd:appinfo>
                         <view:override view="transparency" minOccurs="1"/>
                         <view:override view="recordkeeping" minOccurs="1"/>
@@ -1923,6 +1962,9 @@
         </xsd:complexContent>
     </xsd:complexType>
     <xsd:complexType name="UnderlyingAssetTranche">
+        <xsd:annotation>
+            <xsd:documentation>A specific portion or tranche of an underlying asset, typically used to denote subdivisions of financial products like loans or securities. It includes an optional attribute loanTrancheScheme which specifies the coding scheme used to identify the tranche. This structure allows for precise identification and categorization of different tranches within an underlying asset.</xsd:documentation>
+        </xsd:annotation>
         <xsd:simpleContent>
             <xsd:extension base="Scheme">
                 <xsd:attribute name="loanTrancheScheme" type="NonEmptyURI"/>
@@ -2602,8 +2644,16 @@
                         <view:override view="legal" minOccurs="0"/>
                     </xsd:appinfo>
                 </xsd:annotation>
-                <xsd:element name="issuerName" type="NonEmptyToken"/>
-                <xsd:element name="issuerPartyReference" type="PartyReference"/>
+                <xsd:element name="issuerName" type="NonEmptyToken">
+                    <xsd:annotation>
+                        <xsd:documentation>The name of the entity that issues a fixed income security or convertible bond. Within the FixedIncomeSecurityContent.model group, issuerName can be used as an alternative to issuerPartyReference to identify the issuer directly by name.</xsd:documentation>
+                    </xsd:annotation>
+                </xsd:element>
+                <xsd:element name="issuerPartyReference" type="PartyReference">
+                    <xsd:annotation>
+                        <xsd:documentation>Represents a reference to the entity issuing a fixed-income security. It is an alternative to directly specifying the issuer's name and is used to link the security to a registered party in the transaction framework.</xsd:documentation>
+                    </xsd:annotation>
+                </xsd:element>
             </xsd:choice>
             <xsd:sequence>
                 <xsd:element name="seniority" type="CreditSeniority" minOccurs="0">

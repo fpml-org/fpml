@@ -4,7 +4,7 @@
 == Financial Products Markup Language is subject to the FpML public license. 
 == A copy of this license is available at http://www.fpml.org/license/license.html
 -->
-<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/FpML-5/master" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:dsig="http://www.w3.org/2000/09/xmldsig#" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views" targetNamespace="http://www.fpml.org/FpML-5/master" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision$" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" xml:lang="en">
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.fpml.org/FpML-5/master" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:dsig="http://www.w3.org/2000/09/xmldsig#" xmlns:fpml-annotation="http://www.fpml.org/annotation" xmlns:view="http://www.fpml.org/views" targetNamespace="http://www.fpml.org/FpML-5/master" elementFormDefault="qualified" attributeFormDefault="unqualified" version="$Revision: 14919 $" ecore:nsPrefix="fpml" ecore:package="org.fpml" ecore:documentRoot="FpML" xml:lang="en">
   <xsd:annotation>
     <xsd:appinfo>
       <view:exclusive view="confirmation" />
@@ -18,8 +18,16 @@
     <xsd:complexContent>
       <xsd:extension base="ResponseMessage">
         <xsd:sequence>
-          <xsd:element name="blockTradeIdentifier" type="TradeIdentifier" minOccurs="0" />
-          <xsd:element name="allocations" type="Allocations" minOccurs="0" />
+          <xsd:element name="blockTradeIdentifier" type="TradeIdentifier" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation>Uniquely identifies a block trade, which is a large transaction executed as a single trade but later allocated among multiple accounts or parties.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="allocations" type="Allocations" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation>Contains details on how a block trade is split among different parties or accounts.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:group ref="PartiesAndAccounts.model" minOccurs="0" />
         </xsd:sequence>
       </xsd:extension>
@@ -32,8 +40,16 @@
     <xsd:complexContent>
       <xsd:extension base="ResponseMessage">
         <xsd:sequence>
-          <xsd:element name="blockTradeIdentifier" type="TradeIdentifier" minOccurs="0" />
-          <xsd:element name="allocations" type="Allocations" minOccurs="0" />
+          <xsd:element name="blockTradeIdentifier" type="TradeIdentifier" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation>Uniquely identifies a block trade that was rejected for allocation. It references the original block trade that was supposed to be split among multiple accounts, and helps trace the failed allocation attempt, allowing parties to investigate and correct any issues.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="allocations" type="Allocations" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation>Represents the allocation details of a block trade that was not accepted. It lists the intended allocations that were rejected and records them, which can be useful for troubleshooting and regulatory reporting.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:group ref="PartiesAndAccounts.model" minOccurs="0" />
           <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded" />
         </xsd:sequence>
@@ -54,8 +70,16 @@
                 <view:override view="legal" minOccurs="1" />
               </xsd:appinfo>
             </xsd:annotation>
-            <xsd:element name="trade" type="Trade" />
-            <xsd:element name="tradeIdentifier" type="TradeIdentifier" />
+            <xsd:element name="trade" type="Trade">
+              <xsd:annotation>
+                <xsd:documentation>Represents the full details of a financial transaction whose approval status is being notified.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="tradeIdentifier" type="TradeIdentifier">
+              <xsd:annotation>
+                <xsd:documentation>Uniquely identifies the trade whose approval status is being reported. This element is used when the full trade details are not required in the notification, allowing for a lightweight reference to an existing trade record.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
           </xsd:choice>
           <xsd:element name="approvals" type="Approvals" minOccurs="0">
             <xsd:annotation>
@@ -110,7 +134,11 @@
             <xsd:element name="change" type="TradeChangeContent" minOccurs="0" />
           </xsd:choice>
           <xsd:group ref="EventValuation.model" minOccurs="0" />
-          <xsd:element name="creditLimitInformation" type="CreditLimitInformation" minOccurs="0" maxOccurs="unbounded" />
+          <xsd:element name="creditLimitInformation" type="CreditLimitInformation" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation>Provides details about the credit limits applicable to a cleared trade. This element ensures that clearing participants are informed about how the trade impacts credit exposure, which is essential for risk management and regulatory compliance.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:group ref="PartiesAndAccounts.model" minOccurs="0" />
         </xsd:sequence>
       </xsd:extension>
@@ -126,7 +154,11 @@
           <xsd:group ref="TradingEvents.model" minOccurs="0" />
           <xsd:group ref="EventValuation.model" minOccurs="0" />
           <xsd:group ref="PartiesAndAccounts.model" minOccurs="0" />
-          <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded" />
+          <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation>Provides details on why a clearing request was refused.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
         </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
@@ -149,6 +181,9 @@
     </xsd:complexContent>
   </xsd:complexType>
   <xsd:complexType name="CollateralAllocationAccepted">
+    <xsd:annotation>
+      <xsd:documentation>Represents a confirmation message indicating that a collateral allocation has been successfully accepted. This message is part of the post-trade collateral management process, confirming that an allocation request has been successfully processed and recorded.</xsd:documentation>
+    </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="ResponseMessage" />
     </xsd:complexContent>
@@ -171,7 +206,11 @@
             <xsd:group ref="PostTradeEventsBase.model"/>
             <xsd:group ref="ChangeEventsBase.model" />
             <xsd:group ref="OptionsEventsBase.model" />
-            <xsd:element ref="additionalEvent"/>
+            <xsd:element ref="additionalEvent">
+              <xsd:annotation>
+                <xsd:documentation>Represents an extra event that is relevant to a trade confirmation but does not fit within the predefined trading, post-trade, change, or options event categories. It provides flexibility for capturing supplementary business events.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
           </xsd:choice>
           <xsd:group ref="PartiesAndAccounts.model" minOccurs="0" />
         </xsd:sequence>
@@ -196,10 +235,18 @@
             <xsd:group ref="PostTradeEventsBase.model"/>
             <xsd:group ref="ChangeEventsBase.model" />
             <xsd:group ref="OptionsEventsBase.model" />
-            <xsd:element ref="additionalEvent"/>
+            <xsd:element ref="additionalEvent">
+              <xsd:annotation>
+                <xsd:documentation>Represents an extra event that is relevant to a trade confirmation but does not fit within the predefined trading, post-trade, change, or options event categories. It provides flexibility for capturing supplementary business events.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
           </xsd:choice>
           <xsd:group ref="PartiesAndAccounts.model" minOccurs="0" />
-          <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded" />
+          <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation>Provides details on why a confirmation of a trade was disputed.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
         </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
@@ -313,7 +360,11 @@
           </xsd:element>
           <xsd:group ref="PortfolioReferenceBase.model" minOccurs="0" />
           <xsd:group ref="EventsOrInfo.model" minOccurs="0" />
-          <xsd:element name="creditLimitInformation" type="CreditLimitInformation" minOccurs="0" maxOccurs="unbounded" />
+          <xsd:element name="creditLimitInformation" type="CreditLimitInformation" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation>Provides details about the credit limits applicable to a consent approval process. It ensures that the financial and risk constraints associated with a trade or portfolio action are documented, and that approvals are granted within defined credit risk constraints and provide transparency into the credit assessment process.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:group ref="PartiesAndAccounts.model" minOccurs="0" />
         </xsd:sequence>
       </xsd:extension>
@@ -343,9 +394,17 @@
           </xsd:element>
           <xsd:group ref="PortfolioReferenceBase.model" minOccurs="0" />
           <xsd:group ref="EventsOrInfo.model" minOccurs="0" />
-          <xsd:element name="creditLimitInformation" type="CreditLimitInformation" minOccurs="0" maxOccurs="unbounded" />
+          <xsd:element name="creditLimitInformation" type="CreditLimitInformation" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation>Provides details about the credit limits that were evaluated as part of the approval process and contributed to the refusal decision. This ensures transparency in the decision-making process by documenting the financial constraints that led to the refusal. Unlike its role in ConsentGranted, where it validates that approval is within risk constraints, in ConsentRefused, this element highlights the credit restrictions that led to the rejection.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:group ref="PartiesAndAccounts.model" minOccurs="0" />
-          <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded" />
+          <xsd:element name="reason" type="Reason" minOccurs="0" maxOccurs="unbounded">
+            <xsd:annotation>
+              <xsd:documentation>Explains why consent was denied and provides a structured justification for the refusal, which can be used for auditing, dispute resolution, or further negotiation.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
         </xsd:sequence>
       </xsd:extension>
     </xsd:complexContent>
@@ -357,7 +416,11 @@
     <xsd:complexContent>
       <xsd:extension base="ResponseMessage">
         <xsd:sequence>
-          <xsd:element name="originalMessage" type="UnprocessedElementWrapper" minOccurs="0" />
+          <xsd:element name="originalMessage" type="UnprocessedElementWrapper" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation>Contains the original event request message that was received and acknowledged. This ensures traceability by retaining the initial request, even if it has not yet been fully processed. Given its type UnprocessedElementWrapper, it serves as a container for the unprocessed or partially processed event request, which is typically used to encapsulate raw XML content or messages that require further validation or transformation before they can be fully interpreted.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:group ref="TradeReferenceInformation.model" minOccurs="0" />
           <xsd:group ref="PartiesAndAccounts.model" minOccurs="0" />
         </xsd:sequence>
@@ -371,7 +434,11 @@
     <xsd:complexContent>
       <xsd:extension base="CorrectableRequestMessage">
         <xsd:sequence>
-          <xsd:element name="productType" type="ProductType" minOccurs="0" />
+          <xsd:element name="productType" type="ProductType" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation>Specifies the type of financial product associated with the execution advice. It provides a standardized classification for the product being executed, facilitating trade processing, regulatory reporting, and risk management.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:choice minOccurs="0">
             <xsd:annotation>
               <xsd:appinfo>
@@ -383,7 +450,11 @@
             <xsd:group ref="PostTradeEventsBase.model"/>
             <xsd:group ref="ChangeEventsBase.model" />
             <xsd:group ref="OptionsEventsBase.model" />
-            <xsd:element ref="additionalEvent"/>
+            <xsd:element ref="additionalEvent">
+              <xsd:annotation>
+                <xsd:documentation>Represents an extra event that supplements the primary trading or post-trade events described within the message.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
           </xsd:choice>
           <xsd:group ref="EventValuation.model" minOccurs="0" />
           <xsd:element name="collateralization" type="RegulatoryReportingCollateralization" minOccurs="0" maxOccurs="2">
@@ -422,10 +493,15 @@
             <xsd:group ref="PostTradeEventsBase.model"/>
             <xsd:group ref="ChangeEventsBase.model" />
             <xsd:group ref="OptionsEventsBase.model" />
-            <xsd:element ref="additionalEvent"/>
+            <xsd:element ref="additionalEvent">
+              <xsd:annotation>
+                <xsd:documentation>Represents an extra event that supplements the primary trading or post-trade events described within the message.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
           </xsd:choice>
           <xsd:element name="collateralization" type="RegulatoryReportingCollateralization" minOccurs="0" maxOccurs="2">
             <xsd:annotation>
+              <xsd:documentation>Captures collateral-related details associated with the retraction of an execution advice. This element is crucial in regulatory reporting, as it specifies the collateral posted for the trade, ensuring compliance with margining and risk management requirements.</xsd:documentation>
               <xsd:appinfo>
                 <view:exclusive view="confirmation"/>
               </xsd:appinfo>
@@ -458,13 +534,18 @@
             <xsd:group ref="TradingEventsBase.model" />
             <xsd:element name="amendment" type="TradeAmendmentContent">
               <xsd:annotation>
+                <xsd:documentation>Captures modifications made to a previously executed trade. This element is crucial for tracking post-trade amendments, ensuring that trade records remain accurate and up to date.</xsd:documentation>
                 <xsd:appinfo>
                   <view:skip view="pretrade" rationale="Unsupported" />
                 </xsd:appinfo>
               </xsd:annotation>
             </xsd:element>
             <xsd:group ref="OptionsEventsBase.model" />
-            <xsd:element ref="additionalEvent"/>
+            <xsd:element ref="additionalEvent">
+              <xsd:annotation>
+                <xsd:documentation>Represents an extra event that supplements the primary trading or post-trade events described within the message.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
           </xsd:choice>
           <xsd:group ref="EventValuation.model" minOccurs="0" />
           <xsd:element name="collateralization" type="RegulatoryReportingCollateralization" minOccurs="0" maxOccurs="2">
@@ -524,8 +605,16 @@
                 <view:override view="legal" minOccurs="1" />
               </xsd:appinfo>
             </xsd:annotation>
-            <xsd:element name="optionExpiry" type="OptionExpiryBase" />
-            <xsd:element name="tradeMaturity" type="TradeMaturity" />
+            <xsd:element name="optionExpiry" type="OptionExpiryBase">
+              <xsd:annotation>
+                <xsd:documentation>Represents the expiration details of an option contract, including the date and time of expiry, and the trade identifier of the option.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
+            <xsd:element name="tradeMaturity" type="TradeMaturity">
+              <xsd:annotation>
+                <xsd:documentation>Provides details on when a trade reaches its contractual end, including the date of maturity and the trade identifier.</xsd:documentation>
+              </xsd:annotation>
+            </xsd:element>
           </xsd:choice>
           <xsd:group ref="PartiesAndAccounts.model" />
         </xsd:sequence>
@@ -546,6 +635,7 @@
           </xsd:element>
           <xsd:element name="blockTradeIdentifier" type="TradeIdentifier" minOccurs="0">
             <xsd:annotation>
+              <xsd:documentation>Specifies a block trade in the context of the request for allocation. A block trade refers to a large trade order that is usually too large to be executed in the open market without significantly impacting the price, causing them to often being broken into smaller portions and allocated across different accounts or parties after execution.</xsd:documentation>
               <xsd:appinfo>
                 <view:override view="confirmation" minOccurs="1" />
                 <view:override view="legal" minOccurs="1" />
@@ -554,6 +644,7 @@
           </xsd:element>
           <xsd:element name="allocations" type="Allocations" minOccurs="0">
             <xsd:annotation>
+              <xsd:documentation>Represents how the block trade is divided or allocated among different accounts or parties. That is, how much of the total block trade is assigned to each party or account after the trade is executed.</xsd:documentation>
               <xsd:appinfo>
                 <view:override view="confirmation" minOccurs="1" />
                 <view:override view="legal" minOccurs="1" />
@@ -572,8 +663,16 @@
     <xsd:complexContent>
       <xsd:extension base="NonCorrectableRequestMessage">
         <xsd:sequence>
-          <xsd:element name="blockTradeIdentifier" type="TradeIdentifier" minOccurs="0" />
-          <xsd:element name="allocations" type="Allocations" minOccurs="0" />
+          <xsd:element name="blockTradeIdentifier" type="TradeIdentifier" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation>Specifies a block trade that is being retracted or canceled. A block trade refers to a large trade order that is usually too large to be executed in the open market without significantly impacting the price, causing them to often being broken into smaller portions and allocated across different accounts or parties after execution.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
+          <xsd:element name="allocations" type="Allocations" minOccurs="0">
+            <xsd:annotation>
+              <xsd:documentation>Represent the allocated portions, previously assigned to one or more parties, that are no longer valid or need to be rolled back.</xsd:documentation>
+            </xsd:annotation>
+          </xsd:element>
           <xsd:group ref="PartiesAndAccounts.model" minOccurs="0" />
         </xsd:sequence>
       </xsd:extension>
@@ -642,6 +741,9 @@
     </xsd:complexContent>
   </xsd:complexType>
   <xsd:complexType name="RequestCollateralAllocation">
+    <xsd:annotation>
+      <xsd:documentation>Represents a request for allocating collateral in the context of financial transactions. It specifies the action to be taken regarding collateral allocation, along with relevant references and proposed details for the allocation.</xsd:documentation>
+    </xsd:annotation>
     <xsd:complexContent>
       <xsd:extension base="CorrectableRequestMessage">
         <xsd:sequence>
@@ -990,6 +1092,7 @@
         </xsd:element>
         <xsd:element name="termination" type="TradeNotionalChange" minOccurs="0">
           <xsd:annotation>
+            <xsd:documentation>Captures the terminations in the trade’s notional value. It reports a change in the size or price of a trade down to zero as part of the clearing process.</xsd:documentation>
             <xsd:appinfo>
               <view:override view="transparency" minOccurs="1" />
               <view:override view="recordkeeping" minOccurs="1" />
@@ -1025,39 +1128,151 @@
     <xsd:documentation>Confirmation messages.</xsd:documentation>
   </xsd:annotation>
 <!-- Execution -->
-  <xsd:element name="requestExecution" type="RequestExecution" />
-  <xsd:element name="requestExecutionRetracted" type="RequestExecutionRetracted" />
-  <xsd:element name="executionNotification" type="ExecutionNotification" />
-  <xsd:element name="executionRetracted" type="ExecutionRetracted" />
-  <xsd:element name="executionAcknowledgement" type="EventRequestAcknowledgement" />
-  <xsd:element name="executionException" type="Exception" />
+  <xsd:element name="requestExecution" type="RequestExecution">
+    <xsd:annotation>
+      <xsd:documentation>Represents a request to execute a trading event or an option exercise. It includes the necessary details for the execution request, such as the underlying trading events or option exercise, along with related parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="requestExecutionRetracted" type="RequestExecutionRetracted">
+    <xsd:annotation>
+      <xsd:documentation>Signals the retraction or withdrawal of a previously sent execution request. It indicates that the request to execute a trade or option exercise has been rescinded. The retraction may be associated with a change in trading events or option exercises, along with relevant parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="executionNotification" type="ExecutionNotification">
+    <xsd:annotation>
+      <xsd:documentation>Notifies the execution of a trade or option exercise. It includes information about any amendments to the trade, additional events, collateralization details, and the involved parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="executionRetracted" type="ExecutionRetracted">
+    <xsd:annotation>
+      <xsd:documentation>Indicates that a previously executed trade or option exercise has been retracted or reversed. It signals the cancellation of the execution and may contain details about the affected trading events or option exercises, along with relevant parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="executionAcknowledgement" type="EventRequestAcknowledgement">
+    <xsd:annotation>
+      <xsd:documentation>Recognizes the receipt of an event request, such as a trade or option exercise. It serves as confirmation that the request has been processed or received, potentially including details about the original message, trade references, and parties involved.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="executionException" type="Exception">
+    <xsd:annotation>
+      <xsd:documentation>Represents an exception or error related to an execution request. It contains a header with the exception message, validation details, and any optional correlation or sequence information. This element notifies the sender of issues or problems encountered during the processing of the request.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
 <!-- Execution Advice -->
-  <xsd:element name="executionAdvice" type="ExecutionAdvice" />
-  <xsd:element name="executionAdviceRetracted" type="ExecutionAdviceRetracted" />
-  <xsd:element name="executionAdviceAcknowledgement" type="EventRequestAcknowledgement" />
-  <xsd:element name="executionAdviceException" type="Exception" />
+  <xsd:element name="executionAdvice" type="ExecutionAdvice">
+    <xsd:annotation>
+      <xsd:documentation>Provides advice or instructions regarding the execution of a trade, including details on the product type, trading events, post-trade events, and any associated amendments or option-related events. It also includes valuation information, collateralization details, and payment instructions, along with related parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="executionAdviceRetracted" type="ExecutionAdviceRetracted">
+    <xsd:annotation>
+      <xsd:documentation>Signals the retraction or withdrawal of a previously sent execution advice. It indicates that the execution advice has been rescinded and includes details on any revised trading events, post-trade events, changes, or option-related events, along with any collateralization, payment details, and affected parties.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="executionAdviceAcknowledgement" type="EventRequestAcknowledgement">
+    <xsd:annotation>
+      <xsd:documentation>Recognizes the receipt and processing of an execution advice request. It confirms that the request has been acknowledged, providing potential details about the original message, associated trade references, and parties involved.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="executionAdviceException" type="Exception">
+    <xsd:annotation>
+      <xsd:documentation>Represents an exception or error related to an execution advice. It includes a header with the exception message, validation details, and additional optional correlation or sequence information, notifying the sender of any issues encountered while processing the execution advice.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
 <!-- Maturity -->
-  <xsd:element name="maturityNotification" type="MaturityNotification" />
-  <xsd:element name="maturityAcknowledgement" type="EventRequestAcknowledgement" />
-  <xsd:element name="maturityException" type="Exception" />
+  <xsd:element name="maturityNotification" type="MaturityNotification">
+    <xsd:annotation>
+      <xsd:documentation>Alerts the parties involved about the maturity of a trade or an option. It includes information about the expiration or maturity of the option or trade, specifying the relevant option expiry or trade maturity details, and includes relevant parties and accounts for further processing.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="maturityAcknowledgement" type="EventRequestAcknowledgement">
+    <xsd:annotation>
+      <xsd:documentation>Recognizes the receipt and processing of a maturity notification. It confirms that the notification has been received and processed, possibly including information about the original message, trade references, and involved parties.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="maturityException" type="Exception">
+    <xsd:annotation>
+      <xsd:documentation>Represents an exception or error related to a maturity notification. It provides the exception details, including the header, validation issues, and any additional correlation or sequence information, alerting the sender to problems encountered during the maturity processing.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
 <!-- Trade Info update -->
-  <xsd:element name="requestTradeReferenceInformationUpdate" type="RequestTradeReferenceInformationUpdate" />
-  <xsd:element name="requestTradeReferenceInformationUpdateRetracted" type="RequestTradeReferenceInformationUpdateRetracted" />
-  <xsd:element name="tradeReferenceInformationUpdateAcknowledgement" type="EventRequestAcknowledgement" />
-  <xsd:element name="tradeReferenceInformationUpdateException" type="Exception" />
+  <xsd:element name="requestTradeReferenceInformationUpdate" type="RequestTradeReferenceInformationUpdate">
+    <xsd:annotation>
+      <xsd:documentation>Requests an update to the trade reference information. It includes details about the trade reference and the involved parties and accounts. The request allows for corrections or updates to the trade details.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="requestTradeReferenceInformationUpdateRetracted" type="RequestTradeReferenceInformationUpdateRetracted">
+    <xsd:annotation>
+      <xsd:documentation>Indicates the retraction or withdrawal of a previously submitted trade reference information update request. It signals that the request for the update should no longer be processed, and it includes details about the trade reference and involved parties.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="tradeReferenceInformationUpdateAcknowledgement" type="EventRequestAcknowledgement">
+    <xsd:annotation>
+      <xsd:documentation>Recognizes the receipt and processing of a trade reference information update request. It confirms that the update request has been acknowledged, and it may include details about the original message, trade reference information, and involved parties.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="tradeReferenceInformationUpdateException" type="Exception">
+    <xsd:annotation>
+      <xsd:documentation>Represents an exception or error related to a trade reference information update request. It includes a header with exception details, validation issues, and any additional information, such as correlation or sequence data, alerting the sender to problems encountered while processing the request.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
 <!-- Trade Change -->
-  <xsd:element name="tradeChangeAdvice" type="TradeChangeAdvice" />
-  <xsd:element name="tradeChangeAdviceRetracted" type="TradeChangeAdviceRetracted" />
-  <xsd:element name="tradeChangeAdviceAcknowledgement" type="EventRequestAcknowledgement" />
-  <xsd:element name="tradeChangeAdviceException" type="Exception" />
+  <xsd:element name="tradeChangeAdvice" type="TradeChangeAdvice">
+    <xsd:annotation>
+      <xsd:documentation>Provides advice or instructions regarding changes to a trade. It includes details on the specific changes (e.g., amendments or adjustments to the trade), valuation information, collateralization, payment details, and related parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="tradeChangeAdviceRetracted" type="TradeChangeAdviceRetracted">
+    <xsd:annotation>
+      <xsd:documentation>Signals the retraction or withdrawal of a previously submitted trade change advice. It indicates that the trade change advice should no longer be processed and includes information about the trade identifiers, changes made to the trade, payment details, and parties involved.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="tradeChangeAdviceAcknowledgement" type="EventRequestAcknowledgement">
+    <xsd:annotation>
+      <xsd:documentation>Recognizes the receipt and processing of a trade change advice request. It confirms that the request for trade changes has been received and processed, and it may include details about the original message, trade reference information, and involved parties.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="tradeChangeAdviceException" type="Exception">
+    <xsd:annotation>
+      <xsd:documentation>Represents an exception or error related to a trade change advice. It includes exception details, such as the header, validation issues, and any correlation or sequence information, alerting the sender to problems encountered during the trade change processing.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
 <!-- Consent Negotiation -->
-  <xsd:element name="requestConsent" type="RequestConsent" />
-  <xsd:element name="requestConsentRetracted" type="RequestConsentRetracted" />
-  <xsd:element name="consentAcknowledgement" type="EventRequestAcknowledgement" />
-  <xsd:element name="consentException" type="Exception" />
-  <xsd:element name="consentGranted" type="ConsentGranted" />
-  <xsd:element name="consentRefused" type="ConsentRefused" />
-  <xsd:element name="approvalStatusNotification" type="ApprovalStatusNotification" />
+  <xsd:element name="requestConsent" type="RequestConsent">
+    <xsd:annotation>
+      <xsd:documentation>Represents a request for consent, typically seeking approval for specific actions or decisions. It includes details about the requested action, the approval type, the approver, and the involved party references. The request may also include portfolio references, compression data, and trading/post-trade events or deClear options, along with any related valuations and parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="requestConsentRetracted" type="RequestConsentRetracted">
+    <xsd:annotation>
+      <xsd:documentation>Indicates the retraction or withdrawal of a previously submitted request for consent. It signals that the consent request should no longer be processed. It includes the approval type, approver details, party reference, and trading/post-trade events or deClear options. It may also contain relevant parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="consentAcknowledgement" type="EventRequestAcknowledgement">
+    <xsd:annotation>
+      <xsd:documentation>Recognizes the receipt and processing of a consent request. It confirms that the request for consent has been processed, and may include details about the original message, trade reference information, and involved parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="consentException" type="Exception">
+    <xsd:annotation>
+      <xsd:documentation>Represents an exception or error related to a consent request. It provides details about the exception, including a header with error information, validation issues, and any correlation or sequence data, signaling problems encountered during processing.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="consentGranted" type="ConsentGranted">
+    <xsd:annotation>
+      <xsd:documentation>Indicates that consent has been granted for the requested action. It includes the approval type, approver, party reference, approval ID, portfolio reference, event or information details, and credit limit information. It may also include details about the involved parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="consentRefused" type="ConsentRefused">
+    <xsd:annotation>
+      <xsd:documentation>Indicates that consent has been refused for the requested action. It includes the approval type, approver, party reference, portfolio reference, event or information details, credit limit information, and a reason for the refusal. It may also contain additional details related to the involved parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="approvalStatusNotification" type="ApprovalStatusNotification">
+    <xsd:annotation>
+      <xsd:documentation>Represents a notification about the approval status of a trade or trade-related action. It includes a trade reference or identifier and the approvals status. It may also contain details about the involved parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
 <!-- Confirmation -->
   <xsd:element name="requestConfirmation" type="RequestConfirmation">
     <xsd:annotation>
@@ -1095,26 +1310,98 @@
     </xsd:annotation>
   </xsd:element>
 <!-- Clearing -->
-  <xsd:element name="requestClearing" type="RequestClearing" />
-  <xsd:element name="requestClearingRetracted" type="RequestClearingRetracted" />
-  <xsd:element name="clearingAcknowledgement" type="EventRequestAcknowledgement" />
-  <xsd:element name="clearingException" type="Exception" />
-  <xsd:element name="clearingRefused" type="ClearingRefused" />
-  <xsd:element name="clearingStatus" type="ClearingStatus" />
-  <xsd:element name="clearingConfirmed" type="ClearingConfirmed" />
+  <xsd:element name="requestClearing" type="RequestClearing">
+    <xsd:annotation>
+      <xsd:documentation>A message sent to request the clearing of a trade or portfolio. It may include references to portfolios, trading events, valuation details, and relevant parties. The request can also include a de-clearing instruction.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="requestClearingRetracted" type="RequestClearingRetracted">
+    <xsd:annotation>
+      <xsd:documentation>A notification indicating the withdrawal of a previously submitted clearing request. It may reference trading events, de-clearing instructions, and relevant parties involved in the original request.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="clearingAcknowledgement" type="EventRequestAcknowledgement">
+    <xsd:annotation>
+      <xsd:documentation>A response message confirming receipt of a clearing request. It may include the original request details, trade reference information, and relevant parties.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="clearingException" type="Exception">
+    <xsd:annotation>
+      <xsd:documentation>A message indicating an issue or error related to the clearing process. It includes an exception header, validation details, and optional correlation and exception tracking information.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="clearingRefused" type="ClearingRefused">
+    <xsd:annotation>
+      <xsd:documentation>A notification indicating that a clearing request has been declined. It may reference trading events, valuation details, involved parties, and reasons for refusal.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="clearingStatus" type="ClearingStatus">
+    <xsd:annotation>
+      <xsd:documentation>A message providing an update on the status of a clearing request. It may include details about the current clearing status and involved parties.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="clearingConfirmed" type="ClearingConfirmed">
+    <xsd:annotation>
+      <xsd:documentation>A notification confirming the successful completion of a clearing process. It may include details on compression, portfolio references, clearing results or trade changes, valuation information, credit limit updates, and relevant parties.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
 <!-- Allocation -->
-  <xsd:element name="requestAllocation" type="RequestAllocation" />
-  <xsd:element name="requestAllocationRetracted" type="RequestAllocationRetracted" />
-  <xsd:element name="allocationAcknowledgement" type="EventRequestAcknowledgement" />
-  <xsd:element name="allocationException" type="Exception" />
-  <xsd:element name="allocationRefused" type="AllocationRefused" />
-  <xsd:element name="allocationApproved" type="AllocationApproved" />
+  <xsd:element name="requestAllocation" type="RequestAllocation">
+    <xsd:annotation>
+      <xsd:documentation>A message requesting the allocation of a block trade into individual allocations. It includes references to related parties, the block trade identifier, allocation details, and involved parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="requestAllocationRetracted" type="RequestAllocationRetracted">
+    <xsd:annotation>
+      <xsd:documentation>A notification message indicating the withdrawal of a previously submitted allocation request. It may include the block trade identifier, allocation details, and relevant parties.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="allocationAcknowledgement" type="EventRequestAcknowledgement">
+    <xsd:annotation>
+      <xsd:documentation>A response message confirming receipt of an allocation request. It may include the original request details, trade reference information, and involved parties.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="allocationException" type="Exception">
+    <xsd:annotation>
+      <xsd:documentation>A message indicating an issue or error in the allocation process. It includes an exception header, validation details, and optional correlation and exception tracking information.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="allocationRefused" type="AllocationRefused">
+    <xsd:annotation>
+      <xsd:documentation>A response indicating that an allocation request has been declined. It may include the block trade identifier, allocation details, involved parties, and reasons for refusal.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="allocationApproved" type="AllocationApproved">
+    <xsd:annotation>
+      <xsd:documentation>A response message confirming the successful approval of an allocation request. It may include the block trade identifier, allocation details, and involved parties.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
 <!-- Collateral Allocation -->
-  <xsd:element name="requestCollateralAllocation" type="RequestCollateralAllocation" />
-  <xsd:element name="collateralAllocationAcknowledgement" type="Acknowledgement" />
-  <xsd:element name="collateralAllocationRejected" type="Exception" />
-  <xsd:element name="collateralAllocationAccepted" type="CollateralAllocationAccepted" />
+  <xsd:element name="requestCollateralAllocation" type="RequestCollateralAllocation">
+    <xsd:annotation>
+      <xsd:documentation>A request message for allocating collateral between counterparties. It specifies the requested action, the collateral giver, proposed allocations, and relevant parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="collateralAllocationAcknowledgement" type="Acknowledgement">
+    <xsd:annotation>
+      <xsd:documentation>A confirmation message indicating receipt of a collateral allocation request. It may include the original request details and references to involved parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="collateralAllocationRejected" type="Exception">
+    <xsd:annotation>
+      <xsd:documentation>A message indicating that a collateral allocation request has been rejected due to an issue or validation failure. It includes exception details, validation results, and correlation information.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
+  <xsd:element name="collateralAllocationAccepted" type="CollateralAllocationAccepted">
+    <xsd:annotation>
+      <xsd:documentation>A response confirming the approval and acceptance of a collateral allocation request. No additional elements are required beyond the standard response structure.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
 <!--Option Exercise / Expiry  -->
-  <xsd:element name="optionExpirationNotification" type="ExecutionNotification" />
+  <xsd:element name="optionExpirationNotification" type="ExecutionNotification">
+    <xsd:annotation>
+      <xsd:documentation>A notification regarding the expiration of an option, detailing trading events, amendments, regulatory collateralization, and relevant parties and accounts.</xsd:documentation>
+    </xsd:annotation>
+  </xsd:element>
 </xsd:schema>
 
