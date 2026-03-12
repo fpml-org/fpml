@@ -328,7 +328,7 @@
 			</Value>
 			<Value>
 				<SimpleValue>
-					<xsl:value-of select="paragraph"/>
+					<xsl:value-of select="paragraph" separator=". "/>
 				</SimpleValue>
 			</Value>
 		</Row>
