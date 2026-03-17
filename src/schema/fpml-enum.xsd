@@ -5147,6 +5147,17 @@
 					<xsd:documentation source="http://www.FpML.org">The time is determined as provided in the relevant Master Confirmation.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:enumeration>
+			<!-- Added new Enum values for changes related to Equity Definition VE v2.0-->
+			<xsd:enumeration value="ExcludingClose">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">Applicable only when determinationMethod is either “VWAP VE Excluding Close” or “TWAP VE Excluding Close”. Such Equity Price determination methods represent that the for computation, closing price is being.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="TimeSession">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">Only supported for TWAP VE. Represents a price references captured during a specific time window on the valuation date and at specific intervals. TWAP VE computations in case of Time boxed session, defaults the interval to 1 minute in which case the interval must not specified.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="TriggerConditionEnum">
@@ -5387,5 +5398,91 @@
 				</xsd:restriction>
 			</xsd:simpleType>
 		</xsd:union>
+	</xsd:simpleType>
+	<!-- Added New Enum Fields for changes related to Equity Definition VE v2.0-->
+	<xsd:simpleType name="NonCommencementOrDiscontinuationEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org">If the related exchange‑traded contract never begins trading or is permanently discontinued before the Valuation Date, its Official Settlement Price is replaced by the level of the relevant index at the close of the regular trading session on that Valuation Date. Equity Definitions VE extends this futures‑based valuation approach so that both index and single‑share transactions may reference a futures or options contract for determining valuation. The Equity Definitions VE v2.0 provide for two new consequences for situations where the exchange traded contract does not commence trading or is discontinued before the valuation date.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="CancellationAndPayment">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">Under a Cancellation and Payment consequence, the transaction no longer continues to its originally scheduled maturity. Instead, the contractual maturity is accelerated to the date the consequence is triggered. From that point, the Calculation Agent determines a final payment amount in accordance with the fallback valuation mechanics specified in the Equity Definitions VE, and that amount is subsequently paid as the final settlement of the transaction.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="ExchangeAdjustment">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">Under an Exchange Adjustment, the Calculation Agent follows the adjustments made by the relevant exchange to the affected contract and continues the transaction on the adjusted basis. If the exchange does not communicate such adjustments within a reasonable timeframe, the transaction instead terminates in accordance with the Cancellation and Payment provisions.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="SeparateValuationCombinedCalculationEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org">Applicable only when the Underlier is a basket. This provision permits the Calculation Agent to value basket constituents separately when one or more components cannot be priced on the scheduled Valuation Date (e.g., due to market disruption or a local holiday). Each constituent is then valued on the next available valid pricing day until a reliable price is obtained. Once all components have valid prices, the Calculation Agent performs the combined basket calculation.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Applicable">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">When separate valuation is applicable, the Calculation Agent may also need to determine whether adjustments and extraordinary events should be applied to each basket constituent individually, and whether staggered settlement is permitted, allowing settlement of some components earlier than others.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="NotApplicable">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">Indicates that separate valuation of a basket constituent is not applicable. The absence of this attribute likewise denotes that the provision does not apply.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="SeparateValuationApplicabilityEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org">When separate valuation applies to a basket transaction, the Calculation Agent may also be required to determine whether adjustments and extraordinary events should be applied at the level of each individual basket constituent, and whether staggered settlement is permitted, allowing settlement for certain components to occur earlier than others.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="AdjustmentsAndExtraordinaryEvents">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">Whether adjustments and extraordinary events are applied per component — meaning the Calculation Agent determines and applies these provisions separately to each individual basket constituent rather than at the basket level.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="StaggeredSettlement">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">Whether staggered settlement may be used — meaning the Calculation Agent may settle cashflows for certain basket components earlier than others, where constituents become determinable at different times.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="BenchmarkProvisionsEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org">Benchmark provisions ensure compliance with EU Benchmark Regulation (BMR) and comparable global regimes by addressing circumstances in which the reference index becomes non‑compliant or otherwise affected by benchmark‑related regulatory events.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="Applicable">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">When elected as “benchmark provisions applicable,” the transaction follows predefined contractual consequences, including switching to a pre‑nominated alternative index where specified, while still permitting bespoke administrative benchmark events and customised free‑text consequences where required.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="NotApplicable">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">Not Applicable indicates that the benchmark provisions do not apply, with omission of the element likewise understood to represent non‑applicability under the working‑group design.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:simpleType name="LookThroughEnum">
+		<xsd:annotation>
+			<xsd:documentation source="http://www.FpML.org">Look-Through refers to the contractual mechanism under which a transaction referencing a Depository Receipt (DR) is treated, for specified purposes, as referencing the underlying shares, ensuring that corporate actions, dividend treatments, voting adjustments, and valuation mechanics reflect the economic exposure to the underlying security.</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:token">
+			<xsd:enumeration value="FullDepositoryReceipt">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">Full DR Look-Through denotes an election whereby all relevant events affecting the underlying shares of a DR are passed through to the transaction, typically applied where parties hedge or manage exposure directly in the underlying shares and therefore require complete alignment between the DR and the underlying‑share events.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+			<xsd:enumeration value="PartialDepositoryReceipt">
+				<xsd:annotation>
+					<xsd:documentation source="http://www.FpML.org">Partial DR Look-Through denotes an election under which only a limited and predefined subset of events relating to the underlying shares is reflected in the transaction, providing a narrower scope of look‑through treatment than the full election while still recognising specified underlying‑share events where appropriate.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:enumeration>
+		</xsd:restriction>
 	</xsd:simpleType>
 </xsd:schema>
