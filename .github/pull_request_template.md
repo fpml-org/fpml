@@ -11,7 +11,7 @@ Provide a summary of this release, including:
 
 
 **Version:** X
-(`fpml-[major]-[minor]-[build]-[stage]-[iteration]`  or  `coding-scheme-[major]-[minor]`)
+(`fpml-[major]-[minor]-[build]-[stage]-[iteration]`  or  `fpml-coding-schemes-[major]-[minor]`)
 
 # Business or logic related?
 
