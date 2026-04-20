@@ -774,7 +774,7 @@
 						<diagramInfo name="nonCommencementOrDiscontinuation">
 							<diagram display="enlargeonmouseclick" name="nonCommencementOrDiscontinuation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation" width="500"/>
 							<paragraph>The 
-								<diagram display="documentation" name="nonCommencementOrDiscontinuation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation"/> of exchange‑traded contracts used for valuation.</paragraph>
+								<diagram display="documentation" name="nonCommencementOrDiscontinuation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation"/> component of exchange‑traded contracts used for valuation.</paragraph>
 						</diagramInfo>
 					</paragraph>
 					<paragraph>Equity Definitions VE expands the treatment of scenarios where an exchange‑traded contract used for valuation does not commence trading or is permanently discontinued prior to a valuation date. Rather than relying on implicit fallbacks, the contractual consequences of such events may be explicitly elected by the parties.</paragraph>
@@ -785,15 +785,56 @@
 				<section name="VWAP VE and TWAP VE valuation methodologies" id="vwapTwapVe">
 					<paragraph>Equity valuation in certain transactions is based on prices observed during the trading day rather than a single point‑in‑time price. Equity Definitions VE introduces Volume‑Weighted Average Price (VWAP VE) and Time‑Weighted Average Price (TWAP VE) methodologies to reflect established market practice for such valuations.</paragraph>
 					<paragraph>VWAP VE determines the valuation price as a volume‑weighted average of intraday prices, while TWAP VE determines the valuation price as a time‑weighted average of prices observed at regular intervals during the trading session. For both methodologies, variants are supported that exclude the closing auction from the calculation.</paragraph>
+					<paragraph>These valuation methodologies are applicable only where the underlyer is a single equity or an equity constituent within a basket, and apply to valuation dates rather than initial price determination.</paragraph>
 					<paragraph>For TWAP VE, the valuation model provides additional structure to support session‑based valuation. This allows the valuation to be performed over the regular trading hours of the exchange or over a bespoke time window. The default interval is one minute unless otherwise specified. Where no valuation session is specified, the default trading session of the exchange applies.</paragraph>
 					<paragraph view="!transparency">
 						<diagramInfo name="valuationSession">
 							<diagram display="enlargeonmouseclick" name="valuationSession" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation" width="500"/>
 							<paragraph>The 
-								<diagram display="documentation" name="valuationSession" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation"/> for observing prices at regular interval over a specified trading session.</paragraph>
+								<diagram display="documentation" name="valuationSession" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation"/> component for observing prices at regular interval over a specified trading session. Consist of following elements.</paragraph>
+								<bullets>
+									<bullet>Session <diagram display="documentation" name="startTime" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="valuationSession"/> specified in hh:mm:ss format where the second component must be '00', e.g. 11am would be represented as 11:00:00.</bullet>
+									<bullet>Session <diagram display="documentation" name="endTime" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="valuationSession"/> specified in hh:mm:ss format where the second component must be '00', e.g. 11am would be represented as 11:00:00.</bullet>
+									<bullet><diagram display="documentation" name="businessCenter" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="valuationSession"/> to specify business center related to the observation source.</bullet>
+									<bullet><diagram display="documentation" name="interval" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="valuationSession"/> to specify the time increment used to sample prices during the session. When omitted, the default sampling frequency applies; when provided, it defines a bespoke observation interval (e.g., 5 minutes) within the session window.</bullet>
+								</bullets>
 						</diagramInfo>
 					</paragraph>
-					<paragraph>These valuation methodologies are applicable only where the underlyer is a single equity or an equity constituent within a basket, and apply to valuation dates rather than initial price determination.</paragraph>
+					<paragraph>The example below illustrates how valuation session can be used:</paragraph>
+					<programlisting><![CDATA[
+	<valuationPriceFinal>
+		<determinationMethod>TWAP VE</determinationMethod>
+		<valuationRules>
+			<valuationDate id="FinalValuationDate">
+				<adjustableDate>
+					<unadjustedDate>2022-08-29</unadjustedDate>
+					<dateAdjustments>
+						<businessDayConvention>NotApplicable</businessDayConvention>
+					</dateAdjustments>
+				</adjustableDate>
+			</valuationDate>
+			<valuationTimeType>TimeSession</valuationTimeType>
+			<valuationSession>
+				<startTime>09:30:00</startTime>
+				<endTime>13:00:00</endTime>
+				<businessCenter>USNY</businessCenter>
+				<interval>
+					<periodMultiplier>5</periodMultiplier>
+					<period>Minute</period>
+				</interval>
+			</valuationSession>
+			<informationSource>
+				<rateSource>Bloomberg</rateSource>
+				<rateSourcePage>BVLI</rateSourcePage>
+			</informationSource>
+			<optionsPriceValuation>true</optionsPriceValuation>
+			<nonCommencementOrDiscontinuation>ExchangeAdjustment</nonCommencementOrDiscontinuation>
+			<separateValuationCombinedCalculation>Applicable</separateValuationCombinedCalculation>
+			<separateValuationApplicability>AdjustmentsAndExtraordinaryEvents</separateValuationApplicability>
+			<separateValuationApplicability>StaggeredSettlement</separateValuationApplicability>
+		</valuationRules>
+	</valuationPriceFinal>
+	                        ]]></programlisting>
 				</section>
 				<section name="Separate valuation and combined calculation for basket transactions" id="separateValuationCombinedCalculation">
 					<paragraph>For equity transactions that reference a basket of underlyers, valuation may be affected when one or more basket constituents cannot be valued on a scheduled valuation date, for example due to local holidays, market disruption, or temporary unavailability of prices.</paragraph>
@@ -802,7 +843,7 @@
 						<diagramInfo name="separateValuationCombinedCalculation">
 							<diagram display="enlargeonmouseclick" name="separateValuationCombinedCalculation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation" width="500"/>
 							<paragraph>The 
-								<diagram display="documentation" name="separateValuationCombinedCalculation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation"/> for basket transactions only.</paragraph>
+								<diagram display="documentation" name="separateValuationCombinedCalculation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation"/> component for basket transactions only.</paragraph>
 						</diagramInfo>
 					</paragraph>
 					<paragraph>To support this behaviour, the FpML model introduces the <diagram display="documentation" name="separateValuationCombinedCalculation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation"/> election together with associated applicability conditions. These elections allow the representation of whether component‑level valuation is permitted and how adjustments, extraordinary events, and settlement timing are applied at the constituent level.</paragraph>
@@ -1462,29 +1503,33 @@
 		</section>
 		</section>
 	<section name="Equity Definitions VE" view="!pretrade">
-		<paragraph><b>Equity Definitions VE – Summary of enhancements</b></paragraph>
-		<paragraph>Equity Definitions VE(Versionable Edition)enhancements are integrated into the existing product structure and are summarised below by model area.</paragraph>
+		<paragraph>
+			<b>Equity Definitions (Versionable Edition) – Version 2 overview</b>
+		</paragraph>
+		<paragraph>The Equity Definitions (Versionable Edition) (Equity Definitions VE) are the digitised and versionable form of the 2002 ISDA Equity Derivatives Definitions, published and maintained by ISDA through its digital documentation platform. Unlike the original 2002 Definitions, the Versionable Edition allows updates and enhancements to be introduced through new published versions rather than standalone supplements. For more information refer to <link url="https://www.isda.org/2025/03/05/equity-definitions-ve-infohub/">Equity Definitions VE InfoHub</link></paragraph>
+		<paragraph>Version 2.0 of the Equity Definitions VE introduces the first set of substantive enhancements to the equity definitions framework. These enhancements reflect established market practices and updated contractual approaches in areas such as valuation, basket treatment, benchmark continuity and Depository Receipt mechanics.</paragraph>
+		<paragraph>The enhancements introduced in Version 2.0 are implemented as explicit contractual elections. Each feature is optional and applies only where elected by the parties. Where a feature is not specified, the corresponding provisions are considered not applicable.</paragraph>	
+		<paragraph>The 5 new features identified are grouped below by the part of the model they extend. Each section following associated link describe how the Version 2.0 enhancements are represented in the Equity Swaps model in FpML.</paragraph>
 		<bullets>
-			<bullet><b>Valuation</b>
+			<bullet><b>3 new features under Valuation</b>
 				<bullets>
-					<bullet>Consequences of non‑commencement or discontinuance of exchange‑traded contracts used for valuation (<link url="#nonCommencementOrDiscontinuation">see valuation rules</link>)</bullet>
-					<bullet>VWAP VE and TWAP VE valuation methodologies, including exclusion of closing auction and support for valuation sessions (<link url="#vwapTwapVe">see valuation methodology</link>)</bullet>
-					<bullet>Separate valuation and combined calculation for basket transactions (<link url="#separateValuationCombinedCalculation">see basket valuation</link>)</bullet>
+					<bullet>1. Consequences of non‑commencement or discontinuance of exchange‑traded contracts used for valuation (<link url="#nonCommencementOrDiscontinuation">click for more details</link>)</bullet>
+					<bullet>2. VWAP VE and TWAP VE valuation methodologies, including exclusion of closing auction and support for valuation sessions (<link url="#vwapTwapVe">click for more details</link>)</bullet>
+					<bullet>3. Separate valuation and combined calculation for basket transactions (<link url="#separateValuationCombinedCalculation">click for more details</link>)</bullet>
 				</bullets>
 			</bullet>
 			<bullet>
-				<b>Index underlyers</b>
+				<b>1 related to Index underlyers</b>
 				<bullets>
-					<bullet>Benchmark provisions and alternative pre‑nominated index support (<link url="#benchmarkProvisions">see benchmark provisions</link>)</bullet>
+					<bullet>4. Benchmark provisions and alternative pre‑nominated index support (<link url="#benchmarkProvisions">click for more details</link>)</bullet>
 				</bullets>
 			</bullet>
 			<bullet>
-				<b>Transaction supplements</b>
+				<b>1 related to Transaction supplements</b>
 				<bullets>
-					<bullet>Depository Receipt look‑through elections (Full / Partial) (<link url="#lookThrough">see DR look‑through</link>)</bullet>
+					<bullet>5. Depository Receipt look‑through elections (Full / Partial) (<link url="#lookThrough">click for more details</link>)</bullet>
 				</bullets>
 			</bullet>
 		</bullets>
-		<paragraph>All enhancements listed above are optional and apply only where elected by the parties. Detailed explanations are provided in the corresponding sections of this document.</paragraph>
 	</section>
 </section>
