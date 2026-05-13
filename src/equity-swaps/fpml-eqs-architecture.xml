@@ -16,7 +16,7 @@
 		<paragraph>However, one of the most frequent uses of the 'equitySwap' element was for representing multiple types of Total Return Swaps, which could not be described as equities. The EquitySwap product type coped admirably with these but was misnamed. This was very confusing for implementers so the FpML Standards Committee decided that the EquitySwap types should be renamed ReturnSwap and that the equitySwap element should be <b>deprecated</b> and substituted by a new returnSwap element.</paragraph>
 		<paragraph>The equitySwap element will be removed in FpML version 5.0. It will still be represented in the 4.x versions for backward compatibility reasons.</paragraph>
 	</section>-->
-	<!-- the content of the scope section is gotten from the eqs-scope.xml file--> 
+	<!-- the content of the scope section is gotten from the eqs-scope.xml file-->
 		<section name="The structure of the generic Return Swap">
 			<paragraph> The FpML representation of the returnSwap relies on the structures that are presented in the figure below:</paragraph>
 			<paragraph>
@@ -768,6 +768,87 @@
 	  </paymentDates>
 	</rateOfReturn>
 	                        ]]></programlisting>
+				<section name="Consequences of non‑commencement or discontinuation of exchange‑traded contracts" id="nonCommencementOrDiscontinuation">
+					<paragraph>In certain equity transactions, valuation may be defined by reference to an exchange‑traded contract, such as a futures or options contract, rather than directly to the underlying equity or index level. In these cases, the valuation outcome depends on the availability of the referenced exchange‑traded contract.</paragraph>
+					<paragraph view="!transparency">
+						<diagramInfo name="nonCommencementOrDiscontinuation">
+							<diagram display="enlargeonmouseclick" name="nonCommencementOrDiscontinuation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation" width="500"/>
+							<paragraph>The 
+								<diagram display="documentation" name="nonCommencementOrDiscontinuation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation"/> component of exchange‑traded contracts used for valuation.</paragraph>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>Equity Definitions VE expands the treatment of scenarios where an exchange‑traded contract used for valuation does not commence trading or is permanently discontinued prior to a valuation date. Rather than relying on implicit fallbacks, the contractual consequences of such events may be explicitly elected by the parties.</paragraph>
+					<paragraph>To support this behaviour, the FpML valuation model introduces an additional election within 
+						<diagram display="documentation" name="valuationRules" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="ReturnLegValuationPrice"/>. This election allows the representation of agreed consequences, such as termination with a final payment or continuation of the transaction based on exchange‑level adjustments, where applicable.This election is applicable only where valuation is defined by reference to exchange‑traded contracts. It does not apply to valuation mechanisms that are based directly on spot equity or index prices.</paragraph>
+					<paragraph>This election is applicable only where valuation is defined by reference to exchange‑traded contracts. It does not apply to valuation mechanisms that are based directly on spot equity or index prices.</paragraph>
+				</section>
+				<section name="VWAP VE and TWAP VE valuation methodologies" id="vwapTwapVe">
+					<paragraph>Equity valuation in certain transactions is based on prices observed during the trading day rather than a single point‑in‑time price. Equity Definitions VE introduces Volume‑Weighted Average Price (VWAP VE) and Time‑Weighted Average Price (TWAP VE) methodologies to reflect established market practice for such valuations.</paragraph>
+					<paragraph>VWAP VE determines the valuation price as a volume‑weighted average of intraday prices, while TWAP VE determines the valuation price as a time‑weighted average of prices observed at regular intervals during the trading session. For both methodologies, variants are supported that exclude the closing auction from the calculation.</paragraph>
+					<paragraph>These valuation methodologies are applicable only where the underlyer is a single equity or an equity constituent within a basket, and apply to valuation dates rather than initial price determination.</paragraph>
+					<paragraph>For TWAP VE, the valuation model provides additional structure to support session‑based valuation. This allows the valuation to be performed over the regular trading hours of the exchange or over a bespoke time window. The default interval is one minute unless otherwise specified. Where no valuation session is specified, the default trading session of the exchange applies.</paragraph>
+					<paragraph view="!transparency">
+						<diagramInfo name="valuationSession">
+							<diagram display="enlargeonmouseclick" name="valuationSession" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation" width="500"/>
+							<paragraph>The 
+								<diagram display="documentation" name="valuationSession" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation"/> component for observing prices at regular interval over a specified trading session. Consist of following elements.</paragraph>
+								<bullets>
+									<bullet>Session <diagram display="documentation" name="startTime" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="valuationSession"/> specified in hh:mm:ss format where the second component must be '00', e.g. 11am would be represented as 11:00:00.</bullet>
+									<bullet>Session <diagram display="documentation" name="endTime" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="valuationSession"/> specified in hh:mm:ss format where the second component must be '00', e.g. 11am would be represented as 11:00:00.</bullet>
+									<bullet><diagram display="documentation" name="businessCenter" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="valuationSession"/> to specify business center related to the observation source.</bullet>
+									<bullet><diagram display="documentation" name="interval" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="valuationSession"/> to specify the time increment used to sample prices during the session. When omitted, the default sampling frequency applies; when provided, it defines a bespoke observation interval (e.g., 5 minutes) within the session window.</bullet>
+								</bullets>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>The example below illustrates how valuation session can be used:</paragraph>
+					<programlisting><![CDATA[
+	<valuationPriceFinal>
+		<determinationMethod>TWAP VE</determinationMethod>
+		<valuationRules>
+			<valuationDate id="FinalValuationDate">
+				<adjustableDate>
+					<unadjustedDate>2022-08-29</unadjustedDate>
+					<dateAdjustments>
+						<businessDayConvention>NotApplicable</businessDayConvention>
+					</dateAdjustments>
+				</adjustableDate>
+			</valuationDate>
+			<valuationTimeType>TimeSession</valuationTimeType>
+			<valuationSession>
+				<startTime>09:30:00</startTime>
+				<endTime>13:00:00</endTime>
+				<businessCenter>USNY</businessCenter>
+				<interval>
+					<periodMultiplier>5</periodMultiplier>
+					<period>Minute</period>
+				</interval>
+			</valuationSession>
+			<informationSource>
+				<rateSource>Bloomberg</rateSource>
+				<rateSourcePage>BVLI</rateSourcePage>
+			</informationSource>
+			<optionsPriceValuation>true</optionsPriceValuation>
+			<nonCommencementOrDiscontinuation>ExchangeAdjustment</nonCommencementOrDiscontinuation>
+			<separateValuationCombinedCalculation>Applicable</separateValuationCombinedCalculation>
+			<separateValuationApplicability>AdjustmentsAndExtraordinaryEvents</separateValuationApplicability>
+			<separateValuationApplicability>StaggeredSettlement</separateValuationApplicability>
+		</valuationRules>
+	</valuationPriceFinal>
+	                        ]]></programlisting>
+				</section>
+				<section name="Separate valuation and combined calculation for basket transactions" id="separateValuationCombinedCalculation">
+					<paragraph>For equity transactions that reference a basket of underlyers, valuation may be affected when one or more basket constituents cannot be valued on a scheduled valuation date, for example due to local holidays, market disruption, or temporary unavailability of prices.</paragraph>
+					<paragraph>Equity Definitions VE introduces provisions that allow basket constituents to be valued separately in such cases, while preserving the ability to calculate and settle the transaction on a combined basket basis once all required prices are available.</paragraph>
+					<paragraph view="!transparency">
+						<diagramInfo name="separateValuationCombinedCalculation">
+							<diagram display="enlargeonmouseclick" name="separateValuationCombinedCalculation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation" width="500"/>
+							<paragraph>The 
+								<diagram display="documentation" name="separateValuationCombinedCalculation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation"/> component for basket transactions only.</paragraph>
+						</diagramInfo>
+					</paragraph>
+					<paragraph>To support this behaviour, the FpML model introduces the <diagram display="documentation" name="separateValuationCombinedCalculation" type="element" xsd="fpml-eq-shared-&fpml.version.file.number;.xsd" parentName="EquityValuation"/> election together with associated applicability conditions. These elections allow the representation of whether component‑level valuation is permitted and how adjustments, extraordinary events, and settlement timing are applied at the constituent level.</paragraph>
+					<paragraph>This feature applies only to transactions where the underlyer is a basket and is not relevant to single‑underlyer equity swaps.</paragraph>
+				</section>
 			</section>
 			<section name="The notional amount">
 				<paragraph>The 
@@ -1402,5 +1483,53 @@
 	</earlyTermination>
 	                ]]></programlisting>
 		</section>
+		<section name="Benchmark provisions for index underlyers" id="benchmarkProvisions">
+			<paragraph>Equity swaps that reference an index underlyer may be affected by benchmark‑related events, including situations where an index becomes unavailable, materially changes its methodology, or is impacted by regulatory or contractual benchmark continuity requirements.</paragraph>
+			<paragraph>Equity Definitions VE introduce benchmark provisions that allow parties to specify how such events should be addressed, including whether predefined benchmark continuity provisions apply and whether an alternative index may be used following a benchmark‑related event.</paragraph>
+			<diagramInfo name="benchmarkProvisions">
+				<diagram display="enlargeonmouseclick" name="benchmarkProvisions" type="element" xsd="fpml-return-swaps-&fpml.version.file.number;.xsd" parentName="EquitySwapTransactionSupplement" width="500"/>
+			</diagramInfo>
+			<paragraph>To support these provisions, the FpML model introduces additional elections that allow the applicability of benchmark provisions to be explicitly represented and, where relevant, to identify an alternative pre‑nominated index.</paragraph>
+			<paragraph>These provisions apply only to transactions that reference index underlyers and are not relevant to single‑equity transactions.</paragraph>
 		</section>
+		<section name="Depository Receipt look‑through elections" id="lookThrough">
+			<paragraph>In equity transactions that reference Depository Receipts, such as American Depository Receipts (ADRs) or Global Depository Receipts (GDRs), parties may intend valuation, corporate action treatment, and other economic effects to reflect the underlying shares rather than the Depository Receipt itself.</paragraph>
+			<paragraph>Equity Definitions VE distinguish between Full and Partial look‑through approaches to capture differing contractual intent in such transactions.</paragraph>
+			<diagramInfo name="lookThrough">
+				<diagram display="enlargeonmouseclick" name="lookThrough" type="element" xsd="fpml-return-swaps-&fpml.version.file.number;.xsd" parentName="EquitySwapTransactionSupplement" width="500"/>
+			</diagramInfo>
+			<paragraph>To support this distinction, the FpML model introduces a <b>lookThrough</b> election that allows the applicable Depository Receipt look‑through treatment to be explicitly specified. Only one look‑through approach may apply for a given transaction.</paragraph>
+			<paragraph>This election applies only where Depository Receipts are referenced, either as a single equity underlyer or as constituents within an equity basket, and is otherwise not applicable.</paragraph>
+		</section>
+		</section>
+	<section name="Equity Definitions VE" view="!pretrade">
+		<paragraph>
+			<b>Equity Definitions (Versionable Edition) – Version 2 overview</b>
+		</paragraph>
+		<paragraph>The Equity Definitions (Versionable Edition) (Equity Definitions VE) are the digitised and versionable form of the 2002 ISDA Equity Derivatives Definitions, published and maintained by ISDA through its digital documentation platform. Unlike the original 2002 Definitions, the Versionable Edition allows updates and enhancements to be introduced through new published versions rather than standalone supplements. For more information refer to <link url="https://www.isda.org/2025/03/05/equity-definitions-ve-infohub/">Equity Definitions VE InfoHub</link></paragraph>
+		<paragraph>Version 2.0 of the Equity Definitions VE introduces the first set of substantive enhancements to the equity definitions framework. These enhancements reflect established market practices and updated contractual approaches in areas such as valuation, basket treatment, benchmark continuity and Depository Receipt mechanics.</paragraph>
+		<paragraph>The enhancements introduced in Version 2.0 are implemented as explicit contractual elections. Each feature is optional and applies only where elected by the parties. Where a feature is not specified, the corresponding provisions are considered not applicable.</paragraph>	
+		<paragraph>The 5 new features identified are grouped below by the part of the model they extend. Each section following associated link describe how the Version 2.0 enhancements are represented in the Equity Swaps model in FpML.</paragraph>
+		<bullets>
+			<bullet><b>3 new features under Valuation</b>
+				<bullets>
+					<bullet>1. Consequences of non‑commencement or discontinuance of exchange‑traded contracts used for valuation (<link url="#nonCommencementOrDiscontinuation">click for more details</link>)</bullet>
+					<bullet>2. VWAP VE and TWAP VE valuation methodologies, including exclusion of closing auction and support for valuation sessions (<link url="#vwapTwapVe">click for more details</link>)</bullet>
+					<bullet>3. Separate valuation and combined calculation for basket transactions (<link url="#separateValuationCombinedCalculation">click for more details</link>)</bullet>
+				</bullets>
+			</bullet>
+			<bullet>
+				<b>1 related to Index underlyers</b>
+				<bullets>
+					<bullet>4. Benchmark provisions and alternative pre‑nominated index support (<link url="#benchmarkProvisions">click for more details</link>)</bullet>
+				</bullets>
+			</bullet>
+			<bullet>
+				<b>1 related to Transaction supplements</b>
+				<bullets>
+					<bullet>5. Depository Receipt look‑through elections (Full / Partial) (<link url="#lookThrough">click for more details</link>)</bullet>
+				</bullets>
+			</bullet>
+		</bullets>
+	</section>
 </section>
