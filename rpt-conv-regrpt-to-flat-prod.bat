@@ -13,7 +13,7 @@ set SRC=%1
 set DESTDIR=%2
 set FN=%3
 
-set DESTFN=deprecated-%FN%
+set DESTFN=%FN%
 
 echo Generate ver %SRC%\%FN% to %DESTDIR%\%DESTFN% with xpathdir = "%XPATHDIR%"
 
