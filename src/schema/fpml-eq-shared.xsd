@@ -765,6 +765,7 @@
           <xsd:documentation>The time of day at which the calculation agent values the underlying, for example the official closing time of the exchange.</xsd:documentation>
         </xsd:annotation>
       </xsd:element>
+      <xsd:choice minOccurs="0" maxOccurs="1">
       <xsd:element name="valuationTime" type="BusinessCenterTime" minOccurs="0">
         <xsd:annotation>
           <xsd:documentation>The specific time of day at which the calculation agent values the underlying. The SpecificTime is the only case when the valuationTime (time + business center location – e.g. 10:00:00 USNY) should be provided. You should be able to provide just the valuationTime without valuationTimeType, which infer that this is a specific time.</xsd:documentation>
@@ -775,12 +776,13 @@
                 <xsd:documentation>Defines the time window during which TWAP VE observations are taken, expressed as a start–end period relative to the specified business center. The session may reflect standard trading hours or a bespoke window agreed by the parties. When a session is defined but no interval is specified, price observations default to one‑minute sampling within this window. Interval should not be defined when the default is as 1 minute.</xsd:documentation>
             </xsd:annotation>
         </xsd:element>
+      </xsd:choice>
         <xsd:element name="informationSource" type="InformationSource" minOccurs="0">
             <xsd:annotation>
                 <xsd:documentation>Identifies the market data provider from which intraday price observations are obtained for VWAP VE or TWAP VE calculations, ensuring that sampling during the valuation session is based on a clearly specified and authoritative source (e.g., an exchange feed or vendor service).</xsd:documentation>
             </xsd:annotation>
         </xsd:element>
-        <xsd:sequence>
+      <xsd:sequence minOccurs="0">
       <xsd:choice minOccurs="0">
         <xsd:annotation>
           <xsd:appinfo>
@@ -831,18 +833,11 @@
           </xsd:appinfo>
         </xsd:annotation>
       </xsd:element>
-        <xsd:sequence minOccurs="0">
-            <xsd:element name="separateValuationCombinedCalculation" type="SeparateValuationCombinedCalculationEnum">
-                <xsd:annotation>
-                    <xsd:documentation source="http://www.FpML.org">Applicable only when the Underlier is a basket. This provision permits the Calculation Agent to value basket constituents separately when one or more components cannot be priced on the scheduled Valuation Date (e.g., due to market disruption or a local holiday). Each constituent is then valued on the next available valid pricing day until a reliable price is obtained. Once all components have valid prices, the Calculation Agent performs the combined basket calculation.</xsd:documentation>
-                </xsd:annotation>
-            </xsd:element>
-            <xsd:element name="separateValuationApplicability" type="SeparateValuationApplicabilityEnum" minOccurs="0" maxOccurs="2">
-                <xsd:annotation>
-                    <xsd:documentation source="http://www.FpML.org">When separate valuation applies to a basket transaction, the Calculation Agent may also be required to determine whether adjustments and extraordinary events should be applied at the level of each individual basket constituent, and whether staggered settlement is permitted, allowing settlement for certain components to occur earlier than others.</xsd:documentation>
-                </xsd:annotation>
-            </xsd:element>
-        </xsd:sequence>
+      <xsd:element name="separateValuation" type="SeparateValuation" minOccurs="0">
+        <xsd:annotation>
+          <xsd:documentation>Applicable only when the Underlier is a basket. This provision permits the Calculation Agent to value basket constituents separately when one or more components cannot be priced on the scheduled Valuation Date (e.g., due to market disruption or a local holiday). Each constituent is then valued on the next available valid pricing day until a reliable price is obtained. Once all components have valid prices, the Calculation Agent performs the combined basket calculation.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element> 
     </xsd:sequence>
     <xsd:attribute name="id" type="xsd:ID"/>
   </xsd:complexType>
@@ -1789,6 +1784,23 @@
       </xsd:element>
     </xsd:sequence>
     <xsd:attribute name="id" type="xsd:ID"/>
+  </xsd:complexType>
+  <xsd:complexType name="SeparateValuation">
+    <xsd:annotation>
+      <xsd:documentation source="http://www.FpML.org">Applicable only when the Underlier is a basket. This provision permits the Calculation Agent to value basket constituents separately when one or more components cannot be priced on the scheduled Valuation Date (e.g., due to market disruption or a local holiday). Each constituent is then valued on the next available valid pricing day until a reliable price is obtained. Once all components have valid prices, the Calculation Agent performs the combined basket calculation.</xsd:documentation>
+    </xsd:annotation>
+    <xsd:sequence minOccurs="0">
+      <xsd:element name="combinedCalculation" type="CombinedCalculationEnum">
+        <xsd:annotation>
+          <xsd:documentation source="http://www.FpML.org">Indicates whether or not separate valuation of basket constituents is applicable for the combined calculation.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+      <xsd:element name="applicability" type="ApplicabilityEnum" minOccurs="0" maxOccurs="2">
+        <xsd:annotation>
+          <xsd:documentation source="http://www.FpML.org">When separate valuation applies to a basket transaction, the Calculation Agent may also be required to determine whether adjustments and extraordinary events should be applied at the level of each individual basket constituent, and whether staggered settlement is permitted, allowing settlement for certain components to occur earlier than others.</xsd:documentation>
+        </xsd:annotation>
+      </xsd:element>
+    </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="StartingDate">
     <xsd:annotation>
