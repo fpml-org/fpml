@@ -158,6 +158,7 @@
 	</xsl:template>	
 
 	<xsl:variable name="skipped.tags.tf">
+		<skip product="returnSwap">interval</skip>
 		<skip product="swap">couponPayment</skip>
 		<skip>partyReference</skip>
 		<skip>payerPartyReference</skip>

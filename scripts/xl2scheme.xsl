@@ -1004,7 +1004,7 @@
 	
 	<xsl:template match="*" mode="generate-row-source" >
 		<Value>
-			<SimpleValue>ISDA</SimpleValue>
+			<SimpleValue><xsl:value-of select="source"/></SimpleValue>
 		</Value>
 	</xsl:template>
 	

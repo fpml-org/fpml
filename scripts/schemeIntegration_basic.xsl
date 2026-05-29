@@ -47,6 +47,12 @@
 	
 	<xsl:template name="getParagraphValue">
 		<xsl:choose>
+			<xsl:when test="./descriptionBasic">
+				<xsl:value-of select ="./descriptionBasic"/>
+			</xsl:when>
+			<xsl:when test="./definition1">
+				<xsl:value-of select ="./definition1"/>
+			</xsl:when>
 			<xsl:when test="./definition">
 				<xsl:value-of select ="./definition"/>
 			</xsl:when>
