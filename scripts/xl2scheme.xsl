@@ -628,7 +628,7 @@
 
 	<xsl:template match="index" mode="format-reference" priority="10">
 		<doc:definition>
-			<xsl:for-each select="supportedDefinition[.='2006' or .='2021']">
+			<xsl:for-each select="supportedDefinition[.='2000' or .='2006' or .='2021']">
 				<doc:reference>
 					<xsl:attribute name="title"><xsl:value-of select="text()"/> ISDA Definitions</xsl:attribute>
 					<xsl:attribute name="source">ISDA Definitions</xsl:attribute>
