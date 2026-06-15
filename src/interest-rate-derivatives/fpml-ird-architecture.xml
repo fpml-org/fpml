@@ -402,7 +402,7 @@
 			</diagramInfo>
 		</paragraph>
 		<paragraph>Within an FpML swap there is no concept of a swap header. Details of payment flows are defined within swapStreams which each contain their own independent parameters.</paragraph>
-		<paragraph view="xx">FpML also supports option related features. These include cancelable, extendible swaps and early termination provisions. Combining these together with swaptions into a single component was considered but rejected in favor of identifying the different option types with their own components. This provided more clarity and allowed for easier combination of the different options into a single trade. As such a swap can contain a cancelableProvision, extendibleProvision and an earlyTerminationProvision. All these components are very similar (and similar to the swaption component), re-use is achieved by using shared entities within each of the components.</paragraph>
+		<paragraph>FpML also supports option related features. These include cancelable, extendible swaps and early termination provisions. Combining these together with swaptions into a single component was considered but rejected in favor of identifying the different option types with their own components. This provided more clarity and allowed for easier combination of the different options into a single trade. As such a swap can contain a cancelableProvision, extendibleProvision and an earlyTerminationProvision. All these components are very similar (and similar to the swaption component), re-use is achieved by using shared entities within each of the components.</paragraph>
 		<paragraph>FpML Transparency view supports a parametric representation of a swap.</paragraph>
 		<paragraph>The following elements and their sub-elements within the calculationPeriodAmount element:</paragraph>
 		<bullets>
@@ -423,7 +423,7 @@
 			</diagramInfo>
 		</paragraph>
 		<paragraph>The components within a swapStream cannot be randomly combined and cannot be thought of as existing in their own right; they only make sense in the given context and in relationship to other components within the swapStream container.</paragraph>
-		<paragraph view="xx">In FpML, the schedule of dates within a swapStream is based around the calculationPeriodDates component. The definition of a calculation period in FpML differs in some aspects from the International Swaps and Derivatives Association (ISDA) definition of Calculation Period. In the case of a trade involving compounding, ISDA introduces the concept of a Compounding Period, with several Compounding Periods contributing to a single Calculation Period. The FpML calculation period is equivalent to the ISDA definition of Compounding Period when compounding is applicable, i.e. the calculation period frequency will correspond to the compounding frequency. An FpML calculation period is directly comparable to the ISDA defined Calculation Period when only one calculation period contributes to a payment.</paragraph>
+		<paragraph>In FpML, the schedule of dates within a swapStream is based around the calculationPeriodDates component. The definition of a calculation period in FpML differs in some aspects from the International Swaps and Derivatives Association (ISDA) definition of Calculation Period. In the case of a trade involving compounding, ISDA introduces the concept of a Compounding Period, with several Compounding Periods contributing to a single Calculation Period. The FpML calculation period is equivalent to the ISDA definition of Compounding Period when compounding is applicable, i.e. the calculation period frequency will correspond to the compounding frequency. An FpML calculation period is directly comparable to the ISDA defined Calculation Period when only one calculation period contributes to a payment.</paragraph>
 		<paragraph>The paymentDates and resetDates components contain the payment and reset frequency.</paragraph>
 		<paragraph>FpML uses the ISDA Floating Rate Option to specify the floating rate being observed. This scheme was used rather than attempting to parameterize into elements because although most floating rate indices are defined fully by a standard set of parameters (namely index, currency and fixing source) there are sometimes other details including fixing offsets and formulas. This approach allows for more flexibility in adding new floating rate indices without having to introduce new elements, although this comes at the expense of a self contained definition within the standard.</paragraph>
 		<paragraph>The information relating to amounts and rates is collected in the calculationPeriodAmount. </paragraph>
@@ -830,6 +830,299 @@
 				<bullet>CapRateSchedule: BUYER = Stream payer SELLER = Stream receiver</bullet>
 				<bullet>floorRateSchedule: BUYER = Stream receiver SELLER = Stream payer</bullet>
 			</bullets>
+			<section name="Digital Cap / Floor">
+				<section name="Overview">
+					<paragraph>Support for digital payoff characteristics is natively integrated into the FpML model for cap/floor products. The model extends the core InterestRateStream component by leveraging the rateCalculation substitution group, ensuring full integration with existing structures.</paragraph>
+					<paragraph>The schema components governing these structures are contained within the core interest rate derivatives (IRD) sub-schema. To view these structural schema parameters in full product context, reference the complex types Calculation and Cashflows within the IRD schema layout. This architecture standardizes digital payoff and rate structures under established framework issue treatments.</paragraph>
+				</section>
+				<section name="Functional Overview">
+					<paragraph>A conventional cap or floor is structurally defined as a series of call or put options (commonly referred to as caplets or floorlets) whose individual option exercise dates correspond precisely to the scheduled reset dates of the overarching cap/floor contract. Each individual caplet or floorlet yields a payoff that operates as a direct function of the difference between the observed underlying index rate and the specified strike rate.</paragraph>
+					<paragraph>In contrast to these conventional options, which possess continuous payoff profiles, a digital option (alternatively classified as a binary or all-or-nothing option) exhibits a distinctively discontinuous payoff structure. If a digital option expires in the money, it triggers a payment of a pre-determined, fixed amount; otherwise, the payout is zero.</paragraph>
+					<paragraph>The FpML framework supports two primary operational variants of digital payoffs:</paragraph>
+					<bullets>
+						<bullet><b>Cash-or-nothing:</b> Pays a fixed, pre-determined amount if the option expires in the money, and nothing if it expires out of the money.</bullet>
+						<bullet><b>Asset-or-nothing:</b> Pays the full value of the underlying index if the option expires in the money, and nothing if it expires out of the money.</bullet>
+					</bullets>
+					<paragraph>Within a digital cap/floor product, the payoff generated by each individual caplet or floorlet is bounded to a fixed value irrespective of the actual magnitude of the observed index value—effectively mirroring a cash-or-nothing option structure. This digital payoff is typically expressed as an annualized rate, where the final cash payment amount is calculated as a mathematical function of the contract's notional amount, the designated payoff rate, and the applicable day count fraction.</paragraph>
+					<paragraph>While digital caps and floors can be legally executed and modeled as standalone derivative products, they are more frequently deployed as integrated components of complex structured strategies designed to generate highly tailored payoff profiles. Consequently, a digital payoff configuration can be explicitly defined within any of the following standard transaction contexts:</paragraph>
+					<bullets>
+						<bullet>A standalone cap/floor trade profile.</bullet>
+						<bullet>A multi-leg cap/floor strategy (such as a single transaction container holding multiple distinct cap/floor buy or sell legs).</bullet>
+						<bullet>A customized capped or floored interest rate swap leg.</bullet>
+					</bullets>
+				</section>
+				<section name="Digital Payoff Schedule">
+					<paragraph>Digital cap/floor products are represented within processing systems by supplementing the core structural elements of a conventional cap/floor with dedicated digital payoff properties. This design minimizes implementation friction by reusing the standard cap/floor architecture and embedding digital properties as a clear, additive component. The scope of these specific schema components is entirely confined within InterestRateStream/calculationPeriodAmount/calculation, focusing precisely on elements regulating the determination of the floating rate.</paragraph>
+					<paragraph>While the traditional properties of standard cap/floors are naturally supported by FloatingRateCalculation, defining a digital payoff requires an explicit set of supplementary elements. These required components include:</paragraph>
+					<bullets>
+						<bullet>A rate or a structured schedule of rates that represents the digital payoff as an explicit per annum rate.</bullet>
+						<bullet>Alternatively, an amount or a structured schedule of amounts that defines the payoff as a fixed value completely independent of the day count fraction.</bullet>
+						<bullet>An explicit boundary condition setting that specifies whether a payout is triggered when the underlying index observation exactly equals the strike rate (Inclusive), or strictly when the index exceeds or falls below the strike rate (Exclusive).</bullet>
+						<bullet>A dedicated reference element used to bind the digital payoff component directly to its related strike schedule, which is mandatory when multiple cap/floor buys and sells are combined inside a single stream to model a complex option strategy.</bullet>
+					</bullets>
+					<paragraph>These components are fully encapsulated within the specialized complex type <b>DigitalPayoffSchedule</b>. The primary elements of this type are defined as follows:</paragraph>
+					<bullets>
+						<bullet><b>strikeScheduleReference:</b> An FpML reference element acting as a direct pointer to the associated capRateSchedule or floorRateSchedule.</bullet>
+						<bullet><b>strikeCondition:</b> An instance of the BoundaryConditionEnum simple type specifying whether the payout is Inclusive or Exclusive.</bullet>
+						<bullet><b>amountSchedule:</b> An instance of a standard Schedule representing the digital payoff as absolute cash amounts.</bullet>
+						<bullet><b>rateSchedule:</b> An instance of a standard Schedule representing the digital payoff as a per annum rate schedule.</bullet>
+					</bullets>
+				</section>
+				<section name="Digital Floating Rate">
+					<paragraph>To correctly position the digital payoff attributes within the core cap/floor rate calculation tree, the schema utilizes the complex type <b>DigitalFloatingRate</b>. This type replicates the classic FloatingRate model but enforces mandatory cap/floor content alongside the digitalPayoffSchedule.</paragraph>
+					<paragraph>This explicit typing structure avoids over-burdening the core FloatingRate type with optional content that is irrelevant to standard trades, and it establishes strict schema grammar control by requiring the presence of at least one cap or floor strike schedule. The digital payoff is purposefully embedded at this structural node rather than at the base of the broader Calculation model because the payoff mechanics are fundamentally bound to the operational definition of the floating rate itself. This positioning mirrors the relationship linking the digital payoff rules to the corresponding strike rate schedule. DigitalFloatingRate is formally derived from the FloatingRateCapFloor type, which natively enforces the existence of at least one strike schedule component.</paragraph>
+				</section>
+				<section name="Digital Rate Calculation">
+					<paragraph>The complex type <b>DigitalRateCalculation</b> extends DigitalFloatingRate by introducing standard rate treatment components, directly mirroring how FloatingRateCalculation is derived from FloatingRate. The content model of DigitalRateCalculation differs from FloatingRateCalculation in two key structural areas:</paragraph>
+					<bullets>
+						<bullet>A strict validation choice group explicitly enforces the presence of at least one capRateSchedule or floorRateSchedule.</bullet>
+						<bullet>The digitalPayoffSchedule component is introduced directly at the foot of the core FloatingRate content sequence.</bullet>
+					</bullets>
+					<paragraph>A global element named digitalRateCalculation acts as a concrete instance of this type. It is defined as an active member of the global rateCalculation substitution group, enabling it to be instantiated within the calculation block in the exact same manner as floatingRateCalculation and inflationRateCalculation. Systems can choose which element to produce depending on the commercial structure of the contract being represented.</paragraph>
+					<paragraph>
+						<diagramInfo name="DigitalRateCalculation">
+							<diagram display="enlargeonmouseclick" name="digitalRateCalculation" type="element" width="500"/>
+							<bullets>
+								<bullet>
+									<diagram display="annotation" name="floatingRateIndex" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateIndex.model"/></bullet>
+								<bullet>
+									<diagram display="annotation" name="indexTenor" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateIndex.model"/></bullet>
+								<bullet>
+									<diagram display="annotation" name="calculationParameters" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+								<bullet>
+									<diagram display="annotation" name="fallbackRate" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate"/></bullet>
+								<bullet view="!transparency !pretrade">
+									<diagram display="annotation" name="floatingRateMultiplierSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate.model"/></bullet>
+								<bullet>
+									<diagram display="annotation" name="spreadSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate.model"/></bullet>
+								<bullet view="!transparency !pretrade">
+									<diagram display="annotation" name="rateTreatment" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate.model"/></bullet>
+								<bullet>
+									<diagram display="annotation" name="capRateSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate.model"/></bullet>
+								<bullet>
+									<diagram display="annotation" name="floorRateSchedule" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate.model"/></bullet>
+								<bullet view="transparency"> 
+									<diagram display="annotation" name="capFloorStraddle" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRate.model"/></bullet>
+								<bullet>
+									<diagram display="annotation" name="digitalCap" type="element" xsd="fpml-ird-&fpml.version.file.number;.xsd" parentName="DigitalRateCalculation"/></bullet>
+								<bullet>
+									<diagram display="annotation" name="digitalFloor" type="element" xsd="fpml-ird-&fpml.version.file.number;.xsd" parentName="DigitalRateCalculation"/></bullet>
+								<bullet view="!transparency">
+									<diagram display="annotation" name="initialRate" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation.model"/></bullet>
+								<bullet view="!transparency">
+									<diagram display="annotation" name="finalRateRounding" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation.model"/></bullet>
+								<bullet view="!transparency">
+									<diagram display="annotation" name="averagingMethod" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation.model"/></bullet>
+								<bullet view="!transparency !pretrade">
+									<diagram display="annotation" name="negativeInterestRateTreatment" type="element" xsd="fpml-shared-&fpml.version.file.number;.xsd" parentName="FloatingRateCalculation.model"/></bullet>
+							</bullets>
+						</diagramInfo>
+					</paragraph>
+				</section>
+				<section name="Cash Flows">
+					<paragraph>Granular support for digital payoff behaviors at the individual caplet or floorlet cash flow level is managed within the CalculationPeriod structure. To preserve structural clarity and isolate these features, the dedicated complex type <b>DigitalRateDefinition</b> is used. This type replicates the standard content model of FloatingRateDefinition while explicitly requiring at least one cap/floor strike boundary and attaching the digital payoff parameters.</paragraph>
+					<paragraph>This type is instantiated as the global element digitalRateDefinition, which participates directly in a substitution group alongside floatingRateDefinition. Under this architectural layout, an abstract base type named RateDefinition is defined, serving as the common parent from which both FloatingRateDefinition and DigitalRateDefinition are derived via extension. This ensures that all documents utilizing traditional floating rate definitions remain fully backward-compatible.</paragraph>
+				</section>
+				<section name="Implementation Examples">
+					<section name="Digital Cap With Varying Strike and Payoff">
+						<paragraph>The following xml fragment illustrates a calculationPeriodAmount block representing a digital cap paying a varying annualized rate when 3-Month Euribor fixes at or above the strike rate. The strike schedule steps up annually from 4.25% to 4.75% in 0.25% increments, while the digital payoff rate begins at 3.0%, drops to 2.0% after six months, and then steps up sequentially to 3.5%.</paragraph>
+						<programlisting><![CDATA[
+<calculationPeriodAmount>
+	<calculation>
+		<notionalSchedule>
+			<notionalStepSchedule>
+				<initialValue>100000000</initialValue>
+				<currency>EUR</currency>
+			</notionalStepSchedule>
+		</notionalSchedule>
+		<digitalRateCalculation>
+			<floatingRateIndex>EUR-EURIBOR-Telerate</floatingRateIndex>
+			<indexTenor>
+				<periodMultiplier>3</periodMultiplier>
+				<period>M</period>
+			</indexTenor>
+			<capRateSchedule id="DigitalCap">
+				<initialValue>0.0425</initialValue>
+				<step>
+					<stepDate>2008-04-30Z</stepDate>
+					<stepValue>0.045</stepValue>
+				</step>
+				<step>
+					<stepDate>2009-04-30Z</stepDate>
+					<stepValue>0.0475</stepValue>
+				</step>
+				<buyer>Receiver</buyer>
+				<seller>Payer</seller>
+			</capRateSchedule>
+			<digitalPayoffSchedule>
+				<strikeScheduleReference href="DigitalCap"/>
+				<strikeCondition>Inclusive</strikeCondition>
+				<rateSchedule>
+					<initialValue>0.03</initialValue>
+					<step>
+						<stepDate>2007-10-30Z</stepDate>
+						<stepValue>0.02</stepValue>
+					</step>
+					<step>
+						<stepDate>2008-04-30Z</stepDate>
+						<stepValue>0.025</stepValue>
+					</step>
+					<step>
+						<stepDate>2009-04-30Z</stepDate>
+						<stepValue>0.035</stepValue>
+					</step>
+				</rateSchedule>
+			</digitalPayoffSchedule>
+		</digitalRateCalculation>
+		<dayCountFraction>ACT/360</dayCountFraction>
+	</calculation>
+</calculationPeriodAmount>
+			]]></programlisting>
+					</section>
+					<section name="Conditional Premium Cap">
+						<paragraph>Unlike a standard option where the premium is paid upfront, a Conditional Premium Cap requires a premium payment only on specific reset dates where the underlying index rate fixes above the strike. This premium is represented as a defined absolute amount that is completely unadjusted for the day count fraction. This structured profile is synthesized by combining a standard cap purchase with the simultaneous sale of a digital cap sharing an identical strike.</paragraph>
+						<programlisting><![CDATA[
+<calculationPeriodAmount>
+	<calculation>
+		<notionalSchedule>
+			<notionalStepSchedule>
+				<initialValue>10000000</initialValue>
+				<currency>EUR</currency>
+			</notionalStepSchedule>
+		</notionalSchedule>
+		<digitalRateCalculation>
+			<floatingRateIndex>EUR-EURIBOR-Telerate</floatingRateIndex>
+			<indexTenor>
+				<periodMultiplier>3</periodMultiplier>
+				<period>M</period>
+			</indexTenor>
+			<capRateSchedule id="Cap.bought">
+				<initialValue>0.0425</initialValue>
+				<buyer>Receiver</buyer>
+				<seller>Payer</seller>
+			</capRateSchedule>
+			<capRateSchedule id="DigitalCap.sold">
+				<initialValue>0.0425</initialValue>
+				<buyer>Payer</buyer>
+				<seller>Receiver</seller>
+			</capRateSchedule>
+			<digitalPayoffSchedule>
+				<strikeScheduleReference href="DigitalCap.sold"/>
+				<strikeCondition>Inclusive</strikeCondition>
+				<amountSchedule>
+					<initialValue>75000</initialValue>
+				</amountSchedule>
+			</digitalPayoffSchedule>
+		</digitalRateCalculation>
+		<dayCountFraction>ACT/360</dayCountFraction>
+	</calculation>
+</calculationPeriodAmount>
+			]]></programlisting>
+					</section>
+					<section name="Knock-out Cap">
+						<paragraph>A knock-out cap maintains a standard, continuous option payoff profile as long as the interest rate index fixes strictly between the primary strike rate and a designated knock-out strike barrier. If the index fixes above that knock-out barrier, the payoff for that specific calculation period drops to zero. This risk profile is mapped by combining a standard cap purchase at the primary strike with the sale of a conventional cap and a digital cap at the knock-out level. The digital cap's payoff rate is configured to equal the exact differential between the primary and knock-out strikes, offsetting the continuous cap payoff when the barrier is violated.</paragraph>
+						<programlisting><![CDATA[
+<calculationPeriodAmount>
+	<calculation>
+		<notionalSchedule>
+			<notionalStepSchedule>
+				<initialValue>100000000</initialValue>
+				<currency>EUR</currency>
+			</notionalStepSchedule>
+		</notionalSchedule>
+		<digitalRateCalculation>
+			<floatingRateIndex>EUR-EURIBOR-Telerate</floatingRateIndex>
+			<indexTenor>
+				<periodMultiplier>3</periodMultiplier>
+				<period>M</period>
+			</indexTenor>
+			<capRateSchedule id="Cap.bought">
+				<initialValue>0.0425</initialValue>
+				<buyer>Receiver</buyer>
+				<seller>Payer</seller>
+			</capRateSchedule>
+			<capRateSchedule id="Cap.sold">
+				<initialValue>0.0625</initialValue>
+				<buyer>Payer</buyer>
+				<seller>Receiver</seller>
+			</capRateSchedule>
+			<capRateSchedule id="DigitalCap.sold">
+				<initialValue>0.0625</initialValue>
+				<buyer>Payer</buyer>
+				<seller>Receiver</seller>
+			</capRateSchedule>
+			<digitalPayoffSchedule>
+				<strikeScheduleReference href="DigitalCap.sold"/>
+				<strikeCondition>Inclusive</strikeCondition>
+				<rateSchedule>
+					<initialValue>0.02</initialValue>
+				</rateSchedule>
+			</digitalPayoffSchedule>
+		</digitalRateCalculation>
+		<dayCountFraction>ACT/360</dayCountFraction>
+	</calculation>
+</calculationPeriodAmount>
+			]]></programlisting>
+					</section>
+				</section>
+				<section name="Design Rationale">
+					<paragraph>During the formulation of the digital cap/floor architecture, several structural design alternatives were evaluated and intentionally excluded based on schema design patterns:</paragraph>
+					<bullets>
+						<bullet><b>Direct Addition of Digital Elements to StrikeSchedule:</b> This approach was rejected because it distorts the semantic meaning of the common StrikeSchedule type and introduces redundant content into standard trades that do not feature digital payoffs.</bullet>
+						<bullet><b>Deriving a New Type from StrikeSchedule:</b> Creating a specialized subtype (e.g., digitalCapSchedule) would eliminate the need for an explicit reference element. However, this was rejected because the primary strike would then be bound to a completely different XML tag name depending on whether the trade had digital characteristics, violating the design objective of minimizing disruption to legacy ingestion engines.</bullet>
+						<bullet><b>Direct Extension from FloatingRateCalculation:</b> Extending directly from FloatingRateCalculation (similar to the InflationRateCalculation design) would yield similar instance documents in simple cases. However, it was rejected because it fails to establish the digital payoff as a formal component of the floating rate definition, and it would mathematically permit a document to construct a digital payoff block in the absolute absence of an associated strike schedule, resulting in invalid trade payloads.</bullet>
+						<bullet><b>Making the Strike Schedule Reference Optional:</b> Making the strike schedule reference optional in single-strike streams was evaluated. However, this would force systems to resolve references conditionally based on contextual parsing. Leaving it optional in the schema would require writing complex out-of-schema validation rules to enforce its presence only when multiple strike schedules exist.</bullet>
+					</bullets>
+					<paragraph>By establishing this design directly inside the InterestRateStream node, these digital payoff structures are uniformly accessible across both CapFloor and Swap product wrappers, fully accommodating standalone digital options, structured multi-leg options strategies, and embedded capped/floored swap legs. Note that the term "knock-out" within this interest rate derivative framework refers strictly to a per-calculation-period cash flow adjustment, which is entirely distinct from its meaning in FX barrier options where a barrier violation extinguishes the entire legal transaction.</paragraph>
+				</section>
+			</section>
+			<section name="Constant Maturity Swap (CMS) Spread Tenor">
+				<paragraph>Digital Caps/Floors are often traded in the context of CMS spreads. </paragraph>
+				<paragraph> To support common CMS spread structures, the FloatingRateCalculation has a choice between:</paragraph>
+				<bullets>
+					<bullet>The indexTenor, and</bullet>
+					<bullet>A spreadTenor construct, defined as a collection of exactly two “spread tenor” items, each with:
+					<bullets>
+						<bullet>indexTenor (e.g. 30Y, 10Y)</bullet>
+						<bullet>multiplier (which may be positive or negative)</bullet>
+					</bullets></bullet>
+				</bullets>	
+				<programlisting><![CDATA[
+<calculationPeriodAmount>
+	<calculation>
+		<notionalSchedule>
+			<notionalStepSchedule>
+				<initialValue>10000000.00</initialValue>
+                <currency>USD</currency>
+            </notionalStepSchedule>
+        </notionalSchedule>
+        <floatingRateCalculation>
+        	<floatingRateIndex>USD-ISDA-Swap Rate</floatingRateIndex>
+            <spreadTenor>
+				<indexTenor>
+                	<periodMultiplier>5</periodMultiplier>
+                    <period>Y</period>
+                </indexTenor>
+                <multiplier>1</multiplier>
+            </spreadTenor>
+            <spreadTenor>
+            	<indexTenor>
+                	<periodMultiplier>2</periodMultiplier>
+                    <period>Y</period>
+                </indexTenor>
+                <multiplier>-1</multiplier>
+            </spreadTenor>
+            <capRateSchedule>
+            	<initialValue>0.0275</initialValue>
+                <buyer>Receiver</buyer>
+                <seller>Payer</seller>
+            </capRateSchedule>
+		</floatingRateCalculation>
+        <dayCountFraction>ACT/360</dayCountFraction>
+	</calculation>
+</calculationPeriodAmount>
+					]]></programlisting>
+			</section>
 		</section>
 	</section>
 	<section name="Cash Settlement Provisions" view="!transparency">
