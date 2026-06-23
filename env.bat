@@ -47,7 +47,7 @@ set ORIGINALYEAR=2026
 
 rem this day refers to when the current build is published
 rem used in createEntities.bat
-set ORIGINALDATEDAY=22
+set ORIGINALDATEDAY=29
 
 rem this month refers to when the current build is published
 rem used in createEntities.bat
