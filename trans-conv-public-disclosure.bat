@@ -6,14 +6,13 @@ rem
 rem convert a legacy transparency message to a public disclosure message
 rem
 rem usage:
-rem trans-conv-public-disclosure [sourcedir] [destdir] [filename]
+rem trans-conv-public-disclosure [sourcedir] [destdir] [filename] [target_file_name]
 
 call env.bat transparency
 set SRC=%1
 set DESTDIR=%2
 set FN=%3
-
-set DESTFN=%FN%
+set DESTFN=%4
 
 echo Generate ver %SRC%\%FN% to %DESTDIR%\%DESTFN% 
 

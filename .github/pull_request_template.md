@@ -11,7 +11,7 @@ Provide a summary of this release, including:
 
 
 **Version:** X
-(`fpml-[major]-[minor]-[build]-[stage]-[iteration]`  or  `coding-scheme-[major]-[minor]`)
+(`fpml-[major]-[minor]-[build]-[stage]-[iteration]`  or  `fpml-coding-schemes-[major]-[minor]`)
 
 # Business or logic related?
 
@@ -35,7 +35,7 @@ Provide a summary of this release, including:
 
 Does this change belong to a Working Group request / proposal?
 
-- [ ] Cross Assed Class Product (XAPWG)
+- [ ] Cross Asset Class Product (XAPWG)
 - [ ] Architecture (AWG)
 - [ ] Regulatory Reporting (RPTWG)
 - [ ] Other (please specify): __________________
