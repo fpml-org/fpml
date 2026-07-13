@@ -18,5 +18,5 @@ call trans-conv-public-disclosure %SRCDIR% xml\transparency\new\legacy-product %
 rem echo   "@@@@"
 rem echo  "converting to flat"
 rem echo   "@@@@"
-call trans-conv-pubrpt-to-flat-prod xml\transparency\new\legacy-product xml\transparency\new\flat-product %SRCFN% %TRGFN%
+call trans-conv-pubrpt-to-flat-prod xml\transparency\new\legacy-product xml\transparency\new\flat-product %TRGFN% %TRGFN%
 
