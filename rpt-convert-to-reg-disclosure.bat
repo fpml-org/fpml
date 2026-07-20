@@ -28,16 +28,26 @@ del /q %SRC%\*.*~
 if NOT EXIST %SRC% goto notfound
 rem set DEST=intermediate\reg-report-full-product
 set DEST=%TARGET%\full-product
+set "DEPRECATEDDEST=%TARGET%\%DEPRECATEDFOLDERNAME%\full-product"
 
-if EXIST %DEST% goto conv
-MD %DEST%
+if NOT EXIST "%DEST%" MD "%DEST%"
+if NOT EXIST "%DEPRECATEDDEST%" MD "%DEPRECATEDDEST%"
 
 :conv
-echo Converting to generic reporting product [%SRC%] 
+echo Converting to generic reporting product [%SRC%]
 
-FOR %%I IN (%SRC%\*.xml) DO call rpt-conv-reg-disclosure %SRC% %DEST% %%~nI 
+setlocal EnableDelayedExpansion
+FOR %%I IN ("%SRC%\*%XMLEXTENSION%") DO (
+	
+	set "FN=%%~nI"
 
-
+	if "!FN:%DEPRECATEDFILENAMESTRING%=!" NEQ "!FN!" (
+		call rpt-conv-reg-disclosure %SRC% %DEPRECATEDDEST% %%~nI 
+	) else (
+		call rpt-conv-reg-disclosure %SRC% %DEST% %%~nI 
+	)
+)
+endlocal
 
 goto end
 

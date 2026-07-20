@@ -63,12 +63,8 @@ FOR %%I IN ("%SRC%\*%XMLEXTENSION%") DO (
 	set "FN=%%~nI"
 
 	if "!FN:%DEPRECATEDFILENAMESTRING%=!" NEQ "!FN!" (
-		rem echo The string contains "%DEPRECATEDFILENAMESTRING%"
-		rem FIX: Removed quotes around the call arguments to prevent quote-injection
 		call generate-example %SRC% %DEPRECATEDDEST% %%~nI %VERSION% %VIEW% %DEPRECATEDBUMP%
 	) else (
-		rem echo The string DOES NOT contain "%DEPRECATEDFILENAMESTRING%"
-		rem FIX: Removed quotes around the call arguments to prevent quote-injection
 		call generate-example %SRC% %DEST% %%~nI %VERSION% %VIEW% %BUMP%
 	)
 )
