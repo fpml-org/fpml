@@ -19,8 +19,7 @@ if not "%1" == "" set TARGET= %1
 call env.bat recordkeeping
 :generate
 
-rem set SRC=%SCRIPTTMPDIR%
-set SRC=intermediate
+set SRC=%SCRIPTTMPDIR%
 rem echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
@@ -40,12 +39,15 @@ setlocal EnableDelayedExpansion
 FOR %%I IN ("%SRC%\*%XMLEXTENSION%") DO (
 	
 	set "FN=%%~nI"
+	
+rem Forcing deprecation since the source does not contain deprecated in its filename.
 
-	if "!FN:%DEPRECATEDFILENAMESTRING%=!" NEQ "!FN!" (
-		call rpt-conv-reg-disclosure %SRC% %DEPRECATEDDEST% %%~nI 
-	) else (
-		call rpt-conv-reg-disclosure %SRC% %DEST% %%~nI 
-	)
+rem	if "!FN:%DEPRECATEDFILENAMESTRING%=!" NEQ "!FN!" (
+rem		call rpt-conv-reg-disclosure %SRC% %DEPRECATEDDEST% %%~nI 
+rem	) else (
+rem		call rpt-conv-reg-disclosure %SRC% %DEST% %%~nI 
+rem	)
+	call rpt-conv-reg-disclosure %SRC% %DEPRECATEDDEST% %%~nI 
 )
 endlocal
 

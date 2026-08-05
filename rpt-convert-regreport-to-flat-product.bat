@@ -19,7 +19,7 @@ if not "%1" == "" set TARGET= %1
 call env.bat recordkeeping
 :generate
 
-set SRC=%TARGET%\full-product
+set SRC=%TARGET%\deprecated\full-product
 rem echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
