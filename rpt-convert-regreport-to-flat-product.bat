@@ -19,7 +19,7 @@ if not "%1" == "" set TARGET= %1
 call env.bat recordkeeping
 :generate
 
-set SRC=%TARGET%\full-product
+set SRC=%TARGET%\deprecated\full-product
 rem echo SRC1 is %SRC%
 
 del /q %SRC%\*.*~
@@ -28,16 +28,26 @@ if NOT EXIST %SRC% goto notfound
 rem set DEST=intermediate\reg-report-full-product
 rem set DEST=xml\reg-reporting\reg-report-flat-product
 set DEST=%TARGET%\flat-product
+set "DEPRECATEDDEST=%TARGET%\%DEPRECATEDFOLDERNAME%\flat-product"
 
-if EXIST %DEST% goto conv
-MD %DEST%
+if NOT EXIST "%DEST%" MD "%DEST%"
+if NOT EXIST "%DEPRECATEDDEST%" MD "%DEPRECATEDDEST%"
 
 :conv
 echo Converting to generic reporting product [%SRC%] 
 
-FOR %%I IN (%SRC%\*.xml) DO call rpt-conv-regrpt-to-flat-prod %SRC% %DEST% %%~nI 
+setlocal EnableDelayedExpansion
+FOR %%I IN ("%SRC%\*%XMLEXTENSION%") DO (
+	
+	set "FN=%%~nI"
 
-
+	if "!FN:%DEPRECATEDFILENAMESTRING%=!" NEQ "!FN!" (
+		call rpt-conv-regrpt-to-flat-prod %SRC% %DEPRECATEDDEST% %%~nI 
+	) else (
+		call rpt-conv-regrpt-to-flat-prod %SRC% %DEST% %%~nI 
+	)
+)
+endlocal
 
 goto end
 

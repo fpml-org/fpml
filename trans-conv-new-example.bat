@@ -14,9 +14,9 @@ set TRGFN=%3
 
 echo convert %SRCDIR% %SRCFN%
 
-call trans-conv-public-disclosure %SRCDIR% xml\transparency\new\legacy-product %SRCFN% %TRGFN%
+call trans-conv-public-disclosure %SRCDIR% xml\transparency\deprecated\new\legacy-product %SRCFN% %TRGFN%
 rem echo   "@@@@"
 rem echo  "converting to flat"
 rem echo   "@@@@"
-call trans-conv-pubrpt-to-flat-prod xml\transparency\new\legacy-product xml\transparency\new\flat-product %TRGFN% %TRGFN%
+call trans-conv-pubrpt-to-flat-prod xml\transparency\deprecated\new\legacy-product xml\transparency\deprecated\new\flat-product %TRGFN% %TRGFN%
 

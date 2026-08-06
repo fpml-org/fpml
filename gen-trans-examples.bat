@@ -38,17 +38,32 @@ rem if NOT "%GENPREFIX%" == "" set SRC=%SOURCEDIR%\%GENPREFIX%examples\%GENGROUP
 rem echo SRC2 is %SRC%
 set BUMP=0
 if NOT "%GENPREFIX%" == "" set BUMP=1
+set /A DEPRECATEDBUMP=BUMP+1
 
 if NOT EXIST %SRC% goto notfound
 set DEST=%XMLDIR%\%TRANSPARENCY%\%GENERATED%-%GENPREFIX%%GENGROUP%
+set "DEPRECATEDDEST=%XMLDIR%\%SRCVIEW%\%DEPRECATEDFOLDERNAME%\%PREFIX%%GROUP%"
 
-if EXIST %DEST% goto conv
-MD %DEST%
+if NOT EXIST "%DEST%" MD "%DEST%"
+if NOT EXIST "%DEPRECATEDDEST%" MD "%DEPRECATEDDEST%"
 
 :conv
 echo Converting examples for [%SRC%] version %VERSION% into %DEST% with bump=%BUMP% and 
 
 FOR %%I IN (%SRC%\*%XMLEXTENSION%) DO call gen-trans %SRC% %DEST% %%~nI %VERSION% %SRCVIEW% %BUMP%
+
+setlocal EnableDelayedExpansion
+FOR %%I IN ("%SRC%\*%XMLEXTENSION%") DO (
+	
+	set "FN=%%~nI"
+
+	if "!FN:%DEPRECATEDFILENAMESTRING%=!" NEQ "!FN!" (
+		call gen-trans %SRC% %DEPRECATEDDEST% %%~nI %VERSION% %SRCVIEW% %DEPRECATEDBUMP%
+	) else (
+		call gen-trans %SRC% %DEST% %%~nI %VERSION% %SRCVIEW% %BUMP%
+	)
+)
+endlocal
 
 FOR /d %%I IN (%SRC%\*.*) DO call gen-trans-examples %%~nI 
 
