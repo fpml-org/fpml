@@ -1,8 +1,8 @@
 
 echo trans gen public disclosure examples
-if not exist xml\transparency\new md xml\transparency\new
-if not exist xml\transparency\new\legacy-product md xml\transparency\new\legacy-product
-if not exist xml\transparency\new\flat-product md xml\transparency\new\flat-product
+if not exist xml\transparency\deprecated\new md xml\transparency\deprecated\new
+if not exist xml\transparency\deprecated\new\legacy-product md xml\transparency\deprecated\new\legacy-product
+if not exist xml\transparency\deprecated\new\flat-product md xml\transparency\deprecated\new\flat-product
 
 call trans-conv-new-example xml\transparency\generated-products\interest-rate-derivatives ird-ex01-vanilla-swap deprecated-ird-ex01-vanilla-swap
 
