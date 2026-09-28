@@ -50,15 +50,17 @@ rem call tidy-schemas %XMLDIR%\%VIEW%
 if /i "%SCOPE%" == "%SCHEMA%" goto end
 del /s /q %TARGET%\*%XMLEXTENSION% > NUL 2>&1
 call generate-view-examples %VERSION% %VIEW%
-if "%VIEW%" == "%LEGAL%" goto gen
 call tidy-examples %XMLDIR%\%VIEW%
 
 if "%VIEW%" == "%CONFIRMATION%" goto excelConfirmation
+if "%VIEW%" == "%LEGAL%" goto wordLegal
 goto gen
 
 :excelConfirmation
 copy "%SOURCEDIR%\%CONFIRMATION%%VIEWEXAMPLESDIR%\business-processes\execution-advice\Message Sequence Examples%EXCELEXTENSION%" "%XMLDIR%\%CONFIRMATION%\business-processes\execution-advice\Message Sequence Examples%EXCELEXTENSION%"
 
+:wordLegal
+copy "%SOURCEDIR%\%LEGAL%%VIEWEXAMPLESDIR%\legal-document\legal-ex03-scsa-2013-new-york.docx" "%XMLDIR%\%LEGAL%\legal-document"
 
 :gen
 if "%VIEW%" == "%TRANSPARENCY%" goto trans
