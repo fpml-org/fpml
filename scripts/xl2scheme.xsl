@@ -10,7 +10,9 @@
 	<xsl:variable name="excel.data.file.name" select="'../fpml_reference_data.xml'"/>
 
 	<xsl:param name="pwd"/>
-	<xsl:param name="extended" select="'demo'" />
+	<!-- extended: 'basic' (public codelist, partial metadata only), 'sample' (enhanced demo codelist, FRO sample indices only),
+	     'full' (enhanced codelist), 'majors', 'none' -->
+	<xsl:param name="extended" select="'basic'" />
 	<xsl:param name="filter.currency" />
 	<xsl:param name="scope"/>
 	<xsl:variable name="notscope" select="concat('!', $scope)"/>
@@ -20,10 +22,21 @@
 	<xsl:variable name="smallcase" select="'abcdefghijklmnopqrstuvwxyz1234567890_-'" />
 	<xsl:variable name="uppercase" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890_-'" />
 
-	<xsl:variable name="is.extended" select="$extended = 'full'" />
+	<xsl:variable name="is.extended" select="$extended = 'full' or $extended = 'sample'" />
 
-	<xsl:variable name="demo.extended.currencies.TF">
-		<currency>CAD</currency>
+	<!-- Enhanced sample: one representative 2021 ISDA FRO per currency, published as a separate demo codelist -->
+	<xsl:variable name="sample.indices.TF">
+		<index currency="CAD">CAD-CORRA</index>
+		<index currency="EUR">EUR-EuroSTR</index>
+		<index currency="GBP">GBP-SONIA</index>
+		<index currency="USD">USD-SOFR</index>
+	</xsl:variable>
+	<xsl:variable name="sample.indices" select="common:node-set($sample.indices.TF)/*"/>
+
+	<xsl:variable name="sample.currencies.TF">
+		<xsl:for-each select="common:node-set($sample.indices.TF)/*">
+			<currency><xsl:value-of select="@currency"/></currency>
+		</xsl:for-each>
 	</xsl:variable>
 
 	<xsl:variable name="major.currencies.TF">
@@ -39,9 +52,6 @@
 
 	<xsl:variable name="extended.currencies">
 		<xsl:choose>
-			<xsl:when test="$extended='demo'">
-				<xsl:copy-of select="common:node-set($demo.extended.currencies.TF)"/>
-			</xsl:when>
 			<xsl:when test="$extended='majors'">
 				<xsl:copy-of select="common:node-set($major.currencies.TF)"/>
 			</xsl:when>
@@ -49,10 +59,14 @@
 		</xsl:choose>
 	</xsl:variable>
 
+	<!-- in the basic codelist no index gets full metadata; elsewhere full metadata follows extended.currencies (empty = all) -->
+	<xsl:variable name="full.metadata.allowed" select="$extended != 'basic'"/>
+
 	<xsl:variable name="filename.suffix">
 		<xsl:choose>
-			<xsl:when test="$extended='demo'"/>
+			<xsl:when test="$extended='basic'"/>
 			<xsl:when test="$extended='none'"/>
+			<xsl:when test="$extended='sample'">-sample</xsl:when>
 			<xsl:when test="$extended='majors'">-majors</xsl:when>
 			<xsl:otherwise>-full</xsl:otherwise>
 		</xsl:choose>
@@ -157,6 +171,9 @@
 
 <xsl:template match = "codingSchemes" >
 	<xsl:choose>
+		<xsl:when test="$extended = 'sample'">
+			<xsl:apply-templates select = "floatingRateOptions[@inEnhanced='YES']"  mode="generate-file"/>
+		</xsl:when>
 		<xsl:when test="$is.extended">
 			<xsl:apply-templates select = "*[@inEnhanced='YES']"  mode="generate-file"/>
 		</xsl:when>
@@ -187,6 +204,7 @@
 		<xsl:variable name="filename">
 			<xsl:value-of select="substring-before(@fileName,'.')"/>
 			<!-- <xsl:value-of select="$filename.suffix"/> -->
+			<xsl:if test="$extended = 'sample'"><xsl:value-of select="$filename.suffix"/></xsl:if>
 			<xsl:text>.</xsl:text>
 			<xsl:value-of select="substring-after(@fileName,'.')"/>
 		</xsl:variable>
@@ -223,6 +241,9 @@
 
 	<xsl:template name="confidentiality" >
 		<xsl:choose>
+			<xsl:when test="$extended = 'sample'">
+				<doc:confidentiality>This document is a sample of the enhanced FpML coding schemes, provided for evaluation purposes. The complete enhanced coding schemes are available by subscription through ISDA MyLibrary.</doc:confidentiality>
+			</xsl:when>
 			<xsl:when test="$is.extended">
 				<doc:confidentiality>This document contains proprietary data provided under license.  This data may not be shared beyond the terms of the license under which it was provided.</doc:confidentiality>
 			</xsl:when>
@@ -346,6 +367,27 @@
 				<Data Type="structured">
 					<Annotation>
 						<xsl:choose>
+							<xsl:when test="$extended = 'sample'">
+								<Description>
+									<doc:description>This is a sample of the enhanced floating rate index coding scheme. It contains one representative 2021 ISDA FRO for each of the currencies listed below, with full metadata. The complete enhanced coding scheme is available by subscription through ISDA MyLibrary.</doc:description>
+									<doc:disclaimer>This metadata is only relevant if the floating rate index code is used as an ISDA-defined Floating Rate Option as part of a Transaction as defined under the ISDA Definitions.  For any other use of this floating rate index code (for instance as part of a loan transaction), the metadata is not applicable.</doc:disclaimer>
+								</Description>
+								<AppInfo>
+									<doc:currencies>
+										<xsl:copy-of select="common:node-set($sample.currencies.TF)/*"/>
+									</doc:currencies>
+									<xsl:call-template name="document-fro-metadata"/>
+								</AppInfo>
+							</xsl:when>
+							<xsl:when test="$extended = 'basic'">
+								<Description>
+									<doc:description>Partial metadata is supplied for all ISDA FROs. Full metadata is available in the enhanced version of the coding schemes.</doc:description>
+									<doc:disclaimer>This metadata is only relevant if the floating rate index code is used as an ISDA-defined Floating Rate Option as part of a Transaction as defined under the ISDA Definitions.  For any other use of this floating rate index code (for instance as part of a loan transaction), the metadata is not applicable.</doc:disclaimer>
+								</Description>
+								<AppInfo>
+									<xsl:call-template name="document-fro-metadata"/>
+								</AppInfo>
+							</xsl:when>
 							<xsl:when test="count($extended.currencies/*) =0">
 								<Description>
 									<doc:description>Full metadata is supplied for 2021 ISDA FROs in all currencies. Partial metada is provided for non-2021 FROs.</doc:description>
@@ -518,6 +560,9 @@
 	<xsl:template match="floatingRateOptions" mode="generate-rows" >
 		<xsl:variable name="rows">
 			<xsl:choose>
+				<xsl:when test="$extended = 'sample'">
+					<xsl:apply-templates select="index[name = $sample.indices]" />
+				</xsl:when>
 				<xsl:when test="string-length($filter.currency) &gt; 0">
 					<xsl:apply-templates select="index[currency=$filter.currency]" />
 				</xsl:when>
@@ -692,7 +737,7 @@
 
 	<xsl:template match="index" mode="extended-definitions" priority="-1">
 		<xsl:variable name="ccy" select="currency"/>
-		<xsl:if test="count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy]">
+		<xsl:if test="$full.metadata.allowed and (count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy])">
 			<xsl:apply-templates mode="output-extended-definitions" select="."/>
 		</xsl:if>
 	</xsl:template>
@@ -715,7 +760,7 @@
 	<xsl:template match="index" mode="extended-calc-params" priority="-1">
 		<xsl:variable name="ccy" select="currency"/>
 		<xsl:choose>
-			<xsl:when test="count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy]">
+			<xsl:when test="$full.metadata.allowed and (count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy])">
 				<xsl:apply-templates mode="output-extended-calc-params" select="."/>
 			</xsl:when>
 			<xsl:otherwise>
