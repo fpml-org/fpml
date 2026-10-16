@@ -10,7 +10,7 @@
 	<xsl:variable name="excel.data.file.name" select="'../fpml_reference_data.xml'"/>
 
 	<xsl:param name="pwd"/>
-	<!-- extended: 'basic' (public codelist, partial metadata only), 'sample' (enhanced demo codelist, FRO sample indices only),
+	<!-- extended: 'basic' (public codelist, partial metadata only), 'sample' (enhanced demo codelist, FRO and CRP sample entries only),
 	     'full' (enhanced codelist), 'majors', 'none' -->
 	<xsl:param name="extended" select="'basic'" />
 	<xsl:param name="filter.currency" />
@@ -38,6 +38,14 @@
 			<currency><xsl:value-of select="@currency"/></currency>
 		</xsl:for-each>
 	</xsl:variable>
+
+	<!-- Enhanced sample: representative Commodity Reference Prices across asset classes and currencies -->
+	<xsl:variable name="sample.crps.TF">
+		<crp>AGRI-CORN-CBOT</crp>
+		<crp>ENER-NATURAL GAS-HENRY HUB-NYMEX</crp>
+		<crp>ENER-NATURAL GAS-TTF MONTH AHEAD-LEBA</crp>
+	</xsl:variable>
+	<xsl:variable name="sample.crps" select="common:node-set($sample.crps.TF)/*"/>
 
 	<xsl:variable name="major.currencies.TF">
 		<currency>USD</currency>
@@ -172,7 +180,7 @@
 <xsl:template match = "codingSchemes" >
 	<xsl:choose>
 		<xsl:when test="$extended = 'sample'">
-			<xsl:apply-templates select = "floatingRateOptions[@inEnhanced='YES']"  mode="generate-file"/>
+			<xsl:apply-templates select = "floatingRateOptions[@inEnhanced='YES'] | commodityReferencePrices[@inEnhanced='YES']"  mode="generate-file"/>
 		</xsl:when>
 		<xsl:when test="$is.extended">
 			<xsl:apply-templates select = "*[@inEnhanced='YES']"  mode="generate-file"/>
@@ -191,7 +199,15 @@
 
 
 <xsl:template match="*[@fileName]" priority="1" mode="generate-file">
-	<xsl:result-document href="{$pwd}/{@fileName}">
+	<xsl:variable name="filename">
+		<xsl:choose>
+			<xsl:when test="$extended = 'sample'">
+				<xsl:value-of select="concat(substring-before(@fileName,'.'), $filename.suffix, '.', substring-after(@fileName,'.'))"/>
+			</xsl:when>
+			<xsl:otherwise><xsl:value-of select="@fileName"/></xsl:otherwise>
+		</xsl:choose>
+	</xsl:variable>
+	<xsl:result-document href="{$pwd}/{$filename}">
 		<xsl:apply-templates select="." mode="generate-data"/>
 	</xsl:result-document>
 </xsl:template>
@@ -423,6 +439,15 @@
 				<Data Type="structured">
 					<Annotation>
 						<xsl:choose>
+							<xsl:when test="$extended = 'sample'">
+								<Description>
+									<doc:description>This is a sample of the enhanced commodity reference price coding scheme. It contains a small number of representative Commodity Reference Prices, with full metadata. The complete enhanced coding scheme is available by subscription through ISDA MyLibrary.</doc:description>
+									<doc:disclaimer>This metadata is only relevant for the enhanced version of the CRP coding scheme.</doc:disclaimer>
+								</Description>
+								<AppInfo>
+									<xsl:call-template name="document-crp-metadata"/>
+								</AppInfo>
+							</xsl:when>
 							<xsl:when test="count($extended.currencies/*) =0">
 								<Description>
 									<doc:description>Metadata for Commodity Reference Prices</doc:description>
@@ -546,6 +571,27 @@
 	<xsl:template match="*" mode="generate-rows" >
 		<xsl:variable name="rows">
 			<xsl:apply-templates select="*" mode="generate-row"/>
+		</xsl:variable>
+		<SimpleCodeList>
+			<xsl:for-each select="$rows/Row">
+				<xsl:sort select = "@sortval" data-type="text" order="ascending" />
+				<xsl:copy>
+					<xsl:copy-of select="*"/>
+				</xsl:copy>
+			</xsl:for-each>
+		</SimpleCodeList>
+	</xsl:template>
+
+	<xsl:template match="commodityReferencePrices" mode="generate-rows" >
+		<xsl:variable name="rows">
+			<xsl:choose>
+				<xsl:when test="$extended = 'sample'">
+					<xsl:apply-templates select="crp[name = $sample.crps]" mode="generate-row"/>
+				</xsl:when>
+				<xsl:otherwise>
+					<xsl:apply-templates select="*" mode="generate-row"/>
+				</xsl:otherwise>
+			</xsl:choose>
 		</xsl:variable>
 		<SimpleCodeList>
 			<xsl:for-each select="$rows/Row">
