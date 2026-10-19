@@ -10,9 +10,7 @@
 	<xsl:variable name="excel.data.file.name" select="'../fpml_reference_data.xml'"/>
 
 	<xsl:param name="pwd"/>
-	<!-- extended: 'basic' (public codelist, partial metadata only), 'sample' (enhanced demo codelist, FRO and CRP sample entries only),
-	     'full' (enhanced codelist), 'majors', 'none' -->
-	<xsl:param name="extended" select="'basic'" />
+	<xsl:param name="extended" select="'demo'" />
 	<xsl:param name="filter.currency" />
 	<xsl:param name="scope"/>
 	<xsl:variable name="notscope" select="concat('!', $scope)"/>
@@ -22,30 +20,11 @@
 	<xsl:variable name="smallcase" select="'abcdefghijklmnopqrstuvwxyz1234567890_-'" />
 	<xsl:variable name="uppercase" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890_-'" />
 
-	<xsl:variable name="is.extended" select="$extended = 'full' or $extended = 'sample'" />
+	<xsl:variable name="is.extended" select="$extended = 'full'" />
 
-	<!-- Enhanced sample: one representative 2021 ISDA FRO per currency, published as a separate demo codelist -->
-	<xsl:variable name="sample.indices.TF">
-		<index currency="CAD">CAD-CORRA</index>
-		<index currency="EUR">EUR-EuroSTR</index>
-		<index currency="GBP">GBP-SONIA</index>
-		<index currency="USD">USD-SOFR</index>
+	<xsl:variable name="demo.extended.currencies.TF">
+		<currency>CAD</currency>
 	</xsl:variable>
-	<xsl:variable name="sample.indices" select="common:node-set($sample.indices.TF)/*"/>
-
-	<xsl:variable name="sample.currencies.TF">
-		<xsl:for-each select="common:node-set($sample.indices.TF)/*">
-			<currency><xsl:value-of select="@currency"/></currency>
-		</xsl:for-each>
-	</xsl:variable>
-
-	<!-- Enhanced sample: representative Commodity Reference Prices across asset classes and currencies -->
-	<xsl:variable name="sample.crps.TF">
-		<crp>AGRI-CORN-CBOT</crp>
-		<crp>ENER-NATURAL GAS-HENRY HUB-NYMEX</crp>
-		<crp>ENER-NATURAL GAS-TTF MONTH AHEAD-LEBA</crp>
-	</xsl:variable>
-	<xsl:variable name="sample.crps" select="common:node-set($sample.crps.TF)/*"/>
 
 	<xsl:variable name="major.currencies.TF">
 		<currency>USD</currency>
@@ -60,6 +39,9 @@
 
 	<xsl:variable name="extended.currencies">
 		<xsl:choose>
+			<xsl:when test="$extended='demo'">
+				<xsl:copy-of select="common:node-set($demo.extended.currencies.TF)"/>
+			</xsl:when>
 			<xsl:when test="$extended='majors'">
 				<xsl:copy-of select="common:node-set($major.currencies.TF)"/>
 			</xsl:when>
@@ -67,14 +49,10 @@
 		</xsl:choose>
 	</xsl:variable>
 
-	<!-- in the basic codelist no index gets full metadata; elsewhere full metadata follows extended.currencies (empty = all) -->
-	<xsl:variable name="full.metadata.allowed" select="$extended != 'basic'"/>
-
 	<xsl:variable name="filename.suffix">
 		<xsl:choose>
-			<xsl:when test="$extended='basic'"/>
+			<xsl:when test="$extended='demo'"/>
 			<xsl:when test="$extended='none'"/>
-			<xsl:when test="$extended='sample'">-sample</xsl:when>
 			<xsl:when test="$extended='majors'">-majors</xsl:when>
 			<xsl:otherwise>-full</xsl:otherwise>
 		</xsl:choose>
@@ -141,7 +119,7 @@
 	<!-- skip fros that are not linked to any Definition -->
 	<xsl:template match="index[not(supportedDefinition) and not(inOtherDoc='YES')]" mode="generate-row-html" priority="10"/>
 
-        <xsl:template match="*" mode="generate-row-html" priority="-1">
+    <xsl:template match="*" mode="generate-row-html" priority="-1">
 		<xsl:variable name="code">
 			<xsl:apply-templates select="." mode="generate-row-code"/>
 		</xsl:variable> 
@@ -179,9 +157,6 @@
 
 <xsl:template match = "codingSchemes" >
 	<xsl:choose>
-		<xsl:when test="$extended = 'sample'">
-			<xsl:apply-templates select = "floatingRateOptions[@inEnhanced='YES'] | commodityReferencePrices[@inEnhanced='YES']"  mode="generate-file"/>
-		</xsl:when>
 		<xsl:when test="$is.extended">
 			<xsl:apply-templates select = "*[@inEnhanced='YES']"  mode="generate-file"/>
 		</xsl:when>
@@ -199,15 +174,7 @@
 
 
 <xsl:template match="*[@fileName]" priority="1" mode="generate-file">
-	<xsl:variable name="filename">
-		<xsl:choose>
-			<xsl:when test="$extended = 'sample'">
-				<xsl:value-of select="concat(substring-before(@fileName,'.'), $filename.suffix, '.', substring-after(@fileName,'.'))"/>
-			</xsl:when>
-			<xsl:otherwise><xsl:value-of select="@fileName"/></xsl:otherwise>
-		</xsl:choose>
-	</xsl:variable>
-	<xsl:result-document href="{$pwd}/{$filename}">
+	<xsl:result-document href="{$pwd}/{@fileName}">
 		<xsl:apply-templates select="." mode="generate-data"/>
 	</xsl:result-document>
 </xsl:template>
@@ -220,7 +187,6 @@
 		<xsl:variable name="filename">
 			<xsl:value-of select="substring-before(@fileName,'.')"/>
 			<!-- <xsl:value-of select="$filename.suffix"/> -->
-			<xsl:if test="$extended = 'sample'"><xsl:value-of select="$filename.suffix"/></xsl:if>
 			<xsl:text>.</xsl:text>
 			<xsl:value-of select="substring-after(@fileName,'.')"/>
 		</xsl:variable>
@@ -257,9 +223,6 @@
 
 	<xsl:template name="confidentiality" >
 		<xsl:choose>
-			<xsl:when test="$extended = 'sample'">
-				<doc:confidentiality>This document is a sample of the enhanced FpML coding schemes, provided for evaluation purposes. The complete enhanced coding schemes are available by subscription through ISDA MyLibrary.</doc:confidentiality>
-			</xsl:when>
 			<xsl:when test="$is.extended">
 				<doc:confidentiality>This document contains proprietary data provided under license.  This data may not be shared beyond the terms of the license under which it was provided.</doc:confidentiality>
 			</xsl:when>
@@ -307,6 +270,16 @@
 			</Description>
 		</Annotation>
 	</xsl:template>
+	<xsl:template match="settlementRateOptions" mode="generate-description" >
+		<Annotation>
+			<Description>
+				<doc:definition>Defines a scheme of settlement rate options specified in the 2026 FX Definitions Settlement Rate Options Matrix and, for deprecated values, the Annex A to the 1998 FX and Currency Option Definitions. The codes correspond to their respective ISDA/EMTA Settlement Rate Option only in the context of a transaction incorporating the corresponding contractual definitions.</doc:definition>
+				<doc:publicationDate><xsl:value-of select="@publicationDate"/></doc:publicationDate>
+				<xsl:call-template name="confidentiality"/>
+				<doc:disclaimer>The Settlement Rate Option Provider column identifies the body that publishes the rate, without prejudice to the ability of the parties to use any other publication source or service that makes the Spot Rate available, as agreed by the parties.</doc:disclaimer>
+			</Description>
+		</Annotation>
+	</xsl:template>
 
 	<xsl:template match="*" mode="generate-identification" >
 		<Identification>
@@ -336,6 +309,7 @@
 	<xsl:template match="businessCenters" mode="code-definition" >The unique string/code identifying the business center, usually a 4-character code based on a 2-character ISO country code and a 2 character code for the city, but with exceptions for special cases such as index publication calendars, as described above.</xsl:template>
 	<xsl:template match="administrators" mode="code-definition" >The unique string/code identifying the administrator.</xsl:template>
 	<xsl:template match="benchmarks" mode="code-definition" >The unique string/code identifying the benchmark rate.</xsl:template>
+	<xsl:template match="settlementRateOptions" mode="code-definition" >The unique string identifying the Settlement Rate Option, in the form DEFINED.TERM/SROCODE, e.g. CNY.SAEC/CNY01</xsl:template>
 	<xsl:template match="*" mode="code-definition" >The unique string/code identifying the value</xsl:template>
 
 	<xsl:template match="*" mode="generate-columnset" >
@@ -365,6 +339,13 @@
 							</Description>
 						</Annotation>
 					</xsl:if>
+					<xsl:if test="local-name(.) = 'settlementRateOptions'">
+						<Annotation>
+							<Description>
+								<doc:field name="SRO annotations" >Does not provide the actual Settlement Rate Option definition, but rather points the user to the place where the definition can be found, e.g. Per the 2026 FX Definitions Settlement Rate Options Matrix, as amended through the date on which parties enter into the relevant transaction.</doc:field>
+							</Description>
+						</Annotation>
+					</xsl:if>
 				</Data>
 			</Column>
 			<xsl:apply-templates mode="generate-metadata-description" select="."/>
@@ -375,7 +356,28 @@
 		</ColumnSet>
 	</xsl:template>
 
+	<xsl:template match="settlementRateOptions" mode="generate-metadata-description" >
+		<xsl:if test="$extended != 'none' and $is.extended">
+			<Column Id="Metadata" Use="optional">
+				<ShortName>Metadata</ShortName>
+				<Data Type="structured">
+					<Annotation>
 
+								<Description>
+									<doc:description>Full metadata is supplied for Settlement Rate Options published in the 2026 FX Definitions Settlement Rate Options Matrix. Partial metadata, limited to lifecycle and deprecation information, is provided for values retained from earlier publications.</doc:description>
+									<doc:disclaimer>This metadata is only relevant if the settlement rate option code is used as an ISDA/EMTA-defined Settlement Rate Option as part of a Transaction as defined under the FX Definitions. For any other use of this code, the metadata is not applicable.</doc:disclaimer>
+								</Description>
+								<AppInfo>
+									<xsl:call-template name="document-sro-metadata"/>
+								</AppInfo>
+
+
+					</Annotation>
+				</Data>
+			</Column>
+		</xsl:if>
+	</xsl:template>
+	
 	<xsl:template match="floatingRateOptions" mode="generate-metadata-description" >
 		<xsl:if test="$extended != 'none'">
 			<Column Id="Metadata" Use="optional">
@@ -383,27 +385,6 @@
 				<Data Type="structured">
 					<Annotation>
 						<xsl:choose>
-							<xsl:when test="$extended = 'sample'">
-								<Description>
-									<doc:description>This is a sample of the enhanced floating rate index coding scheme. It contains one representative 2021 ISDA FRO for each of the currencies listed below, with full metadata. The complete enhanced coding scheme is available by subscription through ISDA MyLibrary.</doc:description>
-									<doc:disclaimer>This metadata is only relevant if the floating rate index code is used as an ISDA-defined Floating Rate Option as part of a Transaction as defined under the ISDA Definitions.  For any other use of this floating rate index code (for instance as part of a loan transaction), the metadata is not applicable.</doc:disclaimer>
-								</Description>
-								<AppInfo>
-									<doc:currencies>
-										<xsl:copy-of select="common:node-set($sample.currencies.TF)/*"/>
-									</doc:currencies>
-									<xsl:call-template name="document-fro-metadata"/>
-								</AppInfo>
-							</xsl:when>
-							<xsl:when test="$extended = 'basic'">
-								<Description>
-									<doc:description>Partial metadata is supplied for all ISDA FROs. Full metadata is available in the enhanced version of the coding schemes.</doc:description>
-									<doc:disclaimer>This metadata is only relevant if the floating rate index code is used as an ISDA-defined Floating Rate Option as part of a Transaction as defined under the ISDA Definitions.  For any other use of this floating rate index code (for instance as part of a loan transaction), the metadata is not applicable.</doc:disclaimer>
-								</Description>
-								<AppInfo>
-									<xsl:call-template name="document-fro-metadata"/>
-								</AppInfo>
-							</xsl:when>
 							<xsl:when test="count($extended.currencies/*) =0">
 								<Description>
 									<doc:description>Full metadata is supplied for 2021 ISDA FROs in all currencies. Partial metada is provided for non-2021 FROs.</doc:description>
@@ -439,15 +420,6 @@
 				<Data Type="structured">
 					<Annotation>
 						<xsl:choose>
-							<xsl:when test="$extended = 'sample'">
-								<Description>
-									<doc:description>This is a sample of the enhanced commodity reference price coding scheme. It contains a small number of representative Commodity Reference Prices, with full metadata. The complete enhanced coding scheme is available by subscription through ISDA MyLibrary.</doc:description>
-									<doc:disclaimer>This metadata is only relevant for the enhanced version of the CRP coding scheme.</doc:disclaimer>
-								</Description>
-								<AppInfo>
-									<xsl:call-template name="document-crp-metadata"/>
-								</AppInfo>
-							</xsl:when>
 							<xsl:when test="count($extended.currencies/*) =0">
 								<Description>
 									<doc:description>Metadata for Commodity Reference Prices</doc:description>
@@ -471,6 +443,37 @@
 				</Data>
 			</Column>
 		</xsl:if>
+	</xsl:template>
+	
+	<xsl:template name="document-sro-metadata" >
+		<doc:field name="SRO Code" section="doc:definition" tagName="doc:sroCode" source="2026 SRO Matrix">The short alphanumeric code published alongside the defined term, and the stable identifier across publications. e.g. CNY01</doc:field>
+        <doc:field name="SRO Defined Term" section="doc:definition" tagName="doc:definedTerm" source="2026 SRO Matrix">The quoted defined term as it appears in the matrix heading. e.g. CNY SAEC</doc:field>
+        <doc:field name="Reference in 1998 FX Definitions" section="doc:definition" tagName="doc:reference[@version='1998']" source="Annex A">Annex A to the 1998 FX and Currency Option Definitions includes the SRO.</doc:field>
+        <doc:field name="Reference in 2026 FX Definitions" section="doc:definition" tagName="doc:reference[@version='2026']" source="2026 SRO Matrix">The 2026 FX Definitions Settlement Rate Options Matrix includes the SRO.</doc:field>
+        <doc:field name="Start Date" section="doc:definition" tagName="doc:startDate" source="Publication calendar">The publication date on which the SRO first appeared. e.g. 2017-11-19</doc:field>
+        <doc:field name="First Defined In" section="doc:definition" tagName="doc:firstDefinedIn" source="Publication calendar">The publication version in which the SRO was first defined. e.g. 1998 v1</doc:field>
+        <doc:field name="Update Date" section="doc:definition" tagName="doc:updateDate" source="Publication calendar">The publication date on which the SRO was last changed. e.g. 2024-12-03</doc:field>
+        <doc:field name="Last Updated In" section="doc:definition" tagName="doc:lastUpdatedIn" source="Publication calendar">The publication version in which the SRO was last changed. e.g. 1998 v11</doc:field>
+        <doc:field name="End Date" section="doc:definition" tagName="doc:endDate" source="Publication calendar">The date from which the SRO ceased to be published. Present only for deprecated values. e.g. 2020-05-01</doc:field>
+        <doc:field name="Last Defined In" section="doc:definition" tagName="doc:lastDefinedIn" source="Publication calendar">The last publication version containing the SRO. Present only for deprecated values. e.g. 1998 v6</doc:field>
+        <doc:field name="Deprecation Reason" section="doc:definition" tagName="doc:deprecationReason" source="FpML">Why the SRO left the published list: superseded, withdrawn, or retired before the baseline.</doc:field>
+        <doc:field name="Currency Pair" section="doc:applicability" tagName="doc:currencyPair" source="2026 SRO Matrix">The currency pair the SRO applies to, expressed as numerator/denominator. Part A only. e.g. CNY/USD</doc:field>
+        <doc:field name="Reference Currency" section="doc:applicability" tagName="doc:referenceCurrency" source="2026 SRO Matrix">The numerator of the currency pair. e.g. CNY</doc:field>
+        <doc:field name="Settlement Currency" section="doc:applicability" tagName="doc:settlementCurrency" source="2026 SRO Matrix">The denominator of the currency pair. e.g. USD</doc:field>
+        <doc:field name="Matrix Part" section="doc:applicability" tagName="doc:matrixPart" source="2026 SRO Matrix">A for Emerging Currency Pairs, B for Non-Emerging Currency Pairs.</doc:field>
+        <doc:field name="Emerging Currency Pair" section="doc:applicability" tagName="doc:emergingCurrencyPair" source="2026 SRO Matrix">Whether the SRO is published in Part A of the matrix.</doc:field>
+        <doc:field name="Applicable Exchange Rate" section="doc:rateSource" tagName="doc:applicableExchangeRate" source="2026 SRO Matrix">The rate description as published.</doc:field>
+        <doc:field name="Settlement Rate Option Provider" section="doc:rateSource" tagName="doc:provider" source="2026 SRO Matrix">The body publishing the rate.</doc:field>
+        <doc:field name="Provider Website" section="doc:rateSource" tagName="doc:providerWebsite" source="2026 SRO Matrix">The provider website given in the matrix. Part A only.</doc:field>
+        <doc:field name="Publication Source" section="doc:rateSource" tagName="doc:publicationSource" source="2026 SRO Matrix">The screen or page on which the rate is published. Part B only.</doc:field>
+        <doc:field name="SRO Settlement Cycle" section="doc:calculationParameters" tagName="doc:settlementCycle" source="2026 SRO Matrix">The settlement cycle of the underlying spot market. e.g. 2 Business Days</doc:field>
+        <doc:field name="Specified Time Definition" section="doc:calculationParameters" tagName="doc:specifiedTimeDefinition" source="2026 SRO Matrix">The Specified Time as worded in the matrix, including any qualification such as "approximately" or "as soon thereafter as practicable".</doc:field>
+        <doc:field name="Specified Time" section="doc:calculationParameters/doc:specifiedTime" tagName="doc:time" source="2026 SRO Matrix">The Specified Time in the Specified Time Business Center, where the published wording resolves to a time.</doc:field>
+        <doc:field name="Specified Time Business Center" section="doc:calculationParameters/doc:specifiedTime" tagName="doc:businessCenter" source="2026 SRO Matrix">The business center qualifying the Specified Time.</doc:field>
+        <doc:field name="Spot Rate Fixing Day" section="doc:calculationParameters" tagName="doc:spotRateFixingDay" source="2026 SRO Matrix">The day on which the rate for a Rate Calculation Date is fixed.</doc:field>
+        <doc:field name="SRO Specific Provisions" section="doc:calculationParameters" tagName="doc:additionalProvisions" source="2026 SRO Matrix">The "Provisions applicable to ..." block published beneath an SRO table, where present.</doc:field>
+        <doc:field name="Replaces" section="doc:mapping" tagName="doc:replaces" source="FpML">A prior scheme value superseded by this one; supersession means the successor replaces the prior rate source, not that the definitions are identical.</doc:field>
+        <doc:field name="Replaced By" section="doc:mapping" tagName="doc:replacedBy" source="FpML">The scheme value that supersedes this one.</doc:field>
 	</xsl:template>
 
 	<xsl:template name="document-fro-metadata" >
@@ -582,33 +585,9 @@
 		</SimpleCodeList>
 	</xsl:template>
 
-	<xsl:template match="commodityReferencePrices" mode="generate-rows" >
-		<xsl:variable name="rows">
-			<xsl:choose>
-				<xsl:when test="$extended = 'sample'">
-					<xsl:apply-templates select="crp[name = $sample.crps]" mode="generate-row"/>
-				</xsl:when>
-				<xsl:otherwise>
-					<xsl:apply-templates select="*" mode="generate-row"/>
-				</xsl:otherwise>
-			</xsl:choose>
-		</xsl:variable>
-		<SimpleCodeList>
-			<xsl:for-each select="$rows/Row">
-				<xsl:sort select = "@sortval" data-type="text" order="ascending" />
-				<xsl:copy>
-					<xsl:copy-of select="*"/>
-				</xsl:copy>
-			</xsl:for-each>
-		</SimpleCodeList>
-	</xsl:template>
-
 	<xsl:template match="floatingRateOptions" mode="generate-rows" >
 		<xsl:variable name="rows">
 			<xsl:choose>
-				<xsl:when test="$extended = 'sample'">
-					<xsl:apply-templates select="index[name = $sample.indices]" />
-				</xsl:when>
 				<xsl:when test="string-length($filter.currency) &gt; 0">
 					<xsl:apply-templates select="index[currency=$filter.currency]" />
 				</xsl:when>
@@ -783,7 +762,7 @@
 
 	<xsl:template match="index" mode="extended-definitions" priority="-1">
 		<xsl:variable name="ccy" select="currency"/>
-		<xsl:if test="$full.metadata.allowed and (count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy])">
+		<xsl:if test="count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy]">
 			<xsl:apply-templates mode="output-extended-definitions" select="."/>
 		</xsl:if>
 	</xsl:template>
@@ -806,7 +785,7 @@
 	<xsl:template match="index" mode="extended-calc-params" priority="-1">
 		<xsl:variable name="ccy" select="currency"/>
 		<xsl:choose>
-			<xsl:when test="$full.metadata.allowed and (count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy])">
+			<xsl:when test="count($extended.currencies/*) = 0 or $extended.currencies/*[.=$ccy]">
 				<xsl:apply-templates mode="output-extended-calc-params" select="."/>
 			</xsl:when>
 			<xsl:otherwise>
@@ -1039,6 +1018,34 @@
 			</Description>
 		</Annotation>
 	</xsl:template>
+	
+	<xsl:template match="deprecated[translate(normalize-space(.), 'TRUE', 'true') = 'true']" mode="sro-deprecated" priority="-1">
+
+		<xsl:param name="deprecationNote" select="deprecationNote"/>
+		<xsl:param name="deprecationReference" select="deprecationReference"/>
+
+		<xsl:if test="normalize-space($deprecationNote) != '' or normalize-space($deprecationReference) != ''">
+			<Annotation>
+				<Description>
+					<doc:description>
+
+						<xsl:if test="normalize-space($deprecationNote) != ''">
+							<doc:paragraph>
+								<xsl:value-of select="$deprecationNote"/>
+							</doc:paragraph>
+						</xsl:if>
+
+						<xsl:if test="normalize-space($deprecationReference) != ''">
+							<doc:paragraph>
+								<xsl:value-of select="$deprecationReference"/>
+							</doc:paragraph>
+						</xsl:if>
+
+					</doc:description>
+				</Description>
+			</Annotation>
+		</xsl:if>
+	</xsl:template>
 
 	
 	<xsl:template match="crp" mode="generate-row" priority="1">
@@ -1047,6 +1054,22 @@
 		</xsl:variable>
 		<Row sortval="{translate($sortcode, $uppercase, $smallcase)}" >
 			<xsl:apply-templates mode="crp-deprecated" select="deprecated"/>
+			<xsl:apply-templates select="." mode="generate-row-code"/>
+			<xsl:apply-templates select="." mode="generate-row-source"/>
+			<xsl:apply-templates select="." mode="generate-row-description"/>
+			<xsl:apply-templates select="." mode="generate-row-metadata"/>
+		</Row>
+	</xsl:template>
+	
+	<xsl:template match="sro" mode="generate-row" priority="1">
+		<xsl:variable name="sortcode">
+			<xsl:apply-templates select="." mode="row-code"/>
+		</xsl:variable>
+		<Row sortval="{translate($sortcode, $uppercase, $smallcase)}" >
+			<xsl:apply-templates mode="sro-deprecated" select="deprecated">
+				<xsl:with-param name="deprecationNote" select="deprecationNote"/>
+				<xsl:with-param name="deprecationReference" select="deprecationReference"/>
+			</xsl:apply-templates>
 			<xsl:apply-templates select="." mode="generate-row-code"/>
 			<xsl:apply-templates select="." mode="generate-row-source"/>
 			<xsl:apply-templates select="." mode="generate-row-description"/>
@@ -1104,6 +1127,21 @@
 			<SimpleValue><xsl:apply-templates select="." mode="generate-row-description-value"/></SimpleValue>
 		</Value>
 	</xsl:template>
+	
+	<xsl:template match="sro" mode="generate-row-description">
+		<Value>
+			<SimpleValue>
+				<xsl:choose>
+					<xsl:when test="$is.extended or $scope='enhanced.excel'">
+						<xsl:apply-templates select="." mode="generate-row-description-value-legal"/>
+					</xsl:when>
+					<xsl:otherwise>
+						<xsl:apply-templates select="." mode="generate-row-description-value"/>
+					</xsl:otherwise>
+				</xsl:choose>
+			</SimpleValue>
+		</Value>
+	</xsl:template>
 
 	<xsl:template match="index" mode="generate-row-description" >
 		<Value>
@@ -1127,6 +1165,10 @@
 		<xsl:value-of select="definition1"/>
 	</xsl:template>
 
+	<xsl:template match="*[descriptionLegal]" mode="generate-row-description-value-legal">
+		<xsl:value-of select="descriptionLegal"/>
+	</xsl:template>
+
 	<xsl:template match="*[descriptionBasic]" mode="generate-row-description-value" priority="4">
 		<xsl:value-of select="descriptionBasic"/>
 	</xsl:template>
@@ -1148,6 +1190,99 @@
 
 	<xsl:template match="*" mode="output-row-metadata" priority="-1" />
 
+	<xsl:template match="sro" mode="format-definition" priority="10">
+		<doc:definition>
+			<xsl:if test="starts-with(firstDefinedIn, '1998')">
+				<doc:reference title="1998 FX and Currency Option Definitions" source="Annex A" version="1998"/>
+			</xsl:if>
+			<xsl:if test="deprecated and deprecated = 'false'">
+				<doc:reference title="2026 FX Definitions Settlement Rate Options Matrix" source="ISDA/EMTA Matrix" version="2026"/>
+			</xsl:if>
+			<xsl:apply-templates mode="copy-metadata-field" select="sroCode"/>
+			<xsl:apply-templates select="displayName" mode="copy-metadata-field">
+				<xsl:with-param name="name" select="'definedTerm'"/>
+			</xsl:apply-templates>
+			<xsl:apply-templates mode="copy-metadata-field" select="startDate"/>
+			<xsl:apply-templates mode="copy-metadata-field" select="firstDefinedIn"/>
+			<xsl:apply-templates mode="copy-metadata-field" select="updateDate"/>
+			<xsl:apply-templates mode="copy-metadata-field" select="lastUpdatedIn"/>
+			<xsl:apply-templates mode="copy-metadata-field" select="endDate"/>
+			<xsl:apply-templates mode="copy-metadata-field" select="lastDefinedIn"/>
+			<xsl:apply-templates mode="copy-metadata-field" select="deprecationReason"/>
+			
+		</doc:definition>
+	</xsl:template>
+	
+	<xsl:template match="sro" mode="format-applicability" priority="10">
+		<doc:applicability>
+			
+			<xsl:apply-templates mode="copy-metadata-field" select="currencyPair"/>
+			<xsl:apply-templates mode="copy-metadata-field" select="referenceCurrency"/>
+			<xsl:apply-templates mode="copy-metadata-field" select="settlementCurrency"/>
+			<xsl:apply-templates select="sroPart" mode="copy-metadata-field">
+				<xsl:with-param name="name" select="'matrixPart'"/>
+			</xsl:apply-templates>
+			<xsl:apply-templates mode="copy-metadata-field" select="emergingCurrencyPair"/>
+		</doc:applicability>
+	</xsl:template>
+	
+	<xsl:template match="sro" mode="format-rateSource" priority="10">
+		<doc:rateSource>
+			<xsl:apply-templates mode="copy-metadata-field" select="applicableExchangeRate"/>
+			<xsl:apply-templates select="settlementRateOptionProvider" mode="copy-metadata-field">
+				<xsl:with-param name="name" select="'provider'"/>
+			</xsl:apply-templates>
+			<xsl:apply-templates select="settlementRateOptionProviderWebsite" mode="copy-metadata-field">
+				<xsl:with-param name="name" select="'providerWebsite'"/>
+			</xsl:apply-templates>
+			<xsl:apply-templates mode="copy-metadata-field" select="publicationSource"/>
+		</doc:rateSource>
+	</xsl:template>
+	
+	<xsl:template match="sro" mode="format-calc-params" priority="10">
+		<doc:calculationParameters>
+			<xsl:apply-templates select="sroSettlementCycle" mode="copy-metadata-field">
+				<xsl:with-param name="name" select="'settlementCycle'"/>
+			</xsl:apply-templates>
+			<xsl:apply-templates mode="copy-metadata-field" select="specifiedTimeDefinition"/>
+			<xsl:if test="specifiedTime">
+				<doc:specifiedTime>
+					<xsl:apply-templates select="specifiedTime" mode="copy-metadata-field">
+						<xsl:with-param name="name" select="'time'"/>
+					</xsl:apply-templates>
+					<xsl:apply-templates select="specifiedTimeBusinessCenter" mode="copy-metadata-field">
+						<xsl:with-param name="name" select="'businessCenter'"/>
+					</xsl:apply-templates>
+				</doc:specifiedTime>
+				<xsl:apply-templates mode="alternative-fixing-offset" select="."/>
+			</xsl:if>
+			<xsl:apply-templates mode="copy-metadata-field" select="spotRateFixingDay"/>
+			<xsl:apply-templates mode="copy-metadata-field" select="additionalProvisions"/>
+		</doc:calculationParameters>
+	</xsl:template>
+	
+	<xsl:template match="sro" mode="format-calc-mapping" priority="10">
+		<doc:mapping>
+			<xsl:apply-templates mode="copy-metadata-field" select="replaces"/>
+			<xsl:apply-templates mode="copy-metadata-field" select="replacedBy"/>
+		</doc:mapping>
+	</xsl:template>
+	
+	<xsl:template match="sro" mode="output-row-metadata" >
+		<xsl:variable name="metadata">
+			<xsl:apply-templates mode="format-definition" select="."/>
+			<xsl:apply-templates mode="format-applicability" select="."/>
+			<xsl:apply-templates mode="format-rateSource" select="."/>
+			<xsl:apply-templates mode="format-calc-params" select="."/>
+			<xsl:apply-templates mode="format-calc-mapping" select="."/>
+		</xsl:variable>
+		<Value>
+			<ComplexValue>
+				<xsl:copy-of select="$metadata/*[*]"/>
+			</ComplexValue>
+		</Value>
+	</xsl:template>
+	
 	<xsl:template match="currency" mode="output-row-metadata" >
 		<Value>
 			<ComplexValue>
