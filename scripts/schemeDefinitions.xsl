@@ -54,7 +54,8 @@
                                         decimal} ol.ualpha {list-style-type: upper-alpha} ol.uroman
                                         {list-style-type: upper-roman} ol.lalpha {list-style-type:
                                         lower-alpha} ol.lroman {list-style-type: lower-roman}
-                                        ol.ftnote {list-style-type: decimal} p {display:inline}</style>
+                                        ol.ftnote {list-style-type: decimal} p {display:inline}
+                                        p.block {display:block; margin:0.6em 0}</style>
 				<link rel="stylesheet" type="text/css" href="fpml.css"/>
 			</head>
 			<body>
@@ -292,6 +293,48 @@
 				<xsl:apply-templates mode="main"/>
 			</li>
 		</xsl:if>
+	</xsl:template>
+	<!-- Section content is rendered only in mode "main". Without this, the catch-all match="*" above also
+	     emits it in default mode as unformatted text, which duplicated every subsection's text inside its
+	     parent and lost paragraph breaks and links. Scoped to section content so scheme descriptions are unaffected. -->
+	<xsl:template match="section/section | section/paragraph | section/table | section//link" priority="100"/>
+	<xsl:template match="paragraph" mode="main" priority="10">
+		<xsl:if test="not(@scope) or contains(@scope, $scope)">
+			<p class="block">
+				<xsl:apply-templates mode="main"/>
+			</p>
+		</xsl:if>
+	</xsl:template>
+	<xsl:template match="link" mode="main" priority="10">
+		<a class="web" href="{@url}">
+			<xsl:if test="@external = 'true'">
+				<xsl:attribute name="target">_blank</xsl:attribute>
+				<xsl:attribute name="title">Link opens in new window.</xsl:attribute>
+			</xsl:if>
+			<xsl:value-of select="."/>
+		</a>
+	</xsl:template>
+	<xsl:template match="table" mode="main" priority="10">
+		<xsl:if test="not(@scope) or contains(@scope, $scope)">
+			<table class="table">
+				<xsl:apply-templates select="tr" mode="main"/>
+			</table>
+		</xsl:if>
+	</xsl:template>
+	<xsl:template match="tr" mode="main" priority="10">
+		<tr>
+			<xsl:apply-templates select="th|td" mode="main"/>
+		</tr>
+	</xsl:template>
+	<xsl:template match="th" mode="main" priority="10">
+		<th>
+			<xsl:apply-templates mode="main"/>
+		</th>
+	</xsl:template>
+	<xsl:template match="td" mode="main" priority="10">
+		<td>
+			<xsl:apply-templates mode="main"/>
+		</td>
 	</xsl:template>
 	<xsl:template match="schemeValues">
 		<xsl:if test="schemeValue">
