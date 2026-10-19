@@ -1021,18 +1021,6 @@
 			</Description>
 		</Annotation>
 	</xsl:template>
-	<xsl:template match="crp" mode="generate-row" priority="1">
-		<xsl:variable name="sortcode">
-			<xsl:apply-templates select="." mode="row-code"/>
-		</xsl:variable>
-		<Row sortval="{translate($sortcode, $uppercase, $smallcase)}">
-			<xsl:apply-templates mode="crp-deprecated" select="deprecated"/>
-			<xsl:apply-templates select="." mode="generate-row-code"/>
-			<xsl:apply-templates select="." mode="generate-row-source"/>
-			<xsl:apply-templates select="." mode="generate-row-description"/>
-			<xsl:apply-templates select="." mode="generate-row-metadata"/>
-		</Row>
-	</xsl:template>
 	<xsl:template match="deprecated[translate(normalize-space(.), 'TRUE', 'true') = 'true']" mode="sro-deprecated" priority="-1">
 		<xsl:param name="deprecationNote" select="deprecationNote"/>
 		<xsl:param name="deprecationReference" select="deprecationReference"/>
@@ -1054,6 +1042,33 @@
 				</Description>
 			</Annotation>
 		</xsl:if>
+	</xsl:template>
+	<xsl:template match="crp" mode="generate-row" priority="1">
+		<xsl:variable name="sortcode">
+			<xsl:apply-templates select="." mode="row-code"/>
+		</xsl:variable>
+		<Row sortval="{translate($sortcode, $uppercase, $smallcase)}">
+			<xsl:apply-templates mode="crp-deprecated" select="deprecated"/>
+			<xsl:apply-templates select="." mode="generate-row-code"/>
+			<xsl:apply-templates select="." mode="generate-row-source"/>
+			<xsl:apply-templates select="." mode="generate-row-description"/>
+			<xsl:apply-templates select="." mode="generate-row-metadata"/>
+		</Row>
+	</xsl:template>
+	<xsl:template match="sro" mode="generate-row" priority="1">
+		<xsl:variable name="sortcode">
+			<xsl:apply-templates select="." mode="row-code"/>
+		</xsl:variable>
+		<Row sortval="{translate($sortcode, $uppercase, $smallcase)}">
+			<xsl:apply-templates mode="sro-deprecated" select="deprecated">
+				<xsl:with-param name="deprecationNote" select="deprecationNote"/>
+				<xsl:with-param name="deprecationReference" select="deprecationReference"/>
+			</xsl:apply-templates>
+			<xsl:apply-templates select="." mode="generate-row-code"/>
+			<xsl:apply-templates select="." mode="generate-row-source"/>
+			<xsl:apply-templates select="." mode="generate-row-description"/>
+			<xsl:apply-templates select="." mode="generate-row-metadata"/>
+		</Row>
 	</xsl:template>
 	<xsl:template match="*" mode="generate-row" priority="-1">
 		<xsl:variable name="sortcode">
