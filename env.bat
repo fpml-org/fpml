@@ -214,9 +214,17 @@ rem folder where pdf documentation will be placed
 rem used in: clean.bat, do-all-pdf-confirmations.bat, env.bat and makepdf.bat 
 set PDFDIR=pdf
 
-rem folder where scheme documentation will be placed (from validation)
+rem folder where scheme documentation will be placed
 rem used in: do-scheme-html.bat, do-scheme-merge.bat, env.bat and validation\do-scheme-merge.bat
 set SCHEMEDIR=coding-scheme
+
+rem folder where enhanced scheme documentation will be placed
+rem used in: do-scheme-html.bat, do-scheme-merge.bat, env.bat and validation\do-scheme-merge.bat
+set SCHEMEDIRENHANCED=coding-scheme_enhanced_metadata
+
+rem folder where sample schemes will be placed
+rem used in: do-scheme-html.bat, do-scheme-merge.bat, env.bat and validation\do-scheme-merge.bat
+set SCHEMEDIRSAMPLE=codelist_enhanced_sample
 
 rem folder used for temporal files
 rem used in: check-schema-dangling.bat, clean.bat, do-all.bat, do-intro-html-multiple-files.bat, do-left-menu-multiple-files.bat, do-left-menu.bat, do-merge.bat, do-schema-merge-xsd.bat, do-xref.bat, env.bat, gen-hierarchy.bat, gen-view-overrides.bat, generate-spy-index.bat, makepdf.bat, merge-master.bat, render-view-overrides.bat, run-msg-check.bat and search.bat

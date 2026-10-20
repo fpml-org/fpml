@@ -9,11 +9,10 @@ call env
 
 set SCOPE=%1
 if "%SCOPE%" == "" set SCOPE=no.excel
-if "%SCOPE%" == "no.excel" set SCHEMEPATH=
-if "%SCOPE%" == "basic.excel" set SCHEMEPATH=
-if "%SCOPE%" == "enhanced.excel" set SCHEMEPATH=_enhanced_metadata
+if "%SCOPE%" == "no.excel" set TARGET=%SCHEMEDIR%
+if "%SCOPE%" == "basic.excel" set TARGET=%SCHEMEDIR%
+if "%SCOPE%" == "enhanced.excel" set TARGET=%SCHEMEDIRENHANCED%
 
-set TARGET=%SCHEMEDIR%%SCHEMEPATH%
 echo TARGET is %TARGET%
 md %TARGET%
 set IMAGES=%TARGET%\images
