@@ -59,8 +59,8 @@ copy src\codelist\*.txt %WD%\
 copy src\codelist\*.css %WD%\
 
 rem enhanced sample (demo) codelist, full metadata: floating rate index (one 2021 FRO per currency: CAD, EUR, GBP, USD)
-rem and commodity reference price (three representative CRPs)
-rem sample entries are defined in sample.indices.TF and sample.crps.TF in scripts\xl2scheme.xsl
+rem and commodity reference price (three representative CRPs) and settlement rate option (three representative SROs)
+rem sample entries are defined in sample.indices.TF, sample.crps.TF and sample.sros.TF in scripts\xl2scheme.xsl
 set WD=codelist_enhanced_sample
 if not exist %WD% mkdir %WD%
 del /q %WD%\*.*

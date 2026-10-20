@@ -2,7 +2,7 @@
 <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:common="http://exslt.org/common" xmlns:doc="http://www.fpml.org/coding-scheme/documentation" xmlns:saxon="http://icl.com/saxon" exclude-result-prefixes="common saxon">
 	<xsl:variable name="excel.data.file.name" select="'../fpml_reference_data.xml'"/>
 	<xsl:param name="pwd"/>
-	<!-- extended: 'basic' (public codelist, partial metadata only), 'sample' (enhanced demo codelist, FRO and CRP sample entries only),
+	<!-- extended: 'basic' (public codelist, partial metadata only), 'sample' (enhanced demo codelist, FRO, CRP and SRO sample entries only),
 	     'full' (enhanced codelist), 'majors', 'none' -->
 	<xsl:param name="extended" select="'basic'"/>
 	<xsl:param name="filter.currency"/>
@@ -20,13 +20,6 @@
 		<index currency="USD">USD-SOFR</index>
 	</xsl:variable>
 	<xsl:variable name="sample.indices" select="common:node-set($sample.indices.TF)/*"/>
-	<xsl:variable name="sample.currencies.TF">
-		<xsl:for-each select="common:node-set($sample.indices.TF)/*">
-			<currency>
-				<xsl:value-of select="@currency"/>
-			</currency>
-		</xsl:for-each>
-	</xsl:variable>
 	<!-- Enhanced sample: representative Commodity Reference Prices across asset classes and currencies -->
 	<xsl:variable name="sample.crps.TF">
 		<crp>AGRI-CORN-CBOT</crp>
@@ -34,6 +27,14 @@
 		<crp>ENER-NATURAL GAS-TTF MONTH AHEAD-LEBA</crp>
 	</xsl:variable>
 	<xsl:variable name="sample.crps" select="common:node-set($sample.crps.TF)/*"/>
+	<!-- Enhanced sample: representative Settlement Rate Options - a Part B (non-emerging) benchmark SRO, a Part A
+	     (emerging) SRO and a deprecated legacy SRO, showing the full and the partial (lifecycle) metadata. -->
+	<xsl:variable name="sample.sros.TF">
+		<sro>AUDFIX/AUD01</sro>
+		<sro>BRL.OFFICIAL.RATE/BRL02</sro>
+		<sro>CLP.DOLAR.OBS/CLP10</sro>
+	</xsl:variable>
+	<xsl:variable name="sample.sros" select="common:node-set($sample.sros.TF)/*"/>
 	<xsl:variable name="major.currencies.TF">
 		<currency>USD</currency>
 		<currency>EUR</currency>
@@ -161,7 +162,7 @@
 	<xsl:template match="codingSchemes">
 		<xsl:choose>
 			<xsl:when test="$extended = 'sample'">
-				<xsl:apply-templates select="floatingRateOptions[@inEnhanced='YES'] | commodityReferencePrices[@inEnhanced='YES']" mode="generate-file"/>
+				<xsl:apply-templates select="floatingRateOptions[@inEnhanced='YES'] | commodityReferencePrices[@inEnhanced='YES'] | settlementRateOptions[@inEnhanced='YES']" mode="generate-file"/>
 			</xsl:when>
 			<xsl:when test="$is.extended">
 				<xsl:apply-templates select="*[@inEnhanced='YES']" mode="generate-file"/>
@@ -377,7 +378,14 @@
 				<Data Type="structured">
 					<Annotation>
 						<Description>
-							<doc:description>Full metadata is supplied for Settlement Rate Options published in the 2026 FX Definitions Settlement Rate Options Matrix. Partial metadata, limited to lifecycle and deprecation information, is provided for values retained from earlier publications.</doc:description>
+							<xsl:choose>
+								<xsl:when test="$extended = 'sample'">
+									<doc:description>This is a sample of the enhanced settlement rate option coding scheme. It contains a small number of representative Settlement Rate Options with their metadata: full metadata for values published in the 2026 FX Definitions Settlement Rate Options Matrix, and partial metadata, limited to lifecycle and deprecation information, for a deprecated value retained from earlier publications. The complete enhanced coding scheme is available by subscription through ISDA MyLibrary.</doc:description>
+								</xsl:when>
+								<xsl:otherwise>
+									<doc:description>Full metadata is supplied for Settlement Rate Options published in the 2026 FX Definitions Settlement Rate Options Matrix. Partial metadata, limited to lifecycle and deprecation information, is provided for values retained from earlier publications.</doc:description>
+								</xsl:otherwise>
+							</xsl:choose>
 							<doc:disclaimer>This metadata is only relevant if the settlement rate option code is used as an ISDA/EMTA-defined Settlement Rate Option as part of a Transaction as defined under the FX Definitions. For any other use of this code, the metadata is not applicable.</doc:disclaimer>
 						</Description>
 						<AppInfo>
@@ -397,13 +405,10 @@
 						<xsl:choose>
 							<xsl:when test="$extended = 'sample'">
 								<Description>
-									<doc:description>This is a sample of the enhanced floating rate index coding scheme. It contains one representative 2021 ISDA FRO for each of the currencies listed below, with full metadata. The complete enhanced coding scheme is available by subscription through ISDA MyLibrary.</doc:description>
+									<doc:description>This is a sample of the enhanced floating rate index coding scheme. It contains one representative 2021 ISDA FRO for each of CAD, EUR, GBP and USD, with full metadata. The complete enhanced coding scheme is available by subscription through ISDA MyLibrary.</doc:description>
 									<doc:disclaimer>This metadata is only relevant if the floating rate index code is used as an ISDA-defined Floating Rate Option as part of a Transaction as defined under the ISDA Definitions.  For any other use of this floating rate index code (for instance as part of a loan transaction), the metadata is not applicable.</doc:disclaimer>
 								</Description>
 								<AppInfo>
-									<doc:currencies>
-										<xsl:copy-of select="common:node-set($sample.currencies.TF)/*"/>
-									</doc:currencies>
 									<xsl:call-template name="document-fro-metadata"/>
 								</AppInfo>
 							</xsl:when>
@@ -596,6 +601,26 @@
 	<xsl:template match="*" mode="generate-rows">
 		<xsl:variable name="rows">
 			<xsl:apply-templates select="*" mode="generate-row"/>
+		</xsl:variable>
+		<SimpleCodeList>
+			<xsl:for-each select="$rows/Row">
+				<xsl:sort select="@sortval" data-type="text" order="ascending"/>
+				<xsl:copy>
+					<xsl:copy-of select="*"/>
+				</xsl:copy>
+			</xsl:for-each>
+		</SimpleCodeList>
+	</xsl:template>
+	<xsl:template match="settlementRateOptions" mode="generate-rows">
+		<xsl:variable name="rows">
+			<xsl:choose>
+				<xsl:when test="$extended = 'sample'">
+					<xsl:apply-templates select="sro[name = $sample.sros]" mode="generate-row"/>
+				</xsl:when>
+				<xsl:otherwise>
+					<xsl:apply-templates select="*" mode="generate-row"/>
+				</xsl:otherwise>
+			</xsl:choose>
 		</xsl:variable>
 		<SimpleCodeList>
 			<xsl:for-each select="$rows/Row">
