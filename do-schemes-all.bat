@@ -9,4 +9,4 @@ rem "extern\7-Zip\7z.exe" a -tzip "%MASTERSCHEMADIR%%ZIPEXTENSION%" "%MASTERSCHE
 "extern\7-Zip\7z.exe" a -tzip codelist_enhanced_sample%ZIPEXTENSION% codelist_enhanced_sample
 
 rem move %MASTERSCHEMADIR%%ZIPEXTENSION% %XMLDIR%\%MASTERSCHEMADIR%%ZIPEXTENSION%
-move codelist_enhanced_sample%ZIPEXTENSION% %SCHEMEDIRENHANCED%\codelist_enhanced_sample%ZIPEXTENSION%
+move codelist_enhanced_sample%ZIPEXTENSION% %SCHEMEDIR%\codelist_enhanced_sample%ZIPEXTENSION%
