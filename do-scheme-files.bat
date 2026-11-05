@@ -34,12 +34,12 @@ rem %SAXON% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%" 
 rem copy src\codelist\*.xsd %WD%\
 rem copy src\codelist\*.txt %WD%\
 
-rem code lists from schemeDefinitions and Excel, basic metadata 
+rem code lists from schemeDefinitions and Excel, basic (partial) metadata only - no full metadata for any currency
 set WD=codelist
 if not exist %WD% mkdir %WD%
 del /q %WD%\*.*
-%SAXON8OLD% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="basic.excel" extended="demo"
-%SAXON8OLD% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="demo"
+%SAXON8OLD% -o NUL %SOURCEDIR%\fpml-schemeDefinitions.xml %SCRIPTDIR%\doc2scheme.xsl pwd="%WD%" scope="basic.excel" extended="basic"
+%SAXON8OLD% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="basic"
 rem FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
 rem copy codelisttemp\*.xml %WD%\
 copy src\codelist\*.xsd %WD%\
@@ -56,6 +56,16 @@ rem FOR %%I IN (%WD%\*.xml) DO call do-sortcode-xml %%~nI %WD%
 rem copy codelisttemp\*.xml %WD%\
 copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.txt %WD%\
+copy src\codelist\*.css %WD%\
+
+rem enhanced sample (demo) codelist, full metadata: floating rate index (one 2021 FRO per currency: CAD, EUR, GBP, USD)
+rem and commodity reference price (three representative CRPs) and settlement rate option (three representative SROs)
+rem sample entries are defined in sample.indices.TF, sample.crps.TF and sample.sros.TF in scripts\xl2scheme.xsl
+set WD=codelist_enhanced_sample
+if not exist %WD% mkdir %WD%
+del /q %WD%\*.*
+%SAXON8OLD% -o NUL fpml_reference_data.xml %SCRIPTDIR%\xl2scheme.xsl pwd="%WD%"  extended="sample"
+copy src\codelist\*.xsd %WD%\
 copy src\codelist\*.css %WD%\
 
 
